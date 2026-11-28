@@ -85,6 +85,8 @@ _ELSEWHERE = (
     "{{ source_figures }}",
     "{{ source_costs }}",
     "{{ source_kor }}",
+    # The Belastingdienst's page under the mileage card (#125).
+    "{{ deduction_source }}",
 )
 
 
