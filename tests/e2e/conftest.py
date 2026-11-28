@@ -42,6 +42,10 @@ IGNORED = (
     "Transition was skipped",
     # WebKit's words for the same, when a test resizes the window during one.
     "Skipping view transition",
+    # Firefox, when a click opens the next page before a font is in: the old
+    # page's download is aborted (NS_BINDING_ABORTED). A font that is really
+    # missing gives another status and still fails the test.
+    "status=2152398850",
 )
 
 PASSWORD = "e2e-wachtwoord-123"
