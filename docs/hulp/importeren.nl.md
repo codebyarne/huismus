@@ -121,7 +121,8 @@ nagerekend.
 Per pakket staat er een handleiding met een opdracht die je zo kunt kopiëren:
 [Rompslomp](rompslomp.nl.md), [Tellow](tellow.nl.md),
 [e-Boekhouden.nl](e-boekhouden.nl.md), [Jortt](jortt.nl.md),
-[Exact Online](exact.nl.md) en
+[Exact Online](exact.nl.md), [SnelStart](snelstart.nl.md),
+[MoneyMonk](moneymonk.nl.md) en
 [Excel](excel.nl.md).
 
 ## Een export uit Huismus importeren

@@ -116,7 +116,8 @@ the result is right: every total is checked to the cent.
 For each app there's a guide with instructions you can copy as they are:
 [Rompslomp](rompslomp.en.md), [Tellow](tellow.en.md),
 [e-Boekhouden.nl](e-boekhouden.en.md), [Jortt](jortt.en.md),
-[Exact Online](exact.en.md) and
+[Exact Online](exact.en.md), [SnelStart](snelstart.en.md),
+[MoneyMonk](moneymonk.en.md) and
 [Excel](excel.en.md).
 
 ## Importing an export from Huismus

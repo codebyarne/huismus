@@ -27,8 +27,9 @@ kiest.
 - **[Moneybird](moneybird.nl.md):** Huismus leest je export zoals hij is, met
   alle jaren tegelijk.
 - **[Rompslomp](rompslomp.nl.md), [Tellow](tellow.nl.md),
-  [e-Boekhouden.nl](e-boekhouden.nl.md), [Jortt](jortt.nl.md) en
-  [Exact Online](exact.nl.md):** je haalt je gegevens eruit en laat ze door een AI-assistent omzetten naar het
+  [e-Boekhouden.nl](e-boekhouden.nl.md), [Jortt](jortt.nl.md),
+  [Exact Online](exact.nl.md), [SnelStart](snelstart.nl.md) en
+  [MoneyMonk](moneymonk.nl.md):** je haalt je gegevens eruit en laat ze door een AI-assistent omzetten naar het
   sjabloon van Huismus. Op de pagina van je pakket staat waar je de export
   vindt en wat je de assistent vraagt.
 - **[Excel of Numbers](excel.nl.md):** hetzelfde, met je eigen werkbladen.
