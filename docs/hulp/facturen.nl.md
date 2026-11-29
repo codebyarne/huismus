@@ -68,6 +68,25 @@ laatste factuur 2026-0042, dan vul je 43 in. Voor offertes werkt het net zo.
 Dit kan tot je eerste factuur in Huismus. Daarna loopt het nummer vanzelf
 door, zodat er geen gat in je reeks komt.
 
+## Een betaallink op de factuur
+
+Heb je een betaallink van je bank of een betaalapp? Vul hem in bij
+**Instellingen → Facturen en nummering**, bij **Betaallink**. Huismus zet hem
+op elke nieuwe factuur: als link en als QR-code onder de totalen, en in de
+mail. Je klant scant de code of klikt op de link en betaalt.
+
+Voor één factuur een andere link, bijvoorbeeld een betaalverzoek? Plak die
+in de factuur bij **Betaallink**. Die gaat dan voor. Maak je een
+betaalverzoek met een bedrag, zet daar dan het totaal van de factuur in.
+
+Een betaallink begint met `https://`. Een factuur die je al uitgaf, houdt
+zijn link, of krijgt er geen: ook als je de link later verandert. Op een
+creditnota of offerte staat nooit een betaallink.
+
+Huismus maakt geen verbinding met je bank of betaalapp en ziet niet of er
+betaald is. Betaald zet je zoals altijd: met de hand, of uit je
+bankafschrift.
+
 ## Betalingen
 
 Op de factuur zie je de betaalstatus: onbetaald, deels betaald, betaald of
