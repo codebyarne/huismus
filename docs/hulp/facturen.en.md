@@ -66,6 +66,25 @@ last invoice was 2026-0042, enter 43. Quotes work the same way.
 You can do this until your first invoice in Huismus. After that the number
 counts up by itself, so your series has no gap.
 
+## A payment link on the invoice
+
+Do you have a payment link from your bank or a payment app? Enter it under
+**Settings → Invoices and numbering**, at **Payment link**. Huismus puts it
+on every new invoice: as a link and as a QR code under the totals, and in
+the mail. Your customer scans the code or clicks the link and pays.
+
+A different link for one invoice, a payment request for example? Paste it in
+the invoice at **Payment link**. That one goes first. If you make a payment
+request with an amount, put the invoice's total in it.
+
+A payment link starts with `https://`. An invoice you already issued keeps
+its link, or gets none, also when you change the link later. A credit note
+or quote never has a payment link.
+
+Huismus makes no connection with your bank or payment app and doesn't see
+whether anyone paid. You mark it paid as always: by hand, or from your bank
+statement.
+
 ## Payments
 
 The invoice shows its payment status: unpaid, partly paid, paid or overdue.

@@ -93,6 +93,7 @@ Met invulplekken zet Huismus de gegevens van het document in de tekst:
 | `{naam}` | de voornaam van de klant, of anders de naam van de klant |
 | `{bedrijf}` | de naam van je bedrijf |
 | `{vervaldatum}` | alleen bij een factuur en een herinnering: de vervaldatum |
+| `{betaallink}` | alleen bij een factuur en een herinnering: je betaallink. Zonder link valt de regel weg |
 | `{openstaand}` | alleen bij een herinnering: wat er nog openstaat |
 | `{geldig_tot}` | alleen bij een offerte: tot wanneer hij geldig is |
 
