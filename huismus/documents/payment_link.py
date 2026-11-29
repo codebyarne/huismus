@@ -13,6 +13,8 @@ feature has no link, so an issued invoice never gains one afterwards. A
 credit note or a quote never has one: nothing to pay.
 """
 
+from dataclasses import dataclass
+
 import segno
 
 
@@ -24,7 +26,24 @@ def payment_link_for(document) -> str:
     return (document.business_snapshot or {}).get("payment_link", "")
 
 
-def qr_code_svg(link: str) -> str:
-    """The link as a QR code, an SVG data URI for the PDF: black on white
-    with the quiet zone around it that scanners need."""
-    return segno.make(link, error="m").svg_data_uri(scale=4, border=4, dark="#000", light="#fff")
+# About 25 mm on paper (PO, 2026-11-29), but never a square smaller than
+# 0.4 mm: a long link makes the code bigger, not finer, so a phone can
+# still read it from a printed invoice.
+QR_WIDTH_MM = 25
+QR_MIN_MODULE_MM = 0.4
+QR_BORDER = 4
+
+
+@dataclass(frozen=True)
+class QrCode:
+    svg: str  # a data URI
+    width_mm: float
+
+
+def qr_code(link: str) -> QrCode:
+    """The link as a QR code for the PDF: black on white with the quiet
+    zone of four squares around it that scanners need."""
+    code = segno.make(link, error="m")
+    modules, _height = code.symbol_size(border=QR_BORDER)
+    svg = code.svg_data_uri(scale=1, border=QR_BORDER, dark="#000", light="#fff")
+    return QrCode(svg=svg, width_mm=max(QR_WIDTH_MM, round(modules * QR_MIN_MODULE_MM, 1)))

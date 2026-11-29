@@ -54,6 +54,7 @@ class DocumentForm(forms.ModelForm):
             "contact",
             "attention",
             "reference",
+            "payment_link",
             "issue_date",
             "due_date",
             "delivery_date",
@@ -71,6 +72,7 @@ class DocumentForm(forms.ModelForm):
             "intro_text": forms.Textarea(attrs={"rows": 2}),
             "footer_text": forms.Textarea(attrs={"rows": 2}),
             "notes": forms.Textarea(attrs={"rows": 2}),
+            "payment_link": forms.URLInput(attrs={"inputmode": "url", "autocomplete": "off"}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -86,6 +88,10 @@ class DocumentForm(forms.ModelForm):
             or document.reopened_at is not None
         ):
             self.fields["contact"].disabled = True
+        # Your own payment link (#375) is for an invoice: a credit note or a
+        # quote has nothing to pay.
+        if document.kind != "invoice":
+            del self.fields["payment_link"]
         # "Prijzen inclusief btw" (#362): only for who charges VAT, and
         # always on a document that already has it on. A credit note keeps
         # its invoice's choice, so its amounts mirror the invoice's.

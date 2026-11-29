@@ -62,6 +62,14 @@
 .pdf .totals .grand td { font-weight: bold; padding-top: 1.6mm; }
 .pdf .totals .grand .price, .pdf .totals .grand .total { border-top: 0.75pt solid var(--ink); }
 
+/* Je eigen betaallink (#375): QR-code links, zwart op wit, de link ernaast;
+   het blok blijft bij elkaar op één pagina. Een lange link breekt af. */
+.pdf .payment-link { margin-top: 9mm; page-break-inside: avoid; }
+.pdf .payment-link td.qr { width: 1%; padding-right: 5mm; }
+.pdf .payment-link img { display: block; }
+.pdf .payment-link td.link { vertical-align: middle; overflow-wrap: anywhere; word-break: break-all; }
+.pdf .payment-link a { color: var(--ink); }
+
 /* Voettekst: een zwarte lijn over de hele breedte, daaronder de tekst. */
 .pdf .page-footer { position: running(page-footer); border-top: 0.75pt solid var(--ink);
   padding-top: 2.5mm; font: 10pt/1.5 Helvetica, Arial, "Liberation Sans", sans-serif; }
