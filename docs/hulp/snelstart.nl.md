@@ -33,7 +33,7 @@ zijn hulp](https://kennisplein.snelstart.nl/klanten/s/article/klanten-exporteren
 
 Een export van je facturen of offertes staat niet in de hulp van SnelStart
 Web. Ook niet of je factuurregels in de auditfile staan. De assistent leest je
-facturen daarom uit de pdf's, met hun regels en je klanten. Dat is veel werk,
+facturen daarom uit de pdf's, met hun regels en je klanten. Je offertes komen niet mee. Dat is veel werk,
 dus doe het per jaar als je veel facturen hebt. De proefdraai rekent daarna
 elk totaal na. Mist er een pdf, dan download je hem in SnelStart Web los:
 kies de factuur en klik op het downloadicoontje. [Zo beschrijft SnelStart het
@@ -62,9 +62,9 @@ Wat ik je geef:
 
 Waar het hoort:
 - Mijn klanten → klanten.csv. Staat er geen bestand met klanten bij, haal ze dan uit mijn facturen en de auditfile.
-- Elke pdf van een factuur of creditnota → een rij in facturen.csv en de regels in regels.csv, zoals ze op de pdf staan. De pdf zelf → de map voor pdf's van facturen of creditnota's.
+- Elke pdf van een factuur of creditnota die ik zelf stuurde → een rij in facturen.csv en de regels in regels.csv, zoals ze op de pdf staan. De pdf zelf → de map voor pdf's van facturen of creditnota's.
 - Uitgaven haal je uit de boekingen in de auditfile → uitgaven.csv en uitgaveregels.csv. Neem alleen boekingen van inkopen en kosten mee als uitgave, geen verkoop, bank of betalingen.
-- Bonnetjes en inkoopfacturen uit de bijlagen → de map voor bonnetjes.
+- Bonnetjes en inkoopfacturen (facturen die ik kreeg) uit de bijlagen → de map voor bonnetjes. Een factuur die ik kreeg is een uitgave, geen factuur van mij.
 - Gebruik de auditfile ook om te controleren of er een factuur ontbreekt of een totaal afwijkt.
 
 Zo vul je het sjabloon:

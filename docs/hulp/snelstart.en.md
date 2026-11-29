@@ -35,7 +35,7 @@ its help](https://kennisplein.snelstart.nl/klanten/s/article/klanten-exporteren-
 
 An export of your invoices or quotes isn't in SnelStart Web's help. Nor
 whether your invoice lines are in the audit file. That's why the assistant
-reads your invoices from the PDFs, with their lines and your customers.
+reads your invoices from the PDFs, with their lines and your customers. Your quotes don't come along.
 That's a lot of work, so do it per year if you have many invoices. The trial
 run then checks every total. If a PDF is missing, download it separately in
 SnelStart Web: choose the invoice and click the download icon. [This is how
@@ -64,9 +64,9 @@ What I'm giving you:
 
 Where it goes:
 - My customers → customers.csv. If there's no file with customers, take them from my invoices and the audit file.
-- Every PDF of an invoice or credit note → a row in invoices.csv and the lines in lines.csv, as they are on the PDF. The PDF itself → the folder for PDFs of invoices or credit notes.
+- Every PDF of an invoice or credit note I sent → a row in invoices.csv and the lines in lines.csv, as they are on the PDF. The PDF itself → the folder for PDFs of invoices or credit notes.
 - Take expenses from the entries in the audit file → expenses.csv and expense-lines.csv. Only take entries for purchases and costs as expenses, not sales, bank or payments.
-- Receipts and purchase invoices from the attachments → the receipts folder.
+- Receipts and purchase invoices (invoices I received) from the attachments → the receipts folder. An invoice I received is an expense, not an invoice of mine.
 - Also use the audit file to check whether an invoice is missing or a total differs.
 
 How to fill in the template:
