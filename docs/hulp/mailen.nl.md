@@ -2,7 +2,7 @@
 
 Je mailt een factuur, creditnota of offerte rechtstreeks vanuit Huismus, met
 de pdf als bijlage. Bij een factuur of creditnota gaat ook de
-[e-factuur](facturen.nl.md#e-factuur) mee. Dat kan zodra de factuur of
+e-factuur mee. Dat kan zodra de factuur of
 creditnota is uitgegeven, of de offerte verzonden. Is een factuur te laat, dan stuur je ook een
 herinnering, met de factuur als bijlage. De mail gaat via je eigen Gmail of via de mailserver
 van je eigen domein. Er zit geen andere dienst tussen.

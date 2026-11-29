@@ -2,7 +2,7 @@
 
 You mail an invoice, credit note or quote straight from Huismus, with the
 PDF attached. An invoice or credit note also takes its
-[e-invoice](facturen.en.md#e-invoice) along. You can do that once the invoice or credit note is issued, or
+e-invoice along. You can do that once the invoice or credit note is issued, or
 the quote is sent. When an invoice is late, you also send a reminder, with
 the invoice attached. The mail goes through your own Gmail or the mail server
 of your own domain. No other service sits in between.
