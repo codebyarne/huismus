@@ -820,10 +820,8 @@ msgstr ""
 msgid "standaard betalingstermijn (dagen)"
 msgstr ""
 
-#, fuzzy
-#| msgid "betalingskenmerk"
 msgid "betaallink"
-msgstr "betalingskenmerk"
+msgstr ""
 
 msgid ""
 "Een link waarmee je klant je kan betalen, bijvoorbeeld van je bank of een "
