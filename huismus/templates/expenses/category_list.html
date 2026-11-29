@@ -30,21 +30,12 @@
                 {% if category.pk == editing_pk %}
                 {% comment %}Inline edit row: the inputs sit in table cells and reach
                 their form through the form= attribute.{% endcomment %}
-                <tr class="is-editing">
+                <tr class="is-editing" style="border-bottom:0">
                     <td data-cell="primary">
                         <form id="cat-{{ category.pk }}" method="post" action="{% url 'expenses:category_edit' category.pk %}">{% csrf_token %}</form>
                         <label class="sr-only" for="cat-{{ category.pk }}-name">{% translate "Naam" %}</label>
                         <input id="cat-{{ category.pk }}-name" form="cat-{{ category.pk }}" class="input input-sm" name="name" value="{{ edit_form.name.value|default:'' }}" required autofocus{% if edit_form.name.errors %} aria-invalid="true"{% endif %}>
                         {% for error in edit_form.name.errors %}<p class="error"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg>{{ error }}</p>{% endfor %}
-                        {% comment %}The RGS code of its account (issue #397): the empty choice is Huismus's suggestion for the name.{% endcomment %}
-                        <div class="field" style="margin-top:var(--s-3)">
-                            <label class="label" for="cat-{{ category.pk }}-rgs">{{ edit_form.rgs_code.label }}</label>
-                            <select id="cat-{{ category.pk }}-rgs" form="cat-{{ category.pk }}" class="select input-sm" name="rgs_code" aria-describedby="cat-{{ category.pk }}-rgs-help"{% if edit_form.rgs_code.errors %} aria-invalid="true"{% endif %}>
-                                {% for value, text in edit_form.rgs_code.field.choices %}<option value="{{ value }}"{% if value == edit_form.rgs_code.value|default:"" %} selected{% endif %}>{{ text }}</option>{% endfor %}
-                            </select>
-                            <p class="help" id="cat-{{ category.pk }}-rgs-help">{{ edit_form.rgs_code.help_text }}</p>
-                            {% for error in edit_form.rgs_code.errors %}<p class="error"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg>{{ error }}</p>{% endfor %}
-                        </div>
                     </td>
                     <td data-cell="order" class="r">
                         <label class="sr-only" for="cat-{{ category.pk }}-order">{% translate "Volgorde" %}</label>
@@ -55,6 +46,20 @@
                         <div class="row" style="gap:4px;flex-wrap:nowrap">
                             <a class="btn btn-ghost btn-sm" href="{% url 'expenses:category_list' %}">{% translate "Annuleren" %}</a>
                             <button class="btn btn-primary btn-sm" type="submit" form="cat-{{ category.pk }}">{% translate "Opslaan" %}</button>
+                        </div>
+                    </td>
+                </tr>
+                {% comment %}The RGS code of its account (issue #397), on a row of its own so the
+                choice has the width to be read; the empty choice is Huismus's suggestion for the name.{% endcomment %}
+                <tr class="is-editing">
+                    <td data-cell="primary" colspan="4" style="padding-top:0">
+                        <div class="field" style="max-width:36rem">
+                            <label class="label" for="cat-{{ category.pk }}-rgs">{{ edit_form.rgs_code.label }}</label>
+                            <select id="cat-{{ category.pk }}-rgs" form="cat-{{ category.pk }}" class="select input-sm" style="width:100%" name="rgs_code" aria-describedby="cat-{{ category.pk }}-rgs-help"{% if edit_form.rgs_code.errors %} aria-invalid="true"{% endif %}>
+                                {% for value, text in edit_form.rgs_code.field.choices %}<option value="{{ value }}"{% if value == edit_form.rgs_code.value|default:"" %} selected{% endif %}>{{ text }}</option>{% endfor %}
+                            </select>
+                            <p class="help" id="cat-{{ category.pk }}-rgs-help">{{ edit_form.rgs_code.help_text }}</p>
+                            {% for error in edit_form.rgs_code.errors %}<p class="error"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg>{{ error }}</p>{% endfor %}
                         </div>
                     </td>
                 </tr>

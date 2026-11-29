@@ -18,6 +18,7 @@ from huismus.imports.expenses import ParsedExpense, ParsedExpenseLine, parse_exp
 from huismus.imports.models import ImportRun
 from huismus.imports.pipeline import run_moneybird_import
 from huismus.imports.sources import ImportSourceError, read_files
+from huismus.ledger import rgs
 
 pytestmark = pytest.mark.django_db
 
@@ -119,6 +120,9 @@ def test_a_category_is_found_by_name_or_made_once():
         ("Software", 4),
     ]
     assert existing.lines.count() == 2
+    # Moneybird's export has no RGS code: Huismus's suggestion (#397).
+    made = ExpenseCategory.objects.get(name="Software")
+    assert made.rgs_code == "" and rgs.code_of(made) == "WBedKanSof"
 
 
 def test_a_line_without_a_category_stays_without():

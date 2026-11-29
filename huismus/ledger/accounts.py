@@ -13,7 +13,7 @@ from django.utils.translation import gettext_lazy
 
 from huismus.expenses.models import ExpenseCategory
 
-from . import rgs
+from . import rgs as category_codes
 
 
 class Kind(models.TextChoices):
@@ -137,7 +137,7 @@ def chart() -> list[Account]:
     of the list, then the costs without a category."""
     accounts = [Account(number, str(name), rgs) for number, name, rgs in FIXED_ACCOUNTS]
     accounts += [
-        Account(category_account(category), category.name[:255], rgs.code_of(category))
+        Account(category_account(category), category.name[:255], category_codes.code_of(category))
         for category in ExpenseCategory.objects.order_by("sort_order", "name", "pk")
     ]
     accounts.append(Account(NO_CATEGORY, _("Kosten zonder categorie"), COSTS_RGS))
