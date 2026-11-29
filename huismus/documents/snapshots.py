@@ -53,6 +53,13 @@ def business_snapshot(settings: Settings) -> dict:
     return snapshot
 
 
+def imported_business_snapshot(settings: Settings) -> dict:
+    """The business snapshot of a document that came in through an import:
+    it was issued in another package, so without the payment link that is
+    in the settings now (#375, invariant 5)."""
+    return {**business_snapshot(settings), "payment_link": ""}
+
+
 def contact_snapshot(contact) -> dict:
     return {
         "customer_number": contact.customer_number,
