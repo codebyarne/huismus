@@ -526,6 +526,11 @@ class EmailLog(TimestampedModel):
     # A payment reminder for an overdue invoice (#114), not the invoice
     # itself: the same PDF, another text, and its own line on the page.
     reminder = models.BooleanField(_("herinnering"), default=False)
+    # The e-invoice (documents.ubl, #169) when it went along, empty when not.
+    e_invoice_name = models.CharField(_("e-factuur"), max_length=200, blank=True, default="")
+    e_invoice_sha256 = models.CharField(
+        _("sha256 van de e-factuur"), max_length=64, blank=True, default=""
+    )
 
     class Meta:
         verbose_name = _("verstuurde e-mail")

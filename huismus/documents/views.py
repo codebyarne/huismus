@@ -20,6 +20,7 @@ from huismus.core.sorting import chosen_sort, sort_headers, sorted_rows
 from huismus.core.templatetags.money import euros
 from huismus.reports import filing
 
+from . import ubl
 from .articles import add_article_line, line_values
 from .detail import contact_changed_since_issue, timeline_events
 from .drafts import (
@@ -53,10 +54,13 @@ from .listing import (
 )
 from .mailing import (
     MAILABLE_STATUSES,
+    attachment,
     default_message,
     default_recipients,
+    e_invoice_attachment,
     send_document,
 )
+from .mailing import offers_e_invoice as offers_e_invoice_for
 from .models import Article, Document, RecurringInvoice
 from .payment_link import payment_link_for
 from .payments import record_payment
@@ -573,6 +577,8 @@ def _detail_context(document):
         "original_pdf": document.attachments.filter(kind="original_pdf").first(),
         # The file the PDF button downloads, the same one Mailen sends.
         "primary_pdf": document.primary_original_pdf(),
+        # The e-invoice under the PDF (#169), or the sentence why there is none.
+        "e_invoice_problem": ubl.problem(document),
         "payment_form": None,
         "is_credit": document.kind == "credit_note",
         # documents.reopening refuses an invoice with an issued credit note;
@@ -777,13 +783,18 @@ def document_reminder(request, pk):
 
 def _mail_page(request, document, *, reminder):
     business = Settings.load()
+    # The e-invoice (#169): a tick when there is one, else the sentence why
+    # (not for a reminder or a quote: documents.mailing.offers_e_invoice).
+    offers_e_invoice = offers_e_invoice_for(document, reminder=reminder)
+    e_invoice_name = ubl.filename(document) if offers_e_invoice else ""
+    e_invoice_problem = ubl.problem(document) if not reminder and ubl.applies(document) else None
     configured = smtp.is_configured(business)
     # Set up, but no password here: a backup restored on another computer
     # (#250). That one says what is missing, not "not set up".
     password_missing = smtp.password_is_missing(business)
     failed = None
     if request.method == "POST":
-        form = MailForm(request.POST)
+        form = MailForm(request.POST, e_invoice_name=e_invoice_name)
         if password_missing:
             messages.error(
                 request, _("Je mailwachtwoord ontbreekt. Vul het in bij Instellingen → Mailen.")
@@ -798,6 +809,7 @@ def _mail_page(request, document, *, reminder):
                 body=form.cleaned_data["body"],
                 bcc_self=form.cleaned_data["bcc_self"],
                 reminder=reminder,
+                e_invoice=form.cleaned_data.get("e_invoice", False),
             )
             if log.succeeded:
                 if reminder:
@@ -810,7 +822,13 @@ def _mail_page(request, document, *, reminder):
     else:
         subject, body = default_message(document, reminder=reminder)
         form = MailForm(
-            initial={"to": default_recipients(document), "subject": subject, "body": body}
+            initial={
+                "to": default_recipients(document),
+                "subject": subject,
+                "body": body,
+                "e_invoice": True,
+            },
+            e_invoice_name=e_invoice_name,
         )
     return render(
         request,
@@ -824,8 +842,23 @@ def _mail_page(request, document, *, reminder):
             "failed": failed,
             "back_url": _edit_url(document),
             "attachment_name": f"{document.number}.pdf",
+            "e_invoice_problem": e_invoice_problem,
         },
     )
+
+
+@login_required
+def document_e_invoice(request, pk):
+    """The e-invoice of an issued invoice or credit note (#169), with the
+    PDF that Mailen sends inside, as a download: the phone and the desktop
+    apps save it instead of showing XML."""
+    document = get_object_or_404(Document, pk=pk, kind__in=["invoice", "credit_note"])
+    if not offers_e_invoice_for(document):
+        raise Http404
+    name, content = e_invoice_attachment(document, attachment(document))
+    response = HttpResponse(content, content_type="application/xml")
+    response["Content-Disposition"] = f'attachment; filename="{name}"'
+    return response
 
 
 @login_required

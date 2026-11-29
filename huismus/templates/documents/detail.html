@@ -174,6 +174,12 @@ the live settings or contact.{% endcomment %}
             {% else %}
             <a class="file-item file-link" href="{% url 'documents:pdf_page' document.pk %}"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#file"></use></svg></span><span><span class="f-name">{{ document.get_kind_display }}-{{ document.number }}.pdf</span><span class="f-meta">A4 · {{ document.get_language_display }}</span></span><svg class="i" aria-hidden="true"><use href="#chevron-right"></use></svg></a>
             {% endif %}
+            {% comment %}The e-invoice (#169, documents.ubl): a download, or the sentence why there is none.{% endcomment %}
+            {% if e_invoice_problem %}
+            <div class="file-item" id="e-factuur"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#file"></use></svg></span><span><span class="f-name">{{ document.get_kind_display }}-{{ document.number }}.xml</span><span class="f-meta">{{ e_invoice_problem }}</span></span></div>
+            {% else %}
+            <a class="file-item file-link" id="e-factuur" href="{% url 'documents:e_invoice' document.pk %}" hx-boost="false" download><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#file"></use></svg></span><span><span class="f-name">{{ document.get_kind_display }}-{{ document.number }}.xml</span><span class="f-meta">{% translate "E-factuur (UBL), voor het boekhoudpakket van je klant" %}</span></span><svg class="i" aria-hidden="true"><use href="#download"></use></svg></a>
+            {% endif %}
         </section>
 
         {% include "documents/_timeline.html" %}
