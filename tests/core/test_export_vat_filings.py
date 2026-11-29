@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """btw-aangiftes.csv in the export (issue #406): per recorded VAT return
-the amounts as Huismus recorded them, not as they are now. Also under
-the KOR (product-owner agent 2026-11-29)."""
+the amounts as Huismus recorded them, not as they are now. Only with VAT
+(issue #406, CLAUDE.md hard rule 7)."""
 
 from datetime import UTC, date, datetime
 
@@ -15,7 +15,7 @@ from huismus.expenses.models import VatRate
 from huismus.reports.filing import file_return
 from huismus.reports.periods import Period
 
-from .test_export import _invoice, _rows, _zip
+from .test_export import _contact, _invoice, _rows, _zip
 
 pytestmark = pytest.mark.django_db
 
@@ -99,10 +99,12 @@ def test_without_a_recorded_return_no_file():
     assert "btw-aangiftes.csv" not in _zip().namelist()
 
 
-def test_under_the_kor_the_recorded_returns_stay_in_the_export():
+def test_under_the_kor_no_file_and_back_without_it():
     _record("2025-Q2")
     _kor(True)
+    assert "btw-aangiftes.csv" not in _zip().namelist()
 
+    _kor(False)
     assert {r["periode"] for r in _rows(_zip(), "btw-aangiftes.csv")} == {"2025-Q2"}
 
 
@@ -125,6 +127,9 @@ def test_the_import_of_its_own_export_names_the_returns_and_goes_on(tmp_path):
     from huismus.imports.pipeline import run_import
     from huismus.reports.models import VatFiling
 
+    _invoice(
+        contact=_contact(customer_number="1"), issue_date="2025-05-10", lines=((1, 10000, 2100),)
+    )
     _record("2025-Q2")
     for language, name in (("nl", "btw-aangiftes.csv"), ("en", "vat-returns.csv")):
         with translation.override(language):
@@ -138,6 +143,9 @@ def test_the_import_of_its_own_export_names_the_returns_and_goes_on(tmp_path):
     path.write_bytes(buffer.getvalue())
     VatFiling.objects.all().delete()
     run = run_import(path, commit=False)
+    # The invoice is in it as before: nothing new, nothing taken for another file.
+    assert run.report["sales_invoices"]["new"] == 0
+    assert run.report["sales_invoices"]["unchanged"] == 1
     assert "btw-aangiftes.csv: je vastgelegde btw-aangiftes neemt Huismus nog niet mee." in [
         str(note) for note in run.report["notes"]
     ]

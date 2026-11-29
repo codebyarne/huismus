@@ -40,6 +40,7 @@ from huismus.documents.totals import compute_totals, revenue_by_rate
 from huismus.expenses.models import Expense
 from huismus.hours.models import TimeEntry
 from huismus.mileage.models import Trip
+from huismus.reports import filing
 from huismus.reports.models import VatFiling
 from huismus.reports.vat_return import BOX_LABELS, BOX_ORDER
 
@@ -377,39 +378,48 @@ def _trips(year):
     return labels(export_format.MILEAGE_COLUMNS), table
 
 
+def _filing_row(recorded, box, description, tax, revenue=None) -> list:
+    """One row of btw-aangiftes.csv."""
+    return [
+        recorded.period,
+        timezone.localdate(recorded.filed_at),
+        box,
+        description,
+        None if revenue is None else Amount(revenue),
+        Amount(tax),
+    ]
+
+
 def _vat_filings(year):
     """btw-aangiftes.csv (#406): per recorded VAT return (reports.filing)
     the amounts as Huismus recorded them, in the form of the report's own
     CSV (reports.vat_return_csv): a row per box, 5a, 5b and "waarvan
-    verlegd" when there is some. The box titles are those of now. Also under
-    the KOR (product-owner agent 2026-11-29): the export is the accountant's
-    record of what was filed, frozen amounts that count nothing anew; only
-    the screens leave them out."""
+    verlegd" when there is some. The box titles are those of now. Nothing
+    under the KOR or without VAT, as the issue asks (CLAUDE.md, hard rule
+    7): what was recorded stays in the database and the backup, and is
+    back in the export when the user charges VAT again.
+
+    `amounts` is what reports.filing.amounts() kept: {"boxes": {code:
+    [revenue, vat]}, "owed", "input_vat", "reverse_charged"}, all integer
+    cents. It holds every box of BOX_ORDER."""
+    if not filing.charges_vat():
+        return [], []
     filings = VatFiling.objects.order_by("first_day")
     if year:
         filings = filings.filter(first_day__year=year)
     table = []
     for recorded in filings:
         amounts = recorded.amounts
-
-        def row(box, description, tax, revenue=None, recorded=recorded):
-            return [
-                recorded.period,
-                timezone.localdate(recorded.filed_at),
-                box,
-                description,
-                None if revenue is None else Amount(revenue),
-                Amount(tax),
-            ]
-
         for code in BOX_ORDER:
-            revenue, tax = amounts["boxes"].get(code, (0, 0))
-            table.append(row(code, BOX_LABELS[code], tax, revenue))
-        table.append(row("5a", _("Verschuldigde btw"), amounts["owed"]))
-        table.append(row("5b", _("Voorbelasting"), amounts["input_vat"]))
-        if amounts.get("reverse_charged"):
+            revenue, tax = amounts["boxes"][code]
+            table.append(_filing_row(recorded, code, BOX_LABELS[code], tax, revenue))
+        table.append(_filing_row(recorded, "5a", _("Verschuldigde btw"), amounts["owed"]))
+        table.append(_filing_row(recorded, "5b", _("Voorbelasting"), amounts["input_vat"]))
+        if amounts["reverse_charged"]:
             # Without a box code: it is part of 5b, as in the report's CSV.
-            table.append(row("", _("waarvan verlegd"), amounts["reverse_charged"]))
+            table.append(
+                _filing_row(recorded, "", _("waarvan verlegd"), amounts["reverse_charged"])
+            )
     return labels(export_format.VAT_FILING_COLUMNS), table
 
 

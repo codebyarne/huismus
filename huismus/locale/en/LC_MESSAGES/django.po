@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 10:57+0100\n"
+"POT-Creation-Date: 2026-11-29 15:19+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1648,6 +1648,15 @@ msgctxt "payment status"
 msgid "gecrediteerd"
 msgstr "credited"
 
+msgid "Verschuldigde btw"
+msgstr "VAT payable"
+
+msgid "Voorbelasting"
+msgstr "Input VAT"
+
+msgid "waarvan verlegd"
+msgstr "of which reverse charged"
+
 msgctxt "export folder"
 msgid "facturen"
 msgstr "invoices"
@@ -1695,6 +1704,10 @@ msgstr "hours"
 msgctxt "export file"
 msgid "kilometers"
 msgstr "mileage"
+
+msgctxt "export file"
+msgid "btw-aangiftes"
+msgstr "vat-returns"
 
 msgctxt "export folder"
 msgid "bonnetjes"
@@ -1842,6 +1855,18 @@ msgstr "purpose"
 
 msgid "kilometers"
 msgstr "kilometres"
+
+msgid "periode"
+msgstr "period"
+
+msgid "vastgelegd op"
+msgstr "recorded on"
+
+msgid "rubriek"
+msgstr "box"
+
+msgid "omzet"
+msgstr "revenue"
 
 msgid "Eenmanszaak of vof met KOR"
 msgstr "Sole trader or partnership using the KOR"
@@ -2729,9 +2754,6 @@ msgstr "VAT reverse charged, from countries outside the EU"
 
 msgid "Btw verlegd, uit landen binnen de EU"
 msgstr "VAT reverse charged, from countries within the EU"
-
-msgid "Voorbelasting"
-msgstr "Input VAT"
 
 msgid "Verkoop"
 msgstr "Sales"
@@ -3943,6 +3965,9 @@ msgstr ""
 msgid "%(file)s: je ritten neemt Huismus nog niet mee."
 msgstr "%(file)s: Huismus doesn't bring your trips over yet."
 
+msgid "%(file)s: je vastgelegde btw-aangiftes neemt Huismus nog niet mee."
+msgstr "%(file)s: Huismus doesn't bring your recorded VAT returns over yet."
+
 #, python-format
 msgid ""
 "In %(export)s staan twee bestanden met dezelfde soort gegevens (%(first)s en "
@@ -4650,12 +4675,6 @@ msgstr "Part of this period is already recorded."
 msgid "Deze periode is al vastgelegd."
 msgstr "This period is already recorded."
 
-msgid "Verschuldigde btw"
-msgstr "VAT payable"
-
-msgid "periode"
-msgstr "period"
-
 msgid "btw-nummer ontbreekt"
 msgstr "VAT number missing"
 
@@ -4664,9 +4683,6 @@ msgstr "first day"
 
 msgid "laatste dag"
 msgstr "last day"
-
-msgid "vastgelegd op"
-msgstr "recorded on"
 
 msgid "bedragen"
 msgstr "amounts"
@@ -4738,15 +4754,6 @@ msgstr ""
 "The KOR is on. Then Huismus counts no VAT, so this report has no amounts. "
 "With the KOR off, you see the revenue and VAT from your invoices and "
 "expenses here, per box."
-
-msgid "rubriek"
-msgstr "box"
-
-msgid "omzet"
-msgstr "revenue"
-
-msgid "waarvan verlegd"
-msgstr "of which reverse charged"
 
 msgid "Terug te krijgen"
 msgstr "To get back"

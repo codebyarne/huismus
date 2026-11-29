@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 10:57+0100\n"
+"POT-Creation-Date: 2026-11-29 15:19+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1562,6 +1562,15 @@ msgctxt "payment status"
 msgid "gecrediteerd"
 msgstr ""
 
+msgid "Verschuldigde btw"
+msgstr ""
+
+msgid "Voorbelasting"
+msgstr ""
+
+msgid "waarvan verlegd"
+msgstr ""
+
 msgctxt "export folder"
 msgid "facturen"
 msgstr ""
@@ -1609,6 +1618,10 @@ msgstr ""
 msgctxt "export file"
 msgid "kilometers"
 msgstr ""
+
+msgctxt "export file"
+msgid "btw-aangiftes"
+msgstr "btw-aangiftes"
 
 msgctxt "export folder"
 msgid "bonnetjes"
@@ -1755,6 +1768,18 @@ msgid "doel"
 msgstr ""
 
 msgid "kilometers"
+msgstr ""
+
+msgid "periode"
+msgstr ""
+
+msgid "vastgelegd op"
+msgstr ""
+
+msgid "rubriek"
+msgstr ""
+
+msgid "omzet"
 msgstr ""
 
 msgid "Eenmanszaak of vof met KOR"
@@ -2599,9 +2624,6 @@ msgid "Btw verlegd, uit landen buiten de EU"
 msgstr ""
 
 msgid "Btw verlegd, uit landen binnen de EU"
-msgstr ""
-
-msgid "Voorbelasting"
 msgstr ""
 
 msgid "Verkoop"
@@ -3757,6 +3779,10 @@ msgid "%(file)s: je ritten neemt Huismus nog niet mee."
 msgstr ""
 
 #, python-format
+msgid "%(file)s: je vastgelegde btw-aangiftes neemt Huismus nog niet mee."
+msgstr "%(file)s: je vastgelegde btw-aangiftes neemt Huismus nog niet mee."
+
+#, python-format
 msgid ""
 "In %(export)s staan twee bestanden met dezelfde soort gegevens (%(first)s en "
 "%(second)s). Zip elke export apart, of importeer ze één voor één."
@@ -4373,12 +4399,6 @@ msgstr ""
 msgid "Deze periode is al vastgelegd."
 msgstr ""
 
-msgid "Verschuldigde btw"
-msgstr ""
-
-msgid "periode"
-msgstr ""
-
 msgid "btw-nummer ontbreekt"
 msgstr ""
 
@@ -4386,9 +4406,6 @@ msgid "eerste dag"
 msgstr ""
 
 msgid "laatste dag"
-msgstr ""
-
-msgid "vastgelegd op"
 msgstr ""
 
 msgid "bedragen"
@@ -4454,15 +4471,6 @@ msgid ""
 "De KOR staat aan. Dan telt Huismus geen btw, dus dit rapport heeft geen "
 "bedragen. Staat de KOR uit, dan zie je hier per rubriek de omzet en btw uit "
 "je facturen en uitgaven."
-msgstr ""
-
-msgid "rubriek"
-msgstr ""
-
-msgid "omzet"
-msgstr ""
-
-msgid "waarvan verlegd"
 msgstr ""
 
 msgid "Terug te krijgen"
