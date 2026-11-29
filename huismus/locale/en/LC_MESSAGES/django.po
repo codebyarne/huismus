@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 17:37+0100\n"
+"POT-Creation-Date: 2026-11-29 22:24+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -2417,8 +2417,8 @@ msgid "Importeren uit andere pakketten en uit Excel"
 msgstr "Import from other bookkeeping apps and from Excel"
 
 msgid ""
-"Met het sjabloon, en een handleiding voor Rompslomp, Tellow, e-Boekhouden."
-"nl, Jortt, Exact Online, SnelStart, MoneyMonk en Excel."
+"Met het sjabloon, en een handleiding voor Rompslomp, Tellow, e-"
+"Boekhouden.nl, Jortt, Exact Online, SnelStart, MoneyMonk en Excel."
 msgstr ""
 "With the template, and a guide for Rompslomp, Tellow, e-Boekhouden.nl, "
 "Jortt, Exact Online, SnelStart, MoneyMonk and Excel."
@@ -2739,7 +2739,6 @@ msgstr "High rate"
 msgid "Laag tarief"
 msgstr "Low rate"
 
-#, python-format
 msgid "0% of niet bij jou belast"
 msgstr "0% or not taxed with you"
 
@@ -3505,9 +3504,18 @@ msgstr "Fill in the VAT amount. No VAT paid? Then fill in 0."
 msgid "Kies het btw-tarief."
 msgstr "Choose the VAT rate."
 
-#, python-format
 msgid "Bij 0% of geen btw is het btw-bedrag € 0,00."
 msgstr "With 0% or no VAT, the VAT amount is € 0.00."
+
+msgid "Soort kosten"
+msgstr "Type of cost"
+
+msgid ""
+"Huismus stelt er een voor bij de naam. Je boekhouder ziet de RGS-code in de "
+"auditfile."
+msgstr ""
+"Huismus suggests one from the name. Your accountant sees the RGS code in the "
+"audit file."
 
 msgid "Kies eerst een bonnetje."
 msgstr "Choose a receipt first."
@@ -3580,7 +3588,6 @@ msgstr "Saved. Huismus picks up new receipts from %(place)s by itself."
 msgid "Bonnetje verwijderd."
 msgstr "Receipt deleted."
 
-#, python-format
 msgid "0% of geen btw"
 msgstr "0% or no VAT"
 
@@ -3595,6 +3602,9 @@ msgstr "Reverse charge: outside the EU"
 
 msgid "sorteervolgorde"
 msgstr "sort order"
+
+msgid "soort kosten"
+msgstr "type of cost"
 
 msgid "uitgavecategorie"
 msgstr "expense category"
@@ -4670,7 +4680,6 @@ msgstr "Revenue 1a high rate"
 msgid "Omzet 1b laag tarief"
 msgstr "Revenue 1b low rate"
 
-#, python-format
 msgid "Omzet 1e 0% of niet bij jou belast"
 msgstr "Revenue 1e 0% or not taxed with you"
 
@@ -4689,6 +4698,10 @@ msgstr "Payment %(number)s"
 
 msgid "Bedrag zonder uitgaveregel"
 msgstr "Amount without an expense line"
+
+#, python-format
+msgid "Voorstel van Huismus: %(description)s"
+msgstr "Huismus suggests: %(description)s"
 
 msgid "Hoogstens één cijfer achter de komma."
 msgstr "One decimal at most."
@@ -4782,7 +4795,6 @@ msgstr "Supplies/services subject to the high VAT rate"
 msgid "Leveringen/diensten belast met laag tarief"
 msgstr "Supplies/services subject to the low VAT rate"
 
-#, python-format
 msgid "Leveringen/diensten belast met 0% of niet bij u belast"
 msgstr "Supplies/services taxed at 0% or not taxed to you"
 
@@ -10572,12 +10584,12 @@ msgstr "Who makes Huismus"
 
 msgid ""
 "Huismus wordt gemaakt in Nederland door Arne Krijnsen. Over de maker en wat "
-"die nog meer doet, lees je op <a href=\"https://www.arnekrijnsen."
-"com\">arnekrijnsen.com</a>."
+"die nog meer doet, lees je op <a href=\"https://"
+"www.arnekrijnsen.com\">arnekrijnsen.com</a>."
 msgstr ""
 "Huismus is made in the Netherlands by Arne Krijnsen. You can read about him "
-"and his other work on <a href=\"https://www.arnekrijnsen.com\">arnekrijnsen."
-"com</a>."
+"and his other work on <a href=\"https://"
+"www.arnekrijnsen.com\">arnekrijnsen.com</a>."
 
 #~ msgid "Hierop kan de appbouwer je antwoorden."
 #~ msgstr "The app's maker can reply to you here."
