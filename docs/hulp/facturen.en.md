@@ -56,6 +56,26 @@ the number the invoice will get. With **Issue for good**:
 Then download the PDF with **PDF**, or mail it with **Mail**. See
 [Mail](mailen.en.md).
 
+## E-invoice
+
+With every issued invoice and credit note, Huismus also makes an e-invoice: a
+file your customer's bookkeeping software reads by itself. Your customer
+doesn't have to type over the amounts. The file is named after the number,
+like `2026-0012.xml`, and the PDF is inside.
+
+- **Mailing:** the e-invoice goes along as a second attachment. Don't want
+  that? Untick **Also send the e-invoice**. A reminder never has it.
+- **Downloading:** on the invoice's page, under **Documents**, below the PDF.
+
+The e-invoice follows the Dutch standard SI-UBL 2.0. Huismus makes it on your
+own computer, and sends it nowhere but in your mail.
+
+Sometimes Huismus can't make an e-invoice, because the standard asks for
+something that was missing when you issued the invoice. Your VAT number, for
+example, or the address of a customer in the Netherlands. **Documents** then
+says why, and your mail goes with only the PDF. Fill it in, and your next
+invoices get one. An issued invoice doesn't change.
+
 ## Carrying on from another bookkeeping app
 
 Coming from another bookkeeping app? Then you want your numbers to carry on.
