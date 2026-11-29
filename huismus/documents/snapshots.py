@@ -35,6 +35,8 @@ def business_snapshot(settings: Settings) -> dict:
         "email": settings.email,
         "phone": settings.phone,
         "website": settings.website,
+        # The link on every invoice (#375); documents.payment_link.
+        "payment_link": settings.payment_link,
         "logo_base64": None,
         "logo_content_type": None,
     }

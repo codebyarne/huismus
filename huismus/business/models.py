@@ -8,7 +8,12 @@ from django.utils.translation import gettext_lazy as _
 from huismus.core import feedback
 from huismus.core.models import TimestampedModel
 from huismus.core.profile import LEGAL_ENTITY_CHOICES
-from huismus.core.validators import validate_dutch_postal_code, validate_iban, validate_kvk_number
+from huismus.core.validators import (
+    validate_dutch_postal_code,
+    validate_iban,
+    validate_kvk_number,
+    validate_payment_link,
+)
 
 
 def logo_upload_to(instance, filename):
@@ -93,6 +98,18 @@ class Settings(TimestampedModel):
 
     default_payment_terms_days = models.PositiveSmallIntegerField(
         _("standaard betalingstermijn (dagen)"), default=14, validators=[MinValueValidator(1)]
+    )
+    # Your own payment link (#375): on every invoice as a link and a QR
+    # code, through the business snapshot (documents.snapshots).
+    payment_link = models.CharField(
+        _("betaallink"),
+        max_length=500,
+        blank=True,
+        validators=[validate_payment_link],
+        help_text=_(
+            "Een link waarmee je klant je betaalt, bijvoorbeeld van je bank of een betaalapp. "
+            "Huismus zet hem op elke factuur, als link en als QR-code."
+        ),
     )
     invoice_number_format = models.CharField(
         _("factuurnummerformaat"), max_length=50, default="{year}-{seq:04d}"

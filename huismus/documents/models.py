@@ -9,6 +9,7 @@ from django.utils.translation import gettext_lazy as _
 
 from huismus.core.models import TimestampedModel
 from huismus.core.templatetags.money import euros
+from huismus.core.validators import validate_payment_link
 
 # Credit notes share the invoice sequence/format (see huismus-intern/STATUS.md M3 plan):
 # Settings (M1) has invoice_number_format and quote_number_format only, no
@@ -170,6 +171,12 @@ class Document(TimestampedModel):
     # "Kenmerk": the customer's own reference, under the title on the PDF
     # (Moneybird's "referentie").
     reference = models.CharField(_("kenmerk"), max_length=100, blank=True)
+    # The payment link for this invoice only (#375), say a payment request
+    # with the amount in it; it wins over the one in the settings
+    # (documents.payment_link). Locked with the invoice once issued.
+    payment_link = models.CharField(
+        _("betaallink"), max_length=500, blank=True, validators=[validate_payment_link]
+    )
     # Snapshots (invariant 4): copied at issue time, never a live
     # reference — see documents.issuing.
     contact_snapshot = models.JSONField(_("contact-snapshot"), null=True, blank=True)
