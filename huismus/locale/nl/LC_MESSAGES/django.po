@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 16:33+0100\n"
+"POT-Creation-Date: 2026-11-29 17:23+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -2674,6 +2674,13 @@ msgstr ""
 msgid "Stuur mij een kopie (BCC)"
 msgstr ""
 
+msgid "Een bestand dat het boekhoudpakket van je klant zelf inleest."
+msgstr ""
+
+#, python-format
+msgid "Ook de e-factuur meesturen (%(name)s)"
+msgstr ""
+
 msgid "Kies een datum na vandaag."
 msgstr ""
 
@@ -2985,6 +2992,12 @@ msgstr ""
 msgid "herinnering"
 msgstr ""
 
+msgid "e-factuur"
+msgstr ""
+
+msgid "sha256 van de e-factuur"
+msgstr ""
+
 msgid "verstuurde e-mail"
 msgstr ""
 
@@ -3131,6 +3144,109 @@ msgstr ""
 
 msgid "gecrediteerd"
 msgstr ""
+
+msgid ""
+"Geen e-factuur: Huismus maakt die alleen bij facturen in euro. Stuur je "
+"klant de pdf."
+msgstr ""
+"Geen e-factuur: Huismus maakt die alleen bij facturen in euro. Stuur je "
+"klant de pdf."
+
+msgid ""
+"Geen e-factuur: de bedragen van deze creditnota komen uit je vorige pakket "
+"en volgen niet precies uit de regels. Stuur je klant de pdf."
+msgstr ""
+"Geen e-factuur: de bedragen van deze creditnota komen uit je vorige pakket "
+"en volgen niet precies uit de regels. Stuur je klant de pdf."
+
+msgid ""
+"Geen e-factuur: de bedragen van deze factuur komen uit je vorige pakket en "
+"volgen niet precies uit de regels. Stuur je klant de pdf."
+msgstr ""
+"Geen e-factuur: de bedragen van deze factuur komen uit je vorige pakket en "
+"volgen niet precies uit de regels. Stuur je klant de pdf."
+
+msgid ""
+"Geen e-factuur: je KvK-nummer of adres ontbrak in de gegevens van deze "
+"creditnota. Stuur je klant de pdf."
+msgstr ""
+"Geen e-factuur: je KvK-nummer of adres ontbrak in de gegevens van deze "
+"creditnota. Stuur je klant de pdf."
+
+msgid ""
+"Geen e-factuur: je KvK-nummer of adres ontbrak in de gegevens van deze "
+"factuur. Stuur je klant de pdf."
+msgstr ""
+"Geen e-factuur: je KvK-nummer of adres ontbrak in de gegevens van deze "
+"factuur. Stuur je klant de pdf."
+
+msgid ""
+"Geen e-factuur: je btw-nummer ontbrak toen je deze creditnota uitgaf. Vul "
+"het in bij Instellingen › Bedrijf, dan krijgen je volgende facturen er een."
+msgstr ""
+"Geen e-factuur: je btw-nummer ontbrak toen je deze creditnota uitgaf. Vul "
+"het in bij Instellingen › Bedrijf, dan krijgen je volgende facturen er een."
+
+msgid ""
+"Geen e-factuur: je btw-nummer ontbrak toen je deze factuur uitgaf. Vul het "
+"in bij Instellingen › Bedrijf, dan krijgen je volgende facturen er een."
+msgstr ""
+"Geen e-factuur: je btw-nummer ontbrak toen je deze factuur uitgaf. Vul het "
+"in bij Instellingen › Bedrijf, dan krijgen je volgende facturen er een."
+
+#, python-format
+msgid ""
+"Geen e-factuur: het adres of het land van %(klant)s ontbrak toen je deze "
+"creditnota uitgaf. Vul het aan bij de klant, dan krijgen je volgende "
+"facturen er een."
+msgstr ""
+"Geen e-factuur: het adres of het land van %(klant)s ontbrak toen je deze "
+"creditnota uitgaf. Vul het aan bij de klant, dan krijgen je volgende "
+"facturen er een."
+
+#, python-format
+msgid ""
+"Geen e-factuur: het adres of het land van %(klant)s ontbrak toen je deze "
+"factuur uitgaf. Vul het aan bij de klant, dan krijgen je volgende facturen "
+"er een."
+msgstr ""
+"Geen e-factuur: het adres of het land van %(klant)s ontbrak toen je deze "
+"factuur uitgaf. Vul het aan bij de klant, dan krijgen je volgende facturen "
+"er een."
+
+msgid ""
+"Geen e-factuur: bij btw verlegd naar een klant buiten de EU maakt Huismus er "
+"geen. Stuur je klant de pdf."
+msgstr ""
+"Geen e-factuur: bij btw verlegd naar een klant buiten de EU maakt Huismus er "
+"geen. Stuur je klant de pdf."
+
+#, python-format
+msgid ""
+"Geen e-factuur: bij btw verlegd hoort het btw-nummer of KvK-nummer van "
+"%(klant)s, en dat ontbrak toen je deze creditnota uitgaf. Vul het aan bij de "
+"klant, dan krijgen je volgende facturen er een."
+msgstr ""
+"Geen e-factuur: bij btw verlegd hoort het btw-nummer of KvK-nummer van "
+"%(klant)s, en dat ontbrak toen je deze creditnota uitgaf. Vul het aan bij de "
+"klant, dan krijgen je volgende facturen er een."
+
+#, python-format
+msgid ""
+"Geen e-factuur: bij btw verlegd hoort het btw-nummer of KvK-nummer van "
+"%(klant)s, en dat ontbrak toen je deze factuur uitgaf. Vul het aan bij de "
+"klant, dan krijgen je volgende facturen er een."
+msgstr ""
+"Geen e-factuur: bij btw verlegd hoort het btw-nummer of KvK-nummer van "
+"%(klant)s, en dat ontbrak toen je deze factuur uitgaf. Vul het aan bij de "
+"klant, dan krijgen je volgende facturen er een."
+
+msgid ""
+"Geen e-factuur: bij een klant in een ander EU-land hoort een leverdatum op "
+"de factuur. Vul die bij je volgende factuur in."
+msgstr ""
+"Geen e-factuur: bij een klant in een ander EU-land hoort een leverdatum op "
+"de factuur. Vul die bij je volgende factuur in."
 
 msgid "Concept verwijderd."
 msgstr ""
@@ -6469,6 +6585,9 @@ msgid "Zoals hij nu is, na het bewerken"
 msgstr ""
 
 msgid "Ter controle, door Huismus gemaakt"
+msgstr ""
+
+msgid "E-factuur (UBL), voor het boekhoudpakket van je klant"
 msgstr ""
 
 msgid "Creditnota toch bewerken?"

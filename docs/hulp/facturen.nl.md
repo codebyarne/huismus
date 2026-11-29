@@ -58,6 +58,27 @@ bedrag en het nummer dat de factuur krijgt. Met **Definitief uitgeven**:
 Daarna download je de pdf met **PDF**, of mail je hem met **Mailen**. Zie
 [Mailen](mailen.nl.md).
 
+## E-factuur
+
+Bij elke uitgegeven factuur en creditnota maakt Huismus ook een e-factuur: een
+bestand dat het boekhoudpakket van je klant zelf inleest. Je klant hoeft de
+bedragen dan niet over te typen. Het bestand heet naar het nummer, zoals
+`2026-0012.xml`, en de pdf zit erin.
+
+- **Mailen:** de e-factuur gaat mee als tweede bijlage. Wil je dat niet, haal
+  dan het vinkje **Ook de e-factuur meesturen** weg. Bij een herinnering gaat
+  hij nooit mee.
+- **Downloaden:** op de pagina van de factuur, bij **Documenten**, onder de pdf.
+
+De e-factuur volgt de Nederlandse standaard SI-UBL 2.0. Huismus maakt hem op
+je eigen computer, en stuurt hem nergens anders heen dan in je mail.
+
+Soms kan Huismus geen e-factuur maken, omdat de standaard iets vraagt wat
+ontbrak toen je de factuur uitgaf. Bijvoorbeeld je btw-nummer, of het adres
+van een klant in Nederland. Dan staat bij **Documenten** waarom, en gaat je
+mail met alleen de pdf. Vul je het aan, dan krijgen je volgende facturen er
+een. Een uitgegeven factuur verandert niet.
+
 ## Doornummeren na een ander pakket
 
 Kom je uit een ander pakket? Dan wil je dat je nummers doorlopen. Ga naar
