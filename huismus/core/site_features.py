@@ -163,7 +163,7 @@ FEATURES = (
                 _("Importeren uit andere pakketten en uit Excel"),
                 _(
                     "Met het sjabloon, en een handleiding voor Rompslomp, Tellow, "
-                    "e-Boekhouden.nl, Jortt, Exact Online en Excel."
+                    "e-Boekhouden.nl, Jortt, Exact Online, SnelStart, MoneyMonk en Excel."
                 ),
                 "overstappen",
             ),
