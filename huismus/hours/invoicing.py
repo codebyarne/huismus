@@ -192,9 +192,17 @@ def create_invoice(contact, month: date, per: str) -> Document:
             intro_text=intro,
             footer_text=settings.default_footer_text,
             prices_include_vat=False,
+            # The totals of the proposal, from compute_totals() like the lines'
+            # below; recompute_stored_totals() after them stores its own if
+            # they ever differ, so no extra query per line here.
+            subtotal_cents=proposal.totals.subtotal_cents,
+            tax_cents=proposal.totals.tax_cents,
+            total_cents=proposal.totals.total_cents,
         )
-        for position, line in enumerate(proposal.lines):
-            DocumentLine.objects.create(
+        # In one insert: the invoice is a draft made just now.
+        lines = zip(proposal.lines, proposal.totals.line_totals_cents, strict=True)
+        DocumentLine.objects.bulk_create(
+            DocumentLine(
                 document=invoice,
                 position=position,
                 description=line.description,
@@ -202,7 +210,10 @@ def create_invoice(contact, month: date, per: str) -> Document:
                 unit=unit,
                 unit_price_cents=line.rate_cents,
                 tax_rate_bp=proposal.tax_rate_bp,
+                line_total_cents=cents,
             )
+            for position, (line, cents) in enumerate(lines)
+        )
         recompute_stored_totals(invoice)
         if not _claim(proposal.entries, invoice):
             raise AlreadyInvoiced
