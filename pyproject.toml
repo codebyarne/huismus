@@ -37,6 +37,7 @@ dev = [
     "python-docx>=1.1",  # writes the Word examples for the site (scripts/site_voorbeelden.py); tests compare them
     "pypdfium2>=4.30",  # the first page of an example PDF as a picture, for the site (scripts/site_voorbeelden.py)
     "xlsxwriter>=3.2",  # writes the Excel examples: a formula together with its amount, which openpyxl cannot
+    "saxonche>=12.5",
 ]
 
 [tool.ruff]

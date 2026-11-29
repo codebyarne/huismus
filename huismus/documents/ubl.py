@@ -1,0 +1,408 @@
+# SPDX-FileCopyrightText: 2026 Huismus contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""The e-invoice of an issued invoice or credit note (issue #169, SPEC.md
+M39): the same document as UBL 2.1 in the Dutch standard SI-UBL 2.0
+(NLCIUS on EN 16931), a file a customer's bookkeeping package reads by
+itself. Made here, never sent anywhere: it goes with the PDF in the mail
+and is a download on the document's page. Sources and the rules it follows:
+docs/invoice-requirements.md, "E-factuur (UBL)".
+
+Like the PDF it is made from the document's own fields and snapshots only
+(invariant 5), with the amounts of the one totals function (invariant 3):
+the stored totals and vat_rows(), and net_line_totals_cents() for the
+lines. When the snapshots lack what the standard asks, or the totals don't
+follow from the lines, there is no e-invoice: problem() says why, in a
+sentence for the user. Huismus never makes a file the customer's package
+would refuse (tests/documents/test_ubl.py checks every case against the
+official validation).
+"""
+
+import base64
+from decimal import Decimal
+
+from django.utils.translation import gettext as _
+from lxml import etree
+from lxml.builder import ElementMaker
+
+from huismus.reports.vat_return import EU_COUNTRIES
+
+from .totals import net_line_totals_cents, vat_rows
+
+CUSTOMIZATION_ID = "urn:cen.eu:en16931:2017#compliant#urn:fdc:nen.nl:nlcius:v1.0"
+PROFILE_ID = "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0"
+CAC = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
+CBC = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"
+ROOTS = {
+    "invoice": ("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"),
+    "credit_note": ("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"),
+}
+# Legal registration with the KvK (BR-NL-1, BR-NL-10).
+KVK_SCHEME = "0106"
+# SEPA credit transfer (BR-NL-12).
+SEPA_TRANSFER = "58"
+# Units as UN/ECE Recommendation 20 codes; any other unit is "one" (C62).
+UNIT_CODES = {
+    "uur": "HUR",
+    "uren": "HUR",
+    "u": "HUR",
+    "hour": "HUR",
+    "hours": "HUR",
+    "dag": "DAY",
+    "dagen": "DAY",
+    "day": "DAY",
+    "days": "DAY",
+    "week": "WEE",
+    "weken": "WEE",
+    "weeks": "WEE",
+    "maand": "MON",
+    "maanden": "MON",
+    "month": "MON",
+    "months": "MON",
+    "km": "KMT",
+}
+# The reason when the snapshot has no text of its own (an import): the
+# words of BR-AE-10, BR-IC-10 and BR-E-10.
+DEFAULT_REASONS = {"AE": "Reverse charge", "K": "Intra-community supply", "E": "Exempt from VAT"}
+
+cac = ElementMaker(namespace=CAC, nsmap={"cac": CAC, "cbc": CBC})
+cbc = ElementMaker(namespace=CBC, nsmap={"cac": CAC, "cbc": CBC})
+
+
+class NoEInvoice(Exception):
+    """render_ubl() of a document problem() names a reason for."""
+
+
+def applies(document) -> bool:
+    """Whether the document is one that has an e-invoice: an issued invoice
+    or credit note. Whether it can be made: problem()."""
+    return document.kind in ROOTS and document.status == "issued"
+
+
+def filename(document) -> str:
+    return f"{document.number}.xml"
+
+
+def _customer_name(document) -> str:
+    customer = document.contact_snapshot or {}
+    return customer.get("company_name") or customer.get("display_name", "")
+
+
+def _country(snapshot) -> str:
+    return ((snapshot or {}).get("country") or "").strip().upper()
+
+
+def problem(document) -> str | None:
+    """Why the document has no e-invoice, in a sentence for the user, or
+    None when it has one. Everything is as it was when it was issued
+    (the snapshots), so the sentences say what to fill in for the next one."""
+    credit_note = document.kind == "credit_note"
+    business = document.business_snapshot or {}
+    customer = document.contact_snapshot or {}
+    country = _country(customer)
+    name = _customer_name(document)
+    if document.currency != "EUR":
+        return _(
+            "Geen e-factuur: Huismus maakt die alleen bij facturen in euro. Stuur je klant de pdf."
+        )
+    rows = _vat_rows(document)
+    if rows is None:
+        if credit_note:
+            return _(
+                "Geen e-factuur: de bedragen van deze creditnota komen uit je vorige pakket "
+                "en volgen niet precies uit de regels. Stuur je klant de pdf."
+            )
+        return _(
+            "Geen e-factuur: de bedragen van deze factuur komen uit je vorige pakket "
+            "en volgen niet precies uit de regels. Stuur je klant de pdf."
+        )
+    if not all(
+        business.get(field) for field in ("kvk_number", "address_line1", "postal_code", "city")
+    ):
+        if credit_note:
+            return _(
+                "Geen e-factuur: je KvK-nummer of adres ontbrak in de gegevens van deze "
+                "creditnota. Stuur je klant de pdf."
+            )
+        return _(
+            "Geen e-factuur: je KvK-nummer of adres ontbrak in de gegevens van deze "
+            "factuur. Stuur je klant de pdf."
+        )
+    if not business.get("vat_number"):
+        if credit_note:
+            return _(
+                "Geen e-factuur: je btw-nummer ontbrak toen je deze creditnota uitgaf. Vul het "
+                "in bij Instellingen › Bedrijf, dan krijgen je volgende facturen er een."
+            )
+        return _(
+            "Geen e-factuur: je btw-nummer ontbrak toen je deze factuur uitgaf. Vul het in "
+            "bij Instellingen › Bedrijf, dan krijgen je volgende facturen er een."
+        )
+    address = all(customer.get(field) for field in ("address_line1", "postal_code", "city"))
+    if not country or (country == "NL" and not address):
+        if credit_note:
+            return _(
+                "Geen e-factuur: het adres of het land van %(klant)s ontbrak toen je deze "
+                "creditnota uitgaf. Vul het aan bij de klant, dan krijgen je volgende facturen "
+                "er een."
+            ) % {"klant": name}
+        return _(
+            "Geen e-factuur: het adres of het land van %(klant)s ontbrak toen je deze factuur "
+            "uitgaf. Vul het aan bij de klant, dan krijgen je volgende facturen er een."
+        ) % {"klant": name}
+    if any(row.reverse_charge for row in rows):
+        if country not in EU_COUNTRIES:
+            return _(
+                "Geen e-factuur: bij btw verlegd naar een klant buiten de EU maakt Huismus er "
+                "geen. Stuur je klant de pdf."
+            )
+        has_number = customer.get("vat_number") or (country == "NL" and customer.get("kvk_number"))
+        if not has_number:
+            if credit_note:
+                return _(
+                    "Geen e-factuur: bij btw verlegd hoort het btw-nummer of KvK-nummer van "
+                    "%(klant)s, en dat ontbrak toen je deze creditnota uitgaf. Vul het aan bij "
+                    "de klant, dan krijgen je volgende facturen er een."
+                ) % {"klant": name}
+            return _(
+                "Geen e-factuur: bij btw verlegd hoort het btw-nummer of KvK-nummer van "
+                "%(klant)s, en dat ontbrak toen je deze factuur uitgaf. Vul het aan bij de "
+                "klant, dan krijgen je volgende facturen er een."
+            ) % {"klant": name}
+        if country != "NL" and document.delivery_date is None:
+            return _(
+                "Geen e-factuur: bij een klant in een ander EU-land hoort een leverdatum op de "
+                "factuur. Vul die bij je volgende factuur in."
+            )
+    return None
+
+
+def _vat_rows(document):
+    return vat_rows(
+        document.lines.all(),
+        subtotal_cents=document.subtotal_cents,
+        tax_cents=document.tax_cents,
+        prices_include_vat=document.prices_include_vat,
+    )
+
+
+def _category(document, rate_bp: int, reverse_charge: bool) -> str:
+    """The VAT category of EN 16931 (docs/invoice-requirements.md)."""
+    if reverse_charge:
+        return "AE" if _country(document.contact_snapshot) == "NL" else "K"
+    if rate_bp:
+        return "S"
+    # Under the KOR, or without VAT for another reason, the text under the
+    # document says why: exempt. Otherwise 0% with VAT: zero rated.
+    return "E" if document.kor_text_snapshot else "Z"
+
+
+def _reason(document, category: str) -> str:
+    if category in ("AE", "K"):
+        return document.reverse_charge_text_snapshot or DEFAULT_REASONS[category]
+    if category == "E":
+        return document.kor_text_snapshot or DEFAULT_REASONS[category]
+    return ""
+
+
+def _amount(tag, cents: int):
+    sign = "-" if cents < 0 else ""
+    return tag(f"{sign}{abs(cents) // 100}.{abs(cents) % 100:02d}", currencyID="EUR")
+
+
+def _percent(rate_bp: int) -> str:
+    return format((Decimal(rate_bp) / 100).normalize(), "f")
+
+
+def _quantity(value: Decimal) -> str:
+    return format(value.normalize(), "f")
+
+
+def _tax_category(tag, document, category: str, rate_bp: int, *, with_reason: bool):
+    children = [cbc.ID(category), cbc.Percent(_percent(rate_bp))]
+    if with_reason and (reason := _reason(document, category)):
+        children.append(cbc.TaxExemptionReason(reason))
+    children.append(cac.TaxScheme(cbc.ID("VAT")))
+    return tag(*children)
+
+
+def _address(snapshot):
+    children = []
+    for tag, field in (
+        (cbc.StreetName, "address_line1"),
+        (cbc.AdditionalStreetName, "address_line2"),
+        (cbc.CityName, "city"),
+        (cbc.PostalZone, "postal_code"),
+    ):
+        if value := (snapshot.get(field) or "").strip():
+            children.append(tag(value))
+    children.append(cac.Country(cbc.IdentificationCode(_country(snapshot))))
+    return cac.PostalAddress(*children)
+
+
+def _party(snapshot, name: str, *, kvk: str):
+    children = [cac.PartyName(cbc.Name(name)), _address(snapshot)]
+    if vat_number := (snapshot.get("vat_number") or "").replace(" ", ""):
+        children.append(cac.PartyTaxScheme(cbc.CompanyID(vat_number), cac.TaxScheme(cbc.ID("VAT"))))
+    legal = [cbc.RegistrationName(name)]
+    if kvk:
+        legal.append(cbc.CompanyID(kvk, schemeID=KVK_SCHEME))
+    children.append(cac.PartyLegalEntity(*legal))
+    contact = []
+    if phone := snapshot.get("phone"):
+        contact.append(cbc.Telephone(phone))
+    if email := snapshot.get("email"):
+        contact.append(cbc.ElectronicMail(email))
+    if contact:
+        children.append(cac.Contact(*contact))
+    return cac.Party(*children)
+
+
+def _line(document, root: str, line, net_cents: int):
+    """One line. A negative amount (a discount) has a negative quantity:
+    the price may not be negative (BR-27). With prices including VAT the
+    price is the line without VAT per its quantity (BaseQuantity), so no
+    amount is computed here."""
+    quantity = Decimal(1) if line.quantity is None else Decimal(line.quantity)
+    sign = -1 if net_cents < 0 else 1
+    shown = abs(quantity) * sign
+    category = _category(document, line.tax_rate_bp, line.reverse_charge)
+    quantity_tag = cbc.InvoicedQuantity if root == "Invoice" else cbc.CreditedQuantity
+    line_tag = cac.InvoiceLine if root == "Invoice" else cac.CreditNoteLine
+    unit = UNIT_CODES.get((line.unit or "").strip().lower(), "C62")
+    description = line.description.strip()
+    item = []
+    if "\n" in description:
+        item.append(cbc.Description(description))
+    item.append(cbc.Name(description.splitlines()[0] if description else "-"))
+    item.append(
+        _tax_category(
+            cac.ClassifiedTaxCategory, document, category, line.tax_rate_bp, with_reason=False
+        )
+    )
+    if document.prices_include_vat and abs(quantity) not in (0, 1):
+        price = cac.Price(
+            _amount(cbc.PriceAmount, abs(net_cents)),
+            cbc.BaseQuantity(_quantity(abs(quantity)), unitCode=unit),
+        )
+    elif document.prices_include_vat:
+        price = cac.Price(_amount(cbc.PriceAmount, abs(net_cents)))
+    else:
+        price = cac.Price(_amount(cbc.PriceAmount, abs(line.unit_price_cents)))
+    return line_tag(
+        cbc.ID(str(line.position + 1)),
+        quantity_tag(_quantity(shown), unitCode=unit),
+        _amount(cbc.LineExtensionAmount, net_cents),
+        cac.Item(*item),
+        price,
+    )
+
+
+def render_ubl(document, *, pdf: tuple[str, bytes]) -> bytes:
+    """The e-invoice as UTF-8 XML. `pdf`: the name and bytes of the PDF
+    that goes with it (mailing.attachment()), put inside so the customer's
+    package shows the document as it looks. Raises NoEInvoice when
+    problem() names a reason."""
+    if not applies(document):
+        raise NoEInvoice("")
+    if (reason := problem(document)) is not None:
+        raise NoEInvoice(reason)
+    root, namespace = ROOTS[document.kind]
+    business = document.business_snapshot
+    customer = document.contact_snapshot
+    lines = list(document.lines.all())
+    rows = _vat_rows(document)
+    nets = net_line_totals_cents(lines, prices_include_vat=document.prices_include_vat)
+
+    children = [
+        cbc.UBLVersionID("2.1"),
+        cbc.CustomizationID(CUSTOMIZATION_ID),
+        cbc.ProfileID(PROFILE_ID),
+        cbc.ID(document.number),
+        cbc.IssueDate(document.issue_date.isoformat()),
+    ]
+    if root == "Invoice":
+        if document.due_date:
+            children.append(cbc.DueDate(document.due_date.isoformat()))
+        children.append(cbc.InvoiceTypeCode("380"))
+    else:
+        children.append(cbc.CreditNoteTypeCode("381"))
+    children += [
+        cbc.DocumentCurrencyCode("EUR"),
+        cbc.BuyerReference(document.reference or _customer_name(document)),
+    ]
+    if root == "CreditNote" and document.related_document_id:
+        children.append(
+            cac.BillingReference(
+                cac.InvoiceDocumentReference(cbc.ID(document.related_document.number))
+            )
+        )
+    pdf_name, pdf_bytes = pdf
+    children.append(
+        cac.AdditionalDocumentReference(
+            cbc.ID(pdf_name),
+            cac.Attachment(
+                cbc.EmbeddedDocumentBinaryObject(
+                    base64.b64encode(pdf_bytes).decode("ascii"),
+                    mimeCode="application/pdf",
+                    filename=pdf_name,
+                )
+            ),
+        )
+    )
+    customer_kvk = customer.get("kvk_number", "") if _country(customer) == "NL" else ""
+    children += [
+        cac.AccountingSupplierParty(
+            _party(business, business.get("business_name", ""), kvk=business["kvk_number"])
+        ),
+        cac.AccountingCustomerParty(_party(customer, _customer_name(document), kvk=customer_kvk)),
+    ]
+    if document.delivery_date:
+        # Delivered in the customer's country, as the VAT return counts it
+        # (3b, reports.vat_return.sales_box); asked for "K" (BR-IC-12).
+        children.append(
+            cac.Delivery(
+                cbc.ActualDeliveryDate(document.delivery_date.isoformat()),
+                cac.DeliveryLocation(
+                    cac.Address(cac.Country(cbc.IdentificationCode(_country(customer))))
+                ),
+            )
+        )
+    if root == "Invoice" and business.get("iban"):
+        account = [cbc.ID(business["iban"].replace(" ", ""))]
+        if business.get("bic"):
+            account.append(cac.FinancialInstitutionBranch(cbc.ID(business["bic"])))
+        children.append(
+            cac.PaymentMeans(
+                cbc.PaymentMeansCode(SEPA_TRANSFER),
+                cbc.PaymentID(document.number),
+                cac.PayeeFinancialAccount(*account),
+            )
+        )
+    subtotals = [
+        cac.TaxSubtotal(
+            _amount(cbc.TaxableAmount, row.revenue_cents),
+            _amount(cbc.TaxAmount, row.tax_cents),
+            _tax_category(
+                cac.TaxCategory,
+                document,
+                _category(document, row.rate_bp, row.reverse_charge),
+                row.rate_bp,
+                with_reason=True,
+            ),
+        )
+        for row in rows
+    ]
+    children += [
+        cac.TaxTotal(_amount(cbc.TaxAmount, document.tax_cents), *subtotals),
+        cac.LegalMonetaryTotal(
+            _amount(cbc.LineExtensionAmount, document.subtotal_cents),
+            _amount(cbc.TaxExclusiveAmount, document.subtotal_cents),
+            _amount(cbc.TaxInclusiveAmount, document.total_cents),
+            _amount(cbc.PayableAmount, document.total_cents),
+        ),
+    ]
+    children += [_line(document, root, line, net) for line, net in zip(lines, nets, strict=True)]
+    tree = ElementMaker(namespace=namespace, nsmap={None: namespace, "cac": CAC, "cbc": CBC})(
+        root, *children
+    )
+    return etree.tostring(tree, xml_declaration=True, encoding="UTF-8", pretty_print=True)
