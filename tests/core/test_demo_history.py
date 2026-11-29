@@ -20,6 +20,15 @@ def test_history_is_the_size_of_a_real_administration():
     assert Document.objects.filter(kind="quote").count() >= 5
 
 
+def test_history_is_made_in_a_bounded_number_of_queries(django_assert_max_num_queries):
+    # "Probeer met nepdata" waits for this, also on a Raspberry Pi (#395):
+    # each query costs there. 9178 before #395, 4259 after it. A new kind of
+    # record adds a few; one that adds hundreds should be made in bulk.
+    # Measure: CaptureQueriesContext(connection) around create_history().
+    with django_assert_max_num_queries(4600):
+        create_history()
+
+
 def test_the_draft_shows_its_total_like_one_made_in_the_editor():
     create_history()
 
