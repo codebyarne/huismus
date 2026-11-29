@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 22:12+0100\n"
+"POT-Creation-Date: 2026-11-29 07:59+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -2264,8 +2264,8 @@ msgid "Importeren uit andere pakketten en uit Excel"
 msgstr ""
 
 msgid ""
-"Met het sjabloon, en een handleiding voor Rompslomp, Tellow, e-Boekhouden."
-"nl, Jortt en Excel."
+"Met het sjabloon, en een handleiding voor Rompslomp, Tellow, e-"
+"Boekhouden.nl, Jortt en Excel."
 msgstr ""
 
 msgid "Auditfile voor je boekhouder"
@@ -2562,7 +2562,6 @@ msgstr ""
 msgid "Laag tarief"
 msgstr ""
 
-#, python-format
 msgid "0% of niet bij jou belast"
 msgstr ""
 
@@ -2581,60 +2580,10 @@ msgstr ""
 msgid "Voorbelasting"
 msgstr ""
 
-msgid "Debiteuren"
-msgstr ""
-
-msgid "Beginbalans, nog in te delen"
-msgstr ""
-
-msgid "Btw 1a hoog tarief"
-msgstr ""
-
-msgid "Btw 1b laag tarief"
-msgstr ""
-
-msgid "Btw 2a verlegd naar jou"
-msgstr ""
-
-msgid "Btw 4a uit landen buiten de EU"
-msgstr ""
-
-msgid "Btw 4b uit landen binnen de EU"
-msgstr ""
-
-msgid "Btw, niet in een rubriek"
-msgstr ""
-
-msgid "Omzet 1a hoog tarief"
-msgstr ""
-
-msgid "Omzet 1b laag tarief"
-msgstr ""
-
-#, python-format
-msgid "Omzet 1e 0% of niet bij jou belast"
-msgstr ""
-
-msgid "Omzet 3b binnen de EU"
-msgstr ""
-
-msgid "Omzet, niet in een rubriek"
-msgstr ""
-
 msgid "Verkoop"
 msgstr ""
 
 msgid "Inkoop"
-msgstr ""
-
-#, python-format
-msgid "Betaling %(number)s"
-msgstr ""
-
-msgid "Bedrag zonder uitgaveregel"
-msgstr ""
-
-msgid "Kosten zonder categorie"
 msgstr ""
 
 msgid "Artikel toegevoegd."
@@ -3275,7 +3224,6 @@ msgstr ""
 msgid "Kies het btw-tarief."
 msgstr ""
 
-#, python-format
 msgid "Bij 0% of geen btw is het btw-bedrag € 0,00."
 msgstr ""
 
@@ -3349,7 +3297,6 @@ msgstr ""
 msgid "Bonnetje verwijderd."
 msgstr ""
 
-#, python-format
 msgid "0% of geen btw"
 msgstr ""
 
@@ -4233,6 +4180,94 @@ msgstr[1] ""
 msgid "Import geannuleerd. Er is niets opgeslagen."
 msgstr ""
 
+msgid "Vaste activa"
+msgstr ""
+
+msgid "Vlottende activa"
+msgstr ""
+
+msgid "Eigen vermogen"
+msgstr ""
+
+msgid "Voorzieningen"
+msgstr ""
+
+msgid "Langlopende schulden"
+msgstr ""
+
+msgid "Kortlopende schulden"
+msgstr ""
+
+msgid "Omzet"
+msgstr ""
+
+msgid "Kostprijs van de omzet"
+msgstr ""
+
+msgid "Kosten"
+msgstr ""
+
+msgid "Overige baten en lasten"
+msgstr ""
+
+msgid "Privé-opnamen"
+msgstr ""
+
+msgid "Privé-stortingen"
+msgstr ""
+
+msgid "Debiteuren"
+msgstr ""
+
+msgid "Beginbalans, nog in te delen"
+msgstr ""
+
+msgid "Btw 1a hoog tarief"
+msgstr ""
+
+msgid "Btw 1b laag tarief"
+msgstr ""
+
+msgid "Btw 2a verlegd naar jou"
+msgstr ""
+
+msgid "Btw 4a uit landen buiten de EU"
+msgstr ""
+
+msgid "Btw 4b uit landen binnen de EU"
+msgstr ""
+
+msgid "Btw, niet in een rubriek"
+msgstr ""
+
+msgid "Crediteuren"
+msgstr ""
+
+msgid "Omzet 1a hoog tarief"
+msgstr ""
+
+msgid "Omzet 1b laag tarief"
+msgstr ""
+
+msgid "Omzet 1e 0% of niet bij jou belast"
+msgstr ""
+
+msgid "Omzet 3b binnen de EU"
+msgstr ""
+
+msgid "Omzet, niet in een rubriek"
+msgstr ""
+
+msgid "Kosten zonder categorie"
+msgstr ""
+
+#, python-format
+msgid "Betaling %(number)s"
+msgstr ""
+
+msgid "Bedrag zonder uitgaveregel"
+msgstr ""
+
 msgid "Hoogstens één cijfer achter de komma."
 msgstr ""
 
@@ -4291,13 +4326,15 @@ msgstr ""
 msgid "btw-nummer ontbreekt"
 msgstr ""
 
+msgid "Zonder categorie"
+msgstr ""
+
 msgid "Leveringen/diensten belast met hoog tarief"
 msgstr ""
 
 msgid "Leveringen/diensten belast met laag tarief"
 msgstr ""
 
-#, python-format
 msgid "Leveringen/diensten belast met 0% of niet bij u belast"
 msgstr ""
 
@@ -4398,9 +4435,6 @@ msgstr ""
 msgid "Bedrijfskosten"
 msgstr ""
 
-msgid "Omzet"
-msgstr ""
-
 msgid "Totaal bedrijfskosten"
 msgstr ""
 
@@ -4436,12 +4470,6 @@ msgid "Jaar"
 msgstr ""
 
 msgid "Kosten zonder btw"
-msgstr ""
-
-msgid "Kosten"
-msgstr ""
-
-msgid "Zonder categorie"
 msgstr ""
 
 msgid "Af"
@@ -9357,8 +9385,8 @@ msgstr ""
 
 msgid ""
 "Huismus wordt gemaakt in Nederland door Arne Krijnsen. Over de maker en wat "
-"die nog meer doet, lees je op <a href=\"https://www.arnekrijnsen."
-"com\">arnekrijnsen.com</a>."
+"die nog meer doet, lees je op <a href=\"https://"
+"www.arnekrijnsen.com\">arnekrijnsen.com</a>."
 msgstr ""
 
 #~ msgid "bijschrijving"
