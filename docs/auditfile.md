@@ -140,11 +140,15 @@ bestand `RGS 3.8-def.xlsx` (sha256
 | 8050 | Omzet 1e 0% of niet bij jou belast | P | WOmzNodOdg | 1e. Netto-omzet uit verleende diensten belast met 0% of niet bij u belast |
 | 8080 | Omzet 3b binnen de EU | P | WOmzNodOdi | 3b. Netto-omzet uit verleende diensten naar landen binnen de EU |
 | 8090 | Omzet, niet in een rubriek | P | WOmzNoo | Overige netto-omzet |
-| 4001 en verder | de naam van de uitgavencategorie | P | WBedAlkOal | Algemene kosten |
+| 40001 en verder | de naam van de uitgavencategorie | P | WBedAlkOal | Algemene kosten |
 | 4999 | Kosten zonder categorie | P | WBedAlkOal | Algemene kosten |
 
 Soort: B = balans, P = winst en verlies (`accTp`). Elke uitgavencategorie
-krijgt een eigen rekening, in de volgorde van de lijst. Categorieën zijn
+krijgt een eigen rekening, in de volgorde van de lijst. Het nummer komt van de
+categorie zelf, zodat het over de jaren gelijk blijft (`docs/rgs.md`, sectie 3).
+Het rekeningschema is dat van het grootboek (`huismus/ledger/`, issue #397);
+daar staan ook eigen vermogen, privé-opnamen, privé-stortingen en crediteuren,
+nog zonder boekingen (`docs/rgs.md`). Categorieën zijn
 namen die de gebruiker kiest; een RGS-code per naam zou een gok zijn, dus
 krijgen ze allemaal "Algemene kosten" en deelt de boekhouder in
 (product-owner-agent 2026-11-23).
@@ -159,7 +163,8 @@ en "Btw, niet in een rubriek".
 ## 4. Wat Huismus boekt
 
 Huismus slaat geen boekingen op. Bij elke export leidt hij ze af uit wat vastligt
-(product-owner-agent 2026-11-13). Bedragen komen uit de opgeslagen totalen en
+(product-owner-agent 2026-11-13), in het grootboek (`huismus/ledger/journal.py`,
+issue #397), waar ook de winst-en-verliesrekening uit leest. Bedragen komen uit de opgeslagen totalen en
 de opgeslagen btw per tarief van een uitgegeven document (harde regel 4), en
 uit de bedragen van een uitgave zoals de gebruiker ze invoerde (harde regel 7).
 
