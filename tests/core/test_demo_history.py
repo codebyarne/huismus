@@ -67,6 +67,9 @@ def test_history_shows_every_kind_of_thing_huismus_keeps():
     assert invoices.filter(language="en").exists()
     assert invoices.exclude(reopened_at=None).exists()
     assert invoices.exclude(reference="").exists()
+    # Your own payment link (#375) on a few, not on all.
+    assert invoices.exclude(payment_link="").exists()
+    assert invoices.filter(payment_link="").exists()
     assert invoices.filter(kind="invoice", related_document__kind="quote").exists()
     assert documents.filter(kind="credit_note", status="issued").count() >= 3
     assert {q.status for q in documents.filter(kind="quote")} == {

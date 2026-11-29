@@ -32,6 +32,7 @@ from django.utils.translation import gettext_lazy, pgettext
 from huismus.business.models import Settings
 from huismus.contacts.models import Contact, ContactPerson
 from huismus.documents.models import Document
+from huismus.documents.payment_link import payment_link_for
 from huismus.documents.pdf import render_pdf
 from huismus.documents.totals import compute_totals, revenue_by_rate
 from huismus.expenses.models import Expense
@@ -177,6 +178,7 @@ def _invoices(year):
                 row += [None, None, None, None]
             row.append(SOURCE_NAMES.get(document.source, document.source))
             row.append(_yes_no(document.prices_include_vat))
+            row.append(payment_link_for(document))
             yield row
 
     return rows, header, table()

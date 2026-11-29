@@ -343,6 +343,7 @@ def _create(parsed: CsvDocument, contact, settings, related) -> Document:
         external_id=parsed.external_id,
         reference=parsed.reference,
         prices_include_vat=parsed.prices_include_vat,
+        payment_link=parsed.payment_link,
     )
     for position, line in enumerate(parsed.lines):
         DocumentLine.objects.create(
