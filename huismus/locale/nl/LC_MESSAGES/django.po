@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 22:12+0100\n"
+"POT-Creation-Date: 2026-11-29 07:11+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -818,6 +818,17 @@ msgid "logo"
 msgstr ""
 
 msgid "standaard betalingstermijn (dagen)"
+msgstr ""
+
+#, fuzzy
+#| msgid "betalingskenmerk"
+msgid "betaallink"
+msgstr "betalingskenmerk"
+
+msgid ""
+"Een link waarmee je klant je kan betalen, bijvoorbeeld van je bank of een "
+"betaalapp. Huismus zet hem op elke nieuwe factuur, als link en als QR-code. "
+"Per factuur kun je een andere link plakken."
 msgstr ""
 
 msgid "factuurnummerformaat"
@@ -2511,6 +2522,13 @@ msgstr ""
 msgid "Een Nederlandse postcode ziet er zo uit: “1234 AB”."
 msgstr ""
 
+msgid "Een betaallink begint met https://."
+msgstr ""
+
+msgid ""
+"Dit is geen werkende link. Kopieer hem opnieuw uit je bank- of betaalapp."
+msgstr ""
+
 #, python-format
 msgid ""
 "Bijwerken naar %(version)s is niet gelukt. Je gebruikt nog versie "
@@ -2797,6 +2815,10 @@ msgstr ""
 msgid ""
 "Van factuur {nummer} staat nog {openstaand} open. De vervaldatum was "
 "{vervaldatum}. In de bijlage vind je de factuur."
+msgstr ""
+
+#, python-brace-format
+msgid "Betalen kan ook met deze link: {betaallink}"
 msgstr ""
 
 msgid ""
@@ -3768,6 +3790,9 @@ msgstr ""
 msgid "een offerte hoort in het offertebestand."
 msgstr ""
 
+msgid "een creditnota heeft geen betaallink."
+msgstr ""
+
 #, python-format
 msgid "Je uren (%(file)s) neemt Huismus nog niet mee. Ze blijven in je export."
 msgstr ""
@@ -3856,6 +3881,10 @@ msgid "In %(file)s, rij %(row)s, kolom ‘%(column)s’: %(reason)s"
 msgstr ""
 
 msgid "dit vak is leeg, maar moet gevuld zijn."
+msgstr ""
+
+#, python-format
+msgid "‘%(value)s’ is geen betaallink. Een betaallink begint met https://."
 msgstr ""
 
 #, python-format
@@ -5308,8 +5337,8 @@ msgid ""
 "Hiermee begint elke mail. Per mail kun je hem nog aanpassen. Maak je een "
 "veld leeg, dan gebruikt Huismus zijn eigen tekst. Invulplekken: {nummer}, "
 "{bedrag}, {naam} en {bedrijf}; bij een factuur en een herinnering ook "
-"{vervaldatum}, bij een herinnering {openstaand}, bij een offerte "
-"{geldig_tot}."
+"{vervaldatum} en {betaallink}, bij een herinnering {openstaand}, bij een "
+"offerte {geldig_tot}."
 msgstr ""
 
 #, python-format
@@ -6299,6 +6328,9 @@ msgstr ""
 msgid "Vervaldatum"
 msgstr ""
 
+msgid "Betaallink"
+msgstr ""
+
 #, python-format
 msgid "Graag overmaken naar %(iban)s o.v.v. %(number)s."
 msgstr ""
@@ -6527,6 +6559,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "Kenmerk"
+msgstr ""
+
+msgid "leeg: je vaste betaallink"
 msgstr ""
 
 msgid "Valuta"
@@ -7842,6 +7877,12 @@ msgstr ""
 
 msgid "Bedrag incl. btw"
 msgstr "Bedrag incl. btw"
+
+msgid "QR-code met de betaallink"
+msgstr ""
+
+msgid "Betalen kan ook met de QR-code of met deze link:"
+msgstr ""
 
 #, python-format
 msgid "Winst-en-verliesrekening %(year)s"
