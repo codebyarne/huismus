@@ -236,11 +236,20 @@ def _opening_balance(balance, account: str) -> Transaction:
 
 
 def _first_balances(first_day: date, last_day: date) -> list:
-    """Per account its first statement's balance, when it opens in the period."""
-    first = {}
-    for balance in BankBalance.objects.order_by("opening_on", "pk"):
-        first.setdefault(balance.account_iban, balance)
-    return [b for b in first.values() if first_day <= b.opening_on <= last_day]
+    """Per account its first statement's balance, when it opens in the
+    period. Of two pages of that first day the one no other page closes
+    into, whichever was read first. A statement without an IBAN (a CAMT
+    without one) has no account to open."""
+    per_account: dict[str, list] = defaultdict(list)
+    for balance in BankBalance.objects.exclude(account_iban="").order_by("opening_on", "pk"):
+        per_account[balance.account_iban].append(balance)
+    found = []
+    for rows in per_account.values():
+        first = [b for b in rows if b.opening_on == rows[0].opening_on]
+        closings = {b.closing_cents for b in first if b.closing_on == b.opening_on}
+        starts = [b for b in first if b.opening_cents not in closings]
+        found.append((starts or first)[0])
+    return [b for b in found if first_day <= b.opening_on <= last_day]
 
 
 def issued():

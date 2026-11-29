@@ -131,8 +131,8 @@ bestand `RGS 3.8-def.xlsx` (sha256
 | 0590 | Resultaat lopend jaar | B | BEivOreRvh | Resultaat van het boekjaar |
 | 1100 | Debiteuren | B | BVorDebHad | Handelsdebiteuren nominaal |
 | 1200 | Bank | B | BLimBanRba | Rekening-courant bank |
-| 1290 | Beginbalans, nog in te delen | B | BVorTusTov | Tussenrekeningen overig |
 | 1201 en verder | Bank en de IBAN | B | BLimBanRba | Rekening-courant bank |
+| 1290 | Beginbalans, nog in te delen | B | BVorTusTov | Tussenrekeningen overig |
 | 1291 | Bankregels nog te verwerken | B | BVorTusTbt | Tussenrekeningen betalingen |
 | 1510 | Btw 1a hoog tarief | B | BSchBepBtwOla | 1a. Omzetbelasting leveringen/diensten belast met hoog tarief |
 | 1520 | Btw 1b laag tarief | B | BSchBepBtwOlv | 1b. Omzetbelasting leveringen/diensten belast met laag tarief |

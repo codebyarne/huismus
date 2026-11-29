@@ -8,6 +8,7 @@ code. Sources: docs/rgs.md and docs/auditfile.md, section 3."""
 from dataclasses import dataclass
 
 from django.db import models
+from django.db.models import Min
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
@@ -144,17 +145,17 @@ def _grouped(iban: str) -> str:
 
 def bank_accounts() -> dict[str, Account]:
     """An account per IBAN of a statement (#397, part 3), numbered 1201,
-    1202 … in the order Huismus first met them: a statement balance first,
-    then a line. "Bank" (1200) is for a payment or expense without a line."""
-    ibans: list[str] = []
+    1202 … in the order Huismus first met them, in a balance or a line, so
+    a number stays when another account comes. "Bank" (1200) is for a
+    payment or expense without a line."""
+    first_seen: dict = {}
     for model in (BankBalance, BankTransaction):
-        for iban in (
-            model.objects.exclude(account_iban="")
-            .order_by("pk")
-            .values_list("account_iban", flat=True)
-        ):
-            if iban not in ibans:
-                ibans.append(iban)
+        rows = model.objects.exclude(account_iban="").order_by().values("account_iban")
+        for row in rows.annotate(first=Min("created_at")):
+            iban, seen = row["account_iban"], row["first"]
+            if iban not in first_seen or seen < first_seen[iban]:
+                first_seen[iban] = seen
+    ibans = sorted(first_seen, key=lambda iban: (first_seen[iban], iban))
     return {
         iban: Account(f"12{index:02d}", _("Bank %(iban)s") % {"iban": _grouped(iban)}, BANK_RGS)
         for index, iban in enumerate(ibans, 1)

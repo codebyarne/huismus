@@ -43,13 +43,19 @@ class Difference:
 
 
 def _closing_per_day(iban: str) -> list[BankBalance]:
-    """The account's statements by closing day, one per day: of two pages
-    of one day (or a year next to its last month) the one read last, as
-    balances.balance_on takes it."""
-    per_day = {}
+    """The account's statements by closing day, one per day: the one that
+    ends the day. Of two pages of one day that is the page no other page
+    of that day opens from, whichever was read first; a year next to its
+    last month closes the same, so either will do."""
+    per_day: dict[date, list[BankBalance]] = defaultdict(list)
     for balance in BankBalance.objects.filter(account_iban=iban).order_by("closing_on", "pk"):
-        per_day[balance.closing_on] = balance
-    return list(per_day.values())
+        per_day[balance.closing_on].append(balance)
+    ends = []
+    for pages in per_day.values():
+        openings = {page.opening_cents for page in pages if page.opening_on == page.closing_on}
+        last = [page for page in pages if page.closing_cents not in openings]
+        ends.append((last or pages)[-1])
+    return ends
 
 
 def _statement_id(iban: str, balance: BankBalance) -> int | None:
@@ -65,7 +71,9 @@ def _statement_id(iban: str, balance: BankBalance) -> int | None:
 
 def differences() -> list[Difference]:
     """Per account without a missing statement, the first statement where
-    the ledger's bank isn't the statement's closing balance."""
+    the ledger's bank isn't the statement's closing balance. It reads the
+    whole journal of the statements' period each time the bank page opens:
+    nothing is stored, so nothing can be out of date."""
     rows = BankBalance.objects.order_by("opening_on")
     if not rows.exists():
         return []
@@ -78,10 +86,15 @@ def differences() -> list[Difference]:
 
     found = []
     for iban, account in bank_accounts().items():
-        if iban in with_gap:
+        statements = _closing_per_day(iban)
+        if iban in with_gap or not statements:
             continue
-        for balance in _closing_per_day(iban):
-            ledger = sum(c for day, c in movements[account.number] if day <= balance.closing_on)
+        # From the account's first statement on: a line of a file before it
+        # without balances is already in that statement's opening balance.
+        first_day = min(b.opening_on for b in BankBalance.objects.filter(account_iban=iban))
+        own = [(day, c) for day, c in movements[account.number] if day >= first_day]
+        for balance in statements:
+            ledger = sum(c for day, c in own if day <= balance.closing_on)
             if ledger != balance.closing_cents:
                 found.append(
                     Difference(
@@ -93,5 +106,7 @@ def differences() -> list[Difference]:
                         _statement_id(iban, balance),
                     )
                 )
+                # Only the first: the statements after it differ by the same
+                # amount, and that one is where to look.
                 break
     return found
