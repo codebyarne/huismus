@@ -80,8 +80,8 @@ def test_a_box_differs_in_revenue_and_vat_on_rows_of_their_own():
 
     assert [(row.code, row.part, row.difference_cents) for row in rows] == [
         ("1a", "revenue", 1000),
-        ("1a", "tax", 210),
-        ("5a", "tax", 210),
+        ("1a", "vat", 210),
+        ("5a", "vat", 210),
     ]
 
 
@@ -149,3 +149,20 @@ def test_with_the_kor_nothing_is_recorded_or_shown():
     # Kept, and back when the KOR is off again.
     _settings(kor=False)
     assert changed_filings(today=TODAY) == [filing]
+
+
+def test_lines_with_the_same_gross_and_no_vat_compare_without_failing():
+    """Found in review: sorting (gross, None, rate) next to (gross, 21,
+    rate) compared None with a number."""
+    from huismus.expenses.lines import ExpenseLineInput, create_expense
+    from huismus.reports.filing import counted
+
+    expense = create_expense(
+        [
+            ExpenseLineInput("Een", 1000, None, None, ""),
+            ExpenseLineInput("Twee", 1000, 174, None, VatRate.HIGH),
+        ],
+        date=date(2026, 8, 1),
+    )
+
+    assert counted(expense)[1] == [(1000, 174, "21"), (1000, None, "")]

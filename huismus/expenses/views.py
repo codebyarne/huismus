@@ -274,16 +274,16 @@ def _expense_form(request, expense):
         request, instance, upload=expense is None, bank_line=bank_line
     )
     # Before saving: a change to what a recorded VAT return counted needs
-    # "Toch opslaan" (issue #377). Read before the form saves over it.
+    # "Toch opslaan" (issue #377). Read before all_valid(): validating puts
+    # the new date on the expense.
     before = filing.counted(expense)
     valid = request.method == "POST" and all_valid(form, formset, new_receipt_form)
-    closed = None
-    if valid:
-        closed = filing.expense_warning(before, (form.cleaned_data["date"], formset.counted()))
-        if closed and "toch_opslaan" not in request.POST:
-            valid = False
-        else:
-            closed = None
+    closed = valid and filing.needs_confirmation(
+        before,
+        (form.cleaned_data["date"], formset.counted()),
+        confirmed="toch_opslaan" in request.POST,
+    )
+    valid = valid and not closed
     if valid and bank_line:
         # Saved and linked in one transaction: never an expense the line
         # then misses, nor a second expense for one line.
@@ -313,8 +313,8 @@ def _expense_form(request, expense):
             url += "?regel=1"
         return redirect(url)
     # Not saved: the change touches a recorded return ("Toch opslaan").
-    # Else, on an expense in a recorded period, a quiet notice at the top.
-    # before[0], not expense.date: validating put the new date on it.
+    # Else, on an expense in a recorded period, a quiet notice at the top
+    # (by before[0]: expense.date may hold the new date by now).
     in_filing = closed or (expense and filing.filing_covering(before[0]))
     context = {
         "form": form,

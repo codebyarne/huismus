@@ -140,13 +140,18 @@ class BaseExpenseLineFormSet(forms.BaseInlineFormSet):
     def counted(self) -> list[tuple[int, int | None, str]]:
         """What of the lines counts in a VAT return: gross, VAT and rate per
         line, in a fixed order (reports.filing.counted_changes)."""
+        from huismus.reports.filing import line_order
+
         return sorted(
             (
-                form.cleaned_data["amount_cents"],
-                form.cleaned_data.get("vat_info_cents"),
-                form.rate_to_save(),
-            )
-            for form in self._filled_forms()
+                (
+                    form.cleaned_data["amount_cents"],
+                    form.cleaned_data.get("vat_info_cents"),
+                    form.rate_to_save(),
+                )
+                for form in self._filled_forms()
+            ),
+            key=line_order,
         )
 
     def line_inputs(self) -> list[ExpenseLineInput]:

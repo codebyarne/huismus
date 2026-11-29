@@ -35,7 +35,9 @@ class FilingError(Exception):
 
 
 def amounts(report: VatReturn) -> dict:
-    """What a VatFiling keeps of a report, in integer cents."""
+    """What a VatFiling keeps of a report, in integer cents. "Waarvan
+    verlegd" is kept with it, as the page showed it, but differences()
+    doesn't compare it on its own: it is part of 5b, which it compares."""
     return {
         "boxes": {box.code: [box.revenue_cents, box.tax_cents] for box in report.boxes},
         "owed": report.owed_cents,
@@ -44,7 +46,9 @@ def amounts(report: VatReturn) -> dict:
     }
 
 
-def _shown() -> bool:
+def charges_vat() -> bool:
+    """Whether there is a VAT return at all: not under the KOR, nor
+    without VAT for another reason."""
     return not Settings.load().no_vat
 
 
@@ -64,7 +68,7 @@ def overlapping_filing(period: Period) -> VatFiling | None:
 def filing_covering(day: date | None) -> VatFiling | None:
     """The recorded return a day falls in, or None. None too under the KOR:
     then there is no return to warn about."""
-    if day is None or not _shown():
+    if day is None or not charges_vat():
         return None
     return VatFiling.objects.filter(first_day__lte=day, last_day__gte=day).first()
 
@@ -79,7 +83,7 @@ def filing_covering_any(*days: date | None) -> VatFiling | None:
 
 
 def file_return(period: Period, *, now: datetime) -> VatFiling:
-    if not _shown():
+    if not charges_vat():
         raise FilingError(str(_("Je rekent geen btw, dus er is geen aangifte vast te leggen.")))
     if period.last_day >= period.today:
         raise FilingError(str(_("Deze periode is nog niet voorbij.")))
@@ -102,15 +106,35 @@ def undo_filing(period: Period) -> None:
     VatFiling.objects.filter(period=str(period)).delete()
 
 
+# counted() of an expense that isn't there: a new one, or a deleted one.
+NOTHING: tuple[date | None, list] = (None, [])
+
+
+def line_order(line: tuple[int, int | None, str]):
+    """A fixed order for (gross, VAT, rate) per line, also when a VAT is
+    None: comparing None with a number would fail."""
+    gross, vat, rate = line
+    return gross, vat is None, vat or 0, rate
+
+
 def counted(expense) -> tuple[date | None, list]:
     """What of an expense counts in a VAT return: its date, and gross, VAT
-    and rate per line in a fixed order. None and nothing for a new one."""
+    and rate per line in a fixed order. NOTHING for a new one. Read it
+    before a form validates: validating puts the new date on the expense."""
     if expense is None or expense.pk is None:
-        return None, []
+        return NOTHING
     lines = sorted(
-        (line.amount_cents, line.vat_info_cents, line.vat_rate) for line in expense.lines.all()
+        ((line.amount_cents, line.vat_info_cents, line.vat_rate) for line in expense.lines.all()),
+        key=line_order,
     )
     return expense.date, lines
+
+
+def needs_confirmation(before, after, *, confirmed: bool) -> VatFiling | None:
+    """The recorded return a save must stop for: a change it counted, not
+    yet confirmed with "Toch opslaan". None: save."""
+    found = expense_warning(before, after)
+    return None if confirmed else found
 
 
 def expense_warning(before: tuple[date | None, list], after: tuple[date | None, list]):
@@ -127,7 +151,8 @@ def document_filing(document, *, issue_date=None, delivery_date=None) -> VatFili
     """The recorded return an invoice or credit note falls in: by its
     invoice date, or by its delivery date when a line is reverse charged
     (3b counts on the delivery date, vat_return.rows_in_3b). The editor
-    passes the dates as typed."""
+    passes the dates as typed; a date left empty there, or not passed,
+    is the saved one."""
     if document.kind not in ("invoice", "credit_note"):
         return None
     issue_date = issue_date or document.issue_date
@@ -146,7 +171,7 @@ class Difference:
     """One amount that is not what it was when the return was recorded."""
 
     code: str
-    # "revenue" or "tax": which column of the box.
+    # "revenue" or "vat": which column of the box.
     part: str
     filed_cents: int
     now_cents: int
@@ -176,19 +201,21 @@ def differences(filing: VatFiling, *, today: date) -> list[Difference]:
     was, now = filing.amounts, amounts(compute_vat_return(period))
     rows = []
     for code in BOX_ORDER:
-        for index, part in enumerate(("revenue", "tax")):
+        for index, part in enumerate(("revenue", "vat")):
             before, after = was["boxes"][code][index], now["boxes"][code][index]
             if before != after:
                 rows.append(Difference(code, part, before, after))
     for code, key in (("5a", "owed"), ("5b", "input_vat")):
         if was[key] != now[key]:
-            rows.append(Difference(code, "tax", was[key], now[key]))
+            rows.append(Difference(code, "vat", was[key], now[key]))
     return rows
 
 
 def changed_filings(*, today: date) -> list[VatFiling]:
     """The recorded returns that differ from what Huismus counts now: one
-    notice on every period of the report names them."""
-    if not _shown():
+    notice on every period of the report names them. Counted anew on every
+    view, not cached: a user records a few returns a year, and a cache
+    could miss a change that came in another way."""
+    if not charges_vat():
         return []
     return [filing for filing in VatFiling.objects.all() if differences(filing, today=today)]
