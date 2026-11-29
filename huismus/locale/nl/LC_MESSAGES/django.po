@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 08:30+0100\n"
+"POT-Creation-Date: 2026-11-29 09:45+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -2274,8 +2274,8 @@ msgid "Importeren uit andere pakketten en uit Excel"
 msgstr ""
 
 msgid ""
-"Met het sjabloon, en een handleiding voor Rompslomp, Tellow, e-"
-"Boekhouden.nl, Jortt en Excel."
+"Met het sjabloon, en een handleiding voor Rompslomp, Tellow, e-Boekhouden."
+"nl, Jortt, Exact Online en Excel."
 msgstr ""
 
 msgid "Auditfile voor je boekhouder"
@@ -2579,6 +2579,7 @@ msgstr ""
 msgid "Laag tarief"
 msgstr ""
 
+#, python-format
 msgid "0% of niet bij jou belast"
 msgstr ""
 
@@ -3245,6 +3246,7 @@ msgstr ""
 msgid "Kies het btw-tarief."
 msgstr ""
 
+#, python-format
 msgid "Bij 0% of geen btw is het btw-bedrag € 0,00."
 msgstr ""
 
@@ -3318,6 +3320,7 @@ msgstr ""
 msgid "Bonnetje verwijderd."
 msgstr ""
 
+#, python-format
 msgid "0% of geen btw"
 msgstr ""
 
@@ -4280,6 +4283,7 @@ msgstr ""
 msgid "Omzet 1b laag tarief"
 msgstr ""
 
+#, python-format
 msgid "Omzet 1e 0% of niet bij jou belast"
 msgstr ""
 
@@ -4363,6 +4367,7 @@ msgstr ""
 msgid "Leveringen/diensten belast met laag tarief"
 msgstr ""
 
+#, python-format
 msgid "Leveringen/diensten belast met 0% of niet bij u belast"
 msgstr ""
 
@@ -7781,7 +7786,7 @@ msgstr ""
 
 msgid ""
 "Per pakket lees je hoe je je gegevens eruit haalt: Rompslomp, Tellow, e-"
-"Boekhouden.nl, Jortt en Excel."
+"Boekhouden.nl, Jortt, Exact Online en Excel."
 msgstr ""
 
 msgid ""
@@ -8893,8 +8898,8 @@ msgstr ""
 msgid ""
 "Huismus neemt je klanten, facturen, offertes en uitgaven mee uit je oude "
 "pakket, met pdf’s en bonnetjes. Uit Moneybird gaat het één op één, uit "
-"Rompslomp, Tellow, e-Boekhouden.nl, Jortt en Excel via het sjabloon. Je "
-"factuurnummers lopen door."
+"Rompslomp, Tellow, e-Boekhouden.nl, Jortt, Exact Online en Excel via het "
+"sjabloon. Je factuurnummers lopen door."
 msgstr ""
 
 msgid "Zo stap je over"
@@ -9436,8 +9441,8 @@ msgstr ""
 
 msgid ""
 "Huismus wordt gemaakt in Nederland door Arne Krijnsen. Over de maker en wat "
-"die nog meer doet, lees je op <a href=\"https://"
-"www.arnekrijnsen.com\">arnekrijnsen.com</a>."
+"die nog meer doet, lees je op <a href=\"https://www.arnekrijnsen."
+"com\">arnekrijnsen.com</a>."
 msgstr ""
 
 #~ msgid "bijschrijving"
