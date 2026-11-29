@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 09:45+0100\n"
+"POT-Creation-Date: 2026-11-29 10:57+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -71,6 +71,12 @@ msgid "Dit concept heeft al een nummer. Wijzig het in Huismus zelf."
 msgstr ""
 
 msgid "Vul minstens één regel in met een bedrag."
+msgstr ""
+
+#, python-format
+msgid ""
+"Je deed al aangifte over %(period)s. Door deze wijziging klopt die aangifte "
+"niet meer."
 msgstr ""
 
 msgid ""
@@ -4355,10 +4361,47 @@ msgstr ""
 msgid "Rit verwijderd."
 msgstr ""
 
+msgid "Je rekent geen btw, dus er is geen aangifte vast te leggen."
+msgstr ""
+
+msgid "Deze periode is nog niet voorbij."
+msgstr ""
+
+msgid "Een deel van deze periode is al vastgelegd."
+msgstr ""
+
+msgid "Deze periode is al vastgelegd."
+msgstr ""
+
+msgid "Verschuldigde btw"
+msgstr ""
+
 msgid "periode"
 msgstr ""
 
 msgid "btw-nummer ontbreekt"
+msgstr ""
+
+msgid "eerste dag"
+msgstr ""
+
+msgid "laatste dag"
+msgstr ""
+
+msgid "vastgelegd op"
+msgstr ""
+
+msgid "bedragen"
+msgstr ""
+
+msgid "vastgelegde btw-aangifte"
+msgstr ""
+
+msgid "vastgelegde btw-aangiftes"
+msgstr ""
+
+#, python-format
+msgid "%(quarter)se kwartaal %(year)s"
 msgstr ""
 
 msgid "Leveringen/diensten belast met hoog tarief"
@@ -4419,9 +4462,6 @@ msgstr ""
 msgid "omzet"
 msgstr ""
 
-msgid "Verschuldigde btw"
-msgstr ""
-
 msgid "waarvan verlegd"
 msgstr ""
 
@@ -4475,10 +4515,6 @@ msgid "Winst"
 msgstr ""
 
 msgid "regel"
-msgstr ""
-
-#, python-format
-msgid "%(quarter)se kwartaal %(year)s"
 msgstr ""
 
 msgid "jan–mrt"
@@ -6450,6 +6486,12 @@ msgstr ""
 msgid "Er is al %(amount)s betaald. Die betaling blijft staan."
 msgstr ""
 
+#, python-format
+msgid ""
+"Je deed al aangifte over %(name)s. Pas je hem aan, dan klopt die aangifte "
+"niet meer."
+msgstr ""
+
 msgid ""
 "Bedenk je je, dan zet Annuleren in de editor hem terug zoals je hem uitgaf."
 msgstr ""
@@ -6538,6 +6580,12 @@ msgstr ""
 msgid ""
 "Dit concept heeft al nummer %(number)s uit Moneybird. Bij uitgeven houdt hij "
 "dat nummer."
+msgstr ""
+
+#, python-format
+msgid ""
+"Je deed al aangifte over %(name)s. Geef je dit uit, dan klopt die aangifte "
+"niet meer."
 msgstr ""
 
 #, python-format
@@ -6987,6 +7035,19 @@ msgstr ""
 
 #, python-format
 msgid ""
+"Je deed al aangifte over %(name)s. Sla je dit op, dan klopt die aangifte "
+"niet meer."
+msgstr ""
+
+msgid "Toch opslaan"
+msgstr ""
+
+#, python-format
+msgid "Deze uitgave valt in je aangifte over %(name)s."
+msgstr ""
+
+#, python-format
+msgid ""
 "Uit je bankafschrift: − %(amount)s aan %(name)s op %(date)s, “%(text)s”."
 msgstr ""
 
@@ -7055,6 +7116,12 @@ msgstr ""
 msgid ""
 "Huismus verwijdert de uitgave met de bonnetjes. Dat kun je niet ongedaan "
 "maken."
+msgstr ""
+
+#, python-format
+msgid ""
+"Je deed al aangifte over %(name)s. Verwijder je dit, dan klopt die aangifte "
+"niet meer."
 msgstr ""
 
 msgid "Bedragen zijn bruto: wat je echt betaald hebt, inclusief eventuele btw."
@@ -8093,6 +8160,40 @@ msgid "De omzet en btw uit je facturen en uitgaven, per rubriek."
 msgstr ""
 
 #, python-format
+msgid "Veranderd sinds je aangifte: %(name)s"
+msgstr ""
+
+#, python-format
+msgid "Aangifte gedaan. Huismus legde de bedragen vast op %(date)s."
+msgstr ""
+
+#, python-format
+msgid "Deze periode valt in je aangifte over %(name)s."
+msgstr ""
+
+#, python-format
+msgid "Je aangifte over %(name)s valt in deze periode."
+msgstr ""
+
+msgid "Veranderd sinds je aangifte"
+msgstr ""
+
+msgid "Deze bedragen zijn anders dan toen je je aangifte vastlegde."
+msgstr ""
+
+msgid "Rubriek"
+msgstr ""
+
+msgid "Bij je aangifte"
+msgstr ""
+
+msgid "Nu"
+msgstr ""
+
+msgid "Verschil"
+msgstr ""
+
+#, python-format
 msgid "Niet meegeteld: %(count)s."
 msgstr ""
 
@@ -8102,11 +8203,16 @@ msgstr ""
 msgid "Geen facturen of uitgaven in deze periode."
 msgstr ""
 
-msgid "Rubriek"
-msgstr ""
-
 #, python-format
 msgid "waarvan verlegd: %(amount)s"
+msgstr ""
+
+msgid ""
+"Huismus legt de bedragen van deze periode vast. Verandert er later iets, dan "
+"zie je het hier."
+msgstr ""
+
+msgid "Ik heb aangifte gedaan"
 msgstr ""
 
 msgid ""
@@ -8140,6 +8246,15 @@ msgid ""
 msgstr ""
 
 msgid "Vul het tarief en de btw aan in de uitgave, dan tellen ze mee."
+msgstr ""
+
+msgid "Vastleggen ongedaan maken?"
+msgstr ""
+
+#, python-format
+msgid ""
+"Huismus vergeet de bedragen die het vastlegde voor %(name)s. Bij de "
+"Belastingdienst verandert er niets."
 msgstr ""
 
 #, python-format
@@ -8719,9 +8834,6 @@ msgid "Wat er is en wat eraan komt"
 msgstr ""
 
 msgid "Gemaakt"
-msgstr ""
-
-msgid "Nu"
 msgstr ""
 
 #, python-format
