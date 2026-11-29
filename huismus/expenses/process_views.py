@@ -19,12 +19,13 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 
 from huismus.core.models import Attachment
+from huismus.reports import filing
 
 from . import batch, reading
 from .attach_views import attached_notice
 from .forms import ExpenseLineFormSet, ReceiptUploadForm
 from .models import Expense
-from .views import TrayReceiptGone, all_valid, bind_forms, save_expense
+from .views import TrayReceiptGone, all_valid, bind_forms, filing_notice, save_expense
 
 
 def _done(request) -> int:
@@ -97,10 +98,20 @@ def process_item(request, kind, pk):
         }
 
     form, formset, _upload = bind_forms(request, instance, upload=False)
+    # As on the expense page: a change to what a recorded VAT return
+    # counted needs "Toch opslaan" (issue #406). Read before all_valid().
+    before = filing.counted(expense)
+    closed = None
     if request.method == "POST":
         if "regel_toevoegen" in request.POST:
             formset = _one_more_line(request, instance)
-        elif all_valid(form, formset):
+        elif all_valid(form, formset) and not (
+            closed := filing.needs_confirmation(
+                before,
+                (form.cleaned_data["date"], formset.counted()),
+                confirmed="toch_opslaan" in request.POST,
+            )
+        ):
             try:
                 save_expense(form, formset, tray_receipt=tray_receipt)
             except TrayReceiptGone:
@@ -114,7 +125,7 @@ def process_item(request, kind, pk):
             following = batch.next_item(current, stack)
             # After the last one: "Niets meer te verwerken.".
             return redirect(following.url(done + 1) if following else reverse("expenses:process"))
-        # An error: the same item, the same count, with the errors.
+        # An error, or "Toch opslaan": the same item, the same count.
 
     position, total = batch.position(current, stack, done)
     skip_to = batch.next_item(current, stack)
@@ -130,6 +141,7 @@ def process_item(request, kind, pk):
             **receipt_state,
             "form": form,
             "formset": formset,
+            **filing_notice(closed, expense, before),
             "done": done,
             "position": position,
             "total": total,
