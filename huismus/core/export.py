@@ -7,6 +7,7 @@ accountant, and for keeping invoices readable anywhere else.
 In the ZIP: a CSV each for invoices and credit notes, quotes, their lines,
 customers, their contact persons, expenses and expense lines, and hours and
 trips when there are any in the period (core.csv_files), the
+recorded VAT returns when there are any (#406), the
 PDF of every document and every receipt, and an auditfile per year
 (core.xaf). Never a draft, nor a document back in
 draft through "Toch bewerken". A year counts by document date, as on the
@@ -26,6 +27,7 @@ import zipfile
 from pathlib import PurePosixPath
 
 from django.db.models import Prefetch, Q
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy, pgettext
 
@@ -38,6 +40,8 @@ from huismus.documents.totals import compute_totals, revenue_by_rate
 from huismus.expenses.models import Expense
 from huismus.hours.models import TimeEntry
 from huismus.mileage.models import Trip
+from huismus.reports.models import VatFiling
+from huismus.reports.vat_return import BOX_LABELS, BOX_ORDER
 
 from . import export_format, xaf
 from .csv_files import Amount, csv_bytes
@@ -373,6 +377,42 @@ def _trips(year):
     return labels(export_format.MILEAGE_COLUMNS), table
 
 
+def _vat_filings(year):
+    """btw-aangiftes.csv (#406): per recorded VAT return (reports.filing)
+    the amounts as Huismus recorded them, in the form of the report's own
+    CSV (reports.vat_return_csv): a row per box, 5a, 5b and "waarvan
+    verlegd" when there is some. The box titles are those of now. Also under
+    the KOR (product-owner agent 2026-11-29): the export is the accountant's
+    record of what was filed, frozen amounts that count nothing anew; only
+    the screens leave them out."""
+    filings = VatFiling.objects.order_by("first_day")
+    if year:
+        filings = filings.filter(first_day__year=year)
+    table = []
+    for recorded in filings:
+        amounts = recorded.amounts
+
+        def row(box, description, tax, revenue=None, recorded=recorded):
+            return [
+                recorded.period,
+                timezone.localdate(recorded.filed_at),
+                box,
+                description,
+                None if revenue is None else Amount(revenue),
+                Amount(tax),
+            ]
+
+        for code in BOX_ORDER:
+            revenue, tax = amounts["boxes"].get(code, (0, 0))
+            table.append(row(code, BOX_LABELS[code], tax, revenue))
+        table.append(row("5a", _("Verschuldigde btw"), amounts["owed"]))
+        table.append(row("5b", _("Voorbelasting"), amounts["input_vat"]))
+        if amounts.get("reverse_charged"):
+            # Without a box code: it is part of 5b, as in the report's CSV.
+            table.append(row("", _("waarvan verlegd"), amounts["reverse_charged"]))
+    return labels(export_format.VAT_FILING_COLUMNS), table
+
+
 def pdf_folder(kind: str) -> str:
     return {
         "invoice": pgettext("export folder", "facturen"),
@@ -415,6 +455,9 @@ def write_zip(file, year: int | None) -> None:
     trips_header, trips_table = _trips(year)
     if trips_table:
         tables.append((pgettext("export file", "kilometers"), trips_header, trips_table))
+    filings_header, filings_table = _vat_filings(year)
+    if filings_table:
+        tables.append((pgettext("export file", "btw-aangiftes"), filings_header, filings_table))
 
     with zipfile.ZipFile(file, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for stem, header, table in tables:

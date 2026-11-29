@@ -206,6 +206,18 @@ MILEAGE_COLUMNS = (
 )
 
 
+# Recorded VAT returns (#406): only exported, not read by the import yet
+# (product-owner agent 2026-11-29). The form of the report's own CSV.
+VAT_FILING_COLUMNS = (
+    Column("period", gettext_noop("periode"), required=True),
+    Column("filed_on", gettext_noop("vastgelegd op"), required=True),
+    Column("box", gettext_noop("rubriek"), required=True),
+    Column("description", gettext_noop("omschrijving")),
+    Column("revenue", gettext_noop("omzet")),
+    Column("vat", gettext_noop("btw")),
+)
+
+
 def expense_labels(columns, *, kor_enabled: bool) -> list[str]:
     """The header row of an expense file: its VAT column says "ter info"
     under the KOR, as on the expense page."""

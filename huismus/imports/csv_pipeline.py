@@ -46,7 +46,15 @@ from .csv_parse import (
     parse_invoices,
     parse_quotes,
 )
-from .csv_tables import CsvKind, Table, is_hours_csv, is_mileage_csv, is_unread_csv, read_table
+from .csv_tables import (
+    CsvKind,
+    Table,
+    is_hours_csv,
+    is_mileage_csv,
+    is_unread_csv,
+    is_vat_filings_csv,
+    read_table,
+)
 from .expenses import RECEIPT_SUFFIXES
 from .models import ImportRun
 from .sources import Export, ImportSourceError, files_in_upload
@@ -118,6 +126,12 @@ def _tables(export: Export, notes: list) -> dict[CsvKind, Table]:
             continue
         if is_csv and is_mileage_csv(path.name, content):
             notes.append(_("%(file)s: je ritten neemt Huismus nog niet mee.") % {"file": path.name})
+            continue
+        if is_csv and is_vat_filings_csv(path.name, content):
+            notes.append(
+                _("%(file)s: je vastgelegde btw-aangiftes neemt Huismus nog niet mee.")
+                % {"file": path.name}
+            )
             continue
         table = read_table(path.name, content) if is_csv else None
         if table is None:
