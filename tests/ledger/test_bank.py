@@ -133,6 +133,13 @@ def test_an_expense_from_a_line_goes_through_the_suspense_account_and_a_differen
     assert accounts.BANK not in totals
 
 
+def test_a_balance_without_an_iban_opens_no_account():
+    _balance(date(2026, 1, 1), 5000, date(2026, 1, 31), 5000, iban="")
+
+    assert _all() == {}
+    assert differences() == []
+
+
 def test_lines_without_an_account_go_on_bank_without_an_iban():
     _line(_statement(), date(2026, 1, 9), 700, iban="")
 
@@ -196,6 +203,37 @@ def test_two_pages_of_one_day_give_no_difference():
     assert differences() == []
 
 
+def test_two_pages_of_one_day_read_the_other_way_round_give_no_difference():
+    statement = _statement()
+    _balance(date(2026, 1, 5), 1300, date(2026, 1, 5), 1600)
+    _balance(date(2026, 1, 5), 1000, date(2026, 1, 5), 1300)
+    _line(statement, date(2026, 1, 5), 300)
+    _line(statement, date(2026, 1, 5), 300)
+
+    assert differences() == []
+
+
+def test_lines_of_a_file_before_the_first_balance_give_no_difference():
+    """A statement without balances (M29) before the first with them: its
+    lines are already in that statement's opening balance."""
+    statement = _statement()
+    _line(statement, date(2025, 12, 20), 400)
+    _balance(date(2026, 1, 1), 1400, date(2026, 1, 31), 1700)
+    _line(statement, date(2026, 1, 9), 300)
+
+    assert differences() == []
+
+
+def test_the_number_of_an_account_stays_when_another_comes():
+    _line(_statement(), date(2026, 1, 5), 100, iban=OTHER)
+    assert accounts.bank_accounts()[OTHER].number == "1201"
+
+    _balance(date(2026, 1, 1), 0, date(2026, 1, 31), 0)
+
+    assert accounts.bank_accounts()[OTHER].number == "1201"
+    assert accounts.bank_accounts()[IBAN].number == "1202"
+
+
 def test_a_year_statement_next_to_the_months_gives_no_difference():
     statement = _statement()
     _balance(date(2026, 1, 1), 1000, date(2026, 12, 31), 1500)
@@ -240,6 +278,18 @@ def test_the_bank_page_says_where_the_records_and_the_statement_differ(client): 
     ) in page
     assert f'href="/bank/?afschrift={february.pk}"' in page
     assert "Bekijk dat afschrift" in page
+
+
+def test_next_to_a_missing_statement_only_that_is_said(client):  # noqa: F811
+    statement = _statement()
+    _balance(date(2026, 1, 1), 1000, date(2026, 1, 31), 1000)
+    _balance(date(2026, 3, 1), 5000, date(2026, 3, 31), 5000)
+    _line(statement, date(2026, 3, 5), 1)
+
+    page = client.get("/bank/").text
+
+    assert 'id="saldo-gaten"' in page
+    assert 'id="saldo-verschil"' not in page
 
 
 def test_no_difference_no_notice(client):  # noqa: F811
