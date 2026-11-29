@@ -1,13 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.formats import date_format
 from django.utils.translation import gettext_lazy as _
+from django.views.decorators.http import require_POST
 from weasyprint import HTML
 
 from huismus.business.kor_limit import kor_limit_status
@@ -19,10 +20,19 @@ from huismus.expenses.models import Expense
 from huismus.mileage.listing import year_mileage
 from huismus.mileage.trips import DEDUCTION_SOURCE
 
+from .filing import (
+    FilingError,
+    changed_filings,
+    differences,
+    file_return,
+    filing_for,
+    overlapping_filing,
+    undo_filing,
+)
 from .icp import compute_icp
 from .icp_csv import header as icp_header
 from .icp_csv import rows as icp_rows
-from .periods import MONTH, QUARTER, YEAR, Period
+from .periods import MONTH, QUARTER, YEAR, Period, period_name
 from .profit_and_loss import compute_profit_and_loss
 from .vat_return import EXEMPT_NOTE, KOR_NOTE, NOT_COUNTED_TITLES, compute_vat_return
 from .vat_return_csv import header as vat_return_header
@@ -192,14 +202,6 @@ def profit_and_loss_csv(request):
     return csv_response(f"winst-en-verlies-{year}.csv", header, rows)
 
 
-def _period_name(period: Period) -> str:
-    if period.kind == QUARTER:
-        return _("%(quarter)se kwartaal %(year)s") % {"quarter": period.number, "year": period.year}
-    if period.kind == MONTH:
-        return date_format(period.first_day, "F Y")
-    return str(period.year)
-
-
 # The quarters as the VAT return under the KOR names them.
 QUARTER_MONTHS = [_("jan–mrt"), _("apr–jun"), _("jul–sep"), _("okt–dec")]
 
@@ -239,7 +241,7 @@ def vat_return(request):
             "kor_year": _kor_year(today) if report.kor_on else None,
             "report": report,
             "period": period,
-            "period_name": _period_name(period),
+            "period_name": period_name(period),
             "kor_note": EXEMPT_NOTE if Settings.load().vat_exempt else KOR_NOTE,
             "titles": NOT_COUNTED_TITLES,
             "show_icp": profile().shows_icp,
@@ -248,8 +250,59 @@ def vat_return(request):
                 (period.as_kind(MONTH), _("Maand")),
                 (period.as_kind(YEAR), _("Jaar")),
             ],
+            **({} if report.kor_on else _filing_context(period, today)),
         },
     )
+
+
+def _filing_context(period: Period, today) -> dict:
+    """ "Ik heb aangifte gedaan" and what follows from it (issue #377). Not
+    under the KOR: then there is no return (CLAUDE.md, hard rule 7)."""
+    filing = filing_for(period)
+    overlap = None if filing else overlapping_filing(period)
+    return {
+        "filing": filing,
+        "filing_differences": differences(filing, today=today) if filing else [],
+        "overlap": overlap,
+        "overlap_name": period_name(Period.parse(overlap.period, today=today)) if overlap else "",
+        # Whether the other recorded return holds this period, or this
+        # period holds it (a year around a quarter).
+        "overlap_holds_period": bool(overlap and overlap.first_day <= period.first_day),
+        # Only a finished period: you file once it's over.
+        "can_file": not filing and not overlap and period.last_day < today,
+        # The one notice for every way a change can come in (a form, the
+        # bank, an import, the AI connection): on every period.
+        "changed_elsewhere": [
+            (changed.period, period_name(Period.parse(changed.period, today=today)))
+            for changed in changed_filings(today=today)
+            if changed.period != str(period)
+        ],
+    }
+
+
+def _back_to_period(period: Period):
+    return redirect(f"{reverse('reports:vat_return')}?periode={period}")
+
+
+@login_required
+@require_POST
+def vat_return_file(request):
+    """ "Ik heb aangifte gedaan": keep the amounts of this period."""
+    period = Period.parse(request.POST.get("periode"), today=timezone.localdate())
+    try:
+        file_return(period, now=timezone.now())
+    except FilingError as error:
+        messages.error(request, str(error))
+    return _back_to_period(period)
+
+
+@login_required
+@require_POST
+def vat_return_undo(request):
+    """ "Ongedaan maken", from the confirmation dialog: forget the amounts."""
+    period = Period.parse(request.POST.get("periode"), today=timezone.localdate())
+    undo_filing(period)
+    return _back_to_period(period)
 
 
 @login_required
@@ -291,7 +344,7 @@ def icp(request):
         {
             "report": report,
             "period": period,
-            "period_name": _period_name(period),
+            "period_name": period_name(period),
             "kor_note": EXEMPT_NOTE_ICP if Settings.load().vat_exempt else KOR_NOTE_ICP,
             "belastingdienst_url": ICP_SOURCE,
             "show_icp": profile().shows_icp,
