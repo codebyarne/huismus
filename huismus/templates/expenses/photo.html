@@ -16,6 +16,7 @@ fields are one line of the ordinary form, the amount first.{% endcomment %}
 </div>
 
 {% form_errors form formset %}
+{% include "expenses/_filing_notice.html" %}
 
 <section class="card photo-shot" aria-label="{% translate 'Bonnetje' %}">
     {% blocktranslate with name=receipt.filename asvar receipt_label %}Bonnetje {{ name }}{% endblocktranslate %}

@@ -53,10 +53,13 @@ def test_te_doen_lists_what_waits_and_each_row_goes_where_you_solve_it(app, hist
         # #189: on a phone the first thing to do is in view without scrolling
         # (the notices above it come and go, so without them).
         app.evaluate("document.querySelector('.notices').style.display = 'none'")
-        row = late.first.bounding_box()
+        # The first row of any kind: since #406 a changed VAT return comes
+        # before the overdue invoices.
+        first = todo.locator(".todo-item").first.bounding_box()
         tabbar = app.locator(".tabbar").bounding_box()
-        assert row["y"] + row["height"] <= tabbar["y"], (row, tabbar)
+        assert first["y"] + first["height"] <= tabbar["y"], (first, tabbar)
         # A row is one target with an arrow; "te laat" keeps its wide button.
+        row = late.first.bounding_box()
         button = late.first.get_by_role("link", name="Herinnering sturen").bounding_box()
         assert button["width"] > row["width"] * 0.8, (button, row)
         draft.click()

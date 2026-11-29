@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 15:19+0100\n"
+"POT-Creation-Date: 2026-11-29 16:19+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -2453,6 +2453,22 @@ msgstr[0] "%(count)s betaling uit je bankafschrift wacht op je"
 msgstr[1] "%(count)s betalingen uit je bankafschrift wachten op je"
 
 msgid "Bevestig of kies de factuur of uitgave."
+msgstr ""
+
+#, python-format
+msgid "Veranderd sinds je aangifte: %(name)s"
+msgstr ""
+
+msgid "De bedragen zijn anders dan toen je je aangifte vastlegde."
+msgstr ""
+
+#, python-format
+msgid "Nog %(count)s aangifte veranderd"
+msgid_plural "Nog %(count)s aangiftes veranderd"
+msgstr[0] "Nog %(count)s aangifte veranderd"
+msgstr[1] "Nog %(count)s aangiftes veranderd"
+
+msgid "Ze staan bij Rapporten onder Btw-aangifte."
 msgstr ""
 
 #, python-format
@@ -6901,6 +6917,19 @@ msgid ""
 "ter informatie en telt nergens mee."
 msgstr ""
 
+#, python-format
+msgid ""
+"Je deed al aangifte over %(name)s. Sla je dit op, dan klopt die aangifte "
+"niet meer."
+msgstr ""
+
+msgid "Toch opslaan"
+msgstr ""
+
+#, python-format
+msgid "Deze uitgave valt in je aangifte over %(name)s."
+msgstr ""
+
 msgid "Regel"
 msgstr ""
 
@@ -7039,19 +7068,6 @@ msgid "Deze categorie heeft uitgaven"
 msgstr ""
 
 msgid "Begrepen"
-msgstr ""
-
-#, python-format
-msgid ""
-"Je deed al aangifte over %(name)s. Sla je dit op, dan klopt die aangifte "
-"niet meer."
-msgstr ""
-
-msgid "Toch opslaan"
-msgstr ""
-
-#, python-format
-msgid "Deze uitgave valt in je aangifte over %(name)s."
 msgstr ""
 
 #, python-format
@@ -8165,10 +8181,6 @@ msgid "Omzet per kwartaal in %(year)s"
 msgstr ""
 
 msgid "De omzet en btw uit je facturen en uitgaven, per rubriek."
-msgstr ""
-
-#, python-format
-msgid "Veranderd sinds je aangifte: %(name)s"
 msgstr ""
 
 #, python-format

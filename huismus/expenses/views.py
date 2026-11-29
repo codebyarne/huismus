@@ -251,6 +251,20 @@ def _back_to_bank(request):
     return redirect(_bank_url(request))
 
 
+def filing_notice(closed, expense, before) -> dict:
+    """What expenses/_filing_notice.html shows: "Toch opslaan" when a save
+    stopped for a recorded return (`closed`), else a quiet notice on an
+    expense in a recorded period. By before[0], the date as saved:
+    validating may have put the new date on the expense by now."""
+    in_filing = closed or (expense and filing.filing_covering(before[0]))
+    return {
+        "filing_warning": bool(closed),
+        "filing_name": (
+            filing.filing_name(in_filing, today=timezone.localdate()) if in_filing else ""
+        ),
+    }
+
+
 def _expense_form(request, expense):
     """The new and edit page: the expense and its lines."""
     # "Uitgave maken" from the tray used to open this page with
@@ -315,15 +329,11 @@ def _expense_form(request, expense):
     # Not saved: the change touches a recorded return ("Toch opslaan").
     # Else, on an expense in a recorded period, a quiet notice at the top
     # (by before[0]: expense.date may hold the new date by now).
-    in_filing = closed or (expense and filing.filing_covering(before[0]))
     context = {
         "form": form,
         "formset": formset,
         "expense": expense,
-        "filing_warning": bool(closed),
-        "filing_name": (
-            filing.filing_name(in_filing, today=timezone.localdate()) if in_filing else ""
-        ),
+        **filing_notice(closed, expense, before),
         "bank_line": bank_line,
         "bank_back_url": _bank_url(request) if bank_line else "",
         # The bank line this expense was paid with, for "Afgeschreven op".
