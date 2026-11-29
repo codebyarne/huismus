@@ -23,7 +23,7 @@ from huismus.documents.drafts import create_credit_note, delete_draft
 from huismus.documents.issuing import issue
 from huismus.documents.models import Document
 from huismus.documents.reopening import reopen
-from huismus.documents.totals import line_total_cents
+from huismus.documents.totals import compute_totals, line_total_cents
 from huismus.hours.entries import period_total
 from huismus.hours.invoicing import (
     PER_DAY,
@@ -198,6 +198,35 @@ class TestLinesAddUp(TestCase):
             line_total_cents(line.hours, line.rate_cents) for line in proposal.lines
         ]
         assert proposal.hours_page_cents == period_total((row[1], row[2]) for row in rows)[1]
+
+    @settings(max_examples=40, deadline=None)
+    @given(
+        st.lists(
+            st.tuples(
+                st.integers(min_value=1, max_value=28),
+                st.decimals(min_value="0.01", max_value="24", places=2),
+                st.sampled_from([9000, 7500, 3333, 1]),
+            ),
+            min_size=1,
+            max_size=12,
+        ),
+        st.sampled_from([PER_DAY, PER_DESCRIPTION]),
+    )
+    def test_the_draft_stores_what_its_saved_lines_add_up_to(self, rows, per):
+        # The draft gets its totals from the proposal, in one insert for
+        # the lines (#395): the same as compute_totals() of what is saved.
+        contact = Contact.objects.create(company_name="Studio Noordlicht")
+        for day, hours, rate in rows:
+            _entry(contact, day, hours, rate=rate)
+
+        invoice = create_invoice(contact, NOVEMBER, per)
+
+        invoice.refresh_from_db()
+        lines = list(invoice.lines.all())
+        totals = compute_totals(lines, prices_include_vat=invoice.prices_include_vat)
+        assert [line.line_total_cents for line in lines] == totals.line_totals_cents
+        stored = (invoice.subtotal_cents, invoice.tax_cents, invoice.total_cents)
+        assert stored == (totals.subtotal_cents, totals.tax_cents, totals.total_cents)
 
 
 # --- the draft ----------------------------------------------------------------
