@@ -59,7 +59,7 @@ flowchart TB
         MCP["geen modellen<br/>(MCP op /mcp)"]
     end
     subgraph reports
-        YearOverview["geen modellen<br/>(jaaroverzicht, alleen lezen)"]
+        VatFiling["VatFiling<br/>(vastgelegde btw-aangifte)"]
     end
     User(["Django User"])
 
@@ -143,7 +143,7 @@ uit het diagram haalt:
 | `expenses` | Uitgaven met regels (elk een eigen categorie, zoals in Moneybird), categorieën, bonnetjes, en de bonnetjesmap die bonnetjes van onderweg ophaalt. | `models.py`, `lines.py` (de regels en het totaal van een uitgave), `receipts.py`, `inbox.py` (de bonnetjesmap) |
 | `hours` | Uren per klant, met datum, omschrijving en tarief: de lijst per week met het snelle formulier, wijzigen en verwijderen. | `entries.py` (uren lezen, het bedrag), `listing.py` (weken en totalen), `views.py` |
 | `mileage` | Zakelijke ritten: de lijst per maand met het snelle formulier, wijzigen en verwijderen, en het totaal per jaar voor het jaaroverzicht. | `trips.py` (kilometers lezen en tonen), `listing.py` (maanden en totalen), `views.py` |
-| `reports` | Rapporten, nu alleen het jaaroverzicht: omzet, kosten en winst per kwartaal en per categorie, de KOR-grens, CSV. Alleen lezen. | `year_overview.py`, `views.py` |
+| `reports` | Rapporten: jaaroverzicht, winst en verlies, btw-aangifte en opgaaf ICP, met CSV. Ze lezen alleen, behalve "Ik heb aangifte gedaan": dat legt de bedragen van een periode vast en zegt later wat er veranderd is (#377). | `year_overview.py`, `vat_return.py`, `filing.py` (vastgelegde aangiftes), `views.py` |
 | `imports` | De Moneybird-import: herkennen, inlezen, proefdraai, doorvoeren, en bewaren wat er in de export stond. | `pipeline.py`, `detect.py`, `columns.py` (waar elke kolom heen gaat), `archive.py` (ruwe rijen en de originele export), `contacts.py`, `invoices.py`, `quotes.py`, `expenses.py` (inkomende documenten → uitgaven met bonnetjes), `commit.py`, `staging.py` |
 | `assistants` | De koppeling met AI-assistenten via MCP op `/mcp`, en de pagina Instellingen → AI-assistenten. | `protocol.py`, `tools.py`, `key.py`, `views.py` |
 
@@ -153,8 +153,8 @@ tests):
 | App | Gebruikt |
 | --- | --- |
 | `contacts` | `core`, `business`, `documents` |
-| `documents` | `core`, `business`, `contacts` |
-| `expenses` | `core`, `documents` |
+| `documents` | `core`, `business`, `contacts`, `reports` (waarschuwen in een vastgelegde btw-periode) |
+| `expenses` | `core`, `documents`, `reports` (waarschuwen in een vastgelegde btw-periode) |
 | `hours` | `core`, `business`, `contacts`, `documents` |
 | `mileage` | `core`, `documents` (de afronding van een factuurregel, voor het bedrag per kilometer) |
 | `reports` | `core`, `business`, `documents`, `expenses`, `mileage` |
