@@ -8,9 +8,8 @@ Gelezen op 29 november 2026.
 
 ## 1. De bron: RGS 3.8
 
-RGS is het Referentie GrootboekSchema, het standaardschema van rekeningen dat
-accountants, softwaremakers en de Belastingdienst gebruiken. Huismus gebruikt de
-definitieve versie 3.8:
+RGS is het Referentie Grootboekschema: een vaste lijst rekeningen met een code
+per rekening. Huismus gebruikt de definitieve versie 3.8:
 
 - [Definitieve versie RGS 3.8](https://www.referentiegrootboekschema.nl/definitieve-versie-rgs-38),
   met het bestand `RGS 3.8-def.xlsx`:
@@ -79,12 +78,20 @@ Rekeningen die Huismus zelf beheert. De omschrijving is de kolom
 | 0500 | Eigen vermogen | BEivKapOnd | Ondernemingsvermogen exclusief fiscale reserves fiscaal | nog niet (#160, #110) |
 | 0510 | Privé-opnamen | BEivKapPro | Privé-opnamen | nog niet (#160) |
 | 0520 | Privé-stortingen | BEivKapPrs | Privé-stortingen | nog niet (#160) |
+| 0590 | Resultaat lopend jaar | BEivOreRvh | Resultaat van het boekjaar | nog niet (#110) |
 | 1100 | Debiteuren | BVorDebHad | Handelsdebiteuren nominaal | facturen, creditnota's, betalingen |
 | 1200 | Bank | BLimBanRba | Rekening-courant bank | betalingen, uitgaven |
 | 1290 | Beginbalans, nog in te delen | BVorTusTov | Tussenrekeningen overig | beginbalans in de auditfile |
 | 1600 | Crediteuren | BSchCreHac | Handelscrediteuren nominaal | nog niet (#398) |
 | 40001 en verder | de naam van de uitgavencategorie | WBedAlkOal | Algemene kosten | uitgaven |
 | 4999 | Kosten zonder categorie | WBedAlkOal | Algemene kosten | uitgaven |
+
+De code van "Resultaat lopend jaar" is een aanname: hij staat in de selectie
+EZ/VOF, maar onder de overige reserves. #110 kijkt hem na (product-owner-agent
+2026-11-29).
+
+Geen andere RGS-groep dan die in sectie 2 krijgt een soort. Komt er een code uit
+een nieuwe groep bij, dan staat de soort eerst hier.
 
 Een kostenrekening krijgt haar nummer van de categorie zelf (4, dan het
 nummer van de categorie in vier cijfers). Zo blijft het nummer gelijk als je

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The chart of accounts (issue #397): the accounts Huismus keeps itself,
 and an account per expense category. Every account has a code from the
-Referentie GrondslagenSchema (RGS 3.8) and a kind, which follows from that
+Referentie Grootboekschema (RGS 3.8) and a kind, which follows from that
 code. Sources: docs/rgs.md and docs/auditfile.md, section 3."""
 
 from dataclasses import dataclass
@@ -99,6 +99,7 @@ CREDITORS = "1600"
 EQUITY = "0500"
 PRIVATE_WITHDRAWALS = "0510"
 PRIVATE_DEPOSITS = "0520"
+RESULT = "0590"
 REVENUE_ELSEWHERE = "8090"
 NO_CATEGORY = "4999"
 # The VAT to pay and the revenue per box of the VAT return.
@@ -106,12 +107,15 @@ VAT_TO_PAY = {"1a": "1510", "1b": "1520", "2a": "1530", "4a": "1540", "4b": "155
 REVENUE = {"1a": "8010", "1b": "8020", "1e": "8050", "3b": "8080"}
 
 # docs/auditfile.md, section 3, and docs/rgs.md; the RGS codes from RGS 3.8.
-# Equity, private withdrawals and deposits and creditors have no bookings
-# yet: they are for #160 and #398, which book on them.
+# Equity, private withdrawals and deposits, the result and creditors have
+# no bookings yet: they are for #160, #110 and #398, which book on them.
 FIXED_ACCOUNTS = [
     (EQUITY, gettext_lazy("Eigen vermogen"), "BEivKapOnd"),
     (PRIVATE_WITHDRAWALS, gettext_lazy("Privé-opnamen"), "BEivKapPro"),
     (PRIVATE_DEPOSITS, gettext_lazy("Privé-stortingen"), "BEivKapPrs"),
+    # In the EZ/VOF selection, but under "overige reserves": an assumption
+    # for #110 to check (product-owner agent 2026-11-29, docs/rgs.md).
+    (RESULT, gettext_lazy("Resultaat lopend jaar"), "BEivOreRvh"),
     (DEBTORS, gettext_lazy("Debiteuren"), "BVorDebHad"),
     (BANK, gettext_lazy("Bank"), "BLimBanRba"),
     (OPENING_SUSPENSE, gettext_lazy("Beginbalans, nog in te delen"), "BVorTusTov"),

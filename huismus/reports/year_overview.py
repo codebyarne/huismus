@@ -32,7 +32,7 @@ from django.utils.translation import gettext_lazy as _
 
 from huismus.business.models import Settings
 from huismus.documents.models import Document
-from huismus.expenses.models import Expense, ExpenseLine, VatRate
+from huismus.expenses.models import Expense, ExpenseCategory, ExpenseLine, VatRate
 
 # The rates whose VAT is in what was paid, and so is input VAT without the
 # KOR. Reverse charge isn't: the supplier charged none. A line with one of
@@ -110,9 +110,11 @@ def _revenue_by_month(year: int) -> list[int]:
     return [invoices.get(month, 0) - credit_notes.get(month, 0) for month in range(1, 13)]
 
 
-def _totals_by_category(lines, amount_field: str = "amount_cents") -> dict[str | None, int]:
-    rows = lines.values("category__name").annotate(total=Sum(amount_field))
-    return {row["category__name"]: row["total"] or 0 for row in rows}
+def _totals_by_category(lines, amount_field: str = "amount_cents") -> dict[int | None, int]:
+    """Per category id, so two categories with the same name stay apart,
+    as their accounts do in the ledger (huismus/ledger)."""
+    rows = lines.order_by().values("category_id").annotate(total=Sum(amount_field))
+    return {row["category_id"]: row["total"] or 0 for row in rows}
 
 
 def compute_year_overview(year: int) -> YearOverview:
@@ -143,18 +145,28 @@ def compute_year_overview(year: int) -> YearOverview:
 
     # Per line: an expense can have lines in more than one category. Gross
     # per category, then without the KOR minus its input VAT, as above.
-    gross_by_category = _totals_by_category(ExpenseLine.objects.filter(expense__date__year=year))
+    year_lines = ExpenseLine.objects.filter(expense__date__year=year)
+    gross_by_category = _totals_by_category(year_lines)
+    # What the lines of an expense leave of its amount (only an import has
+    # that) is without a category, as in the ledger: so the categories
+    # always add up to the costs. It can be below zero.
+    rest = sum(expense_totals.values()) - sum(gross_by_category.values())
+    if rest:
+        gross_by_category[None] = gross_by_category.get(None, 0) + rest
     input_vat_by_category = (
         _totals_by_category(input_vat_lines, "vat_info_cents") if shows_input_vat else {}
+    )
+    names = dict(
+        ExpenseCategory.objects.filter(pk__in=list(gross_by_category)).values_list("pk", "name")
     )
     by_category = sorted(
         (
             CategoryTotal(
-                name=name or str(_("Zonder categorie")),
-                amount_cents=gross - input_vat_by_category.get(name, 0),
-                uncategorised=name is None,
+                name=names[pk] if pk is not None else str(_("Zonder categorie")),
+                amount_cents=gross - input_vat_by_category.get(pk, 0),
+                uncategorised=pk is None,
             )
-            for name, gross in gross_by_category.items()
+            for pk, gross in gross_by_category.items()
         ),
         key=lambda category: -category.amount_cents,
     )

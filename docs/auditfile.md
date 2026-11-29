@@ -115,7 +115,7 @@ Verplicht volgens het XSD, en wat Huismus erin zet:
 
 ## 3. Rekeningschema
 
-Een vast schema, met per rekening een code uit het Referentie GrootboekSchema
+Een vast schema, met per rekening een code uit het Referentie Grootboekschema
 (RGS). Bron: de definitieve versie
 [RGS 3.8](https://www.referentiegrootboekschema.nl/definitieve-versie-rgs-38),
 bestand `RGS 3.8-def.xlsx` (sha256
@@ -145,9 +145,13 @@ bestand `RGS 3.8-def.xlsx` (sha256
 
 Soort: B = balans, P = winst en verlies (`accTp`). Elke uitgavencategorie
 krijgt een eigen rekening, in de volgorde van de lijst. Het nummer komt van de
-categorie zelf, zodat het over de jaren gelijk blijft (`docs/rgs.md`, sectie 3).
+categorie zelf (4, dan het nummer van de categorie in vier cijfers), zodat het
+over de jaren gelijk blijft (`docs/rgs.md`, sectie 3). Vóór het grootboek waren het
+4001, 4002 en verder, op volgorde van de lijst: een eerdere auditfile heeft dus
+andere nummers voor dezelfde categorie.
 Het rekeningschema is dat van het grootboek (`huismus/ledger/`, issue #397);
-daar staan ook eigen vermogen, privé-opnamen, privé-stortingen en crediteuren,
+daar staan ook eigen vermogen, privé-opnamen, privé-stortingen, resultaat lopend
+jaar en crediteuren,
 nog zonder boekingen (`docs/rgs.md`). Categorieën zijn
 namen die de gebruiker kiest; een RGS-code per naam zou een gok zijn, dus
 krijgen ze allemaal "Algemene kosten" en deelt de boekhouder in
