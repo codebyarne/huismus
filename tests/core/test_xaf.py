@@ -22,6 +22,7 @@ from huismus.documents.models import Document, DocumentLine, Payment
 from huismus.documents.reopening import reopen
 from huismus.expenses.lines import ExpenseLineInput, create_expense
 from huismus.expenses.models import Expense, ExpenseCategory
+from huismus.ledger import accounts
 from huismus.reports.periods import YEAR, Period
 from huismus.reports.vat_return import compute_vat_return
 from huismus.reports.year_overview import compute_year_overview
@@ -146,7 +147,7 @@ def test_revenue_and_costs_are_the_year_overviews(kor):
     costs = sum(balances[account] for account in _cost_accounts(root))
     assert revenue == overview.revenue_cents
     assert costs == overview.expenses_cents
-    assert balances.get(xaf.INPUT_VAT, 0) == (
+    assert balances.get(accounts.INPUT_VAT, 0) == (
         overview.input_vat_cents + (0 if kor else 1050)  # plus the reverse charged VAT
     )
 
@@ -186,9 +187,9 @@ def test_vat_per_box_is_the_vat_returns():
             assert -balances.get(tax_account, 0) == boxes[code].tax_cents, code
     for code, tax_account in [("2a", "1530"), ("4a", "1540"), ("4b", "1550")]:
         assert -balances.get(tax_account, 0) == boxes[code].tax_cents, code
-    assert balances[xaf.INPUT_VAT] == vat_return.input_vat_cents
+    assert balances[accounts.INPUT_VAT] == vat_return.input_vat_cents
     owed = -sum(balances.get(account, 0) for account in ("1510", "1520", "1530", "1540", "1550"))
-    assert owed - balances[xaf.INPUT_VAT] == vat_return.balance_cents
+    assert owed - balances[accounts.INPUT_VAT] == vat_return.balance_cents
 
 
 def test_under_the_kor_no_vat_on_expenses_and_kor_invoices_have_no_box():
@@ -201,7 +202,7 @@ def test_under_the_kor_no_vat_on_expenses_and_kor_invoices_have_no_box():
 
     assert balances["8090"] == -50000
     assert balances["4999"] == 1210
-    assert xaf.INPUT_VAT not in balances
+    assert accounts.INPUT_VAT not in balances
 
 
 def test_a_credit_note_turns_the_invoice_around():
@@ -210,7 +211,7 @@ def test_a_credit_note_turns_the_invoice_around():
 
     balances = _balances(_parse(2025))
 
-    assert balances[xaf.DEBTORS] == 0
+    assert balances[accounts.DEBTORS] == 0
     assert balances["8010"] == 0
     assert balances["1510"] == 0
 
@@ -234,7 +235,7 @@ def test_an_import_without_vat_per_rate_goes_on_the_accounts_without_a_box():
 
     balances = _balances(_parse(2025))
 
-    assert balances[xaf.DEBTORS] == 10891
+    assert balances[accounts.DEBTORS] == 10891
     assert balances["8090"] == -9000
     assert balances["1590"] == -1891
 
@@ -245,8 +246,8 @@ def test_payments_go_from_debtors_to_the_bank():
 
     balances = _balances(_parse(2025))
 
-    assert balances[xaf.BANK] == 12100
-    assert balances[xaf.DEBTORS] == 0
+    assert balances[accounts.BANK] == 12100
+    assert balances[accounts.DEBTORS] == 0
 
 
 def test_the_opening_balance_is_what_was_open_on_january_first():
@@ -257,10 +258,10 @@ def test_the_opening_balance_is_what_was_open_on_january_first():
 
     previous, current = _parse(2024), _parse(2025)
 
-    assert _opening(current) == {xaf.DEBTORS: 10000, xaf.OPENING_SUSPENSE: -10000}
+    assert _opening(current) == {accounts.DEBTORS: 10000, accounts.OPENING_SUSPENSE: -10000}
     assert _opening(previous) == {}
     # The opening is the end of the year before.
-    assert _balances(previous)[xaf.DEBTORS] == 10000
+    assert _balances(previous)[accounts.DEBTORS] == 10000
     opening = current.find(".//x:openingBalance", NS)
     assert opening.findtext("x:totalDebit", namespaces=NS) == "100.00"
     assert opening.findtext("x:totalCredit", namespaces=NS) == "100.00"
@@ -274,7 +275,7 @@ def test_drafts_and_reopened_documents_are_left_out():
     reopen(_invoice(lines=((1, 77700, 2100),)))
     _invoice(lines=((1, 10000, 2100),))
 
-    assert _balances(_parse(2025))[xaf.DEBTORS] == 12100
+    assert _balances(_parse(2025))[accounts.DEBTORS] == 12100
 
 
 def test_customers_are_relations_and_the_supplier_is_in_the_description():
@@ -343,7 +344,7 @@ def test_an_import_whose_total_is_not_subtotal_plus_vat_still_closes():
 
     balances = _balances(_parse(2025))
 
-    assert balances[xaf.DEBTORS] == 10891
+    assert balances[accounts.DEBTORS] == 10891
     assert balances["8090"] == -9000
     assert balances["1590"] == -1891
 
@@ -355,7 +356,7 @@ def test_an_expense_whose_lines_fall_short_puts_the_rest_without_a_category():
     balances = _balances(_parse(2025))
 
     assert balances["4999"] == 1500
-    assert balances[xaf.BANK] == -1500
+    assert balances[accounts.BANK] == -1500
     assert compute_year_overview(2025).expenses_cents == 1500
 
 

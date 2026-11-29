@@ -27,18 +27,16 @@ De pagina noemt geen publicatiedatum.
 Elke rekening heeft een soort. Die volgt uit de RGS-code: de eerste vier
 letters zijn de groep op niveau 2 van RGS. Zo hoeft niemand de soort apart in
 te vullen, en past hij altijd bij de code (`huismus/ledger/accounts.py`,
-`KIND_BY_GROUP`).
+`KIND_BY_GROUP`). Alleen de groepen hieronder hebben een soort: Huismus geeft
+geen code uit een andere groep. Een test houdt deze tabel gelijk aan de code.
 
 | Groep | Omschrijving in RGS 3.8 | Soort in Huismus |
 |---|---|---|
 | BIva | Immateriële vaste activa | Vaste activa |
 | BMva | Materiële vaste activa | Vaste activa |
-| BVas | Vastgoedbeleggingen | Vaste activa |
 | BFva | Financiële vaste activa | Vaste activa |
 | BVrd | Voorraden | Vlottende activa |
-| BPro | Onderhanden projecten (activa) | Vlottende activa |
 | BVor | Vorderingen | Vlottende activa |
-| BEff | Effecten (kortlopend) | Vlottende activa |
 | BLim | Liquide middelen | Vlottende activa |
 | BEiv | Groepsvermogen - Eigen vermogen - Kapitaal | Eigen vermogen |
 | BVrz | Voorzieningen | Voorzieningen |
@@ -46,24 +44,10 @@ te vullen, en past hij altijd bij de code (`huismus/ledger/accounts.py`,
 | BSch | Kortlopende schulden | Kortlopende schulden |
 | WOmz | Netto-omzet | Omzet |
 | WKpr | Kostprijs van de omzet | Kostprijs van de omzet |
-| WWiv | Wijziging voorraden | Kostprijs van de omzet |
-| WPer | Lasten uit hoofde van personeelsbeloningen | Kosten |
 | WAfs | Afschrijvingen op immateriële en materiële vaste activa | Kosten |
-| WWvi | Waardeveranderingen van immateriële en materiële vaste activa en vastgoedbeleggingen | Kosten |
-| WBwv | Overige waardeveranderingen | Kosten |
 | WBed | Overige bedrijfskosten | Kosten |
-| WVkf | Verkoopkosten | Kosten |
-| WAkf | Algemene beheerskosten | Kosten |
 | WOvb | Overige bedrijfsopbrengsten | Overige baten en lasten |
-| WOvt | Opbrengst van vorderingen die tot de vaste activa behoren en van effecten | Overige baten en lasten |
-| WVhe | Vrijval herwaarderingsreserve | Overige baten en lasten |
-| WWfa | Waardeveranderingen van financiële vaste activa en van effecten | Overige baten en lasten |
 | WFbe | Financiële baten en lasten | Overige baten en lasten |
-| WBel | Belastingen | Overige baten en lasten |
-| WRed | Aandeel in resultaat van ondernemingen waarin wordt deelgenomen | Overige baten en lasten |
-| WAad | Aandeel derden | Overige baten en lasten |
-| WNer | Nettoresultaat | Overige baten en lasten |
-| WMfo | Mutatie fiscale oudedagsreserve | Overige baten en lasten |
 
 Een B-code staat op de balans, een W-code op de winst-en-verliesrekening.
 
@@ -91,7 +75,7 @@ EZ/VOF, maar onder de overige reserves. #110 kijkt hem na (product-owner-agent
 2026-11-29).
 
 Geen andere RGS-groep dan die in sectie 2 krijgt een soort. Komt er een code uit
-een nieuwe groep bij, dan staat de soort eerst hier.
+een nieuwe groep bij, dan staat de soort eerst daar.
 
 Een kostenrekening krijgt haar nummer van de categorie zelf (4, dan het
 nummer van de categorie in vier cijfers). Zo blijft het nummer gelijk als je
@@ -114,8 +98,9 @@ de btw op uitgaven nergens: de kosten zijn bruto en er is geen voorbelasting.
 Elke boeking sluit: debet is credit. Een boeking die niet sluit, is een fout in
 Huismus; dan maakt Huismus geen auditfile en geen winst-en-verliesrekening.
 
-De auditfile (`huismus/core/xaf.py`) en de winst-en-verliesrekening
-(`huismus/reports/profit_and_loss.py`) lezen uit hetzelfde grootboek. De tests
+Het jaaroverzicht (`huismus/reports/year_overview.py`), en daarmee de
+winst-en-verliesrekening, en de auditfile (`huismus/core/xaf.py`) lezen uit
+hetzelfde grootboek. De tests
 houden het grootboek gelijk aan het jaaroverzicht en het btw-aangifterapport,
 met de KOR aan en uit, ook over negen jaar nepdata.
 
