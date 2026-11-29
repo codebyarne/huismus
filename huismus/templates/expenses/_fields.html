@@ -17,7 +17,7 @@ their sum, computed when saving (huismus/expenses/lines.py).{% endcomment %}
     <template data-formset-empty="lines">{% include "expenses/_line_form.html" with line_form=formset.empty_form %}</template>
     <div class="row">
         <button type="submit" name="regel_toevoegen" value="1" class="btn btn-ghost btn-sm" data-formset-add="lines"><svg class="i i-sm" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Regel toevoegen" %}</button>
-        {% if expense %}<span class="spacer"></span><span>{% translate "Totaal" %} <strong class="amount">{{ expense.amount_cents|money }}</strong></span>{% endif %}
+        {% if expense and not form.is_bound %}<span class="spacer"></span><span>{% translate "Totaal" %} <strong class="amount">{{ expense.amount_cents|money }}</strong></span>{% endif %}
     </div>
 </div>
 {% comment %}Without the KOR the VAT counts (SPEC.md M21): no "ter info" then (#96).{% endcomment %}
