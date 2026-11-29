@@ -64,7 +64,8 @@ It holds your customers, your invoices and credit notes, the payments and
 your expenses, booked on a fixed chart of accounts. Revenue and costs are
 the same as on the year overview. If you charge VAT, the VAT per box is the
 same as on the VAT return report. Each expense category gets an account of
-its own, with the category's name.
+its own, with the category's name, a fixed number and the type of cost you
+chose for it (see [Categories](uitgaven.en.md#categories)).
 
 What isn't in it, because Huismus doesn't keep track of it:
 

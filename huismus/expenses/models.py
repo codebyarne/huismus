@@ -36,6 +36,10 @@ class ExpenseCategory(TimestampedModel):
 
     name = models.CharField(_("naam"), max_length=100)
     sort_order = models.PositiveSmallIntegerField(_("sorteervolgorde"), default=0)
+    # The code of its account in the ledger (issue #397), chosen from
+    # huismus.ledger.rgs.COST_CODES. Empty: Huismus's suggestion for the
+    # name (rgs.code_of), which follows the name when it changes.
+    rgs_code = models.CharField(_("soort kosten"), max_length=20, blank=True)
     # The expense Huismus made this category for while reading its receipt
     # (expenses.reading): that expense says "Nieuwe categorie: …" until the
     # user has checked it. Empty for every category a person made.

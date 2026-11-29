@@ -13,6 +13,8 @@ from django.utils.translation import gettext_lazy
 
 from huismus.expenses.models import ExpenseCategory
 
+from . import rgs
+
 
 class Kind(models.TextChoices):
     FIXED_ASSETS = "fixed_assets", gettext_lazy("Vaste activa")
@@ -119,8 +121,7 @@ FIXED_ACCOUNTS = [
     ("8080", gettext_lazy("Omzet 3b binnen de EU"), "WOmzNodOdi"),
     (REVENUE_ELSEWHERE, gettext_lazy("Omzet, niet in een rubriek"), "WOmzNoo"),
 ]
-# Every cost account: a category is a name the user chose, so no RGS code
-# of its own (product-owner agent 2026-11-23).
+# The costs without a category: Algemene kosten.
 COSTS_RGS = "WBedAlkOal"
 
 
@@ -136,7 +137,7 @@ def chart() -> list[Account]:
     of the list, then the costs without a category."""
     accounts = [Account(number, str(name), rgs) for number, name, rgs in FIXED_ACCOUNTS]
     accounts += [
-        Account(category_account(category), category.name[:255], COSTS_RGS)
+        Account(category_account(category), category.name[:255], rgs.code_of(category))
         for category in ExpenseCategory.objects.order_by("sort_order", "name", "pk")
     ]
     accounts.append(Account(NO_CATEGORY, _("Kosten zonder categorie"), COSTS_RGS))

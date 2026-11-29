@@ -36,6 +36,15 @@
                         <label class="sr-only" for="cat-{{ category.pk }}-name">{% translate "Naam" %}</label>
                         <input id="cat-{{ category.pk }}-name" form="cat-{{ category.pk }}" class="input input-sm" name="name" value="{{ edit_form.name.value|default:'' }}" required autofocus{% if edit_form.name.errors %} aria-invalid="true"{% endif %}>
                         {% for error in edit_form.name.errors %}<p class="error"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg>{{ error }}</p>{% endfor %}
+                        {% comment %}The RGS code of its account (issue #397): the empty choice is Huismus's suggestion for the name.{% endcomment %}
+                        <div class="field" style="margin-top:var(--s-3)">
+                            <label class="label" for="cat-{{ category.pk }}-rgs">{{ edit_form.rgs_code.label }}</label>
+                            <select id="cat-{{ category.pk }}-rgs" form="cat-{{ category.pk }}" class="select input-sm" name="rgs_code" aria-describedby="cat-{{ category.pk }}-rgs-help"{% if edit_form.rgs_code.errors %} aria-invalid="true"{% endif %}>
+                                {% for value, text in edit_form.rgs_code.field.choices %}<option value="{{ value }}"{% if value == edit_form.rgs_code.value|default:"" %} selected{% endif %}>{{ text }}</option>{% endfor %}
+                            </select>
+                            <p class="help" id="cat-{{ category.pk }}-rgs-help">{{ edit_form.rgs_code.help_text }}</p>
+                            {% for error in edit_form.rgs_code.errors %}<p class="error"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg>{{ error }}</p>{% endfor %}
+                        </div>
                     </td>
                     <td data-cell="order" class="r">
                         <label class="sr-only" for="cat-{{ category.pk }}-order">{% translate "Volgorde" %}</label>
