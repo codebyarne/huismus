@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 22:24+0100\n"
+"POT-Creation-Date: 2026-11-29 22:28+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -607,6 +607,18 @@ msgstr ""
 "Statements for %(iban)s are missing: the balance doesn't match up %(count)s "
 "times. The first time is between %(end)s and %(start)s. Read in the "
 "statements for those periods."
+
+#, python-format
+msgid ""
+"Je boekhouding en je afschrift van %(iban)s verschillen %(difference)s. Het "
+"begint bij het afschrift van %(start)s t/m %(end)s: de regels daarin tellen "
+"niet op tot het saldo. Een betaling in een andere munt of een terugboeking "
+"leest Huismus niet als regel."
+msgstr ""
+"Your records and your statement for %(iban)s differ by %(difference)s. It "
+"starts at the statement of %(start)s to %(end)s: its lines don't add up to "
+"the balance. Huismus doesn't read a payment in another currency or a "
+"reversal as a line."
 
 #, python-format
 msgid ""
@@ -4653,6 +4665,9 @@ msgstr "Debtors"
 msgid "Beginbalans, nog in te delen"
 msgstr "Opening balance, to be allocated"
 
+msgid "Bankregels nog te verwerken"
+msgstr "Bank lines still to process"
+
 msgid "Btw 1a hoog tarief"
 msgstr "VAT 1a high rate"
 
@@ -4689,6 +4704,10 @@ msgstr "Revenue 3b within the EU"
 msgid "Omzet, niet in een rubriek"
 msgstr "Revenue, not in a box"
 
+#, python-format
+msgid "Bank %(iban)s"
+msgstr "Bank %(iban)s"
+
 msgid "Kosten zonder categorie"
 msgstr "Costs without a category"
 
@@ -4698,6 +4717,12 @@ msgstr "Payment %(number)s"
 
 msgid "Bedrag zonder uitgaveregel"
 msgstr "Amount without an expense line"
+
+msgid "Bankregel"
+msgstr "Bank line"
+
+msgid "Beginsaldo van het eerste afschrift"
+msgstr "Opening balance of the first statement"
 
 #, python-format
 msgid "Voorstel van Huismus: %(description)s"
@@ -5040,6 +5065,9 @@ msgstr ""
 
 msgid "Afschrift inlezen"
 msgstr "Read a statement"
+
+msgid "Bekijk dat afschrift"
+msgstr "View that statement"
 
 #, python-format
 msgid "Ingelezen · %(first)s t/m %(last)s"
@@ -11791,9 +11819,6 @@ msgstr ""
 #~ msgid_plural "%(count)s stonden al geboekt"
 #~ msgstr[0] "%(count)s already recorded"
 #~ msgstr[1] "%(count)s already recorded"
-
-#~ msgid "Van rekening %(iban)s."
-#~ msgstr "From account %(iban)s."
 
 #~ msgid ""
 #~ "Niets nieuws: alle bijschrijvingen in dit bestand waren al ingelezen."

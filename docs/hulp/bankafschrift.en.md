@@ -99,8 +99,11 @@ Does a statement start with another balance than the one before ended with?
 Then a statement is missing. Huismus says between which days. Import that
 statement too, and the warning goes away.
 
-Huismus doesn't add up the payments itself. The balance is always the amount
-your bank put on the statement.
+The balance is always the amount your bank put on the statement. Huismus does
+check whether the lines of each statement add up to that balance. If they
+don't, it says at which statement it starts, with a link to it. Usually there's
+a payment in another currency or a reversal in it: Huismus doesn't read those
+as a line. Is a statement missing? Then Huismus only says that.
 
 ## Undoing
 

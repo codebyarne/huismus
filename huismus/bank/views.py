@@ -28,6 +28,7 @@ from django.views.decorators.http import require_POST
 from huismus.core.templatetags.money import money
 from huismus.documents.models import Document
 from huismus.expenses.models import Expense
+from huismus.ledger import reconciliation
 
 from . import balances, expense_matching, reading
 from .expense_matching import OpenExpense
@@ -309,6 +310,33 @@ def gap_notices() -> list[str]:
     return notices
 
 
+def ledger_notices() -> list[dict]:
+    """One warning per account where the ledger's bank and the statement
+    differ (#397, part 3; product-owner agent 2026-11-29, point 8), with a
+    link to the statement where it starts. Not for an account with a
+    missing statement: gap_notices says that already."""
+    notices = []
+    for difference in reconciliation.differences():
+        text = _(
+            "Je boekhouding en je afschrift van %(iban)s verschillen %(difference)s. Het "
+            "begint bij het afschrift van %(start)s t/m %(end)s: de regels daarin tellen niet "
+            "op tot het saldo. Een betaling in een andere munt of een terugboeking leest "
+            "Huismus niet als regel."
+        ) % {
+            "iban": _grouped(difference.account_iban),
+            "difference": money(abs(difference.cents)),
+            "start": date_format(difference.opening_on, "SHORT_DATE_FORMAT"),
+            "end": date_format(difference.closing_on, "SHORT_DATE_FORMAT"),
+        }
+        url = (
+            f"{reverse('bank:statement')}?afschrift={difference.statement_id}"
+            if difference.statement_id
+            else ""
+        )
+        notices.append({"text": text, "url": url})
+    return notices
+
+
 # Niet herkend: which side (?kant=), and how many lines (?toon=), 20 more
 # per "Toon meer" (product-owner agent 2026-11-21, point 3).
 SHOW_STEP = 20
@@ -417,6 +445,7 @@ def statement_page(request):
                 {"balance": b, "iban": _grouped(b.account_iban)} for b in balances.latest()
             ],
             "gap_notices": gap_notices(),
+            "ledger_notices": ledger_notices(),
             "booked": booked,
             "to_do": to_do,
             "skipped_count": BankTransaction.objects.filter(state=State.SKIPPED).count(),

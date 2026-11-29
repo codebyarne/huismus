@@ -11,6 +11,7 @@ from django.db import models
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
+from huismus.bank.models import BankBalance, BankTransaction
 from huismus.expenses.models import ExpenseCategory
 
 from . import rgs as category_codes
@@ -81,6 +82,8 @@ class Account:
 DEBTORS = "1100"
 BANK = "1200"
 OPENING_SUSPENSE = "1290"
+# What a bank line was for passes through here (#397, part 3).
+BANK_SUSPENSE = "1291"
 INPUT_VAT = "1560"
 VAT_ELSEWHERE = "1590"
 CREDITORS = "1600"
@@ -94,6 +97,8 @@ NO_CATEGORY = "4999"
 VAT_TO_PAY = {"1a": "1510", "1b": "1520", "2a": "1530", "4a": "1540", "4b": "1550"}
 REVENUE = {"1a": "8010", "1b": "8020", "1e": "8050", "3b": "8080"}
 
+BANK_RGS = "BLimBanRba"
+
 # docs/auditfile.md, section 3, and docs/rgs.md; the RGS codes from RGS 3.8.
 # Equity, private withdrawals and deposits, the result and creditors have
 # no bookings yet: they are for #160, #110 and #398, which book on them.
@@ -105,8 +110,9 @@ FIXED_ACCOUNTS = [
     # for #110 to check (product-owner agent 2026-11-29, docs/rgs.md).
     (RESULT, gettext_lazy("Resultaat lopend jaar"), "BEivOreRvh"),
     (DEBTORS, gettext_lazy("Debiteuren"), "BVorDebHad"),
-    (BANK, gettext_lazy("Bank"), "BLimBanRba"),
+    (BANK, gettext_lazy("Bank"), BANK_RGS),
     (OPENING_SUSPENSE, gettext_lazy("Beginbalans, nog in te delen"), "BVorTusTov"),
+    (BANK_SUSPENSE, gettext_lazy("Bankregels nog te verwerken"), "BVorTusTbt"),
     ("1510", gettext_lazy("Btw 1a hoog tarief"), "BSchBepBtwOla"),
     ("1520", gettext_lazy("Btw 1b laag tarief"), "BSchBepBtwOlv"),
     ("1530", gettext_lazy("Btw 2a verlegd naar jou"), "BSchBepBtwOlw"),
@@ -132,10 +138,38 @@ def category_account(category: ExpenseCategory) -> str:
     return f"4{category.pk:04d}"
 
 
+def _grouped(iban: str) -> str:
+    return " ".join(iban[i : i + 4] for i in range(0, len(iban), 4))
+
+
+def bank_accounts() -> dict[str, Account]:
+    """An account per IBAN of a statement (#397, part 3), numbered 1201,
+    1202 … in the order Huismus first met them: a statement balance first,
+    then a line. "Bank" (1200) is for a payment or expense without a line."""
+    ibans: list[str] = []
+    for model in (BankBalance, BankTransaction):
+        for iban in (
+            model.objects.exclude(account_iban="")
+            .order_by("pk")
+            .values_list("account_iban", flat=True)
+        ):
+            if iban not in ibans:
+                ibans.append(iban)
+    return {
+        iban: Account(f"12{index:02d}", _("Bank %(iban)s") % {"iban": _grouped(iban)}, BANK_RGS)
+        for index, iban in enumerate(ibans, 1)
+    }
+
+
 def chart() -> list[Account]:
-    """Every account: the fixed ones, then one per category in the order
-    of the list, then the costs without a category."""
-    accounts = [Account(number, str(name), rgs) for number, name, rgs in FIXED_ACCOUNTS]
+    """Every account: the fixed ones with a bank account per IBAN after
+    Bank, then one per category in the order of the list, then the costs
+    without a category."""
+    accounts = []
+    for number, name, rgs in FIXED_ACCOUNTS:
+        accounts.append(Account(number, str(name), rgs))
+        if number == BANK:
+            accounts += bank_accounts().values()
     accounts += [
         Account(category_account(category), category.name[:255], category_codes.code_of(category))
         for category in ExpenseCategory.objects.order_by("sort_order", "name", "pk")

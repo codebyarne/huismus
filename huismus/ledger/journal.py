@@ -29,6 +29,7 @@ from datetime import date
 
 from django.utils.translation import gettext as _
 
+from huismus.bank.models import BankBalance, BankTransaction
 from huismus.business.models import Settings
 from huismus.documents.models import Document, Payment
 from huismus.expenses.models import INPUT_VAT_RATES, Expense, ExpenseCategory, VatRate
@@ -36,13 +37,16 @@ from huismus.reports.vat_return import PURCHASE_BOX_BY_RATE, customer_country, s
 
 from .accounts import (
     BANK,
+    BANK_SUSPENSE,
     DEBTORS,
     INPUT_VAT,
     NO_CATEGORY,
+    OPENING_SUSPENSE,
     REVENUE,
     REVENUE_ELSEWHERE,
     VAT_ELSEWHERE,
     VAT_TO_PAY,
+    bank_accounts,
     category_account,
 )
 
@@ -151,10 +155,18 @@ def _payment(payment) -> Transaction:
         document.number,
         invoice=document.number,
         lines=[
-            Line(BANK, cents),
+            Line(_paid_through(payment), cents),
             Line(DEBTORS, -cents, "", document.contact_id),
         ],
     )
+
+
+def _paid_through(payment_or_expense) -> str:
+    """Bank, or for a payment or expense booked from a bank line the
+    suspense account: the line itself books the bank of its IBAN (#397,
+    part 3), so the money isn't counted twice."""
+    has_line = getattr(payment_or_expense, "bank_transaction", None) is not None
+    return BANK_SUSPENSE if has_line else BANK
 
 
 def _purchase(expense, cost_account: dict, no_vat: bool) -> Transaction:
@@ -188,8 +200,47 @@ def _purchase(expense, cost_account: dict, no_vat: bool) -> Transaction:
     rest = expense.amount_cents - sum(line.amount_cents for line in expense_lines)
     if rest:
         lines.append(Line(NO_CATEGORY, rest, _("Bedrag zonder uitgaveregel")))
-    lines.append(Line(BANK, -expense.amount_cents))
+    lines.append(Line(_paid_through(expense), -expense.amount_cents))
     return transaction
+
+
+def _bank_line(line, bank_account: dict[str, str]) -> Transaction:
+    """A line of a statement: the bank of its IBAN against "Bankregels nog
+    te verwerken". What it paid (a payment, an expense) books the other side
+    of that account; a line nobody booked stays on it (until #160)."""
+    account = bank_account.get(line.account_iban, BANK)
+    return Transaction(
+        BANK_JOURNAL,
+        line.booked_on,
+        " – ".join(filter(None, [line.counterparty_name, line.description[:100]]))
+        or _("Bankregel"),
+        line.bank_reference or f"bank-{line.pk}",
+        lines=[Line(account, line.amount_cents), Line(BANK_SUSPENSE, -line.amount_cents)],
+    )
+
+
+def _opening_balance(balance, account: str) -> Transaction:
+    """The opening balance of the first statement of an account, on its
+    first day, against "Beginbalans, nog in te delen" (#126 gives it a
+    place)."""
+    return Transaction(
+        BANK_JOURNAL,
+        balance.opening_on,
+        _("Beginsaldo van het eerste afschrift"),
+        f"saldo-{balance.pk}",
+        lines=[
+            Line(account, balance.opening_cents),
+            Line(OPENING_SUSPENSE, -balance.opening_cents),
+        ],
+    )
+
+
+def _first_balances(first_day: date, last_day: date) -> list:
+    """Per account its first statement's balance, when it opens in the period."""
+    first = {}
+    for balance in BankBalance.objects.order_by("opening_on", "pk"):
+        first.setdefault(balance.account_iban, balance)
+    return [b for b in first.values() if first_day <= b.opening_on <= last_day]
 
 
 def issued():
@@ -199,9 +250,10 @@ def issued():
 
 def journal(first_day: date, last_day: date) -> list[Transaction]:
     """Every booking from `first_day` up to and including `last_day`:
-    sales by invoice date and number, then payments, then expenses, each
-    by date. A booking whose amounts are all 0 (an invoice of € 0) has no
-    lines. Raises UnbalancedBooking for a booking that doesn't close."""
+    sales by invoice date and number, then payments, expenses, the opening
+    balance of a first statement and the bank lines, each by date. A
+    booking whose amounts are all 0 (an invoice of € 0) has no lines.
+    Raises UnbalancedBooking for a booking that doesn't close."""
     sales = (
         issued()
         .filter(issue_date__range=(first_day, last_day))
@@ -210,11 +262,12 @@ def journal(first_day: date, last_day: date) -> list[Transaction]:
     )
     payments = (
         Payment.objects.filter(paid_on__range=(first_day, last_day), document__in=issued())
-        .select_related("document")
+        .select_related("document", "bank_transaction")
         .order_by("paid_on", "pk")
     )
     expenses = (
         Expense.objects.filter(date__range=(first_day, last_day))
+        .select_related("bank_transaction")
         .prefetch_related("lines")
         .order_by("date", "pk")
     )
@@ -224,6 +277,15 @@ def journal(first_day: date, last_day: date) -> list[Transaction]:
     transactions = [_sale(document) for document in sales]
     transactions += [_payment(payment) for payment in payments]
     transactions += [_purchase(expense, cost_account, no_vat) for expense in expenses]
+    bank_account = {iban: account.number for iban, account in bank_accounts().items()}
+    transactions += [
+        _opening_balance(balance, bank_account[balance.account_iban])
+        for balance in _first_balances(first_day, last_day)
+    ]
+    transactions += [
+        _bank_line(line, bank_account)
+        for line in BankTransaction.objects.filter(booked_on__range=(first_day, last_day))
+    ]
     for transaction in transactions:
         transaction.lines = [line for line in transaction.lines if line.cents]
         # Every booking closes by construction; one that doesn't is a bug,

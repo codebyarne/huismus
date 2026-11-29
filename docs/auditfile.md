@@ -132,6 +132,8 @@ bestand `RGS 3.8-def.xlsx` (sha256
 | 1100 | Debiteuren | B | BVorDebHad | Handelsdebiteuren nominaal |
 | 1200 | Bank | B | BLimBanRba | Rekening-courant bank |
 | 1290 | Beginbalans, nog in te delen | B | BVorTusTov | Tussenrekeningen overig |
+| 1201 en verder | Bank en de IBAN | B | BLimBanRba | Rekening-courant bank |
+| 1291 | Bankregels nog te verwerken | B | BVorTusTbt | Tussenrekeningen betalingen |
 | 1510 | Btw 1a hoog tarief | B | BSchBepBtwOla | 1a. Omzetbelasting leveringen/diensten belast met hoog tarief |
 | 1520 | Btw 1b laag tarief | B | BSchBepBtwOlv | 1b. Omzetbelasting leveringen/diensten belast met laag tarief |
 | 1530 | Btw 2a verlegd naar jou | B | BSchBepBtwOlw | 2a. Omzetbelasting leveringen/diensten waarbij de omzetbelasting naar u is verlegd |
@@ -181,8 +183,18 @@ uit de bedragen van een uitgave zoals de gebruiker ze invoerde (harde regel 7).
 |---|---|---|---|
 | Verkoop (`VK`) | factuur, op de factuurdatum | Debiteuren: totaal incl. btw | Omzet en btw per rubriek |
 | Verkoop (`VK`) | creditnota | andersom | |
-| Bank (`BNK`) | betaling, op de betaaldatum | Bank | Debiteuren |
-| Inkoop (`IK`) | uitgave, op de datum van de uitgave | Kosten per categorie, voorbelasting | Bank: het bruto bedrag |
+| Bank (`BNK`) | betaling, op de betaaldatum | Bank, of "Bankregels nog te verwerken" als hij van een bankregel komt | Debiteuren |
+| Inkoop (`IK`) | uitgave, op de datum van de uitgave | Kosten per categorie, voorbelasting | Bank, of "Bankregels nog te verwerken" als hij van een bankregel komt: het bruto bedrag |
+| Bank (`BNK`) | bankregel van een afschrift, op de boekdatum | Bank van die IBAN (bij geld erin) | "Bankregels nog te verwerken" (andersom bij geld eruit) |
+| Bank (`BNK`) | beginsaldo van het eerste afschrift van een IBAN, op de begindatum | Bank van die IBAN | "Beginbalans, nog in te delen" |
+
+Zo staat elke regel van een afschrift precies één keer op de bank van zijn
+IBAN, en is die rekening het saldo van het afschrift (#397, deel 3).
+"Bankregels nog te verwerken" loopt op nul voor een regel waarvan Huismus de
+betaling of uitgave kent; wat er overblijft, is een regel die nog niemand boekte
+(overgeslagen of niet herkend, vaak privé: #160) of het verschil tussen een
+uitgave en zijn bankregel. Een betaling of uitgave zonder bankregel staat op
+"Bank" zonder IBAN.
 
 Bij een uitgave met btw verlegd (2a, 4a, 4b) boekt Huismus de btw twee keer,
 zoals het btw-aangifterapport hem telt: als voorbelasting (debet) en als af te
@@ -212,14 +224,16 @@ net als in `klanten.csv`. De omschrijving van een boeking noemt de klant zoals
 op het document (de snapshot).
 
 De openingsbalans op 1 januari: per klant wat er openstond, uit alle facturen,
-creditnota's en betalingen van vóór dat jaar, op Debiteuren, tegenover
-"Beginbalans, nog in te delen". Het totaal is het eindsaldo van Debiteuren in
-de auditfile van het jaar ervoor.
+creditnota's en betalingen van vóór dat jaar, op Debiteuren; de bank van elke
+IBAN en "Bankregels nog te verwerken" zoals ze eindigden op 31 december ervoor;
+alles tegenover "Beginbalans, nog in te delen". Het totaal van Debiteuren is
+het eindsaldo van Debiteuren in de auditfile van het jaar ervoor.
 
 ## 5. Wat er niet in staat
 
-Banksaldo, eigen vermogen, privé-opnames en -stortingen, investeringen en
-afschrijving: Huismus kent ze niet (`huismus-intern/besluiten.md`,
-2026-11-13). Huismus weet ook niet of je een uitgave privé betaalde; elke
-uitgave staat tegenover Bank. Een echte beginstand komt met #126, investeringen
+Eigen vermogen, privé-opnames en -stortingen, investeringen en afschrijving:
+Huismus kent ze nog niet (`huismus-intern/besluiten.md`, 2026-11-13). Het
+banksaldo staat er wel in voor elke rekening waarvan je afschriften inlas (#397);
+zonder afschriften niet. Huismus weet ook niet of je een uitgave privé betaalde;
+een uitgave zonder bankregel staat tegenover Bank. Een echte beginstand komt met #126, investeringen
 met #124.

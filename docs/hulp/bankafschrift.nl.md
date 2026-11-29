@@ -102,8 +102,11 @@ Begint een afschrift met een ander saldo dan het vorige eindigde? Dan mist er
 een afschrift. Huismus zegt tussen welke dagen. Lees dat afschrift ook in, dan
 verdwijnt de melding.
 
-Huismus telt de betalingen niet zelf op. Het saldo is altijd het bedrag dat je
-bank op het afschrift zette.
+Het saldo is altijd het bedrag dat je bank op het afschrift zette. Huismus
+kijkt wel of de regels van elk afschrift optellen tot dat saldo. Zo niet, dan
+zegt hij bij welk afschrift het begint, met een link ernaartoe. Meestal staat er
+dan een betaling in een andere munt of een terugboeking in: die leest Huismus
+niet als regel. Mist er een afschrift, dan zegt Huismus alleen dat.
 
 ## Terugdraaien
 
