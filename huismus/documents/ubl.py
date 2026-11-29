@@ -94,80 +94,78 @@ def _country(snapshot) -> str:
 def problem(document) -> str | None:
     """Why the document has no e-invoice, in a sentence for the user, or
     None when it has one. Everything is as it was when it was issued
-    (the snapshots), so the sentences say what to fill in for the next one."""
-    credit_note = document.kind == "credit_note"
+    (the snapshots), so the sentences say what to fill in for the next one.
+    Each case is a rule of the official validation that would refuse the
+    file (docs/invoice-requirements.md, "E-factuur (UBL)")."""
     business = document.business_snapshot or {}
     customer = document.contact_snapshot or {}
     country = _country(customer)
-    name = _customer_name(document)
+    # "factuur" or "creditnota", in the language of the page.
+    values = {"klant": _customer_name(document), "soort": document.get_kind_display()}
     if document.currency != "EUR":
         return _(
             "Geen e-factuur: Huismus maakt die alleen bij facturen in euro. Stuur je klant de pdf."
         )
     rows = _vat_rows(document)
     if rows is None:
-        if credit_note:
-            return _(
-                "Geen e-factuur: de bedragen van deze creditnota komen uit je vorige pakket "
+        return (
+            _(
+                "Geen e-factuur: de bedragen van deze %(soort)s komen uit je vorige pakket "
                 "en volgen niet precies uit de regels. Stuur je klant de pdf."
             )
-        return _(
-            "Geen e-factuur: de bedragen van deze factuur komen uit je vorige pakket "
-            "en volgen niet precies uit de regels. Stuur je klant de pdf."
+            % values
         )
+    # BR-NL-1 and BR-NL-3.
     if not all(
         business.get(field) for field in ("kvk_number", "address_line1", "postal_code", "city")
     ):
-        if credit_note:
-            return _(
+        return (
+            _(
                 "Geen e-factuur: je KvK-nummer of adres ontbrak in de gegevens van deze "
-                "creditnota. Stuur je klant de pdf."
+                "%(soort)s. Stuur je klant de pdf."
             )
-        return _(
-            "Geen e-factuur: je KvK-nummer of adres ontbrak in de gegevens van deze "
-            "factuur. Stuur je klant de pdf."
+            % values
         )
+    # BR-S-02, BR-Z-02, BR-E-02, BR-AE-02 and BR-IC-02: every category asks it.
     if not business.get("vat_number"):
-        if credit_note:
-            return _(
-                "Geen e-factuur: je btw-nummer ontbrak toen je deze creditnota uitgaf. Vul het "
-                "in bij Instellingen › Bedrijf, dan krijgen je volgende facturen er een."
+        return (
+            _(
+                "Geen e-factuur: je btw-nummer ontbrak toen je deze %(soort)s uitgaf. Vul het in "
+                "bij Instellingen › Bedrijf, dan krijgen je volgende facturen er een."
             )
-        return _(
-            "Geen e-factuur: je btw-nummer ontbrak toen je deze factuur uitgaf. Vul het in "
-            "bij Instellingen › Bedrijf, dan krijgen je volgende facturen er een."
+            % values
         )
+    # BR-11 (a country) and BR-NL-4 (a full address in the Netherlands).
     address = all(customer.get(field) for field in ("address_line1", "postal_code", "city"))
     if not country or (country == "NL" and not address):
-        if credit_note:
-            return _(
+        return (
+            _(
                 "Geen e-factuur: het adres of het land van %(klant)s ontbrak toen je deze "
-                "creditnota uitgaf. Vul het aan bij de klant, dan krijgen je volgende facturen "
+                "%(soort)s uitgaf. Vul het aan bij de klant, dan krijgen je volgende facturen "
                 "er een."
-            ) % {"klant": name}
-        return _(
-            "Geen e-factuur: het adres of het land van %(klant)s ontbrak toen je deze factuur "
-            "uitgaf. Vul het aan bij de klant, dan krijgen je volgende facturen er een."
-        ) % {"klant": name}
+            )
+            % values
+        )
     if any(row.reverse_charge for row in rows):
+        # No category we can choose with a source (the VAT return leaves it
+        # out too, reports.vat_return.sales_box).
         if country not in EU_COUNTRIES:
             return _(
                 "Geen e-factuur: bij btw verlegd naar een klant buiten de EU maakt Huismus er "
                 "geen. Stuur je klant de pdf."
             )
+        # BR-AE-02 (VAT or KvK number) and BR-IC-02 (VAT number).
         has_number = customer.get("vat_number") or (country == "NL" and customer.get("kvk_number"))
         if not has_number:
-            if credit_note:
-                return _(
+            return (
+                _(
                     "Geen e-factuur: bij btw verlegd hoort het btw-nummer of KvK-nummer van "
-                    "%(klant)s, en dat ontbrak toen je deze creditnota uitgaf. Vul het aan bij "
-                    "de klant, dan krijgen je volgende facturen er een."
-                ) % {"klant": name}
-            return _(
-                "Geen e-factuur: bij btw verlegd hoort het btw-nummer of KvK-nummer van "
-                "%(klant)s, en dat ontbrak toen je deze factuur uitgaf. Vul het aan bij de "
-                "klant, dan krijgen je volgende facturen er een."
-            ) % {"klant": name}
+                    "%(klant)s, en dat ontbrak toen je deze %(soort)s uitgaf. Vul het aan bij de "
+                    "klant, dan krijgen je volgende facturen er een."
+                )
+                % values
+            )
+        # BR-IC-11.
         if country != "NL" and document.delivery_date is None:
             return _(
                 "Geen e-factuur: bij een klant in een ander EU-land hoort een leverdatum op de "
@@ -262,6 +260,10 @@ def _line(document, root: str, line, net_cents: int):
     the price may not be negative (BR-27). With prices including VAT the
     price is the line without VAT per its quantity (BaseQuantity), so no
     amount is computed here."""
+    # An example with prices including VAT: 3 × € 10,00 at 21% is € 24,79
+    # without VAT (net_line_totals_cents), written as a price of € 24,79
+    # per 3 (BaseQuantity 3), so the package reads 3 × 24,79 / 3. A
+    # quantity of 0 or 1 needs no BaseQuantity: the price is the line.
     quantity = Decimal(1) if line.quantity is None else Decimal(line.quantity)
     sign = -1 if net_cents < 0 else 1
     shown = abs(quantity) * sign

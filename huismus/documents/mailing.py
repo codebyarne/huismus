@@ -141,6 +141,8 @@ def send_document(
             connection=smtp.connection(business),
         )
         message.attach(name, content, "application/pdf")
+        # The form only has the tick when there is an e-invoice; asking
+        # again keeps a reminder or a stale form from sending one.
         if e_invoice and offers_e_invoice(document, reminder=reminder):
             xml_name, xml = e_invoice_attachment(document, (name, content))
             message.attach(xml_name, xml, "application/xml")

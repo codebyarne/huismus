@@ -67,3 +67,8 @@ def test_the_lines_of_each_rate_add_up_to_the_rate_without_vat(lines, prices_inc
             sum(net for line, net in zip(lines, nets, strict=True) if line.tax_rate_bp == rate_bp)
             == subtotal
         )
+
+
+def test_of_two_equal_lines_the_first_gets_the_rest_cent():
+    lines = [LineInput(None, 1000, 2100), LineInput(None, 1000, 2100)]
+    assert net_line_totals_cents(lines, prices_include_vat=True) == [827, 826]

@@ -53,6 +53,11 @@ def test_download_the_e_invoice_and_mail_without_it(app, contact, width):
     with app.expect_download() as download:
         row.click()
     assert download.value.suggested_filename == f"{invoice.number}.xml"
+    # Saved, not shown: the phone and the desktop apps go by this header.
+    response = app.request.get(f"{app.base}/facturen/{invoice.pk}/e-factuur/")
+    assert response.headers["content-disposition"] == (
+        f'attachment; filename="{invoice.number}.xml"'
+    )
     tree = etree.fromstring(download.value.path().read_bytes())
     assert tree.findtext(f"{{{CBC}}}ID") == invoice.number
 

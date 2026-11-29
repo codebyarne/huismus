@@ -138,6 +138,7 @@ def net_line_totals_cents(lines, *, prices_include_vat: bool = False) -> list[in
         nets.append(cents - share)
     for rate_bp, subtotal in totals.subtotal_per_rate:
         indexes = [i for i, line in enumerate(lines) if line.tax_rate_bp == rate_bp]
+        # The largest line by amount; of equal lines, the first.
         largest = max(indexes, key=lambda i: (abs(totals.line_totals_cents[i]), -i))
         nets[largest] += subtotal - sum(nets[i] for i in indexes)
     return nets
