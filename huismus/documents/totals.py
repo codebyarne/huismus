@@ -109,6 +109,40 @@ def compute_totals(lines, *, prices_include_vat: bool = False) -> Totals:
     )
 
 
+def net_line_totals_cents(lines, *, prices_include_vat: bool = False) -> list[int]:
+    """Each line's total without VAT, in the order of `lines`: for the
+    e-invoice (documents.ubl, #169), which states every line without VAT.
+
+    Without VAT in the prices that is the line total. With prices including
+    VAT, compute_totals() takes the VAT out per rate group, not per line, so
+    each line gets its share of its group's VAT (line × group VAT / group,
+    half-up), and the cent the rounding leaves goes to the group's largest
+    line (the first of them). The lines of a group always add up to the
+    group without VAT (subtotal_per_rate)."""
+    lines = list(lines)
+    totals = compute_totals(lines, prices_include_vat=prices_include_vat)
+    if not prices_include_vat:
+        return totals.line_totals_cents
+    tax_by_rate = dict(totals.tax_per_rate)
+    group_by_rate: dict[int, int] = {}
+    for line, cents in zip(lines, totals.line_totals_cents, strict=True):
+        group_by_rate[line.tax_rate_bp] = group_by_rate.get(line.tax_rate_bp, 0) + cents
+    nets = []
+    for line, cents in zip(lines, totals.line_totals_cents, strict=True):
+        group = group_by_rate[line.tax_rate_bp]
+        share = (
+            round_half_up_cents(Decimal(cents) * tax_by_rate[line.tax_rate_bp] / Decimal(group))
+            if group
+            else 0
+        )
+        nets.append(cents - share)
+    for rate_bp, subtotal in totals.subtotal_per_rate:
+        indexes = [i for i, line in enumerate(lines) if line.tax_rate_bp == rate_bp]
+        largest = max(indexes, key=lambda i: (abs(totals.line_totals_cents[i]), -i))
+        nets[largest] += subtotal - sum(nets[i] for i in indexes)
+    return nets
+
+
 def tax_rows(document, lines) -> list[tuple[int | None, int]]:
     """The VAT rows under the subtotal on screen and on the PDF: one per
     rate, from compute_totals(). An imported document keeps Moneybird's
