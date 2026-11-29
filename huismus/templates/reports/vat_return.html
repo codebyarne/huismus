@@ -44,6 +44,32 @@
 {% else %}
 <p class="muted" style="margin-bottom:var(--s-4)">{% translate "De omzet en btw uit je facturen en uitgaven, per rubriek." %}</p>
 
+{% for changed_period, changed_name in changed_elsewhere %}
+<a class="hint-banner is-warn" href="?periode={{ changed_period }}" style="margin-bottom:var(--s-4)"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg><span>{% lead %}{% blocktranslate with name=changed_name %}Veranderd sinds je aangifte: {{ name }}{% endblocktranslate %}{% endlead %}</span><span class="spacer"></span><span>{% translate "Bekijken" %} →</span></a>
+{% endfor %}
+
+{% if filing %}
+<div class="hint-banner is-info" id="aangifte-gedaan" style="margin-bottom:var(--s-4)"><svg class="i" aria-hidden="true"><use href="#check-circle"></use></svg><span>{% lead %}{% blocktranslate with date=filing.filed_at|date:"j F Y" %}Aangifte gedaan. Huismus legde de bedragen vast op {{ date }}.{% endblocktranslate %}{% endlead %}</span><span class="spacer"></span><button class="btn btn-ghost btn-sm" type="button" command="show-modal" commandfor="aangifte-ongedaan">{% translate "Ongedaan maken" %}</button></div>
+{% elif overlap %}
+<a class="hint-banner is-info" id="aangifte-elders" href="?periode={{ overlap.period }}" style="margin-bottom:var(--s-4)"><svg class="i" aria-hidden="true"><use href="#info"></use></svg><span>{% if overlap_holds_period %}{% blocktranslate with name=overlap_name %}Deze periode valt in je aangifte over {{ name }}.{% endblocktranslate %}{% else %}{% blocktranslate with name=overlap_name %}Je aangifte over {{ name }} valt in deze periode.{% endblocktranslate %}{% endif %}</span><span class="spacer"></span><span>{% translate "Bekijken" %} →</span></a>
+{% endif %}
+
+{% if filing_differences %}
+<section class="card" id="veranderd" style="margin-bottom:var(--s-5)">
+    <div class="card-pad"><h2>{% translate "Veranderd sinds je aangifte" %}</h2><p class="muted small">{% translate "Deze bedragen zijn anders dan toen je je aangifte vastlegde." %}</p></div>
+    <div class="table-wrap">
+        <table class="table">
+            <thead><tr><th>{% translate "Rubriek" %}</th><th class="r">{% translate "Bij je aangifte" %}</th><th class="r">{% translate "Nu" %}</th><th class="r">{% translate "Verschil" %}</th></tr></thead>
+            <tbody>
+                {% for row in filing_differences %}
+                <tr><td><strong>{{ row.code }}</strong> {{ row.label }}</td><td class="r amount">{{ row.filed_cents|money }}</td><td class="r amount">{{ row.now_cents|money }}</td><td class="r amount">{% if row.difference_cents > 0 %}+&nbsp;{% endif %}{{ row.difference_cents|money }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+
 {% if report.not_counted %}
 <a class="hint-banner is-warn" href="#niet-meegeteld" style="margin-bottom:var(--s-4)"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg><span>{% lead %}{% blocktranslate with count=report.not_counted %}Niet meegeteld: {{ count }}.{% endblocktranslate %}{% endlead %}</span><span class="spacer"></span><span>{% translate "Bekijk wat en waarom" %} →</span></a>
 {% endif %}
@@ -73,6 +99,14 @@
         </table>
     </div>
 </section>
+
+{% if can_file %}
+<form class="card card-pad row" id="aangifte-vastleggen" method="post" action="{% url 'reports:vat_return_file' %}" style="margin-bottom:var(--s-5);justify-content:space-between;flex-wrap:wrap">
+    {% csrf_token %}<input type="hidden" name="periode" value="{{ period }}">
+    <span class="small muted" style="flex:1 1 16rem">{% translate "Huismus legt de bedragen van deze periode vast. Verandert er later iets, dan zie je het hier." %}</span>
+    <button class="btn btn-primary" type="submit"><svg class="i" aria-hidden="true"><use href="#check"></use></svg>{% translate "Ik heb aangifte gedaan" %}</button>
+</form>
+{% endif %}
 
 <p class="muted small" style="margin-bottom:var(--s-6)">{% translate "Huismus telt uitgegeven facturen en creditnota's op hun factuurdatum, en uitgaven op de datum van het bonnetje. Een dienst aan een ondernemer in een ander EU-land (3b) telt op de leverdatum, als je die invulde." %}</p>
 
@@ -127,5 +161,18 @@
 </section>
 {% endif %}
 {% endif %}
+{% endif %}
+{% if filing %}
+<dialog class="dialog" id="aangifte-ongedaan" aria-labelledby="aangifte-ongedaan-titel">
+    <form method="post" action="{% url 'reports:vat_return_undo' %}">
+        {% csrf_token %}<input type="hidden" name="periode" value="{{ period }}">
+        <div class="dialog-body">
+            <span class="dialog-icon"><svg class="i i-lg" aria-hidden="true"><use href="#alert"></use></svg></span>
+            <h2 id="aangifte-ongedaan-titel">{% translate "Vastleggen ongedaan maken?" %}</h2>
+            <p class="muted">{% blocktranslate with name=period_name %}Huismus vergeet de bedragen die het vastlegde voor {{ name }}. Bij de Belastingdienst verandert er niets.{% endblocktranslate %}</p>
+        </div>
+        <div class="dialog-foot"><button type="button" class="btn btn-secondary" command="close" commandfor="aangifte-ongedaan">{% translate "Annuleren" %}</button><button type="submit" class="btn btn-danger">{% translate "Ongedaan maken" %}</button></div>
+    </form>
+</dialog>
 {% endif %}
 {% endblock %}
