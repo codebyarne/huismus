@@ -27,7 +27,8 @@ choose to.
 - **[Moneybird](moneybird.en.md):** Huismus reads your export as it is, with
   all years at once.
 - **[Rompslomp](rompslomp.en.md), [Tellow](tellow.en.md),
-  [e-Boekhouden.nl](e-boekhouden.en.md) and [Jortt](jortt.en.md):** you get
+  [e-Boekhouden.nl](e-boekhouden.en.md), [Jortt](jortt.en.md) and
+  [Exact Online](exact.en.md):** you get
   your data out and have an AI assistant convert it to the Huismus template.
   The page of your app says where to find the export and what to ask the
   assistant.

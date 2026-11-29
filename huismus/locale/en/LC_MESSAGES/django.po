@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 08:30+0100\n"
+"POT-Creation-Date: 2026-11-29 09:45+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -2384,11 +2384,11 @@ msgid "Importeren uit andere pakketten en uit Excel"
 msgstr "Import from other bookkeeping apps and from Excel"
 
 msgid ""
-"Met het sjabloon, en een handleiding voor Rompslomp, Tellow, e-"
-"Boekhouden.nl, Jortt en Excel."
+"Met het sjabloon, en een handleiding voor Rompslomp, Tellow, e-Boekhouden."
+"nl, Jortt, Exact Online en Excel."
 msgstr ""
-"With the template, and a guide for Rompslomp, Tellow, e-Boekhouden.nl, Jortt "
-"and Excel."
+"With the template, and a guide for Rompslomp, Tellow, e-Boekhouden.nl, Jortt, "
+"Exact Online and Excel."
 
 msgid "Auditfile voor je boekhouder"
 msgstr "Audit file for your accountant"
@@ -2706,6 +2706,7 @@ msgstr "High rate"
 msgid "Laag tarief"
 msgstr "Low rate"
 
+#, python-format
 msgid "0% of niet bij jou belast"
 msgstr "0% or not taxed with you"
 
@@ -3396,6 +3397,7 @@ msgstr "Fill in the VAT amount. No VAT paid? Then fill in 0."
 msgid "Kies het btw-tarief."
 msgstr "Choose the VAT rate."
 
+#, python-format
 msgid "Bij 0% of geen btw is het btw-bedrag € 0,00."
 msgstr "With 0% or no VAT, the VAT amount is € 0.00."
 
@@ -3470,6 +3472,7 @@ msgstr "Saved. Huismus picks up new receipts from %(place)s by itself."
 msgid "Bonnetje verwijderd."
 msgstr "Receipt deleted."
 
+#, python-format
 msgid "0% of geen btw"
 msgstr "0% or no VAT"
 
@@ -4555,6 +4558,7 @@ msgstr "Revenue 1a high rate"
 msgid "Omzet 1b laag tarief"
 msgstr "Revenue 1b low rate"
 
+#, python-format
 msgid "Omzet 1e 0% of niet bij jou belast"
 msgstr "Revenue 1e 0% or not taxed with you"
 
@@ -4638,6 +4642,7 @@ msgstr "Supplies/services subject to the high VAT rate"
 msgid "Leveringen/diensten belast met laag tarief"
 msgstr "Supplies/services subject to the low VAT rate"
 
+#, python-format
 msgid "Leveringen/diensten belast met 0% of niet bij u belast"
 msgstr "Supplies/services taxed at 0% or not taxed to you"
 
@@ -8338,10 +8343,10 @@ msgstr "How to put your data into the template"
 
 msgid ""
 "Per pakket lees je hoe je je gegevens eruit haalt: Rompslomp, Tellow, e-"
-"Boekhouden.nl, Jortt en Excel."
+"Boekhouden.nl, Jortt, Exact Online en Excel."
 msgstr ""
 "For each app you can read how to get your data out: Rompslomp, Tellow, e-"
-"Boekhouden.nl, Jortt and Excel."
+"Boekhouden.nl, Jortt, Exact Online and Excel."
 
 msgid ""
 "Download het sjabloon: een zip met een bestand voor je klanten, facturen, "
@@ -9658,13 +9663,13 @@ msgstr "Bring all your years with you"
 msgid ""
 "Huismus neemt je klanten, facturen, offertes en uitgaven mee uit je oude "
 "pakket, met pdf’s en bonnetjes. Uit Moneybird gaat het één op één, uit "
-"Rompslomp, Tellow, e-Boekhouden.nl, Jortt en Excel via het sjabloon. Je "
-"factuurnummers lopen door."
+"Rompslomp, Tellow, e-Boekhouden.nl, Jortt, Exact Online en Excel via het "
+"sjabloon. Je factuurnummers lopen door."
 msgstr ""
 "Huismus brings over your customers, invoices, quotes and expenses from your "
 "old bookkeeping app, with PDFs and receipts. From Moneybird it comes over "
-"exactly as it is, from Rompslomp, Tellow, e-Boekhouden.nl, Jortt and Excel "
-"through the template. Your invoice numbers continue."
+"exactly as it is, from Rompslomp, Tellow, e-Boekhouden.nl, Jortt, Exact "
+"Online and Excel through the template. Your invoice numbers continue."
 
 msgid "Zo stap je over"
 msgstr "How to switch"
@@ -10351,12 +10356,12 @@ msgstr "Who makes Huismus"
 
 msgid ""
 "Huismus wordt gemaakt in Nederland door Arne Krijnsen. Over de maker en wat "
-"die nog meer doet, lees je op <a href=\"https://"
-"www.arnekrijnsen.com\">arnekrijnsen.com</a>."
+"die nog meer doet, lees je op <a href=\"https://www.arnekrijnsen."
+"com\">arnekrijnsen.com</a>."
 msgstr ""
 "Huismus is made in the Netherlands by Arne Krijnsen. You can read about him "
-"and his other work on <a href=\"https://"
-"www.arnekrijnsen.com\">arnekrijnsen.com</a>."
+"and his other work on <a href=\"https://www.arnekrijnsen.com\">arnekrijnsen."
+"com</a>."
 
 #~ msgid "Hierop kan de appbouwer je antwoorden."
 #~ msgstr "The app's maker can reply to you here."

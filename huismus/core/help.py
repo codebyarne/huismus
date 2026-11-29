@@ -48,7 +48,7 @@ SWITCHING = "overstappen"
 
 # Moving from another package: a page per package with the steps of its own
 # export and instructions for an AI assistant (issue #164, docs/pakketten-export.md).
-PACKAGES = ("rompslomp", "tellow", "e-boekhouden", "jortt", "excel")
+PACKAGES = ("rompslomp", "tellow", "e-boekhouden", "jortt", "exact", "excel")
 
 # The order of the list on /hulp/. A group without topics (on the site: with
 # only Feedback geven) isn't shown, so a group can wait here for its pages.

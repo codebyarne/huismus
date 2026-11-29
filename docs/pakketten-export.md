@@ -2,8 +2,8 @@
 
 Wat de hulp van elk pakket zegt over je gegevens meenemen en opzeggen. Dit is
 de bron van de hulppagina's per pakket (`docs/hulp/rompslomp`, `tellow`,
-`e-boekhouden`, `jortt`; issue #164; `excel` heeft geen bron nodig). Alles hieronder komt van de eigen site
-van het pakket, gelezen op **2026-11-20**. In de apps zelf is het niet
+`e-boekhouden`, `jortt`; issue #164; `exact`, issue #261; `excel` heeft geen bron nodig). Alles hieronder komt van de eigen site
+van het pakket, gelezen op **2026-11-20** (Exact Online op **2026-11-29**). In de apps zelf is het niet
 gecontroleerd: daar is geen account voor. Verandert een pakket zijn menu, dan
 pas je dit bestand en de hulppagina's samen aan.
 
@@ -75,3 +75,32 @@ maar die bevat boekingen, geen factuurregels of pdf's.
   boekhouding, auditfile en Dropbox werken dan niet meer, dus die exporteer je
   eerst.
   <https://www.jortt.nl/boekhouder/boekhouder-uitleg/weggaan-bij-jortt/>
+
+## Exact Online
+
+De kennisbank van Exact laadt zijn artikelen met JavaScript; gelezen in een
+browser, zonder in te loggen.
+
+- **Onderwerpen:** Exact deelt gegevens in onderwerpen in, "zoals relaties,
+  grootboekrekeningen, verkoopfacturen of transacties"; export als csv/Excel
+  of xml.
+  <https://support.exactonline.com/community/s/article/All-All-HNO-Landing-general-importexport-gen-impexp-impexpl?language=nl_NL>
+- **Export als csv of Excel:** Administratienaam › Import/Export › Methode ›
+  CSV/Excel, **Export** bij het onderwerp, filters, **Exporteren**. Grote
+  exports worden opgedeeld: hooguit 1000 records per bestand voor
+  stamgegevens, 100 voor boekingen en facturen. Ook vanaf een overzichtspagina:
+  **⋮**, **Export: Excel** (hooguit 100 MB).
+  <https://support.exactonline.com/community/s/article/All-All-HNO-Task-general-importexport-gen-impexp-expdataincsvexct?language=nl_NL>
+- **Bijlagen:** Administratienaam › Stamgegevens › Gegevensbeheer › **Bijlagen
+  downloaden**, **Start**: een zip met bijlagen (pdf, afbeeldingen, e-mails),
+  zeven dagen te downloaden; daarna pas na 14 dagen een nieuwe. Rol
+  Administraties aanmaken/verwijderen nodig.
+  <https://support.exactonline.com/community/s/article/All-All-HNO-Task-general-backup-genbackup-downattacht?language=nl_NL>
+- **Niet gedocumenteerd** (of niet gevonden): offertes, de kolommen, of de
+  factuurregels in de export van verkoopfacturen staan, welke pdf's in de zip
+  met bijlagen zitten, en hoe je een auditfile maakt.
+- **Opzeggen:** eerst een back-up en een auditfile maken (de back-up werkt
+  alleen in Exact Online). Na opzeggen toegang tot de einddatum; tot drie
+  maanden na opzeggen weer aan te zetten, daarna worden de gegevens
+  verwijderd. Opzegtermijn minstens een maand.
+  <https://support.exactonline.com/community/s/article/All-All-HNO-Task-general-genmysubs-cnlsubst?language=nl_NL>
