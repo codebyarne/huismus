@@ -757,6 +757,10 @@ def test_django_admin_works_under_the_page_policy(app):
     from django.contrib.auth import get_user_model
 
     get_user_model().objects.filter(username="freelancer").update(is_staff=True, is_superuser=True)
+    # Django's own jQuery listens for "unload", which Chromium refuses by
+    # default since about version 158 (its unload deprecation); the admin
+    # works without it. Not a policy of Huismus, so not a reason to fail.
+    app.tolerate.append("unload is not allowed")
     app.goto(app.base + "/admin/auth/user/")
     expect(app.locator("#result_list")).to_contain_text("freelancer")
 
