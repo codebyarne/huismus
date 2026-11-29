@@ -492,7 +492,7 @@ def get_vat_return(arguments):
                 {
                     "box": row.code,
                     "title": row.title,
-                    "part": "revenue" if row.part == "revenue" else "vat",
+                    "part": row.part,
                     "in_return": _amount(row.filed_cents),
                     "now": _amount(row.now_cents),
                     "difference": _amount(row.difference_cents),
@@ -1029,7 +1029,7 @@ def add_expense(arguments):
         raise ToolError(str(error)) from error
     return {
         **_expense_answer(saved, before),
-        **_filed_return((None, []), filing.counted(saved)),
+        **_filed_return(filing.NOTHING, filing.counted(saved)),
         "receipt": _("Het bonnetje zit eraan vast.")
         if receipt
         else _("Een bonnetje voeg je toe in Huismus, bij de uitgave."),
@@ -1085,7 +1085,7 @@ def delete_expense_tool(arguments):
     answer = {
         "id": expense.pk,
         "deleted": True,
-        **_filed_return(filing.counted(expense), (None, [])),
+        **_filed_return(filing.counted(expense), filing.NOTHING),
     }
     adding.delete_expense(expense)
     return answer

@@ -100,3 +100,26 @@ def test_under_the_kor_nothing_of_it_shows(logged_in):  # noqa: F811
     assert "Ik heb aangifte gedaan" not in page
     _file(logged_in, "2025-Q2")
     assert VatFiling.objects.count() == 1
+
+
+def test_a_year_that_starts_with_a_recorded_quarter_holds_it(logged_in):  # noqa: F811
+    """Found in review: Q1 and its year begin on the same day."""
+    _file(logged_in, "2025-Q1")
+
+    assert "Je aangifte over 1e kwartaal 2025 valt in deze periode." in _page(logged_in, "2025")
+    assert "Deze periode valt in je aangifte over 1e kwartaal 2025." in _page(logged_in, "2025-01")
+
+
+def test_a_period_nobody_chose_is_not_recorded(logged_in):  # noqa: F811
+    """A missing or unknown period would fall back to the last finished
+    quarter: refused instead."""
+    _file(logged_in, "")
+    _file(logged_in, "2025-Q9")
+    assert not VatFiling.objects.exists()
+
+
+def test_under_the_kor_undo_keeps_what_was_recorded(logged_in):  # noqa: F811
+    _file(logged_in, "2025-Q3")
+    _settings(kor=True)
+    logged_in.post(reverse("reports:vat_return_undo"), {"periode": "2025-Q3"})
+    assert VatFiling.objects.count() == 1

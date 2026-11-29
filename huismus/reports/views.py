@@ -23,6 +23,7 @@ from huismus.mileage.trips import DEDUCTION_SOURCE
 from .filing import (
     FilingError,
     changed_filings,
+    charges_vat,
     differences,
     file_return,
     filing_for,
@@ -267,7 +268,11 @@ def _filing_context(period: Period, today) -> dict:
         "overlap_name": period_name(Period.parse(overlap.period, today=today)) if overlap else "",
         # Whether the other recorded return holds this period, or this
         # period holds it (a year around a quarter).
-        "overlap_holds_period": bool(overlap and overlap.first_day <= period.first_day),
+        "overlap_holds_period": bool(
+            overlap
+            and overlap.first_day <= period.first_day
+            and overlap.last_day >= period.last_day
+        ),
         # Only a finished period: you file once it's over.
         "can_file": not filing and not overlap and period.last_day < today,
         # The one notice for every way a change can come in (a form, the
@@ -280,6 +285,14 @@ def _filing_context(period: Period, today) -> dict:
     }
 
 
+def _posted_period(request) -> Period | None:
+    """The period the form sent, or None for one Period.parse() would
+    replace by another: never record or undo a period nobody chose."""
+    text = request.POST.get("periode", "")
+    period = Period.parse(text, today=timezone.localdate())
+    return period if str(period) == text else None
+
+
 def _back_to_period(period: Period):
     return redirect(f"{reverse('reports:vat_return')}?periode={period}")
 
@@ -288,7 +301,9 @@ def _back_to_period(period: Period):
 @require_POST
 def vat_return_file(request):
     """ "Ik heb aangifte gedaan": keep the amounts of this period."""
-    period = Period.parse(request.POST.get("periode"), today=timezone.localdate())
+    period = _posted_period(request)
+    if period is None:
+        return redirect("reports:vat_return")
     try:
         file_return(period, now=timezone.now())
     except FilingError as error:
@@ -300,8 +315,12 @@ def vat_return_file(request):
 @require_POST
 def vat_return_undo(request):
     """ "Ongedaan maken", from the confirmation dialog: forget the amounts."""
-    period = Period.parse(request.POST.get("periode"), today=timezone.localdate())
-    undo_filing(period)
+    period = _posted_period(request)
+    if period is None:
+        return redirect("reports:vat_return")
+    # Under the KOR there is no button; what was recorded stays (#377).
+    if charges_vat():
+        undo_filing(period)
     return _back_to_period(period)
 
 
