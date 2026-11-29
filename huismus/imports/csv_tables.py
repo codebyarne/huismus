@@ -348,9 +348,19 @@ def is_mileage_csv(file_name: str, content: bytes) -> bool:
     return _has_header_of(export_format.MILEAGE_COLUMNS, file_name, content)
 
 
+def is_vat_filings_csv(file_name: str, content: bytes) -> bool:
+    """btw-aangiftes.csv from Huismus's own export (#406). Not read in yet,
+    like uren.csv: never taken for another file."""
+    return _has_header_of(export_format.VAT_FILING_COLUMNS, file_name, content)
+
+
 def is_unread_csv(file_name: str, content: bytes) -> bool:
     """One of the export's files the import doesn't read in yet."""
-    return is_hours_csv(file_name, content) or is_mileage_csv(file_name, content)
+    return (
+        is_hours_csv(file_name, content)
+        or is_mileage_csv(file_name, content)
+        or is_vat_filings_csv(file_name, content)
+    )
 
 
 def kind_of(file_name: str, content: bytes) -> CsvKind | None:
