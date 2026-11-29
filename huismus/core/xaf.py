@@ -17,20 +17,30 @@ Every amount is written positive with its side, D or C, as the format asks.
 """
 
 from collections import defaultdict
-from datetime import date
+from datetime import date, timedelta
 
 from django.utils.translation import gettext_lazy
 from lxml import etree
 
 from huismus.business.models import Settings
 from huismus.contacts.models import Contact
-from huismus.ledger.accounts import DEBTORS, INPUT_VAT, OPENING_SUSPENSE, VAT_TO_PAY, chart
+from huismus.ledger.accounts import (
+    BANK_SUSPENSE,
+    DEBTORS,
+    INPUT_VAT,
+    OPENING_SUSPENSE,
+    VAT_TO_PAY,
+    bank_accounts,
+    chart,
+)
 from huismus.ledger.journal import (
     BANK_JOURNAL,
     PURCHASES,
     SALES,
     Line,
     Transaction,
+    balances,
+    journal,
     opening_debtors,
     year_journal,
 )
@@ -209,8 +219,7 @@ def auditfile(year: int) -> bytes:
         _add(period, "startDatePeriod", date(year, month, 1).isoformat())
         _add(period, "endDatePeriod", date.fromordinal(following.toordinal() - 1).isoformat())
 
-    owed = sum(opening.values())
-    opening_lines = [(DEBTORS, owed), (OPENING_SUSPENSE, -owed)] if owed else []
+    opening_lines = _opening_lines(first_day, sum(opening.values()))
     balance = _add(company, "openingBalance")
     _add(balance, "linesCount", len(opening_lines))
     _add(balance, "totalDebit", _amount(sum(c for _a, c in opening_lines if c > 0)))
@@ -245,6 +254,21 @@ def auditfile(year: int) -> bytes:
                 _write_line(element, line_number, line, transaction, relation)
 
     return etree.tostring(root, xml_declaration=True, encoding="UTF-8", pretty_print=True)
+
+
+def _opening_lines(first_day: date, owed: int) -> list[tuple[str, int]]:
+    """The opening balance: what customers owed, and the bank of each IBAN
+    and the bank lines still to process as they were at the end of the
+    year before (#397, part 3), against "Beginbalans, nog in te delen"."""
+    before = balances(journal(date.min, first_day - timedelta(days=1)))
+    carried = [(DEBTORS, owed)]
+    carried += [
+        (account.number, before.get(account.number, 0)) for account in bank_accounts().values()
+    ]
+    carried.append((BANK_SUSPENSE, before.get(BANK_SUSPENSE, 0)))
+    lines = [(account, cents) for account, cents in carried if cents]
+    total = sum(cents for _account, cents in lines)
+    return lines + [(OPENING_SUSPENSE, -total)] if lines else []
 
 
 def _write_line(parent, number: int, line: Line, transaction: Transaction, relation) -> None:

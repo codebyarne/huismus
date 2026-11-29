@@ -15,6 +15,8 @@
 </div>
 
 {% if gap_notices %}<div class="notices" id="saldo-gaten">{% for notice in gap_notices %}<div class="hint-banner is-warn"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg><span>{{ notice }}</span></div>{% endfor %}</div>{% endif %}
+{% comment %}Where the ledger's bank and the statement differ (#397, part 3): one per account, never next to a missing statement of that account.{% endcomment %}
+{% if ledger_notices %}<div class="notices" id="saldo-verschil">{% for notice in ledger_notices %}<div class="hint-banner is-warn"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg><span>{{ notice.text }}{% if notice.url %} <a href="{{ notice.url }}">{% translate "Bekijk dat afschrift" %}</a>{% endif %}</span></div>{% endfor %}</div>{% endif %}
 {% if not statement %}{% if balances %}<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--s-3);margin-bottom:var(--s-5)" id="rapport">
     {% include "bank/_balances.html" %}
 </div>{% endif %}{% include "bank/_read_in.html" with top=True %}{% else %}

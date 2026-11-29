@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 22:24+0100\n"
+"POT-Creation-Date: 2026-11-29 22:28+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -566,6 +566,14 @@ msgid ""
 "Er missen afschriften van %(iban)s: het saldo sluit %(count)s keer niet aan. "
 "De eerste keer is tussen %(end)s en %(start)s. Lees de afschriften van die "
 "periodes in."
+msgstr ""
+
+#, python-format
+msgid ""
+"Je boekhouding en je afschrift van %(iban)s verschillen %(difference)s. Het "
+"begint bij het afschrift van %(start)s t/m %(end)s: de regels daarin tellen "
+"niet op tot het saldo. Een betaling in een andere munt of een terugboeking "
+"leest Huismus niet als regel."
 msgstr ""
 
 #, python-format
@@ -4362,6 +4370,9 @@ msgstr ""
 msgid "Beginbalans, nog in te delen"
 msgstr ""
 
+msgid "Bankregels nog te verwerken"
+msgstr ""
+
 msgid "Btw 1a hoog tarief"
 msgstr ""
 
@@ -4398,6 +4409,10 @@ msgstr ""
 msgid "Omzet, niet in een rubriek"
 msgstr ""
 
+#, python-format
+msgid "Bank %(iban)s"
+msgstr ""
+
 msgid "Kosten zonder categorie"
 msgstr ""
 
@@ -4406,6 +4421,12 @@ msgid "Betaling %(number)s"
 msgstr ""
 
 msgid "Bedrag zonder uitgaveregel"
+msgstr ""
+
+msgid "Bankregel"
+msgstr ""
+
+msgid "Beginsaldo van het eerste afschrift"
 msgstr ""
 
 #, python-format
@@ -4731,6 +4752,9 @@ msgstr ""
 
 msgid "Afschrift inlezen"
 msgstr "Afschrift inlezen"
+
+msgid "Bekijk dat afschrift"
+msgstr ""
 
 #, python-format
 msgid "Ingelezen · %(first)s t/m %(last)s"
@@ -9669,9 +9693,6 @@ msgstr ""
 #~ msgid_plural "%(count)s stonden al geboekt"
 #~ msgstr[0] "%(count)s stond al geboekt"
 #~ msgstr[1] "%(count)s stonden al geboekt"
-
-#~ msgid "Van rekening %(iban)s."
-#~ msgstr "Van rekening %(iban)s."
 
 #~ msgid "Betaling teruggedraaid. Hij staat weer bij Zelf kiezen."
 #~ msgstr "Betaling teruggedraaid. Hij staat weer bij Zelf kiezen."
