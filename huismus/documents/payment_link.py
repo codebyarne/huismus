@@ -47,3 +47,49 @@ def qr_code(link: str) -> QrCode:
     modules, _height = code.symbol_size(border=QR_BORDER)
     svg = code.svg_data_uri(scale=1, border=QR_BORDER, dark="#000", light="#fff")
     return QrCode(svg=svg, width_mm=max(QR_WIDTH_MM, round(modules * QR_MIN_MODULE_MM, 1)))
+
+
+# EPC069-12 v3.0 (European Payments Council, 13 September 2022): the data a
+# bank app reads to fill in a transfer. Not every bank app reads it, so the
+# PDF shows the same data as text (the payment sentence with the IBAN).
+EPC_MAX_BYTES = 331
+EPC_MAX_NAME = 70
+EPC_MAX_CENTS = 99_999_999_999
+
+
+def epc_payload(document) -> str:
+    """The text of the EPC QR code for an issued invoice, or "" when it has
+    none: a credit note or quote, no IBAN, not in euros, nothing to pay, or
+    issued before this code was on invoices (no "epc_qr" in the snapshot).
+    The amount is the invoice's total, the description its number."""
+    snapshot = document.business_snapshot or {}
+    iban = (snapshot.get("iban") or "").replace(" ", "").upper()
+    if (
+        document.kind != "invoice"
+        or not snapshot.get("epc_qr")
+        or not iban
+        or document.currency != "EUR"
+        or not 1 <= document.total_cents <= EPC_MAX_CENTS
+    ):
+        return ""
+    cents = document.total_cents
+    name = " ".join((snapshot.get("business_name") or "").split())[:EPC_MAX_NAME]
+    elements = [
+        "BCD",
+        "002",  # version 2: the BIC may be left out within the EEA
+        "1",  # UTF-8
+        "SCT",
+        (snapshot.get("bic") or "").replace(" ", "").upper(),
+        name,
+        iban,
+        f"EUR{cents // 100}.{cents % 100:02d}",
+        "",  # purpose
+        "",  # structured reference; the number goes in the line after it
+        document.number,
+    ]
+    payload = "\n".join(elements)
+    # A name of many multi-byte characters can go over the limit: shorten it.
+    while len(payload.encode()) > EPC_MAX_BYTES and elements[5]:
+        elements[5] = elements[5][:-1]
+        payload = "\n".join(elements)
+    return payload
