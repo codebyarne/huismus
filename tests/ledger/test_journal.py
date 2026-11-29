@@ -4,7 +4,9 @@
 and an RGS code, and the ledger's revenue, costs and VAT are those of the
 year overview and the VAT return, to the cent, with the KOR on and off."""
 
+import re
 from datetime import date
+from pathlib import Path
 
 import pytest
 
@@ -13,10 +15,11 @@ from huismus.documents.models import Payment
 from huismus.expenses.lines import ExpenseLineInput, create_expense
 from huismus.expenses.models import ExpenseCategory
 from huismus.ledger import accounts
+from huismus.ledger import journal as journal_module
 from huismus.ledger.accounts import Kind, chart, kind_of
-from huismus.ledger.journal import balances, journal, year_journal
-from huismus.reports.profit_and_loss import compute_profit_and_loss
+from huismus.ledger.journal import UnbalancedBooking, balances, journal, year_journal
 from huismus.reports.periods import YEAR, Period
+from huismus.reports.profit_and_loss import compute_profit_and_loss
 from huismus.reports.vat_return import compute_vat_return
 from huismus.reports.year_overview import compute_year_overview
 
@@ -110,6 +113,7 @@ def test_every_account_has_a_kind_from_its_rgs_code():
         ("BVorDebHad", Kind.CURRENT_ASSETS),
         ("BEivKapPro", Kind.EQUITY),
         ("BVrzOvr", Kind.PROVISIONS),
+        ("BIvaKou", Kind.FIXED_ASSETS),
         ("BLasAcl", Kind.LONG_TERM_DEBT),
         ("BSchCreHac", Kind.SHORT_TERM_DEBT),
         ("WOmzNodOdh", Kind.REVENUE),
@@ -209,3 +213,31 @@ def test_every_category_row_of_the_year_overview_is_the_profit_and_loss(kor, res
     assert rows(overview.by_category) == rows(statement.cost_lines)
     assert sum(line.amount_cents for line in overview.by_category) == overview.expenses_cents
     assert statement.costs_cents == overview.expenses_cents
+
+
+def test_the_kinds_in_the_docs_are_those_of_the_code():
+    """docs/rgs.md, section 2: a row per RGS group, with its kind."""
+    docs = (Path(__file__).parents[2] / "docs" / "rgs.md").read_text()
+    section = docs.split("## 2.")[1].split("## 3.")[0]
+    rows = re.findall(r"^\| (B\w{3}|W\w{3}) \| [^|]+ \| ([^|]+) \|$", section, re.M)
+    labels = {str(kind.label): kind for kind in Kind}
+
+    assert {group: labels[label.strip()] for group, label in rows} == accounts.KIND_BY_GROUP
+
+
+def test_a_booking_that_does_not_close_stops_the_ledger(monkeypatch):
+    invoice = _invoice(lines=((1, 10000, 2100),))
+    Payment.objects.create(document=invoice, paid_on=date(2025, 3, 1), amount_cents=12100)
+    real = journal_module._payment
+
+    def off_by_a_cent(payment):
+        transaction = real(payment)
+        transaction.lines[0].cents += 1
+        return transaction
+
+    monkeypatch.setattr(journal_module, "_payment", off_by_a_cent)
+
+    with pytest.raises(UnbalancedBooking):
+        year_journal(2025)
+    with pytest.raises(UnbalancedBooking):
+        compute_profit_and_loss(2025)

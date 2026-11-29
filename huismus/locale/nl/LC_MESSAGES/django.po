@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 08:03+0100\n"
+"POT-Creation-Date: 2026-11-29 08:11+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -4329,9 +4329,6 @@ msgstr ""
 msgid "btw-nummer ontbreekt"
 msgstr ""
 
-msgid "Zonder categorie"
-msgstr ""
-
 msgid "Leveringen/diensten belast met hoog tarief"
 msgstr ""
 
@@ -4473,6 +4470,9 @@ msgid "Jaar"
 msgstr ""
 
 msgid "Kosten zonder btw"
+msgstr ""
+
+msgid "Zonder categorie"
 msgstr ""
 
 msgid "Af"

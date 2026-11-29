@@ -1,9 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Revenue/expenses/profit summary for a calendar year (SPEC.md section
-6). Read-only: a query over what's already there, not a new kind of
-write, so there's no dry-run concept here the way imports/expenses
-imports have.
+6). Read-only: the ledger's revenue and cost accounts (huismus/ledger,
+SPEC.md M37) per month, quarter and category, the same bookings the
+auditfile and the profit and loss statement read, so the three never
+differ.
 
 Revenue is without VAT, the stored `subtotal_cents` of each document
 (SPEC.md M18): the VAT on an invoice isn't the business's own money.
@@ -26,19 +27,13 @@ cash-basis view instead.
 
 from dataclasses import dataclass, field
 
-from django.db.models import Sum
-from django.db.models.functions import ExtractMonth, ExtractQuarter
 from django.utils.translation import gettext_lazy as _
 
 from huismus.business.models import Settings
-from huismus.documents.models import Document
-from huismus.expenses.models import Expense, ExpenseCategory, ExpenseLine, VatRate
+from huismus.ledger.accounts import NO_CATEGORY, Kind, chart
+from huismus.ledger.journal import INPUT_VAT_CODE, year_journal
 
-# The rates whose VAT is in what was paid, and so is input VAT without the
-# KOR. Reverse charge isn't: the supplier charged none. A line with one of
-# these rates and no VAT amount (a foreign-currency import has none) adds
-# no input VAT: its costs stay gross.
-INPUT_VAT_RATES = (VatRate.HIGH, VatRate.LOW, VatRate.ZERO)
+COST_KINDS = (Kind.COSTS, Kind.COST_OF_SALES)
 
 
 @dataclass
@@ -82,91 +77,58 @@ class YearOverview:
 
     @property
     def costs_label(self):
-        """What the costs are called on the page: the one place that says."""
-        return _("Kosten zonder btw") if self.shows_input_vat else _("Kosten")
+        return costs_label(self.shows_input_vat)
 
 
-def _totals_by_period(queryset, date_field: str, amount_field: str, extract) -> dict[int, int]:
-    """Sums per quarter (ExtractQuarter) or month (ExtractMonth) number."""
-    rows = (
-        queryset.annotate(period=extract(date_field))
-        .values("period")
-        .annotate(total=Sum(amount_field))
-    )
-    return {row["period"]: row["total"] or 0 for row in rows}
-
-
-def _revenue_by_month(year: int) -> list[int]:
-    """Revenue per month, January first: issued invoices minus issued
-    credit notes, by issue date. A credit note takes off revenue, so a
-    month can be below zero."""
-    issued = Document.objects.filter(status="issued", issue_date__year=year)
-    invoices = _totals_by_period(
-        issued.filter(kind="invoice"), "issue_date", "subtotal_cents", ExtractMonth
-    )
-    credit_notes = _totals_by_period(
-        issued.filter(kind="credit_note"), "issue_date", "subtotal_cents", ExtractMonth
-    )
-    return [invoices.get(month, 0) - credit_notes.get(month, 0) for month in range(1, 13)]
-
-
-def _totals_by_category(lines, amount_field: str = "amount_cents") -> dict[int | None, int]:
-    """Per category id, so two categories with the same name stay apart,
-    as their accounts do in the ledger (huismus/ledger)."""
-    rows = lines.order_by().values("category_id").annotate(total=Sum(amount_field))
-    return {row["category_id"]: row["total"] or 0 for row in rows}
+def costs_label(without_vat: bool):
+    """What the costs are called on the page: the one place that says."""
+    return _("Kosten zonder btw") if without_vat else _("Kosten")
 
 
 def compute_year_overview(year: int) -> YearOverview:
-    monthly_revenue = _revenue_by_month(year)
-    expense_totals = _totals_by_period(
-        Expense.objects.filter(date__year=year), "date", "amount_cents", ExtractQuarter
-    )
-    shows_input_vat = not Settings.load().no_vat
-    input_vat_lines = ExpenseLine.objects.filter(
-        expense__date__year=year, vat_rate__in=INPUT_VAT_RATES
-    )
-    input_vat = (
-        _totals_by_period(input_vat_lines, "expense__date", "vat_info_cents", ExtractQuarter)
-        if shows_input_vat
-        else {}
-    )
+    """Revenue is the credit on the revenue accounts: issued invoices minus
+    issued credit notes, without VAT, by invoice date (a month can be below
+    zero). Costs are the debit on the cost accounts: gross, or without the
+    KOR gross minus input VAT; the input VAT is that of box 5b, so not the
+    reverse charged VAT that is owed and claimed at once."""
+    accounts = {account.number: account for account in chart()}
+    monthly_revenue = [0] * 12
+    costs = [0] * 4
+    input_vat = [0] * 4
+    by_account: dict[str, int] = {}
+    for transaction in year_journal(year):
+        month = transaction.day.month
+        for line in transaction.lines:
+            kind = accounts[line.account].kind
+            if kind == Kind.REVENUE:
+                monthly_revenue[month - 1] -= line.cents
+            elif kind in COST_KINDS:
+                costs[(month - 1) // 3] += line.cents
+                by_account[line.account] = by_account.get(line.account, 0) + line.cents
+                if line.vat and line.vat.code == INPUT_VAT_CODE:
+                    input_vat[(month - 1) // 3] += line.vat.cents
 
     quarters = [
         QuarterTotals(
             quarter=q,
             # The quarter's three months.
             revenue_cents=sum(monthly_revenue[(q - 1) * 3 : q * 3]),
-            expenses_cents=expense_totals.get(q, 0) - input_vat.get(q, 0),
-            input_vat_cents=input_vat.get(q, 0),
+            expenses_cents=costs[q - 1],
+            input_vat_cents=input_vat[q - 1],
         )
         for q in range(1, 5)
     ]
-
-    # Per line: an expense can have lines in more than one category. Gross
-    # per category, then without the KOR minus its input VAT, as above.
-    year_lines = ExpenseLine.objects.filter(expense__date__year=year)
-    gross_by_category = _totals_by_category(year_lines)
-    # What the lines of an expense leave of its amount (only an import has
-    # that) is without a category, as in the ledger: so the categories
-    # always add up to the costs. It can be below zero.
-    rest = sum(expense_totals.values()) - sum(gross_by_category.values())
-    if rest:
-        gross_by_category[None] = gross_by_category.get(None, 0) + rest
-    input_vat_by_category = (
-        _totals_by_category(input_vat_lines, "vat_info_cents") if shows_input_vat else {}
-    )
-    names = dict(
-        ExpenseCategory.objects.filter(pk__in=list(gross_by_category)).values_list("pk", "name")
-    )
+    # Per account, so per category: two categories with the same name stay
+    # apart. What an expense's lines leave of its amount is without a
+    # category, so the categories always add up to the costs.
     by_category = sorted(
         (
             CategoryTotal(
-                name=names[pk] if pk is not None else str(_("Zonder categorie")),
-                amount_cents=gross - input_vat_by_category.get(pk, 0),
-                uncategorised=pk is None,
+                name=str(_("Zonder categorie")) if number == NO_CATEGORY else accounts[number].name,
+                amount_cents=cents,
+                uncategorised=number == NO_CATEGORY,
             )
-            for pk, gross in gross_by_category.items()
+            for number, cents in by_account.items()
         ),
         key=lambda category: -category.amount_cents,
     )
@@ -176,7 +138,7 @@ def compute_year_overview(year: int) -> YearOverview:
         revenue_cents=sum(q.revenue_cents for q in quarters),
         expenses_cents=sum(q.expenses_cents for q in quarters),
         input_vat_cents=sum(q.input_vat_cents for q in quarters),
-        shows_input_vat=shows_input_vat,
+        shows_input_vat=not Settings.load().no_vat,
         monthly_revenue_cents=monthly_revenue,
         quarters=quarters,
         by_category=by_category,

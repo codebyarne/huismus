@@ -28,16 +28,16 @@ class Kind(models.TextChoices):
 
 
 # The kind of each group of RGS 3.8 (level 2, the first four letters of a
-# code), from the sheet MKB-RGS3.8-def (docs/rgs.md, section 2).
+# code), from the sheet MKB-RGS3.8-def (docs/rgs.md, section 2). Only the
+# groups Huismus gives a code from: another group has no kind until it is
+# in docs/rgs.md first (product-owner agent 2026-11-29). Huismus never
+# guesses a kind.
 KIND_BY_GROUP = {
     "BIva": Kind.FIXED_ASSETS,  # Immateriële vaste activa
     "BMva": Kind.FIXED_ASSETS,  # Materiële vaste activa
-    "BVas": Kind.FIXED_ASSETS,  # Vastgoedbeleggingen
     "BFva": Kind.FIXED_ASSETS,  # Financiële vaste activa
     "BVrd": Kind.CURRENT_ASSETS,  # Voorraden
-    "BPro": Kind.CURRENT_ASSETS,  # Onderhanden projecten (activa)
     "BVor": Kind.CURRENT_ASSETS,  # Vorderingen
-    "BEff": Kind.CURRENT_ASSETS,  # Effecten (kortlopend)
     "BLim": Kind.CURRENT_ASSETS,  # Liquide middelen
     "BEiv": Kind.EQUITY,  # Groepsvermogen - Eigen vermogen - Kapitaal
     "BVrz": Kind.PROVISIONS,  # Voorzieningen
@@ -45,24 +45,10 @@ KIND_BY_GROUP = {
     "BSch": Kind.SHORT_TERM_DEBT,  # Kortlopende schulden
     "WOmz": Kind.REVENUE,  # Netto-omzet
     "WKpr": Kind.COST_OF_SALES,  # Kostprijs van de omzet
-    "WWiv": Kind.COST_OF_SALES,  # Wijziging voorraden
-    "WPer": Kind.COSTS,  # Lasten uit hoofde van personeelsbeloningen
     "WAfs": Kind.COSTS,  # Afschrijvingen op immateriële en materiële vaste activa
-    "WWvi": Kind.COSTS,  # Waardeveranderingen van immateriële en materiële vaste activa
-    "WBwv": Kind.COSTS,  # Overige waardeveranderingen
     "WBed": Kind.COSTS,  # Overige bedrijfskosten
-    "WVkf": Kind.COSTS,  # Verkoopkosten
-    "WAkf": Kind.COSTS,  # Algemene beheerskosten
     "WOvb": Kind.OTHER,  # Overige bedrijfsopbrengsten
-    "WOvt": Kind.OTHER,  # Opbrengst van vorderingen die tot de vaste activa behoren
-    "WVhe": Kind.OTHER,  # Vrijval herwaarderingsreserve
-    "WWfa": Kind.OTHER,  # Waardeveranderingen van financiële vaste activa
     "WFbe": Kind.OTHER,  # Financiële baten en lasten
-    "WBel": Kind.OTHER,  # Belastingen
-    "WRed": Kind.OTHER,  # Aandeel in resultaat van deelnemingen
-    "WAad": Kind.OTHER,  # Aandeel derden
-    "WNer": Kind.OTHER,  # Nettoresultaat
-    "WMfo": Kind.OTHER,  # Mutatie fiscale oudedagsreserve
 }
 
 
@@ -140,7 +126,8 @@ COSTS_RGS = "WBedAlkOal"
 
 def category_account(category: ExpenseCategory) -> str:
     """The account number of a category: from the category itself, so it
-    stays the same when categories are added or put in another order."""
+    stays the same when categories are added or put in another order. From
+    category 10000 on it has six digits; the auditfile allows 35."""
     return f"4{category.pk:04d}"
 
 

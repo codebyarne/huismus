@@ -31,9 +31,8 @@ from django.utils.translation import gettext as _
 
 from huismus.business.models import Settings
 from huismus.documents.models import Document, Payment
-from huismus.expenses.models import Expense, ExpenseCategory
+from huismus.expenses.models import INPUT_VAT_RATES, Expense, ExpenseCategory, VatRate
 from huismus.reports.vat_return import PURCHASE_BOX_BY_RATE, customer_country, sales_box
-from huismus.reports.year_overview import INPUT_VAT_RATES
 
 from .accounts import (
     BANK,
@@ -50,14 +49,28 @@ from .accounts import (
 SALES, BANK_JOURNAL, PURCHASES = "VK", "BNK", "IK"
 
 
+# The VAT code of input VAT: box 5b of the VAT return.
+INPUT_VAT_CODE = "5b"
+# The percentage of an expense line's rate, as the auditfile writes it.
+PERCENT_BY_RATE = {VatRate.HIGH: "21", VatRate.LOW: "9", VatRate.ZERO: "0"}
+
+
+@dataclass(frozen=True)
+class VatInfo:
+    """The VAT that a revenue or cost line is the base of."""
+
+    code: str  # the box of the VAT return, or INPUT_VAT_CODE
+    percent: str  # "21", "9", "0", or another rate of an old document
+    cents: int  # debit positive, as the line
+
+
 @dataclass
 class Line:
     account: str
     cents: int  # debit positive, credit negative
     description: str = ""
     contact_id: int | None = None
-    # (VAT code, percentage, VAT in cents) of a revenue or cost line.
-    vat: tuple[str, str, int] | None = None
+    vat: VatInfo | None = None
 
 
 @dataclass
@@ -80,7 +93,8 @@ def _sign(document) -> int:
 
 def _vat_rows(document) -> list:
     """The VAT per rate stored at issue, as the VAT return reads it: none
-    for a document with the KOR text, which the VAT return names apart.
+    for a document with the KOR text, which the VAT return names apart
+    under "Niet meegeteld" (reports/vat_return.py) instead of in a box.
     An import whose stored totals are not those of its lines has no rows
     (documents.totals.vat_rows)."""
     if document.kor_text_snapshot:
@@ -109,7 +123,7 @@ def _sale(document) -> Transaction:
         country = customer_country(document)
         for row in rows:
             code = sales_box(row.rate_bp, row.reverse_charge, country)
-            vat = (code, _percent(row.rate_bp), -sign * row.tax_cents) if code else None
+            vat = VatInfo(code, _percent(row.rate_bp), -sign * row.tax_cents) if code else None
             transaction.lines.append(
                 Line(REVENUE.get(code, REVENUE_ELSEWHERE), -sign * row.revenue_cents, vat=vat)
             )
@@ -157,8 +171,8 @@ def _purchase(expense, cost_account: dict, no_vat: bool) -> Transaction:
         gross, vat = line.amount_cents, line.vat_info_cents
         counts = not no_vat and vat is not None
         if counts and line.vat_rate in INPUT_VAT_RATES:
-            code = ("5b", line.vat_rate, vat)  # "21", "9" or "0": the percentage
-            lines.append(Line(account, gross - vat, line.description, vat=code))
+            info = VatInfo(INPUT_VAT_CODE, PERCENT_BY_RATE[line.vat_rate], vat)
+            lines.append(Line(account, gross - vat, line.description, vat=info))
             lines.append(Line(INPUT_VAT, vat, line.description))
         elif counts and line.vat_rate in PURCHASE_BOX_BY_RATE:
             # Reverse charged: what was paid has no VAT in it. The VAT is
