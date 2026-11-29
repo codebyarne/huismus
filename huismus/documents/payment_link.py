@@ -40,10 +40,11 @@ class QrCode:
     width_mm: float
 
 
-def qr_code(link: str) -> QrCode:
-    """The link as a QR code for the PDF: black on white with the quiet
-    zone of four squares around it that scanners need."""
-    code = segno.make(link, error="m")
+def qr_code(data: str) -> QrCode:
+    """A payment link or an EPC payload as a QR code for the PDF: black on
+    white with the quiet zone of four squares around it that scanners need,
+    error correction M (as EPC069-12 asks)."""
+    code = segno.make(data, error="m", encoding="utf-8")
     modules, _height = code.symbol_size(border=QR_BORDER)
     svg = code.svg_data_uri(scale=1, border=QR_BORDER, dark="#000", light="#fff")
     return QrCode(svg=svg, width_mm=max(QR_WIDTH_MM, round(modules * QR_MIN_MODULE_MM, 1)))
@@ -87,6 +88,10 @@ def epc_payload(document) -> str:
         "",  # structured reference; the number goes in the line after it
         document.number,
     ]
+    # "The last populated element is not followed by any ... separator":
+    # on a draft's preview the number is still empty.
+    while not elements[-1]:
+        elements.pop()
     payload = "\n".join(elements)
     # A name of many multi-byte characters can go over the limit: shorten it.
     while len(payload.encode()) > EPC_MAX_BYTES and elements[5]:

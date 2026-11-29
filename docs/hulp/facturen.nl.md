@@ -68,12 +68,20 @@ laatste factuur 2026-0042, dan vul je 43 in. Voor offertes werkt het net zo.
 Dit kan tot je eerste factuur in Huismus. Daarna loopt het nummer vanzelf
 door, zodat er geen gat in je reeks komt.
 
+## Betalen met een QR-code
+
+Staat je IBAN in **Instellingen → Bedrijf**, dan zet Huismus een QR-code op
+elke nieuwe factuur. Scant je klant die met een bankapp, dan staan het
+bedrag, je IBAN en het factuurnummer al ingevuld. Niet elke bankapp kan de
+code scannen. Daarom staat je IBAN er ook als tekst. Heb je een betaallink,
+dan staat de code van die link er in de plaats.
+
 ## Een betaallink op de factuur
 
 Heb je een betaallink van je bank of een betaalapp? Vul hem in bij
 **Instellingen → Facturen en nummering**, bij **Betaallink**. Huismus zet hem
-op elke nieuwe factuur: als link en als QR-code onder de totalen, en in de
-mail. Je klant scant de code of klikt op de link en betaalt.
+op elke nieuwe factuur: als link en als QR-code onder de totalen, in plaats
+van de QR-code met je IBAN, en in de mail. Je klant scant de code of klikt op de link en betaalt.
 
 Voor één factuur een andere link, bijvoorbeeld een betaalverzoek? Plak die
 in de factuur bij **Betaallink**. Die gaat dan voor. Maak je een

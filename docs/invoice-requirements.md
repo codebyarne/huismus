@@ -74,6 +74,33 @@ Bron: [Wat betekent meedoen met de kleineondernemersregeling?](https://www.belas
   hardcodet dit niet: `kor_text` in Instellingen is vrij invulbaar, precies
   om dit soort formuleringen aanpasbaar te houden zonder een codewijziging.
 
+## Betaalgegevens op de factuur (geen wettelijke eis)
+
+Geen eis van de Belastingdienst: dit gaat over hoe je klant makkelijk
+betaalt. Huismus zet de QR-code met IBAN en bedrag (EPC-QR) op elke nieuwe
+factuur (SPEC.md M37).
+
+Bron: [EPC069-12 v3.0, Quick Response Code: Guidelines to Enable the Data
+Capture for the Initiation of a SEPA Credit Transfer](https://www.europeanpaymentscouncil.eu/sites/default/files/kb/file/2022-09/EPC069-12%20v3.0%20Quick%20Response%20Code%20-%20Guidelines%20to%20Enable%20the%20Data%20Capture%20for%20the%20Initiation%20of%20an%20SCT_0.pdf)
+(European Payments Council, 13 september 2022; gelezen 2026-11-29).
+
+- De velden, één per regel: `BCD`, versie `002`, tekenset `1` (UTF-8),
+  `SCT`, BIC (in versie 2 binnen de EER niet verplicht), naam (max. 70),
+  IBAN, bedrag (`EUR` en 0.01 tot 999999999.99), doel, gestructureerd
+  kenmerk óf vrije omschrijving (max. 140), info. Hoogstens 331 bytes,
+  foutcorrectie M.
+- Bedoeld voor een factuur waarop dezelfde gegevens ook als tekst staan.
+- > "it is optional for PSPs adhering to the SCT scheme to implement this
+  > feature and offer it to their customers."
+  Niet elke bankapp leest hem dus.
+
+Bron: [QR codes for P2P payments](https://www.betaalvereniging.nl/en/knowledge-base/p2p-payments/qr-codes-for-payments/)
+(Betaalvereniging Nederland; gelezen 2026-11-29).
+
+> "A public standard from the EPC for SEPA transfers has long been in place
+> for embedding payment details in a QR code. [...] This standard is used,
+> among other things, for requests-to-pay and invoices."
+
 ## Hoe dit terugkomt in de code
 
 - `business.models.Settings.kor_text`: de instelbare vrijstellingstekst
@@ -106,3 +133,9 @@ Bron: [Wat betekent meedoen met de kleineondernemersregeling?](https://www.belas
   contact is er geen `contact_snapshot` en laat de PDF naam/adres van de
   klant helemaal weg. Die eis staat expliciet in `issue()` — als die ooit
   verdwijnt, moet deze paragraaf opnieuw beoordeeld worden.
+- De QR-code met IBAN en bedrag (sectie "Betaalgegevens op de factuur"):
+  `documents.payment_link.epc_payload`, alleen op facturen die zijn
+  uitgegeven met `epc_qr` in de `business_snapshot` (niet op oudere of
+  geïmporteerde), in euro's, met een IBAN en een totaal boven nul. Heeft de
+  factuur een betaallink, dan staat de code van die link er in de plaats.
+  De betaalzin met het IBAN als tekst blijft altijd staan.
