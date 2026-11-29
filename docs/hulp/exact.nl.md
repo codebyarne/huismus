@@ -21,14 +21,21 @@ verkoopfacturen en transacties.
 2. **Bijlagen:** klik op de naam van je administratie en kies **Stamgegevens ›
    Gegevensbeheer › Bijlagen downloaden**. Klik op **Start**. Je krijgt een
    zip met je bijlagen: pdf's, afbeeldingen en e-mails. Download hem binnen
-   zeven dagen. Doe dit als laatste, als je in Exact niets meer toevoegt: een
-   nieuwe zip kan pas na 14 dagen. [Zo beschrijft Exact het in zijn
+   zeven dagen. Na een download kun je pas na 14 dagen een nieuwe zip maken.
+   Doe dit dus als laatste, als je in Exact niets meer toevoegt. Zie je
+   **Bijlagen downloaden** niet, dan mist je gebruiker de rol
+   **Administraties aanmaken/verwijderen**. [Zo beschrijft Exact het in zijn
    hulp](https://support.exactonline.com/community/s/article/All-All-HNO-Task-general-backup-genbackup-downattacht?language=nl_NL).
 
-Hoe je offertes exporteert, staat niet in de hulp van Exact. Ook niet of
-de factuurregels in de export van verkoopfacturen staan, of welke pdf's in de
-zip met bijlagen zitten. Staan de regels er niet in, dan leest de assistent ze
-uit de pdf's.
+Hoe je offertes exporteert, staat niet in de hulp van Exact. Ook niet hoe je
+alleen je inkoopfacturen exporteert. De assistent haalt je uitgaven daarom
+uit de transacties.
+
+Of de factuurregels in de export van verkoopfacturen staan, en welke pdf's in
+de zip met bijlagen zitten, staat er ook niet. Staan de regels er niet in, dan
+leest de assistent ze uit de pdf's. Zit de pdf van een factuur er niet bij,
+dan maakt Huismus hem zelf, met je bedrijfsgegevens van nu. Bewaar daarom de
+pdf's die je klanten kregen ook zelf.
 
 ## Omzetten met een AI-assistent
 
@@ -51,8 +58,9 @@ Wat ik je geef:
 
 Waar het hoort:
 - Relaties die klant zijn → klanten.csv, hun contactpersonen → contactpersonen.csv.
-- Verkoopfacturen en creditnota's → facturen.csv, hun regels → regels.csv. Staan de regels niet in de export, lees ze dan uit de pdf in de bijlagen.
-- Uitgaven haal je uit de transacties → uitgaven.csv en uitgaveregels.csv. Bonnetjes en inkoopfacturen uit de bijlagen → de map voor bonnetjes.
+- Verkoopfacturen → facturen.csv, hun regels → regels.csv. Zitten er creditnota's tussen, dan ook die. Staan de regels niet in de export, lees ze dan uit de pdf, als die in de bijlagen zit.
+- Uitgaven haal je uit de transacties → uitgaven.csv en uitgaveregels.csv. Neem alleen boekingen van inkopen en kosten mee als uitgave, geen verkoop, bank of betalingen.
+- Zitten er bonnetjes of inkoopfacturen in de bijlagen → de map voor bonnetjes.
 - Gebruik de transacties ook om te controleren of er een factuur ontbreekt of een totaal afwijkt.
 
 Zo vul je het sjabloon:
@@ -88,7 +96,7 @@ omzet bij **Rapporten › Jaaroverzicht** met die in Exact Online.
 
 ## Als je opzegt
 
-Volgens Exact kun je na opzeggen nog in je administratie tot de einddatum
+Volgens Exact kun je na opzeggen nog in je administratie werken tot de einddatum
 van je abonnement. Tot drie maanden na de dag dat je opzegt, kun je het
 abonnement weer aanzetten. Daarna worden je gegevens verwijderd. Exact raadt
 aan om eerst een back-up en een auditfile te maken; de back-up werkt alleen

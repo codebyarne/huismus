@@ -22,14 +22,22 @@ transactions.
 2. **Attachments:** click the name of your administration and choose
    **<span lang="nl">Stamgegevens › Gegevensbeheer › Bijlagen downloaden</span>**.
    Click **<span lang="nl">Start</span>**. You get a zip with your
-   attachments: PDFs, images and emails. Download it within seven days. Do
-   this last, when you no longer add anything in Exact: a new zip can only be
-   made after 14 days. [This is how Exact describes it in its
+   attachments: PDFs, images and emails. Download it within seven days.
+   After a download, you can only make a new zip after 14 days. So do this
+   last, when you no longer add anything in Exact. If you don't see
+   **<span lang="nl">Bijlagen downloaden</span>**, your user lacks the role
+   **<span lang="nl">Administraties aanmaken/verwijderen</span>**. [This is how Exact describes it in its
    help](https://support.exactonline.com/community/s/article/All-All-HNO-Task-general-backup-genbackup-downattacht?language=nl_NL).
 
-How to export quotes isn't in Exact's help. Nor whether the invoice lines are
-in the sales invoice export, or which PDFs are in the zip with attachments. If
-the lines aren't in it, the assistant reads them from the PDFs.
+How to export quotes isn't in Exact's help. Nor how to export only your
+purchase invoices. That's why the assistant takes your expenses from the
+transactions.
+
+Whether the invoice lines are in the sales invoice export, and which PDFs are
+in the zip with attachments, isn't in it either. If the lines aren't in it,
+the assistant reads them from the PDFs. If you have no PDF of an invoice,
+Huismus makes it itself, with your business details of today. So keep the
+PDFs your customers received yourself as well.
 
 ## Converting with an AI assistant
 
@@ -52,8 +60,9 @@ What I'm giving you:
 
 Where it goes:
 - Relations that are customers → customers.csv, their contact persons → contact-persons.csv.
-- Sales invoices and credit notes → invoices.csv, their lines → lines.csv. If the lines aren't in the export, read them from the PDF in the attachments.
-- Take expenses from the transactions → expenses.csv and expense-lines.csv. Receipts and purchase invoices from the attachments → the receipts folder.
+- Sales invoices → invoices.csv, their lines → lines.csv. If there are credit notes among them, those too. If the lines aren't in the export, read them from the PDF, if it's in the attachments.
+- Take expenses from the transactions → expenses.csv and expense-lines.csv. Only take entries for purchases and costs as expenses, not sales, bank or payments.
+- If there are receipts or purchase invoices in the attachments → the receipts folder.
 - Also use the transactions to check whether an invoice is missing or a total differs.
 
 How to fill in the template:
@@ -89,7 +98,7 @@ year under **Reports › Year overview** with the one in Exact Online.
 
 ## When you cancel
 
-According to Exact, after cancelling you can still use your administration
+According to Exact, after cancelling you can still use your books in Exact
 until the end date of your subscription. Up to three months after the day you
 cancel, you can turn the subscription back on. After that, your data is
 deleted. Exact advises making a backup and an audit file first; the backup
