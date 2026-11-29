@@ -119,6 +119,28 @@ boxes, what you pay or get back, and what isn't counted. An
 [AI assistant](ai-assistenten.en.md) can read the report too. With the KOR
 on, the report has no amounts and there is no CSV.
 
+### Return filed
+
+Did you file the return for a period that is over, click **I've filed this
+return**. Huismus then records the amounts of that period as it counts them at
+that moment. What you filled in at the Belastingdienst may differ a little, for
+example because you round to whole euros.
+
+If you change something in that period later, Huismus says so before you save.
+For an expense, you then tick **Save anyway**. A receipt, category or
+description doesn't change the return; those save as usual. For an invoice it
+shows in the editor and in **Edit anyway**.
+
+If something changed, that period shows **Changed since your return**, with
+per box the amount in your return, now, and the difference. Every other period
+then has a notice at the top with a link. So you also see it when the change
+came through Process, the bank, an import or an AI assistant.
+
+Each day is in at most one recorded return. If you recorded a quarter, you
+can't record a month in it on its own. **Undo** makes Huismus forget the
+recorded amounts; nothing changes at the Belastingdienst. With the KOR you see
+none of this.
+
 You can also download an export for your accountant. See
 [Exporting](exporteren.en.md).
 

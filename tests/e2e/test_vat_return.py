@@ -134,3 +134,38 @@ def test_with_the_kor_on_there_is_no_csv(app):
     app.goto(app.base + "/rapporten/btw-aangifte/")
 
     expect(app.get_by_role("link", name="CSV downloaden")).to_have_count(0)
+
+
+def test_record_a_return_see_a_change_and_undo_it(app):
+    """Issue #377: "Ik heb aangifte gedaan", a change afterwards with
+    "Toch opslaan", the difference, and undo through its dialog."""
+    _kor(False)
+    last_day = Period.last_finished_quarter(date.today()).last_day
+    expense = create_expense(
+        [ExpenseLineInput("Laptop", 121000, 21000, None, VatRate.HIGH)], date=last_day
+    )
+
+    app.goto(app.base + "/rapporten/btw-aangifte/")
+    app.get_by_role("button", name="Ik heb aangifte gedaan").click()
+    expect(app.locator("#aangifte-gedaan")).to_contain_text("Huismus legde de bedragen vast op")
+
+    app.goto(app.base + f"/uitgaven/{expense.pk}/")
+    expect(app.locator("#in-aangifte")).to_be_visible()
+    app.get_by_label("Bedrag").first.fill("242,00")
+    app.get_by_label("Btw", exact=True).first.fill("42,00")
+    app.get_by_role("button", name="Opslaan").last.click()
+    expect(app.locator("#aangifte-waarschuwing")).to_contain_text("Sla je dit op")
+    app.get_by_label("Toch opslaan").check()
+    app.get_by_role("button", name="Opslaan").last.click()
+    expect(app.locator("#aangifte-waarschuwing")).to_have_count(0)
+
+    app.goto(app.base + "/rapporten/btw-aangifte/")
+    expect(app.locator("#veranderd")).to_contain_text("210,00")
+    expect(app.locator("#veranderd")).to_contain_text("42,00")
+
+    app.get_by_role("button", name="Ongedaan maken").click()
+    dialog = app.locator("#aangifte-ongedaan")
+    expect(dialog).to_be_visible()
+    dialog.get_by_role("button", name="Ongedaan maken").click()
+    expect(app.get_by_role("button", name="Ik heb aangifte gedaan")).to_be_visible()
+    expect(app.locator("#veranderd")).to_have_count(0)
