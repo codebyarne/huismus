@@ -50,7 +50,7 @@ above the fields.{% endcomment %}
 
     <div class="stack process-fields">
         {% form_errors form formset %}
-        {% include "expenses/_filing_notice.html" %}
+        {% include "expenses/_filing_notice.html" with in_stack=True %}
         {% if expense %}
         <div class="flash flash-info" id="nakijken">
             <svg class="i" aria-hidden="true"><use href="#info"></use></svg>
