@@ -65,7 +65,8 @@ Erin staan je klanten, je facturen en creditnota's, de betalingen en je
 uitgaven, geboekt op een vast rekeningschema. De omzet en de kosten zijn
 gelijk aan het jaaroverzicht. Reken je btw, dan is de btw per rubriek gelijk
 aan het btw-aangifterapport. Elke uitgavencategorie krijgt een eigen
-rekening met de naam van de categorie.
+rekening met de naam van de categorie, een vast nummer en de soort kosten die
+je bij de categorie koos (zie [Categorieën](uitgaven.nl.md#categorieen)).
 
 Wat er niet in staat, omdat Huismus het niet bijhoudt:
 

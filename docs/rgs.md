@@ -122,3 +122,84 @@ jaarexport; geen echte administratie):
   Totale waardeverandering, Boekwaarde eind. Voor #124.
 - Memoriaalboekingen hebben geen eigen bestand in de export; de LEESMIJ noemt
   ze niet. Voor #126.
+
+## 6. De code van een categorie
+
+Elke uitgavencategorie is een kostenrekening. Je kiest haar RGS-code op de pagina
+Categorieën, bij "Soort kosten", uit een vaste lijst; een andere code kan niet.
+Kies je niets, dan stelt Huismus er een voor bij de naam (`huismus/ledger/rgs.py`):
+dat voorstel verandert mee als je de naam verandert. Een categorie uit een import
+of van Bonnetjes lezen krijgt ook het voorstel. Moneybird zet de RGS-code niet in
+zijn export (sectie 5), dus een import neemt er geen over (product-owner-agent
+2026-11-29).
+
+De lijst: codes uit het blad `MKB-RGS3.8-def` met een 1 in de kolom `EZ/VOF`. De
+omschrijving is de kolom "Omschrijving (verkort)" (een harde spatie daarin als
+gewone spatie) en blijft Nederlands, ook in het Engels. Een test houdt deze tabel
+gelijk aan de code.
+
+| Code | Omschrijving in RGS 3.8 | Referentienummer |
+|---|---|---|
+| WBedAlkOal | Algemene kosten | 4215010 |
+| WBedKanTef | Telefoonkosten | 4206030 |
+| WBedKanSof | Kosten software abonnementen | 4206115 |
+| WBedKanCea | Contributies en abonnementen | 4206070 |
+| WBedKanKan | Kantoorbenodigdheden | 4206010 |
+| WBedKanPor | Porti | 4206020 |
+| WBedKanVak | Vakliteratuur | 4206080 |
+| WBedKanKoa | Kosten automatisering | 4206110 |
+| WBedVkkRev | Reis- en verblijfkosten | 4203070 |
+| WBedVkkRea | Reclame- en advertentiekosten | 4203010 |
+| WBedVkkWeb | Websitekosten | 4203200 |
+| WBedVkkRep | Representatiekosten | 4203060 |
+| WBedVkkRel | Relatiegeschenken | 4203040 |
+| WBedAutBra | Brandstofkosten auto's en andere vervoermiddelen | 4204010 |
+| WBedAutOak | Overige autokosten en andere vervoermiddelen | 4204200 |
+| WBedAutAsa | Assurantiepremie auto's en andere vervoermiddelen | 4204030 |
+| WBedAutPar | Parkeerkosten auto's en andere vervoermiddelen | 4204190 |
+| WBedAssBea | Bedrijfsaansprakelijkheidsverzekering | 4208010 |
+| WBedAssOva | Overige assurantiepremies | 4208020 |
+| WBedOvpOpk | Opleidingskosten | 4012205 |
+| WBedAeaAea | Accountants- en advieskosten | 4209005 |
+| WBedAeaAej | Advocaat en juridisch advies | 4209070 |
+| WBedAdlBan | Bankkosten | 4210040 |
+| WBedHuiBeh | Betaalde huur | 4201040 |
+| WBedHuiGwe | Gas,water en elektra (algemeen) | 4201105 |
+| WKprInh | Inkoopwaarde handelsgoederen | 7005000 |
+| WKprKuw | Kosten uitbesteed werk en andere externe kosten | 7003000 |
+
+Het voorstel: Huismus zoekt in de naam naar de woorden hieronder, in deze
+volgorde; de eerste regel met een woord erin wint, dus het specifieke staat eerst.
+Een woord telt overal in de naam, ook midden in een samenstelling
+("Bedrijfsverzekering" heeft "verzekering"); een woord met = alleen als heel
+woord, zodat "Overige kosten" geen "ov" is. "a+b" vraagt beide. Hoofdletters
+maken niet uit. Niets gevonden: Algemene kosten (WBedAlkOal).
+
+| Woorden | Code |
+|---|---|
+| aansprakelijkheid liability | WBedAssBea |
+| auto+verzekering auto+insurance =car+insurance | WBedAutAsa |
+| brandstof benzine diesel tanken fuel | WBedAutBra |
+| relatiegeschenk gift | WBedVkkRel |
+| telefoon phone | WBedKanTef |
+| software abonnement subscription | WBedKanSof |
+| website hosting domein domain | WBedVkkWeb |
+| reclame marketing advertentie advertising | WBedVkkRea |
+| reis reiz trein =ov =taxi travel =train | WBedVkkRev |
+| computer automatisering hardware | WBedKanKoa |
+| parkeer parking | WBedAutPar |
+| auto =car | WBedAutOak |
+| representatie lunch =eten diner food | WBedVkkRep |
+| porto =post postzegel postage verzend | WBedKanPor |
+| juridisch advocaat =legal lawyer | WBedAeaAej |
+| accountant boekhoud advies | WBedAeaAea |
+| vakliteratuur boek books | WBedKanVak |
+| verzekering insurance | WBedAssOva |
+| opleiding cursus training course | WBedOvpOpk |
+| bank | WBedAdlBan |
+| huur =rent | WBedHuiBeh |
+| energie =gas stroom elektra energy | WBedHuiGwe |
+| contributie lidmaatschap membership | WBedKanCea |
+| kantoor office | WBedKanKan |
+| uitbesteed onderaannemer subcontract | WKprKuw |
+| inkoop materiaal materials purchase | WKprInh |

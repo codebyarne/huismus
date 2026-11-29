@@ -48,6 +48,11 @@ categorieën. De volgorde bepaalt hoe ze in keuzelijsten en in het
 jaaroverzicht staan. Klik op een categorie om de uitgaven erin te zien, van
 alle jaren.
 
+Bij **Bewerken** kies je ook de **Soort kosten**. Huismus stelt er een voor bij
+de naam, zoals Telefoonkosten bij "Telefoon". Je boekhouder ziet die code (uit
+het Referentie Grootboekschema, RGS) in de [auditfile](exporteren.nl.md#de-auditfile).
+Kies je niets, dan verandert het voorstel mee als je de naam verandert.
+
 ## Zoeken en het jaaroverzicht
 
 Bovenaan de lijst zoek je op leverancier of omschrijving, en filter je op
