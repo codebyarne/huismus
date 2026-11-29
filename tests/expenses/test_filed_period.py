@@ -91,6 +91,8 @@ def test_a_change_to_the_amount_asks_first(client):
     assert WARNING in response.content.decode()
     assert 'name="toch_opslaan"' in response.content.decode()
     assert Expense.objects.get().amount_cents == 12100
+    # Found by verify-e2e: no total of the saved lines under the new ones.
+    assert 'class="amount">€\xa0121,00' not in response.content.decode()
 
 
 def test_toch_opslaan_saves_it(client):
