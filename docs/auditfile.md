@@ -145,7 +145,7 @@ bestand `RGS 3.8-def.xlsx` (sha256
 | 8050 | Omzet 1e 0% of niet bij jou belast | P | WOmzNodOdg | 1e. Netto-omzet uit verleende diensten belast met 0% of niet bij u belast |
 | 8080 | Omzet 3b binnen de EU | P | WOmzNodOdi | 3b. Netto-omzet uit verleende diensten naar landen binnen de EU |
 | 8090 | Omzet, niet in een rubriek | P | WOmzNoo | Overige netto-omzet |
-| 40001 en verder | de naam van de uitgavencategorie | P | WBedAlkOal | Algemene kosten |
+| 40001 en verder | de naam van de uitgavencategorie | P | de soort kosten van de categorie | zie `docs/rgs.md`, sectie 6 |
 | 4999 | Kosten zonder categorie | P | WBedAlkOal | Algemene kosten |
 
 Soort: B = balans, P = winst en verlies (`accTp`). Elke uitgavencategorie
@@ -156,11 +156,11 @@ over de jaren gelijk blijft (`docs/rgs.md`, sectie 3). Vóór het grootboek ware
 andere nummers voor dezelfde categorie.
 Het rekeningschema is dat van het grootboek (`huismus/ledger/`, issue #397);
 eigen vermogen, privé-opnamen, privé-stortingen, resultaat lopend jaar en
-crediteuren staan erin,
-nog zonder boekingen (`docs/rgs.md`). Categorieën zijn
-namen die de gebruiker kiest; een RGS-code per naam zou een gok zijn, dus
-krijgen ze allemaal "Algemene kosten" en deelt de boekhouder in
-(product-owner-agent 2026-11-23).
+crediteuren staan erin, nog zonder boekingen (`docs/rgs.md`). De RGS-code van een
+categorie kies je zelf uit een vaste lijst ("Soort kosten"); kies je niets, dan
+stelt Huismus er een voor bij de naam (`docs/rgs.md`, sectie 6; product-owner-agent
+2026-11-29, dat verving "allemaal Algemene kosten" van 2026-11-23). "Kosten zonder
+categorie" blijft Algemene kosten.
 
 Welke omzet en btw in welke rubriek vallen, volgt het btw-aangifterapport
 (`huismus/reports/vat_return.py`, bron `docs/belastingregels.md`, "Rubrieken

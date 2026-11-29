@@ -7,6 +7,7 @@ from django.utils.translation import gettext_lazy as _
 
 from huismus.business.models import Settings
 from huismus.core.forms import EuroCentsField, HTML5DateInput
+from huismus.ledger import rgs
 
 from .lines import ExpenseLineInput
 from .models import Expense, ExpenseCategory, ExpenseLine, VatRate
@@ -173,13 +174,24 @@ class ExpenseLineFormSetWithEmptyLine(ExpenseLineFormSet):
 
 
 class ExpenseCategoryForm(forms.ModelForm):
+    # The RGS code of its account (issue #397): a closed list, the empty
+    # choice is Huismus's suggestion for the name (huismus.ledger.rgs).
+    rgs_code = forms.ChoiceField(
+        label=_("Soort kosten"),
+        required=False,
+        help_text=_(
+            "Huismus stelt er een voor bij de naam. Je boekhouder ziet de RGS-code in de auditfile."
+        ),
+    )
+
     class Meta:
         model = ExpenseCategory
-        fields = ["name", "sort_order"]
+        fields = ["name", "sort_order", "rgs_code"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["sort_order"].required = False
+        self.fields["rgs_code"].choices = rgs.choices(self.instance.name or "")
 
     def clean_sort_order(self):
         """Empty — the "Nieuwe categorie" row only asks for a name — puts

@@ -412,6 +412,56 @@ def test_category_edit_renames_it(client):
     assert category.name == "Software"
 
 
+def test_category_edit_shows_the_suggested_kind_of_cost(client):
+    """Issue #397: "Soort kosten", the suggestion first (an empty value)."""
+    _login(client)
+    category = ExpenseCategory.objects.create(name="Telefoon")
+
+    response = client.get(reverse("expenses:category_list") + f"?bewerk={category.pk}")
+
+    html = response.content.decode()
+    assert "Soort kosten" in html
+    assert '<option value="" selected>Voorstel van Huismus: Telefoonkosten</option>' in html
+    assert '<option value="WBedKanCea">Contributies en abonnementen · WBedKanCea</option>' in html
+
+
+def test_category_edit_saves_a_kind_of_cost_from_the_list(client):
+    _login(client)
+    category = ExpenseCategory.objects.create(name="Telefoon")
+
+    client.post(
+        reverse("expenses:category_edit", kwargs={"pk": category.pk}),
+        {"name": "Telefoon", "sort_order": "0", "rgs_code": "WBedKanCea"},
+    )
+
+    category.refresh_from_db()
+    assert category.rgs_code == "WBedKanCea"
+    page = client.get(reverse("expenses:category_list") + f"?bewerk={category.pk}")
+    assert '<option value="WBedKanCea" selected>' in page.content.decode()
+
+
+def test_category_edit_refuses_a_code_that_is_not_in_the_list(client):
+    _login(client)
+    category = ExpenseCategory.objects.create(name="Telefoon")
+
+    response = client.post(
+        reverse("expenses:category_edit", kwargs={"pk": category.pk}),
+        {"name": "Telefoon", "sort_order": "0", "rgs_code": "BLimKas"},
+    )
+
+    assert response.status_code == 200
+    category.refresh_from_db()
+    assert category.rgs_code == ""
+
+
+def test_a_new_category_follows_the_suggestion(client):
+    _login(client)
+
+    client.post(reverse("expenses:category_list"), {"name": "Reiskosten"})
+
+    assert ExpenseCategory.objects.get(name="Reiskosten").rgs_code == ""
+
+
 def test_category_delete_when_unused(client):
     _login(client)
     category = ExpenseCategory.objects.create(name="Software")

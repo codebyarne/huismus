@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 08:30+0100\n"
+"POT-Creation-Date: 2026-11-29 08:49+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -3248,6 +3248,14 @@ msgstr ""
 msgid "Bij 0% of geen btw is het btw-bedrag € 0,00."
 msgstr ""
 
+msgid "Soort kosten"
+msgstr ""
+
+msgid ""
+"Huismus stelt er een voor bij de naam. Je boekhouder ziet de RGS-code in de "
+"auditfile."
+msgstr ""
+
 msgid "Kies eerst een bonnetje."
 msgstr ""
 
@@ -3331,6 +3339,9 @@ msgid "Btw verlegd: buiten de EU"
 msgstr ""
 
 msgid "sorteervolgorde"
+msgstr ""
+
+msgid "soort kosten"
 msgstr ""
 
 msgid "uitgavecategorie"
@@ -4297,6 +4308,10 @@ msgid "Betaling %(number)s"
 msgstr ""
 
 msgid "Bedrag zonder uitgaveregel"
+msgstr ""
+
+#, python-format
+msgid "Voorstel van Huismus: %(description)s"
 msgstr ""
 
 msgid "Hoogstens één cijfer achter de komma."

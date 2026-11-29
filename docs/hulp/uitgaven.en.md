@@ -47,6 +47,12 @@ Under **Categories** on the Expenses page you add, rename and order your
 categories. The order decides how they appear in drop-down lists and on the
 year overview. Click a category to see its expenses, of every year.
 
+Under **Edit** you also choose the **Type of cost**. Huismus suggests one from
+the name, such as Telefoonkosten for "Phone". Your accountant sees that code
+(from the Dutch reference chart of accounts, RGS) in the
+[audit file](exporteren.en.md#the-audit-file). If you choose nothing, the
+suggestion changes with the name.
+
 ## Searching and the year overview
 
 At the top of the list you search by supplier or description, and filter by

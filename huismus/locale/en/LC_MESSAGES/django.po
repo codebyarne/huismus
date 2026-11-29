@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 08:30+0100\n"
+"POT-Creation-Date: 2026-11-29 08:49+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -3399,6 +3399,16 @@ msgstr "Choose the VAT rate."
 msgid "Bij 0% of geen btw is het btw-bedrag € 0,00."
 msgstr "With 0% or no VAT, the VAT amount is € 0.00."
 
+msgid "Soort kosten"
+msgstr "Type of cost"
+
+msgid ""
+"Huismus stelt er een voor bij de naam. Je boekhouder ziet de RGS-code in de "
+"auditfile."
+msgstr ""
+"Huismus suggests one from the name. Your accountant sees the RGS code in the "
+"audit file."
+
 msgid "Kies eerst een bonnetje."
 msgstr "Choose a receipt first."
 
@@ -3484,6 +3494,9 @@ msgstr "Reverse charge: outside the EU"
 
 msgid "sorteervolgorde"
 msgstr "sort order"
+
+msgid "soort kosten"
+msgstr "type of cost"
 
 msgid "uitgavecategorie"
 msgstr "expense category"
@@ -4573,6 +4586,10 @@ msgstr "Payment %(number)s"
 
 msgid "Bedrag zonder uitgaveregel"
 msgstr "Amount without an expense line"
+
+#, python-format
+msgid "Voorstel van Huismus: %(description)s"
+msgstr "Huismus suggests: %(description)s"
 
 msgid "Hoogstens één cijfer achter de komma."
 msgstr "One decimal at most."
