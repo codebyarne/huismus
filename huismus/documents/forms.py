@@ -297,6 +297,22 @@ class MailForm(forms.Form):
         widget=forms.Textarea(attrs={"rows": 10}),
     )
     bcc_self = forms.BooleanField(label=_("Stuur mij een kopie (BCC)"), required=False)
+    # Only on the page when the document has an e-invoice (documents.ubl,
+    # #169); the view then sets the label with the file name and drops it
+    # otherwise.
+    e_invoice = forms.BooleanField(
+        required=False,
+        help_text=_("Een bestand dat het boekhoudpakket van je klant zelf inleest."),
+    )
+
+    def __init__(self, *args, e_invoice_name: str = "", **kwargs):
+        super().__init__(*args, **kwargs)
+        if e_invoice_name:
+            self.fields["e_invoice"].label = _("Ook de e-factuur meesturen (%(name)s)") % {
+                "name": e_invoice_name
+            }
+        else:
+            del self.fields["e_invoice"]
 
     def clean_to(self):
         addresses = [a.strip() for a in self.cleaned_data["to"].split(",") if a.strip()]

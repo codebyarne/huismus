@@ -55,7 +55,7 @@ from huismus.business.models import Settings
 from huismus.contacts.models import Contact, ContactPerson
 from huismus.documents.drafts import create_credit_note, recompute_stored_totals
 from huismus.documents.issuing import issue
-from huismus.documents.mailing import default_message
+from huismus.documents.mailing import default_message, offers_e_invoice
 from huismus.documents.models import (
     Article,
     Document,
@@ -687,6 +687,10 @@ def _log(document: Document, at: datetime, *, error: str = "", reminder: bool = 
         succeeded=not error,
         error=error,
         reminder=reminder,
+        # With its e-invoice (#169) when the invoice has one, as Mailen does.
+        e_invoice_name=f"{document.number}.xml"
+        if offers_e_invoice(document, reminder=reminder)
+        else "",
     )
 
 
