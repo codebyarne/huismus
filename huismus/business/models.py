@@ -107,8 +107,9 @@ class Settings(TimestampedModel):
         blank=True,
         validators=[validate_payment_link],
         help_text=_(
-            "Een link waarmee je klant je betaalt, bijvoorbeeld van je bank of een betaalapp. "
-            "Huismus zet hem op elke factuur, als link en als QR-code."
+            "Een link waarmee je klant je kan betalen, bijvoorbeeld van je bank of een betaalapp. "
+            "Huismus zet hem op elke nieuwe factuur, als link en als QR-code. "
+            "Per factuur kun je een andere link plakken."
         ),
     )
     invoice_number_format = models.CharField(

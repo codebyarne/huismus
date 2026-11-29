@@ -83,6 +83,7 @@ _RESTORED_FIELDS = (
     "notes",
     "attention",
     "reference",
+    "payment_link",
     "prices_include_vat",
     "subtotal_cents",
     "tax_cents",

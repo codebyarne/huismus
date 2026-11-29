@@ -85,6 +85,12 @@ heading, as in Moneybird; empty for a line that counts once.{% endcomment %}
         <tr class="grand"><td colspan="2"></td><td class="r price">{% translate "Totaal" %}</td><td class="r total">{{ document.total_cents|money_for:document }}</td><td></td></tr>
     </tbody>
 </table>
+
+{% comment %}Your own payment link (#375): the QR code left, the link right; the block stays on one page.{% endcomment %}
+{% if payment_link %}<table class="payment-link"><tr>
+    <td class="qr"><img src="{{ payment_qr.svg }}" style="width:{{ payment_qr.width_mm|stringformat:'s' }}mm;height:{{ payment_qr.width_mm|stringformat:'s' }}mm" alt="{% translate 'QR-code met de betaallink' %}"></td>
+    <td class="link"><p>{% translate "Betalen kan ook met de QR-code of met deze link:" %}</p><p><a href="{{ payment_link }}">{{ payment_link }}</a></p></td>
+</tr></table>{% endif %}
 </body>
 </html>
 {% endwith %}

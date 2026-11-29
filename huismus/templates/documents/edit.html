@@ -88,6 +88,10 @@
                     {% endif %}
                     <dt><label for="{{ form.delivery_date.id_for_label }}">{% translate "Leverdatum" %}</label></dt><dd>{{ form.delivery_date|attr_class:"input input-sm" }}</dd>
                     <dt><label for="{{ form.reference.id_for_label }}">{% translate "Kenmerk" %}</label></dt><dd>{{ form.reference|attr_class:"input input-sm" }}</dd>
+                    {% if "payment_link" in form.fields %}
+                    <dt><label for="{{ form.payment_link.id_for_label }}">{% translate "Betaallink" %}</label></dt><dd>{{ form.payment_link|attr_class:"input input-sm" }}</dd>
+                    {% if settings.payment_link %}<dt></dt><dd class="small muted">{% translate "leeg: je vaste betaallink" %}</dd>{% endif %}
+                    {% endif %}
                     <dt><label for="{{ form.language.id_for_label }}">{% translate "Taal" %}</label></dt><dd>{{ form.language|attr_class:"select input-sm" }}</dd>
                     <dt><label for="{{ form.currency.id_for_label }}">{% translate "Valuta" %}</label></dt><dd>{{ form.currency|attr_class:"input input-sm" }}</dd>
                 </dl>

@@ -78,6 +78,7 @@ TOPICS = (
         _("Betalingstermijn, nummerformaten en standaardtaal."),
         (
             "default_payment_terms_days",
+            "payment_link",
             "invoice_number_format",
             "quote_number_format",
             "number_reset_yearly",

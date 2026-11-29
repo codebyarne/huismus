@@ -17,6 +17,7 @@ from weasyprint import HTML
 
 from huismus.business.models import Settings
 
+from .payment_link import payment_link_for, qr_code
 from .snapshots import business_snapshot
 from .totals import tax_rows
 
@@ -51,6 +52,11 @@ def render_pdf(document, *, lines=None, preview: bool = False) -> bytes:
         # "21% btw € 47,57" under the subtotal, one per rate (documents.totals).
         "tax_per_rate": tax_rows(document, lines),
     }
+    # Your own payment link under the totals, with its QR code (#375).
+    link = payment_link_for(document)
+    if link:
+        context["payment_link"] = link
+        context["payment_qr"] = qr_code(link)
     with translation.override(document.language):
         html = render_to_string("pdf/invoice.html", context)
     return HTML(string=html).write_pdf()
