@@ -102,20 +102,21 @@ def photo_expense(request, pk):
         formset = ExpenseLineFormSet(request.POST, instance=instance, prefix="lines")
         # A date in a recorded VAT return needs "Toch opslaan", as in
         # Verwerken (issue #406; product-owner agent 2026-11-29).
-        if all_valid(form, formset) and not (
-            closed := filing.needs_confirmation(
+        if all_valid(form, formset):
+            # The recorded return this save must stop for, or None: save.
+            closed = filing.needs_confirmation(
                 filing.NOTHING,
                 (form.cleaned_data["date"], formset.counted()),
                 confirmed="toch_opslaan" in request.POST,
             )
-        ):
-            try:
-                save_expense(form, formset, tray_receipt=receipt)
-            except TrayReceiptGone:
-                messages.error(request, str(RECEIPT_GONE))
+            if closed is None:
+                try:
+                    save_expense(form, formset, tray_receipt=receipt)
+                except TrayReceiptGone:
+                    messages.error(request, str(RECEIPT_GONE))
+                    return redirect("expenses:list")
+                messages.success(request, _("Uitgave opgeslagen."))
                 return redirect("expenses:list")
-            messages.success(request, _("Uitgave opgeslagen."))
-            return redirect("expenses:list")
     else:
         form = ExpenseForm(instance=instance, initial={"date": timezone.localdate()})
         formset = ExpenseLineFormSet(instance=instance, prefix="lines")

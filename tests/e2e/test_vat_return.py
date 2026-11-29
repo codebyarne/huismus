@@ -185,22 +185,32 @@ def test_verwerken_asks_toch_opslaan_and_te_doen_names_the_return(app):
     expense = create_expense(
         [ExpenseLineInput("Laptop", 121000, 21000, None, VatRate.HIGH)], date=period.last_day
     )
-    Expense.objects.filter(pk=expense.pk).update(needs_review=True)
+    later = create_expense(
+        [ExpenseLineInput("Muis", 2420, 420, None, VatRate.HIGH)], date=date.today()
+    )
+    Expense.objects.filter(pk__in=[expense.pk, later.pk]).update(needs_review=True)
 
     app.goto(app.base + "/rapporten/btw-aangifte/")
     app.get_by_role("button", name="Ik heb aangifte gedaan").click()
     expect(app.locator("#aangifte-gedaan")).to_be_visible()
 
+    # The newest first: the one in the recorded period is the second.
     app.goto(app.base + "/uitgaven/verwerken/")
+    expect(app.locator("#in-aangifte")).to_have_count(0)
+    app.locator("#overslaan").click()
     expect(app.locator("#in-aangifte")).to_be_visible()
     app.get_by_label("Bedrag").first.fill("242,00")
     app.get_by_label("Btw", exact=True).first.fill("42,00")
     app.get_by_role("button", name="Klopt").click()
     expect(app.locator("#aangifte-waarschuwing")).to_contain_text("Sla je dit op")
+    # The same one, the same count, Overslaan still there.
     expect(app.get_by_label("Bedrag").first).to_have_value("242,00")
+    expect(app.locator("#verwerken-teller")).to_have_text("2 van 2")
+    expect(app.locator("#overslaan")).to_be_visible()
     app.get_by_label("Toch opslaan").check()
     app.get_by_role("button", name="Klopt").click()
-    expect(app.locator("#niets-te-verwerken")).to_be_visible()
+    expect(app.locator("#aangifte-waarschuwing")).to_have_count(0)
+    assert Expense.objects.get(pk=expense.pk).amount_cents == 24200
 
     app.goto(app.base + "/")
     row = app.locator('[data-todo="aangifte"]')

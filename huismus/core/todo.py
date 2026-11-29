@@ -25,7 +25,7 @@ from huismus.documents.listing import contact_name, expiry_hint
 from huismus.documents.models import Document
 from huismus.documents.recurring import planned_on
 from huismus.expenses import batch
-from huismus.reports.filing import changed_filings, filing_name
+from huismus.reports import filing
 
 # Rows per kind. What doesn't fit becomes one closing row ("Nog 4 facturen
 # te laat") that goes to the list (huismus-intern/besluiten.md, 2026-11-18).
@@ -213,7 +213,7 @@ def build_todo(
     to_check_count,
     today,
     bank_count=0,
-    changed_filings=(),
+    changed_returns=(),
 ) -> Todo:
     """`overdue`: overdue invoices, the one that fell due last first: the
     order of core.dashboard.outstanding_invoices, so years-old open
@@ -221,15 +221,15 @@ def build_todo(
     `waiting_quotes`: (quote, expiry hint) pairs. `drafts`: draft invoices.
     `bank_count`: bank lines to confirm or choose for (#77), first of all:
     who handles them sends no reminder for an invoice that was paid
-    (product-owner agent 2026-11-20). `changed_filings`: (period, name)
+    (product-owner agent 2026-11-20). `changed_returns`: (period, name)
     of each recorded VAT return that differs from what Huismus counts now
     (#406), oldest first, right after the bank: that return no longer
     matches (product-owner agent 2026-11-29)."""
     overdue, waiting_quotes, drafts = list(overdue), list(waiting_quotes), list(drafts)
-    changed_filings = list(changed_filings)
+    changed_returns = list(changed_returns)
     items = [_bank_item(bank_count)] if bank_count else []
-    items += [_filing_item(*changed) for changed in changed_filings[:MAX_PER_KIND]]
-    rest = len(changed_filings) - MAX_PER_KIND
+    items += [_filing_item(*changed) for changed in changed_returns[:MAX_PER_KIND]]
+    rest = len(changed_returns) - MAX_PER_KIND
     if rest > 0:
         items.append(
             _more(
@@ -326,7 +326,7 @@ def build_todo(
         + tray_count
         + to_check_count
         + bank_count
-        + len(changed_filings),
+        + len(changed_returns),
     )
 
 
@@ -351,8 +351,8 @@ def current_todo(today, outstanding) -> Todo:
         today=today,
         bank_count=bank_to_do_count(),
         # Empty under the KOR or without VAT (reports.filing).
-        changed_filings=[
-            (changed.period, filing_name(changed, today=today))
-            for changed in changed_filings(today=today)
+        changed_returns=[
+            (changed.period, filing.filing_name(changed, today=today))
+            for changed in filing.changed_filings(today=today)
         ],
     )

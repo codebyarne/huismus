@@ -105,26 +105,29 @@ def process_item(request, kind, pk):
     if request.method == "POST":
         if "regel_toevoegen" in request.POST:
             formset = _one_more_line(request, instance)
-        elif all_valid(form, formset) and not (
-            closed := filing.needs_confirmation(
+        elif all_valid(form, formset):
+            # The recorded return this save must stop for, or None: save.
+            closed = filing.needs_confirmation(
                 before,
                 (form.cleaned_data["date"], formset.counted()),
                 confirmed="toch_opslaan" in request.POST,
             )
-        ):
-            try:
-                save_expense(form, formset, tray_receipt=tray_receipt)
-            except TrayReceiptGone:
-                messages.error(
-                    request, _("Dit bonnetje staat niet meer bij de bonnetjes zonder uitgave.")
+            if closed is None:
+                try:
+                    save_expense(form, formset, tray_receipt=tray_receipt)
+                except TrayReceiptGone:
+                    messages.error(
+                        request, _("Dit bonnetje staat niet meer bij de bonnetjes zonder uitgave.")
+                    )
+                    return redirect(_start(done))
+                messages.success(
+                    request, _("Uitgave nagekeken.") if expense else _("Uitgave opgeslagen.")
                 )
-                return redirect(_start(done))
-            messages.success(
-                request, _("Uitgave nagekeken.") if expense else _("Uitgave opgeslagen.")
-            )
-            following = batch.next_item(current, stack)
-            # After the last one: "Niets meer te verwerken.".
-            return redirect(following.url(done + 1) if following else reverse("expenses:process"))
+                following = batch.next_item(current, stack)
+                # After the last one: "Niets meer te verwerken.".
+                return redirect(
+                    following.url(done + 1) if following else reverse("expenses:process")
+                )
         # An error, or "Toch opslaan": the same item, the same count.
 
     position, total = batch.position(current, stack, done)
