@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 22:12+0100\n"
+"POT-Creation-Date: 2026-11-29 07:11+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -873,6 +873,15 @@ msgstr "logo"
 
 msgid "standaard betalingstermijn (dagen)"
 msgstr "default payment term (days)"
+
+msgid "betaallink"
+msgstr "payment link"
+
+msgid ""
+"Een link waarmee je klant je kan betalen, bijvoorbeeld van je bank of een "
+"betaalapp. Huismus zet hem op elke nieuwe factuur, als link en als QR-code. "
+"Per factuur kun je een andere link plakken."
+msgstr "A link your customer can pay you with, for example from your bank or a payment app. Huismus puts it on every new invoice, as a link and as a QR code. You can paste a different link on each invoice."
 
 msgid "factuurnummerformaat"
 msgstr "invoice number format"
@@ -2626,6 +2635,13 @@ msgstr "A KvK number is 8 digits."
 msgid "Een Nederlandse postcode ziet er zo uit: “1234 AB”."
 msgstr "A Dutch postal code looks like “1234 AB”."
 
+msgid "Een betaallink begint met https://."
+msgstr "A payment link starts with https://."
+
+msgid ""
+"Dit is geen werkende link. Kopieer hem opnieuw uit je bank- of betaalapp."
+msgstr "This is not a working link. Copy it again from your bank or payment app."
+
 #, python-format
 msgid ""
 "Bijwerken naar %(version)s is niet gelukt. Je gebruikt nog versie "
@@ -2926,6 +2942,10 @@ msgid ""
 msgstr ""
 "Invoice {nummer} still has {openstaand} outstanding. It was due on "
 "{vervaldatum}. You'll find the invoice attached."
+
+#, python-brace-format
+msgid "Betalen kan ook met deze link: {betaallink}"
+msgstr "You can also pay with this link: {betaallink}"
 
 msgid ""
 "Wil je het bedrag zo snel mogelijk overmaken? Heb je al betaald, dan kun je "
@@ -3946,6 +3966,9 @@ msgstr "‘%(value)s’ is not the euro. Huismus imports euros only."
 msgid "een offerte hoort in het offertebestand."
 msgstr "a quote belongs in the quotes file."
 
+msgid "een creditnota heeft geen betaallink."
+msgstr "a credit note has no payment link."
+
 #, python-format
 msgid "Je uren (%(file)s) neemt Huismus nog niet mee. Ze blijven in je export."
 msgstr ""
@@ -4057,6 +4080,10 @@ msgstr "In %(file)s, row %(row)s, column ‘%(column)s’: %(reason)s"
 
 msgid "dit vak is leeg, maar moet gevuld zijn."
 msgstr "this cell is empty, but must be filled in."
+
+#, python-format
+msgid "‘%(value)s’ is geen betaallink. Een betaallink begint met https://."
+msgstr "‘%(value)s’ is not a payment link. A payment link starts with https://."
 
 #, python-format
 msgid ""
@@ -5656,13 +5683,9 @@ msgid ""
 "Hiermee begint elke mail. Per mail kun je hem nog aanpassen. Maak je een "
 "veld leeg, dan gebruikt Huismus zijn eigen tekst. Invulplekken: {nummer}, "
 "{bedrag}, {naam} en {bedrijf}; bij een factuur en een herinnering ook "
-"{vervaldatum}, bij een herinnering {openstaand}, bij een offerte "
-"{geldig_tot}."
-msgstr ""
-"Every mail starts with this. You can still change it per mail. Leave a field "
-"empty and Huismus uses its own text. Placeholders: {nummer}, {bedrag}, "
-"{naam} and {bedrijf}; for an invoice and a reminder also {vervaldatum}, for "
-"a reminder {openstaand}, for a quote {geldig_tot}."
+"{vervaldatum} en {betaallink}, bij een herinnering {openstaand}, bij een "
+"offerte {geldig_tot}."
+msgstr "Every mail starts with this. You can still change it per mail. Leave a field empty and Huismus uses its own text. Placeholders: {nummer}, {bedrag}, {naam} and {bedrijf}; for an invoice and a reminder also {vervaldatum} and {betaallink}, for a reminder {openstaand}, for a quote {geldig_tot}."
 
 #, python-format
 msgid "%(counter)s veld heeft aandacht nodig"
@@ -6722,6 +6745,9 @@ msgstr "Delivery date"
 msgid "Vervaldatum"
 msgstr "Due date"
 
+msgid "Betaallink"
+msgstr "Payment link"
+
 #, python-format
 msgid "Graag overmaken naar %(iban)s o.v.v. %(number)s."
 msgstr "Please transfer to %(iban)s, quoting %(number)s."
@@ -6976,6 +7002,9 @@ msgstr[1] "empty: the customer's term, otherwise %(days)s days"
 
 msgid "Kenmerk"
 msgstr "Reference"
+
+msgid "leeg: je vaste betaallink"
+msgstr "empty: your standard payment link"
 
 msgid "Valuta"
 msgstr "Currency"
@@ -8418,6 +8447,12 @@ msgstr "Credits invoice"
 msgid "Bedrag incl. btw"
 msgstr "Amount incl. VAT"
 
+msgid "QR-code met de betaallink"
+msgstr "QR code with the payment link"
+
+msgid "Betalen kan ook met de QR-code of met deze link:"
+msgstr "You can also pay with the QR code or this link:"
+
 #, python-format
 msgid "Winst-en-verliesrekening %(year)s"
 msgstr "Profit and loss statement %(year)s"
@@ -8711,7 +8746,9 @@ msgstr "See the trips"
 msgid ""
 "Met je eigen auto, motor of fiets mag je %(rate)s per kilometer van je winst "
 "aftrekken: %(amount)s. Huismus telt dit niet mee in je winst."
-msgstr "With your own car, motorbike or bike you may deduct %(rate)s per kilometre from your profit: %(amount)s. Huismus doesn't count it in your profit."
+msgstr ""
+"With your own car, motorbike or bike you may deduct %(rate)s per kilometre "
+"from your profit: %(amount)s. Huismus doesn't count it in your profit."
 
 msgid "Bron: Belastingdienst"
 msgstr "Source: Belastingdienst (in Dutch)"
@@ -11326,9 +11363,6 @@ msgstr ""
 #~ msgstr ""
 #~ "Every day Huismus also puts an encrypted backup in the cloud. So you have "
 #~ "one if this device breaks."
-
-#~ msgid "Betaling"
-#~ msgstr "Payment"
 
 #~ msgid "Secties"
 #~ msgstr "Sections"
