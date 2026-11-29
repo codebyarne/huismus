@@ -6,7 +6,6 @@ import huismus.core.validators
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("business", "0016_show_mileage"),
     ]

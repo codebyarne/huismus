@@ -69,6 +69,7 @@ the live settings or contact.{% endcomment %}
                 <dt>{% translate "Factuurdatum" %}</dt><dd>{{ document.issue_date|date:"SHORT_DATE_FORMAT" }}</dd>
                 {% if document.delivery_date %}<dt>{% translate "Leverdatum" %}</dt><dd>{{ document.delivery_date|date:"SHORT_DATE_FORMAT" }}</dd>{% endif %}
                 {% if document.due_date and not is_credit %}<dt>{% translate "Vervaldatum" %}</dt><dd>{{ document.due_date|date:"SHORT_DATE_FORMAT" }}</dd>{% endif %}
+                {% if payment_link %}<dt>{% translate "Betaallink" %}</dt><dd style="overflow-wrap:anywhere">{{ payment_link }}</dd>{% endif %}
             </dl>
         </div>
         {% if document.intro_text %}<p style="margin-bottom:var(--s-5)">{{ document.intro_text|linebreaksbr }}</p>{% endif %}

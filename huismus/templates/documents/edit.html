@@ -90,6 +90,7 @@
                     <dt><label for="{{ form.reference.id_for_label }}">{% translate "Kenmerk" %}</label></dt><dd>{{ form.reference|attr_class:"input input-sm" }}</dd>
                     {% if "payment_link" in form.fields %}
                     <dt><label for="{{ form.payment_link.id_for_label }}">{% translate "Betaallink" %}</label></dt><dd>{{ form.payment_link|attr_class:"input input-sm" }}</dd>
+                    {% for error in form.payment_link.errors %}<dt></dt><dd class="error small">{{ error }}</dd>{% endfor %}
                     {% if settings.payment_link %}<dt></dt><dd class="small muted">{% translate "leeg: je vaste betaallink" %}</dd>{% endif %}
                     {% endif %}
                     <dt><label for="{{ form.language.id_for_label }}">{% translate "Taal" %}</label></dt><dd>{{ form.language|attr_class:"select input-sm" }}</dd>

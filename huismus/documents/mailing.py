@@ -18,6 +18,7 @@ from huismus.core.templatetags.money import money
 
 from . import mail_texts
 from .models import EmailLog
+from .payment_link import payment_link_for
 from .pdf import render_pdf
 
 # The statuses with a PDF made from the snapshots (views.PDF_STATUSES).
@@ -58,9 +59,15 @@ def default_message(document, *, reminder=False) -> tuple[str, str]:
         "naam": customer.get("first_name") or customer.get("display_name", ""),
     }
     kind = document.kind
+    values["betaallink"] = payment_link_for(document)
     if reminder:
         kind = "reminder"
         values["openstaand"] = money(document.outstanding_cents)
+        # A link of this invoice itself likely asks for its whole amount:
+        # once part is paid or credited, it would ask too much (PO,
+        # 2026-11-29). The standard link from the settings stays.
+        if document.payment_link and document.outstanding_cents != document.total_cents:
+            values["betaallink"] = ""
     with translation.override(document.language):
         if document.due_date:
             values["vervaldatum"] = _date(document.due_date)

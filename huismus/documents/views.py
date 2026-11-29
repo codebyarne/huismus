@@ -57,6 +57,7 @@ from .mailing import (
     send_document,
 )
 from .models import Article, Document, RecurringInvoice
+from .payment_link import payment_link_for
 from .payments import record_payment
 from .pdf import render_pdf
 from .preview import render_preview_pdf
@@ -598,6 +599,8 @@ def _detail_context(document):
             "paid_cents": invoice.paid_cents,
             "credited_cents": invoice.credited_cents,
             "outstanding_cents": outstanding,
+            # Your own payment link, as on the PDF (#375).
+            "payment_link": payment_link_for(invoice),
             "settled_percent": settled_percent,
             "payments": invoice.payments.select_related("bank_transaction"),
             "credit_notes": Document.objects.filter(

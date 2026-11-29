@@ -187,3 +187,198 @@ def test_a_link_of_500_characters_fits_on_the_page():
     pdf = _pdf(issue(_draft(payment_link=long_link)))
     assert len(PdfReader(BytesIO(pdf)).pages) == 1
     assert long_link in _link_targets(pdf)
+
+
+def test_the_invoice_mail_has_the_link_on_a_line_of_its_own():
+    from huismus.documents.mailing import default_message
+
+    _set_settings_link(SETTINGS_LINK)
+    _subject, body = default_message(issue(_draft()))
+    assert f"\nBetalen kan ook met deze link: {SETTINGS_LINK}\n" in body
+
+
+def test_without_a_link_the_mail_line_is_left_out():
+    from huismus.documents.mailing import default_message
+
+    _subject, body = default_message(issue(_draft()))
+    assert "Betalen kan ook" not in body
+    assert "\n\n\n" not in body
+
+
+def test_a_credit_note_mail_has_no_link():
+    from huismus.documents.drafts import create_credit_note
+    from huismus.documents.mailing import default_message
+
+    _set_settings_link(SETTINGS_LINK)
+    invoice = issue(_draft())
+    credit_note = issue(
+        create_credit_note(Document.objects.with_payment_totals().get(pk=invoice.pk))
+    )
+    _subject, body = default_message(credit_note)
+    assert "Betalen kan ook" not in body
+
+
+def _paid_part(invoice):
+    import datetime
+
+    from huismus.documents.models import Payment
+
+    Payment.objects.create(document=invoice, paid_on=datetime.date(2026, 1, 2), amount_cents=1000)
+    return Document.objects.with_payment_totals().get(pk=invoice.pk)
+
+
+def test_a_reminder_has_the_link():
+    from huismus.documents.mailing import default_message
+
+    invoice = issue(_draft(payment_link=OWN_LINK))
+    _subject, body = default_message(
+        Document.objects.with_payment_totals().get(pk=invoice.pk), reminder=True
+    )
+    assert (
+        f"In de bijlage vind je de factuur.\nBetalen kan ook met deze link: {OWN_LINK}\n\n" in body
+    )
+
+
+def test_a_reminder_after_a_part_payment_leaves_out_the_invoices_own_link():
+    from huismus.documents.mailing import default_message
+
+    invoice = _paid_part(issue(_draft(payment_link=OWN_LINK)))
+    _subject, body = default_message(invoice, reminder=True)
+    assert "Betalen kan ook" not in body
+
+
+def test_a_reminder_after_a_part_payment_keeps_the_standard_link():
+    from huismus.documents.mailing import default_message
+
+    _set_settings_link(SETTINGS_LINK)
+    invoice = _paid_part(issue(_draft()))
+    _subject, body = default_message(invoice, reminder=True)
+    assert f"Betalen kan ook met deze link: {SETTINGS_LINK}" in body
+
+
+def test_betaallink_is_a_placeholder_for_an_invoice_and_a_reminder_only():
+    from huismus.documents.mail_texts import unknown_placeholders
+
+    assert unknown_placeholders("{betaallink}", "invoice") == []
+    assert unknown_placeholders("{betaallink}", "reminder") == []
+    assert unknown_placeholders("{betaallink}", "quote") == ["{betaallink}"]
+    assert unknown_placeholders("{betaallink}", "credit_note") == ["{betaallink}"]
+
+
+def _editor_form(draft, **fields):
+    return {
+        "contact": draft.contact.pk,
+        "attention_contact": draft.contact.pk,
+        "language": "nl",
+        "currency": "EUR",
+        "lines-TOTAL_FORMS": "1",
+        "lines-INITIAL_FORMS": "0",
+        "lines-MIN_NUM_FORMS": "0",
+        "lines-MAX_NUM_FORMS": "1000",
+        "lines-0-description": "Uren",
+        "lines-0-quantity": "1",
+        "lines-0-unit_price_cents": "100.00",
+        "lines-0-tax_rate_bp": "0",
+        **fields,
+    }
+
+
+@pytest.fixture
+def logged_in(client):
+    from django.contrib.auth import get_user_model
+
+    client.force_login(get_user_model().objects.create_user(username="f", password="s3cret-pass"))
+    return client
+
+
+def test_the_editor_saves_the_invoices_own_link(logged_in):
+    from django.urls import reverse
+
+    draft = _draft()
+    logged_in.post(
+        reverse("documents:edit", args=[draft.pk]), _editor_form(draft, payment_link=OWN_LINK)
+    )
+    draft.refresh_from_db()
+    assert draft.payment_link == OWN_LINK
+
+
+def test_the_editor_refuses_a_link_without_https(logged_in):
+    from django.urls import reverse
+
+    draft = _draft()
+    response = logged_in.post(
+        reverse("documents:edit", args=[draft.pk]),
+        _editor_form(draft, payment_link="http://betalen.example/x"),
+    )
+    assert "Een betaallink begint met https://." in response.content.decode()
+    draft.refresh_from_db()
+    assert draft.payment_link == ""
+
+
+def test_the_editor_names_the_standard_link_only_when_there_is_one(logged_in):
+    from django.urls import reverse
+
+    draft = _draft()
+    url = reverse("documents:edit", args=[draft.pk])
+    assert "leeg: je vaste betaallink" not in logged_in.get(url).content.decode()
+    _set_settings_link(SETTINGS_LINK)
+    assert "leeg: je vaste betaallink" in logged_in.get(url).content.decode()
+
+
+def test_a_credit_note_has_no_payment_link_field(logged_in):
+    from django.urls import reverse
+
+    from huismus.documents.drafts import create_credit_note
+
+    invoice = issue(_draft())
+    credit_note = create_credit_note(Document.objects.with_payment_totals().get(pk=invoice.pk))
+    page = logged_in.get(reverse("documents:edit", args=[credit_note.pk])).content.decode()
+    assert 'name="payment_link"' not in page
+
+
+def test_the_invoice_page_shows_the_link(logged_in):
+    from django.urls import reverse
+
+    invoice = issue(_draft(payment_link=OWN_LINK))
+    page = logged_in.get(reverse("documents:edit", args=[invoice.pk])).content.decode()
+    assert "Betaallink" in page
+    assert "https://betaalverzoek.example/abc123" in page
+
+
+def test_the_settings_save_the_link(logged_in):
+    from django.urls import reverse
+
+    from tests.business.test_views import _valid_form_data
+
+    url = reverse("business:topic", args=["facturen"])
+    assert 'name="payment_link"' in logged_in.get(url).content.decode()
+    logged_in.post(url, _valid_form_data(payment_link=SETTINGS_LINK))
+    assert Settings.load().payment_link == SETTINGS_LINK
+    response = logged_in.post(url, _valid_form_data(payment_link="javascript:alert(1)"))
+    assert response.context["form"].errors["payment_link"] == [
+        "Een betaallink begint met https://."
+    ]
+    assert Settings.load().payment_link == SETTINGS_LINK
+
+
+@pytest.mark.parametrize("copy", ["copy", "credit_note"])
+def test_a_copy_or_credit_note_does_not_take_the_invoices_own_link(copy):
+    from huismus.documents.drafts import copy_document, create_credit_note
+
+    invoice = issue(_draft(payment_link=OWN_LINK))
+    if copy == "copy":
+        new = copy_document(invoice)
+    else:
+        new = create_credit_note(Document.objects.with_payment_totals().get(pk=invoice.pk))
+    assert new.payment_link == ""
+
+
+def test_toch_bewerken_keeps_the_link_and_cancelling_puts_it_back():
+    from huismus.documents.reopening import reopen, undo_reopen
+
+    invoice = issue(_draft(payment_link=OWN_LINK))
+    reopened = reopen(invoice)
+    assert reopened.payment_link == OWN_LINK
+    Document.objects.filter(pk=invoice.pk).update(payment_link="https://anders.example/x")
+    undo_reopen(Document.objects.get(pk=invoice.pk))
+    assert Document.objects.get(pk=invoice.pk).payment_link == OWN_LINK
