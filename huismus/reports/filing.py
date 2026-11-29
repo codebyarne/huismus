@@ -1,0 +1,155 @@
+# SPDX-FileCopyrightText: 2026 Huismus contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""A VAT return recorded as filed (issue #377; product-owner agent
+2026-11-29, huismus-intern/besluiten.md, "Btw-aangifte afsluiten").
+
+"Ik heb aangifte gedaan" keeps what compute_vat_return() counts for a
+finished period. From then on the report compares that with what it counts
+now, so a change in the period shows, whichever way it came in (a form,
+Verwerken, the bank, an import, the AI connection). Huismus warns before
+saving where it can (expenses, the editor, "Toch bewerken"), but never
+refuses: a correction stays the user's call.
+
+Each day is in at most one recorded return, so a month inside a recorded
+quarter (or a year around one) can't be recorded on its own.
+
+With the KOR, or without VAT for another reason, there is no return: none
+of this shows, and nothing can be recorded (CLAUDE.md, hard rule 7). What
+was recorded stays, and is back when the user charges VAT again."""
+
+from dataclasses import dataclass
+from datetime import date, datetime
+
+from django.db import IntegrityError, transaction
+from django.utils.translation import gettext_lazy as _
+
+from huismus.business.models import Settings
+
+from .models import VatFiling
+from .periods import Period
+from .vat_return import BOX_LABELS, BOX_ORDER, VatReturn, compute_vat_return
+
+
+class FilingError(Exception):
+    """A period that can't be recorded: a user-facing refusal."""
+
+
+def amounts(report: VatReturn) -> dict:
+    """What a VatFiling keeps of a report, in integer cents."""
+    return {
+        "boxes": {box.code: [box.revenue_cents, box.tax_cents] for box in report.boxes},
+        "owed": report.owed_cents,
+        "input_vat": report.input_vat_cents,
+        "reverse_charged": report.reverse_charged_input_vat_cents,
+    }
+
+
+def _shown() -> bool:
+    return not Settings.load().no_vat
+
+
+def filing_for(period: Period) -> VatFiling | None:
+    return VatFiling.objects.filter(period=str(period)).first()
+
+
+def overlapping_filing(period: Period) -> VatFiling | None:
+    """Another recorded return that shares a day with this period."""
+    return (
+        VatFiling.objects.filter(first_day__lte=period.last_day, last_day__gte=period.first_day)
+        .exclude(period=str(period))
+        .first()
+    )
+
+
+def filing_covering(day: date | None) -> VatFiling | None:
+    """The recorded return a day falls in, or None. None too under the KOR:
+    then there is no return to warn about."""
+    if day is None or not _shown():
+        return None
+    return VatFiling.objects.filter(first_day__lte=day, last_day__gte=day).first()
+
+
+def filing_covering_any(*days: date | None) -> VatFiling | None:
+    """The first recorded return one of these days falls in: an expense's
+    date before and after a change."""
+    for day in days:
+        if found := filing_covering(day):
+            return found
+    return None
+
+
+def file_return(period: Period, *, now: datetime) -> VatFiling:
+    if not _shown():
+        raise FilingError(str(_("Je rekent geen btw, dus er is geen aangifte vast te leggen.")))
+    if period.last_day >= period.today:
+        raise FilingError(str(_("Deze periode is nog niet voorbij.")))
+    with transaction.atomic():
+        if overlapping_filing(period):
+            raise FilingError(str(_("Een deel van deze periode is al vastgelegd.")))
+        try:
+            return VatFiling.objects.create(
+                period=str(period),
+                first_day=period.first_day,
+                last_day=period.last_day,
+                filed_at=now,
+                amounts=amounts(compute_vat_return(period)),
+            )
+        except IntegrityError:
+            raise FilingError(str(_("Deze periode is al vastgelegd."))) from None
+
+
+def undo_filing(period: Period) -> None:
+    VatFiling.objects.filter(period=str(period)).delete()
+
+
+@dataclass
+class Difference:
+    """One amount that is not what it was when the return was recorded."""
+
+    code: str
+    # "revenue" or "tax": which column of the box.
+    part: str
+    filed_cents: int
+    now_cents: int
+
+    @property
+    def difference_cents(self) -> int:
+        return self.now_cents - self.filed_cents
+
+    @property
+    def label(self) -> str:
+        if self.code == "5a":
+            return str(_("Verschuldigde btw"))
+        if self.code == "5b":
+            return str(_("Voorbelasting"))
+        return str(_("Omzet") if self.part == "revenue" else _("Btw"))
+
+    @property
+    def title(self) -> str:
+        """The box's own title, for the AI connection."""
+        return str(BOX_LABELS.get(self.code, self.label))
+
+
+def differences(filing: VatFiling, *, today: date) -> list[Difference]:
+    """What differs between the recorded amounts and those counted now, in
+    the order of the return; empty when nothing changed."""
+    period = Period.parse(filing.period, today=today)
+    was, now = filing.amounts, amounts(compute_vat_return(period))
+    rows = []
+    for code in BOX_ORDER:
+        for index, part in enumerate(("revenue", "tax")):
+            before, after = was["boxes"][code][index], now["boxes"][code][index]
+            if before != after:
+                rows.append(Difference(code, part, before, after))
+    for code, key in (("5a", "owed"), ("5b", "input_vat")):
+        if was[key] != now[key]:
+            rows.append(Difference(code, "tax", was[key], now[key]))
+    return rows
+
+
+def changed_filings(*, today: date) -> list[VatFiling]:
+    """The recorded returns that differ from what Huismus counts now: one
+    notice on every period of the report names them."""
+    if not _shown():
+        return []
+    return [filing for filing in VatFiling.objects.all() if differences(filing, today=today)]
