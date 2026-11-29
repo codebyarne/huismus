@@ -43,7 +43,7 @@ bypassed.
 import io
 import random
 from dataclasses import dataclass, field
-from datetime import date, datetime, time, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 
 from django.core.files.base import ContentFile
@@ -74,7 +74,7 @@ from huismus.documents.quoting import (
 from huismus.documents.recurring import change_series, first_date_after, start_series, stop_series
 from huismus.documents.reopening import reopen
 from huismus.documents.totals import compute_totals, round_half_up_cents
-from huismus.expenses.lines import ExpenseLineInput, create_expenses
+from huismus.expenses.lines import ExpenseLineInput, create_expense, create_expenses
 from huismus.expenses.models import ExpenseCategory, VatRate
 from huismus.hours import invoicing
 from huismus.hours.models import TimeEntry
@@ -256,6 +256,7 @@ def _create(rng: random.Random, last_day: date) -> None:
     _hours(rng, contacts, last_day)
     _articles(LAST_YEAR - FIRST_YEAR)
     _trips(rng, last_day)
+    _vat_filings(last_day)
 
 
 # -- The business and its customers ---------------------------------------
@@ -946,3 +947,35 @@ def _trips(rng: random.Random, last_day: date) -> None:
                 )
             day += timedelta(days=1)
     Trip.objects.bulk_create(trips)
+
+
+# -- Recorded VAT returns (#377) -------------------------------------------
+
+
+def _vat_filings(last_day: date) -> None:
+    """The last three finished quarters recorded as filed, each two weeks
+    after it ended; then one expense more in the oldest of them, so the
+    report shows what changed since."""
+    from huismus.reports.filing import file_return
+    from huismus.reports.periods import Period
+
+    quarter = Period.last_finished_quarter(last_day)
+    recorded = []
+    for _ in range(3):
+        filed_on = quarter.last_day + timedelta(days=14)
+        if filed_on <= last_day:
+            moment = datetime.combine(filed_on, time(10, 0), tzinfo=UTC)
+            recorded.append(file_return(quarter, now=moment))
+        quarter = quarter.previous
+    if recorded:
+        oldest = recorded[-1]
+        create_expense(
+            [
+                _line(
+                    6050, VatRate.HIGH, ExpenseCategory.objects.get(name="Kantoor"), "Inktpatronen"
+                )
+            ],
+            date=oldest.last_day - timedelta(days=3),
+            supplier="Kantoorhuis Utrecht",
+            description="Later gevonden bonnetje",
+        )

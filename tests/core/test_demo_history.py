@@ -3,7 +3,7 @@
 import pytest
 from django.db.models import Count
 
-from huismus.core.demo_history import FIRST_YEAR, LAST_YEAR, create_history
+from huismus.core.demo_history import FIRST_YEAR, LAST_DAY, LAST_YEAR, create_history
 from huismus.documents.models import Document, DocumentLine
 
 pytestmark = pytest.mark.django_db
@@ -120,6 +120,13 @@ def test_history_shows_every_kind_of_thing_huismus_keeps():
     assert trips.filter(date__year=LAST_YEAR).count() > 50  # more than one page of the list
     assert not trips.filter(date__year=LAST_YEAR - 1).exists()  # a year without trips
     assert trips.filter(date__year=LAST_YEAR - 2).exists()
+
+    # Recorded VAT returns (#377): three quarters, the oldest changed since.
+    from huismus.reports.filing import changed_filings
+    from huismus.reports.models import VatFiling
+
+    assert VatFiling.objects.count() == 3
+    assert changed_filings(today=LAST_DAY) == [VatFiling.objects.first()]
 
     rates = set(ExpenseLine.objects.values_list("vat_rate", flat=True))
     assert {"21", "9", "reverse_eu", "reverse_non_eu"} <= rates
