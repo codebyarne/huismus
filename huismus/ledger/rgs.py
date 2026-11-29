@@ -84,22 +84,28 @@ RULES = [
 
 
 def _pattern(word: str) -> re.Pattern:
+    """One word of a rule: "telefoon" anywhere, "=ov" only as a whole word."""
     if word.startswith("="):
         return re.compile(rf"\b{re.escape(word[1:])}\b", re.IGNORECASE)
     return re.compile(re.escape(word), re.IGNORECASE)
 
 
-# Per rule, its alternatives; each alternative is the words it needs.
-_RULES = [
-    (code, [[_pattern(part) for part in word.split("+")] for word in words.split()])
-    for code, words in RULES
+def _alternative(alternative: str) -> list[re.Pattern]:
+    """The words one alternative of a rule needs, all of them: "auto" is
+    one word, "=car+insurance" two ("car" whole, "insurance" anywhere)."""
+    return [_pattern(word) for word in alternative.split("+")]
+
+
+# RULES compiled: per code, its alternatives, each a list of patterns.
+_COMPILED_RULES = [
+    (code, [_alternative(alternative) for alternative in words.split()]) for code, words in RULES
 ]
 
 
 def suggest(name: str) -> str:
     """Huismus's RGS code for a category called `name`: that of the first
     rule with a word in it, else Algemene kosten."""
-    for code, alternatives in _RULES:
+    for code, alternatives in _COMPILED_RULES:
         if any(all(part.search(name) for part in parts) for parts in alternatives):
             return code
     return GENERAL
