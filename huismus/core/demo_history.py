@@ -73,8 +73,8 @@ from huismus.documents.quoting import (
 )
 from huismus.documents.recurring import change_series, first_date_after, start_series, stop_series
 from huismus.documents.reopening import reopen
-from huismus.documents.totals import round_half_up_cents
-from huismus.expenses.lines import ExpenseLineInput, create_expense
+from huismus.documents.totals import compute_totals, round_half_up_cents
+from huismus.expenses.lines import ExpenseLineInput, create_expenses
 from huismus.expenses.models import ExpenseCategory, VatRate
 from huismus.hours import invoicing
 from huismus.hours.models import TimeEntry
@@ -340,23 +340,34 @@ def _hour_rate(index: int) -> int:
 
 
 def _lines(rng: random.Random, document: Document, index: int) -> None:
+    """One to three lines on a new draft, in one insert, with their line
+    totals from compute_totals() (SPEC.md invariant 3). issue() and
+    recompute_stored_totals() store a line total only when it differs, so
+    they find nothing to save (#395)."""
     customer = _customer(document.contact)
+    lines = []
     for position, service in enumerate(rng.sample(SERVICES, rng.randint(1, 3))):
         dutch, english, unit, quantities, price, rate_bp = service
         if price == "hour":
             price = _hour_rate(index)
         elif price == "day":
             price = _hour_rate(index) * 8
-        DocumentLine.objects.create(
-            document=document,
-            position=position,
-            description=english if customer.language == "en" else dutch,
-            quantity=Decimal(rng.randint(*quantities)) if quantities else None,
-            unit=unit,
-            unit_price_cents=price,
-            tax_rate_bp=0 if customer.reverse_charge else rate_bp,
-            reverse_charge=customer.reverse_charge,
+        lines.append(
+            DocumentLine(
+                document=document,
+                position=position,
+                description=english if customer.language == "en" else dutch,
+                quantity=Decimal(rng.randint(*quantities)) if quantities else None,
+                unit=unit,
+                unit_price_cents=price,
+                tax_rate_bp=0 if customer.reverse_charge else rate_bp,
+                reverse_charge=customer.reverse_charge,
+            )
         )
+    totals = compute_totals(lines, prices_include_vat=document.prices_include_vat)
+    for line, cents in zip(lines, totals.line_totals_cents, strict=True):
+        line.line_total_cents = cents
+    DocumentLine.objects.bulk_create(lines)
 
 
 def _articles(index: int) -> None:
@@ -413,7 +424,19 @@ def _pay(rng: random.Random, invoice: Document, last_day: date, *, late: bool = 
     """Paid as customers pay: mostly within the term, some a little after
     it; one in two parts now and then. Nothing is paid after last_day, so
     recent invoices are still open."""
-    invoice = Document.objects.with_payment_totals().get(pk=invoice.pk)
+    _pay_loaded(rng, Document.objects.with_payment_totals().get(pk=invoice.pk), last_day, late=late)
+
+
+def _pay_all(rng: random.Random, invoices: list[Document], last_day: date) -> None:
+    """_pay() for each invoice, in this order, all read in one query first:
+    a payment on one invoice changes nothing on another (#395)."""
+    loaded = Document.objects.with_payment_totals().in_bulk([invoice.pk for invoice in invoices])
+    for invoice in invoices:
+        _pay_loaded(rng, loaded[invoice.pk], last_day, late=False)
+
+
+def _pay_loaded(rng: random.Random, invoice: Document, last_day: date, *, late: bool) -> None:
+    """_pay() of an invoice loaded with_payment_totals()."""
     due = invoice.outstanding_cents
     if due <= 0:
         return
@@ -493,8 +516,7 @@ def _year(rng: random.Random, year: int, index: int, contacts: list[Contact], la
         )
         if corrected is not None:
             _credit(corrected, corrected.issue_date + timedelta(days=5), hours=2)
-    for invoice in invoices:
-        _pay(rng, invoice, last_day)
+    _pay_all(rng, invoices, last_day)
 
 
 def _quote(
@@ -608,8 +630,7 @@ def _recurring(contacts: list[Contact], first_year: int, last_day: date) -> None
     stopped, yearly = series(contacts[YEARLY], YEARLY_LINE, years, "year")
     stop_series(stopped, years[-1] + timedelta(days=200))
     rng = random.Random(len(months))
-    for invoice in monthly + yearly:
-        _pay(rng, invoice, last_day)
+    _pay_all(rng, monthly + yearly, last_day)
 
 
 # -- Mail -------------------------------------------------------------------
@@ -688,10 +709,15 @@ def _expenses(rng: random.Random, first_year: int, last_day: date) -> None:
         for i, name in enumerate(CATEGORIES)
     }
 
+    # Collected and made at the end in one go (create_expenses, #395), in
+    # this order, so the ids are as when made one by one. Nothing in here
+    # reads expenses meanwhile.
+    expenses = []
+
     def add(day, supplier, description, *lines, **fields):
         if day <= last_day:
-            create_expense(
-                list(lines), date=day, supplier=supplier, description=description, **fields
+            expenses.append(
+                (list(lines), dict(date=day, supplier=supplier, description=description, **fields))
             )
 
     software = categories["Software"]
@@ -781,18 +807,18 @@ def _expenses(rng: random.Random, first_year: int, last_day: date) -> None:
     # Two expenses an AI assistant filled in, still to check ("Nakijken",
     # SPEC.md M20 part 2b): one with its VAT, one without a rate yet. The
     # receipts come from huismus/core/demo_receipts.py.
-    create_expense(
-        [_line(4235, VatRate.HIGH, office)],
-        date=last_day,
-        supplier="Bouwmarkt Noord",
-        description="Voorbeelduitgave",
+    add(
+        last_day,
+        "Bouwmarkt Noord",
+        "Voorbeelduitgave",
+        _line(4235, VatRate.HIGH, office),
         needs_review=True,
     )
-    create_expense(
-        [ExpenseLineInput("", 1890, None, travel)],
-        date=last_day,
-        supplier="NS",
-        description="Voorbeelduitgave",
+    add(
+        last_day,
+        "NS",
+        "Voorbeelduitgave",
+        ExpenseLineInput("", 1890, None, travel),
         needs_review=True,
     )
     # Two bills the bank statement of huismus/bank/demo.py pays later
@@ -801,12 +827,8 @@ def _expenses(rng: random.Random, first_year: int, last_day: date) -> None:
         ("Hosting Noord", 2420, VatRate.HIGH, hosting, 25, "Abonnement september"),
         ("NS", 6130, VatRate.LOW, travel, 23, "Reizen op rekening augustus"),
     ):
-        create_expense(
-            [_line(gross, rate, category)],
-            date=last_day - timedelta(days=days),
-            supplier=supplier,
-            description=text,
-        )
+        add(last_day - timedelta(days=days), supplier, text, _line(gross, rate, category))
+    create_expenses(expenses)
 
 
 def _expense_day(rng: random.Random, year: int, last_day: date) -> date:
