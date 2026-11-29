@@ -30,6 +30,8 @@ its own date. All customers are always included, archived ones too.
   Only if you have hours in that period.
 - **mileage.csv**: your trips, with from, to, purpose and kilometres. Only
   if you have trips in that period.
+- **vat-returns.csv**: the amounts Huismus recorded when you said you filed
+  a return, per period and box. Only if you recorded a return.
 - **pdf/invoices**, **pdf/credit-notes** and **pdf/quotes**: every PDF,
   named after its number. It's the same PDF **Download** gives you. For an
   invoice from Moneybird, that's the original PDF.
