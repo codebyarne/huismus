@@ -137,6 +137,18 @@ class BaseExpenseLineFormSet(forms.BaseInlineFormSet):
             form for form in self.forms if form.cleaned_data and not form.cleaned_data.get("DELETE")
         ]
 
+    def counted(self) -> list[tuple[int, int | None, str]]:
+        """What of the lines counts in a VAT return: gross, VAT and rate per
+        line, in a fixed order (reports.filing.counted_changes)."""
+        return sorted(
+            (
+                form.cleaned_data["amount_cents"],
+                form.cleaned_data.get("vat_info_cents"),
+                form.rate_to_save(),
+            )
+            for form in self._filled_forms()
+        )
+
     def line_inputs(self) -> list[ExpenseLineInput]:
         """The lines to save. Makes a line's new category
         (ExpenseLineForm.category_to_save): call it where the expense is

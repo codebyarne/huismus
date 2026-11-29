@@ -17,6 +17,7 @@ from huismus.bank import reading as bank_reading
 from huismus.bank.models import BankTransaction
 from huismus.core.models import Attachment
 from huismus.core.sorting import chosen_sort, sort_headers
+from huismus.reports import filing
 
 from . import adding, batch, inbox, reading
 from .forms import (
@@ -272,7 +273,18 @@ def _expense_form(request, expense):
     form, formset, new_receipt_form = bind_forms(
         request, instance, upload=expense is None, bank_line=bank_line
     )
-    if request.method == "POST" and all_valid(form, formset, new_receipt_form) and bank_line:
+    # Before saving: a change to what a recorded VAT return counted needs
+    # "Toch opslaan" (issue #377). Read before the form saves over it.
+    before = filing.counted(expense)
+    valid = request.method == "POST" and all_valid(form, formset, new_receipt_form)
+    closed = None
+    if valid:
+        closed = filing.expense_warning(before, (form.cleaned_data["date"], formset.counted()))
+        if closed and "toch_opslaan" not in request.POST:
+            valid = False
+        else:
+            closed = None
+    if valid and bank_line:
         # Saved and linked in one transaction: never an expense the line
         # then misses, nor a second expense for one line.
         try:
@@ -284,7 +296,7 @@ def _expense_form(request, expense):
             return _back_to_bank(request)
         messages.success(request, _("Uitgave bewaard. De afschrijving staat nu bij Geboekt."))
         return _back_to_bank(request)
-    if request.method == "POST" and all_valid(form, formset, new_receipt_form):
+    if valid:
         saved = save_expense(form, formset, receipt_form=new_receipt_form)
         if "klopt" in request.POST and current is not None:
             # "Klopt" in the notice saves the form too, so nothing the user
@@ -300,10 +312,18 @@ def _expense_form(request, expense):
         if "regel_toevoegen" in request.POST:
             url += "?regel=1"
         return redirect(url)
+    # Not saved: the change touches a recorded return ("Toch opslaan").
+    # Else, on an expense in a recorded period, a quiet notice at the top.
+    # before[0], not expense.date: validating put the new date on it.
+    in_filing = closed or (expense and filing.filing_covering(before[0]))
     context = {
         "form": form,
         "formset": formset,
         "expense": expense,
+        "filing_warning": bool(closed),
+        "filing_name": (
+            filing.filing_name(in_filing, today=timezone.localdate()) if in_filing else ""
+        ),
         "bank_line": bank_line,
         "bank_back_url": _bank_url(request) if bank_line else "",
         # The bank line this expense was paid with, for "Afgeschreven op".

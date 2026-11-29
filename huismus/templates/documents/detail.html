@@ -198,6 +198,7 @@ the live settings or contact.{% endcomment %}
             <p class="muted">{% blocktranslate with number=document.number %}Hij wordt weer een concept, met nummer {{ number }} en dezelfde datum. Pas aan wat nodig is en geef hem daarna opnieuw uit.{% endblocktranslate %}</p>
             {% endif %}
             {% if paid_cents %}<p class="muted">{% blocktranslate with amount=paid_cents|money %}Er is al {{ amount }} betaald. Die betaling blijft staan.{% endblocktranslate %}</p>{% endif %}
+            {% if filed_in %}<p class="muted">{% blocktranslate with name=filed_in %}Je deed al aangifte over {{ name }}. Pas je hem aan, dan klopt die aangifte niet meer.{% endblocktranslate %}</p>{% endif %}
             <p class="small muted">{% translate "Bedenk je je, dan zet Annuleren in de editor hem terug zoals je hem uitgaf." %}</p>
             {% if original_pdf %}<p class="small muted">{% if document.source == "csv" %}{% translate "De originele PDF blijft bewaard, maar klopt na het bewerken niet meer met de factuur." %}{% else %}{% translate "De originele PDF uit Moneybird blijft bewaard, maar klopt na het bewerken niet meer met de factuur." %}{% endif %}</p>{% endif %}
             {% else %}

@@ -18,6 +18,7 @@ from huismus.business.models import Settings
 from huismus.contacts.models import Contact
 from huismus.core.sorting import chosen_sort, sort_headers, sorted_rows
 from huismus.core.templatetags.money import euros
+from huismus.reports import filing
 
 from .articles import add_article_line, line_values
 from .detail import contact_changed_since_issue, timeline_events
@@ -287,7 +288,20 @@ def _editor_context(document, form, formset):
         # A sent quote's history, mails included (SPEC.md M10).
         "timeline": timeline_events(document) if is_quote and document.number else None,
         "articles": _article_choices(document, settings),
+        # A date in a period whose VAT return the user recorded (#377).
+        "filed_in": _filed_in(
+            document,
+            issue_date=issue_date,
+            delivery_date=form.cleaned_data.get("delivery_date") if form.is_bound else None,
+        ),
     }
+
+
+def _filed_in(document, **dates) -> str:
+    """The period of the recorded VAT return the document falls in, as
+    the editor and "Toch bewerken" name it, or ""."""
+    found = filing.document_filing(document, **dates)
+    return filing.filing_name(found, today=timezone.localdate()) if found else ""
 
 
 def _article_choices(document, settings):
@@ -563,6 +577,7 @@ def _detail_context(document):
         "is_credit": document.kind == "credit_note",
         # documents.reopening refuses an invoice with an issued credit note;
         # the dialog says so instead of offering a button that fails.
+        "filed_in": _filed_in(document),
         "can_reopen": not Document.objects.filter(
             kind="credit_note", status="issued", related_document=document
         ).exists(),
