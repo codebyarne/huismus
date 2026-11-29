@@ -6,7 +6,8 @@ An expense has lines, as in Moneybird (huismus-intern/besluiten.md,
 2026-11-02). Its amount is the sum of the lines' gross amounts, its VAT
 the sum of what the lines state for information (invariant 7: never
 subtracted). Every writer (the form, both imports, the demo data) goes
-through save_lines(), so Expense.amount_cents can't drift from its lines.
+through save_lines() or, many at once, create_expenses(), so
+Expense.amount_cents can't drift from its lines.
 """
 
 from dataclasses import dataclass
@@ -63,6 +64,33 @@ def create_expense(lines: list[ExpenseLineInput], **fields):
         expense = Expense.objects.create(amount_cents=0, **fields)
         save_lines(expense, lines)
     return expense
+
+
+def create_expenses(expenses: list[tuple[list[ExpenseLineInput], dict]]) -> None:
+    """Many new expenses at once, each as create_expense() makes it: a
+    (lines, fields) pair per expense. Two inserts in all instead of a few
+    per expense, for the demo data's hundreds (#395). bulk_create() gives
+    the new expenses their ids, in this order (SQLite 3.35+, as Django
+    5 needs), so each line goes to its own expense."""
+    new = []
+    for lines, fields in expenses:
+        amount_cents, vat_info_cents = expense_totals(lines)
+        new.append(Expense(**fields, amount_cents=amount_cents, vat_info_cents=vat_info_cents))
+    with transaction.atomic():
+        created = Expense.objects.bulk_create(new)
+        ExpenseLine.objects.bulk_create(
+            ExpenseLine(
+                expense=expense,
+                position=position,
+                description=line.description,
+                amount_cents=line.amount_cents,
+                vat_info_cents=line.vat_info_cents,
+                vat_rate=line.vat_rate,
+                category=line.category,
+            )
+            for expense, (lines, _fields) in zip(created, expenses, strict=True)
+            for position, line in enumerate(lines)
+        )
 
 
 def split_gross(total_cents: int, subtotals: list[int]) -> list[int]:
