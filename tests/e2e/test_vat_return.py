@@ -169,3 +169,42 @@ def test_record_a_return_see_a_change_and_undo_it(app):
     dialog.get_by_role("button", name="Ongedaan maken").click()
     expect(app.get_by_role("button", name="Ik heb aangifte gedaan")).to_be_visible()
     expect(app.locator("#veranderd")).to_have_count(0)
+
+
+def test_verwerken_asks_toch_opslaan_and_te_doen_names_the_return(app):
+    """Issue #406: "Klopt" in Verwerken on a change to a recorded return
+    asks "Toch opslaan" first; afterwards Te doen on the Overzicht names
+    the return and goes to it."""
+    from huismus.contacts.models import Contact
+    from huismus.expenses.models import Expense
+
+    _kor(False)
+    # Without a contact or document the Overzicht is the welcome page.
+    Contact.objects.create(company_name="Klant BV")
+    period = Period.last_finished_quarter(date.today())
+    expense = create_expense(
+        [ExpenseLineInput("Laptop", 121000, 21000, None, VatRate.HIGH)], date=period.last_day
+    )
+    Expense.objects.filter(pk=expense.pk).update(needs_review=True)
+
+    app.goto(app.base + "/rapporten/btw-aangifte/")
+    app.get_by_role("button", name="Ik heb aangifte gedaan").click()
+    expect(app.locator("#aangifte-gedaan")).to_be_visible()
+
+    app.goto(app.base + "/uitgaven/verwerken/")
+    expect(app.locator("#in-aangifte")).to_be_visible()
+    app.get_by_label("Bedrag").first.fill("242,00")
+    app.get_by_label("Btw", exact=True).first.fill("42,00")
+    app.get_by_role("button", name="Klopt").click()
+    expect(app.locator("#aangifte-waarschuwing")).to_contain_text("Sla je dit op")
+    expect(app.get_by_label("Bedrag").first).to_have_value("242,00")
+    app.get_by_label("Toch opslaan").check()
+    app.get_by_role("button", name="Klopt").click()
+    expect(app.locator("#niets-te-verwerken")).to_be_visible()
+
+    app.goto(app.base + "/")
+    row = app.locator('[data-todo="aangifte"]')
+    expect(row).to_contain_text("Veranderd sinds je aangifte")
+    row.get_by_role("link", name="Bekijken").click()
+    expect(app).to_have_url(re.compile(rf"periode={period}$"))
+    expect(app.locator("#veranderd")).to_be_visible()

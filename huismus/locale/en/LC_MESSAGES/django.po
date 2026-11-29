@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 15:19+0100\n"
+"POT-Creation-Date: 2026-11-29 16:19+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -2574,6 +2574,22 @@ msgid "Bevestig of kies de factuur of uitgave."
 msgstr "Confirm or pick the invoice or expense."
 
 #, python-format
+msgid "Veranderd sinds je aangifte: %(name)s"
+msgstr "Changed since your return: %(name)s"
+
+msgid "De bedragen zijn anders dan toen je je aangifte vastlegde."
+msgstr "The amounts differ from when you recorded your return."
+
+#, python-format
+msgid "Nog %(count)s aangifte veranderd"
+msgid_plural "Nog %(count)s aangiftes veranderd"
+msgstr[0] "%(count)s more return changed"
+msgstr[1] "%(count)s more returns changed"
+
+msgid "Ze staan bij Rapporten onder Btw-aangifte."
+msgstr "They are in Reports under VAT return."
+
+#, python-format
 msgid "Nog %(count)s factuur te laat"
 msgid_plural "Nog %(count)s facturen te laat"
 msgstr[0] "%(count)s more invoice overdue"
@@ -3965,6 +3981,7 @@ msgstr ""
 msgid "%(file)s: je ritten neemt Huismus nog niet mee."
 msgstr "%(file)s: Huismus doesn't bring your trips over yet."
 
+#, python-format
 msgid "%(file)s: je vastgelegde btw-aangiftes neemt Huismus nog niet mee."
 msgstr "%(file)s: Huismus doesn't bring your recorded VAT returns over yet."
 
@@ -7384,6 +7401,21 @@ msgstr ""
 "Enter the gross amount: what you actually paid. The VAT amount is for "
 "information only and isn't used anywhere."
 
+#, python-format
+msgid ""
+"Je deed al aangifte over %(name)s. Sla je dit op, dan klopt die aangifte "
+"niet meer."
+msgstr ""
+"You already filed a return for %(name)s. If you save this, that return no "
+"longer matches."
+
+msgid "Toch opslaan"
+msgstr "Save anyway"
+
+#, python-format
+msgid "Deze uitgave valt in je aangifte over %(name)s."
+msgstr "This expense is part of your return for %(name)s."
+
 msgid "Regel"
 msgstr "Line"
 
@@ -7529,21 +7561,6 @@ msgstr "This category has expenses"
 
 msgid "Begrepen"
 msgstr "Got it"
-
-#, python-format
-msgid ""
-"Je deed al aangifte over %(name)s. Sla je dit op, dan klopt die aangifte "
-"niet meer."
-msgstr ""
-"You already filed a return for %(name)s. If you save this, that return no "
-"longer matches."
-
-msgid "Toch opslaan"
-msgstr "Save anyway"
-
-#, python-format
-msgid "Deze uitgave valt in je aangifte over %(name)s."
-msgstr "This expense is part of your return for %(name)s."
 
 #, python-format
 msgid ""
@@ -8779,10 +8796,6 @@ msgstr "Revenue per quarter in %(year)s"
 
 msgid "De omzet en btw uit je facturen en uitgaven, per rubriek."
 msgstr "Revenue and VAT from your invoices and expenses, per box."
-
-#, python-format
-msgid "Veranderd sinds je aangifte: %(name)s"
-msgstr "Changed since your return: %(name)s"
 
 #, python-format
 msgid "Aangifte gedaan. Huismus legde de bedragen vast op %(date)s."
