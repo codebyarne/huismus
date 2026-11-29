@@ -402,11 +402,12 @@ def test_an_invoice_from_a_quote_or_the_hours_has_no_own_link():
     assert from_hours.payment_link == ""
 
 
-def test_issuing_again_after_toch_bewerken_takes_the_standard_link_of_that_moment():
+def test_issuing_again_after_toch_bewerken_keeps_the_snapshot_without_a_link():
+    # A reopened invoice keeps the business snapshot of its first issue
+    # (documents.issuing), so a link set in between doesn't come on it.
     from huismus.documents.reopening import reopen
 
     invoice = issue(_draft())
-    assert payment_link_for(invoice) == ""
     _set_settings_link(SETTINGS_LINK)
     reissued = issue(reopen(invoice))
-    assert payment_link_for(reissued) == SETTINGS_LINK
+    assert payment_link_for(reissued) == ""
