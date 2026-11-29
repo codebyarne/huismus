@@ -199,3 +199,81 @@ def test_more_than_three_quotes_or_drafts_close_with_a_row_to_their_list():
         "Nog 1 concept": reverse("documents:list") + "?tab=concepten",
     }
     assert todo.count == 9
+
+
+# A recorded VAT return that changed (#406; product-owner agent 2026-11-29).
+
+
+def _changed(*periods):
+    from datetime import UTC, date, datetime
+
+    from huismus.business.models import Settings
+    from huismus.expenses.lines import ExpenseLineInput, create_expense
+    from huismus.expenses.models import VatRate
+    from huismus.reports.filing import file_return
+    from huismus.reports.periods import Period
+
+    settings = Settings.load()
+    settings.kor_enabled = False
+    settings.save()
+    for period in periods:
+        parsed = Period.parse(period, today=TODAY)
+        file_return(parsed, now=datetime(2025, 1, 1, tzinfo=UTC))
+        create_expense(
+            [ExpenseLineInput("Laptop", 12100, 2100, None, VatRate.HIGH)],
+            date=parsed.first_day,
+            supplier="Acme BV",
+        )
+    return date
+
+
+def _current():
+    from huismus.core.todo import current_todo
+
+    return current_todo(TODAY, outstanding_invoices())
+
+
+def test_a_changed_return_comes_after_the_bank_and_before_overdue_invoices():
+    _changed("2024-Q3")
+    _overdue(3)
+
+    todo = _current()
+
+    assert [item.kind for item in todo.items] == ["aangifte", "te-laat"]
+    item = todo.items[0]
+    assert item.title == "Veranderd sinds je aangifte: 3e kwartaal 2024"
+    assert item.detail == "De bedragen zijn anders dan toen je je aangifte vastlegde."
+    assert item.action == "Bekijken"
+    assert item.action_url == reverse("reports:vat_return") + "?periode=2024-Q3"
+    assert item.icon == "alert"
+    assert not item.is_late
+    assert todo.count == 2
+
+
+def test_more_than_three_changed_returns_close_with_a_row_to_the_report():
+    _changed("2024-Q1", "2024-Q2", "2024-Q3", "2024-Q4", "2023-Q4")
+
+    todo = _current()
+
+    titles = [item.title for item in todo.items]
+    assert titles[:3] == [
+        "Veranderd sinds je aangifte: 4e kwartaal 2023",
+        "Veranderd sinds je aangifte: 1e kwartaal 2024",
+        "Veranderd sinds je aangifte: 2e kwartaal 2024",
+    ]
+    closing = todo.items[3]
+    assert (closing.kind, closing.title) == ("meer", "Nog 2 aangiftes veranderd")
+    assert closing.detail == "Ze staan bij Rapporten onder Btw-aangifte."
+    assert closing.action_url == reverse("reports:vat_return")
+    assert todo.count == 5
+
+
+def test_a_recorded_return_that_still_matches_or_the_kor_has_no_row():
+    from huismus.business.models import Settings
+
+    _changed("2024-Q3")
+    settings = Settings.load()
+    settings.kor_enabled = True
+    settings.save()
+
+    assert _current().items == []

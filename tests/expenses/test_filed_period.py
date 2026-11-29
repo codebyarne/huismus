@@ -229,3 +229,27 @@ def test_under_the_kor_verwerken_says_nothing(client):
     assert "valt in je aangifte" not in client.get(_process_url(expense)).content.decode()
     data = _data(expense, amount="242,00", vat="42,00") | {"klopt": "1"}
     assert client.post(_process_url(expense), data).status_code == 302
+
+
+def test_the_photo_page_asks_first_for_a_date_in_a_recorded_period(client, settings, tmp_path):
+    """The phone's photo page makes a new expense from a receipt, as
+    Verwerken does (product-owner agent 2026-11-29)."""
+    from django.core.files.base import ContentFile
+
+    from huismus.core.models import Attachment
+
+    settings.MEDIA_ROOT = tmp_path
+    receipt = Attachment.objects.create(
+        file=ContentFile(b"%PDF-1.4\n", name="bon.pdf"), kind="receipt", sha256="cd" * 32
+    )
+    _record()
+    url = reverse("expenses:photo", kwargs={"pk": receipt.pk})
+
+    response = client.post(url, _data())
+
+    assert response.status_code == 200
+    assert WARNING in response.content.decode()
+    assert 'name="toch_opslaan"' in response.content.decode()
+    assert not Expense.objects.exists()
+    assert client.post(url, _data() | {"toch_opslaan": "1"}).status_code == 302
+    assert Expense.objects.get().attachments.get() == receipt

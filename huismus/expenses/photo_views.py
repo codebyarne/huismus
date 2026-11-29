@@ -23,13 +23,14 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from huismus.core.models import Attachment
+from huismus.reports import filing
 
 from . import batch, reading
 from .adding import RECEIPT_GONE
 from .forms import ExpenseForm, ExpenseLineFormSet, ReceiptUploadForm
 from .models import Expense
 from .receipts import sha256_of
-from .views import TrayReceiptGone, all_valid, save_expense
+from .views import TrayReceiptGone, all_valid, filing_notice, save_expense
 
 # Attachment.source of a photo taken here.
 SOURCE = "telefoon"
@@ -95,10 +96,19 @@ def photo_expense(request, pk):
 
     # A new expense's amount 0 lasts only until save_lines() sets it.
     instance = Expense(amount_cents=0)
+    closed = None
     if request.method == "POST":
         form = ExpenseForm(request.POST, instance=instance)
         formset = ExpenseLineFormSet(request.POST, instance=instance, prefix="lines")
-        if all_valid(form, formset):
+        # A date in a recorded VAT return needs "Toch opslaan", as in
+        # Verwerken (issue #406; product-owner agent 2026-11-29).
+        if all_valid(form, formset) and not (
+            closed := filing.needs_confirmation(
+                filing.NOTHING,
+                (form.cleaned_data["date"], formset.counted()),
+                confirmed="toch_opslaan" in request.POST,
+            )
+        ):
             try:
                 save_expense(form, formset, tray_receipt=receipt)
             except TrayReceiptGone:
@@ -117,6 +127,7 @@ def photo_expense(request, pk):
             "form": form,
             "formset": formset,
             "line_form": formset.forms[0],
+            **filing_notice(closed, None, filing.NOTHING),
             # More lines or a description: the whole form, in Verwerken.
             "full_form_url": batch.Item(batch.RECEIPT, receipt.pk).url(),
             "upload_url": reverse("expenses:photo_upload"),
