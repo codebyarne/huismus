@@ -64,6 +64,13 @@ Bron: [Voorwaarden voor deelname aan de kleineondernemersregeling (KOR)](https:/
 Bron: [Wat betekent meedoen met de kleineondernemersregeling (KOR)?](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/hoe_werkt_de_btw/kleineondernemersregeling/wat-betekent-meedoen-met-de-kleineondernemersregeling/wat-betekent-meedoen-met-de-kleineondernemersregeling)
 (Belastingdienst)
 
+Op de pagina over facturen onder de KOR staat het als vrijstelling: "Als u
+hebt gekozen voor de kleineondernemersregeling, dan levert u vrijgestelde
+goederen of diensten." Bron: [U maakt gebruik van de kleineondernemersregeling](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/administratie_bijhouden/facturen_maken/factuureisen/aangepaste_regels_facturen/u_maakt_gebruik_van_de_kleineondernemersregeling)
+(Belastingdienst, gewijzigd 2023-05-09; gelezen 2026-11-29). Daarom krijgt
+een regel onder de KOR in de e-factuur de categorie "vrijgesteld"
+(`docs/invoice-requirements.md`, "E-factuur (UBL)").
+
 ### Aanmelden
 
 - Online in Mijn Belastingdienst Zakelijk, pas nadat je als btw-ondernemer
