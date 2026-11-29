@@ -26,7 +26,7 @@ from django.utils.translation import gettext_lazy as _
 from huismus.business.models import Settings
 
 from .models import VatFiling
-from .periods import Period
+from .periods import Period, period_name
 from .vat_return import BOX_LABELS, BOX_ORDER, VatReturn, compute_vat_return
 
 
@@ -100,6 +100,45 @@ def file_return(period: Period, *, now: datetime) -> VatFiling:
 
 def undo_filing(period: Period) -> None:
     VatFiling.objects.filter(period=str(period)).delete()
+
+
+def counted(expense) -> tuple[date | None, list]:
+    """What of an expense counts in a VAT return: its date, and gross, VAT
+    and rate per line in a fixed order. None and nothing for a new one."""
+    if expense is None or expense.pk is None:
+        return None, []
+    lines = sorted(
+        (line.amount_cents, line.vat_info_cents, line.vat_rate) for line in expense.lines.all()
+    )
+    return expense.date, lines
+
+
+def expense_warning(before: tuple[date | None, list], after: tuple[date | None, list]):
+    """The recorded return a change to an expense touches, or None: only
+    when something it counts changes (the date, a line more or less, a
+    line's gross, VAT or rate), not a receipt, category or description
+    (product-owner agent 2026-11-29). Either date may fall in it."""
+    if before == after:
+        return None
+    return filing_covering_any(before[0], after[0])
+
+
+def document_filing(document, *, issue_date=None, delivery_date=None) -> VatFiling | None:
+    """The recorded return an invoice or credit note falls in: by its
+    invoice date, or by its delivery date when a line is reverse charged
+    (3b counts on the delivery date, vat_return.rows_in_3b). The editor
+    passes the dates as typed."""
+    if document.kind not in ("invoice", "credit_note"):
+        return None
+    issue_date = issue_date or document.issue_date
+    delivery_date = delivery_date or document.delivery_date
+    reverse_charged = document.pk and document.lines.filter(reverse_charge=True).exists()
+    return filing_covering_any(issue_date, delivery_date if reverse_charged else None)
+
+
+def filing_name(filing: VatFiling, *, today: date) -> str:
+    """The period of a recorded return as the pages name it."""
+    return period_name(Period.parse(filing.period, today=today))
 
 
 @dataclass
