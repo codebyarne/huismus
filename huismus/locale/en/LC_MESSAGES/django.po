@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 09:45+0100\n"
+"POT-Creation-Date: 2026-11-29 10:57+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -76,6 +76,14 @@ msgstr "This draft already has a number. Change it in Huismus itself."
 
 msgid "Vul minstens één regel in met een bedrag."
 msgstr "Fill in at least one line with an amount."
+
+#, python-format
+msgid ""
+"Je deed al aangifte over %(period)s. Door deze wijziging klopt die aangifte "
+"niet meer."
+msgstr ""
+"You already filed a return for %(period)s. After this change, that return no "
+"longer matches."
 
 msgid ""
 "Uitgaven staat uit bij Instellingen › Menu. Zet het daar aan om een uitgave "
@@ -2387,8 +2395,8 @@ msgid ""
 "Met het sjabloon, en een handleiding voor Rompslomp, Tellow, e-Boekhouden."
 "nl, Jortt, Exact Online en Excel."
 msgstr ""
-"With the template, and a guide for Rompslomp, Tellow, e-Boekhouden.nl, Jortt, "
-"Exact Online and Excel."
+"With the template, and a guide for Rompslomp, Tellow, e-Boekhouden.nl, "
+"Jortt, Exact Online and Excel."
 
 msgid "Auditfile voor je boekhouder"
 msgstr "Audit file for your accountant"
@@ -4630,11 +4638,48 @@ msgstr "Trip saved."
 msgid "Rit verwijderd."
 msgstr "Trip deleted."
 
+msgid "Je rekent geen btw, dus er is geen aangifte vast te leggen."
+msgstr "You don't charge VAT, so there is no return to record."
+
+msgid "Deze periode is nog niet voorbij."
+msgstr "This period isn't over yet."
+
+msgid "Een deel van deze periode is al vastgelegd."
+msgstr "Part of this period is already recorded."
+
+msgid "Deze periode is al vastgelegd."
+msgstr "This period is already recorded."
+
+msgid "Verschuldigde btw"
+msgstr "VAT payable"
+
 msgid "periode"
 msgstr "period"
 
 msgid "btw-nummer ontbreekt"
 msgstr "VAT number missing"
+
+msgid "eerste dag"
+msgstr "first day"
+
+msgid "laatste dag"
+msgstr "last day"
+
+msgid "vastgelegd op"
+msgstr "recorded on"
+
+msgid "bedragen"
+msgstr "amounts"
+
+msgid "vastgelegde btw-aangifte"
+msgstr "recorded VAT return"
+
+msgid "vastgelegde btw-aangiftes"
+msgstr "recorded VAT returns"
+
+#, python-format
+msgid "%(quarter)se kwartaal %(year)s"
+msgstr "Q%(quarter)s %(year)s"
 
 msgid "Leveringen/diensten belast met hoog tarief"
 msgstr "Supplies/services subject to the high VAT rate"
@@ -4700,9 +4745,6 @@ msgstr "box"
 msgid "omzet"
 msgstr "revenue"
 
-msgid "Verschuldigde btw"
-msgstr "VAT payable"
-
 msgid "waarvan verlegd"
 msgstr "of which reverse charged"
 
@@ -4762,10 +4804,6 @@ msgstr "Profit"
 
 msgid "regel"
 msgstr "line"
-
-#, python-format
-msgid "%(quarter)se kwartaal %(year)s"
-msgstr "Q%(quarter)s %(year)s"
 
 msgid "jan–mrt"
 msgstr "Jan–Mar"
@@ -6886,6 +6924,14 @@ msgstr ""
 msgid "Er is al %(amount)s betaald. Die betaling blijft staan."
 msgstr "%(amount)s has already been paid. That payment stays."
 
+#, python-format
+msgid ""
+"Je deed al aangifte over %(name)s. Pas je hem aan, dan klopt die aangifte "
+"niet meer."
+msgstr ""
+"You already filed a return for %(name)s. If you change it, that return no "
+"longer matches."
+
 msgid ""
 "Bedenk je je, dan zet Annuleren in de editor hem terug zoals je hem uitgaf."
 msgstr ""
@@ -6990,6 +7036,14 @@ msgid ""
 msgstr ""
 "This draft already has number %(number)s from Moneybird. It keeps that "
 "number when issued."
+
+#, python-format
+msgid ""
+"Je deed al aangifte over %(name)s. Geef je dit uit, dan klopt die aangifte "
+"niet meer."
+msgstr ""
+"You already filed a return for %(name)s. If you issue this, that return no "
+"longer matches."
 
 #, python-format
 msgid "Periodieke factuur, %(frequency)s, gepland op %(date)s."
@@ -7471,6 +7525,21 @@ msgstr "Got it"
 
 #, python-format
 msgid ""
+"Je deed al aangifte over %(name)s. Sla je dit op, dan klopt die aangifte "
+"niet meer."
+msgstr ""
+"You already filed a return for %(name)s. If you save this, that return no "
+"longer matches."
+
+msgid "Toch opslaan"
+msgstr "Save anyway"
+
+#, python-format
+msgid "Deze uitgave valt in je aangifte over %(name)s."
+msgstr "This expense is part of your return for %(name)s."
+
+#, python-format
+msgid ""
 "Uit je bankafschrift: − %(amount)s aan %(name)s op %(date)s, “%(text)s”."
 msgstr ""
 "From your bank statement: − %(amount)s to %(name)s on %(date)s, “%(text)s”."
@@ -7544,6 +7613,14 @@ msgid ""
 "Huismus verwijdert de uitgave met de bonnetjes. Dat kun je niet ongedaan "
 "maken."
 msgstr "Huismus deletes the expense and its receipts. You can't undo this."
+
+#, python-format
+msgid ""
+"Je deed al aangifte over %(name)s. Verwijder je dit, dan klopt die aangifte "
+"niet meer."
+msgstr ""
+"You already filed a return for %(name)s. If you delete this, that return no "
+"longer matches."
 
 msgid "Bedragen zijn bruto: wat je echt betaald hebt, inclusief eventuele btw."
 msgstr "Amounts are gross: what you actually paid, including any VAT."
@@ -8697,6 +8774,40 @@ msgid "De omzet en btw uit je facturen en uitgaven, per rubriek."
 msgstr "Revenue and VAT from your invoices and expenses, per box."
 
 #, python-format
+msgid "Veranderd sinds je aangifte: %(name)s"
+msgstr "Changed since your return: %(name)s"
+
+#, python-format
+msgid "Aangifte gedaan. Huismus legde de bedragen vast op %(date)s."
+msgstr "Return filed. Huismus recorded the amounts on %(date)s."
+
+#, python-format
+msgid "Deze periode valt in je aangifte over %(name)s."
+msgstr "This period is part of your return for %(name)s."
+
+#, python-format
+msgid "Je aangifte over %(name)s valt in deze periode."
+msgstr "Your return for %(name)s is part of this period."
+
+msgid "Veranderd sinds je aangifte"
+msgstr "Changed since your return"
+
+msgid "Deze bedragen zijn anders dan toen je je aangifte vastlegde."
+msgstr "These amounts differ from when you recorded your return."
+
+msgid "Rubriek"
+msgstr "Box"
+
+msgid "Bij je aangifte"
+msgstr "In your return"
+
+msgid "Nu"
+msgstr "Now"
+
+msgid "Verschil"
+msgstr "Difference"
+
+#, python-format
 msgid "Niet meegeteld: %(count)s."
 msgstr "Not counted: %(count)s."
 
@@ -8706,12 +8817,19 @@ msgstr "See what and why"
 msgid "Geen facturen of uitgaven in deze periode."
 msgstr "No invoices or expenses in this period."
 
-msgid "Rubriek"
-msgstr "Box"
-
 #, python-format
 msgid "waarvan verlegd: %(amount)s"
 msgstr "of which reverse charged: %(amount)s"
+
+msgid ""
+"Huismus legt de bedragen van deze periode vast. Verandert er later iets, dan "
+"zie je het hier."
+msgstr ""
+"Huismus records the amounts of this period. If anything changes later, "
+"you'll see it here."
+
+msgid "Ik heb aangifte gedaan"
+msgstr "I've filed this return"
 
 msgid ""
 "Huismus telt uitgegeven facturen en creditnota's op hun factuurdatum, en "
@@ -8752,6 +8870,17 @@ msgstr "You put these invoices back in draft. Issue them again and they count."
 
 msgid "Vul het tarief en de btw aan in de uitgave, dan tellen ze mee."
 msgstr "Add the rate and the VAT in the expense and they count."
+
+msgid "Vastleggen ongedaan maken?"
+msgstr "Undo?"
+
+#, python-format
+msgid ""
+"Huismus vergeet de bedragen die het vastlegde voor %(name)s. Bij de "
+"Belastingdienst verandert er niets."
+msgstr ""
+"Huismus forgets the amounts it recorded for %(name)s. Nothing changes at the "
+"Belastingdienst."
 
 #, python-format
 msgid "%(count)s creditnota"
@@ -9449,9 +9578,6 @@ msgstr "What is there and what is coming"
 
 msgid "Gemaakt"
 msgstr "Made"
-
-msgid "Nu"
-msgstr "Now"
 
 #, python-format
 msgid "%(count)s werkt nu"
