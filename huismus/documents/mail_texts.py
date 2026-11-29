@@ -28,8 +28,12 @@ PLACEHOLDERS = {
     "vervaldatum": ["invoice", "reminder"],
     "geldig_tot": ["quote"],
     "openstaand": ["reminder"],
+    # Your own payment link (#375, documents.payment_link).
+    "betaallink": ["invoice", "reminder"],
 }
-DATE_PLACEHOLDERS = {"vervaldatum", "geldig_tot"}
+# A line with one of these is left out when it is empty: a date that is
+# not set, or no payment link.
+OPTIONAL_PLACEHOLDERS = {"vervaldatum", "geldig_tot", "betaallink"}
 _PLACEHOLDER = re.compile(r"\{(\w+)\}")
 
 
@@ -55,6 +59,8 @@ def standard_text(kind: str, part: str, language: str) -> str:
                     "Van factuur {nummer} staat nog {openstaand} open. "
                     "De vervaldatum was {vervaldatum}. In de bijlage vind je de factuur."
                 )
+                + "\n"
+                + _("Betalen kan ook met deze link: {betaallink}")
                 + "\n\n"
                 + _(
                     "Wil je het bedrag zo snel mogelijk overmaken? "
@@ -75,6 +81,9 @@ def standard_text(kind: str, part: str, language: str) -> str:
             "credit_note": "",
             "quote": "\n" + _("De offerte is geldig tot {geldig_tot}."),
         }[kind]
+        if kind == "invoice":
+            # Its own line too, left out without a payment link (#375).
+            date_line += "\n" + _("Betalen kan ook met deze link: {betaallink}")
         return (
             _("Beste {naam},")
             + f"\n\n{attached}{date_line}\n\n"
@@ -93,13 +102,13 @@ def unknown_placeholders(text: str, kind: str) -> list[str]:
 
 
 def fill(text: str, values: dict[str, str]) -> str:
-    """The text with its placeholders filled in. A line with a date
-    placeholder whose date is missing (a quote without an end date) is left
-    out as a whole; anything else in braces stays as it is."""
+    """The text with its placeholders filled in. A line with an optional
+    placeholder that is empty (a quote without an end date, an invoice
+    without a payment link) is left out as a whole; anything else in braces stays as it is."""
     lines = [
         line
         for line in text.split("\n")
-        if not any(f"{{{name}}}" in line and not values.get(name) for name in DATE_PLACEHOLDERS)
+        if not any(f"{{{name}}}" in line and not values.get(name) for name in OPTIONAL_PLACEHOLDERS)
     ]
     return _PLACEHOLDER.sub(
         lambda match: values.get(match.group(1), match.group(0)), "\n".join(lines)

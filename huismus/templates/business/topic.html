@@ -103,6 +103,7 @@
                 {% translate "dagen" as days_unit %}
                 {% translate "Standaard betalingstermijn" as terms_label %}
                 {% field form.default_payment_terms_days span=2 extra_class="num" suffix=days_unit label=terms_label %}
+                {% if "payment_link" in form.fields %}{% field form.payment_link span=6 optional=True %}{% endif %}
                 {% include "business/_number_formats.html" with next_invoice=next_invoice_number next_quote=next_quote_number %}
                 <p class="help" style="grid-column:1 / -1">{% translate "In een nummerformaat staat {year} voor het jaar, {seq:04d} voor het volgnummer met vier cijfers en {customer} voor het klantnummer." %}</p>
                 <div class="field">
@@ -172,7 +173,7 @@
                 {% endif %}
                 <div data-group="smtp" style="margin-top:var(--s-6)">
                     <p class="label">{% translate "Standaardteksten" %}</p>
-                    <p class="small muted" style="margin:var(--s-1) 0 var(--s-4)">{% translate "Hiermee begint elke mail. Per mail kun je hem nog aanpassen. Maak je een veld leeg, dan gebruikt Huismus zijn eigen tekst. Invulplekken: {nummer}, {bedrag}, {naam} en {bedrijf}; bij een factuur en een herinnering ook {vervaldatum}, bij een herinnering {openstaand}, bij een offerte {geldig_tot}." %}</p>
+                    <p class="small muted" style="margin:var(--s-1) 0 var(--s-4)">{% translate "Hiermee begint elke mail. Per mail kun je hem nog aanpassen. Maak je een veld leeg, dan gebruikt Huismus zijn eigen tekst. Invulplekken: {nummer}, {bedrag}, {naam} en {bedrijf}; bij een factuur en een herinnering ook {vervaldatum} en {betaallink}, bij een herinnering {openstaand}, bij een offerte {geldig_tot}." %}</p>
                     <div class="stack" style="gap:var(--s-3)">
                         {% for block in mail_text_blocks %}
                         <details class="report"{% if block.has_errors %} open{% endif %}>
