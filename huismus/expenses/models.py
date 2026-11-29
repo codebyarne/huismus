@@ -22,6 +22,13 @@ class VatRate(models.TextChoices):
     REVERSE_NON_EU = "reverse_non_eu", _("Btw verlegd: buiten de EU")
 
 
+# The rates whose VAT is in what was paid, and so is input VAT without the
+# KOR. Reverse charge isn't: the supplier charged none. A line with one of
+# these rates and no VAT amount (a foreign-currency import has none) adds
+# no input VAT: its costs stay gross.
+INPUT_VAT_RATES = (VatRate.HIGH, VatRate.LOW, VatRate.ZERO)
+
+
 class ExpenseCategory(TimestampedModel):
     """SPEC.md section 4. No `archived` flag: `category` PROTECTs any
     ExpenseLine that references it, so a category actually in use simply

@@ -24,15 +24,7 @@ from lxml import etree
 
 from huismus.business.models import Settings
 from huismus.contacts.models import Contact
-from huismus.ledger.accounts import (  # noqa: F401 (the tests read the numbers here)
-    BANK,
-    DEBTORS,
-    INPUT_VAT,
-    NO_CATEGORY,
-    OPENING_SUSPENSE,
-    VAT_TO_PAY,
-    chart,
-)
+from huismus.ledger.accounts import DEBTORS, INPUT_VAT, OPENING_SUSPENSE, VAT_TO_PAY, chart
 from huismus.ledger.journal import (
     BANK_JOURNAL,
     PURCHASES,
@@ -270,9 +262,8 @@ def _write_line(parent, number: int, line: Line, transaction: Transaction, relat
     if transaction.invoice:
         _add(element, "invRef", transaction.invoice[:255])
     if line.vat:
-        code, percent, cents = line.vat
         vat = _add(element, "vat")
-        _add(vat, "vatID", code)
-        _add(vat, "vatPerc", percent)
-        _add(vat, "vatAmnt", _amount(cents))
-        _add(vat, "vatAmntTp", _side(cents))
+        _add(vat, "vatID", line.vat.code)
+        _add(vat, "vatPerc", line.vat.percent)
+        _add(vat, "vatAmnt", _amount(line.vat.cents))
+        _add(vat, "vatAmntTp", _side(line.vat.cents))

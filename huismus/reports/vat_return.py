@@ -27,10 +27,9 @@ from django.utils.translation import gettext_lazy as _
 
 from huismus.business.models import Settings
 from huismus.documents.models import Document
-from huismus.expenses.models import ExpenseLine, VatRate
+from huismus.expenses.models import INPUT_VAT_RATES, ExpenseLine, VatRate
 
 from .periods import Period
-from .year_overview import INPUT_VAT_RATES
 
 # docs/belastingregels.md, "Landen van de EU" (ISO 3166 codes, as a
 # contact stores its country).

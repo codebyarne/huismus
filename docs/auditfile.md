@@ -125,6 +125,10 @@ bestand `RGS 3.8-def.xlsx` (sha256
 
 | Rekening | Naam in Huismus | Soort | RGS-code | Omschrijving in RGS 3.8 |
 |---|---|---|---|---|
+| 0500 | Eigen vermogen | B | BEivKapOnd | Ondernemingsvermogen exclusief fiscale reserves fiscaal |
+| 0510 | Privé-opnamen | B | BEivKapPro | Privé-opnamen |
+| 0520 | Privé-stortingen | B | BEivKapPrs | Privé-stortingen |
+| 0590 | Resultaat lopend jaar | B | BEivOreRvh | Resultaat van het boekjaar |
 | 1100 | Debiteuren | B | BVorDebHad | Handelsdebiteuren nominaal |
 | 1200 | Bank | B | BLimBanRba | Rekening-courant bank |
 | 1290 | Beginbalans, nog in te delen | B | BVorTusTov | Tussenrekeningen overig |
@@ -135,6 +139,7 @@ bestand `RGS 3.8-def.xlsx` (sha256
 | 1550 | Btw 4b uit landen binnen de EU | B | BSchBepBtwOlu | 4b. Omzetbelasting leveringen/diensten uit landen binnen EU |
 | 1560 | Voorbelasting | B | BSchBepBtwVoo | 5b. Voorbelasting |
 | 1590 | Btw, niet in een rubriek | B | BSchBepBtwOvm | Overige mutaties omzetbelasting |
+| 1600 | Crediteuren | B | BSchCreHac | Handelscrediteuren nominaal |
 | 8010 | Omzet 1a hoog tarief | P | WOmzNodOdh | 1a. Netto-omzet uit verleende diensten belast met hoog tarief |
 | 8020 | Omzet 1b laag tarief | P | WOmzNodOdl | 1b. Netto-omzet uit verleende diensten belast met laag tarief |
 | 8050 | Omzet 1e 0% of niet bij jou belast | P | WOmzNodOdg | 1e. Netto-omzet uit verleende diensten belast met 0% of niet bij u belast |
@@ -150,8 +155,8 @@ over de jaren gelijk blijft (`docs/rgs.md`, sectie 3). Vóór het grootboek ware
 4001, 4002 en verder, op volgorde van de lijst: een eerdere auditfile heeft dus
 andere nummers voor dezelfde categorie.
 Het rekeningschema is dat van het grootboek (`huismus/ledger/`, issue #397);
-daar staan ook eigen vermogen, privé-opnamen, privé-stortingen, resultaat lopend
-jaar en crediteuren,
+eigen vermogen, privé-opnamen, privé-stortingen, resultaat lopend jaar en
+crediteuren staan erin,
 nog zonder boekingen (`docs/rgs.md`). Categorieën zijn
 namen die de gebruiker kiest; een RGS-code per naam zou een gok zijn, dus
 krijgen ze allemaal "Algemene kosten" en deelt de boekhouder in
