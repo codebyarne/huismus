@@ -136,7 +136,7 @@ zijn export (sectie 5), dus een import neemt er geen over (product-owner-agent
 De lijst: codes uit het blad `MKB-RGS3.8-def` met een 1 in de kolom `EZ/VOF`. De
 omschrijving is de kolom "Omschrijving (verkort)" (een harde spatie daarin als
 gewone spatie) en blijft Nederlands, ook in het Engels. Een test houdt deze tabel
-gelijk aan de code.
+gelijk aan de code, net als de tabel met woorden hieronder.
 
 | Code | Omschrijving in RGS 3.8 | Referentienummer |
 |---|---|---|

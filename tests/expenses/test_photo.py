@@ -19,6 +19,7 @@ from huismus.business.models import Settings
 from huismus.core.models import Attachment
 from huismus.expenses import photo_views, reading
 from huismus.expenses.models import Expense, ExpenseCategory
+from huismus.ledger import rgs
 
 pytestmark = pytest.mark.django_db
 
@@ -308,6 +309,8 @@ def test_a_new_category_is_made_with_the_expense(logged_in):
     assert made.sort_order == 4
     assert made.made_for is None
     assert Expense.objects.get().lines.get().category == made
+    # The kind of cost is Huismus's suggestion for the name (#397).
+    assert made.rgs_code == "" and rgs.code_of(made) == "WBedVkkRep"
 
 
 def test_a_new_name_that_is_there_already_is_that_category(logged_in):

@@ -109,6 +109,8 @@ def test_the_codes_are_those_in_rgs_3_8_for_an_eenmanszaak():
     rows = dict(re.findall(r"^\| (W\w+) \| ([^|]+?) \| \d+ \|$", section, re.M))
 
     assert rows == rgs.COST_CODES
+    rules = re.findall(r"^\| ([^|]+?) \| (W\w+) \|$", section, re.M)
+    assert [(code, words) for words, code in rules] == rgs.RULES
     assert {code[:4] for code in rows} <= set(KIND_BY_GROUP)
 
 
