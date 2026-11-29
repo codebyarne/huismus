@@ -108,7 +108,8 @@ class Settings(TimestampedModel):
         validators=[validate_payment_link],
         help_text=_(
             "Een link waarmee je klant je kan betalen, bijvoorbeeld van je bank of een betaalapp. "
-            "Huismus zet hem op elke nieuwe factuur, als link en als QR-code. "
+            "Huismus zet hem op elke nieuwe factuur, als link en als QR-code, "
+            "in plaats van de QR-code met je IBAN. "
             "Per factuur kun je een andere link plakken."
         ),
     )

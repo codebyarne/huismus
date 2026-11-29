@@ -66,12 +66,20 @@ last invoice was 2026-0042, enter 43. Quotes work the same way.
 You can do this until your first invoice in Huismus. After that the number
 counts up by itself, so your series has no gap.
 
+## Paying with a QR code
+
+If your IBAN is in **Settings → Business**, Huismus puts a QR code on every
+new invoice. When your customer scans it with a banking app, the amount,
+your IBAN and the invoice number are filled in. Not every banking app can
+scan the code. That's why your IBAN is on the invoice as text too. If you
+have a payment link, the code for that link takes its place.
+
 ## A payment link on the invoice
 
 Do you have a payment link from your bank or a payment app? Enter it under
 **Settings → Invoices and numbering**, at **Payment link**. Huismus puts it
-on every new invoice: as a link and as a QR code under the totals, and in
-the mail. Your customer scans the code or clicks the link and pays.
+on every new invoice: as a link and as a QR code under the totals, instead
+of the QR code with your IBAN, and in the mail. Your customer scans the code or clicks the link and pays.
 
 A different link for one invoice, a payment request for example? Paste it in
 the invoice at **Payment link**. That one goes first. If you make a payment

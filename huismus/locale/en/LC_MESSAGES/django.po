@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 07:11+0100\n"
+"POT-Creation-Date: 2026-11-29 07:52+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -879,9 +879,10 @@ msgstr "payment link"
 
 msgid ""
 "Een link waarmee je klant je kan betalen, bijvoorbeeld van je bank of een "
-"betaalapp. Huismus zet hem op elke nieuwe factuur, als link en als QR-code. "
-"Per factuur kun je een andere link plakken."
-msgstr "A link your customer can pay you with, for example from your bank or a payment app. Huismus puts it on every new invoice, as a link and as a QR code. You can paste a different link on each invoice."
+"betaalapp. Huismus zet hem op elke nieuwe factuur, als link en als QR-code, "
+"in plaats van de QR-code met je IBAN. Per factuur kun je een andere link "
+"plakken."
+msgstr "A link your customer can pay you with, for example from your bank or a payment app. Huismus puts it on every new invoice, as a link and as a QR code, instead of the QR code with your IBAN. You can paste a different link on each invoice."
 
 msgid "factuurnummerformaat"
 msgstr "invoice number format"
@@ -2640,7 +2641,8 @@ msgstr "A payment link starts with https://."
 
 msgid ""
 "Dit is geen werkende link. Kopieer hem opnieuw uit je bank- of betaalapp."
-msgstr "This is not a working link. Copy it again from your bank or payment app."
+msgstr ""
+"This is not a working link. Copy it again from your bank or payment app."
 
 #, python-format
 msgid ""
@@ -4083,7 +4085,8 @@ msgstr "this cell is empty, but must be filled in."
 
 #, python-format
 msgid "‘%(value)s’ is geen betaallink. Een betaallink begint met https://."
-msgstr "‘%(value)s’ is not a payment link. A payment link starts with https://."
+msgstr ""
+"‘%(value)s’ is not a payment link. A payment link starts with https://."
 
 #, python-format
 msgid ""
@@ -5685,7 +5688,11 @@ msgid ""
 "{bedrag}, {naam} en {bedrijf}; bij een factuur en een herinnering ook "
 "{vervaldatum} en {betaallink}, bij een herinnering {openstaand}, bij een "
 "offerte {geldig_tot}."
-msgstr "Every mail starts with this. You can still change it per mail. Leave a field empty and Huismus uses its own text. Placeholders: {nummer}, {bedrag}, {naam} and {bedrijf}; for an invoice and a reminder also {vervaldatum} and {betaallink}, for a reminder {openstaand}, for a quote {geldig_tot}."
+msgstr ""
+"Every mail starts with this. You can still change it per mail. Leave a field "
+"empty and Huismus uses its own text. Placeholders: {nummer}, {bedrag}, "
+"{naam} and {bedrijf}; for an invoice and a reminder also {vervaldatum} and "
+"{betaallink}, for a reminder {openstaand}, for a quote {geldig_tot}."
 
 #, python-format
 msgid "%(counter)s veld heeft aandacht nodig"
@@ -8450,8 +8457,16 @@ msgstr "Amount incl. VAT"
 msgid "QR-code met de betaallink"
 msgstr "QR code with the payment link"
 
+msgid "QR-code om te betalen"
+msgstr "QR code for payment"
+
 msgid "Betalen kan ook met de QR-code of met deze link:"
 msgstr "You can also pay with the QR code or this link:"
+
+msgid ""
+"Betalen kan ook met deze QR-code. Scan hem met je bankapp, dan staan het "
+"bedrag, het IBAN en het factuurnummer al ingevuld."
+msgstr "You can also pay with this QR code. Scan it with your banking app and the amount, IBAN and invoice number are filled in for you."
 
 #, python-format
 msgid "Winst-en-verliesrekening %(year)s"

@@ -157,12 +157,26 @@ def test_the_pdf_in_english():
     assert "You can also pay with the QR code or this link:" in text
 
 
-def test_without_a_link_the_pdf_has_no_block():
+def test_without_a_link_the_pdf_has_the_code_with_the_iban_instead():
     from .test_pdf import _pdf_text
 
     pdf = _pdf(issue(_draft()))
-    assert "Betalen kan ook" not in _pdf_text(pdf)
+    text = _pdf_text(pdf)
+    assert "Betalen kan ook met de QR-code of met deze link" not in text
+    assert "Betalen kan ook met deze QR-code." in text
     assert _link_targets(pdf) == []
+
+
+def test_without_a_link_or_an_iban_the_pdf_has_no_block():
+    from .test_pdf import _pdf_text
+
+    _configure_settings()
+    settings = Settings.load()
+    Settings.objects.filter(pk=settings.pk).update(iban="")
+    contact = Contact.objects.create(company_name="Klant BV")
+    document = Document.objects.create(kind="invoice", status="draft", contact=contact)
+    DocumentLine.objects.create(document=document, description="Uren", unit_price_cents=100)
+    assert "Betalen kan ook" not in _pdf_text(_pdf(issue(document)))
 
 
 def test_a_credit_note_has_no_block():

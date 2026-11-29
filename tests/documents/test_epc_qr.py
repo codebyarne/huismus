@@ -111,3 +111,57 @@ def test_an_imported_invoice_gets_no_code():
         )
         == ""
     )
+
+
+def test_a_name_with_accents_and_the_longest_number_still_fits():
+    invoice = _invoice()
+    snapshot = {**invoice.business_snapshot, "business_name": ("Café & Zoon é" * 6)[:69]}
+    document = Document(
+        kind="invoice", number="X" * 50, total_cents=99_999_999_999, business_snapshot=snapshot
+    )
+    lines = epc_payload(document).split("\n")
+    assert lines[5] == snapshot["business_name"]
+    assert lines[7] == "EUR999999999.99"
+    assert lines[10] == "X" * 50
+    assert len("\n".join(lines).encode()) <= 331
+
+
+def test_above_the_limit_of_the_standard_there_is_no_code():
+    invoice = _invoice()
+    document = Document(
+        kind="invoice",
+        number="1",
+        total_cents=100_000_000_000,
+        business_snapshot=invoice.business_snapshot,
+    )
+    assert epc_payload(document) == ""
+
+
+def test_a_drafts_preview_has_no_description_and_no_line_after_the_amount():
+    # "The last populated element is not followed by any ... separator."
+    from huismus.documents.snapshots import business_snapshot
+
+    _configure_settings()
+    draft = Document(
+        kind="invoice",
+        number="",
+        total_cents=12100,
+        business_snapshot=business_snapshot(Settings.load()),
+    )
+    assert epc_payload(draft).endswith("\nEUR121.00")
+
+
+def test_the_pdf_has_the_code_and_says_what_it_does():
+    from huismus.documents.pdf import render_pdf
+
+    from .test_pdf import _pdf_text
+
+    text = _pdf_text(render_pdf(_invoice()))
+    assert "Scan hem met je bankapp" in text
+    # The IBAN stays as text in the payment sentence.
+    assert "NL91 ABNA 0417 1643 00" in text
+
+
+def test_no_number_longer_than_the_document_allows():
+    # The number field holds 50 characters: the test above uses the longest.
+    assert Document._meta.get_field("number").max_length == 50

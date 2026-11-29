@@ -70,6 +70,10 @@ def test_history_shows_every_kind_of_thing_huismus_keeps():
     # Your own payment link (#375) on a few, not on all.
     assert invoices.exclude(payment_link="").exists()
     assert invoices.filter(payment_link="").exists()
+    # The others get the QR code with the IBAN and the amount (EPC, #375).
+    from huismus.documents.payment_link import epc_payload
+
+    assert any(epc_payload(d) for d in invoices.filter(payment_link=""))
     assert invoices.filter(kind="invoice", related_document__kind="quote").exists()
     assert documents.filter(kind="credit_note", status="issued").count() >= 3
     assert {q.status for q in documents.filter(kind="quote")} == {

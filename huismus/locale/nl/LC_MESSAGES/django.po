@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 07:11+0100\n"
+"POT-Creation-Date: 2026-11-29 07:52+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -825,8 +825,9 @@ msgstr ""
 
 msgid ""
 "Een link waarmee je klant je kan betalen, bijvoorbeeld van je bank of een "
-"betaalapp. Huismus zet hem op elke nieuwe factuur, als link en als QR-code. "
-"Per factuur kun je een andere link plakken."
+"betaalapp. Huismus zet hem op elke nieuwe factuur, als link en als QR-code, "
+"in plaats van de QR-code met je IBAN. Per factuur kun je een andere link "
+"plakken."
 msgstr ""
 
 msgid "factuurnummerformaat"
@@ -7879,7 +7880,15 @@ msgstr "Bedrag incl. btw"
 msgid "QR-code met de betaallink"
 msgstr ""
 
+msgid "QR-code om te betalen"
+msgstr ""
+
 msgid "Betalen kan ook met de QR-code of met deze link:"
+msgstr ""
+
+msgid ""
+"Betalen kan ook met deze QR-code. Scan hem met je bankapp, dan staan het "
+"bedrag, het IBAN en het factuurnummer al ingevuld."
 msgstr ""
 
 #, python-format
