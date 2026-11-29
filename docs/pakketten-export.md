@@ -99,6 +99,11 @@ browser, zonder in te loggen.
 - **Niet gedocumenteerd** (of niet gevonden): offertes, de kolommen, of de
   factuurregels in de export van verkoopfacturen staan, welke pdf's in de zip
   met bijlagen zitten, en hoe je een auditfile maakt.
+- **Het sjabloon volstaat** (issue #261): relaties, verkoopfacturen en
+  transacties als csv/Excel en de zip met bijlagen gaan, net als bij de andere
+  pakketten, via een AI-assistent naar het sjabloon van #108. Uitgaven komen
+  uit de transacties, omdat een aparte export van inkoopfacturen niet
+  gedocumenteerd is (product-owner 2026-11-29).
 - **Opzeggen:** eerst een back-up en een auditfile maken (de back-up werkt
   alleen in Exact Online). Na opzeggen toegang tot de einddatum; tot drie
   maanden na opzeggen weer aan te zetten, daarna worden de gegevens
