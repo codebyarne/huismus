@@ -415,7 +415,10 @@ def _active(contacts: list[Contact], index: int) -> list[Contact]:
 
 
 def _invoice(rng: random.Random, contact: Contact, day: date, index: int) -> Document:
-    invoice = _new("invoice", contact, day)
+    # A few invoices have their own payment link (#375), say a payment
+    # request; from the month, so the random numbers stay as they were.
+    link = f"https://betaal.example/verzoek/{day:%Y%m%d}" if day.month in (3, 9) else ""
+    invoice = _new("invoice", contact, day, payment_link=link)
     _lines(rng, invoice, index)
     return issue(invoice)
 

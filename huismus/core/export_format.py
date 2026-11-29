@@ -80,6 +80,9 @@ INVOICE_COLUMNS_AFTER_RATES = (
     # The line prices include VAT (#362): "prijs per eenheid" and
     # "regelbedrag" in the lines file are then amounts including VAT.
     Column("prices_include_vat", gettext_noop("prijzen incl. btw")),
+    # The payment link on the invoice (#375): its own, or the standard one
+    # it was issued with. Empty on a credit note.
+    Column("payment_link", gettext_noop("betaallink")),
 )
 RATE_REVENUE = gettext_noop("omzet %(rate)s%%")
 RATE_TAX = gettext_noop("btw %(rate)s%%")

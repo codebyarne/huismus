@@ -21,11 +21,13 @@ from decimal import Decimal
 from enum import Enum
 from functools import cache
 
+from django.core.exceptions import ValidationError
 from django.utils.translation import gettext as _
 
 from huismus.core import export_format
 from huismus.core.export_format import Column, in_both_languages, normalised
 from huismus.core.forms import amount_with_decimal_point
+from huismus.core.validators import validate_payment_link
 
 from .sources import ImportSourceError
 
@@ -150,6 +152,21 @@ class Row:
     def required_choice(self, key: str, choices: dict[str, object], *, examples: str):
         self.required(key)
         return self.choice(key, choices, examples=examples)
+
+    def payment_link(self, key: str) -> str:
+        """A payment link (#375): "" for an empty cell, else an https://
+        link as Instellingen takes it."""
+        value = self.text(key)
+        if value:
+            try:
+                validate_payment_link(value)
+            except ValidationError:
+                self._fail(
+                    key,
+                    _("‘%(value)s’ is geen betaallink. Een betaallink begint met https://.")
+                    % {"value": value},
+                )
+        return value
 
     def date(self, key: str) -> date | None:
         value = self.text(key)

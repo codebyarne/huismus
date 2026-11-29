@@ -540,3 +540,26 @@ def test_prices_including_vat_come_in_and_are_checked_to_the_cent(tmp_path):
 def test_without_the_column_prices_are_without_vat(tmp_path):
     _run(tmp_path, _invoice_files())
     assert not Document.objects.get().prices_include_vat
+
+
+def _with_payment_link(link):
+    header = INVOICE_HEADER.replace("gecrediteerde factuur", "betaallink")
+    invoice = f"factuur;2025-0001;2025-03-10;7;100,00;21,00;121,00;100,00;21,00;;;;{link}\n"
+    return {**_invoice_files(), "facturen.csv": f"{header}\n{invoice}"}
+
+
+def test_the_payment_link_comes_in_with_the_invoice(tmp_path):
+    # #375: "betaallink" in facturen.csv; without the column there is none.
+    _run(tmp_path, _with_payment_link("https://betaal.example/2025-0001"))
+    assert Document.objects.get().payment_link == "https://betaal.example/2025-0001"
+
+
+def test_without_the_column_there_is_no_payment_link(tmp_path):
+    _run(tmp_path, _invoice_files())
+    assert Document.objects.get().payment_link == ""
+
+
+def test_a_payment_link_without_https_stops_the_import(tmp_path):
+    with pytest.raises(ImportSourceError, match="Een betaallink begint met https://"):
+        _run(tmp_path, _with_payment_link("javascript:alert(1)"))
+    assert not Document.objects.exists()
