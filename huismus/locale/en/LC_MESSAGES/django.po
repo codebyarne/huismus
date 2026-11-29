@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 07:52+0100\n"
+"POT-Creation-Date: 2026-11-29 08:30+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -882,7 +882,11 @@ msgid ""
 "betaalapp. Huismus zet hem op elke nieuwe factuur, als link en als QR-code, "
 "in plaats van de QR-code met je IBAN. Per factuur kun je een andere link "
 "plakken."
-msgstr "A link your customer can pay you with, for example from your bank or a payment app. Huismus puts it on every new invoice, as a link and as a QR code, instead of the QR code with your IBAN. You can paste a different link on each invoice."
+msgstr ""
+"A link your customer can pay you with, for example from your bank or a "
+"payment app. Huismus puts it on every new invoice, as a link and as a QR "
+"code, instead of the QR code with your IBAN. You can paste a different link "
+"on each invoice."
 
 msgid "factuurnummerformaat"
 msgstr "invoice number format"
@@ -2380,8 +2384,8 @@ msgid "Importeren uit andere pakketten en uit Excel"
 msgstr "Import from other bookkeeping apps and from Excel"
 
 msgid ""
-"Met het sjabloon, en een handleiding voor Rompslomp, Tellow, e-Boekhouden."
-"nl, Jortt en Excel."
+"Met het sjabloon, en een handleiding voor Rompslomp, Tellow, e-"
+"Boekhouden.nl, Jortt en Excel."
 msgstr ""
 "With the template, and a guide for Rompslomp, Tellow, e-Boekhouden.nl, Jortt "
 "and Excel."
@@ -2702,7 +2706,6 @@ msgstr "High rate"
 msgid "Laag tarief"
 msgstr "Low rate"
 
-#, python-format
 msgid "0% of niet bij jou belast"
 msgstr "0% or not taxed with you"
 
@@ -2721,61 +2724,11 @@ msgstr "VAT reverse charged, from countries within the EU"
 msgid "Voorbelasting"
 msgstr "Input VAT"
 
-msgid "Debiteuren"
-msgstr "Debtors"
-
-msgid "Beginbalans, nog in te delen"
-msgstr "Opening balance, to be allocated"
-
-msgid "Btw 1a hoog tarief"
-msgstr "VAT 1a high rate"
-
-msgid "Btw 1b laag tarief"
-msgstr "VAT 1b low rate"
-
-msgid "Btw 2a verlegd naar jou"
-msgstr "VAT 2a reverse charged to you"
-
-msgid "Btw 4a uit landen buiten de EU"
-msgstr "VAT 4a from countries outside the EU"
-
-msgid "Btw 4b uit landen binnen de EU"
-msgstr "VAT 4b from countries within the EU"
-
-msgid "Btw, niet in een rubriek"
-msgstr "VAT, not in a box"
-
-msgid "Omzet 1a hoog tarief"
-msgstr "Revenue 1a high rate"
-
-msgid "Omzet 1b laag tarief"
-msgstr "Revenue 1b low rate"
-
-#, python-format
-msgid "Omzet 1e 0% of niet bij jou belast"
-msgstr "Revenue 1e 0% or not taxed with you"
-
-msgid "Omzet 3b binnen de EU"
-msgstr "Revenue 3b within the EU"
-
-msgid "Omzet, niet in een rubriek"
-msgstr "Revenue, not in a box"
-
 msgid "Verkoop"
 msgstr "Sales"
 
 msgid "Inkoop"
 msgstr "Purchases"
-
-#, python-format
-msgid "Betaling %(number)s"
-msgstr "Payment %(number)s"
-
-msgid "Bedrag zonder uitgaveregel"
-msgstr "Amount without an expense line"
-
-msgid "Kosten zonder categorie"
-msgstr "Costs without a category"
 
 msgid "Artikel toegevoegd."
 msgstr "Product added."
@@ -3443,7 +3396,6 @@ msgstr "Fill in the VAT amount. No VAT paid? Then fill in 0."
 msgid "Kies het btw-tarief."
 msgstr "Choose the VAT rate."
 
-#, python-format
 msgid "Bij 0% of geen btw is het btw-bedrag € 0,00."
 msgstr "With 0% or no VAT, the VAT amount is € 0.00."
 
@@ -3518,7 +3470,6 @@ msgstr "Saved. Huismus picks up new receipts from %(place)s by itself."
 msgid "Bonnetje verwijderd."
 msgstr "Receipt deleted."
 
-#, python-format
 msgid "0% of geen btw"
 msgstr "0% or no VAT"
 
@@ -4532,6 +4483,97 @@ msgstr[1] "%(count)s expenses"
 msgid "Import geannuleerd. Er is niets opgeslagen."
 msgstr "Import cancelled. Nothing was saved."
 
+msgid "Vaste activa"
+msgstr "Fixed assets"
+
+msgid "Vlottende activa"
+msgstr "Current assets"
+
+msgid "Eigen vermogen"
+msgstr "Equity"
+
+msgid "Voorzieningen"
+msgstr "Provisions"
+
+msgid "Langlopende schulden"
+msgstr "Long-term liabilities"
+
+msgid "Kortlopende schulden"
+msgstr "Current liabilities"
+
+msgid "Omzet"
+msgstr "Revenue"
+
+msgid "Kostprijs van de omzet"
+msgstr "Cost of sales"
+
+msgid "Kosten"
+msgstr "Costs"
+
+msgid "Overige baten en lasten"
+msgstr "Other income and expenses"
+
+msgid "Privé-opnamen"
+msgstr "Private withdrawals"
+
+msgid "Privé-stortingen"
+msgstr "Private deposits"
+
+msgid "Resultaat lopend jaar"
+msgstr "Result for the current year"
+
+msgid "Debiteuren"
+msgstr "Debtors"
+
+msgid "Beginbalans, nog in te delen"
+msgstr "Opening balance, to be allocated"
+
+msgid "Btw 1a hoog tarief"
+msgstr "VAT 1a high rate"
+
+msgid "Btw 1b laag tarief"
+msgstr "VAT 1b low rate"
+
+msgid "Btw 2a verlegd naar jou"
+msgstr "VAT 2a reverse charged to you"
+
+msgid "Btw 4a uit landen buiten de EU"
+msgstr "VAT 4a from countries outside the EU"
+
+msgid "Btw 4b uit landen binnen de EU"
+msgstr "VAT 4b from countries within the EU"
+
+msgid "Btw, niet in een rubriek"
+msgstr "VAT, not in a box"
+
+msgid "Crediteuren"
+msgstr "Creditors"
+
+msgid "Omzet 1a hoog tarief"
+msgstr "Revenue 1a high rate"
+
+msgid "Omzet 1b laag tarief"
+msgstr "Revenue 1b low rate"
+
+msgid "Omzet 1e 0% of niet bij jou belast"
+msgstr "Revenue 1e 0% or not taxed with you"
+
+msgid "Omzet 3b binnen de EU"
+msgstr "Revenue 3b within the EU"
+
+msgid "Omzet, niet in een rubriek"
+msgstr "Revenue, not in a box"
+
+msgid "Kosten zonder categorie"
+msgstr "Costs without a category"
+
+#, python-format
+msgid "Betaling %(number)s"
+msgstr "Payment %(number)s"
+
+msgid "Bedrag zonder uitgaveregel"
+msgstr "Amount without an expense line"
+
 msgid "Hoogstens één cijfer achter de komma."
 msgstr "One decimal at most."
 
@@ -4596,7 +4638,6 @@ msgstr "Supplies/services subject to the high VAT rate"
 msgid "Leveringen/diensten belast met laag tarief"
 msgstr "Supplies/services subject to the low VAT rate"
 
-#, python-format
 msgid "Leveringen/diensten belast met 0% of niet bij u belast"
 msgstr "Supplies/services taxed at 0% or not taxed to you"
 
@@ -4708,9 +4749,6 @@ msgstr "Income"
 msgid "Bedrijfskosten"
 msgstr "Business costs"
 
-msgid "Omzet"
-msgstr "Revenue"
-
 msgid "Totaal bedrijfskosten"
 msgstr "Total business costs"
 
@@ -4747,9 +4785,6 @@ msgstr "Year"
 
 msgid "Kosten zonder btw"
 msgstr "Costs excluding VAT"
-
-msgid "Kosten"
-msgstr "Costs"
 
 msgid "Zonder categorie"
 msgstr "No category"
@@ -8466,7 +8501,9 @@ msgstr "You can also pay with the QR code or this link:"
 msgid ""
 "Betalen kan ook met deze QR-code. Scan hem met je bankapp, dan staan het "
 "bedrag, het IBAN en het factuurnummer al ingevuld."
-msgstr "You can also pay with this QR code. Scan it with your banking app and the amount, IBAN and invoice number are filled in for you."
+msgstr ""
+"You can also pay with this QR code. Scan it with your banking app and the "
+"amount, IBAN and invoice number are filled in for you."
 
 #, python-format
 msgid "Winst-en-verliesrekening %(year)s"
@@ -10314,12 +10351,12 @@ msgstr "Who makes Huismus"
 
 msgid ""
 "Huismus wordt gemaakt in Nederland door Arne Krijnsen. Over de maker en wat "
-"die nog meer doet, lees je op <a href=\"https://www.arnekrijnsen."
-"com\">arnekrijnsen.com</a>."
+"die nog meer doet, lees je op <a href=\"https://"
+"www.arnekrijnsen.com\">arnekrijnsen.com</a>."
 msgstr ""
 "Huismus is made in the Netherlands by Arne Krijnsen. You can read about him "
-"and his other work on <a href=\"https://www.arnekrijnsen.com\">arnekrijnsen."
-"com</a>."
+"and his other work on <a href=\"https://"
+"www.arnekrijnsen.com\">arnekrijnsen.com</a>."
 
 #~ msgid "Hierop kan de appbouwer je antwoorden."
 #~ msgstr "The app's maker can reply to you here."
