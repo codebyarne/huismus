@@ -25,7 +25,7 @@ from huismus.core.models import Attachment
 from huismus.core.templatetags.money import euros
 from huismus.documents.issuing import no_vat_text_for, reverse_charge_text_for
 from huismus.documents.models import Document, DocumentLine, Payment
-from huismus.documents.snapshots import business_snapshot
+from huismus.documents.snapshots import imported_business_snapshot
 from huismus.documents.totals import compute_totals, line_total_cents, vat_rows
 from huismus.documents.vat_snapshot import store_vat_rows
 from huismus.expenses.lines import ExpenseLineInput, create_expense
@@ -365,7 +365,7 @@ def _create(parsed: CsvDocument, contact, settings, related) -> Document:
     document.expiry_date = parsed.expiry_date
     document.accepted_on = parsed.accepted_on
     document.declined_on = parsed.declined_on
-    document.business_snapshot = business_snapshot(settings)
+    document.business_snapshot = imported_business_snapshot(settings)
     document.contact_snapshot = snapshot_as_stated(contact, parsed.customer)
     # No KOR text beside VAT or a "verlegd" line: that document was not
     # made under the KOR, whatever the settings say now.

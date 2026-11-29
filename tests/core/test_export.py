@@ -457,3 +457,27 @@ def test_on_an_empty_administration_the_page_offers_only_everything(logged_in):
     html = logged_in.get(reverse("business:export")).content.decode()
     assert '<option value="" selected>Alles</option>' in html
     assert html.count("<option") == 1
+
+
+def test_facturen_csv_has_the_payment_link_on_the_invoice():
+    # #375: the link the invoice shows (its own, else the standard one it
+    # was issued with); empty without one and on a credit note.
+    settings = Settings.load()
+    settings.payment_link = "https://betaal.example/vast"
+    settings.save()
+    standard = _invoice()
+    own = _draft()
+    own.payment_link = "https://betaal.example/eigen"
+    own.save()
+    own = issue(own)
+    credit_note = _credit_note(standard)
+    settings.payment_link = ""
+    settings.save()
+    none = _invoice()
+
+    links = {row["nummer"]: row["betaallink"] for row in _rows(_zip(), "facturen.csv")}
+
+    assert links[standard.number] == "https://betaal.example/vast"
+    assert links[own.number] == "https://betaal.example/eigen"
+    assert links[credit_note.number] == ""
+    assert links[none.number] == ""

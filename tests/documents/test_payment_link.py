@@ -382,3 +382,31 @@ def test_toch_bewerken_keeps_the_link_and_cancelling_puts_it_back():
     Document.objects.filter(pk=invoice.pk).update(payment_link="https://anders.example/x")
     undo_reopen(Document.objects.get(pk=invoice.pk))
     assert Document.objects.get(pk=invoice.pk).payment_link == OWN_LINK
+
+
+def test_an_invoice_from_a_quote_or_the_hours_has_no_own_link():
+    import datetime
+
+    from huismus.documents.quoting import accept_quote, convert_to_invoice, send_quote
+    from huismus.hours.invoicing import create_invoice
+    from huismus.hours.models import TimeEntry
+
+    quote = _draft(kind="quote", payment_link=OWN_LINK)
+    invoice = convert_to_invoice(accept_quote(send_quote(quote)))
+    assert invoice.payment_link == ""
+
+    TimeEntry.objects.create(
+        contact=quote.contact, date=datetime.date(2026, 11, 3), hours="2", rate_cents=8000
+    )
+    from_hours = create_invoice(quote.contact, datetime.date(2026, 11, 1), "omschrijving")
+    assert from_hours.payment_link == ""
+
+
+def test_issuing_again_after_toch_bewerken_takes_the_standard_link_of_that_moment():
+    from huismus.documents.reopening import reopen
+
+    invoice = issue(_draft())
+    assert payment_link_for(invoice) == ""
+    _set_settings_link(SETTINGS_LINK)
+    reissued = issue(reopen(invoice))
+    assert payment_link_for(reissued) == SETTINGS_LINK

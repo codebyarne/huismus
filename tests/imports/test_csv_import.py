@@ -563,3 +563,13 @@ def test_a_payment_link_without_https_stops_the_import(tmp_path):
     with pytest.raises(ImportSourceError, match="Een betaallink begint met https://"):
         _run(tmp_path, _with_payment_link("javascript:alert(1)"))
     assert not Document.objects.exists()
+
+
+def test_an_imported_invoice_never_gets_the_payment_link_from_the_settings(tmp_path):
+    from huismus.documents.payment_link import payment_link_for
+
+    settings = Settings.load()
+    settings.payment_link = "https://betaal.example/huismus-demo"
+    settings.save()
+    _run(tmp_path, _invoice_files())
+    assert payment_link_for(Document.objects.get()) == ""
