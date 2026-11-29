@@ -15,6 +15,7 @@ from huismus.expenses.models import ExpenseCategory
 from huismus.ledger import accounts
 from huismus.ledger.accounts import Kind, chart, kind_of
 from huismus.ledger.journal import balances, journal, year_journal
+from huismus.reports.profit_and_loss import compute_profit_and_loss
 from huismus.reports.periods import YEAR, Period
 from huismus.reports.vat_return import compute_vat_return
 from huismus.reports.year_overview import compute_year_overview
@@ -138,6 +139,7 @@ def test_the_fixed_accounts_are_there():
         accounts.PRIVATE_WITHDRAWALS,
         accounts.PRIVATE_DEPOSITS,
         accounts.EQUITY,
+        accounts.RESULT,
         *accounts.VAT_TO_PAY.values(),
     ):
         assert number in numbers
@@ -176,3 +178,34 @@ def test_nine_years_of_demo_data_close_and_match_the_year_overview():
         assert sum(totals.values()) == 0, year
         assert -_kinds(totals, Kind.REVENUE) == overview.revenue_cents, year
         assert _kinds(totals, Kind.COSTS, Kind.COST_OF_SALES) == overview.expenses_cents, year
+
+
+def _shorten(expense, cents: int):
+    """An expense whose lines don't add up to its amount, as an import can
+    leave one: `cents` more than its lines (or less, when negative)."""
+    expense.amount_cents += cents
+    expense.save(update_fields=["amount_cents"])
+
+
+@pytest.mark.parametrize("kor", [False, True])
+@pytest.mark.parametrize("rest", [500, -300])
+def test_every_category_row_of_the_year_overview_is_the_profit_and_loss(kor, rest):
+    _a_year_of_everything()
+    # Two categories with the same name stay apart, as their accounts do.
+    ExpenseCategory.objects.create(name="Kantoor")
+    double = ExpenseCategory.objects.filter(name="Kantoor").last()
+    create_expense([ExpenseLineInput("Pen", 300, 0, double, "0")], date="2025-04-04")
+    _shorten(
+        create_expense([ExpenseLineInput("Iets", 1000, 0, None, "0")], date="2025-05-05"), rest
+    )
+    _set_no_vat(kor)
+
+    overview = compute_year_overview(2025)
+    statement = compute_profit_and_loss(2025)
+
+    def rows(lines):
+        return sorted((line.name, line.amount_cents, line.uncategorised) for line in lines)
+
+    assert rows(overview.by_category) == rows(statement.cost_lines)
+    assert sum(line.amount_cents for line in overview.by_category) == overview.expenses_cents
+    assert statement.costs_cents == overview.expenses_cents
