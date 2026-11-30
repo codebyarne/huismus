@@ -24,6 +24,7 @@ from huismus.documents.issuing import issue
 from huismus.documents.models import Document
 from huismus.documents.reopening import reopen
 from huismus.documents.totals import compute_totals, line_total_cents
+from huismus.hours import invoicing
 from huismus.hours.entries import period_total
 from huismus.hours.invoicing import (
     PER_DAY,
@@ -347,7 +348,7 @@ def test_an_archived_customer_can_be_invoiced(studio):
 
 
 @pytest.mark.django_db(transaction=True)
-def test_two_requests_at_once_put_the_hours_on_one_invoice():
+def test_two_requests_at_once_put_the_hours_on_one_invoice(monkeypatch):
     # An installation always has its settings row; two threads creating it
     # at once is another race, not this one.
     Settings.load()
@@ -355,6 +356,19 @@ def test_two_requests_at_once_put_the_hours_on_one_invoice():
     for day in (3, 4, 5):
         _entry(contact, day, "2")
     barrier = threading.Barrier(2)
+    # Both requests have read the same free hours before either claims them:
+    # the race the claim is for. Without this, the first could be done before
+    # the second reads, which then finds nothing to invoice (NothingToInvoice,
+    # a different path; CI on main, 2026-11-29 and 2026-11-30).
+    both_read = threading.Barrier(2, timeout=10)
+    real_propose = invoicing.propose
+
+    def propose_then_wait(*args, **kwargs):
+        proposal = real_propose(*args, **kwargs)
+        both_read.wait()
+        return proposal
+
+    monkeypatch.setattr(invoicing, "propose", propose_then_wait)
     made = []
     refused = []
     errors = []
