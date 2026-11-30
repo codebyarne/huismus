@@ -5,16 +5,56 @@ folder, the overview's line and banner, restoring. The real window
 (WKWebView, "Kiezen…") is checked by hand; this is the same pages with the
 desktop setting on."""
 
+import os
 import shutil
+import sys
+import threading
 import time
+from pathlib import Path
 
 import pytest
 from django.db import connection
 from playwright.sync_api import expect
 
+import huismus
 from huismus.contacts.models import Contact
 
 pytestmark = pytest.mark.django_db(transaction=True)
+
+
+@pytest.fixture
+def _last_line_to_crash_report():
+    """Diagnosis (PR #421): on CI the worker running the restore test below
+    stops without a crash report. Every line run in Huismus or this file, in
+    every thread, goes to the worker's crash report (tests/conftest.py), so
+    the last one says where it stopped."""
+    worker = os.environ.get("PYTEST_XDIST_WORKER")
+    if worker is None or "HUISMUS_CRASH_DIR" not in os.environ:
+        yield
+        return
+    path = Path(os.environ["HUISMUS_CRASH_DIR"]) / f"{worker}.lines.log"
+    roots = (str(Path(huismus.__file__).parent), __file__)
+    with open(path, "w") as report:
+
+        def trace(frame, event, arg):
+            if not frame.f_code.co_filename.startswith(roots):
+                return None
+            if event == "line":
+                report.write(
+                    f"{threading.current_thread().name} "
+                    f"{frame.f_code.co_filename}:{frame.f_lineno}\n"
+                )
+                report.flush()
+            return trace
+
+        threading.settrace(trace)
+        sys.settrace(trace)
+        try:
+            yield
+        finally:
+            sys.settrace(None)
+            threading.settrace(None)
+    path.unlink()
 
 
 @pytest.fixture
@@ -26,7 +66,7 @@ def desktop(app, settings):
     return app
 
 
-def test_choose_a_folder_back_up_and_restore(desktop, tmp_path):
+def test_choose_a_folder_back_up_and_restore(_last_line_to_crash_report, desktop, tmp_path):
     app = desktop
     (tmp_path / "USB").mkdir()
     folder = tmp_path / "USB" / "Huismus"
