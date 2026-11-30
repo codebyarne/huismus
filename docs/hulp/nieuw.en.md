@@ -34,10 +34,10 @@ After a new version, a notice on the overview points you here.
 - **Recording your VAT return.** Filed your return? Click **I've filed this
   return**. Change something in that period afterwards, and Huismus tells you
   before you save, and shows you the difference. See
-  [KOR and VAT](kor-en-btw.en.md#return-filed).
+  [Small business scheme (KOR) and VAT](kor-en-btw.en.md#return-filed).
 - **ICP declaration.** Do you invoice services to businesses in another EU
   country? Under **Reports** there is now **ICP declaration**: the total per
-  VAT number, ready to copy. See [KOR and VAT](kor-en-btw.en.md#icp-declaration).
+  VAT number, ready to copy. See [VAT](kor-en-btw.en.md#icp-declaration).
 - **Profit and loss statement.** Under **Reports → Profit and loss** you see
   your revenue, your costs per category and your profit per year, as a PDF or
   CSV for your accountant. See [For your accountant](boekhouder.en.md).
