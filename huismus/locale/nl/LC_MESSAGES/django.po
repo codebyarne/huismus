@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 22:28+0100\n"
+"POT-Creation-Date: 2026-11-30 08:24+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -2206,6 +2206,12 @@ msgstr ""
 msgid "Een factuur die het boekhoudpakket van je klant kan inlezen."
 msgstr ""
 
+msgid "Een betaallink op je factuur"
+msgstr ""
+
+msgid "Je klant scant de QR-code en betaalt."
+msgstr ""
+
 msgid "Bonnetjes als foto of pdf"
 msgstr ""
 
@@ -2313,8 +2319,8 @@ msgid "Importeren uit andere pakketten en uit Excel"
 msgstr ""
 
 msgid ""
-"Met het sjabloon, en een handleiding voor Rompslomp, Tellow, e-"
-"Boekhouden.nl, Jortt, Exact Online, SnelStart, MoneyMonk en Excel."
+"Met het sjabloon, en een handleiding voor Rompslomp, Tellow, e-Boekhouden."
+"nl, Jortt, Exact Online, SnelStart, MoneyMonk en Excel."
 msgstr ""
 
 msgid "Auditfile voor je boekhouder"
@@ -2362,15 +2368,6 @@ msgstr ""
 msgid ""
 "ChatGPT, Claude of Gemini werkt met je administratie. Uitgeven of mailen "
 "gebeurt pas als jij het goedkeurt."
-msgstr ""
-
-msgid "Huismus op je telefoon via je eigen wifi"
-msgstr ""
-
-msgid "Ook als Huismus op je Mac of pc staat."
-msgstr ""
-
-msgid "Een betaallink op je factuur"
 msgstr ""
 
 msgid "Een koppeling met je bank"
@@ -2618,6 +2615,7 @@ msgstr ""
 msgid "Laag tarief"
 msgstr ""
 
+#, python-format
 msgid "0% of niet bij jou belast"
 msgstr ""
 
@@ -3347,6 +3345,7 @@ msgstr ""
 msgid "Kies het btw-tarief."
 msgstr ""
 
+#, python-format
 msgid "Bij 0% of geen btw is het btw-bedrag € 0,00."
 msgstr ""
 
@@ -3428,6 +3427,7 @@ msgstr ""
 msgid "Bonnetje verwijderd."
 msgstr ""
 
+#, python-format
 msgid "0% of geen btw"
 msgstr ""
 
@@ -4400,6 +4400,7 @@ msgstr ""
 msgid "Omzet 1b laag tarief"
 msgstr ""
 
+#, python-format
 msgid "Omzet 1e 0% of niet bij jou belast"
 msgstr ""
 
@@ -4525,6 +4526,7 @@ msgstr ""
 msgid "Leveringen/diensten belast met laag tarief"
 msgstr ""
 
+#, python-format
 msgid "Leveringen/diensten belast met 0% of niet bij u belast"
 msgstr ""
 
@@ -9664,8 +9666,8 @@ msgstr ""
 
 msgid ""
 "Huismus wordt gemaakt in Nederland door Arne Krijnsen. Over de maker en wat "
-"die nog meer doet, lees je op <a href=\"https://"
-"www.arnekrijnsen.com\">arnekrijnsen.com</a>."
+"die nog meer doet, lees je op <a href=\"https://www.arnekrijnsen."
+"com\">arnekrijnsen.com</a>."
 msgstr ""
 
 #~ msgid "bijschrijving"
