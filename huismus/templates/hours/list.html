@@ -31,7 +31,7 @@
 stay in view below.{% endcomment %}
 <section class="card hours-add-card" id="uren-toevoegen" tabindex="-1">
     <div class="empty">
-        <div class="empty-art"><svg class="mark" width="56" height="56" aria-hidden="true"><use href="#mus-vogel"></use></svg></div>
+        {% include "core/_empty_art.html" %}
         <h2>{% translate "Voeg eerst een klant toe." %}</h2>
         <p>{% translate "Uren schrijf je altijd op een klant." %}</p>
         <div class="row"><a class="btn btn-primary" href="{% url 'contacts:create' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Klant toevoegen" %}</a></div>
@@ -106,6 +106,7 @@ stay in view below.{% endcomment %}
         {% endif %}
         {% elif not has_any %}
         <div class="empty">
+            {% include "core/_empty_art.html" %}
             <h2>{% translate "Nog geen uren" %}</h2>
             <p>{% translate "Vul ze hierboven in." %}</p>
         </div>

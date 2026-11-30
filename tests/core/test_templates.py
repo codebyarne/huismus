@@ -61,3 +61,19 @@ def test_no_euro_sign_before_an_amount_that_has_one():
             if re.search(r"(€|&euro;)\s*\{\{[^}]*\|\s*money(_for)?\b", line):
                 offenders.append(f"{path.relative_to(template_dir)}:{number}")
     assert offenders == []
+
+
+def test_every_nothing_yet_message_has_the_standard_empty_state():
+    # A list with nothing yet gets one empty state everywhere: the sparrow on
+    # its gutter, a title "Nog geen …" and a line under it. Artikelen,
+    # Categorieën, Periodiek, Uren and Ritten each had their own bare version,
+    # which looked like a different screen (the owner, 2026-11-30).
+    template_dir = Path(settings.CODE_DIR) / "templates"
+    offenders = []
+    for path in template_dir.rglob("*.html"):
+        text = path.read_text()
+        pattern = r'class="empty"[^>]*>(?P<before>[^<]*(?:<(?!h2|/div)[^<]*)*)<h2>[^<]*Nog geen'
+        for match in re.finditer(pattern, text):
+            if "empty-art" not in match["before"] and "_empty_art.html" not in match["before"]:
+                offenders.append(str(path.relative_to(template_dir)))
+    assert offenders == []

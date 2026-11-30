@@ -103,7 +103,7 @@
         </table>
     </div>
     {% else %}
-    <div class="empty"><h2>{% translate "Nog geen categorieën" %}</h2><p>{% translate "Voeg hieronder je eerste categorie toe, bijvoorbeeld Software of Reiskosten." %}</p></div>
+    <div class="empty">{% include "core/_empty_art.html" %}<h2>{% translate "Nog geen categorieën" %}</h2><p>{% translate "Voeg hieronder je eerste categorie toe, bijvoorbeeld Software of Reiskosten." %}</p></div>
     {% endif %}
     <form class="card-foot row" method="post" action="{% url 'expenses:category_list' %}" style="gap:var(--s-2);padding:var(--s-3) var(--s-4)">
         {% csrf_token %}

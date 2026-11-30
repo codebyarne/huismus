@@ -24,7 +24,7 @@
 {% if not has_any %}
 <div class="card">
     <div class="empty">
-        <div class="empty-art"><svg class="mark" width="56" height="56" aria-hidden="true"><use href="#mus-vogel"></use></svg></div>
+        {% include "core/_empty_art.html" %}
         <h2>{% translate "Nog geen facturen" %}</h2>
         <p>{% translate "Maak je eerste factuur. Hij blijft een concept tot je hem uitgeeft." %}</p>
         <div class="row">
@@ -35,7 +35,7 @@
 </div>
 {% else %}
 <section class="card list-card">
-    <nav class="tabs" id="facturen-tabs" aria-label="{% translate 'Filter' %}" style="padding:0 var(--s-3)">
+    <nav class="tabs" id="facturen-tabs" aria-label="{% translate 'Filter' %}">
         {% for t in tabs %}
         <a class="tab" href="{{ t.url }}"{% if t.slug == tab %} aria-current="page"{% endif %}>{{ t.label }} <span class="count">{{ t.count }}</span></a>
         {% endfor %}
