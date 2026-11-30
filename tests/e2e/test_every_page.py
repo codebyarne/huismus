@@ -375,6 +375,21 @@ CUT_OFF_TABS = """() => [...document.querySelectorAll('.tab')]
     .map(el => el.innerText.trim())"""
 
 
+# Tabs in a card with a visible edge keep room above them: an inline
+# padding:0 on the filter tabs of Facturen, Offertes and Klanten put them
+# against the card's top edge on a phone (the owner, 2026-11-30).
+TABS_AGAINST_THE_EDGE = """() => [...document.querySelectorAll('.card .tab')]
+    .filter(el => {
+        if (!el.checkVisibility()) return false;
+        const card = el.closest('.card');
+        const style = getComputedStyle(card);
+        const edge = parseFloat(style.borderTopWidth) > 0
+            && style.borderTopColor !== 'rgba(0, 0, 0, 0)';
+        return edge && el.getBoundingClientRect().top - card.getBoundingClientRect().top < 8;
+    })
+    .map(el => el.innerText.trim())"""
+
+
 # A menu (popover) whose button is in sight must open inside the window:
 # "Sorteren" on Klanten and Offertes hung half off the left edge of a phone
 # (#204). Opened and closed here in one go; layout is worked out at once.
@@ -517,6 +532,9 @@ def _problems_on(page, path, language, dutch, data):
     cut_off_tabs = page.evaluate(CUT_OFF_TABS)
     if cut_off_tabs:
         problems.append(f"tab afgeknipt: {sorted(set(cut_off_tabs))}")
+    against_the_edge = page.evaluate(TABS_AGAINST_THE_EDGE)
+    if against_the_edge:
+        problems.append(f"tab tegen de bovenrand van zijn kaart: {sorted(set(against_the_edge))}")
     off_screen = page.evaluate(MENUS_OFF_SCREEN)
     if off_screen:
         problems.append(f"menu opent buiten beeld: {sorted(off_screen)}")
@@ -601,6 +619,22 @@ def test_the_tab_check_reports_a_row_that_cuts_tabs_off_and_not_one_that_breaks(
     # The same tabs breaking onto a next line, as .tabs does now.
     page.set_content(f'{style}<nav class="tabs" style="{row}; flex-wrap: wrap">{tabs}</nav>')
     assert page.evaluate(CUT_OFF_TABS) == []
+
+
+def test_the_edge_check_reports_tabs_against_a_card_s_top_and_not_with_room(page):
+    tabs = '<a class="tab">Alle</a><a class="tab">Concepten</a>'
+    card = "border: 1px solid #999"
+    page.set_content(
+        f'<section class="card" style="{card}"><nav class="tabs">{tabs}</nav></section>'
+    )
+    assert page.evaluate(TABS_AGAINST_THE_EDGE) == ["Alle", "Concepten"]
+    roomy = '<nav class="tabs" style="padding-top: 16px">'
+    page.set_content(f'<section class="card" style="{card}">{roomy}{tabs}</nav></section>')
+    assert page.evaluate(TABS_AGAINST_THE_EDGE) == []
+    # Without an edge (a list card on a wide screen) the tabs may start at the top.
+    no_edge = '<section class="card" style="border: 1px solid transparent">'
+    page.set_content(f'{no_edge}<nav class="tabs">{tabs}</nav></section>')
+    assert page.evaluate(TABS_AGAINST_THE_EDGE) == []
 
 
 # The Feedback button floats over the page. On a page shorter than the
