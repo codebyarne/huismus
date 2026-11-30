@@ -48,6 +48,10 @@ def pytest_terminal_summary(terminalreporter):
         return
     for report in sorted(Path(os.environ["HUISMUS_CRASH_DIR"]).glob("*.log")):
         text = report.read_text(errors="replace").strip()
+        if report.name.endswith(".lines.log"):
+            # A test that traces its lines (test_desktop_app.py) removes the
+            # file when it ends; one that's left is from a stopped worker.
+            text = "\n".join(text.splitlines()[-40:])
         if text:
             terminalreporter.section(f"crash in {report.stem}")
             terminalreporter.write_line(text)
