@@ -5,7 +5,7 @@ wat je er nu mee kunt. De nieuwste staat bovenaan.
 
 Na een nieuwe versie wijst een melding op het overzicht je hierheen.
 
-## 0.1.9, 30 november 2026
+## 0.2.0, 30 november 2026
 
 - **Uren bijhouden.** Houd bij hoeveel uur je voor een klant werkt, en
   tegen welk tarief. Aan het eind van de maand klik je op **Factuur

@@ -124,7 +124,7 @@ release door naar die versie; ernaast draaien, op een kopie, kan ook
 We streven naar **een release ongeveer elke twee weken**, zonder vaste dag en
 zonder harde frequentie (besluit eigenaar 2026-11-12; verving "elke woensdag"):
 Claude maakt dan zelf een release van wat er sinds de vorige release op `main` kwam
-(het laatste cijfer omhoog, 0.1.x) en meldt welke versie klaarstaat en wat erin zit, in gewone taal.
+(het laatste cijfer omhoog, 0.2.x; 0.2.0 was een grote stap, besluit eigenaar 2026-11-30) en meldt welke versie klaarstaat en wat erin zit, in gewone taal.
 Eerst: `verify-e2e` op die `main`, de WebKit- en Firefox-jobs op `main` groen, en
 `review-veiligheid` over alles sinds de vorige release: een bevinding met ernst
 hoog of middel houdt de release tegen tot hij opgelost is, een lage wordt een
