@@ -67,6 +67,10 @@ def _pages():
     documents = Document.objects.all()
     issued = _first(documents.filter(kind="invoice", status="issued"), "invoice")
     sent_quote = _first(documents.filter(kind="quote", status="sent"), "quote")
+    # A name of a normal length, so a squeezed name field shows (#416).
+    long_category = _first(
+        ExpenseCategory.objects.filter(name="Opleiding en vakliteratuur"), "category"
+    )
     overdue = next(
         (d for d in documents.filter(kind="invoice", status="issued") if d.is_overdue), None
     )
@@ -177,9 +181,7 @@ def _pages():
         "/rapporten/opgaaf-icp/",
         "/rapporten/opgaaf-icp/?periode=2025-03",
         "/uitgaven/categorieen/",
-        # A name of a normal length, so a squeezed name field shows (#416).
-        "/uitgaven/categorieen/?bewerk="
-        f"{_first(ExpenseCategory.objects.filter(name='Opleiding en vakliteratuur'), 'category').pk}",
+        f"/uitgaven/categorieen/?bewerk={long_category.pk}",
         f"/uitgaven/categorieen/{_first(ExpenseCategory.objects, 'category').pk}/",
         "/importeren/",
         # Huismus's own format (SPEC.md M22); the flow: tests/e2e/test_csv_import.py.
