@@ -1491,6 +1491,8 @@ th.r .th-sort { flex-direction: row-reverse; }
 /* Stacked, a list has no headings: "Sorteren" in the toolbar opens the same links. The card is the
    container, as wide as its table, so the button shows exactly when the headings are gone. */
 .list-card { container: list / inline-size; }
+/* The filter tabs keep .tabs' room above them: an inline padding:0 once put them against the card's top edge on a phone. */
+.list-card > .tabs { padding-inline: var(--s-3); }
 @container list (min-width: 721px) { .sort-menu-btn { display: none; } }
 /* Without anchor positioning app.js puts the menu under its button; without JS too it sits bottom right. */
 #sorteer-menu { inset: auto 12px calc(84px + env(safe-area-inset-bottom)) auto; }
