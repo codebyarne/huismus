@@ -1,10 +1,39 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
+import faulthandler
+import os
+import tempfile
 from pathlib import Path
 
 import pytest
 from django.core.cache import cache
 from django.core.management import call_command
+
+
+def pytest_configure(config):
+    """A worker of pytest-xdist that dies (a crash in C code, an abort) takes
+    its traceback with it: CI only says "node down: Not properly terminated".
+    Each worker writes Python's own crash report (faulthandler, every thread)
+    to a file of its own, and the main process prints the ones that aren't
+    empty at the end of the run."""
+    worker = os.environ.get("PYTEST_XDIST_WORKER")
+    if worker is None:
+        # The main process, before it starts the workers: they inherit it.
+        os.environ["HUISMUS_CRASH_DIR"] = tempfile.mkdtemp(prefix="huismus-crash-")
+    elif "HUISMUS_CRASH_DIR" in os.environ:
+        report = open(Path(os.environ["HUISMUS_CRASH_DIR"]) / f"{worker}.log", "w")  # noqa: SIM115
+        faulthandler.enable(file=report, all_threads=True)
+        config._huismus_crash_report = report
+
+
+def pytest_terminal_summary(terminalreporter):
+    if os.environ.get("PYTEST_XDIST_WORKER") or "HUISMUS_CRASH_DIR" not in os.environ:
+        return
+    for report in sorted(Path(os.environ["HUISMUS_CRASH_DIR"]).glob("*.log")):
+        text = report.read_text(errors="replace").strip()
+        if text:
+            terminalreporter.section(f"crash in {report.stem}")
+            terminalreporter.write_line(text)
 
 
 @pytest.fixture(autouse=True)
