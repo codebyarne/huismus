@@ -1784,6 +1784,21 @@ def test_on_a_phone_the_order_field_of_a_category_is_labelled_in_english(app):
     assert cell.evaluate("td => getComputedStyle(td, '::before').content") in ("none", "normal")
 
 
+def test_on_a_phone_the_whole_name_of_a_category_shows_while_you_edit_it(app):
+    """Annuleren and Opslaan took the room next to the name, which showed
+    "Telefoon (" of "Telefoon en internet" at 360 px (issue #416)."""
+    from huismus.expenses.models import ExpenseCategory
+
+    category = ExpenseCategory.objects.create(name="Telefoon en internet", sort_order=3)
+    app.set_viewport_size({"width": 360, "height": 800})
+    app.goto(app.base + f"/uitgaven/categorieen/?bewerk={category.pk}")
+    name = app.locator(f"#cat-{category.pk}-name")
+    assert name.evaluate("el => el.scrollWidth <= el.clientWidth")
+    save = app.get_by_role("button", name="Opslaan")
+    expect(save).to_be_visible()
+    assert save.bounding_box()["y"] > name.bounding_box()["y"] + name.bounding_box()["height"]
+
+
 def test_an_expense_gets_a_second_line_in_another_category(app):
     """Regel toevoegen adds a line on the spot, each line has its own
     category, and the expense's total is the sum (huismus-intern/besluiten.md,

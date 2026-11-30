@@ -479,6 +479,10 @@ input[type="search"]::-webkit-search-cancel-button {
   .table.stackable:not(.stackable-narrow) td[data-cell="secondary"] { grid-column: 1; grid-row: 2; font-size: var(--fs-sm); color: var(--text-muted); text-align: left; }
   .table.stackable:not(.stackable-narrow) tr.is-editing { background: var(--primary-soft); }
   .table.stackable:not(.stackable-narrow) tr.is-editing td { background: none; }
+  /* Een rij die je bewerkt: het veld krijgt de hele breedte en Annuleren en Opslaan
+     komen eronder; ernaast bleef er van een naam een paar letters over (#416). */
+  .table.stackable:not(.stackable-narrow) tr.is-editing:has(> td[data-cell="primary"] .input) td[data-cell="primary"] { grid-column: 1 / -1; }
+  .table.stackable:not(.stackable-narrow) tr.is-editing:has(> td[data-cell="primary"] .input) td[data-cell="action"] { grid-column: 1 / -1; grid-row: auto; justify-self: end; }
   .table.stackable:not(.stackable-narrow) td[data-cell="order"] { grid-column: 1; grid-row: 3; text-align: left; }
   /* Het veld heeft hier geen kolomkop meer: het label (sr-only) wordt zichtbaar. */
   .table.stackable:not(.stackable-narrow) td[data-cell="order"] > label { position: static; width: auto; height: auto; overflow: visible; clip: auto; font-size: var(--fs-sm); color: var(--text-muted); margin-right: 8px; }
@@ -501,6 +505,10 @@ input[type="search"]::-webkit-search-cancel-button {
   .table.stackable-narrow td[data-cell="secondary"] { grid-column: 1; grid-row: 2; font-size: var(--fs-sm); color: var(--text-muted); text-align: left; }
   .table.stackable-narrow tr.is-editing { background: var(--primary-soft); }
   .table.stackable-narrow tr.is-editing td { background: none; }
+  /* Een rij die je bewerkt: het veld krijgt de hele breedte en Annuleren en Opslaan
+     komen eronder; ernaast bleef er van een naam een paar letters over (#416). */
+  .table.stackable-narrow tr.is-editing:has(> td[data-cell="primary"] .input) td[data-cell="primary"] { grid-column: 1 / -1; }
+  .table.stackable-narrow tr.is-editing:has(> td[data-cell="primary"] .input) td[data-cell="action"] { grid-column: 1 / -1; grid-row: auto; justify-self: end; }
   .table.stackable-narrow td[data-cell="order"] { grid-column: 1; grid-row: 3; text-align: left; }
   /* Het veld heeft hier geen kolomkop meer: het label (sr-only) wordt zichtbaar. */
   .table.stackable-narrow td[data-cell="order"] > label { position: static; width: auto; height: auto; overflow: visible; clip: auto; font-size: var(--fs-sm); color: var(--text-muted); margin-right: 8px; }
