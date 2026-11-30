@@ -33,10 +33,10 @@ Na een nieuwe versie wijst een melding op het overzicht je hierheen.
 - **Btw-aangifte vastleggen.** Deed je aangifte, klik dan op **Ik heb
   aangifte gedaan**. Verander je daarna iets in die periode, dan zegt Huismus
   het voordat je opslaat, en zie je het verschil. Zie
-  [KOR en btw](kor-en-btw.nl.md#aangifte-gedaan).
+  [Kleineondernemersregeling (KOR) en btw](kor-en-btw.nl.md#aangifte-gedaan).
 - **Opgaaf ICP.** Factureer je diensten aan ondernemers in een ander EU-land,
   dan staat onder **Rapporten** nu **Opgaaf ICP**: per btw-nummer het
-  totaal, klaar om over te nemen. Zie [KOR en btw](kor-en-btw.nl.md#opgaaf-icp).
+  totaal, klaar om over te nemen. Zie [Btw](kor-en-btw.nl.md#opgaaf-icp).
 - **Winst-en-verliesrekening.** Onder **Rapporten → Winst en verlies** zie je
   per jaar je omzet, je kosten per categorie en je winst, als pdf of CSV
   voor je boekhouder. Zie [Voor je boekhouder](boekhouder.nl.md).
