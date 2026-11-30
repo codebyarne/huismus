@@ -177,7 +177,9 @@ def _pages():
         "/rapporten/opgaaf-icp/",
         "/rapporten/opgaaf-icp/?periode=2025-03",
         "/uitgaven/categorieen/",
-        f"/uitgaven/categorieen/?bewerk={_first(ExpenseCategory.objects, 'category').pk}",
+        # A name of a normal length, so a squeezed name field shows (#416).
+        "/uitgaven/categorieen/?bewerk="
+        f"{_first(ExpenseCategory.objects.filter(name='Opleiding en vakliteratuur'), 'category').pk}",
         f"/uitgaven/categorieen/{_first(ExpenseCategory.objects, 'category').pk}/",
         "/importeren/",
         # Huismus's own format (SPEC.md M22); the flow: tests/e2e/test_csv_import.py.
@@ -305,6 +307,35 @@ CUT_OFF_PLACEHOLDERS = """() => [...document.querySelectorAll('input[placeholder
         return width > room + 1;
     })
     .map(el => el.placeholder)"""
+
+
+# A text field squeezed by its neighbours shows a few letters of what's in it:
+# on Categorieën › Bewerken at 360 px, "Telefoon en internet" read "Telefoon ("
+# (issue #416). A field that cuts off its value is wide enough to read most of it.
+SQUEEZED_VALUES = """() => [...document.querySelectorAll(
+        'main input:is(:not([type]), [type=text], [type=search], [type=email], [type=url])'
+    )].filter(el => {
+        if (!el.value || !el.checkVisibility() || el.closest('.sr-only')) return false;
+        const style = getComputedStyle(el);
+        const text = document.createElement('span');
+        text.textContent = el.value;
+        for (const name of ['fontStyle', 'fontWeight', 'fontSize', 'fontFamily',
+                            'letterSpacing']) {
+            text.style[name] = style[name];
+        }
+        text.style.cssText += 'position:absolute;visibility:hidden;white-space:pre';
+        el.after(text);
+        const width = text.getBoundingClientRect().width;
+        text.remove();
+        const room = el.getBoundingClientRect().width
+            - parseFloat(style.borderLeftWidth) - parseFloat(style.borderRightWidth)
+            - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        // Cut off, and room for about 12 letters or fewer. A long value in a
+        // field of a normal width scrolls, as in any field (a place without
+        // spaces in Van on Kilometers, half the width of a phone).
+        return width > room + 1 && room < 110;
+    })
+    .map(el => el.name || el.outerHTML.slice(0, 60))"""
 
 
 # An empty field with no border, no background of its own and no placeholder
@@ -473,6 +504,9 @@ def _problems_on(page, path, language, dutch, data):
     cut_off = page.evaluate(CUT_OFF_PLACEHOLDERS)
     if cut_off:
         problems.append(f"placeholder afgeknipt: {sorted(set(cut_off))}")
+    squeezed_values = page.evaluate(SQUEEZED_VALUES)
+    if squeezed_values:
+        problems.append(f"veld te smal voor wat erin staat: {sorted(set(squeezed_values))}")
     invisible = page.evaluate(INVISIBLE_FIELDS)
     if invisible:
         problems.append(
@@ -524,6 +558,21 @@ def test_the_placeholder_check_reports_a_cut_off_text_and_only_that(page):
         f'<input style="{field}; width: {width + outside - 10}px" placeholder="{text} ">'
     )
     assert page.evaluate(CUT_OFF_PLACEHOLDERS) == [f"{text} "]
+
+
+def test_the_value_check_reports_a_squeezed_field_and_only_that(page):
+    font = "font: 14px sans-serif; box-sizing: border-box; padding: 0 8px"
+    value = "Telefoon en internet"
+    page.set_content(
+        "<main>"
+        f'<input name="squeezed" style="{font}; width: 70px" value="{value}">'
+        f'<input name="wide" style="{font}; width: 300px" value="{value}">'
+        f'<input name="short" style="{font}; width: 50px" value="3">'
+        # A long value in a wide field scrolls, as in any field.
+        f'<input name="long" style="{font}; width: 300px" value="{value * 4}">'
+        "</main>"
+    )
+    assert page.evaluate(SQUEEZED_VALUES) == ["squeezed"]
 
 
 def test_the_field_check_reports_an_empty_field_you_cannot_see_and_only_that(page):
