@@ -36,6 +36,9 @@ def test_from_the_menu_to_a_month_and_back_a_step(app):
     expect(app.locator("h1")).to_contain_text("kwartaal")
 
     app.get_by_role("link", name="Maand", exact=True).click()
+    # The quarter shows 210,00 too: wait for the month itself, or the next
+    # click can still land on the quarter page (CI, PR #417).
+    expect(app).to_have_url(re.compile(r"periode=\d{4}-\d{2}$"))
     expect(app.locator("#uitkomst")).to_contain_text("210,00")
 
     app.get_by_role("link", name="Vorige periode").click()
