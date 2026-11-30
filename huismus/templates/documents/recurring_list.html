@@ -18,6 +18,7 @@ stopped one; nothing here is ever deleted.{% endcomment %}
 {% if not running and not stopped %}
 <div class="card">
     <div class="empty">
+        {% include "core/_empty_art.html" %}
         <h2>{% translate "Nog geen periodieke facturen" %}</h2>
         <p>{% translate "Open een uitgegeven factuur en kies Periodiek maken." %}</p>
     </div>

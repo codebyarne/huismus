@@ -87,6 +87,7 @@
         {% endif %}
         {% elif not has_any %}
         <div class="empty">
+            {% include "core/_empty_art.html" %}
             <h2>{% translate "Nog geen ritten" %}</h2>
             <p>{% translate "Vul ze hierboven in." %}</p>
         </div>

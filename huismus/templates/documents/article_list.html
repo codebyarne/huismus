@@ -58,7 +58,7 @@
         </table>
     </div>
     {% else %}
-    <div class="empty"><h2>{% translate "Nog geen artikelen" %}</h2><p>{% translate "Voeg hieronder je eerste artikel toe, bijvoorbeeld een uur advies of een workshop." %}</p></div>
+    <div class="empty">{% include "core/_empty_art.html" %}<h2>{% translate "Nog geen artikelen" %}</h2><p>{% translate "Voeg hieronder je eerste artikel toe, bijvoorbeeld een uur advies of een workshop." %}</p></div>
     {% endif %}
 
 </section>
