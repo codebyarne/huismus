@@ -1597,14 +1597,12 @@ th.r .th-sort { flex-direction: row-reverse; }
 .flash { --bird-eye: var(--f-bg); }
 .f-meta .bird { width: 18px; height: 17px; }
 /* Een pagina die traag komt (app.js): na een halve seconde huppelt het mussje midden in beeld,
-   op een tegel boven een zacht gedimde pagina (de eigenaar, 2026-11-30: niet meer als pilletje bovenaan). */
+   zonder kader, met een zachte schaduw, boven een zacht gedimde pagina (de eigenaar, 2026-11-30: niet meer als pilletje bovenaan). */
 .page-wait { position: fixed; z-index: 150; inset: 0; display: grid; place-items: center;
-  background: color-mix(in srgb, var(--bg) 55%, transparent); animation: page-wait-in .2s var(--ease); }
+  background: color-mix(in srgb, var(--bg) 65%, transparent); animation: page-wait-in .2s var(--ease); }
 @keyframes page-wait-in { from { opacity: 0; } }
 .page-wait[hidden] { display: none; }
-.page-wait-tile { display: grid; place-items: center; width: 96px; height: 96px; border: 1px solid var(--border); border-radius: var(--r-lg);
-  background: var(--surface); box-shadow: var(--sh-pop); }
-.page-wait .bird { display: block; width: 56px; height: 52px; }
+.page-wait .bird { display: block; width: 84px; height: 78px; filter: drop-shadow(0 6px 14px rgb(0 0 0 / .45)); }
 .bird * { transform-box: fill-box; }
 .bird .bird-wing { fill: var(--primary-hover); }
 .bird .bird-beak { fill: var(--accent); }
