@@ -231,7 +231,7 @@ document.addEventListener("htmx:beforeRequest", (event) => {
   if (leaving) event.preventDefault();
 });
 // A page that is slow to come (a boosted link or GET form): after half a
-// second the sparrow hops at the top (#pagina-laden, base.html). Looked up
+// second the sparrow hops in the middle of the screen (#pagina-laden, base.html). Looked up
 // each time: a boosted page swaps <body>, and the element with it. Buttons
 // that post have their own spinner, and parts that fetch themselves aren't
 // boosted, so neither shows it.
