@@ -5,7 +5,7 @@ version, what you can do with it now. The newest is at the top.
 
 After a new version, a notice on the overview points you here.
 
-## 0.1.9, 30 November 2026
+## 0.2.0, 30 November 2026
 
 - **Track your hours.** Keep track of how many hours you work for a client,
   and at what rate. At the end of the month click **Create invoice…**: your
