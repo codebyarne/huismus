@@ -14,9 +14,8 @@ times an hour; the honeypot and Akismet stay on. Then it sends the visitor
 back here: to the page Verstuurd or, when the form didn't take it, Mislukt.
 
 The names of the fields are those of the form on arnekrijnsen.com. Change
-one here, change it there and in the plugin too. The page says the question
-doesn't go to GitHub: the plugin makes an issue only for the form of
-Hoe gebruik je Huismus? (core.feedback), never for this one.
+one here, change it there and in the plugin too. A question only goes by
+mail: the plugin makes no GitHub issues.
 """
 
 from django.utils.translation import gettext_lazy as _
