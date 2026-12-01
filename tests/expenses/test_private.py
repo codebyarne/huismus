@@ -89,7 +89,7 @@ def test_an_expense_made_from_a_bank_line_has_no_tick(client):
 
 def test_bank_stops_proposing_an_expense_once_it_is_paid_privately(client):
     """Ticked meanwhile: the proposal goes. Unticked: it may come back."""
-    from huismus.bank.views import to_do_and_unknown
+    from huismus.bank.to_do import to_do_and_unknown
 
     _login(client)
     _post_new(client)

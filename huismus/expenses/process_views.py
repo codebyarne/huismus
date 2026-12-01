@@ -7,7 +7,7 @@ expense's fields and "3 van 24" at the top.
 
 An expense to check has its own fields and "Klopt"; a receipt from the tray
 the empty fields of a new expense and "Opslaan", which puts the receipt on
-it. Both save through the expense page's own forms (views.save_expense) and
+it. Both save through the expense page's own forms (editing.save_expense) and
 go on to the next one; "Overslaan" goes there without saving. Every form is
 a plain POST: `klaar`, the number done in this round, is a hidden field."""
 
@@ -24,9 +24,9 @@ from huismus.core.models import Attachment
 
 from . import batch, einvoice_expense, reading
 from .attach_views import attached_notice
+from .editing import TrayReceiptGone, all_valid, bind_forms, save_expense
 from .forms import ExpenseLineFormSet, ReceiptUploadForm
 from .models import Expense
-from .views import TrayReceiptGone, all_valid, bind_forms, save_expense
 
 
 def _done(request) -> int:
