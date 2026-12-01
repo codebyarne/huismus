@@ -808,7 +808,7 @@ def upload_backup(now: datetime | None = None) -> RemoteFile | None:
         _upload_lock.release()
 
 
-def uploading() -> bool:
+def is_uploading() -> bool:
     """An upload is running: the nightly one, or the first after linking."""
     return _upload_lock.locked()
 
@@ -822,11 +822,11 @@ def upload_in_background() -> bool:
     """upload_backup, without making the page wait for it: after linking,
     a backup with receipts can take minutes to encrypt and send (besluit
     2026-11-01: "Ik heb de code bewaard" seemed to hang). True when an
-    upload is now running, this one or one that already was; uploading()
+    upload is now running, this one or one that already was; is_uploading()
     says when it is done, and load() how it went.
 
     The lock is taken here, not in the thread, so that the page that
-    follows already sees uploading(). A restore waits for it, as for the
+    follows already sees is_uploading(). A restore waits for it, as for the
     hourly one (core.auto_backups.run_if_due)."""
     if not is_ready() or sample_data_in_use() or _on_viewer():
         return False

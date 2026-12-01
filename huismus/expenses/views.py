@@ -58,7 +58,7 @@ def expense_list(request):
     if to_check:
         expenses = expenses.filter(needs_review=True)
         # What the overview called new to check is seen now.
-        reading.seen()
+        reading.mark_seen()
     if year is not None:
         expenses = expenses.filter(date__year=year)
     if category_pk is not None:

@@ -287,11 +287,11 @@ def updated_to() -> str:
     if seen_version != current:
         # An older version put back by hand: nothing new about it, and the
         # next newer one gets the notice again.
-        seen()
+        mark_seen()
     return ""
 
 
-def seen() -> None:
+def mark_seen() -> None:
     """The notice was closed, or "Wat is er nieuw" opened."""
     if load_status().seen_version != current_version():
         update_status(seen_version=current_version())
@@ -362,7 +362,7 @@ def _waiting_file(status: Status) -> Path | None:
     return path if status.downloaded and path.is_file() else None
 
 
-def waiting() -> Release | None:
+def ready_to_install() -> Release | None:
     """The new version that is downloaded and will be installed at the
     next start: what the overview and Updates say "staat klaar" about.
     Not while it needs a newer macOS (needs_macos)."""
@@ -375,7 +375,7 @@ def waiting() -> Release | None:
     return release
 
 
-def downloading() -> Release | None:
+def being_downloaded() -> Release | None:
     """A newer version found and not downloaded yet: what the overview
     says "wordt gedownload" about. Not after a failed download (no
     internet; tried again a day later) or a failed automatic install: then
@@ -386,7 +386,7 @@ def downloading() -> Release | None:
         return None
     if not settings.DESKTOP or needs_macos():
         return None
-    return None if waiting() is not None else release
+    return None if ready_to_install() is not None else release
 
 
 # -- A newer macOS ------------------------------------------------------------
@@ -633,14 +633,14 @@ def install_at_start() -> bool:
     A failed backup is the exception: nothing was tried, so the next start
     tries again, and the overview's backup warning says what's wrong with
     the folder (huismus-intern/besluiten.md, 2026-11-04)."""
-    release = waiting()
+    release = ready_to_install()
     if release is None or installer is None or by_store():
         return False
     try:
         install(release)
     except NeedsNewerMacOS:
         # Not tried: Updates says so, and it's installed once macOS is
-        # updated. waiting() already leaves it out; this is a macOS updated
+        # updated. ready_to_install() already leaves it out; this is a macOS updated
         # backwards or a minimum read only now.
         return False
     except UpdateError as error:
