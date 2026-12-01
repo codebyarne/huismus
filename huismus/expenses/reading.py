@@ -87,18 +87,12 @@ logger = logging.getLogger("huismus.receipts")
 
 
 @dataclass
-class Status:
-    last_success: str = ""  # ISO timestamps
-    last_failure: str = ""
-    failure_reason: str = ""  # an ai_service reason
+class Status(status_files.Attempts):
+    """failure_reason: an ai_service reason."""
+
     # Expenses made since this moment are "n nieuwe uitgaven om na te
     # kijken" on the overview; set when the Nakijken list is opened.
     seen_until: str = ""
-
-    @property
-    def failed(self) -> bool:
-        """The last request failed (after the last one that worked)."""
-        return bool(self.last_failure) and self.last_failure > self.last_success
 
 
 def _status_path() -> Path:
@@ -106,11 +100,7 @@ def _status_path() -> Path:
 
 
 def load() -> Status:
-    try:
-        data = json.loads(_status_path().read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return Status()
-    return Status(**{key: str(data.get(key, "")) for key in Status.__dataclass_fields__})
+    return status_files.read(_status_path(), Status)
 
 
 def _update(**changes) -> Status:

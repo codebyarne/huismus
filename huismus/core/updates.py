@@ -153,16 +153,8 @@ def _status_path() -> Path:
 
 
 def load_status() -> Status:
-    try:
-        data = json.loads(_status_path().read_text(encoding="utf-8"))
-    except FileNotFoundError:
-        return Status()
-    except ValueError:
-        # Damaged: don't look for updates rather than assume it was on.
-        logger.warning("%s is beschadigd; zoeken naar updates staat uit", _status_path())
-        return Status(enabled=False)
-    known = {key: data[key] for key in Status.__dataclass_fields__ if key in data}
-    return Status(**known)
+    # Damaged: don't look for updates rather than assume it was on.
+    return status_files.read(_status_path(), Status, damaged=Status(enabled=False))
 
 
 def update_status(**changes) -> Status:

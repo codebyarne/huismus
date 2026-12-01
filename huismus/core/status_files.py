@@ -7,11 +7,59 @@ receipts (expenses.reading). One way to write them, so none of them can
 be left half-written."""
 
 import json
+import logging
 import threading
 from collections.abc import Callable
-from dataclasses import asdict
+from dataclasses import asdict, dataclass, fields
+from datetime import datetime
 from pathlib import Path
 from typing import Any
+
+logger = logging.getLogger("huismus")
+
+
+@dataclass
+class Attempts:
+    """When a job last worked and last failed, for a status that shows a
+    red line until the next success: backups to a folder or the cloud,
+    and reading receipts. ISO timestamps, so the file stays readable."""
+
+    last_success: str = ""
+    last_failure: str = ""
+    failure_reason: str = ""  # one of the job's own reasons
+
+    @property
+    def last_success_at(self) -> datetime | None:
+        return datetime.fromisoformat(self.last_success) if self.last_success else None
+
+    @property
+    def last_failure_at(self) -> datetime | None:
+        return datetime.fromisoformat(self.last_failure) if self.last_failure else None
+
+    @property
+    def failed(self) -> bool:
+        """The last attempt failed (after the last one that worked)."""
+        failure, success = self.last_failure_at, self.last_success_at
+        return failure is not None and (success is None or failure > success)
+
+
+def read[T](path: Path, kind: type[T], *, damaged: T | None = None) -> T:
+    """The status in path as a kind (a dataclass). No file yet: kind()
+    with its defaults. A file that can't be read or isn't a JSON object:
+    logged, and damaged, or kind() when there is none. Fields the file
+    doesn't have get their default; keys kind doesn't know (an older or
+    newer version wrote them) are left out."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return kind()
+    except (OSError, ValueError) as error:
+        data = error
+    if not isinstance(data, dict):
+        logger.warning("%s is niet te lezen: %s", path.name, data)
+        return kind() if damaged is None else damaged
+    names = {field.name for field in fields(kind)}
+    return kind(**{key: value for key, value in data.items() if key in names})
 
 
 def write_json(path: Path, data: dict[str, Any]) -> None:

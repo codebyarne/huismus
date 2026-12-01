@@ -33,7 +33,6 @@ like the backup folder's (core.backup).
 """
 
 import errno
-import json
 import logging
 import os
 import threading
@@ -140,11 +139,7 @@ def _status_path() -> Path:
 
 
 def load() -> Status:
-    try:
-        data = json.loads(_status_path().read_text(encoding="utf-8"))
-    except (FileNotFoundError, ValueError):
-        return Status()
-    return Status(**{key: data[key] for key in Status.__dataclass_fields__ if key in data})
+    return status_files.read(_status_path(), Status)
 
 
 def _update(**changes) -> Status:
