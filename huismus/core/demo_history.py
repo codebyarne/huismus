@@ -242,7 +242,7 @@ def create_history(seed: int = 1, last_day: date = LAST_DAY) -> None:
     """Nine years up to and including last_day; nothing happens after it.
     "Probeer met nepdata" (huismus/core/sample_data.py) passes today."""
     with transaction.atomic():
-        _create(random.Random(seed), last_day)
+        _create(random.Random(seed), last_day)  # nosec B311: seeded fake data, not security
 
 
 def _create(rng: random.Random, last_day: date) -> None:
@@ -639,7 +639,7 @@ def _recurring(contacts: list[Contact], first_year: int, last_day: date) -> None
     years = [date(first_year + i, 3, 1) for i in range(7)]
     stopped, yearly = series(contacts[YEARLY], YEARLY_LINE, years, "year")
     stop_series(stopped, years[-1] + timedelta(days=200))
-    rng = random.Random(len(months))
+    rng = random.Random(len(months))  # nosec B311: seeded fake data
     _pay_all(rng, monthly + yearly, last_day)
 
 

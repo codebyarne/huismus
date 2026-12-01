@@ -18,7 +18,7 @@ and the program reads that first.
 import io
 import json
 import os
-import subprocess
+import subprocess  # nosec B404: one fixed command, never a shell
 import sys
 import tempfile
 import zipfile
@@ -125,4 +125,5 @@ def open_in_claude(path: Path) -> bool:
             return False
         return True
     # By name, so not another app that claims .mcpb.
-    return subprocess.run(["open", "-a", "Claude", str(path)], capture_output=True).returncode == 0
+    command = ["/usr/bin/open", "-a", "Claude", str(path)]
+    return subprocess.run(command, capture_output=True).returncode == 0  # nosec B603
