@@ -193,7 +193,8 @@ def releases_url() -> str:
 
 def _fetch(url: str) -> bytes:
     request = urllib.request.Request(url, headers={"User-Agent": "Huismus"})
-    with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+    # The fixed https:// RELEASES_URL, or a test list outside the packaged app.
+    with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:  # nosec B310
         return response.read(MAX_LIST_BYTES)
 
 
@@ -545,7 +546,8 @@ def download(release: Release, folder: Path) -> Path:
     size = 0
     try:
         request = urllib.request.Request(release.asset_url, headers={"User-Agent": "Huismus"})
-        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+        # Checked above: https://, or a test list outside the packaged app.
+        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:  # nosec B310
             if https and not response.geturl().startswith("https://"):
                 raise UpdateError("not-https")
             with target.open("wb") as file:

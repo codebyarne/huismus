@@ -80,7 +80,7 @@ def test_the_dmg_is_mounted_read_only_and_always_detached(tmp_path):
 
     attach, detach = calls
     assert "-readonly" in attach and "-nobrowse" in attach
-    assert detach[:2] == ["hdiutil", "detach"]
+    assert detach[:2] == [updater.HDIUTIL, "detach"]
 
 
 def test_outside_a_packaged_app_there_is_nothing_to_replace():

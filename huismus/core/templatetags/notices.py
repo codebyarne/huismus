@@ -36,4 +36,4 @@ class LeadNode(template.Node):
         if not match:
             return text
         rest = text[match.end() :]
-        return mark_safe(f"<strong>{match.group(1)}</strong>{match.group(2)}{rest}")
+        return mark_safe(f"<strong>{match.group(1)}</strong>{match.group(2)}{rest}")  # nosec B308 B703

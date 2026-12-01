@@ -25,7 +25,7 @@ Huismus has no timesheet, so that one is only made here.
 
 import io
 import os
-import subprocess
+import subprocess  # nosec B404: this script again, never a shell
 import sys
 import tempfile
 from dataclasses import dataclass
@@ -820,4 +820,4 @@ if __name__ == "__main__":
     else:
         # A fresh administration per language: one process each.
         for language in ("nl", "en"):
-            subprocess.run([sys.executable, __file__, str(folder), language], check=True)
+            subprocess.run([sys.executable, __file__, str(folder), language], check=True)  # nosec B603
