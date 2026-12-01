@@ -160,17 +160,20 @@ def bind_forms(request, instance, *, upload: bool, bank_line=None):
     maken from a line going out (#257): date, supplier, description and
     gross amount from the bank; category and VAT left empty, the bank
     doesn't know them (product-owner agent 2026-11-21, ronde 9 point 7)."""
+    # Privé betaald, but not for an expense on a bank line or made from one
+    # (#160): that money came from the business account.
+    on_bank_line = bank_line is not None or (
+        instance.pk is not None and BankTransaction.objects.filter(expense=instance).exists()
+    )
+    show_private = not on_bank_line
     if request.method == "POST":
-        form = ExpenseForm(
-            request.POST, instance=instance, private=True, from_bank_line=bank_line is not None
-        )
+        form = ExpenseForm(request.POST, instance=instance, show_private=show_private)
         formset = ExpenseLineFormSet(request.POST, instance=instance, prefix="lines")
         receipt_form = NewExpenseReceiptForm(request.POST, request.FILES) if upload else None
     elif bank_line is not None:
         form = ExpenseForm(
             instance=instance,
-            private=True,
-            from_bank_line=True,
+            show_private=show_private,
             initial={
                 "date": bank_line.booked_on,
                 "supplier": bank_line.counterparty_name[
@@ -184,7 +187,7 @@ def bind_forms(request, instance, *, upload: bool, bank_line=None):
         )
         receipt_form = NewExpenseReceiptForm() if upload else None
     else:
-        form = ExpenseForm(instance=instance, private=True)
+        form = ExpenseForm(instance=instance, show_private=show_private)
         formset_class = (
             ExpenseLineFormSetWithEmptyLine if request.GET.get("regel") else ExpenseLineFormSet
         )

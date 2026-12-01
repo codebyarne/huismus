@@ -54,6 +54,7 @@ from PIL import Image, ImageDraw, ImageFont
 from huismus.business.models import Settings
 from huismus.contacts.models import Contact, ContactPerson
 from huismus.documents.drafts import create_credit_note, recompute_stored_totals
+from huismus.documents.forms import RECEIVED_PRIVATELY
 from huismus.documents.issuing import issue
 from huismus.documents.mailing import default_message, offers_e_invoice
 from huismus.documents.models import (
@@ -858,7 +859,9 @@ def _received_privately(last_day: date) -> None:
         .first()
     )
     if first is not None:
-        Payment.objects.filter(pk=first.pk).update(received_privately=True, method="Privé")
+        Payment.objects.filter(pk=first.pk).update(
+            received_privately=True, method=RECEIVED_PRIVATELY
+        )
 
 
 def _expense_day(rng: random.Random, year: int, last_day: date) -> date:

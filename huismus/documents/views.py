@@ -653,10 +653,11 @@ def _detail_context(document):
             .order_by("-sent_at")
             .first(),
             "payment_form": PaymentForm(
+                on_page=True,
                 initial={
                     "paid_on": timezone.localdate(),
                     "amount_cents": max(outstanding, 0),
-                }
+                },
             ),
         }
     )
@@ -691,7 +692,7 @@ def document_copy(request, pk, kind="invoice"):
 def payment_create(request, pk):
     document = get_object_or_404(Document, pk=pk, kind="invoice", status="issued")
     if request.method == "POST":
-        form = PaymentForm(request.POST)
+        form = PaymentForm(request.POST, on_page=True)
         if form.is_valid():
             record_payment(document, form)
             messages.success(request, _("Betaling geregistreerd."))

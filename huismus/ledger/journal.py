@@ -168,12 +168,16 @@ def _paid_through(payment_or_expense) -> str:
     suspense account: the line itself books the bank of its IBAN (#397,
     part 3), so the money isn't counted twice. Received or paid privately
     (#160): the private account, and no bank at all."""
-    if getattr(payment_or_expense, "received_privately", False):
+    # A bank line comes first: its money is on the bank already. Private
+    # and a bank line together can't happen (the form hides the tick, and
+    # reading.link_expense refuses), but if it did, it would count once.
+    if getattr(payment_or_expense, "bank_transaction", None) is not None:
+        return BANK_SUSPENSE
+    if isinstance(payment_or_expense, Payment) and payment_or_expense.received_privately:
         return PRIVATE_WITHDRAWALS
-    if getattr(payment_or_expense, "paid_privately", False):
+    if isinstance(payment_or_expense, Expense) and payment_or_expense.paid_privately:
         return PRIVATE_DEPOSITS
-    has_line = getattr(payment_or_expense, "bank_transaction", None) is not None
-    return BANK_SUSPENSE if has_line else BANK
+    return BANK
 
 
 def _purchase(expense, cost_account: dict, no_vat: bool) -> Transaction:
