@@ -37,7 +37,7 @@ import io
 import json
 import os
 import random
-import subprocess
+import subprocess  # nosec B404: ffmpeg with fixed argument lists, never a shell
 import sys
 import tempfile
 import threading
@@ -116,7 +116,7 @@ class Film:
         self.frame = 0
         self.camera = Move.still(WHOLE_WINDOW)
         self.pointer = Move.still((VW + 40, height / 2))
-        self.rng = random.Random(7)  # the same typing rhythm every run
+        self.rng = random.Random(7)  # nosec B311: the same typing rhythm every run
         # (frame, "click" or "key"): where the soundtrack gets a tick.
         self.sounds: list[tuple[int, str]] = []
 
@@ -691,7 +691,7 @@ KEYS = ["click_002.ogg", "click_003.ogg", "click_004.ogg", "click_005.ogg"]
 
 def _samples(name: str) -> list[float]:
     """A sound file as mono samples between -1 and 1, decoded by ffmpeg."""
-    raw = subprocess.run(
+    raw = subprocess.run(  # nosec B603: our own ffmpeg, our own files
         [imageio_ffmpeg.get_ffmpeg_exe(), "-loglevel", "error", "-i", str(SOUNDS / name)]
         + ["-f", "s16le", "-ac", "1", "-ar", str(RATE), "-"],
         check=True,
@@ -702,7 +702,7 @@ def _samples(name: str) -> list[float]:
 
 def soundtrack(sounds: list[tuple[int, str]], frames: int, out: Path) -> None:
     """A mono WAV as long as the film, with a tick at every click and key."""
-    rng = random.Random(1)  # the same clip every run
+    rng = random.Random(1)  # nosec B311: the same clip every run
     click, keys = _samples(CLICK), [_samples(name) for name in KEYS]
     track = [0.0] * (frames * RATE // FPS + RATE // 2)
     for frame, kind in sounds:
@@ -739,7 +739,7 @@ def encode(frames: Path, sound: Path, music: Path | None, out: Path) -> None:
         )
     else:
         inputs, mix = [], "[1:a]anull[a]"
-    subprocess.run(
+    subprocess.run(  # nosec B603: our own ffmpeg, our own files
         [
             imageio_ffmpeg.get_ffmpeg_exe(),
             "-y",

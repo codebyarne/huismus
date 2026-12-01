@@ -26,7 +26,7 @@ import io
 import os
 import shutil
 import socket
-import subprocess
+import subprocess  # nosec B404: this repo's own manage.py, never a shell
 import sys
 import tempfile
 import time
@@ -93,7 +93,7 @@ def _env(data: Path, releases: Path) -> dict:
 
 
 def _manage(env: dict, *args: str) -> None:
-    subprocess.run([sys.executable, "manage.py", *args], cwd=ROOT, env=env, check=True)
+    subprocess.run([sys.executable, "manage.py", *args], cwd=ROOT, env=env, check=True)  # nosec B603
 
 
 def _prepare(work: Path) -> tuple[Path, Path, Path, Path]:
@@ -136,7 +136,7 @@ def server(pristine: Path, releases: Path):
         data = Path(copy) / "data"
         shutil.copytree(pristine, data)
         port = _free_port()
-        process = subprocess.Popen(
+        process = subprocess.Popen(  # nosec B603: our own runserver
             [sys.executable, "manage.py", "runserver", f"127.0.0.1:{port}", "--noreload"],
             cwd=ROOT,
             env=_env(data, releases),
@@ -147,7 +147,7 @@ def server(pristine: Path, releases: Path):
         try:
             for _ in range(100):
                 try:
-                    urllib.request.urlopen(url + "/offline/", timeout=1)
+                    urllib.request.urlopen(url + "/offline/", timeout=1)  # nosec B310: localhost
                     break
                 except urllib.error.HTTPError:
                     break  # It answers (the desktop app refuses a browser without its token).

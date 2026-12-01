@@ -48,7 +48,7 @@ def webview2_installed(winreg=None) -> bool:
         except OSError:
             continue
         # "0.0.0.0" is what an uninstalled runtime leaves behind.
-        if version and version != "0.0.0.0":
+        if version and version != "0.0.0.0":  # nosec B104: a version, not an address
             return True
     return False
 

@@ -318,7 +318,8 @@ def _post(data: bytes, content_type: str) -> None:
         method="POST",
     )
     try:
-        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+        # SEND_URL is a fixed https:// constant, never input.
+        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:  # nosec B310
             answer = json.loads(response.read(100_000))
     except (OSError, ValueError) as error:
         # OSError: no connection, a timeout, or an HTTP error page;

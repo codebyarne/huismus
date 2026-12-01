@@ -26,7 +26,7 @@ and says by how much, instead of letting two lines run into each other.
 
 import json
 import shutil
-import subprocess
+import subprocess  # nosec B404: fixed argument lists, never a shell
 import sys
 import tempfile
 import wave
@@ -45,7 +45,7 @@ BREATH = 0.25
 
 
 def _ffmpeg(*args: str) -> None:
-    subprocess.run(
+    subprocess.run(  # nosec B603: our own ffmpeg
         [imageio_ffmpeg.get_ffmpeg_exe(), "-hide_banner", "-loglevel", "error", "-y", *args],
         check=True,
     )
@@ -75,10 +75,8 @@ def speak(shot: dict, trial: dict, out: Path) -> float:
                 )
             source = Path(work) / "proef.aiff"
             text = " ".join(line.get("zeg", line["nl"]) for line in shot["regels"])
-            subprocess.run(
-                ["say", "-v", trial["stem"], "-r", str(trial["tempo"]), "-o", str(source), text],
-                check=True,
-            )
+            say = ["/usr/bin/say", "-v", trial["stem"], "-r", str(trial["tempo"])]
+            subprocess.run([*say, "-o", str(source), text], check=True)  # nosec B603
         _ffmpeg(
             "-i", str(source),
             # Silence before and after goes: the script says when the voice starts.
