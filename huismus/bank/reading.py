@@ -179,26 +179,23 @@ def fingerprint(line: StatementLine, occurrence: int = 0) -> str:
     return hashlib.sha256(key.encode()).hexdigest()
 
 
+# What one payment has in every format of every bank: the text differs
+# between them (an ING CSV, CAMT.053 and MT940 each write it their own
+# way), so the fingerprint does too.
+_SAME_PAYMENT = ("account_iban", "booked_on", "amount_cents", "counterparty_iban")
+
+
 def _same_payment(line: StatementLine) -> tuple:
-    """What one payment has in every format of every bank: the text
-    differs between them (an ING CSV, CAMT.053 and MT940 each write it
-    their own way), so the fingerprint does too."""
-    return (line.account_iban, line.booked_on, line.amount_cents, line.counterparty_iban)
+    return tuple(getattr(line, name) for name in _SAME_PAYMENT)
 
 
 def _in_another_format(line: StatementLine, statement_format: str) -> int:
-    """How many lines with this account, day, amount and IBAN came in
-    already from a file of another format (#254; product-owner agent
+    """How many lines that are the same payment came in already from a
+    file of another format, any two formats (#254; product-owner agent
     2026-12-01: never booked twice)."""
+    same = {name: getattr(line, name) for name in _SAME_PAYMENT}
     return (
-        BankTransaction.objects.filter(
-            account_iban=line.account_iban,
-            booked_on=line.booked_on,
-            amount_cents=line.amount_cents,
-            counterparty_iban=line.counterparty_iban,
-        )
-        .exclude(statement__format=statement_format)
-        .count()
+        BankTransaction.objects.filter(**same).exclude(statement__format=statement_format).count()
     )
 
 
@@ -303,9 +300,11 @@ def read_statement(filename: str, data: bytes) -> ReadResult:
             if BankTransaction.objects.filter(fingerprint=line_print).exists():
                 result.seen_before += 1
                 continue
-            # The same payment read before from another format (CAMT.053
-            # and the CSV of the same account): the n-th such line here is
-            # one of those while there are more than n.
+            # The same payment read before from a file of another format
+            # (CAMT.053 and MT940, or the ING CSV): the n-th such line here
+            # (from 0) is one of those while there are more than n. One in
+            # a CAMT.053 and two in the CSV: the first is read already, the
+            # second is new.
             if same_payment < _in_another_format(line, statement.format):
                 result.seen_before += 1
                 continue
