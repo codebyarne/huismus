@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 16:33+0100\n"
+"POT-Creation-Date: 2026-12-01 17:15+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -615,8 +615,8 @@ msgstr ""
 
 #, python-format
 msgid ""
-"In dit CSV-bestand van ING mist de kolom \"%(column)s\". Download het opnieuw"
-" in Mijn ING als kommagescheiden CSV."
+"In dit CSV-bestand van ING mist de kolom \"%(column)s\". Download het "
+"opnieuw in Mijn ING als kommagescheiden CSV."
 msgstr ""
 
 #, python-format
@@ -2225,6 +2225,126 @@ msgstr ""
 msgid "Zelf-gehoste boekhouding voor Nederlandse zzp'ers onder de KOR"
 msgstr ""
 
+msgid "Niet vermeld"
+msgstr ""
+
+msgid "altijd"
+msgstr ""
+
+msgid "€ 15"
+msgstr ""
+
+msgid "Start, per maand"
+msgstr ""
+
+msgid "€ 9,95"
+msgstr ""
+
+msgid "ZZP, per maand"
+msgstr ""
+
+msgid "€ 21,95"
+msgstr ""
+
+msgid "€ 8,95"
+msgstr ""
+
+msgid "Puur Factuur, per maand"
+msgstr ""
+
+msgid "Huismus nog niet"
+msgstr ""
+
+msgid "Alleen Huismus"
+msgstr ""
+
+msgid "Verschilt per pakket"
+msgstr ""
+
+msgid "Je administratie"
+msgstr ""
+
+msgid "Je oude jaren meenemen, met pdf’s"
+msgstr ""
+
+msgid "Zonder account"
+msgstr ""
+
+msgid "Staat op je eigen computer"
+msgstr ""
+
+msgid "Open source"
+msgstr ""
+
+msgid "Factureren"
+msgstr ""
+
+msgid "Periodieke facturen"
+msgstr ""
+
+msgid "Vanaf Professional"
+msgstr ""
+
+msgid "Uren bijhouden"
+msgstr ""
+
+msgid "Betaalherinnering"
+msgstr ""
+
+msgid "Betaallink op je factuur"
+msgstr ""
+
+msgid "Met QR-code"
+msgstr ""
+
+msgid "E-factuur"
+msgstr ""
+
+msgid "Als bijlage"
+msgstr ""
+
+msgid "Via Peppol"
+msgstr ""
+
+msgid "Peppol, per stuk betaald"
+msgstr ""
+
+msgid "Uitgaven, bank en btw"
+msgstr ""
+
+msgid "Bonnetjes laten lezen"
+msgstr ""
+
+msgid "Met een AI-dienst die jij kiest"
+msgstr ""
+
+msgid "Alleen in Plus"
+msgstr ""
+
+msgid "Betaalde extra"
+msgstr ""
+
+msgid "Bèta"
+msgstr ""
+
+msgid "Bank koppelen"
+msgstr ""
+
+msgid "Vanaf € 29"
+msgstr ""
+
+msgid "€ 3,50 extra"
+msgstr ""
+
+msgid "Btw-aangifte"
+msgstr ""
+
+msgid "Bedragen om over te nemen"
+msgstr ""
+
+msgid "Ook direct indienen"
+msgstr ""
+
 msgid "Factuur met btw"
 msgstr ""
 
@@ -2245,7 +2365,9 @@ msgid ""
 "Gratis te downloaden als Word, Excel en pdf."
 msgstr ""
 
-msgid "Factureren"
+msgid ""
+"Van offerte tot betaling. Een factuur krijgt pas een nummer als je hem "
+"uitgeeft, en daarna verandert hij niet meer."
 msgstr ""
 
 msgid "Klanten"
@@ -2280,19 +2402,10 @@ msgstr ""
 msgid "Vanuit Huismus, via je eigen Gmail of de mailserver van je domein."
 msgstr ""
 
-msgid "Betaalherinnering"
-msgstr ""
-
 msgid "Bij een factuur die te laat is, met de factuur als bijlage."
 msgstr ""
 
-msgid "Periodieke facturen"
-msgstr ""
-
 msgid "Zoals elke maand dezelfde."
-msgstr ""
-
-msgid "Uren bijhouden"
 msgstr ""
 
 msgid "En daar een factuur van maken."
@@ -2316,6 +2429,11 @@ msgstr ""
 msgid "Je klant scant de QR-code en betaalt."
 msgstr ""
 
+msgid ""
+"Elk bonnetje bij zijn uitgave. Maak een foto, zet hem in een map, en Huismus "
+"vult de uitgave alvast in."
+msgstr ""
+
 msgid "Bonnetjes als foto of pdf"
 msgstr ""
 
@@ -2326,9 +2444,6 @@ msgid "Bonnetjesmap, ook vanaf je telefoon"
 msgstr ""
 
 msgid "Zet een foto in een map die meesynchroniseert. Huismus haalt hem op."
-msgstr ""
-
-msgid "Bonnetjes laten lezen"
 msgstr ""
 
 msgid "Een AI-dienst die jij kiest vult de uitgave alvast in. Jij kijkt na."
@@ -2343,10 +2458,12 @@ msgstr ""
 msgid "Je ritten bij je administratie."
 msgstr ""
 
-msgid "Investeringen en afschrijving"
+msgid "Btw, bank en jaar"
 msgstr ""
 
-msgid "Btw en jaar"
+msgid ""
+"Met of zonder KOR. Aan het eind van het kwartaal staan de bedragen per "
+"rubriek klaar om over te nemen."
 msgstr ""
 
 msgid "Kleineondernemersregeling (KOR), met je grens in beeld"
@@ -2399,6 +2516,11 @@ msgstr ""
 msgid "Overstappen en bewaren"
 msgstr ""
 
+msgid ""
+"Neem al je jaren mee, met de pdf’s en de bonnetjes. En alles gaat er net zo "
+"makkelijk weer uit."
+msgstr ""
+
 msgid "Import uit Moneybird met proefdraai"
 msgstr ""
 
@@ -2433,12 +2555,12 @@ msgstr ""
 msgid "Het bestand dat boekhoudpakketten van boekhouders inlezen."
 msgstr ""
 
-msgid ""
-"Back-ups rechtstreeks naar Google Drive en OneDrive, ook zonder hun app op "
-"je computer"
+msgid "De app"
 msgstr ""
 
-msgid "De app"
+msgid ""
+"Een gewone app voor Mac en Windows, of op je eigen server. Dan werkt hij ook "
+"op je telefoon."
 msgstr ""
 
 msgid "Mac en Windows, werkt zichzelf bij"
@@ -2474,7 +2596,72 @@ msgid ""
 "gebeurt pas als jij het goedkeurt."
 msgstr ""
 
-msgid "Een koppeling met je bank"
+msgid "Meerdere administraties"
+msgstr ""
+
+msgid ""
+"Heb je meer dan één bedrijf, of houd je ook de boekhouding van je partner "
+"bij? Dan beheer je ze allemaal in één Huismus, elk met eigen nummers, btw en "
+"back-ups."
+msgstr ""
+
+msgid "Op al je apparaten"
+msgstr ""
+
+msgid ""
+"Een app voor je telefoon. En één administratie op je laptop, je telefoon en "
+"je andere computer, die tussen je apparaten meesynchroniseert. Versleuteld, "
+"dus niemand anders kan erin kijken."
+msgstr ""
+
+msgid "Bank- en kassaldo"
+msgstr ""
+
+msgid "Het saldo in Huismus klopt met je bank en je kas, op elke dag."
+msgstr ""
+
+msgid "Privé-opnames en eigen vermogen"
+msgstr ""
+
+msgid "Wat je uit je zaak haalt of erin stopt, apart bijgehouden."
+msgstr ""
+
+msgid "Jaarrekening: balans en winst-en-verliesrekening"
+msgstr ""
+
+msgid ""
+"Je hele jaar op een rij: wat je bezit, wat je schuldig bent en wat je "
+"verdiende."
+msgstr ""
+
+msgid "Investeringen en afschrijving"
+msgstr ""
+
+msgid "Een laptop of een bus over een paar jaar afschrijven."
+msgstr ""
+
+msgid "Uitgaven die je nog moet betalen"
+msgstr ""
+
+msgid "Inkoopfacturen die openstaan, te laat zijn of betaald."
+msgstr ""
+
+msgid "Overzicht voor je inkomstenbelasting"
+msgstr ""
+
+msgid "De bedragen van je jaar, klaar om over te nemen."
+msgstr ""
+
+msgid "Voor je accountant: kolommenbalans en grootboekkaart"
+msgstr ""
+
+msgid "De overzichten waar een accountant mee werkt."
+msgstr ""
+
+msgid "Overstappen midden in het jaar"
+msgstr ""
+
+msgid "Begin met je beginstand en wat er nog openstaat."
 msgstr ""
 
 msgid "Salarissen"
@@ -8451,9 +8638,6 @@ msgstr ""
 msgid "Winst en verlies"
 msgstr ""
 
-msgid "Btw-aangifte"
-msgstr ""
-
 msgid "Opgaaf ICP"
 msgstr ""
 
@@ -8733,6 +8917,44 @@ msgid "Download voor Windows"
 msgstr ""
 
 msgid "macOS 15 of nieuwer met een Apple-chip · Windows 10 of nieuwer"
+msgstr ""
+
+msgid "Ontwerp, 12 uur"
+msgstr ""
+
+msgid "Teksten"
+msgstr ""
+
+#, python-format
+msgid "Btw 21%%"
+msgstr ""
+
+msgid "Bonnetje gelezen"
+msgstr ""
+
+#, python-format
+msgid "Gereedschap · 21%%"
+msgstr ""
+
+msgid "Jij kijkt na"
+msgstr ""
+
+msgid "K4 · aangifte klaar"
+msgstr ""
+
+msgid "412 facturen"
+msgstr ""
+
+msgid "tot op de cent"
+msgstr ""
+
+msgid "1.208 bonnetjes"
+msgstr ""
+
+msgid "met pdf"
+msgstr ""
+
+msgid "ChatGPT, Claude of Gemini koppelen"
 msgstr ""
 
 msgid "Je browser speelt deze film niet af."
@@ -9185,31 +9407,175 @@ msgid ""
 msgstr ""
 
 msgid ""
-"Alles wat Huismus kan, van facturen en bonnetjes tot je btw-aangifterapport "
-"en je export, en wat later komt."
+"Alles wat Huismus kan, van facturen en bonnetjes tot je btw-aangifterapport, "
+"naast andere pakketten, en wat eraan komt."
+msgstr ""
+
+msgid "Alles wat een boekhouding moet kunnen."
 msgstr ""
 
 msgid ""
-"Alles wat je van een volwassen boekhouding mag verwachten, op één pagina. "
-"Met een vinkje werkt het nu, met Later staat het op de lijst."
+"Facturen, bonnetjes, je bank, de btw en je jaar. Op je eigen computer, "
+"zonder abonnement. En je neemt al je jaren mee."
+msgstr ""
+
+msgid "Bekijk alle functies"
+msgstr ""
+
+msgid "Wat eraan komt"
 msgstr ""
 
 #, python-format
-msgid "%(count)s functie werkt nu"
-msgid_plural "%(count)s functies werken nu"
-msgstr[0] "%(count)s functie werkt nu"
-msgstr[1] "%(count)s functies werken nu"
+msgid "functies werken nu,<br>in %(count)s onderdeel."
+msgid_plural "functies werken nu,<br>in %(count)s onderdelen."
+msgstr[0] ""
+msgstr[1] ""
 
-#, python-format
-msgid "%(count)s staat op de lijst"
-msgid_plural "%(count)s staan op de lijst"
-msgstr[0] "%(count)s staat op de lijst"
-msgstr[1] "%(count)s staan op de lijst"
-
-msgid "Wat er is en wat eraan komt"
+msgid "Neem al je jaren mee."
 msgstr ""
 
-msgid "Gemaakt"
+msgid ""
+"Je klanten, facturen, offertes en uitgaven, met de pdf’s en de bonnetjes. "
+"Huismus rekent elk bedrag na tot op de cent. En eerst is het een proefdraai: "
+"je ziet wat erin komt voordat er iets verandert."
+msgstr ""
+
+msgid "<strong>Moneybird:</strong> alles in één keer, 1-op-1."
+msgstr ""
+
+msgid ""
+"<strong>Andere pakketten en Excel:</strong> met het sjabloon en een "
+"handleiding per pakket."
+msgstr ""
+
+msgid ""
+"<strong>En weer weg?</strong> Exporteer alles als CSV met de pdf’s. Dat "
+"opent ook zonder Huismus."
+msgstr ""
+
+msgid "Zo stap je over"
+msgstr ""
+
+msgid "Hulp per pakket"
+msgstr ""
+
+msgid "1-op-1"
+msgstr ""
+
+msgid "sjabloon"
+msgstr ""
+
+msgid "Er is nog niets veranderd"
+msgstr ""
+
+msgid "compleet"
+msgstr ""
+
+msgid "<strong>1.208</strong> uitgaven"
+msgstr ""
+
+msgid "met bonnetje"
+msgstr ""
+
+msgid "Omzet van negen jaar"
+msgstr ""
+
+msgid "€ 0,00 verschil"
+msgstr ""
+
+msgid "Alles klopt. Daarna pas importeer je echt."
+msgstr ""
+
+msgid "Zo ziet de proefdraai eruit. De aantallen zijn verzonnen."
+msgstr ""
+
+msgid "Naast andere pakketten"
+msgstr ""
+
+#, python-format
+msgid ""
+"Wat je krijgt bij het goedkoopste abonnement waarmee je factureert, "
+"bonnetjes bewaart en je btw-aangifte doet. Nagekeken op %(date)s op de sites "
+"van de pakketten zelf."
+msgstr ""
+
+msgid "Wat je ziet"
+msgstr ""
+
+msgid "Alleen de verschillen"
+msgstr ""
+
+msgid "Vergelijk met"
+msgstr ""
+
+msgid "Dit kunnen ze allemaal, dus het staat niet in de tabel:"
+msgstr ""
+
+msgid "Waar een ander pakket beter past"
+msgstr ""
+
+msgid ""
+"Wil je dat je bank je afschriften vanzelf stuurt, je btw-aangifte direct "
+"vanuit het pakket indienen of e-facturen via Peppol versturen? Dat kan "
+"Huismus nog niet. De pakketten met een abonnement doen dat wel."
+msgstr ""
+
+msgid "Klopt er iets niet meer?"
+msgstr ""
+
+#, python-format
+msgid ""
+"Pakketten veranderen. Zie je iets wat niet meer klopt, <a "
+"href=\"%(url)s\">laat het weten</a> en we passen het aan."
+msgstr ""
+
+msgid "Bronnen:"
+msgstr ""
+
+msgid ""
+"Wat je elke dag nodig hebt, doet Huismus al. Dit zijn de grote stappen die "
+"nog komen: tot Huismus net zo compleet is als de grote pakketten, en je er "
+"overal mee werkt."
+msgstr ""
+
+msgid "Administratie"
+msgstr ""
+
+msgid "en zoveel als je wilt"
+msgstr ""
+
+msgid "synchroniseert"
+msgstr ""
+
+#, python-format
+msgid ""
+"Daarnaast staan er kleinere dingen op de lijst. Die lijst is openbaar: <a "
+"href=\"%(url)s\">bekijk hem op GitHub</a>."
+msgstr ""
+
+msgid "Doet Huismus niet:"
+msgstr ""
+
+msgid "Mis je iets? Vertel het"
+msgstr ""
+
+msgid "In één oogopslag"
+msgstr ""
+
+#, python-format
+msgid "%(count)s onderdeel. Klik er een aan voor alles wat erbij hoort."
+msgid_plural ""
+"%(count)s onderdelen. Klik er een aan voor alles wat erbij hoort."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(count)s functie"
+msgid_plural "%(count)s functies"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Alle functies"
 msgstr ""
 
 #, python-format
@@ -9218,38 +9584,7 @@ msgid_plural "%(count)s werken nu"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid ""
-"Een meubelmaker met een stofmasker op schuurt een stoel in haar werkplaats. "
-"Op de werkbank staat een laptop met Huismus open."
-msgstr ""
-
-msgid "Alle functies"
-msgstr ""
-
 msgid "Werkt nu"
-msgstr ""
-
-#, python-format
-msgid ""
-"Later is geen datum. Wat af is, staat bij <a href=\"%(url)s\">Wat is er "
-"nieuw</a>."
-msgstr ""
-
-msgid "Misschien en niet"
-msgstr ""
-
-msgid "Misschien later"
-msgstr ""
-
-msgid ""
-"Hierover is nog niets besloten. Een deel vraagt een dienst op internet, en "
-"dat komt pas als het veilig en eenvoudig kan."
-msgstr ""
-
-msgid "Doet Huismus niet"
-msgstr ""
-
-msgid "Huismus telt wat jij invult."
 msgstr ""
 
 msgid ""
@@ -9292,6 +9627,11 @@ msgstr ""
 msgid ""
 "Van foto tot uitgave in een halve minuut. In de film leest een AI-dienst de "
 "bonnetjes. Die kies je zelf, en hij staat uit tot jij hem aanzet."
+msgstr ""
+
+msgid ""
+"Een meubelmaker met een stofmasker op schuurt een stoel in haar werkplaats. "
+"Op de werkbank staat een laptop met Huismus open."
 msgstr ""
 
 msgid "Voor zzp’ers"
@@ -9388,9 +9728,6 @@ msgid ""
 "pakket, met pdf’s en bonnetjes. Uit Moneybird gaat het één op één, uit "
 "Rompslomp, Tellow, e-Boekhouden.nl, Jortt, Exact Online, SnelStart, "
 "MoneyMonk en Excel via het sjabloon. Je factuurnummers lopen door."
-msgstr ""
-
-msgid "Zo stap je over"
 msgstr ""
 
 msgid "Exporteer alles"
@@ -9645,6 +9982,9 @@ msgstr ""
 msgid ""
 "Hoe Huismus gemaakt wordt: AI schrijft veel, de maker beslist en kijkt mee, "
 "en bij elke wijziging wordt nagekeken of je facturen en bedragen kloppen."
+msgstr ""
+
+msgid "Gemaakt"
 msgstr ""
 
 msgid ""
@@ -9979,6 +10319,12 @@ msgid ""
 "www.arnekrijnsen.com\">arnekrijnsen.com</a>."
 msgstr ""
 
+#, python-format
+#~ msgid "%(count)s staat op de lijst"
+#~ msgid_plural "%(count)s staan op de lijst"
+#~ msgstr[0] "%(count)s staat op de lijst"
+#~ msgstr[1] "%(count)s staan op de lijst"
+
 #~ msgid "Mijn ING Zakelijk, bij het downloaden het bestandstype kiezen."
 #~ msgstr "Mijn ING Zakelijk, bij het downloaden het bestandstype kiezen."
 
@@ -9992,9 +10338,6 @@ msgstr ""
 #~ "mail naar de maker. Ze komen niet op GitHub, en je adres gebruikt de "
 #~ "maker alleen om je te antwoorden. Zet geen klantgegevens, IBAN’s of "
 #~ "bedragen in je vraag."
-
-#~ msgid "Andere factuur"
-#~ msgstr "Andere factuur"
 
 #~ msgid "Als factuurbetaling markeren"
 #~ msgstr "Als factuurbetaling markeren"

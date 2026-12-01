@@ -1,0 +1,31 @@
+{% load i18n %}{% comment %}One small made-up picture per part on Functies ("In één oogopslag"), drawn in HTML so it follows light and dark. A screen reader skips it: the tile's own text says the same.{% endcomment %}
+<span class="fx-vignet" aria-hidden="true">
+{% if slug == "factureren" %}
+    <span class="fx-paper">
+        <span class="fx-paper-top"><span><b>{% translate "Factuur" %}</b><small>2026-041</small></span><em><svg class="i" width="12" height="12"><use href="#check"></use></svg>{% translate "Betaald" %}</em></span>
+        <small>Atelier Vos</small>
+        <span class="fx-line"><span>{% translate "Ontwerp, 12 uur" %}</span><span>€ 1.080,00</span></span>
+        <span class="fx-line"><span>{% translate "Teksten" %}</span><span>€ 120,00</span></span>
+        <span class="fx-line is-muted"><span>{% translate "Btw 21%" %}</span><span>€ 252,00</span></span>
+        <span class="fx-paper-total"><i class="fx-qr"></i><b>€ 1.452,00</b></span>
+    </span>
+{% elif slug == "uitgaven" %}
+    <span class="fx-mini">
+        <span class="fx-mini-tag"><svg class="i" width="14" height="14"><use href="#sparkles"></use></svg>{% translate "Bonnetje gelezen" %}</span>
+        <span class="fx-line"><span>Bouwmarkt Noord</span><b>€ 48,95</b></span>
+        <span class="fx-line is-muted"><span>{% translate "Gereedschap · 21%" %}</span><span>{% translate "Jij kijkt na" %}</span></span>
+    </span>
+{% elif slug == "btw" %}
+    <span class="fx-bars"><i></i><i></i><i></i><i class="is-now"></i></span>
+    <span class="fx-bars-axis"><span>K1</span><span>K2</span><span>K3</span><b>{% translate "K4 · aangifte klaar" %}</b></span>
+{% elif slug == "overstappen" %}
+    <span class="fx-mini">
+        <span class="fx-line"><span>{% translate "Uit Moneybird" %}</span><b>{% translate "Proefdraai" %}</b></span>
+        <span class="fx-progress"><i></i></span>
+        <span class="fx-line"><span>{% translate "412 facturen" %}</span><span class="ok"><svg class="i" width="14" height="14"><use href="#check"></use></svg>{% translate "tot op de cent" %}</span></span>
+        <span class="fx-line"><span>{% translate "1.208 bonnetjes" %}</span><span class="ok"><svg class="i" width="14" height="14"><use href="#check"></use></svg>{% translate "met pdf" %}</span></span>
+    </span>
+{% else %}
+    <span class="fx-platforms"><span>Mac</span><span>Windows</span><span>Docker</span><span class="is-wide"><svg class="i" width="14" height="14"><use href="#chat"></use></svg>{% translate "ChatGPT, Claude of Gemini koppelen" %}</span></span>
+{% endif %}
+</span>

@@ -212,11 +212,9 @@ def test_a_folder_that_is_not_a_site_is_never_emptied(tmp_path):
 
 
 @pytest.mark.parametrize("language", help.LANGUAGES)
-def test_functies_and_the_home_page_show_the_whole_list_with_a_check_or_later(out, language):
-    """One list (core/site_features.py), to show how complete Huismus is:
-    every feature on both pages, in the language of the page, and as many
-    "Binnenkort verwacht" labels as features that come later. No months (the owner,
-    2026-11-18)."""
+def test_functies_and_the_home_page_show_every_feature_that_works(out, language):
+    """One list (core/site_features.py): every feature that works now on both
+    pages, in the language of the page."""
     from django.utils.html import escape
 
     from huismus.core import site_features
@@ -224,42 +222,67 @@ def test_functies_and_the_home_page_show_the_whole_list_with_a_check_or_later(ou
     home = (out / site.home_url(language).strip("/") / "index.html").read_text()
     features = (out / site.features_url(language).strip("/") / "index.html").read_text()
     with translation.override(language):
-        names = [str(f.name) for _group, items in site_features.FEATURES for f in items]
-        later = str(translation.gettext("Binnenkort verwacht"))
-    _now, coming = site_features.counts()
+        names = [str(f.name) for group in site_features.FEATURES for f in group.items]
     for page in (home, features):
         for name in names:
             assert escape(name) in page, name
-        assert page.count(f'<span class="later">{later}</span>') >= coming
-    assert "Verwacht in" not in features and "Expected in" not in features
 
 
 @pytest.mark.parametrize("language", help.LANGUAGES)
-def test_the_roadmap_on_functies_says_the_same_as_the_list(out, language):
-    """The roadmap at the top of Functies: per group one block for every feature
-    that works now, and the name of every feature that comes later."""
+def test_what_is_coming_is_the_big_steps_without_a_date(out, language):
+    """The owner, 2026-12-01: the important steps that are still to come, each
+    "Binnenkort verwacht" and nothing else, no count of every issue and no month."""
     from django.utils.html import escape
 
     from huismus.core import site_features
 
     page = (out / site.features_url(language).strip("/") / "index.html").read_text()
-    roadmap = page.split('<section class="roadmap"', 1)[1].split("</section>", 1)[0]
-    now, _later = site_features.counts()
-    assert roadmap.count("<i title=") == now
+    coming = page.split('id="komt-eraan"', 1)[1].split("</section>", 1)[0]
     with translation.override(language):
-        for _group, _done, later in site_features.roadmap():
-            for feature in later:
-                assert f"<li>{escape(str(feature.name))}</li>" in roadmap, feature.name
-    for number in range(1, len(site_features.FEATURES) + 1):
-        assert f'href="#onderdeel-{number}"' in roadmap
-        assert f'id="onderdeel-{number}"' in page
+        soon = str(translation.gettext("Binnenkort verwacht"))
+        for feature in site_features.HIGHLIGHTS + site_features.COMING:
+            assert escape(str(feature.name)) in coming, feature.name
+    _now, count = site_features.counts()
+    assert coming.count(f'<p class="fx-soon">{soon}</p>') == count
+    assert "Verwacht in" not in page and "Expected in" not in page
+
+
+@pytest.mark.parametrize("language", help.LANGUAGES)
+def test_the_comparison_shows_every_package_and_row(out, language):
+    """Every package and row of site_compare.py, and the rows every package does
+    marked, so "Alleen de verschillen" can hide them without a script."""
+    from django.utils.html import escape
+
+    from huismus.core import site_compare
+
+    page = (out / site.features_url(language).strip("/") / "index.html").read_text()
+    table = page.split('id="vergelijken"', 1)[1].split("</section>", 1)[0]
+    for vendor in site_compare.VENDORS:
+        assert escape(vendor.name) in table, vendor.name
+    with translation.override(language):
+        for _section, rows in site_compare.SECTIONS:
+            for row in rows:
+                assert escape(str(row.label)) in table, row.label
+    same = sum(row.same for _section, rows in site_compare.SECTIONS for row in rows)
+    assert same and table.count('<tr class="is-same">') == same
+    assert 'id="vergelijk-verschil"' in table
+    for _name, url in site_compare.SOURCES:
+        assert url in table
+
+
+def test_every_row_of_the_comparison_has_a_cell_per_package():
+    from huismus.core import site_compare
+
+    for _section, rows in site_compare.SECTIONS:
+        for row in rows:
+            assert len(row.cells) == len(site_compare.VENDORS), row.label
 
 
 def test_every_help_link_of_a_feature_is_a_help_page():
     from huismus.core import site_features
 
-    for _group, items in site_features.FEATURES:
-        for feature in items:
+    for group in site_features.FEATURES:
+        for feature in group.items:
             assert not feature.help or feature.help in site.TOPICS, feature.name
 
 

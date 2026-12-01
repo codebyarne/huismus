@@ -45,7 +45,7 @@ from django.template.loader import render_to_string
 from django.utils import translation
 from PIL import Image
 
-from . import guides, help, site_examples, site_features, site_question, updates
+from . import guides, help, site_compare, site_examples, site_features, site_question, updates
 
 DOMAIN = "mijnhuismus.nl"
 REPOSITORY = "https://github.com/codebyarne/huismus"
@@ -301,14 +301,24 @@ def _short(text: str, limit: int = 160) -> str:
 
 
 def _features() -> dict:
-    now, later = site_features.counts()
+    now, coming = site_features.counts()
     return {
         "groups": site_features.FEATURES,
-        "roadmap": site_features.roadmap(),
         "now_count": now,
-        "later_count": later,
-        "maybe": site_features.MAYBE,
+        "coming_count": coming,
+        "highlights": site_features.HIGHLIGHTS,
+        "coming": site_features.COMING,
         "never": site_features.NEVER,
+    }
+
+
+def _compare() -> dict:
+    return {
+        "vendors": site_compare.VENDORS,
+        "sections": site_compare.SECTIONS,
+        "same": site_compare.same_everywhere(),
+        "checked": site_compare.CHECKED,
+        "sources": site_compare.SOURCES,
     }
 
 
@@ -361,6 +371,7 @@ def _pages(language: str, version: str) -> dict[str, tuple[str, dict]]:
                 "switch_url": features_url(other),
                 "help": _help_links(language),
                 "features": _features(),
+                "compare": _compare(),
             },
         ),
         install_url(language): (
