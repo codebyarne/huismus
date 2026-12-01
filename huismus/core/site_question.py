@@ -31,8 +31,8 @@ PROMISE = _(
 # on. Contact Form 7 finds the form by `_wpcf7`; the page is where the POST
 # goes and where Contact Form 7 would show its answer if the plugin didn't
 # send the visitor back.
-FORM_ID = 0
-PAGE_ID = 0
+FORM_ID = 3012
+PAGE_ID = 3013
 ACTION_URL = "https://www.arnekrijnsen.com/huismus-vraag/"
 
 # The form's own limits (maxlength on arnekrijnsen.com).

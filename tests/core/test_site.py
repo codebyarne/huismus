@@ -715,3 +715,9 @@ def test_the_foot_and_the_help_link_to_the_question_but_uitleg_does_not(out, lan
     assert guide.count(f'href="{question}"') == 1
     menu = guide.split('id="site-nav"')[1].split("</nav>")[0]
     assert question not in menu
+
+
+def test_the_question_form_points_at_a_real_form_on_arnekrijnsen_com():
+    """0 means the form on arnekrijnsen.com isn't there yet: the site would
+    post to nothing and say nothing (huismus-intern/wordpress/, plugin 1.8.0)."""
+    assert site_question.FORM_ID > 0 and site_question.PAGE_ID > 0

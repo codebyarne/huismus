@@ -2553,18 +2553,17 @@ msgstr "Tax advice"
 msgid ""
 "Je krijgt een persoonlijk antwoord van de maker, per mail. Meestal binnen "
 "twee werkdagen."
-msgstr ""
+msgstr "You get a personal answer from the maker, by email. Usually within two working days."
 
 msgid "Mac-app"
-msgstr ""
+msgstr "Mac app"
 
-#, fuzzy
-#| msgid "Op Windows"
+#
 msgid "Windows-app"
-msgstr "On Windows"
+msgstr "Windows app"
 
 msgid "Docker (in de browser)"
-msgstr ""
+msgstr "Docker (in your browser)"
 
 msgid "Nog niet"
 msgstr "Not yet"
@@ -9256,10 +9255,10 @@ msgid "Naar de homepage"
 msgstr "To the home page"
 
 msgid "Staat je antwoord er niet bij?"
-msgstr ""
+msgstr "Can't find your answer?"
 
 msgid "Stel een vraag"
-msgstr ""
+msgstr "Ask a question"
 
 msgid "Huismus installeer je op je Mac of pc."
 msgstr "You install Huismus on your Mac or PC."
@@ -10687,69 +10686,61 @@ msgstr "The list of work"
 msgid "Zo bouw je mee"
 msgstr "How to contribute"
 
-#, fuzzy
-#| msgid "Versturen"
+#
 msgid "Verstuurd"
-msgstr "Send"
+msgstr "Sent"
 
-#, fuzzy
-#| msgid "Iets werkt niet"
+#
 msgid "Dat lukte niet"
-msgstr "Something is broken"
+msgstr "That didn't work"
 
 msgid ""
 "Bedankt voor je vraag. Je krijgt meestal binnen twee werkdagen antwoord op "
 "het adres dat je opgaf. Kijk ook even in je spam."
-msgstr ""
+msgstr "Thanks for your question. You'll usually get an answer within two working days, at the address you gave. Check your spam folder too."
 
-#, fuzzy
-#| msgid "Naar de inhoud"
+#
 msgid "Naar de hulp"
-msgstr "Skip to the content"
+msgstr "To the help"
 
 msgid ""
 "Je vraag is niet verstuurd. Ga terug met de terugknop van je browser en "
 "probeer het later nog eens. Lukt het weer niet, mail dan naar <a "
 "href=\"mailto:hallo@mijnhuismus.nl\">hallo@mijnhuismus.nl</a>."
-msgstr ""
+msgstr "Your question wasn't sent. Go back with your browser's back button and try again later. Still not working? Email <a href=\"mailto:hallo@mijnhuismus.nl\">hallo@mijnhuismus.nl</a>."
 
 msgid "Vragen over Huismus: installeren, overstappen, hoe iets werkt."
-msgstr ""
+msgstr "Questions about Huismus: installing, switching, how something works."
 
-#, fuzzy
-#| msgid "Vraag"
+#
 msgid "Je vraag"
-msgstr "Question"
+msgstr "Your question"
 
-#, fuzzy
-#| msgid "E-mailadres"
+#
 msgid "Je e-mailadres"
-msgstr "Email address"
+msgstr "Your email address"
 
-#, fuzzy
-#| msgid "Hierop kan de appbouwer je antwoorden."
+#
 msgid "Hierop krijg je antwoord."
-msgstr "The app's maker can reply to you here."
+msgstr "We'll answer you here."
 
-#, fuzzy
-#| msgid "Hoe gebruik je Huismus?"
+#
 msgid "Waar gebruik je Huismus?"
-msgstr "How do you use Huismus?"
+msgstr "Where do you use Huismus?"
 
-#, fuzzy
-#| msgid "Naar het overzicht"
+#
 msgid "niet verplicht"
-msgstr "To the overview"
+msgstr "optional"
 
 msgid "Laat dit veld leeg"
-msgstr ""
+msgstr "Leave this field empty"
 
 msgid ""
 "Je vraag en je e-mailadres gaan via een formulier op arnekrijnsen.com per "
 "mail naar de maker. Ze komen niet op GitHub, en je adres gebruikt de maker "
 "alleen om je te antwoorden. Zet geen klantgegevens, IBAN’s of bedragen in je "
 "vraag."
-msgstr ""
+msgstr "Your question and email address go to the maker by email, through a form on arnekrijnsen.com. They don't end up on GitHub, and the maker only uses your address to answer you. Don't include customer details, IBANs or amounts."
 
 msgid ""
 "Een boekhouding heb je nodig als zzp’er. Huismus maakt hem één keer goed, "
