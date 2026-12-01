@@ -60,11 +60,11 @@ flowchart TB
     subgraph assistants
         MCP["geen modellen<br/>(MCP op /mcp)"]
     end
-    subgraph devices
-        Device["Device<br/>(apparaat met een letter)"]
-    end
     subgraph reports
         VatFiling["VatFiling<br/>(vastgelegde btw-aangifte)"]
+    end
+    subgraph demo
+        Nepdata["geen modellen<br/>(nepdata)"]
     end
     User(["Django User"])
 
@@ -96,9 +96,8 @@ uit het diagram haalt:
   apps niet van elkaar af te hangen. Een bijlage hoort bij een document óf
   een uitgave. Alleen een bonnetje uit de bonnetjesmap hoort even bij geen
   van beide, tot je er een uitgave van maakt (`expenses/inbox.py`, M20).
-- **`NumberSequence`** heeft geen relaties: één rij per reeks en soort (en per
-  jaar als de nummering jaarlijks opnieuw begint). De reeks is leeg voor het
-  hoofdapparaat en de letter van een gekoppeld apparaat (#74). Nummers deelt alleen
+- **`NumberSequence`** heeft geen relaties: één rij per soort (en per jaar
+  als de nummering jaarlijks opnieuw begint). Nummers deelt alleen
   `documents.numbering` uit; de Moneybird-import zet de teller daarnaast
   op het hoogste geïmporteerde nummer (`huismus/imports/commit.py`), zodat de
   nummering daarna doorloopt.
@@ -145,19 +144,13 @@ uit het diagram haalt:
 - **`Trip`** is een zakelijke rit (M36): datum, van, naar, doel en
   kilometers. Geen document en geen geld: wijzigen en verwijderen mag, en
   Huismus rekent geen vergoeding uit.
-- **`Device`** is een apparaat van de administratie (#74), met een letter die
-  nooit opnieuw wordt uitgedeeld (`huismus/devices/letters.py`). Het
-  hoofdapparaat is `A` en heeft geen letter in zijn nummers; een gekoppeld
-  apparaat zet zijn letter vooraan (`B-2026-0003`). Een rij blijft bestaan na
-  ontkoppelen. Welk apparaat deze installatie is, staat niet in de database
-  maar in `data/this-device.json` (`huismus/devices/identity.py`).
 - `SPEC.md` noemt ook een `AuditLog`; die bestaat nog niet.
 
 ## Wat doet welke app
 
 | App | Wat | Belangrijkste bestanden |
 | --- | --- | --- |
-| `core` | Alles wat niet bij één domein hoort: inloggen, het overzicht, back-ups (lokaal en in de cloud), de export (één ZIP met CSV's en pdf's), updates en de koppeling met de desktop-app, onboarding, hulp, nepdata, PWA. | `models.py` (`TimestampedModel`, `Attachment`), `dashboard.py`, `backup.py`, `auto_backups.py`, `cloud_backups.py`, `export.py`, `csv_files.py` (de ene CSV-vorm), `maintenance.py`, `onboarding.py`, `help.py`, `demo_history.py`, `templatetags/money.py` |
+| `core` | Alles wat niet bij één domein hoort: inloggen, het overzicht, back-ups (lokaal en in de cloud), de export (één ZIP met CSV's en pdf's), updates en de koppeling met de desktop-app, onboarding, hulp, "Probeer met nepdata", PWA. | `models.py` (`TimestampedModel`, `Attachment`), `dashboard.py`, `backup.py`, `auto_backups.py`, `cloud_backups.py`, `status_files.py` (de statusbestanden van taken op de achtergrond), `export.py`, `csv_files.py` (de ene CSV-vorm), `maintenance.py`, `onboarding.py`, `help.py`, `sample_data.py`, `templatetags/money.py` |
 | `business` | Instellingen: bedrijfsgegevens, de KOR-instellingen van de gebruiker (aan/uit, de tekst op de factuur), nummerformaten, logo, mailserver. | `models.py` (`Settings`), `topics.py`, `kor_limit.py`, `smtp.py`, `svg_sanitize.py` |
 | `contacts` | Klanten en hun contactpersonen. | `models.py`, `numbering.py` (klantnummers) |
 | `documents` | Offertes, facturen en creditnota's: bewerken, uitgeven, pdf, betalingen, mailen. Het hart van Huismus. | `totals.py`, `issuing.py`, `numbering.py`, `reopening.py`, `snapshots.py`, `quoting.py`, `drafts.py`, `pdf.py`, `mailing.py` |
@@ -167,7 +160,12 @@ uit het diagram haalt:
 | `reports` | Rapporten: jaaroverzicht, winst en verlies, btw-aangifte en opgaaf ICP, met CSV. Ze lezen alleen, behalve "Ik heb aangifte gedaan": dat legt de bedragen van een periode vast en zegt later wat er veranderd is (#377). | `year_overview.py`, `vat_return.py`, `filing.py` (vastgelegde aangiftes), `views.py` |
 | `imports` | De Moneybird-import: herkennen, inlezen, proefdraai, doorvoeren, en bewaren wat er in de export stond. | `pipeline.py`, `detect.py`, `columns.py` (waar elke kolom heen gaat), `archive.py` (ruwe rijen en de originele export), `contacts.py`, `invoices.py`, `quotes.py`, `expenses.py` (inkomende documenten → uitgaven met bonnetjes), `commit.py`, `staging.py` |
 | `assistants` | De koppeling met AI-assistenten via MCP op `/mcp`, en de pagina Instellingen → AI-assistenten. | `protocol.py`, `tools.py`, `key.py`, `views.py` |
-| `devices` | De apparaten van een administratie (#74): het hoofdapparaat en de gekoppelde apparaten, elk met een eigen letter en dus een eigen nummerreeks. Welk apparaat deze installatie is, staat in een bestand buiten de database en buiten de back-up. | `models.py` (`Device`), `identity.py` (dit apparaat), `letters.py` (de volgende letter en de controles), `series.py` (de reeks van een nummer) |
+| `bank` | Bankafschriften inlezen (CAMT, MT940, CSV), betalingen herkennen en boeken op facturen en uitgaven, saldi en privérekeningen. | `reading.py` (inlezen, boeken, terugdraaien), `matching.py`, `expense_matching.py`, `splitting.py`, `balances.py` |
+| `demo` | Nepdata: `demo_data`, de negen jaar van "Probeer met nepdata" en de browsertests, en de uitersten erbovenop. Geen modellen; geen andere app gebruikt hem, behalve `core.sample_data`. | `history.py`, `messy.py`, `receipts.py`, `einvoice.py`, `basic.py` |
+
+`huismus/ledger` is geen app maar een pakket zonder modellen: het
+grootboek dat `reports` en `bank` uit facturen, uitgaven en bankregels
+afleiden (`journal.py`, `accounts.py`, `rgs.py`, `reconciliation.py`).
 
 Welke app welke andere gebruikt (imports in de code, zonder migraties en
 tests):
@@ -175,16 +173,18 @@ tests):
 | App | Gebruikt |
 | --- | --- |
 | `contacts` | `core`, `business`, `documents` |
-| `documents` | `core`, `business`, `contacts`, `reports` (waarschuwen in een vastgelegde btw-periode) |
-| `expenses` | `core`, `documents`, `reports` (waarschuwen in een vastgelegde btw-periode) |
+| `documents` | `core`, `business`, `contacts`, `reports` (waarschuwen in een vastgelegde btw-periode), `bank` |
+| `expenses` | `core`, `business`, `documents`, `reports` (waarschuwen in een vastgelegde btw-periode), `bank`, `ledger`, `imports`, `assistants` (bonnetjes lezen) |
 | `hours` | `core`, `business`, `contacts`, `documents` |
 | `mileage` | `core`, `documents` (de afronding van een factuurregel, voor het bedrag per kilometer) |
-| `reports` | `core`, `business`, `documents`, `expenses`, `mileage` |
-| `imports` | `core`, `business`, `contacts`, `documents` |
-| `assistants` | `core`, `business`, `contacts`, `documents`, `expenses`, `reports` |
-| `devices` | `core`, `business`, `contacts`, `documents` |
-| `business` | `core`, `documents`, `reports`, `assistants` |
-| `core` | `business`, `contacts`, `documents`, `expenses`, `hours`, `mileage`, `reports`, `assistants` (overzicht, back-ups, export, nepdata, het profiel) |
+| `reports` | `core`, `business`, `documents`, `expenses`, `mileage`, `ledger` |
+| `imports` | `core`, `business`, `contacts`, `documents`, `expenses` |
+| `bank` | `core`, `business`, `documents`, `expenses`, `ledger` |
+| `ledger` | `business`, `documents`, `expenses`, `bank`, `reports` |
+| `assistants` | `core`, `business`, `contacts`, `documents`, `expenses`, `bank`, `reports` |
+| `business` | `core`, `documents`, `expenses`, `reports`, `assistants` |
+| `demo` | `core`, `business`, `contacts`, `documents`, `expenses`, `hours`, `mileage`, `bank`, `reports` |
+| `core` | `business`, `contacts`, `documents`, `expenses`, `hours`, `mileage`, `reports`, `imports`, `bank`, `ledger`, `assistants` (overzicht, back-ups, export, het profiel), `demo` (alleen `sample_data`) |
 
 Imports binnen een functie tellen mee. Er is dus geen strikte gelaagdheid,
 en er zijn kringen: `business` haalt de MCP-sleutel en de pagina

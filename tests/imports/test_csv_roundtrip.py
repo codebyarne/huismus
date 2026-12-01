@@ -16,8 +16,9 @@ from django.utils import translation
 
 from huismus.business.models import Settings
 from huismus.contacts.models import Contact
-from huismus.core import demo_history, export
+from huismus.core import export
 from huismus.core.models import Attachment
+from huismus.demo import history
 from huismus.documents.drafts import create_credit_note
 from huismus.documents.issuing import issue
 from huismus.documents.models import Document, DocumentLine, DocumentVatRow, Payment
@@ -96,11 +97,11 @@ def _write(tmp_path, content: bytes, name="export.zip"):
 
 
 def _history_settings():
-    demo_history._settings()
+    history._settings()
 
 
 def test_the_demo_history_comes_back_the_same(tmp_path):
-    content, before = _exported_and_gone(demo_history.create_history)
+    content, before = _exported_and_gone(history.create_history)
     _history_settings()
 
     run = run_import(_write(tmp_path, content), commit=True)
@@ -128,7 +129,7 @@ def test_the_demo_history_comes_back_the_same(tmp_path):
 
 
 def test_a_second_import_changes_nothing(tmp_path):
-    content, before = _exported_and_gone(demo_history.create_history)
+    content, before = _exported_and_gone(history.create_history)
     _history_settings()
     path = _write(tmp_path, content)
     run_import(path, commit=True)
@@ -143,7 +144,7 @@ def test_a_second_import_changes_nothing(tmp_path):
 
 
 def test_a_dry_run_saves_nothing(tmp_path):
-    content, _before = _exported_and_gone(demo_history.create_history)
+    content, _before = _exported_and_gone(history.create_history)
     _history_settings()
 
     run = run_import(_write(tmp_path, content), commit=False)
@@ -157,7 +158,7 @@ def test_a_dry_run_saves_nothing(tmp_path):
 
 
 def test_numbering_goes_on_after_the_highest_imported_number(tmp_path):
-    content, _before = _exported_and_gone(demo_history.create_history)
+    content, _before = _exported_and_gone(history.create_history)
     _history_settings()
     run_import(_write(tmp_path, content), commit=True)
     numbers = set(Document.objects.filter(kind="invoice").values_list("number", flat=True))
@@ -166,7 +167,7 @@ def test_numbering_goes_on_after_the_highest_imported_number(tmp_path):
         kind="invoice",
         status="draft",
         contact=Contact.objects.first(),
-        issue_date=demo_history.LAST_DAY,
+        issue_date=history.LAST_DAY,
     )
     DocumentLine.objects.create(
         document=invoice, description="Werk", quantity=1, unit_price_cents=1000

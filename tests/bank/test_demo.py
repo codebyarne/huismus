@@ -9,7 +9,7 @@ import pytest
 
 from huismus.bank import balances, demo, reading
 from huismus.bank.models import BankTransaction
-from huismus.core.demo_history import LAST_DAY, create_history
+from huismus.demo.history import LAST_DAY, create_history
 
 pytestmark = pytest.mark.django_db
 

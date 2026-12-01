@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """A made-up e-invoice (UBL 2.1, as SI-UBL 2.0 and Peppol BIS write it)
 from a made-up supplier (#378): for the demo administration
-(demo_receipts.py) and the tests of huismus/expenses/einvoice.py. Every
+(demo/receipts.py) and the tests of huismus/expenses/einvoice.py. Every
 name and number here is fictional, as CLAUDE.md's privacy rules ask."""
 
 import base64

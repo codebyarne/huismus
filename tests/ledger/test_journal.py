@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from huismus.core.demo_history import FIRST_YEAR, LAST_YEAR, create_history
+from huismus.demo.history import FIRST_YEAR, LAST_YEAR, create_history
 from huismus.documents.models import Payment
 from huismus.expenses.lines import ExpenseLineInput, create_expense
 from huismus.expenses.models import ExpenseCategory

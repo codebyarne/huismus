@@ -31,7 +31,7 @@ What's in it, so a screen always has something to show:
   an iPhone (C) without numbers yet (#74);
 - a logo, so the PDFs look like the user's own.
 
-huismus/core/demo_data.py is five documents and shows nothing about how
+huismus/demo/basic.py is five documents and shows nothing about how
 lists, filters and pagination behave with a real history. Most UI bugs only
 show up there, so the names are long and awkward on purpose. A fixed seed
 makes every run identical. Made up, like everything in demo_data:
@@ -820,7 +820,7 @@ def _expenses(rng: random.Random, first_year: int, last_day: date) -> None:
 
     # Two expenses an AI assistant filled in, still to check ("Nakijken",
     # SPEC.md M20 part 2b): one with its VAT, one without a rate yet. The
-    # receipts come from huismus/core/demo_receipts.py.
+    # receipts come from huismus/demo/receipts.py.
     add(
         last_day,
         "Bouwmarkt Noord",

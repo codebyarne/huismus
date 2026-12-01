@@ -61,7 +61,7 @@ def _restored(data_dir: Path, query: str) -> list:
 
 
 def test_the_years_move_with_the_day_given_and_nothing_lies_after_it():
-    from huismus.core.demo_history import create_history
+    from huismus.demo.history import create_history
 
     create_history(last_day=date(2031, 3, 4))
 

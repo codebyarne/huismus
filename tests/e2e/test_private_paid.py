@@ -7,7 +7,7 @@ payment recorded as Privé ontvangen on an open invoice."""
 import pytest
 from playwright.sync_api import expect
 
-from huismus.core.demo_history import LAST_DAY
+from huismus.demo.history import LAST_DAY
 from huismus.documents.models import Document, Payment
 from huismus.expenses.models import Expense
 

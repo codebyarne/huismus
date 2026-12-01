@@ -10,7 +10,7 @@ import pytest
 from lxml import etree
 
 from huismus.core import xaf
-from huismus.core.demo_history import CATEGORIES
+from huismus.demo.history import CATEGORIES
 from huismus.expenses.models import ExpenseCategory
 from huismus.ledger import rgs
 from huismus.ledger.accounts import KIND_BY_GROUP, Kind, category_account, chart, kind_of
@@ -21,7 +21,7 @@ DOCS = Path(__file__).parents[2] / "docs" / "rgs.md"
 
 
 NAMES = [
-    # The demo history's categories (huismus/core/demo_history.py).
+    # The demo history's categories (huismus/demo/history.py).
     ("Software", "WBedKanSof"),
     ("Hosting", "WBedVkkWeb"),
     ("Reiskosten", "WBedVkkRev"),

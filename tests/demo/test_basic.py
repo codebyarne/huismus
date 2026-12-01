@@ -4,7 +4,7 @@ import pytest
 
 from huismus.business.models import Settings
 from huismus.contacts.models import Contact
-from huismus.core.demo_data import create_demo_data
+from huismus.demo.basic import create_demo_data
 from huismus.documents.models import Document
 from huismus.expenses.models import Expense, ExpenseLine
 
