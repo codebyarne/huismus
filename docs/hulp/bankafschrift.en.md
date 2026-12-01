@@ -7,7 +7,8 @@ connect to your bank.
 
 ## How to import a statement
 
-1. Download a statement from your bank as **CAMT.053** or **MT940**. Below is
+1. Download a statement from your bank as **CAMT.053** or **MT940**. With a
+   personal ING account, download the **<span lang="nl">kommagescheiden CSV</span>**. Below is
    where each bank keeps it.
 2. In Huismus, go to **Bank**.
 3. Drag the file into the box, or click **Choose file**. A zip with more
@@ -172,9 +173,10 @@ This is what the banks call it themselves (checked on 20 November 2026; the
 menus are in Dutch). Choose **CAMT.053** if your bank has it, otherwise
 **MT940**.
 
-- **ING:** with a business account, in <span lang="nl">Mijn ING Zakelijk</span>. A personal ING
-  account only gives CSV and PDF. Huismus doesn't read those; record payments
-  from customers on the invoice yourself instead.
+- **ING:** with a business account, in <span lang="nl">Mijn ING Zakelijk</span>: choose CAMT.053.
+  A personal account has no CAMT.053: choose the <span lang="nl">kommagescheiden CSV</span> in
+  <span lang="nl">Mijn ING</span> instead. Don't open the file in Excel first; read it in as you
+  downloaded it.
 - **Rabobank:** **<span lang="nl">Transacties downloaden</span>** › your account › choose the
   format CAMT.053 and the period › **<span lang="nl">Downloaden</span>**. "<span lang="nl">Vanaf de laatste
   download</span>" works too.
@@ -190,4 +192,6 @@ menus are in Dutch). Choose **CAMT.053** if your bank has it, otherwise
 - **Revolut Business:** Statements › Account statement › choose your euro
   account, the period and XML (CAMT.053) › **Generate**.
 
-Huismus only reads amounts in euros.
+Huismus only reads amounts in euros. Does your bank give no CAMT.053 or MT940
+for a personal account, and it isn't ING? Then record payments from customers
+on the invoice yourself.

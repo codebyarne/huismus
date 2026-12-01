@@ -8,8 +8,9 @@ met je bank.
 
 ## Zo lees je een afschrift in
 
-1. Download bij je bank een afschrift als **CAMT.053** of **MT940**. Hieronder
-   staat per bank waar dat zit.
+1. Download bij je bank een afschrift als **CAMT.053** of **MT940**. Heb je
+   een particuliere rekening bij ING, dan download je de **kommagescheiden
+   CSV**. Hieronder staat per bank waar dat zit.
 2. Ga in Huismus naar **Bank**.
 3. Sleep het bestand naar het vak, of klik op **Bestand kiezen**. Een zip
    met meer afschriften kan ook.
@@ -176,9 +177,10 @@ Huismus bewaart elk afschrift dat je inleest. Het gaat mee in je back-ups.
 Zo heet het bij de banken zelf (nagekeken op 20 november 2026). Kies
 **CAMT.053** als je bank het heeft, anders **MT940**.
 
-- **ING:** bij een zakelijke rekening, in Mijn ING Zakelijk. Een particuliere
-  rekening bij ING geeft alleen CSV en pdf. Die leest Huismus niet; registreer
-  betalingen van klanten dan zelf op de factuur.
+- **ING:** bij een zakelijke rekening, in Mijn ING Zakelijk: kies CAMT.053.
+  Een particuliere rekening geeft geen CAMT.053: kies in Mijn ING dan de
+  kommagescheiden CSV. Open het bestand niet eerst in Excel; lees het in zoals
+  je het downloadde.
 - **Rabobank:** **Transacties downloaden** › je rekening › kies het
   downloadformaat CAMT.053 en de periode › **Downloaden**. "Vanaf de laatste
   download" kan ook.
@@ -194,4 +196,6 @@ Zo heet het bij de banken zelf (nagekeken op 20 november 2026). Kies
 - **Revolut Business:** Statements › Account statement › kies je
   euro-rekening, de periode en XML (CAMT.053) › **Generate**.
 
-Huismus leest alleen bedragen in euro's.
+Huismus leest alleen bedragen in euro's. Geeft je bank voor een particuliere
+rekening geen CAMT.053 of MT940, en is het geen ING? Registreer betalingen van
+klanten dan zelf op de factuur.
