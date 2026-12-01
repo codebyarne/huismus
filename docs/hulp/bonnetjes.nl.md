@@ -41,9 +41,11 @@ tik op de drie puntjes en kies **Scan documenten**. Dat maakt een pdf.
 **Android:** deel de foto met de app van je dienst, zoals Google Drive,
 OneDrive, Dropbox of Nextcloud, en kies de map.
 
-Huismus haalt pdf's, JPG's, PNG's en HEIC-foto's van de iPhone op, tot
+Huismus haalt pdf's, JPG's, PNG's, HEIC-foto's van de iPhone en e-facturen
+(xml) op, tot
 10 MB per bestand. Huismus bewaart een HEIC-foto als JPG. Het origineel
-staat in de map **Opgehaald**.
+staat in de map **Opgehaald**. Een e-factuur (xml) vult Huismus meteen zelf
+in als uitgave om na te kijken: zie [Een e-factuur](uitgaven.nl.md#een-e-factuur).
 
 ## Wat Huismus met het bestand doet
 

@@ -251,28 +251,23 @@ def _chose_einvoice(receipt_form) -> bool:
 
 
 def _typed(form, formset) -> bool:
-    """Whether the user filled in anything besides the receipt (the date is
-    filled in for them)."""
-    data = form.data
-    if data.get("supplier", "").strip() or data.get("description", "").strip():
-        return True
-    fields = ("description", "amount_cents", "vat_info_cents", "new_category")
-    return any(
-        data.get(f"{line.prefix}-{field}", "").strip() for line in formset.forms for field in fields
-    )
+    """Whether the user filled in anything besides the receipt: a field
+    that differs from how the page came (the date aside, which the user
+    fills in for the browser without JS)."""
+    return any(name != "date" for name in form.changed_data) or formset.has_changed()
 
 
 def _from_einvoice(request, form, formset, uploaded):
     """The e-invoice into the tray and read: on to Verwerken at the expense
     Huismus made, or at the .xml with the reason it couldn't. The fields
     typed on the page are not saved: the e-invoice wins."""
-    receipt = einvoice_expense.to_tray(uploaded, source=EINVOICE_UPLOAD)
-    outcome = einvoice_expense.fill(receipt)
+    item = einvoice_expense.take_in(uploaded, source=EINVOICE_UPLOAD)
+    if item is None:
+        messages.error(request, str(adding.RECEIPT_GONE))
+        return redirect("expenses:list")
     if _typed(form, formset):
         messages.info(request, _("Wat je zelf invulde, is niet bewaard."))
-    if outcome.expense is not None:
-        return redirect(batch.Item(batch.EXPENSE, outcome.expense.pk).url())
-    return redirect(batch.Item(batch.RECEIPT, receipt.pk).url())
+    return redirect(item.url())
 
 
 class BankLineGone(Exception):
@@ -508,10 +503,11 @@ def receipt_delete(request, pk, attachment_pk):
         # Storage delete first: if it fails, the row (and the file) stay
         # around to try again, rather than losing track of an orphaned
         # file with no Attachment row left pointing at it.
-        # An e-invoice's PDFs go with it (#378): first, while it has its pk.
-        einvoice_expense.remove_pdfs(attachment)
-        attachment.file.delete(save=False)
-        attachment.delete()
+        with transaction.atomic():
+            # An e-invoice's PDFs go with it (#378): first, while it has its pk.
+            einvoice_expense.remove_pdfs(attachment)
+            attachment.file.delete(save=False)
+            attachment.delete()
         messages.success(request, _("Bonnetje verwijderd."))
     return redirect("expenses:edit", pk=expense.pk)
 

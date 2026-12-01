@@ -42,9 +42,11 @@ tap the three dots and choose **Scan Documents**. That makes a PDF.
 **Android:** share the photo with the app of your service, such as Google
 Drive, OneDrive, Dropbox or Nextcloud, and choose the folder.
 
-Huismus picks up PDFs, JPGs, PNGs and HEIC photos from an iPhone, up to
+Huismus picks up PDFs, JPGs, PNGs, HEIC photos from an iPhone and e-invoices
+(xml), up to
 10 MB per file. Huismus keeps a HEIC photo as a JPG. The original is in the
-**Picked up** folder.
+**Picked up** folder. Huismus fills in an e-invoice (xml) at once as an
+expense to check: see [An e-invoice](uitgaven.en.md#an-e-invoice).
 
 ## What Huismus does with the file
 

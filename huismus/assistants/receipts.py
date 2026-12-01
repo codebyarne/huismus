@@ -40,7 +40,7 @@ class Reading:
 
 
 def read(attachment) -> Reading:
-    if attachment.file.name.lower().endswith(".xml"):
+    if attachment.is_xml:
         # An e-invoice: Huismus reads it itself (#378), never an AI.
         raise Unreadable()
     with attachment.file.open("rb") as file:

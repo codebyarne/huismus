@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """An expense to check, made from a supplier's e-invoice (issue #378;
-SPEC.md M41; product-owner 2026-12-01). The reading is
+SPEC.md M42; product-owner 2026-12-01). The reading is
 huismus/expenses/einvoice.py; this is what Huismus does with it, the way
 expenses.reading does with what an AI service read, without any service.
 
@@ -40,18 +40,18 @@ from weasyprint import HTML
 from huismus.business.models import Settings
 from huismus.core.models import Attachment
 
-from . import reading
-from .einvoice import REVERSE_CHARGE, NotFilled, SupplierInvoice, is_xml, read
+from . import batch, reading
+from .einvoice import REVERSE_CHARGE, NotFilled, SupplierInvoice, read
 from .lines import ExpenseLineInput, create_expense
 from .models import Expense, VatRate
 from .receipts import sha256_of
 
-# Expense.source of an expense made from an e-invoice.
-SOURCE = "e-factuur"
-# Attachment.read_by of an .xml: Huismus read it itself.
-READ_BY = "e-factuur"
-# Attachment.read_reason when Huismus can't fill an expense from it.
-NOT_FILLED = "not_einvoice"  # = reading.NOT_EINVOICE, whose sentence it has
+# Expense.source of an expense made from an e-invoice: reading counts it
+# among "n nieuwe uitgaven om na te kijken".
+SOURCE = reading.EINVOICE_SOURCE
+# Attachment.read_reason when Huismus can't fill an expense from it; reading
+# has its sentence.
+NOT_FILLED = reading.NOT_EINVOICE
 
 logger = logging.getLogger("huismus.receipts")
 
@@ -61,15 +61,14 @@ class Outcome:
     expense: Expense | None = None
     reason: str = ""  # why it stayed in the tray
     similar: Expense | None = None
+    # The .xml no longer waited in the tray when the expense was to take it:
+    # another tab made something of it meanwhile. Nothing was saved.
+    taken: bool = False
 
 
 def _read(attachment: Attachment) -> SupplierInvoice:
     with attachment.file.open("rb") as file:
         return read(file.read())
-
-
-def is_einvoice(attachment: Attachment) -> bool:
-    return is_xml(attachment.file.name)
 
 
 def pdf_source(xml: Attachment) -> str:
@@ -128,15 +127,17 @@ def _pdf_files(invoice: SupplierInvoice, xml_name: str) -> list[ContentFile]:
     return [view, *inside]
 
 
-def add_pdfs(expense: Expense, xml: Attachment) -> None:
-    """The PDFs of an .xml that is on this expense now. Nothing for any
-    other file, or an .xml Huismus can't read (it stays on its own)."""
-    if not is_einvoice(xml):
+def add_pdfs(expense: Expense, xml: Attachment, invoice: SupplierInvoice | None = None) -> None:
+    """The PDFs of an .xml that is on this expense now, from `invoice` when
+    it was read already. Nothing for any other file, or an .xml Huismus
+    can't read: that stays on its own, as the original."""
+    if not xml.is_xml:
         return
-    try:
-        invoice = _read(xml)
-    except NotFilled:
-        return
+    if invoice is None:
+        try:
+            invoice = _read(xml)
+        except NotFilled:
+            return
     for pdf in _pdf_files(invoice, xml.filename):
         Attachment.objects.create(
             expense=expense, file=pdf, kind="receipt", sha256=sha256_of(pdf), source=pdf_source(xml)
@@ -145,7 +146,7 @@ def add_pdfs(expense: Expense, xml: Attachment) -> None:
 
 def remove_pdfs(xml: Attachment) -> None:
     """The PDFs that came with this .xml go, when it leaves its expense."""
-    if not is_einvoice(xml):
+    if not xml.is_xml:
         return
     for pdf in Attachment.objects.filter(source=pdf_source(xml)):
         pdf.file.delete(save=False)
@@ -156,7 +157,6 @@ def _mark(receipt: Attachment, outcome: Outcome) -> None:
     """Read: on the expense just made, or in the tray with its reason."""
     Attachment.objects.filter(pk=receipt.pk).update(
         read_at=timezone.now(),
-        read_by=READ_BY,
         read_reason="" if outcome.expense else outcome.reason,
         read_similar=outcome.similar,
     )
@@ -183,7 +183,7 @@ def _make(invoice: SupplierInvoice, receipt: Attachment) -> Expense | None:
         if not Attachment.objects.in_tray().filter(pk=receipt.pk).update(expense=expense):
             transaction.set_rollback(True)
             return None
-        add_pdfs(expense, receipt)
+        add_pdfs(expense, receipt, invoice)
     return expense
 
 
@@ -196,24 +196,30 @@ def fill(receipt: Attachment) -> Outcome:
         logger.info("E-factuur %s niet ingevuld: %s", receipt.filename, error)
         outcome = Outcome(reason=NOT_FILLED)
     else:
-        similar = Expense.objects.filter(
-            date=invoice.issue_date, amount_cents=invoice.total_cents
-        ).first()
+        similar = (
+            Expense.objects.filter(date=invoice.issue_date, amount_cents=invoice.total_cents)
+            .order_by("pk")
+            .first()
+        )
         if similar is not None:
             outcome = Outcome(reason=reading.SIMILAR, similar=similar)
         else:
             expense = _make(invoice, receipt)
             if expense is None:
-                return Outcome(reason=NOT_FILLED)
+                return Outcome(taken=True)
             outcome = Outcome(expense=expense)
     _mark(receipt, outcome)
     return outcome
 
 
 def fill_if_einvoice(receipt: Attachment) -> Outcome | None:
-    """fill() for an .xml that just came into the tray; None for any
-    other file."""
-    return fill(receipt) if is_einvoice(receipt) else None
+    """fill() for an .xml that the receipts folder just brought into the
+    tray; None for any other file. In the administration's language: no
+    screen is there to take it from."""
+    if not receipt.is_xml:
+        return None
+    with translation.override(Settings.load().default_language):
+        return fill(receipt)
 
 
 def attach_to(expense: Expense, uploaded) -> None:
@@ -221,21 +227,24 @@ def attach_to(expense: Expense, uploaded) -> None:
     expense's fields stay as they are."""
     with transaction.atomic():
         xml = Attachment.objects.create(
-            expense=expense,
-            file=uploaded,
-            kind="receipt",
-            sha256=sha256_of(uploaded),
-            read_at=timezone.now(),
-            read_by=READ_BY,
+            expense=expense, file=uploaded, kind="receipt", sha256=sha256_of(uploaded)
         )
         add_pdfs(expense, xml)
 
 
-def to_tray(uploaded, source: str) -> Attachment:
-    """An .xml chosen on Nieuwe uitgave, into the tray to be filled from."""
-    return Attachment.objects.create(
+def take_in(uploaded, source: str) -> batch.Item | None:
+    """An .xml chosen on Nieuwe uitgave or on the phone: into the tray and
+    filled in. Where Verwerken opens: at the expense Huismus made, or at
+    the .xml with its reason; None when another tab took it meanwhile."""
+    receipt = Attachment.objects.create(
         file=uploaded, kind="receipt", sha256=sha256_of(uploaded), source=source
     )
+    outcome = fill(receipt)
+    if outcome.taken:
+        return None
+    if outcome.expense is not None:
+        return batch.Item(batch.EXPENSE, outcome.expense.pk)
+    return batch.Item(batch.RECEIPT, receipt.pk)
 
 
 # -- On the page -----------------------------------------------------------------------
@@ -257,7 +266,7 @@ def xml_of(expense: Expense) -> Attachment | None:
     )
 
 
-def reverse_charge_hint(expense: Expense, formset) -> str:
+def mark_reverse_charge_fields(expense: Expense, formset) -> str:
     """The id of the hint "Btw verlegd: …" when this expense came from an
     e-invoice and has a reverse-charge line, without the KOR; its empty VAT
     fields point at it (aria-describedby). "" otherwise."""

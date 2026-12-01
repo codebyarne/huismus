@@ -19,7 +19,6 @@ from django.utils.translation import gettext_lazy
 from huismus.core import form_messages, ordering
 from huismus.core.models import TRAY_FOLDER, Attachment
 
-from . import einvoice_expense
 from .forms import ExpenseForm, ExpenseLineFormSet
 from .lines import save_lines
 from .models import Expense, ExpenseCategory
@@ -85,8 +84,11 @@ def _take_from_tray(receipt: Attachment, expense: Expense) -> None:
     inside the transaction that saves the expense."""
     if not Attachment.objects.in_tray().filter(pk=receipt.pk).update(expense=expense):
         raise NotAdded(str(RECEIPT_GONE))
-    # An e-invoice takes its PDFs along (#378).
-    einvoice_expense.add_pdfs(expense, receipt)
+    # An e-invoice takes its PDFs along (#378). Imported here:
+    # einvoice_expense builds on reading, which builds on this module.
+    from .einvoice_expense import add_pdfs
+
+    add_pdfs(expense, receipt)
 
 
 def add_expense(
@@ -192,7 +194,9 @@ def detach_receipt(expense: Expense, receipt: Attachment) -> bool:
         if not taken.update(expense=None):
             return False
         # An e-invoice's PDFs stay with it: they go, it waits on its own.
-        einvoice_expense.remove_pdfs(receipt)
+        from .einvoice_expense import remove_pdfs
+
+        remove_pdfs(receipt)
     return True
 
 
