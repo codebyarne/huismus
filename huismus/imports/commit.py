@@ -33,7 +33,7 @@ from huismus.devices.models import MAIN_LETTER
 from huismus.documents.models import Document, DocumentLine, NumberSequence, Payment
 from huismus.documents.numbering import MAIN_SERIES, ensure_sequence_row, parse_number
 from huismus.documents.snapshots import contact_snapshot, imported_business_snapshot
-from huismus.documents.totals import LineInput, compute_totals, line_total_cents
+from huismus.documents.totals import LineInput, Totals, compute_totals, line_total_cents
 from huismus.documents.vat_snapshot import store_vat_rows
 from huismus.expenses.lines import ExpenseLineInput, create_expense, split_gross
 from huismus.expenses.models import Expense, ExpenseCategory
@@ -102,6 +102,58 @@ def _mismatch_text(document_label, number, mismatches) -> str:
         for label, stated, recomputed in mismatches
     )
     return f"{document_label % {'number': number}}: {details}"
+
+
+def total_differences(parsed, totals: Totals) -> list[tuple[str, int, int]]:
+    """(label, stated, computed) for each of subtotal, VAT and total that
+    the export states otherwise than its lines add up to: every total is
+    checked to the cent (CLAUDE.md rule 6). Shared with imports.csv_commit."""
+    return [
+        (label, stated, computed)
+        for label, stated, computed in (
+            (_("subtotaal"), parsed.stated_subtotal_cents, totals.subtotal_cents),
+            (_("btw"), parsed.stated_tax_cents, totals.tax_cents),
+            (_("totaal"), parsed.stated_total_cents, totals.total_cents),
+        )
+        if stated != computed
+    ]
+
+
+def _check_stated_totals(report, parsed, label) -> Totals:
+    """Moneybird's own totals against what the lines add up to; returns the
+    latter. A document with a discount goes under "Korting", not also as a
+    discrepancy, but with the difference to the cent (CLAUDE.md rule 6).
+    `label` is e.g. "Factuur %(number)s"."""
+    recomputed = compute_totals(parsed.lines)
+    mismatches = total_differences(parsed, recomputed)
+    if parsed.has_discount:
+        report.discounts.append(
+            _mismatch_text(label, parsed.number, mismatches)
+            if mismatches
+            else label % {"number": parsed.number}
+        )
+    elif mismatches:
+        report.discrepancies.append(_mismatch_text(label, parsed.number, mismatches))
+    return recomputed
+
+
+def create_lines(document: Document, lines) -> None:
+    """The lines as the export has them, in its order, each with its line
+    total from documents.totals (invariant 3). A line of Huismus's own
+    format may be reverse charged; Moneybird's never says so. Shared with
+    imports.csv_commit."""
+    for position, line in enumerate(lines):
+        DocumentLine.objects.create(
+            document=document,
+            position=position,
+            description=line.description,
+            quantity=line.quantity,
+            unit=line.unit,
+            unit_price_cents=line.unit_price_cents,
+            tax_rate_bp=line.tax_rate_bp,
+            reverse_charge=getattr(line, "reverse_charge", False),
+            line_total_cents=line_total_cents(line.quantity, line.unit_price_cents),
+        )
 
 
 def _contact_fields(parsed) -> dict:
@@ -241,29 +293,7 @@ def import_sales_invoices(
                 report.skipped_missing_contact.append(parsed.number)
                 continue
 
-            recomputed = compute_totals(parsed.lines)
-            mismatches = [
-                (label, stated, recomputed_value)
-                for label, stated, recomputed_value in (
-                    (_("subtotaal"), parsed.stated_subtotal_cents, recomputed.subtotal_cents),
-                    (_("btw"), parsed.stated_tax_cents, recomputed.tax_cents),
-                    (_("totaal"), parsed.stated_total_cents, recomputed.total_cents),
-                )
-                if stated != recomputed_value
-            ]
-            if parsed.has_discount:
-                # Under "Korting", not also as a discrepancy, but with the
-                # difference to the cent (CLAUDE.md rule 6).
-                label = _("Factuur %(number)s")
-                report.discounts.append(
-                    _mismatch_text(label, parsed.number, mismatches)
-                    if mismatches
-                    else label % {"number": parsed.number}
-                )
-            elif mismatches:
-                report.discrepancies.append(
-                    _mismatch_text(_("Factuur %(number)s"), parsed.number, mismatches)
-                )
+            recomputed = _check_stated_totals(report, parsed, _("Factuur %(number)s"))
 
             report.new += 1
             if parsed.number:
@@ -289,17 +319,7 @@ def import_sales_invoices(
                 external_id=parsed.external_id,
                 reference=parsed.reference,
             )
-            for position, line in enumerate(parsed.lines):
-                DocumentLine.objects.create(
-                    document=document,
-                    position=position,
-                    description=line.description,
-                    quantity=line.quantity,
-                    unit=line.unit,
-                    unit_price_cents=line.unit_price_cents,
-                    tax_rate_bp=line.tax_rate_bp,
-                    line_total_cents=line_total_cents(line.quantity, line.unit_price_cents),
-                )
+            create_lines(document, parsed.lines)
 
             document.number = parsed.number
             document.issue_date = parsed.issue_date
@@ -427,17 +447,7 @@ def _import_draft_invoice(parsed, contact, settings, totals) -> None:
         external_id=parsed.external_id,
         reference=parsed.reference,
     )
-    for position, line in enumerate(parsed.lines):
-        DocumentLine.objects.create(
-            document=document,
-            position=position,
-            description=line.description,
-            quantity=line.quantity,
-            unit=line.unit,
-            unit_price_cents=line.unit_price_cents,
-            tax_rate_bp=line.tax_rate_bp,
-            line_total_cents=line_total_cents(line.quantity, line.unit_price_cents),
-        )
+    create_lines(document, parsed.lines)
     document.subtotal_cents = totals.subtotal_cents
     document.tax_cents = totals.tax_cents
     document.total_cents = totals.total_cents
@@ -471,29 +481,7 @@ def import_quotes(parsed_quotes) -> QuoteImportReport:
                 report.skipped_missing_contact.append(parsed.number)
                 continue
 
-            recomputed = compute_totals(parsed.lines)
-            mismatches = [
-                (label, stated, recomputed_value)
-                for label, stated, recomputed_value in (
-                    (_("subtotaal"), parsed.stated_subtotal_cents, recomputed.subtotal_cents),
-                    (_("btw"), parsed.stated_tax_cents, recomputed.tax_cents),
-                    (_("totaal"), parsed.stated_total_cents, recomputed.total_cents),
-                )
-                if stated != recomputed_value
-            ]
-            if parsed.has_discount:
-                # Under "Korting", not also as a discrepancy, but with the
-                # difference to the cent (CLAUDE.md rule 6).
-                label = _("Offerte %(number)s")
-                report.discounts.append(
-                    _mismatch_text(label, parsed.number, mismatches)
-                    if mismatches
-                    else label % {"number": parsed.number}
-                )
-            elif mismatches:
-                report.discrepancies.append(
-                    _mismatch_text(_("Offerte %(number)s"), parsed.number, mismatches)
-                )
+            _check_stated_totals(report, parsed, _("Offerte %(number)s"))
 
             report.new += 1
             imported_numbers.append((parsed.issue_date, parsed.number, parsed.customer_number))
@@ -527,17 +515,7 @@ def import_quotes(parsed_quotes) -> QuoteImportReport:
                 external_id=parsed.external_id,
                 reference=parsed.reference,
             )
-            for position, line in enumerate(parsed.lines):
-                DocumentLine.objects.create(
-                    document=document,
-                    position=position,
-                    description=line.description,
-                    quantity=line.quantity,
-                    unit=line.unit,
-                    unit_price_cents=line.unit_price_cents,
-                    tax_rate_bp=line.tax_rate_bp,
-                    line_total_cents=line_total_cents(line.quantity, line.unit_price_cents),
-                )
+            create_lines(document, parsed.lines)
 
         report.numbering_note = continue_numbering(
             "quote",

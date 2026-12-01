@@ -23,15 +23,21 @@ from huismus.contacts.models import Contact, ContactPerson
 from huismus.core.models import Attachment
 from huismus.core.templatetags.money import euros
 from huismus.documents.issuing import no_vat_text_for, reverse_charge_text_for
-from huismus.documents.models import Document, DocumentLine, Payment
+from huismus.documents.models import Document, Payment
 from huismus.documents.snapshots import imported_business_snapshot
-from huismus.documents.totals import compute_totals, line_total_cents, vat_rows
+from huismus.documents.totals import compute_totals, vat_rows
 from huismus.documents.vat_snapshot import store_vat_rows
 from huismus.expenses.lines import ExpenseLineInput, create_expense
 from huismus.expenses.models import Expense
 from huismus.export.bundle import percent
 
-from .commit import category_named, continue_numbering, snapshot_as_stated
+from .commit import (
+    category_named,
+    continue_numbering,
+    create_lines,
+    snapshot_as_stated,
+    total_differences,
+)
 from .csv_parse import SOURCE, CsvDocument, CsvExpense
 
 
@@ -166,12 +172,7 @@ def _total_mismatches(parsed: CsvDocument, totals) -> list[str]:
     found = [
         _("%(label)s in het bestand € %(stated)s, volgens de regels € %(computed)s")
         % {"label": label, "stated": euros(stated), "computed": euros(computed)}
-        for label, stated, computed in (
-            (_("subtotaal"), parsed.stated_subtotal_cents, totals.subtotal_cents),
-            (_("btw"), parsed.stated_tax_cents, totals.tax_cents),
-            (_("totaal"), parsed.stated_total_cents, totals.total_cents),
-        )
-        if stated != computed
+        for label, stated, computed in total_differences(parsed, totals)
     ]
     for position, (line, computed) in enumerate(
         zip(parsed.lines, totals.line_totals_cents, strict=True), start=1
@@ -345,18 +346,7 @@ def _create(parsed: CsvDocument, contact, settings, related) -> Document:
         prices_include_vat=parsed.prices_include_vat,
         payment_link=parsed.payment_link,
     )
-    for position, line in enumerate(parsed.lines):
-        DocumentLine.objects.create(
-            document=document,
-            position=position,
-            description=line.description,
-            quantity=line.quantity,
-            unit=line.unit,
-            unit_price_cents=line.unit_price_cents,
-            tax_rate_bp=line.tax_rate_bp,
-            reverse_charge=line.reverse_charge,
-            line_total_cents=line_total_cents(line.quantity, line.unit_price_cents),
-        )
+    create_lines(document, parsed.lines)
     lines = list(document.lines.order_by("position"))
     document.number = parsed.number
     document.issue_date = parsed.issue_date
