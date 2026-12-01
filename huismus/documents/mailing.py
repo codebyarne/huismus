@@ -64,7 +64,9 @@ def default_message(document, *, reminder=False) -> tuple[str, str]:
     kind = document.kind
     values["betaallink"] = payment_link_for(document)
     if reminder:
-        # The first reminder has its own text, every next one another (#376).
+        # The first reminder has its own text, every next one another (#376),
+        # counted when the form opens: the user sends what the form shows,
+        # so a second tab or a retry after a failure changes nothing sent.
         kind = "next_reminder" if sent_reminders(document).count else "reminder"
         values["openstaand"] = money(document.outstanding_cents)
         # A link of this invoice itself likely asks for its whole amount:
