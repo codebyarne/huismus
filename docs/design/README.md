@@ -106,3 +106,9 @@ schermafbeeldingen achteraf; die zijn naslag.
 9. **KOR**: de hint `.kor-note` in de editor; de tekst zelf, die de gebruiker
    in Instellingen zet, onder elke factuur.
 10. **Totalen komen van de server**, elk formulier werkt zonder JavaScript.
+11. **Vinkje of schakelaar** (eigenaar 2026-12-01): een vinkje (`.check`) is een
+   eigenschap van het ene ding dat je invult en met **Opslaan** bewaart, zoals
+   "Privé betaald" op een uitgave. Een schakelaar (`.switch`, `role="switch"`)
+   zet een instelling aan of uit die voor de hele app geldt, zoals in
+   Instellingen. Een keuze uit een paar manieren (zoals Methode bij een betaling)
+   is een keuzelijst of `.seg`, geen van beide.
