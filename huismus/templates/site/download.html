@@ -15,9 +15,8 @@
     </div>
 </div>
 
-{% include "site/_trust_note.html" %}
-
-{% if platform == "mac" %}{% include "site/_first_open_mac.html" %}{% else %}{% include "site/_first_open_windows.html" %}{% endif %}
+{% if platform == "mac" %}{% include "site/_first_open_mac.html" %}{% else %}{% include "site/_trust_note.html" %}
+{% include "site/_first_open_windows.html" %}{% endif %}
 
 <section class="card card-pad help-text">
     <h2>{% translate "Daarna" %}</h2>

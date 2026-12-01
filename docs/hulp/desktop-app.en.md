@@ -7,9 +7,8 @@ newer.
 
 ## Opening it the first time
 
-**Mac.** Apple hasn't signed the app, so macOS won't open it the first
-time. Go to System Settings → Privacy & Security and choose **Open
-Anyway**.
+**Mac.** The app is signed and checked by Apple. The first time, your Mac
+asks whether you want to open an app from the internet. Choose **Open**.
 
 **Windows.** Install Huismus from the [Microsoft Store](https://apps.microsoft.com/detail/9NKWHBHSFMHN). Windows
 won't warn you, and the Store keeps the app up to date. Can't find Huismus in
@@ -21,7 +20,7 @@ anyway**. You don't need administrator rights to install Huismus.
 ### No "Run anyway" button, or error 4551
 
 This only applies to the installer, not to the Store. Then Smart App Control in Windows 11 is blocking the installer. It blocks apps
-that aren't signed, and Huismus isn't signed yet. It has no button to allow
+that aren't signed, and the installer isn't signed yet. It has no button to allow
 a single app. The only way to use Huismus then is to turn Smart App Control
 off:
 
