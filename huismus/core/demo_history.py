@@ -255,6 +255,7 @@ def _create(rng: random.Random, last_day: date) -> None:
     _mails(rng, last_day)
     _expenses(rng, first_year, last_day)
     _received_privately(last_day)
+    _private_account()
     _hours(rng, contacts, last_day)
     _articles(LAST_YEAR - FIRST_YEAR)
     _trips(rng, last_day)
@@ -848,6 +849,15 @@ def _expenses(rng: random.Random, first_year: int, last_day: date) -> None:
         paid_privately=True,
     )
     create_expenses(expenses)
+
+
+def _private_account() -> None:
+    """The owner's private account is marked private (#160, part 3): its
+    statement (bank.demo.demo_private_statement) shows only what fits."""
+    from huismus.bank.demo import PRIVATE_ACCOUNT
+    from huismus.bank.models import PrivateAccount
+
+    PrivateAccount.objects.create(iban=PRIVATE_ACCOUNT)
 
 
 def _received_privately(last_day: date) -> None:

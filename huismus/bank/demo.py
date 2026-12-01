@@ -20,6 +20,9 @@ from . import camt
 from .reading import open_invoices
 
 ACCOUNT = "NL91ABNA0417164300"
+# A private account that now and then gets a customer's payment (#160,
+# part 3); demo_history marks it private.
+PRIVATE_ACCOUNT = "NL44TEST0009876543"
 # What was on the account before the statement's day (#159): made up.
 OPENING_CENTS = 834_250
 
@@ -107,12 +110,41 @@ def demo_statement(booked_on: date) -> bytes:
     return _document(booked_on, balances, entries)
 
 
-def _document(booked_on: date, balances: str, entries: list[str]) -> bytes:
+def demo_private_statement(booked_on: date) -> bytes:
+    """The private account's statement: mostly private money, and one
+    payment of an open invoice that the main statement doesn't pay (#160,
+    part 3)."""
+    invoices = open_invoices()
+    if len(invoices) < 6:
+        raise ValueError("needs at least six open invoices")
+    customer_pays = invoices[-6]
+    entries = [
+        _entry(
+            customer_pays.outstanding_cents,
+            booked_on,
+            customer_pays.customer,
+            f"Factuur {customer_pays.number}",
+        ),
+        _entry(250000, booked_on, "J de Vries", "Van zakelijke rekening"),
+        _entry(8714, booked_on, "Supermarkt De Hoek", "Boodschappen", credit=False),
+        _entry(129500, booked_on, "Woonstichting Noord", "Huur december", credit=False),
+        _entry(2399, booked_on, "Streamdienst", "Abonnement", credit=False),
+    ]
+    lines = camt.read(_document(booked_on, "", entries, account=PRIVATE_ACCOUNT)).lines
+    opening = 312_040
+    balances = _balance("OPBD", opening, booked_on)
+    balances += _balance("CLBD", opening + sum(line.amount_cents for line in lines), booked_on)
+    return _document(booked_on, balances, entries, account=PRIVATE_ACCOUNT, statement_id=2)
+
+
+def _document(
+    booked_on: date, balances: str, entries: list[str], account=ACCOUNT, statement_id=1
+) -> bytes:
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <!-- Fictional statement made by Huismus for its demo data (huismus/bank/demo.py). -->
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.02"><BkToCstmrStmt>
 <GrpHdr><MsgId>HUISMUS-DEMO</MsgId><CreDtTm>{booked_on.isoformat()}T06:00:00</CreDtTm></GrpHdr>
-<Stmt><Id>HUISMUS-DEMO-1</Id><Acct><Id><IBAN>{ACCOUNT}</IBAN></Id></Acct>
+<Stmt><Id>HUISMUS-DEMO-{statement_id}</Id><Acct><Id><IBAN>{account}</IBAN></Id></Acct>
 {balances}
 {"".join(entries)}
 </Stmt></BkToCstmrStmt></Document>

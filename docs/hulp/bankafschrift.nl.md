@@ -62,6 +62,15 @@ Onder **Overgeslagen** staat ook **Privé**.
 Geld tussen twee rekeningen van je zaak, zoals naar een zakelijke
 spaarrekening, boekt Huismus nog niet. Sla die regel over.
 
+**Privérekening.** Betaalt een klant soms op je privérekening, of betaal je er
+iets voor je zaak van? Lees dat afschrift dan ook in en klik bij het saldo van
+die rekening op **Privérekening?**. Huismus toont van die rekening alleen nog
+wat bij een open factuur of uitgave past, en dat bevestig je zoals altijd. De
+factuur staat dan op Privé ontvangen, de uitgave op Privé betaald. De andere
+regels laat Huismus buiten je boekhouding en buiten het saldo van je zaak. Zet
+je het vinkje later uit, dan staan alle regels weer op Bank. De rekening op je
+facturen blijft altijd van je zaak.
+
 Wat onder **Te doen** staat, blijft op de pagina, ook als je later terugkomt.
 Op het overzicht staat het bovenaan bij **Te doen**.
 
