@@ -38,7 +38,7 @@ import logging
 import os
 import threading
 import time
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from pathlib import Path, PurePosixPath
 
@@ -49,7 +49,7 @@ from django.db import connections
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from huismus.core import auto_backups, cloud_backups, maintenance
+from huismus.core import auto_backups, background, cloud_backups, maintenance, status_files
 from huismus.core.auto_backups import FolderError
 from huismus.core.backup import RECEIPTS_FOLDER_FILE_NAME, sample_data_in_use
 from huismus.core.models import Attachment
@@ -148,17 +148,7 @@ def load() -> Status:
 
 
 def _update(**changes) -> Status:
-    with _status_lock:
-        status = load()
-        for key, value in changes.items():
-            setattr(status, key, value)
-        path = _status_path()
-        # The temporary name starts with the file's name too, so a backup
-        # written at this moment leaves it out as well.
-        temporary = path.with_name(path.name + ".tmp")
-        temporary.write_text(json.dumps(asdict(status), indent=2), encoding="utf-8")
-        temporary.replace(path)
-        return status
+    return status_files.update(_status_lock, load, _status_path(), changes)
 
 
 # -- Choosing -----------------------------------------------------------------
@@ -452,15 +442,7 @@ def fetching() -> bool:
 
 def _start(work) -> None:
     """Runs work in its own thread; tests replace this to run it at once."""
-
-    def run():
-        try:
-            work()
-        finally:
-            # A thread's own database connections stay open otherwise.
-            connections.close_all()
-
-    threading.Thread(target=run, name="huismus-receipts-now", daemon=True).start()
+    background.start(work, name="huismus-receipts-now", logger=logger, failure="Ophalen mislukt")
 
 
 def fetch_in_background() -> bool:
