@@ -118,3 +118,10 @@ def test_in_one_format_equal_lines_with_another_text_are_two_payments():
     _read(_ing(_row("10,00", "A", "huur november", iban)))
     result = _read(_ing(_row("10,00", "A", "huur december", iban)))
     assert result.new == 1
+
+
+def test_lines_without_an_iban_count_the_same_way():
+    # A cash deposit: no IBAN in either format, compared as empty to empty.
+    _read(_camt(("50.00", "Storting", "contant"), account=ACCOUNT))
+    result = _read(_ing(_row("50,00", "Storting", "STORTING"), _row("50,00", "Storting", "x")))
+    assert (result.new, result.seen_before) == (1, 1)

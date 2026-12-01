@@ -83,6 +83,15 @@ def test_the_balance_when_every_line_adds_up():
     assert balance.closing_cents == 137664
 
 
+def test_a_file_with_the_oldest_line_first_has_the_same_balance():
+    lines = (FIXTURES / "ing-particulier.csv").read_bytes().split(b"\r\n")
+    euro = lines[1:7]
+    data = b"\r\n".join([lines[0], *reversed(euro)]) + b"\r\n"
+    (balance,) = ing_csv.read(data).balances
+    assert (balance.opening_on, balance.opening_cents) == (date(2026, 11, 10), 12299)
+    assert (balance.closing_on, balance.closing_cents) == (date(2026, 11, 14), 137664)
+
+
 def test_no_balance_when_the_lines_dont_add_up():
     other = ROW.replace('"1210,00";""', '"1300,00";""').replace("20261114", "20261115")
     statement = ing_csv.read(_csv(HEADER, other, ROW))
