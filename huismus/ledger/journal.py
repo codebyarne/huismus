@@ -172,6 +172,9 @@ def _paid_through(payment_or_expense, private: set[str]) -> str:
     # A bank line comes first: its money is on the bank already. Private
     # and a bank line together can't happen (the form hides the tick, and
     # reading.link_expense refuses), but if it did, it would count once.
+    # The same rule as Payment.counts_as_private and
+    # Expense.counts_as_paid_privately, with the private IBANs read once
+    # for the whole journal instead of once per booking.
     line = getattr(payment_or_expense, "bank_transaction", None)
     if line is not None and line.account_iban in private:
         # From a private account (#160, part 3): that line isn't in the

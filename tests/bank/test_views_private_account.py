@@ -141,3 +141,92 @@ def test_in_english(client):  # noqa: F811
     page = client.get(f"/bank/rekening/{PRIVATE}/").content.decode()
     assert "Do you mostly use this account privately" in page
     assert "Private account" in page
+
+
+def test_undo_from_a_private_account_puts_the_line_under_te_doen(client):  # noqa: F811
+    invoice = _invoice(121000)
+    PrivateAccount.objects.create(iban=PRIVATE)
+    _read(_camt(("1210.00", "Klant BV", f"Factuur {invoice.number}"), account=PRIVATE))
+    line = BankTransaction.objects.get()
+    assert line.state == State.BOOKED
+
+    page = client.post(f"/bank/{line.pk}/terugdraaien/", {"terug": PAGE}, follow=True)
+
+    html = page.content.decode()
+    assert "Betaling teruggedraaid. Hij staat weer bij Te doen." in html
+    assert f'id="regel-{line.pk}"' in html.split('id="te-doen"')[1].split('id="geboekt"')[0]
+
+
+def test_the_to_do_count_leaves_hidden_lines_out(client):  # noqa: F811
+    from huismus.bank.views import to_do_count
+
+    _read(_camt(("50.00", "Oma", "verjaardag"), account=PRIVATE))
+    PrivateAccount.objects.create(iban=PRIVATE)
+    assert to_do_count() == 0
+    assert "Oma" not in client.get("/").content.decode()
+
+
+def test_the_tiles_count_in_and_out_of_what_is_shown(client):  # noqa: F811
+    """Eis 5 of the design approval: the tiles count what Bank shows; the
+    hidden line (Oma, € 50) is only in the summary sentence."""
+    invoice = _invoice(121000)
+    PrivateAccount.objects.create(iban=PRIVATE)
+    statement = _read(
+        _camt(
+            ("1210.00", "Klant BV", f"Factuur {invoice.number}"),
+            ("50.00", "Oma", "verjaardag"),
+            account=PRIVATE,
+        )
+    ).statement
+
+    page = client.get(f"{PAGE}?afschrift={statement.pk}").content.decode()
+    rapport = page.split('id="rapport"')[1][:2000]
+
+    assert "1 betaling" in rapport  # Ingelezen
+    assert "1.210,00" in rapport and "1.260,00" not in rapport  # Bij
+    assert "De andere regel van je privérekening laat Huismus buiten je boekhouding." in page
+
+
+def test_an_expense_paid_privately_is_not_proposed_for_a_private_account(client):  # noqa: F811
+    from datetime import date
+
+    from huismus.expenses.models import Expense
+
+    Expense.objects.create(
+        date=date(2026, 11, 14), supplier="Winkel", amount_cents=1234, paid_privately=True
+    )
+    PrivateAccount.objects.create(iban=PRIVATE)
+    _read(_camt(("12.34", "Winkel", "boodschappen"), account=PRIVATE).replace(b"CRDT", b"DBIT"))
+    assert "Winkel" not in client.get(PAGE).content.decode()
+
+
+def test_a_proposal_from_a_private_account_has_no_private_button(client):  # noqa: F811
+    invoice = _invoice(121000)
+    PrivateAccount.objects.create(iban=PRIVATE)
+    _read(_camt(("1000.00", "Klant BV", f"Factuur {invoice.number}"), account=PRIVATE))
+    line = BankTransaction.objects.get()
+    assert line.state == State.PROPOSED
+    page = client.get(PAGE).content.decode()
+    assert "Bevestigen" in page and f'action="/bank/{line.pk}/prive/"' not in page
+
+
+def test_an_expense_from_a_private_account_shows_paid_privately(client):  # noqa: F811
+    from datetime import date
+
+    from huismus.bank import reading
+    from huismus.expenses.models import Expense
+
+    expense = Expense.objects.create(date=date.today(), supplier="Boekhandel", amount_cents=3995)
+    _read(_camt(("39.95", "Boekhandel", "boek"), account=PRIVATE).replace(b"CRDT", b"DBIT"))
+    reading.link_expense(BankTransaction.objects.get(), expense)
+    PrivateAccount.objects.create(iban=PRIVATE)
+
+    page = client.get(f"/uitgaven/?jaar={date.today().year}").content.decode()
+
+    assert '<span class="pill no-dot">Privé betaald</span>' in page
+
+
+def test_saving_without_a_change_says_nothing(client):  # noqa: F811
+    _read(_camt(("5.00", "Iemand", "iets"), account=PRIVATE))
+    page = client.post(f"/bank/rekening/{PRIVATE}/", {}, follow=True).content.decode()
+    assert "is weer een rekening van je zaak" not in page
