@@ -35,18 +35,18 @@ import json
 import logging
 import re
 import threading
-from dataclasses import asdict, dataclass, replace
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from django.conf import settings
-from django.db import connections, transaction
+from django.db import transaction
 from django.template.defaultfilters import date as date_filter
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from huismus.assistants import receipts
 from huismus.business.models import Settings
-from huismus.core import maintenance
+from huismus.core import background, maintenance, status_files
 from huismus.core.backup import sample_data_in_use
 from huismus.core.models import Attachment
 from huismus.core.templatetags.money import money
@@ -114,15 +114,7 @@ def load() -> Status:
 
 
 def _update(**changes) -> Status:
-    with _status_lock:
-        status = load()
-        for key, value in changes.items():
-            setattr(status, key, value)
-        path = _status_path()
-        temporary = path.with_name(path.name + ".tmp")
-        temporary.write_text(json.dumps(asdict(status), indent=2), encoding="utf-8")
-        temporary.replace(path)
-        return status
+    return status_files.update(_status_lock, load, _status_path(), changes)
 
 
 def forget_failure() -> None:
@@ -468,16 +460,7 @@ def read_when_open() -> int:
 
 def _start(work) -> None:
     """Runs work in its own thread; tests replace this to run it at once."""
-
-    def run():
-        try:
-            work()
-        except Exception:
-            logger.exception("Bonnetjes lezen mislukt")
-        finally:
-            connections.close_all()
-
-    threading.Thread(target=run, name="huismus-reading", daemon=True).start()
+    background.start(work, name="huismus-reading", logger=logger, failure="Bonnetjes lezen mislukt")
 
 
 def read_in_background() -> None:

@@ -50,6 +50,7 @@ from pathlib import Path
 from django.conf import settings
 from django.utils import timezone
 
+from . import status_files
 from .backup import UPDATE_STATUS_FILE_NAME
 
 logger = logging.getLogger("huismus.updates")
@@ -165,15 +166,7 @@ def load_status() -> Status:
 
 
 def update_status(**changes) -> Status:
-    with _status_lock:
-        status = load_status()
-        for key, value in changes.items():
-            setattr(status, key, value)
-        path = _status_path()
-        temporary = path.with_name(path.name + ".tmp")
-        temporary.write_text(json.dumps(asdict(status), indent=2), encoding="utf-8")
-        temporary.replace(path)
-        return status
+    return status_files.update(_status_lock, load_status, _status_path(), changes)
 
 
 # -- Looking for a new version ------------------------------------------------

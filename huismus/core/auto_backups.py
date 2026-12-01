@@ -26,7 +26,7 @@ import sys
 import tarfile
 import threading
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -36,7 +36,7 @@ from django.db import connections
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from . import cloud_backups, maintenance
+from . import cloud_backups, maintenance, status_files
 from .backup import (
     BEFORE_SAMPLE_DATA_FILE_NAME,
     FALLBACK_DIR_NAME,
@@ -124,22 +124,8 @@ def load_status() -> Status:
     return Status(**{key: data.get(key, "") for key in Status.__dataclass_fields__})
 
 
-def _save_status(status: Status) -> None:
-    path = _status_path()
-    # The temporary name starts with STATUS_FILE_NAME too, so a backup
-    # written at this moment leaves it out as well.
-    temporary = path.with_name(path.name + ".tmp")
-    temporary.write_text(json.dumps(asdict(status), indent=2), encoding="utf-8")
-    temporary.replace(path)
-
-
 def _update_status(**changes) -> Status:
-    with _status_lock:
-        status = load_status()
-        for key, value in changes.items():
-            setattr(status, key, value)
-        _save_status(status)
-        return status
+    return status_files.update(_status_lock, load_status, _status_path(), changes)
 
 
 def chosen_folder() -> Path | None:
