@@ -59,7 +59,7 @@
                                 {% for value, text in edit_form.rgs_code.field.choices %}<option value="{{ value }}"{% if value == edit_form.rgs_code.value|default:"" %} selected{% endif %}>{{ text }}</option>{% endfor %}
                             </select>
                             {% comment %}The code for the accountant, small and grey under the list (the owner, 2026-12-01): a phone's picker can't style an option. app.js keeps it with the choice.{% endcomment %}
-                            <p class="help num" id="cat-{{ category.pk }}-rgs-code">{% translate "RGS-code:" %} <span data-rgs-code>{{ edit_form.current_rgs_code }}</span></p>
+                            <p class="help" id="cat-{{ category.pk }}-rgs-code">{% translate "RGS-code:" %} <span data-rgs-code>{{ edit_form.current_rgs_code }}</span></p>
                             <p class="help" id="cat-{{ category.pk }}-rgs-help">{{ edit_form.rgs_code.help_text }}</p>
                             {% for error in edit_form.rgs_code.errors %}<p class="error"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg>{{ error }}</p>{% endfor %}
                         </div>
