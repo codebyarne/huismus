@@ -42,11 +42,19 @@ ATTACHMENT_KIND_CHOICES = [
 ]
 
 
+# An e-invoice's file (#378): Attachment.is_xml, AttachmentQuerySet.without_xml.
+XML_SUFFIX = ".xml"
+
+
 class AttachmentQuerySet(models.QuerySet):
     def in_tray(self):
         """Receipts that wait for an expense: fetched from the receipts
         folder, nothing made of them yet (SPEC.md M20)."""
         return self.filter(document__isnull=True, expense__isnull=True, kind="receipt")
+
+    def without_xml(self):
+        """Not an e-invoice (#378): what may go to an AI (Attachment.is_xml)."""
+        return self.exclude(file__iendswith=XML_SUFFIX)
 
 
 class Attachment(TimestampedModel):
@@ -129,8 +137,9 @@ class Attachment(TimestampedModel):
 
     @property
     def is_xml(self):
-        """An e-invoice (UBL): a file to download, not to show (#378)."""
-        return self.file.name.lower().endswith(".xml")
+        """An e-invoice (UBL): a file to download, not to show, and never for
+        an AI (#378). The one test for it, with without_xml()."""
+        return self.file.name.lower().endswith(XML_SUFFIX)
 
 
 THEME_CHOICES = [

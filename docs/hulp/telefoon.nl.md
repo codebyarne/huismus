@@ -35,7 +35,7 @@ Tik op **+** en dan op **Uitgave**, of op **Nieuwe uitgave** bij Uitgaven. Je
 kiest:
 
 - **Foto maken**: de camera gaat open.
-- **Foto of bestand kiezen**: een foto uit je fotobibliotheek of een pdf.
+- **Foto of bestand kiezen**: een foto uit je fotobibliotheek, een pdf of een e-factuur (xml).
 - **Zonder bonnetje**: het gewone formulier.
 
 Huismus maakt een foto eerst kleiner, zodat hij snel verstuurd is, en bewaart

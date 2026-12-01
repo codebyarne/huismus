@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """A supplier's e-invoice (UBL 2.1, as SI-UBL 2.0 and Peppol BIS write
-it), read into what an expense needs (issue #378; SPEC.md M41).
+it), read into what an expense needs (issue #378; SPEC.md M42).
 
 What Huismus takes, all of it stated in the file, nothing computed but
 sums to check:
@@ -85,6 +85,8 @@ class SupplierInvoice:
 
 
 REVERSE_CHARGE = (VatRate.REVERSE_NL, VatRate.REVERSE_EU, VatRate.REVERSE_NON_EU)
+# The rates at which the supplier charged no VAT: their VAT amount is 0.
+NO_VAT = (VatRate.ZERO, *REVERSE_CHARGE)
 
 
 def is_xml(name: str) -> bool:
@@ -95,12 +97,17 @@ def _cents(value: str) -> int:
     """ "145.20" as 14520. A fraction of a cent, or no number, is NotFilled:
     never rounded."""
     try:
-        cents = Decimal(value) * 100
+        amount = Decimal(value)
     except InvalidOperation as error:
         raise NotFilled(value) from error
-    if not cents.is_finite() or cents != cents.to_integral_value():
+    if not amount.is_finite():
         raise NotFilled(value)
-    return int(cents)
+    # Read from the digits themselves, never through a Decimal context,
+    # which would round a long number: past the cents only zeros.
+    _sign, digits, exponent = amount.as_tuple()
+    if exponent < -2 and any(digits[exponent + 2 :]):
+        raise NotFilled(value)
+    return int(amount.scaleb(2))
 
 
 def _amount(element, *path) -> int:
@@ -112,7 +119,15 @@ def _amount(element, *path) -> int:
 
 def _rate(category, supplier_country: str) -> str:
     """The VAT rate of an expense line for a UBL tax category (UNCL5305),
-    or NotFilled for one Huismus doesn't know."""
+    or NotFilled for one Huismus doesn't know. The categories are the ones
+    Huismus writes itself (documents/ubl.py, SPEC.md M39, with its sources
+    in docs/invoice-requirements.md, "E-factuur (UBL)"): S with its rate;
+    Z, E, G and O are each "no VAT charged" (zero rated, exempt, export,
+    outside the scope), which the expense's "0% of geen btw" holds without
+    telling them apart; AE and K are reverse charge, and which of Huismus's
+    three follows from where the supplier is, as the VAT return asks it
+    (2a for a supplier in the Netherlands, 4b in the EU, 4a outside;
+    docs/belastingregels.md, section 4)."""
     code = text(category, "ID").upper()
     percent = text(category, "Percent") or "0"
     try:
@@ -192,7 +207,7 @@ def read(content: bytes) -> SupplierInvoice:
         raise NotFilled("xml") from error
     if root.tag.rsplit("}", 1)[-1] != "Invoice":
         raise NotFilled(root.tag)
-    if (text(root, "InvoiceTypeCode") or "380") not in INVOICE_TYPES:
+    if text(root, "InvoiceTypeCode") not in INVOICE_TYPES:
         raise NotFilled(text(root, "InvoiceTypeCode"))
     if text(root, "DocumentCurrencyCode").upper() != "EUR":
         raise NotFilled(text(root, "DocumentCurrencyCode"))
@@ -209,10 +224,14 @@ def read(content: bytes) -> SupplierInvoice:
     rounding = text(totals, "PayableRoundingAmount")
     if rounding and _cents(rounding) != 0:
         raise NotFilled("PayableRoundingAmount")
-    tax_total = child(root, "TaxTotal")
-    if (child(tax_total, "TaxAmount") is None) or (
-        child(tax_total, "TaxAmount").get("currencyID", "EUR").upper() != "EUR"
-    ):
+    # One TaxTotal, in euro: a second one is the VAT in another currency
+    # (BT-111), and then which is which would have to be chosen.
+    tax_totals = children(root, "TaxTotal")
+    if len(tax_totals) != 1:
+        raise NotFilled("TaxTotal")
+    tax_total = tax_totals[0]
+    vat_element = child(tax_total, "TaxAmount")
+    if vat_element is None or vat_element.get("currencyID", "EUR").upper() != "EUR":
         raise NotFilled("TaxTotal")
     lines = _items(root, country)
     groups = []
@@ -229,12 +248,21 @@ def read(content: bytes) -> SupplierInvoice:
         )
     if not groups or len({group.rate for group in groups}) != len(groups):
         raise NotFilled("TaxSubtotal")
+    if any(group.rate in NO_VAT and group.vat_cents != 0 for group in groups):
+        # 0%, exempt or reverse charge with VAT on it: the file contradicts itself.
+        raise NotFilled("TaxAmount at 0%")
     vat_cents = _amount(tax_total, "TaxAmount")
+    exclusive_cents = _amount(totals, "TaxExclusiveAmount")
     total_cents = _amount(totals, "TaxInclusiveAmount")
-    # The checks: the breakdown adds up to what the invoice says.
+    # The checks, the rules EN 16931 sets for an invoice: every total the
+    # file states follows from the parts, so no number has to be chosen.
+    if lines and sum(item.net_cents for item in lines) != _amount(totals, "LineExtensionAmount"):
+        raise NotFilled("LineExtensionAmount")
+    if sum(group.amount_cents - group.vat_cents for group in groups) != exclusive_cents:
+        raise NotFilled("TaxExclusiveAmount")
     if sum(group.vat_cents for group in groups) != vat_cents:
         raise NotFilled("TaxAmount")
-    if sum(group.amount_cents for group in groups) != total_cents:
+    if exclusive_cents + vat_cents != total_cents:
         raise NotFilled("TaxInclusiveAmount")
     return SupplierInvoice(
         number=number,

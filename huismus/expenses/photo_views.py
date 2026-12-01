@@ -53,13 +53,10 @@ def photo_upload(request):
     uploaded = form.cleaned_data["file"]
     if einvoice.is_xml(uploaded.name):
         # An e-invoice (#378): Huismus fills it in, on to Verwerken.
-        receipt = einvoice_expense.to_tray(uploaded, source=SOURCE)
-        outcome = einvoice_expense.fill(receipt)
-        item = (
-            batch.Item(batch.EXPENSE, outcome.expense.pk)
-            if outcome.expense
-            else batch.Item(batch.RECEIPT, receipt.pk)
-        )
+        item = einvoice_expense.take_in(uploaded, source=SOURCE)
+        if item is None:
+            messages.error(request, str(RECEIPT_GONE))
+            return _go(request, reverse("expenses:list"))
         return _go(request, item.url())
     receipt = Attachment.objects.create(
         file=uploaded, kind="receipt", sha256=sha256_of(uploaded), source=SOURCE

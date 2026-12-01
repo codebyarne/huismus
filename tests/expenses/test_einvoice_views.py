@@ -192,3 +192,12 @@ def test_with_the_kor_no_reverse_charge_hint(logged_in):
     expense = Expense.objects.get()
     page = logged_in.get(batch.Item(batch.EXPENSE, expense.pk).url()).content.decode()
     assert "Btw verlegd: op de e-factuur staat geen btw." not in page
+
+
+@pytest.mark.parametrize(("language", "anchor"), [("nl", "btw-verlegd"), ("en", "reverse-charge")])
+def test_the_help_has_the_anchor_verwerken_links_to(logged_in, language, anchor):
+    from django.utils import translation
+
+    with translation.override(language):
+        page = logged_in.get(reverse("help:page", args=["uitgaven"]), HTTP_ACCEPT_LANGUAGE=language)
+    assert f'id="{anchor}"' in page.content.decode()

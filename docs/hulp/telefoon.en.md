@@ -35,7 +35,7 @@ Tap **+** and then **Expense**, or **New expense** under Expenses. You
 choose:
 
 - **Take a photo**: the camera opens.
-- **Choose a photo or file**: a photo from your library or a PDF.
+- **Choose a photo or file**: a photo from your library, a PDF or an e-invoice (xml).
 - **Without a receipt**: the ordinary form.
 
 Huismus first makes a photo smaller, so it is sent quickly, and keeps it at

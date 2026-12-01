@@ -66,6 +66,20 @@ def _one_more_line(request, instance):
     return ExpenseLineFormSet(data, instance=instance, prefix="lines")
 
 
+def _einvoice_context(expense, tray_receipt) -> dict:
+    """What Verwerken shows of an e-invoice (#378): the supplier for the
+    notice, whether a line still needs its category, and the .xml to show
+    below the receipt (of the expense, or the receipt from the tray itself)."""
+    if expense is None:
+        return {"einvoice_xml": tray_receipt if tray_receipt.is_xml else None}
+    from_einvoice = expense.source == einvoice_expense.SOURCE
+    return {
+        "einvoice_supplier": expense.supplier if from_einvoice else "",
+        "needs_category": from_einvoice and expense.lines.filter(category=None).exists(),
+        "einvoice_xml": einvoice_expense.xml_of(expense),
+    }
+
+
 @login_required
 def process_item(request, kind, pk):
     if kind not in (batch.EXPENSE, batch.RECEIPT):
@@ -99,7 +113,7 @@ def process_item(request, kind, pk):
         }
 
     form, formset, _upload = bind_forms(request, instance, upload=False)
-    reverse_hint = einvoice_expense.reverse_charge_hint(expense, formset) if expense else ""
+    reverse_hint = einvoice_expense.mark_reverse_charge_fields(expense, formset) if expense else ""
     if request.method == "POST":
         if "regel_toevoegen" in request.POST:
             formset = _one_more_line(request, instance)
@@ -141,13 +155,7 @@ def process_item(request, kind, pk):
             "read_by": reading.read_by(expense) if expense else "",
             # An expense from an e-invoice (#378): its own notice, the .xml
             # below the receipt, and the hint at a reverse-charge line.
-            "einvoice_supplier": (
-                expense.supplier if expense and expense.source == einvoice_expense.SOURCE else ""
-            ),
-            "needs_category": bool(expense) and expense.lines.filter(category=None).exists(),
-            "einvoice_xml": einvoice_expense.xml_of(expense)
-            if expense
-            else (tray_receipt if tray_receipt.is_xml else None),
+            **_einvoice_context(expense, tray_receipt),
             "reverse_hint": reverse_hint,
             "reverse_help_url": help.url(
                 "uitgaven", "#reverse-charge" if get_language() == "en" else "#btw-verlegd"

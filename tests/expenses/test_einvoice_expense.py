@@ -253,3 +253,27 @@ def test_the_readable_pdf_says_verlegd_for_reverse_charge():
     text = PdfReader(BytesIO(einvoice_expense.readable_pdf(read(xml)))).pages[0].extract_text()
     assert "verlegd" in text
     assert "(UBL)" not in text
+
+
+def test_the_amount_in_like_an_expense_never_wraps():
+    """Design #378, point 7: "(€ 145,20)" stays on one line on a phone."""
+    create_expense(
+        [ExpenseLineInput("Hosting", 14520, 2520, None, VatRate.HIGH)],
+        date=datetime.date(2026, 11, 20),
+    )
+    receipt = _tray(invoice())
+    einvoice_expense.fill(receipt)
+    receipt.refresh_from_db()
+    assert "€\u00a0145,20" in reading.reason_sentence(receipt)
+
+
+def test_from_the_folder_in_the_administrations_language():
+    from django.utils import translation
+
+    settings = Settings.load()
+    settings.default_language = "en"
+    settings.save()
+    receipt = _tray(invoice())
+    with translation.override("nl"):
+        expense = einvoice_expense.fill_if_einvoice(receipt).expense
+    assert expense.description == "Invoice F-2026-0815"

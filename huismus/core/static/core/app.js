@@ -324,10 +324,13 @@ document.addEventListener("change", (event) => {
   const input = event.target;
   if (!input.matches?.("input[type=file][data-einvoice-submit]")) return;
   if (![...input.files].some((file) => file.name.toLowerCase().endsWith(".xml"))) return;
-  const button = input.form.querySelector("button[type=submit].btn-primary");
-  // The e-invoice fills in the fields: the empty required ones don't stop it.
+  // The form's own submit button, for its busy state.
+  const button = input.form.querySelector("button[type=submit]:not([name])");
+  // The e-invoice fills in the fields: the empty required ones don't stop
+  // it. Only for this send: requestSubmit() checks them before it returns.
   input.form.noValidate = true;
   input.form.requestSubmit(button);
+  input.form.noValidate = false;
 });
 for (const type of ["dragenter", "dragover", "dragleave", "drop"]) {
   document.addEventListener(type, (event) => {

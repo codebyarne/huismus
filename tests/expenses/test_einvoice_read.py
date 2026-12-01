@@ -106,6 +106,13 @@ def test_lines_for_the_readable_view():
         # A credit note: not in this step (product-owner, #378).
         invoice(root="CreditNote", type_code="381"),
         invoice(type_code="381"),
+        # No type: an invoice must say what it is.
+        invoice(type_code=""),
+        # Two VAT totals: the second in another currency.
+        invoice(
+            subtotals=subtotal("120.00", "25.20")
+            + '</cac:TaxTotal><cac:TaxTotal><cbc:TaxAmount currencyID="USD">27.00</cbc:TaxAmount>'
+        ),
         invoice(currency="USD"),
         # A rate Huismus doesn't know.
         invoice(
@@ -131,6 +138,29 @@ def test_lines_for_the_readable_view():
         invoice(issue_date="20-11-2026"),
         invoice(subtotals=""),
         invoice(supplier=""),
+        # 0% with VAT on it: the file contradicts itself.
+        invoice(
+            lines=line("Boek", "100.00", category="Z", percent="0"),
+            subtotals=subtotal("100.00", "5.00", category="Z", percent="0"),
+            tax_total="5.00",
+            exclusive="100.00",
+            inclusive="105.00",
+        ),
+        # Reverse charge with VAT on it.
+        invoice(
+            country="DE",
+            lines=line("Dienst", "100.00", category="AE", percent="0"),
+            subtotals=subtotal("100.00", "21.00", category="AE", percent="0"),
+            tax_total="21.00",
+            exclusive="100.00",
+            inclusive="121.00",
+        ),
+        # The lines don't add up to their total.
+        invoice(lines=line("Webhosting 2027", "100.00") + line("Domeinnaam", "25.00")),
+        # The total without VAT isn't the breakdown's.
+        invoice(exclusive="119.00"),
+        # Too many digits for a cent: never rounded by the context.
+        invoice(subtotals=subtotal("120.00000000000000000000000000001", "25.20")),
         # Rounded to pay: the expense is the total, so never guessed.
         invoice(rounding="0.01"),
         # The VAT in another currency (BT-111).

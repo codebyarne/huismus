@@ -711,7 +711,7 @@ RECEIPT_GONE = adding.RECEIPT_GONE
 def _tray_receipts():
     """The receipts that wait for an expense, without an e-invoice (.xml):
     Huismus reads that itself, and never hands one to an AI (#378)."""
-    return Attachment.objects.in_tray().exclude(file__iendswith=".xml")
+    return Attachment.objects.in_tray().without_xml()
 
 
 def _tray_receipt(pk) -> Attachment:
