@@ -1,0 +1,30 @@
+{% load i18n %}{% comment %}A line that waits, folded so a long list stays calm (owner 2026-12-01, #160): the line itself opens its choices (.line-fold), with one button on the right. Without a proposal that is Verwerken. With one it is Meer, next to Bevestigen, the same pattern; the proposal shows under the line. A <details>, so it works without JS. Expects `line`, `item` and `here`.{% endcomment %}
+<details class="line-fold"{% if item.proposal %} style="flex:1 1 24rem"{% endif %}>
+    <summary>
+        {% include "bank/_line.html" %}
+        <span class="btn {% if item.proposal %}btn-ghost{% else %}btn-secondary{% endif %} btn-sm">{% if item.proposal %}{% translate "Meer" %}{% else %}{% translate "Verwerken" %}{% endif %}<svg class="i i-sm chev" aria-hidden="true"><use href="#chevron-down"></use></svg></span>
+        {% if item.proposal %}{% include "bank/_proposal.html" %}{% endif %}
+        {% if item.several_numbers %}<p class="small muted" style="flex-basis:100%;margin:0" data-meer-facturen>{% translate "Deze betaling noemt meer dan één factuur. Registreer hem dan zelf op elke factuur en sla hem hier over." %}</p>{% endif %}
+        {% if item.same_amount %}<p class="small muted" style="flex-basis:100%;margin:0" data-zelfde-bedrag>{% translate "Er is al een uitgave met dit bedrag. Is het die? Kies hem dan en boek." %}</p>{% endif %}
+    </summary>
+    <div class="line-fold-panel">
+        {% comment %}The same three rows on both sides (owner 2026-12-01): the main choice, then Privé and Overslaan, then (money out only) the other way as a small link. What fits decides the main choice: nothing with the amount, make the expense; an expense with the amount, or money in, pick it.{% endcomment %}
+        {% if line.is_outgoing and not item.proposal and not item.same_amount %}
+        <div class="row" style="gap:var(--s-2);flex-wrap:wrap">{% include "bank/_make_expense.html" %}</div>
+        {% elif line.is_outgoing %}
+        <div class="row" style="gap:var(--s-2);flex-wrap:wrap">{% include "bank/_choose_expense.html" %}</div>
+        {% else %}
+        {% include "bank/_choose.html" %}
+        {% endif %}
+        <div class="row" style="gap:var(--s-2);flex-wrap:wrap">{% include "bank/_private.html" %}{% include "bank/_skip.html" %}</div>
+        {% if line.is_outgoing and not item.proposal %}{% if item.same_amount %}
+        <a class="small" href="{% url 'expenses:create' %}?afschrijving={{ line.pk }}&amp;terug={{ here|urlencode }}">{% translate "Of maak een nieuwe uitgave" %}</a>
+        {% else %}
+        <details>
+            <summary class="small" style="cursor:pointer">{% translate "Of kies een uitgave die er al is" %}</summary>
+            <div class="row" style="gap:var(--s-2);flex-wrap:wrap;margin-top:var(--s-2)">{% include "bank/_choose_expense.html" %}</div>
+        </details>
+        {% endif %}{% endif %}
+    </div>
+</details>
+{% if item.proposal %}<form method="post" action="{% url 'bank:confirm' line.pk %}" style="margin-left:auto;align-self:flex-start">{% csrf_token %}<input type="hidden" name="terug" value="{{ here }}"><button type="submit" class="btn btn-primary btn-sm">{% translate "Bevestigen" %}</button></form>{% endif %}

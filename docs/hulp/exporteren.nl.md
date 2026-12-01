@@ -70,13 +70,14 @@ je bij de categorie koos (zie [Categorieën](uitgaven.nl.md#categorieen)).
 
 Wat er niet in staat, omdat Huismus het niet bijhoudt:
 
-- je eigen vermogen en wat je privé opnam of stortte;
+- je eigen vermogen, en wat je privé opnam of stortte zonder bankregel;
 - investeringen en afschrijving;
 - of je een uitgave privé betaalde: een uitgave staat tegenover de bank.
 
 Las je bankafschriften in, dan staat elke rekening er met zijn saldo in, zoals
 op het afschrift. Een bankregel die je oversloeg of die Huismus niet herkende,
-staat op **Bankregels nog te verwerken**.
+staat op **Bankregels nog te verwerken**. Een bankregel die je **Privé**
+noemde, staat op **Privé-opnamen** of **Privé-stortingen**.
 
 Aan het begin van het jaar staan alleen wat klanten je toen nog moesten
 betalen en je banksaldo. Het bedrag ertegenover staat op **Beginbalans, nog in te delen**;

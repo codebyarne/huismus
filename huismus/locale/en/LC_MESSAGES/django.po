@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 07:35+0100\n"
+"POT-Creation-Date: 2026-12-01 08:57+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -465,6 +465,9 @@ msgstr "open"
 msgid "overgeslagen"
 msgstr "skipped"
 
+msgid "privé"
+msgstr "private"
+
 msgid "rekening"
 msgstr "account"
 
@@ -645,6 +648,9 @@ msgstr "Payment recorded on invoice %(number)s."
 msgid "Afschrijving geboekt bij de uitgave."
 msgstr "Payment recorded on the expense."
 
+msgid "Teruggedraaid. De betaling wacht weer op je."
+msgstr "Undone. The payment is waiting for you again."
+
 msgid ""
 "Koppeling teruggedraaid. De uitgave blijft staan en de afschrijving staat "
 "weer bij Te doen."
@@ -652,6 +658,15 @@ msgstr "Link undone. The expense stays, and the payment is back under To do."
 
 msgid "Betaling teruggedraaid. Hij staat weer bij Te doen."
 msgstr "Payment undone. It's back under To do."
+
+msgid "Deze regel was al verwerkt."
+msgstr "This line was handled already."
+
+msgid "Afschrijving geboekt als privé-opname."
+msgstr "Payment booked as a private withdrawal."
+
+msgid "Bijschrijving geboekt als privéstorting."
+msgstr "Payment booked as a private deposit."
 
 msgid "Ja"
 msgstr "Yes"
@@ -4980,14 +4995,57 @@ msgstr "%(open)s open"
 msgid "Boeken"
 msgstr "Record"
 
-msgid "Overslaan"
-msgstr "Skip"
-
 msgid "Kies een uitgave…"
 msgstr "Pick an expense…"
 
+msgid "Meer"
+msgstr "More"
+
+msgid ""
+"Deze betaling noemt meer dan één factuur. Registreer hem dan zelf op elke "
+"factuur en sla hem hier over."
+msgstr ""
+"This payment mentions more than one invoice. Record it on each invoice "
+"yourself and skip it here."
+
+msgid "Er is al een uitgave met dit bedrag. Is het die? Kies hem dan en boek."
+msgstr ""
+"There's already an expense with this amount. If it's that one, pick it and "
+"record it."
+
+msgid "Of maak een nieuwe uitgave"
+msgstr "Or make a new expense"
+
+msgid "Of kies een uitgave die er al is"
+msgstr "Or pick an expense that is already there"
+
+msgid "Bevestigen"
+msgstr "Confirm"
+
 msgid "Uitgave maken"
 msgstr "Create expense"
+
+msgid "Privé"
+msgstr "Private"
+
+#, python-format
+msgid "Uitgave van %(date)s · %(supplier)s · %(amount)s"
+msgstr "Expense of %(date)s · %(supplier)s · %(amount)s"
+
+msgid "Bij deze uitgave mist het bonnetje."
+msgstr "This expense has no receipt yet."
+
+#, python-format
+msgid "Factuur %(number)s · %(customer)s · open %(open)s"
+msgstr "Invoice %(number)s · %(customer)s · %(open)s open"
+
+#, python-format
+msgid "%(amount)s meer dan er open staat."
+msgstr "%(amount)s more than is open."
+
+#, python-format
+msgid "%(amount)s minder dan er open staat. De rest blijft open."
+msgstr "%(amount)s less than is open. The rest stays open."
 
 msgid "Sleep je bankafschrift hierheen"
 msgstr "Drag your bank statement here"
@@ -5013,6 +5071,9 @@ msgstr "Out · expense"
 
 msgid "Bij · factuur"
 msgstr "In · invoice"
+
+msgid "Overslaan"
+msgstr "Skip"
 
 msgid "Zo haal je je afschrift bij de bank"
 msgstr "How to get your statement from the bank"
@@ -5100,46 +5161,6 @@ msgstr "To do"
 msgid "passen bij je facturen of uitgaven. Klopt het?"
 msgstr "fit your invoices or expenses. Is that right?"
 
-#, python-format
-msgid "Uitgave van %(date)s · %(supplier)s · %(amount)s"
-msgstr "Expense of %(date)s · %(supplier)s · %(amount)s"
-
-msgid "Bij deze uitgave mist het bonnetje."
-msgstr "This expense has no receipt yet."
-
-msgid "Bevestigen"
-msgstr "Confirm"
-
-msgid "Andere uitgave"
-msgstr "Other expense"
-
-msgid "Er is al een uitgave met dit bedrag. Is het die? Kies hem dan en boek."
-msgstr ""
-"There's already an expense with this amount. If it's that one, pick it and "
-"record it."
-
-#, python-format
-msgid "Factuur %(number)s · %(customer)s · open %(open)s"
-msgstr "Invoice %(number)s · %(customer)s · %(open)s open"
-
-#, python-format
-msgid "%(amount)s meer dan er open staat."
-msgstr "%(amount)s more than is open."
-
-#, python-format
-msgid "%(amount)s minder dan er open staat. De rest blijft open."
-msgstr "%(amount)s less than is open. The rest stays open."
-
-msgid "Andere factuur"
-msgstr "Other invoice"
-
-msgid ""
-"Deze betaling noemt meer dan één factuur. Registreer hem dan zelf op elke "
-"factuur en sla hem hier over."
-msgstr ""
-"This payment mentions more than one invoice. Record it on each invoice "
-"yourself and skip it here."
-
 msgid "Alles wat bij je facturen of uitgaven past, is geboekt."
 msgstr "Everything that fits your invoices or expenses is recorded."
 
@@ -5148,6 +5169,12 @@ msgstr "Recorded"
 
 msgid "kun je terugdraaien"
 msgstr "you can undo these"
+
+msgid "Privé-opname"
+msgstr "Private withdrawal"
+
+msgid "Privéstorting"
+msgstr "Private deposit"
 
 #, python-format
 msgid "Uitgave · %(name)s"
@@ -5163,13 +5190,9 @@ msgid "privé, of nog geen uitgave"
 msgstr "private, or no expense yet"
 
 msgid ""
-"Privé, of geld naar je spaarrekening? Dan laat je het hier staan. Zakelijk "
-"betaald, maar nog geen uitgave in Huismus? Maak er dan een uitgave van. Is "
-"het een betaling van een klant? Kies dan de factuur."
-msgstr ""
-"Private, or money to your savings account? Then leave it here. Paid for your "
-"business, but no expense in Huismus yet? Then make it an expense. Is it a "
-"customer's payment? Then pick the invoice."
+"Hoort een regel toch bij je administratie, of is het privé? Klik op "
+"Verwerken."
+msgstr "Does a line belong in your records after all, or is it private? Click Process."
 
 msgid "Bij of af"
 msgstr "In or out"
@@ -5188,9 +5211,6 @@ msgstr "In (%(count)s)"
 msgctxt "bank"
 msgid "Af (%(count)s)"
 msgstr "Out (%(count)s)"
-
-msgid "Als factuurbetaling markeren"
-msgstr "Mark as invoice payment"
 
 #, python-format
 msgid "Toon meer (%(count)s nog)"
@@ -5238,9 +5258,6 @@ msgstr "Log out"
 
 msgid "Nieuw"
 msgstr "New"
-
-msgid "Meer"
-msgstr "More"
 
 msgid "Rit"
 msgstr "Trip"
@@ -10623,6 +10640,24 @@ msgstr ""
 "Huismus is made in the Netherlands by Arne Krijnsen. You can read about him "
 "and his other work on <a href=\"https://www.arnekrijnsen.com\">arnekrijnsen."
 "com</a>."
+
+#~ msgid "Andere uitgave"
+#~ msgstr "Other expense"
+
+#~ msgid "Andere factuur"
+#~ msgstr "Other invoice"
+
+#~ msgid ""
+#~ "Privé, of geld naar je spaarrekening? Dan laat je het hier staan. "
+#~ "Zakelijk betaald, maar nog geen uitgave in Huismus? Maak er dan een "
+#~ "uitgave van. Is het een betaling van een klant? Kies dan de factuur."
+#~ msgstr ""
+#~ "Private, or money to your savings account? Then leave it here. Paid for "
+#~ "your business, but no expense in Huismus yet? Then make it an expense. Is "
+#~ "it a customer's payment? Then pick the invoice."
+
+#~ msgid "Als factuurbetaling markeren"
+#~ msgstr "Mark as invoice payment"
 
 #~ msgid "Huismus op je telefoon via je eigen wifi"
 #~ msgstr "Huismus on your phone over your own Wi-Fi"

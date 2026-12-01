@@ -492,6 +492,12 @@ def undo(line: BankTransaction):
     line = BankTransaction.objects.select_for_update().get(pk=line.pk)
     if not line.can_undo:
         raise ValueError("nothing to undo")
+    if line.is_private:
+        # Nothing was booked on an invoice or expense: the line waits again,
+        # its proposal (if it had one) as the first choice.
+        line.state = State.OPEN
+        line.save(update_fields=["state", "updated_at"])
+        return line
     if line.expense_id is not None:
         # Money out: only the link goes, the expense stays.
         line.proposed_expense = line.expense
@@ -515,6 +521,20 @@ def skip(line: BankTransaction):
     if line.state not in (State.PROPOSED, State.OPEN):
         raise ValueError("not waiting")
     line.state = State.SKIPPED
+    line.save(update_fields=["state", "updated_at"])
+    return line
+
+
+@transaction.atomic
+def mark_private(line: BankTransaction):
+    """The user says a line that waits (a proposal or open) or was skipped
+    is private money (#160). The
+    ledger books it as a private withdrawal or deposit; nothing else in
+    Huismus changes."""
+    line = BankTransaction.objects.select_for_update().get(pk=line.pk)
+    if line.state not in (State.PROPOSED, State.OPEN, State.SKIPPED):
+        raise ValueError("not waiting")
+    line.state = State.PRIVATE
     line.save(update_fields=["state", "updated_at"])
     return line
 

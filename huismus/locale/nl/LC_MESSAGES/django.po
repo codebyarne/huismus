@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 07:35+0100\n"
+"POT-Creation-Date: 2026-12-01 08:57+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -431,6 +431,9 @@ msgstr "open"
 msgid "overgeslagen"
 msgstr ""
 
+msgid "privé"
+msgstr ""
+
 msgid "rekening"
 msgstr "rekening"
 
@@ -599,6 +602,9 @@ msgstr "Betaling geboekt op factuur %(number)s."
 msgid "Afschrijving geboekt bij de uitgave."
 msgstr ""
 
+msgid "Teruggedraaid. De betaling wacht weer op je."
+msgstr ""
+
 msgid ""
 "Koppeling teruggedraaid. De uitgave blijft staan en de afschrijving staat "
 "weer bij Te doen."
@@ -606,6 +612,15 @@ msgstr ""
 
 msgid "Betaling teruggedraaid. Hij staat weer bij Te doen."
 msgstr "Betaling teruggedraaid. Hij staat weer bij Te doen."
+
+msgid "Deze regel was al verwerkt."
+msgstr ""
+
+msgid "Afschrijving geboekt als privé-opname."
+msgstr ""
+
+msgid "Bijschrijving geboekt als privéstorting."
+msgstr ""
 
 msgid "Ja"
 msgstr ""
@@ -4674,14 +4689,55 @@ msgstr "open %(open)s"
 msgid "Boeken"
 msgstr "Boeken"
 
-msgid "Overslaan"
-msgstr ""
-
 msgid "Kies een uitgave…"
 msgstr ""
 
+msgid "Meer"
+msgstr ""
+
+msgid ""
+"Deze betaling noemt meer dan één factuur. Registreer hem dan zelf op elke "
+"factuur en sla hem hier over."
+msgstr ""
+"Deze betaling noemt meer dan één factuur. Registreer hem dan zelf op elke "
+"factuur en sla hem hier over."
+
+msgid "Er is al een uitgave met dit bedrag. Is het die? Kies hem dan en boek."
+msgstr ""
+
+msgid "Of maak een nieuwe uitgave"
+msgstr ""
+
+msgid "Of kies een uitgave die er al is"
+msgstr ""
+
+msgid "Bevestigen"
+msgstr "Bevestigen"
+
 msgid "Uitgave maken"
 msgstr ""
+
+msgid "Privé"
+msgstr ""
+
+#, python-format
+msgid "Uitgave van %(date)s · %(supplier)s · %(amount)s"
+msgstr ""
+
+msgid "Bij deze uitgave mist het bonnetje."
+msgstr ""
+
+#, python-format
+msgid "Factuur %(number)s · %(customer)s · open %(open)s"
+msgstr "Factuur %(number)s · %(customer)s · open %(open)s"
+
+#, python-format
+msgid "%(amount)s meer dan er open staat."
+msgstr "%(amount)s meer dan er open staat."
+
+#, python-format
+msgid "%(amount)s minder dan er open staat. De rest blijft open."
+msgstr "%(amount)s minder dan er open staat. De rest blijft open."
 
 msgid "Sleep je bankafschrift hierheen"
 msgstr "Sleep je bankafschrift hierheen"
@@ -4704,6 +4760,9 @@ msgid "Af · uitgave"
 msgstr ""
 
 msgid "Bij · factuur"
+msgstr ""
+
+msgid "Overslaan"
 msgstr ""
 
 msgid "Zo haal je je afschrift bij de bank"
@@ -4787,44 +4846,6 @@ msgstr ""
 msgid "passen bij je facturen of uitgaven. Klopt het?"
 msgstr ""
 
-#, python-format
-msgid "Uitgave van %(date)s · %(supplier)s · %(amount)s"
-msgstr ""
-
-msgid "Bij deze uitgave mist het bonnetje."
-msgstr ""
-
-msgid "Bevestigen"
-msgstr "Bevestigen"
-
-msgid "Andere uitgave"
-msgstr ""
-
-msgid "Er is al een uitgave met dit bedrag. Is het die? Kies hem dan en boek."
-msgstr ""
-
-#, python-format
-msgid "Factuur %(number)s · %(customer)s · open %(open)s"
-msgstr "Factuur %(number)s · %(customer)s · open %(open)s"
-
-#, python-format
-msgid "%(amount)s meer dan er open staat."
-msgstr "%(amount)s meer dan er open staat."
-
-#, python-format
-msgid "%(amount)s minder dan er open staat. De rest blijft open."
-msgstr "%(amount)s minder dan er open staat. De rest blijft open."
-
-msgid "Andere factuur"
-msgstr "Andere factuur"
-
-msgid ""
-"Deze betaling noemt meer dan één factuur. Registreer hem dan zelf op elke "
-"factuur en sla hem hier over."
-msgstr ""
-"Deze betaling noemt meer dan één factuur. Registreer hem dan zelf op elke "
-"factuur en sla hem hier over."
-
 msgid "Alles wat bij je facturen of uitgaven past, is geboekt."
 msgstr ""
 
@@ -4833,6 +4854,12 @@ msgstr "Geboekt"
 
 msgid "kun je terugdraaien"
 msgstr "kun je terugdraaien"
+
+msgid "Privé-opname"
+msgstr ""
+
+msgid "Privéstorting"
+msgstr ""
 
 #, python-format
 msgid "Uitgave · %(name)s"
@@ -4848,9 +4875,8 @@ msgid "privé, of nog geen uitgave"
 msgstr ""
 
 msgid ""
-"Privé, of geld naar je spaarrekening? Dan laat je het hier staan. Zakelijk "
-"betaald, maar nog geen uitgave in Huismus? Maak er dan een uitgave van. Is "
-"het een betaling van een klant? Kies dan de factuur."
+"Hoort een regel toch bij je administratie, of is het privé? Klik op "
+"Verwerken."
 msgstr ""
 
 msgid "Bij of af"
@@ -4870,9 +4896,6 @@ msgstr ""
 msgctxt "bank"
 msgid "Af (%(count)s)"
 msgstr ""
-
-msgid "Als factuurbetaling markeren"
-msgstr "Als factuurbetaling markeren"
 
 #, python-format
 msgid "Toon meer (%(count)s nog)"
@@ -4917,9 +4940,6 @@ msgid "Uitloggen"
 msgstr ""
 
 msgid "Nieuw"
-msgstr ""
-
-msgid "Meer"
 msgstr ""
 
 msgid "Rit"
@@ -9672,6 +9692,12 @@ msgid ""
 "die nog meer doet, lees je op <a href=\"https://www.arnekrijnsen."
 "com\">arnekrijnsen.com</a>."
 msgstr ""
+
+#~ msgid "Andere factuur"
+#~ msgstr "Andere factuur"
+
+#~ msgid "Als factuurbetaling markeren"
+#~ msgstr "Als factuurbetaling markeren"
 
 #~ msgid "bijschrijving"
 #~ msgstr "bijschrijving"

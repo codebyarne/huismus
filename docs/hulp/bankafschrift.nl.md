@@ -29,25 +29,38 @@ daarvan bij je administratie horen, wat er bij kwam en wat er af ging.
 Daaronder drie delen, die je elk in- en uitklapt. Bij en af staan door
 elkaar, op datum, zoals op je afschrift.
 
+Een regel die op je wacht, heeft één knop: **Verwerken**. Klik erop en je
+ziet wat je kunt doen: een factuur of uitgave kiezen, **Privé** of
+**Overslaan**. Stelt Huismus iets voor, dan klik je op **Bevestigen**. De
+rest staat dan onder **Meer**.
+
 - **Te doen.** Past er een factuur, maar niet zeker? Bijvoorbeeld het nummer
   klopt maar het bedrag niet, of het bedrag en de naam kloppen maar er staat
   geen nummer bij. Dan stelt Huismus die factuur voor. Klik op
-  **Bevestigen**, of kies een **Andere factuur**. Passen er meer facturen?
-  Kies dan zelf en klik op **Boeken**. Of klik op **Overslaan**.
+  **Bevestigen**, of kies onder **Meer** een andere factuur. Passen er meer
+  facturen? Klik dan op **Verwerken**, kies er zelf een en klik op
+  **Boeken**. Of klik op **Overslaan**.
 - **Geboekt.** Staat het factuurnummer in de omschrijving en is het bedrag
   precies wat er openstaat? Dan boekt Huismus de betaling zelf. Had je de
   betaling al zelf geregistreerd, dan staat er "stond al geboekt" en boekt
   Huismus hem niet nog een keer.
-- **Niet herkend.** Past er geen enkele factuur of uitgave? Dan is het vaak
-  privé, of geld van of naar je spaarrekening. Dit deel staat dicht: je hoeft
-  er niets mee. Is het toch een betaling van een klant? Klap het open, klik
-  op **Als factuurbetaling markeren** en kies de factuur. Heb je zakelijk
-  iets betaald, maar staat de uitgave nog niet in Huismus? Klik dan op
+- **Niet herkend.** Past er geen enkele factuur of uitgave? Dit deel staat
+  dicht: je hoeft er niets mee. Wil je er toch iets mee? Klap het open en
+  klik bij die regel op **Verwerken**. Geld voor jezelf, of van jezelf? Klik
+  op **Privé** (zie hieronder). Een betaling van een klant? Kies de factuur.
+  Zakelijk iets betaald, maar staat de uitgave nog niet in Huismus? Klik op
   **Uitgave maken** (zie hieronder). Met **Alles**, **Bij** en **Af** zie je
   één kant.
 
-Gebruik je je rekening ook privé? Dan staat het meeste onder **Niet
-herkend**. Dat is goed zo.
+**Privé.** Haal je geld van de zakelijke rekening voor jezelf, of stop je geld
+van jezelf in de zaak? Klik dan bij die regel op **Privé**. Huismus boekt een
+afschrijving als privé-opname en een bijschrijving als privéstorting. Dat telt
+niet als omzet of kosten. Je boekhouder ziet het in de auditfile. Vergist?
+Klik onder **Geboekt** op **Terugdraaien**. Sloeg je zo'n regel eerder over?
+Onder **Overgeslagen** staat ook **Privé**.
+
+Geld tussen twee rekeningen van je zaak, zoals naar een zakelijke
+spaarrekening, boekt Huismus nog niet. Sla die regel over.
 
 Wat onder **Te doen** staat, blijft op de pagina, ook als je later terugkomt.
 Op het overzicht staat het bovenaan bij **Te doen**.
@@ -65,7 +78,7 @@ mee.
 - **Te doen, met een voorstel.** Past de naam, maar betaalde je de rekening
   later? Of kloppen bedrag en datum, maar geeft de bank een andere naam, zoals
   bij pinnen? Dan stelt Huismus die uitgave voor. Klik op **Bevestigen**, of
-  kies een **Andere uitgave**.
+  kies onder **Meer** een andere uitgave.
 - **Te doen, zelf kiezen.** Is er een uitgave met hetzelfde bedrag, maar past
   verder niets? Dan staat ze bovenaan de keuzelijst. Is het die? Klik op
   **Boeken**. Zo maak je geen tweede uitgave voor hetzelfde bonnetje.
@@ -85,8 +98,9 @@ afschrijving staat bij **Geboekt**.
 Op de pagina van de uitgave staat daarna "Afgeschreven op …", met de naam
 uit je afschrift.
 
-Is een afschrijving geen uitgave, zoals geld naar je spaarrekening of iets
-privé? Laat hem staan onder **Niet herkend**, of klik op **Overslaan**.
+Is een afschrijving geen uitgave? Is het geld voor jezelf, klik dan op
+**Privé**. Anders laat je hem staan onder **Niet herkend**, of klik je op
+**Overslaan**.
 
 Noemt een overboeking meer dan één factuur? Registreer de betaling dan zelf
 op elke factuur, met **Betaling registreren**, en sla de regel hier over.

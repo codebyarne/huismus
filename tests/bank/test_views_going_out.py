@@ -80,7 +80,7 @@ def test_a_line_that_fits_nothing_asks_nothing(client):
     assert 'id="niet-herkend"' in text
     line = BankTransaction.objects.get()
     assert f"/uitgaven/nieuw/?afschrijving={line.pk}" in text
-    assert "Maak er dan een uitgave van." in text
+    assert "Klik op Verwerken." in text
 
 
 def test_the_af_tile_has_the_euros_that_went_out(client):
@@ -233,3 +233,19 @@ def test_before_anything_is_read_the_drop_zone_comes_first(client):
     page = client.get(PAGE).text
     assert page.index('id="te-doen"') < page.index('id="inlezen"')
     assert 'href="#inlezen"' in page
+
+
+def test_one_main_choice_per_line_going_out(client):
+    """Owner 2026-12-01 (#160): what fits decides what comes first. Nothing
+    with the amount: Uitgave maken, picking an existing one behind a link.
+    An expense with the amount: picking it first, a new one behind a link."""
+    page = _text(_upload(client, _camt(("412.00", "Bol.com", "2026-09-25"))))
+    assert "Of kies een uitgave die er al is" in page
+    assert "Of maak een nieuwe uitgave" not in page
+
+    BankTransaction.objects.all().delete()
+    _expense(6130, supplier="Kantoorwinkel", day=date(2026, 9, 1))
+    page = _text(_upload(client, _camt(("61.30", "NS", "2026-09-25"))))
+    assert "data-zelfde-bedrag" in page
+    assert "Of maak een nieuwe uitgave" in page
+    assert "Of kies een uitgave die er al is" not in page

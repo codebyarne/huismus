@@ -79,7 +79,7 @@ def demo_statement(booked_on: date) -> bytes:
         _entry(6130, booked_on, "NS Reizigers", "Factuur reizen augustus", credit=False),
         _entry(41200, booked_on, "Bol.com", "Bestelling 4021-3381", credit=False),
         _entry(6318, booked_on, "Supermarkt De Hoek", "Pinbetaling", credit=False),
-        _entry(25000, booked_on, "J de Vries", "Naar spaarrekening", credit=False),
+        _entry(25000, booked_on, "J de Vries", "Naar privérekening", credit=False),
         _entry(4599, booked_on, "Telefoonwinkel", "Abonnement", credit=False),
     ]
     paid = (

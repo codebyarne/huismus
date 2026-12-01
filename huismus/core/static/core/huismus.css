@@ -911,6 +911,18 @@ a.kpi-hero:hover { color: var(--hero-text); background: color-mix(in oklab, var(
 .fold[open] > summary .chev { rotate: 180deg; }
 .fold + .fold { margin-top: var(--s-6); }
 @media (max-width: 640px) { .fold > summary .fold-sub { order: 3; flex-basis: 100%; } }
+/* Een regel in een .list die zijn keuzes openklapt (Bank, #160): de regel zelf is de knop, met
+   rechts een knop met pijltje. Waar de tekst geen 16rem naast de knop heeft (een telefoon),
+   gaat de knop eronder. Zonder JS gewoon een <details>. */
+.line-fold { flex-basis: 100%; min-width: 0; }
+.line-fold > summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); list-style: none; cursor: pointer; }
+.line-fold > summary::-webkit-details-marker { display: none; }
+.line-fold > summary .grow { flex: 1 1 16rem; }
+.line-fold > summary > .btn { margin-left: auto; }
+.line-fold > summary .chev { transition: rotate .2s var(--ease); }
+.line-fold[open] > summary .chev { rotate: 180deg; }
+.list > li:has(> .line-fold[open]) { background: var(--surface-2); }
+.line-fold-panel { display: flex; flex-direction: column; gap: var(--s-2); margin-top: var(--s-3); }
 .todo { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .todo-item { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4); padding: 14px 16px 14px 14px; border-radius: 18px; background: var(--surface-2); }
 .todo-icon { width: 44px; height: 44px; flex: none; border-radius: 14px; display: grid; place-items: center; background: light-dark(var(--surface), var(--surface-3)); color: var(--primary); }

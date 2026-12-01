@@ -390,3 +390,68 @@ def test_an_invoice_with_vat_is_booked_on_its_total_with_vat():
     assert invoice.total_cents == 121000
     _read(_camt(("1210.00", "Klant BV", f"Factuur {invoice.number}")))
     assert BankTransaction.objects.get().state == State.BOOKED
+
+
+# A line that is private (#160, part 1): booked as a private withdrawal or
+# deposit, nothing else in Huismus changes, and it can be undone.
+
+
+def test_a_waiting_line_can_be_private_and_back():
+    invoice = _invoice(121000)
+    _read(_camt(("500.00", "Klant BV", "iets")))
+    line = BankTransaction.objects.get()
+
+    line = reading.mark_private(line)
+    assert line.state == State.PRIVATE
+    assert line.can_undo
+    assert not Payment.objects.exists()
+
+    reading.undo(line)
+    line.refresh_from_db()
+    assert line.state == State.OPEN
+    assert Document.objects.get(pk=invoice.pk).payment_state != "paid"
+
+
+def test_a_proposal_can_be_private_and_comes_back_as_first_choice():
+    invoice = _invoice(121000)
+    _read(_camt(("1000.00", "Klant BV", f"Factuur {invoice.number}")))
+    line = BankTransaction.objects.get()
+    assert line.state == State.PROPOSED
+
+    reading.mark_private(line)
+    reading.undo(line)
+
+    line.refresh_from_db()
+    assert (line.state, line.proposed_document) == (State.OPEN, invoice)
+
+
+def test_a_skipped_line_can_be_private():
+    _read(_camt(("5.00", "Iemand", "iets")))
+    line = reading.skip(BankTransaction.objects.get())
+    assert reading.mark_private(line).state == State.PRIVATE
+
+
+def test_a_booked_line_cannot_be_private():
+    invoice = _invoice(121000)
+    _read(_camt(("1210.00", "Klant BV", f"Factuur {invoice.number}")))
+    line = BankTransaction.objects.get()
+    with pytest.raises(ValueError):
+        reading.mark_private(line)
+    line.refresh_from_db()
+    assert line.state == State.BOOKED
+
+
+def test_private_twice_is_refused():
+    _read(_camt(("5.00", "Iemand", "iets")))
+    line = BankTransaction.objects.get()
+    reading.mark_private(line)
+    with pytest.raises(ValueError):
+        reading.mark_private(line)
+
+
+def test_reading_a_private_line_again_keeps_it_private():
+    data = _camt(("5.00", "Iemand", "iets"))
+    _read(data)
+    reading.mark_private(BankTransaction.objects.get())
+    _read(data, name="opnieuw.xml")
+    assert BankTransaction.objects.get().state == State.PRIVATE

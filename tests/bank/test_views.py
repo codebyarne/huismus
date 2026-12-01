@@ -147,7 +147,7 @@ def test_a_line_that_fits_no_invoice_waits_folded_and_asks_nothing(client):
     _upload(client, _camt(("63.18", "Supermarkt De Hoek", "pinbetaling")))
     text = client.get(PAGE).text
     assert '<details class="fold" id="niet-herkend">' in text
-    assert "Als factuurbetaling markeren" in text
+    assert "Verwerken" in text
     assert "betaling uit je bankafschrift" not in client.get("/").text
 
 
