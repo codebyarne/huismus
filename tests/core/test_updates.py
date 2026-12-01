@@ -640,3 +640,66 @@ def test_an_older_version_put_back_is_nothing_new(data_dir):
         assert updates.updated_to() == ""
         # So the next one after it says so again.
         assert updates.load_status().seen_version == "1.3.0"
+
+
+@pytest.mark.django_db(transaction=True)
+def test_bijwerken_during_the_background_download_waits_for_it(found, monkeypatch):
+    """Found by hand: "Nu zoeken" starts prepare() in the background, and
+    "Bijwerken" right after downloaded the same file a second time, into
+    the same path. The .dmg didn't mount and the update failed. Bijwerken
+    now waits for that download and uses it."""
+    import threading
+    import time
+
+    real_download = updates.download
+    calls = []
+    first_started = threading.Event()
+    go_on = threading.Event()
+
+    def slow_download(release, folder):
+        calls.append(release.version)
+        if len(calls) == 1:
+            first_started.set()
+            go_on.wait(5)
+        return real_download(release, folder)
+
+    reading = []
+    overlap = []
+
+    def read_minimum(package):
+        if reading:
+            overlap.append(package)
+        reading.append(package)
+        time.sleep(0.05)
+        reading.pop()
+        return ""
+
+    handed = []
+    monkeypatch.setattr(updates, "download", slow_download)
+    monkeypatch.setattr(updates, "minimum_os", read_minimum)
+    monkeypatch.setattr(updates, "installer", lambda *args: handed.append(args))
+
+    background = threading.Thread(target=updates.prepare)
+    background.start()
+    assert first_started.wait(5)
+    errors = []
+
+    def bijwerken():
+        try:
+            with patch("huismus.core.updates.current_version", return_value="1.3.0"):
+                updates.install(updates.available())
+        except Exception as error:  # noqa: BLE001 - reported below
+            errors.append(error)
+
+    clicked = threading.Thread(target=bijwerken)
+    clicked.start()
+    time.sleep(0.2)
+    go_on.set()
+    background.join(5)
+    clicked.join(5)
+
+    assert errors == []
+    assert calls == ["1.4.0"]
+    assert overlap == []
+    package, _sha256 = handed[0]
+    assert package.read_bytes() == PACKAGE
