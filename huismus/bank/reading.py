@@ -3,7 +3,8 @@
 """Reading a bank statement into Huismus, and what the user does with its
 lines afterwards (#77).
 
-`read_statement` reads one file (CAMT.053, MT940, or a ZIP of them) in one
+`read_statement` reads one file (CAMT.053, MT940, the CSV of a private ING
+account, or a ZIP of them) in one
 transaction: every line Huismus hasn't seen yet becomes a
 `BankTransaction`. Money coming in: a sure one is booked as a `Payment` at
 once, a likely one is proposed, the rest waits for the user
@@ -34,7 +35,7 @@ from huismus.documents.listing import contact_name
 from huismus.documents.models import Document, Payment
 from huismus.expenses.models import Expense
 
-from . import camt, expense_matching, mt940
+from . import camt, expense_matching, ing_csv, mt940
 from .lines import Statement, StatementLine, StatementReadError, clean_iban
 from .matching import LIKELY, SURE, OpenInvoice, fits_without_amount, match
 from .models import BankBalance, BankStatement, BankTransaction, SplitPayment
@@ -80,6 +81,8 @@ class ReadResult:
     balances_added: int = 0
     other_currency: int = 0
     accounts: set[str] = field(default_factory=set)
+    # Columns of a CSV Huismus didn't know and didn't read (#254).
+    unknown_columns: list[str] = field(default_factory=list)
     statement: BankStatement | None = None
 
     @property
@@ -119,6 +122,8 @@ def _parse_one(data: bytes) -> Statement | None:
         return camt.read(data)
     if mt940.is_mt940(data):
         return mt940.read(data)
+    if ing_csv.is_ing_csv(data):
+        return ing_csv.read(data)
     return None
 
 
@@ -172,6 +177,29 @@ def fingerprint(line: StatementLine, occurrence: int = 0) -> str:
         ]
     )
     return hashlib.sha256(key.encode()).hexdigest()
+
+
+def _same_payment(line: StatementLine) -> tuple:
+    """What one payment has in every format of every bank: the text
+    differs between them (an ING CSV, CAMT.053 and MT940 each write it
+    their own way), so the fingerprint does too."""
+    return (line.account_iban, line.booked_on, line.amount_cents, line.counterparty_iban)
+
+
+def _in_another_format(line: StatementLine, statement_format: str) -> int:
+    """How many lines with this account, day, amount and IBAN came in
+    already from a file of another format (#254; product-owner agent
+    2026-12-01: never booked twice)."""
+    return (
+        BankTransaction.objects.filter(
+            account_iban=line.account_iban,
+            booked_on=line.booked_on,
+            amount_cents=line.amount_cents,
+            counterparty_iban=line.counterparty_iban,
+        )
+        .exclude(statement__format=statement_format)
+        .count()
+    )
 
 
 def open_invoices() -> list[OpenInvoice]:
@@ -258,13 +286,27 @@ def read_statement(filename: str, data: bytes) -> ReadResult:
         result.other_currency += statement.other_currency
         result.accounts |= statement.accounts
         result.balances_added += store_balances(statement)
+        for name in statement.unknown_columns:
+            if name not in result.unknown_columns:
+                result.unknown_columns.append(name)
         # How often an equal line came before in this file.
         equal_before = Counter()
+        same_before = Counter()
         for line in statement.lines:
             occurrence = equal_before[fingerprint(line)]
             equal_before[fingerprint(line)] += 1
             line_print = fingerprint(line, occurrence)
+            # Counted for every line, also one seen before: the n-th line
+            # with this account, day, amount and IBAN in this file.
+            same_payment = same_before[_same_payment(line)]
+            same_before[_same_payment(line)] += 1
             if BankTransaction.objects.filter(fingerprint=line_print).exists():
+                result.seen_before += 1
+                continue
+            # The same payment read before from another format (CAMT.053
+            # and the CSV of the same account): the n-th such line here is
+            # one of those while there are more than n.
+            if same_payment < _in_another_format(line, statement.format):
                 result.seen_before += 1
                 continue
             if stored.pk is None:
