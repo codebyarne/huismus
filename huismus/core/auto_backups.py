@@ -18,7 +18,6 @@ gunicorn starts (gunicorn.conf.py, start_hourly_thread).
 """
 
 import errno
-import json
 import logging
 import re
 import sqlite3
@@ -84,25 +83,10 @@ class RestoreError(Exception):
 
 
 @dataclass
-class Status:
+class Status(status_files.Attempts):
+    """failure_reason: UNREACHABLE, FULL or OTHER."""
+
     folder: str = ""
-    last_success: str = ""  # ISO timestamps, so the file stays readable
-    last_failure: str = ""
-    failure_reason: str = ""  # UNREACHABLE, FULL or OTHER
-
-    @property
-    def last_success_at(self) -> datetime | None:
-        return datetime.fromisoformat(self.last_success) if self.last_success else None
-
-    @property
-    def last_failure_at(self) -> datetime | None:
-        return datetime.fromisoformat(self.last_failure) if self.last_failure else None
-
-    @property
-    def failed(self) -> bool:
-        """The last attempt failed (after the last one that worked)."""
-        failure, success = self.last_failure_at, self.last_success_at
-        return failure is not None and (success is None or failure > success)
 
 
 @dataclass(frozen=True)
@@ -117,11 +101,7 @@ def _status_path() -> Path:
 
 
 def load_status() -> Status:
-    try:
-        data = json.loads(_status_path().read_text(encoding="utf-8"))
-    except (FileNotFoundError, ValueError):
-        return Status()
-    return Status(**{key: data.get(key, "") for key in Status.__dataclass_fields__})
+    return status_files.read(_status_path(), Status)
 
 
 def _update_status(**changes) -> Status:
