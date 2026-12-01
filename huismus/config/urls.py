@@ -7,6 +7,7 @@ from django.urls import include, path
 from huismus.assistants import views as assistant_views
 from huismus.core import pwa
 from huismus.core import views as core_views
+from huismus.core.desktop import MCP_PATH
 from huismus.documents.urls import quote_app_name, quote_patterns
 
 urlpatterns = [
@@ -25,7 +26,7 @@ urlpatterns = [
     path("data/<path:path>", core_views.media, name="media"),
     # The AI connection (SPEC.md M16): no trailing slash, the address
     # assistants are given.
-    path("mcp", assistant_views.endpoint, name="mcp"),
+    path(MCP_PATH.removeprefix("/"), assistant_views.endpoint, name="mcp"),
     # Apparaten (issue #74) first: business.urls ends in instellingen/<slug>/.
     path("", include("huismus.devices.urls")),
     path("instellingen/", include("huismus.business.urls")),

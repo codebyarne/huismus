@@ -28,6 +28,7 @@ from django.conf import settings
 from django.contrib.staticfiles import finders
 from django.utils.translation import gettext as _
 
+from huismus.core.desktop import MCP_PATH
 from huismus.core.private_files import write_owner_only
 from huismus.core.updates import current_version
 
@@ -47,7 +48,7 @@ def address_file() -> Path:
 def write_address(url: str) -> None:
     """desktop/app.py, once the server runs: the address the program uses.
     No key in it."""
-    address_file().write_text(url + "/mcp", encoding="utf-8")
+    address_file().write_text(url + MCP_PATH, encoding="utf-8")
 
 
 def manifest(address: str, secret: str) -> dict:

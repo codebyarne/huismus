@@ -25,6 +25,8 @@ from django.http import HttpResponseForbidden, HttpResponseRedirect
 from django.utils.translation import gettext
 
 START_PATH = "/desktop/start/"
+# The AI connection (assistants.views.endpoint): the route, the address the
+# page shows, and the one address the window token leaves alone.
 MCP_PATH = "/mcp"
 COOKIE = "huismus_window"
 # Created on the first start; the name is never shown in the app.

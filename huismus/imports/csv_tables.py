@@ -20,6 +20,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from enum import Enum
 from functools import cache
+from typing import NoReturn
 
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext as _
@@ -124,7 +125,7 @@ class Row:
     def text(self, key: str) -> str:
         return self._cells.get(key, "")
 
-    def _fail(self, key: str, reason: str):
+    def _fail(self, key: str, reason: str) -> NoReturn:
         raise ImportSourceError(
             _("In %(file)s, rij %(row)s, kolom ‘%(column)s’: %(reason)s")
             % {
@@ -234,7 +235,7 @@ class Row:
             )
         return found
 
-    def fail(self, key: str, reason: str):
+    def fail(self, key: str, reason: str) -> NoReturn:
         """For a parser's own check on a cell."""
         self._fail(key, reason)
 

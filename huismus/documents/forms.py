@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from decimal import Decimal
 
 from django import forms
 from django.core.validators import validate_email
@@ -19,6 +18,7 @@ from .models import (
     Payment,
     RecurringInvoice,
 )
+from .quantities import plain_quantity
 from .vat import REVERSE_CHARGE, default_rate, editor_value, line_choices, rate_label
 
 
@@ -120,15 +120,6 @@ class QuoteForm(DocumentForm):
         }
 
 
-def _plain_quantity(value):
-    """Decimal("1.000") -> Decimal("1"), Decimal("2.500") -> Decimal("2.5"):
-    shown in the editor without the three stored decimals ("1.000" reads as
-    one thousand in Dutch)."""
-    if value == value.to_integral_value():
-        return value.quantize(Decimal(1))
-    return value.normalize()
-
-
 class DocumentLineForm(forms.ModelForm):
     unit_price_cents = EuroCentsField(label=_("prijs per eenheid"))
     # A choice, not a free number: a typo would silently make a wrong rate.
@@ -169,7 +160,7 @@ class DocumentLineForm(forms.ModelForm):
         if self.instance.pk:
             self.initial["tax_rate_bp"] = editor_value(self.instance)
         if self.instance.pk and self.instance.quantity is not None:
-            self.initial["quantity"] = _plain_quantity(self.instance.quantity)
+            self.initial["quantity"] = plain_quantity(self.instance.quantity)
 
     def clean(self):
         cleaned = super().clean()

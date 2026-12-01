@@ -138,7 +138,7 @@ class Tool:
     description: str
     properties: dict
     required: tuple[str, ...]
-    handler: Callable[[dict], dict]
+    handler: Callable[[dict], dict | WithContent]
     # Reaches outside Huismus: mailing.
     open_world: bool = False
 

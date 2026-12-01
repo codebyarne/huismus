@@ -5,7 +5,7 @@ from django.utils import timezone
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
-from huismus.documents import listing
+from huismus.documents import listing, quantities
 
 register = template.Library()
 
@@ -65,11 +65,9 @@ def plain_quantity(value):
     Decimal("2.500") -> "2,5" (in Dutch)."""
     from django.utils.formats import number_format
 
-    from huismus.documents.forms import _plain_quantity
-
     if value is None:
         return ""
-    return number_format(_plain_quantity(value))
+    return number_format(quantities.plain_quantity(value))
 
 
 @register.filter
