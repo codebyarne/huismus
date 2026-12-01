@@ -23,6 +23,7 @@ from django.utils import timezone
 from huismus.assistants import key as assistant_key
 from huismus.business import smtp
 from huismus.config import secret_key
+from huismus.devices import identity as device_identity
 from huismus.expenses import ai_service
 
 DB_NAME_IN_ARCHIVE = "db.sqlite3"
@@ -146,6 +147,10 @@ def _belongs_to_this_installation(name: str) -> bool:
     # So does the receipts folder (expenses.inbox), like the backup folder.
     # The receipts it fetched are the administration's and do go along.
     if name.startswith(RECEIPTS_FOLDER_FILE_NAME):
+        return True
+    # Which device this is (devices.identity): a backup restored elsewhere
+    # makes that installation the main device, never a copy of this one.
+    if name.startswith(device_identity.FILE_NAME):
         return True
     # The way back from the sample data is not part of any administration
     # (core.sample_data).
