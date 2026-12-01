@@ -53,13 +53,16 @@ class StatementBalance:
 
 @dataclass
 class Statement:
-    format: str  # "camt053" or "mt940"
+    format: str  # "camt053", "mt940" or "ing_csv"
     lines: list[StatementLine] = field(default_factory=list)
     # One per statement in the file that states both balances in euros.
     balances: list[StatementBalance] = field(default_factory=list)
     accounts: set[str] = field(default_factory=set)
     # Credits in another currency than euros: Huismus skips them.
     other_currency: int = 0
+    # Columns of a CSV Huismus doesn't know and didn't read (#254), as the
+    # file names them: the user is told (CLAUDE.md rule 6).
+    unknown_columns: list[str] = field(default_factory=list)
 
 
 def amount_to_cents(text: str) -> int:
