@@ -170,3 +170,34 @@ Dit is de opstelling waar we eerst op mikken en op testen: een Pi met Docker als
 hoofdapparaat, de iPad als meekijker. De Pi staat altijd aan en neemt alles meteen over;
 thuis gebruik je hem in de browser zoals nu. Hij blijft onbereikbaar vanaf internet en
 praat alleen zelf met Dropbox of WebDAV (iCloud Drive kan de Pi niet bereiken).
+
+## Uitkomst van de proef (stap 2, 2026-12-01)
+
+Gebouwd met BeeWare Briefcase op een Mac van GitHub (Xcode 26), gedraaid in de
+simulator van iOS 26.5 op een iPad en een iPhone 17 Pro. De proef zelf stond op de
+branch van #74 en ging niet naar `main`.
+
+| Onderdeel | Op iOS | Wat we doen |
+|---|---|---|
+| Python 3.13 | ja | |
+| SQLite (3.51, met triggers) | ja | |
+| SSL (OpenSSL 3.5) en mailen (smtplib) | ja | |
+| Django 5.2: migreren en werken | ja | |
+| pyrage (versleuteling van back-ups) | nee, geen iOS-versie | eigen lezer en schrijver van het open age-formaat met `hashlib.scrypt` en `cryptography`; desktop en Docker houden pyrage |
+| pillow-heif (HEIC-foto's) | nee | de foto-kiezer van iOS geeft zelf JPG; een HEIC die toch binnenkomt, krijgt de bestaande zin voor een verkeerd bestandstype (te testen op een echt toestel) |
+| WeasyPrint (pdf) | nee, Pango bestaat niet op iOS | terugvalpad: het hoofdapparaat maakt de pdf uit de snapshot van de iPad |
+| lxml (e-factuur, auditfile) | nee | het hoofdapparaat maakt de e-factuur bij de pdf; de auditfile maak je daar |
+
+App-grootte in de simulator: 95 MB zonder Django, 127 MB met.
+
+**Besluit PO-agent (2026-12-01): "ja met vervanger", geen "nee" naar de eigenaar.**
+Stap 3 mag beginnen. Voorwaarden voor stap 6: de age-vervanger moet ook versleutelen
+(twee kanten op getest tegen pyrage, ook over de grens van 64 KB, en een fout wachtwoord
+of beschadigd bestand netjes weigeren) en gaat langs `review-veiligheid`; HEIC wordt op
+een echt toestel getest.
+
+**Wat het terugvalpad voor de gebruiker betekent:** op iPhone en iPad zie je de pdf van
+een factuur van onderweg pas als je hoofdapparaat hem gemaakt heeft. Je kiest Mailen op
+de iPad; het hoofdapparaat maakt de pdf en verstuurt de mail. De teksten per stand staan
+in `huismus-intern/besluiten.md` (2026-12-01) en komen in het design van stap 6. Stap 5
+verandert niet: daar is de meekijker een computer of Docker, die de pdf zelf maakt.
