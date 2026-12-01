@@ -83,6 +83,7 @@
                             <a class="row-link" href="{% url 'expenses:edit' expense.pk %}">{{ expense.supplier|default:expense.description|default:_("Uitgave") }}</a>
                             {% if expense.has_receipt %}<svg class="i i-sm muted" role="img" aria-label="{% translate 'Met bonnetje' %}"><use href="#paperclip"></use></svg>{% endif %}
                             {% if expense.needs_review %}<span class="pill pill-check">{% translate "Nakijken" %}</span>{% endif %}
+                            {% if expense.paid_privately %}<span class="pill no-dot">{% translate "Privé betaald" %}</span>{% endif %}
                         </td>
                         <td data-cell="hide">{{ expense.category_names }}</td>
                         <td data-cell="amount" class="r amount">{{ expense.shown_cents|money }}</td>

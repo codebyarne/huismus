@@ -86,6 +86,10 @@ class Expense(TimestampedModel):
     # Never subtracted from what is stored (invariant 7). The sum of the
     # lines' VAT, or empty when no line has any.
     vat_info_cents = models.BigIntegerField(_("btw ter info (cent)"), null=True, blank=True)
+    # Paid with the owner's own money, not from the business account (#160):
+    # the ledger books it against Privé-stortingen, and no bank line waits
+    # for it. Amounts and VAT don't change (CLAUDE.md rule 7).
+    paid_privately = models.BooleanField(_("privé betaald"), default=False)
 
     # Set only for expenses that came in through an import; blank for
     # anything entered by hand in this UI — same pattern as Contact and

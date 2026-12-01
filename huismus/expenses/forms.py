@@ -20,11 +20,28 @@ class ExpenseForm(forms.ModelForm):
 
     class Meta:
         model = Expense
-        fields = ["date", "supplier", "description"]
+        fields = ["date", "supplier", "description", "paid_privately"]
+        labels = {"paid_privately": _("Privé betaald")}
+        help_texts = {
+            "paid_privately": _(
+                "Met je eigen geld, niet van de zakelijke rekening. Huismus zoekt er dan "
+                "geen afschrijving bij."
+            )
+        }
         widgets = {
             "date": HTML5DateInput(),
             "description": forms.Textarea(attrs={"rows": 2}),
         }
+
+    def __init__(self, *args, private=False, from_bank_line=False, **kwargs):
+        """`private`: the page shows Privé betaald (the expense page, Verwerken,
+        a photo). Not for an expense that hangs on a bank line, or is made from
+        one (#160): that money came from the business account. Without the
+        field a posted value is ignored, so it stays as it was."""
+        super().__init__(*args, **kwargs)
+        linked = from_bank_line or getattr(self.instance, "bank_transaction", None) is not None
+        if not private or linked:
+            del self.fields["paid_privately"]
 
 
 class ExpenseLineForm(forms.ModelForm):

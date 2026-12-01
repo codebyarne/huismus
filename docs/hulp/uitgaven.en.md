@@ -23,6 +23,11 @@ in.
 Did you pay for things from different categories at once, like a laptop and a
 bag? Use **Add line** and give each line its own category.
 
+**Paid privately.** Paid for something for your business with your own money,
+not from the business account? Tick **Paid privately**. The expense counts in
+your costs as usual. Huismus won't look for it in your bank statement and
+books it as a private deposit. Your accountant sees it in the audit file.
+
 ## Receipts
 
 Drop a receipt on the expense, or choose a file: a photo (JPG, PNG or HEIC)

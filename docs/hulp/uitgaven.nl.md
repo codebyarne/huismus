@@ -23,6 +23,11 @@ Betaalde je voor dingen uit verschillende categorieën in één keer, zoals een
 laptop en een tas? Gebruik dan **Regel toevoegen** en geef elke regel zijn
 eigen categorie.
 
+**Privé betaald.** Betaalde je iets voor de zaak met je eigen geld, niet van
+de zakelijke rekening? Vink dan **Privé betaald** aan. De uitgave telt gewoon
+mee in je kosten. Huismus zoekt er geen afschrijving bij en boekt het als
+privéstorting. Je boekhouder ziet het in de auditfile.
+
 ## Bonnetjes
 
 Sleep een bonnetje op de uitgave, of kies een bestand: een foto (JPG, PNG of
