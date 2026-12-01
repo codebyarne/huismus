@@ -33,14 +33,12 @@ class ExpenseForm(forms.ModelForm):
             "description": forms.Textarea(attrs={"rows": 2}),
         }
 
-    def __init__(self, *args, private=False, from_bank_line=False, **kwargs):
-        """`private`: the page shows Privé betaald (the expense page, Verwerken,
-        a photo). Not for an expense that hangs on a bank line, or is made from
-        one (#160): that money came from the business account. Without the
-        field a posted value is ignored, so it stays as it was."""
+    def __init__(self, *args, show_private=False, **kwargs):
+        """`show_private`: the page offers Privé betaald (#160); bind_forms
+        decides. Elsewhere (a photo, the AI connection) the field isn't there,
+        so a posted value is ignored and the expense stays as it was."""
         super().__init__(*args, **kwargs)
-        linked = from_bank_line or getattr(self.instance, "bank_transaction", None) is not None
-        if not private or linked:
+        if not show_private:
             del self.fields["paid_privately"]
 
 

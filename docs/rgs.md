@@ -64,7 +64,7 @@ Rekeningen die Huismus zelf beheert. De omschrijving is de kolom
 | 0520 | Privé-stortingen | BEivKapPrs | Privé-stortingen | bankregels die je privé noemt, uitgaven die je privé betaalde (#160) |
 | 0590 | Resultaat lopend jaar | BEivOreRvh | Resultaat van het boekjaar | nog niet (#110) |
 | 1100 | Debiteuren | BVorDebHad | Handelsdebiteuren nominaal | facturen, creditnota's, betalingen |
-| 1200 | Bank | BLimBanRba | Rekening-courant bank | betalingen en uitgaven zonder bankregel |
+| 1200 | Bank | BLimBanRba | Rekening-courant bank | betalingen en uitgaven zonder bankregel, behalve wat je privé ontving of betaalde |
 | 1201 en verder | Bank en de IBAN | BLimBanRba | Rekening-courant bank | beginsaldo van het eerste afschrift en elke bankregel |
 | 1290 | Beginbalans, nog in te delen | BVorTusTov | Tussenrekeningen overig | beginbalans, beginsaldo van een afschrift |
 | 1291 | Bankregels nog te verwerken | BVorTusTbt | Tussenrekeningen betalingen | bankregels, en de betalingen en uitgaven die erbij horen |

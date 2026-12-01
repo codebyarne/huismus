@@ -155,3 +155,35 @@ def test_in_english(client):
     invoice = _invoice(121000)
     page = client.get(reverse("documents:edit", args=[invoice.pk])).content.decode()
     assert "Received privately" in page
+
+
+def test_the_ai_connection_cannot_record_a_payment_privately():
+    """Only the page offers Privé ontvangen; the AI connection builds the same
+    form, where "Privé" is not a valid choice (#160, review)."""
+    from huismus.documents.forms import PaymentForm
+
+    data = {"paid_on": "2026-12-01", "amount_cents": "10,00", "method": "Privé", "note": ""}
+    assert not PaymentForm(data).is_valid()
+    assert PaymentForm(data, on_page=True).is_valid()
+
+
+def test_linking_an_expense_paid_privately_to_a_bank_line_is_refused():
+    paid = Expense.objects.create(
+        date=timezone.localdate(), supplier="Boekhandel", amount_cents=3995, paid_privately=True
+    )
+    reading.read_statement(
+        "af.xml", _camt(("39.95", "Boekhandel", "boek")).replace(b"CRDT", b"DBIT")
+    )
+    with pytest.raises(ValueError):
+        reading.link_expense(BankTransaction.objects.get(), paid)
+
+
+def test_verwerken_offers_paid_privately(client):
+    from huismus.expenses.models import Expense as E
+
+    _login(client)
+    E.objects.create(
+        date=timezone.localdate(), supplier="Winkel", amount_cents=0, needs_review=True
+    )
+    page = client.get(reverse("expenses:process"), follow=True).content.decode()
+    assert LABEL in page and HELP in page

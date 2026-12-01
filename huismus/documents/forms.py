@@ -292,26 +292,33 @@ PAYMENT_METHOD_CHOICES = [
 # choices above (product-owner agent 2026-12-01: private there is later).
 RECEIVED_PRIVATELY = "Privé"
 PAGE_PAYMENT_METHOD_CHOICES = [
-    *PAYMENT_METHOD_CHOICES[:-1],
+    ("Overboeking", _("Overboeking")),
+    ("Contant", _("Contant")),
     (RECEIVED_PRIVATELY, _("Privé ontvangen")),
-    PAYMENT_METHOD_CHOICES[-1],
+    ("Anders", _("Anders")),
 ]
 
 
 class PaymentForm(forms.ModelForm):
     amount_cents = EuroCentsField(label=_("bedrag"))
-    method = forms.ChoiceField(
-        label=_("methode"),
-        choices=PAGE_PAYMENT_METHOD_CHOICES,
-        help_text=_(
-            "Kwam het geld op je eigen rekening, niet op die van de zaak? Kies dan Privé ontvangen."
-        ),
-    )
+    method = forms.ChoiceField(label=_("methode"), choices=PAYMENT_METHOD_CHOICES)
 
     class Meta:
         model = Payment
         fields = ["paid_on", "amount_cents", "method", "note"]
         widgets = {"paid_on": HTML5DateInput(), "note": forms.Textarea(attrs={"rows": 3})}
+
+    def __init__(self, *args, on_page=False, **kwargs):
+        """`on_page`: Betaling registreren, which offers Privé ontvangen. The AI
+        connection builds this form too and never can (#160): there "Privé"
+        is not a valid choice."""
+        super().__init__(*args, **kwargs)
+        if on_page:
+            self.fields["method"].choices = PAGE_PAYMENT_METHOD_CHOICES
+            self.fields["method"].help_text = _(
+                "Kwam het geld op je eigen rekening, niet op die van de zaak? Kies dan Privé "
+                "ontvangen."
+            )
 
     def _post_clean(self):
         super()._post_clean()

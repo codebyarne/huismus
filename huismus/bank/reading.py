@@ -476,6 +476,10 @@ def link_expense(line: BankTransaction, expense: Expense):
         raise ValueError("money coming in is not an expense")
     if BankTransaction.objects.filter(expense=expense).exists():
         raise ValueError("expense already has a bank line")
+    if expense.paid_privately:
+        # Paid with the owner's own money: it never left the business
+        # account (#160). Only a POST made by hand gets here.
+        raise ValueError("expense paid privately")
     line.expense = expense
     line.proposed_expense = None
     line.state = State.CONFIRMED
