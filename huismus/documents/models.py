@@ -518,8 +518,20 @@ class Payment(TimestampedModel):
         # Here, not at the top: bank imports this module.
         from huismus.bank.private_accounts import is_private
 
-        line = getattr(self, "bank_transaction", None)
+        line = self.bank_line
         return line is not None and is_private(line.account_iban)
+
+    @property
+    def bank_line(self):
+        """The bank statement line this payment was booked from or found
+        for, or None (#77): the line's one payment, or one part of a
+        transfer for several invoices (#255). Reverse relations of
+        huismus.bank, read without importing it."""
+        line = getattr(self, "bank_transaction", None)
+        if line is not None:
+            return line
+        split = getattr(self, "bank_split", None)
+        return split.line if split is not None else None
 
 
 class EmailLog(TimestampedModel):
