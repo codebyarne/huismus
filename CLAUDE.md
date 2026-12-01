@@ -47,7 +47,7 @@ above is therefore optional.
 
 1. **Money is integer cents.** No `float`, no `Decimal` in storage. VAT rates are basis points. Quantities may be `Decimal`.
 2. **Issued documents are immutable.** Never write code that edits or deletes an issued document or its lines. Corrections = credit note. This is enforced in the model layer and by SQLite triggers; do not weaken either. The one exception is the user's explicit "Toch bewerken" (`huismus/documents/reopening.py`, SPEC.md invariant 1): back to draft with the same number. Do not add other paths.
-3. **Numbers are gap-free per series** and allocated only inside the transaction that issues the document. Each series is allocated by one device only (owner, 2026-12-01: with synchronising, SPEC.md M44, every linked device gets its own series).
+3. **Numbers are gap-free per series** and allocated only inside the transaction that issues the document. Each series is allocated by one device only (owner, 2026-12-01: with phone access through your own cloud, issue #74, every linked device gets its own series).
 4. **One totals function** for everything (UI, PDF, import validation). Do not recompute totals elsewhere.
 5. **Snapshots.** Issued documents store business, contact and KOR text snapshots. Never render an issued document from live settings or contact data. Eén uitzondering (SPEC.md invariant 4): een document zonder logo in de snapshot krijgt het huidige logo.
 6. **Import must be idempotent, dry-run by default, and verify every total to the cent.** Never guess column meanings: detect by headers, warn on unknown ones, fail clearly on missing required ones.
