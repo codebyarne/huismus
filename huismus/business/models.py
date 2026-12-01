@@ -192,6 +192,19 @@ class Settings(TimestampedModel):
         _("onderwerp herinnering (engels)"), max_length=300, blank=True
     )
     mail_reminder_body_en = models.TextField(_("tekst herinnering (engels)"), blank=True)
+    # Every reminder after the first (#376).
+    mail_next_reminder_subject_nl = models.CharField(
+        _("onderwerp volgende herinnering (nederlands)"), max_length=300, blank=True
+    )
+    mail_next_reminder_body_nl = models.TextField(
+        _("tekst volgende herinnering (nederlands)"), blank=True
+    )
+    mail_next_reminder_subject_en = models.CharField(
+        _("onderwerp volgende herinnering (engels)"), max_length=300, blank=True
+    )
+    mail_next_reminder_body_en = models.TextField(
+        _("tekst volgende herinnering (engels)"), blank=True
+    )
 
     # Hoe gebruik je Huismus? (huismus.overview.feedback): the organisation an
     # older card sent, read only for the legal form suggestion

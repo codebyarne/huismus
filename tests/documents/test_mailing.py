@@ -7,6 +7,7 @@ lands in mail.outbox, nothing leaves the machine."""
 
 import datetime
 import hashlib
+import re
 import smtplib
 
 import pytest
@@ -15,6 +16,7 @@ from django.core import mail
 from django.core.files.base import ContentFile
 from django.forms.models import model_to_dict
 from django.urls import reverse
+from django.utils.formats import date_format
 
 from huismus.business import smtp
 from huismus.business.models import Settings
@@ -793,11 +795,11 @@ def test_the_invoice_shows_the_last_reminder_and_how_late_it_is(client_in):
 
     page = client_in.get(reverse("documents:edit", args=[invoice.pk])).content.decode()
     assert "12 dagen te laat" in page
-    assert "Laatste herinnering" not in page
+    assert "herinnering gestuurd" not in page
 
     _remind(client_in, invoice)
     page = client_in.get(reverse("documents:edit", args=[invoice.pk])).content.decode()
-    assert "Laatste herinnering" in page
+    assert "1 herinnering gestuurd op" in page
     assert "Herinnering gestuurd naar sanne@example.invalid" in page
 
 
@@ -811,7 +813,7 @@ def test_a_failed_reminder_is_not_the_last_reminder(client_in, monkeypatch):
     _remind(client_in, invoice)
 
     page = client_in.get(reverse("documents:edit", args=[invoice.pk])).content.decode()
-    assert "Laatste herinnering" not in page
+    assert "herinnering gestuurd op" not in page
     assert "Herinnering sturen mislukt naar sanne@example.invalid" in page
 
 
@@ -824,3 +826,85 @@ def test_only_an_overdue_issued_invoice_counts_its_days_overdue():
     assert _draft().days_overdue is None
     assert credit_note.days_overdue is None
     assert _quote().days_overdue is None
+
+
+# --- A follow-up reminder (#376) ---
+
+
+def test_after_a_reminder_the_next_one_starts_from_the_follow_up_text(client_in):
+    invoice = _invoice(language="nl")
+    _remind(client_in, invoice)
+
+    response = client_in.get(_reminder_url(invoice))
+
+    initial = response.context["form"].initial
+    assert initial["subject"] == f"Nog een herinnering: factuur {invoice.number} van Voorbeeld BV"
+    assert initial["body"].startswith("Beste Sanne,\n\nJe kreeg al een herinnering voor factuur")
+    assert "€ 850,00" in initial["body"]
+    assert "15 maart 2026" in initial["body"]
+    assert "laat het dan even weten" in initial["body"]
+    assert f"Herinnering 2 voor factuur {invoice.number}" in response.content.decode()
+
+
+def test_the_first_reminder_keeps_its_own_text_and_title(client_in):
+    invoice = _invoice(language="nl")
+
+    response = client_in.get(_reminder_url(invoice))
+
+    assert response.context["form"].initial["subject"].startswith("Herinnering: factuur")
+    assert f"Herinnering voor factuur {invoice.number}" in response.content.decode()
+
+
+def test_a_failed_reminder_does_not_make_the_next_one_a_follow_up(client_in):
+    invoice = _invoice()
+    EmailLog.objects.create(
+        document=invoice, to="sanne@example.invalid", subject="x", succeeded=False, reminder=True
+    )
+
+    initial = client_in.get(_reminder_url(invoice)).context["form"].initial
+
+    assert initial["subject"].startswith("Herinnering: factuur")
+
+
+def test_the_third_reminder_counts_on_and_uses_the_follow_up_text(client_in):
+    invoice = _invoice(language="en")
+    for _ in range(2):
+        _remind(client_in, invoice)
+
+    response = client_in.get(_reminder_url(invoice))
+
+    initial = response.context["form"].initial
+    assert initial["subject"] == f"Another reminder: invoice {invoice.number} from Voorbeeld BV"
+    assert initial["body"].startswith("Dear Sanne,\n\nYou already received a reminder")
+    assert f"Herinnering 3 voor factuur {invoice.number}" in response.content.decode()
+
+
+def test_the_follow_up_text_from_the_settings_is_filled_in(client_in, business_settings):
+    business_settings.mail_next_reminder_subject_nl = "Weer: {nummer}"
+    business_settings.mail_next_reminder_body_nl = "Nog {openstaand} open."
+    business_settings.save()
+    invoice = _invoice(language="nl")
+    _remind(client_in, invoice)
+
+    initial = client_in.get(_reminder_url(invoice)).context["form"].initial
+
+    assert initial["subject"] == f"Weer: {invoice.number}"
+    assert initial["body"] == "Nog € 850,00 open."
+
+
+def test_the_invoice_counts_the_reminders_that_went_out(client_in):
+    invoice = _invoice()
+    page_url = reverse("documents:edit", args=[invoice.pk])
+    today = date_format(datetime.date.today(), "SHORT_DATE_FORMAT")
+
+    def line():
+        page = client_in.get(page_url).content.decode()
+        found = re.search(r'<p class="small muted" id="herinneringen">(.*?)</p>', page, re.S)
+        return re.sub(r"<[^>]+>|\s+", " ", found.group(1)).split()
+
+    _remind(client_in, invoice)
+    assert line() == f"1 herinnering gestuurd op {today}".split()
+
+    _remind(client_in, invoice)
+    assert line() == f"2 herinneringen gestuurd, de laatste op {today}".split()
+    assert f'<span class="num">{today}</span>' in client_in.get(page_url).content.decode()

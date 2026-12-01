@@ -85,6 +85,7 @@ from .quoting import (
 from .recurring import planned_on, series_of
 from .recurring_views import detail_context as recurring_detail_context
 from .recurring_views import make_drafts_and_say_so
+from .reminders import sent_reminders
 from .reopening import ReopenError, reopen, undo_reopen
 from .totals import tax_rows
 
@@ -734,11 +735,9 @@ def _detail_context(document):
                 kind="credit_note", related_document=invoice
             ).order_by("issue_date", "pk"),
             "timeline": timeline_events(invoice),
-            # When the last payment reminder went out (#114); a failed one
-            # doesn't count.
-            "last_reminder": invoice.emails.filter(succeeded=True, reminder=True)
-            .order_by("-sent_at")
-            .first(),
+            # How many payment reminders went out and when the last (#114,
+            # #376); a failed one doesn't count.
+            "reminders": sent_reminders(invoice),
             "payment_form": PaymentForm(
                 on_page=True,
                 initial={
@@ -991,6 +990,8 @@ def _mail_page(request, document, *, reminder):
         {
             "document": document,
             "reminder": reminder,
+            # Which reminder this is: 1 for the first, then 2, 3… (#376).
+            "reminder_number": sent_reminders(document).next_number if reminder else None,
             "form": form,
             "mail_configured": configured,
             "mail_password_missing": password_missing,

@@ -16,6 +16,7 @@ from huismus.documents.numbering import NumberingError, next_numbers_if_issued_t
 from . import smtp, topics
 from .forms import (
     MAIL_TEXT_FIELDS,
+    MAIL_TEXT_HELP,
     MAIL_TEXT_PARTS,
     MAIL_TEXT_TITLES,
     SettingsPartForm,
@@ -32,7 +33,13 @@ def _mail_text_blocks(form):
     blocks = {}
     for kind, part, language, name in MAIL_TEXT_FIELDS:
         block = blocks.setdefault(
-            kind, {"title": MAIL_TEXT_TITLES[kind], "fields": [], "has_errors": False}
+            kind,
+            {
+                "title": MAIL_TEXT_TITLES[kind],
+                "help": MAIL_TEXT_HELP.get(kind, ""),
+                "fields": [],
+                "has_errors": False,
+            },
         )
         block["fields"].append((form[name], capfirst(MAIL_TEXT_PARTS[part, language])))
         block["has_errors"] |= bool(form[name].errors)
