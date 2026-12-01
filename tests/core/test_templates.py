@@ -77,3 +77,19 @@ def test_every_nothing_yet_message_has_the_standard_empty_state():
             if "empty-art" not in match["before"] and "_empty_art.html" not in match["before"]:
                 offenders.append(str(path.relative_to(template_dir)))
     assert offenders == []
+
+
+def test_no_attribute_glued_to_the_end_of_a_condition():
+    # name="x"{% if a %} checked{% endif %}aria-describedby="..." gives the
+    # browser one attribute "checkedaria-describedby": the box never showed
+    # as ticked (BUGS-BY-HAND.md, 2026-12-01). Put a space after the end tag.
+    template_dir = Path(settings.CODE_DIR) / "templates"
+    offenders = []
+    for path in template_dir.rglob("*.html"):
+        text = path.read_text()
+        for tag in re.finditer(r"<[a-zA-Z][^<>]*>", text):
+            outside_values = re.sub(r'"[^"]*"', '""', tag.group())
+            if re.search(r"\{% end(?:if|for|with) %\}[A-Za-z]", outside_values):
+                number = text[: tag.start()].count("\n") + 1
+                offenders.append(f"{path.relative_to(template_dir)}:{number}")
+    assert offenders == []

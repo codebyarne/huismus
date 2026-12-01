@@ -4,6 +4,8 @@
 docs/design/ronde-160-prive-deel-3/): the tile's link, the page Rekening,
 and what Bank shows of such an account."""
 
+from html.parser import HTMLParser
+
 import pytest
 
 from huismus.bank.models import BankTransaction, PrivateAccount
@@ -16,6 +18,22 @@ pytestmark = pytest.mark.django_db
 BUSINESS = "NL91ABNA0417164300"
 PRIVATE = "NL44TEST0009876543"
 State = BankTransaction.State
+
+
+def _ticked(page: str) -> bool:
+    """Whether the browser shows the box "Privérekening" ticked."""
+
+    class Box(HTMLParser):
+        ticked = None
+
+        def handle_starttag(self, tag, attrs):
+            attributes = dict(attrs)
+            if tag == "input" and attributes.get("name") == "privaat":
+                Box.ticked = "checked" in attributes
+
+    Box().feed(page)
+    assert Box.ticked is not None
+    return Box.ticked
 
 
 def _with_balance(data: bytes) -> bytes:
@@ -60,7 +78,7 @@ def test_making_an_account_private_and_back(client):  # noqa: F811
     page = client.get(url).content.decode()
     assert "Is dit je eigen rekening, en niet die van je zaak?" in page
     assert "Privérekening, niet van mijn zaak" in page
-    assert 'name="privaat"' in page and "checked" not in page.split('name="privaat"')[1][:40]
+    assert not _ticked(page)
 
     response = client.post(url, {"privaat": "on"}, follow=True)
     assert PrivateAccount.objects.filter(iban=PRIVATE).exists()
@@ -68,6 +86,7 @@ def test_making_an_account_private_and_back(client):  # noqa: F811
         response.content.decode()
     )
     assert "is je privérekening, geen rekening van je zaak." in (response.content.decode())
+    assert _ticked(client.get(url).content.decode())
 
     response = client.post(url, {}, follow=True)
     assert not PrivateAccount.objects.exists()
