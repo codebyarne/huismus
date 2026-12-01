@@ -30,10 +30,11 @@ from .drafts import (
     delete_draft,
     document_form,
     line_formset,
+    moved_line,
     peek_number_for,
     save_draft,
 )
-from .editing import preview_totals
+from .editing import lines_in_order, preview_totals
 from .forms import (
     MailForm,
     PaymentForm,
@@ -274,6 +275,7 @@ def _editor_context(document, form, formset):
         else None,
         "form": form,
         "formset": formset,
+        "line_forms": lines_in_order(formset),
         "totals": totals,
         "line_totals": line_totals,
         "prices_include_vat": prices_include_vat,
@@ -347,6 +349,19 @@ def _with_article(request, document):
     return render(request, "documents/edit.html", _editor_context(document, form, formset))
 
 
+def _with_moved_line(request, document):
+    """An arrow next to a line without JS (issue #428): the editor again,
+    unsaved, with that line a place up or down. An arrow that names no line
+    (a tampered form) shows the editor again unchanged: nothing is lost.
+    None when no arrow was pressed, so saving goes on as usual."""
+    if "verplaats" not in request.POST:
+        return None
+    data = moved_line(request.POST, request.POST["verplaats"]) or request.POST
+    form = document_form(document, data)
+    formset = line_formset(document, data)
+    return render(request, "documents/edit.html", _editor_context(document, form, formset))
+
+
 def _edit_url(document):
     name = "quotes:edit" if document.kind == "quote" else "documents:edit"
     return reverse(name, args=[document.pk])
@@ -380,6 +395,8 @@ def _new_document(request, kind):
     document = Document(kind=kind, status="draft")
     if request.method == "POST":
         if (response := _with_article(request, document)) is not None:
+            return response
+        if (response := _with_moved_line(request, document)) is not None:
             return response
         form = document_form(document, request.POST)
         formset = line_formset(document, request.POST)
@@ -466,6 +483,8 @@ def document_edit(request, pk):
 def _edit_document(request, document):
     if request.method == "POST":
         if (response := _with_article(request, document)) is not None:
+            return response
+        if (response := _with_moved_line(request, document)) is not None:
             return response
         form = document_form(document, request.POST)
         formset = line_formset(document, request.POST)

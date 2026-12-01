@@ -116,3 +116,104 @@ def test_without_js_the_arrows_still_work_and_there_is_no_grip(browser, app, cat
     assert page.url.endswith(f"#categorie-{categories[3].pk}")
     assert _stored() == ["Software", "Hosting", "Kantoor", "Reiskosten"]
     context.close()
+
+
+# --- The lines of a draft (#428) ---
+
+
+def _draft_with_lines(kind="invoice"):
+    from huismus.contacts.models import Contact
+    from huismus.documents.models import Document, DocumentLine
+
+    contact = Contact.objects.create(company_name="Studio Noordwind")
+    draft = Document.objects.create(kind=kind, status="draft", contact=contact)
+    for position, (text, cents) in enumerate(
+        [("Ontwerp", 45000), ("Workshop", 19000), ("Reis", 1234)]
+    ):
+        DocumentLine.objects.create(
+            document=draft,
+            position=position,
+            description=text,
+            quantity=1,
+            unit_price_cents=cents,
+            tax_rate_bp=2100,
+        )
+    return draft
+
+
+def _lines_shown(app):
+    return app.locator("[data-formset-forms] > .line textarea").evaluate_all(
+        "fields => fields.map(f => f.value).filter(Boolean)"
+    )
+
+
+def _lines_stored(draft):
+    return list(draft.lines.order_by("position").values_list("description", flat=True))
+
+
+@pytest.mark.parametrize("width", [1440, 390])
+def test_dragging_a_line_keeps_the_totals_and_is_saved_with_the_draft(app, width):
+    draft = _draft_with_lines()
+    app.set_viewport_size({"width": width, "height": 900})
+    app.goto(app.base + f"/facturen/{draft.pk}/")
+    total = app.locator("#totalen").inner_text()
+    lines = app.locator("[data-formset-forms] > .line")
+    lines.nth(2).scroll_into_view_if_needed()
+
+    _drag(app, lines.nth(2), lines.nth(0))
+
+    assert _lines_shown(app) == ["Reis", "Ontwerp", "Workshop"]
+    assert _lines_stored(draft) == ["Ontwerp", "Workshop", "Reis"]  # not yet saved
+    app.get_by_role("button", name="Concept opslaan").filter(visible=True).first.click()
+    expect(app.get_by_text("Concept opgeslagen.")).to_be_visible()
+    assert _lines_stored(draft) == ["Reis", "Ontwerp", "Workshop"]
+    assert app.locator("#totalen").inner_text() == total
+
+
+def test_the_arrows_of_a_quote_line_move_it_and_keep_the_focus(app):
+    draft = _draft_with_lines(kind="quote")
+    app.goto(app.base + f"/offertes/{draft.pk}/")
+    down = app.locator("[data-formset-forms] > .line").first.get_by_role(
+        "button", name="Regel omlaag"
+    )
+
+    down.focus()
+    app.keyboard.press("Enter")
+
+    assert _lines_shown(app) == ["Workshop", "Ontwerp", "Reis"]
+    expect(
+        app.locator("[data-formset-forms] > .line")
+        .nth(1)
+        .get_by_role("button", name="Regel omlaag")
+    ).to_be_focused()
+    app.get_by_role("button", name="Opslaan", exact=True).filter(visible=True).first.click()
+    expect(app.get_by_text("Offerte opgeslagen.")).to_be_visible()
+    assert _lines_stored(draft) == ["Workshop", "Ontwerp", "Reis"]
+
+
+def test_without_js_an_arrow_shows_the_line_moved_and_saving_keeps_it(
+    browser, browser_context_args, app
+):
+    draft = _draft_with_lines()
+    context = browser.new_context(
+        **browser_context_args,
+        java_script_enabled=False,
+        storage_state=app.context.storage_state(),
+    )
+    page = context.new_page()
+    page.goto(app.base + f"/facturen/{draft.pk}/")
+
+    expect(page.locator("[data-sortable-grip]").first).to_be_hidden()
+    page.locator("[data-formset-forms] > .line").nth(1).get_by_role(
+        "button", name="Regel omhoog"
+    ).click()
+    # The editor again, unsaved, with Workshop on top.
+    expect(page.locator("[data-formset-forms] > .line textarea").first).to_have_value("Workshop")
+    assert _lines_stored(draft) == ["Ontwerp", "Workshop", "Reis"]
+    # With the keyboard: right after a page change Chromium's view transition
+    # can keep a mouse click from reaching the bar for a while.
+    page.get_by_role("button", name="Concept opslaan").filter(visible=True).first.press("Enter")
+    expect(page.get_by_text("Concept opgeslagen.")).to_be_visible()
+
+    assert _lines_stored(draft) == ["Workshop", "Ontwerp", "Reis"]
+    context.close()

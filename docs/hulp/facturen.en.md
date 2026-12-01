@@ -10,6 +10,11 @@ Click **New invoice**. Choose a customer, or add one right there with
 **+ New customer**. Then fill in the lines: a description, the quantity, the
 unit and the price. Huismus works out the total as you type.
 
+Want a line somewhere else? Drag it by the grip on the left to another place,
+or use the up and down arrows next to the bin. That's the order on the PDF.
+**Save draft** keeps the new order, like everything else. It works the same
+in a quote.
+
 **Save draft** keeps it so you can carry on later. You can change a draft as
 often as you like, or delete it. **Preview PDF** shows what the invoice will
 look like.

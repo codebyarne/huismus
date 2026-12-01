@@ -193,9 +193,11 @@ class DocumentLineForm(forms.ModelForm):
         # initial values. A new line starts at the default rate (21% with
         # the KOR off), so an empty line posted with another rate would
         # count as filled in and fail as "required". The rate alone is no
-        # line; for a saved line, changing only the rate does count.
+        # line; for a saved line, changing only the rate does count. ORDER
+        # (issue #428) is where the line stands: the blank line at the bottom
+        # that only moved stays blank.
         if self.instance.pk is None:
-            return any(name != "tax_rate_bp" for name in self.changed_data)
+            return any(name not in ("tax_rate_bp", "ORDER") for name in self.changed_data)
         return super().has_changed()
 
 
@@ -205,13 +207,25 @@ def _choice_label(choice: str) -> str:
     return rate_label(int(choice))
 
 
+class BaseDocumentLineFormSet(forms.BaseInlineFormSet):
+    """The lines in your own order (issue #428): ORDER is a hidden field
+    per line, set by core/sortable.js after a drag; editing.lines_in_order()
+    reads it. Not required: without it the lines keep the form's order."""
+
+    @classmethod
+    def get_ordering_widget(cls):
+        return forms.HiddenInput(attrs={"data-sortable-position": ""})
+
+
 DocumentLineFormSet = inlineformset_factory(
     Document,
     DocumentLine,
     form=DocumentLineForm,
+    formset=BaseDocumentLineFormSet,
     fields=["description", "quantity", "unit", "unit_price_cents", "tax_rate_bp"],
     extra=1,
     can_delete=True,
+    can_order=True,
 )
 
 

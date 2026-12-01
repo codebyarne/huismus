@@ -113,8 +113,11 @@
             <div class="doc-lines">
                 {% include "documents/_line_head.html" %}
                 {{ formset.management_form }}
-                <div data-formset-forms="lines">
-                    {% for line_form in formset.forms %}{% with cents=line_totals|get:line_form.prefix %}{% include "documents/_line_form.html" %}{% endwith %}{% endfor %}
+                {% comment %}Issue #428: drag a line by its grip, or use its arrows (core/sortable.js
+                sets the hidden ORDER fields); without JS an arrow shows the editor again with
+                the line moved (documents.views._with_moved_line).{% endcomment %}
+                <div data-formset-forms="lines" data-sortable>
+                    {% for line_form in line_forms %}{% with cents=line_totals|get:line_form.prefix %}{% include "documents/_line_form.html" %}{% endwith %}{% endfor %}
                 </div>
                 <template data-formset-empty="lines">{% include "documents/_line_form.html" with line_form=formset.empty_form cents=None %}</template>
                 <div class="row">

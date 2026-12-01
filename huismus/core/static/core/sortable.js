@@ -10,6 +10,7 @@
 //     <… data-sortable-item data-id="…">        one item
 //       <… data-sortable-grip>                  what you drag
 //       <button data-move="-1">, data-move="1"  the arrows
+//       <input data-sortable-position>          optional: gets the item's place, 1, 2, …
 //
 // After a change, with data-sortable-url, the items' data-id values are
 // POSTed there in their new order as volgorde=<id>, one per item. When that
@@ -25,9 +26,13 @@ const stored = new WeakMap();
 
 function enhance(root) {
   for (const list of root.querySelectorAll("[data-sortable]")) {
+    if (list.classList.contains("is-sortable")) continue;
     list.classList.add("is-sortable");
     stored.set(list, items(list).map((item) => item.dataset.id));
     showArrows(list);
+    // A line added by "Regel toevoegen" (app.js) or removed: the arrows of
+    // the first and the last follow.
+    new MutationObserver(() => showArrows(list)).observe(list, { childList: true });
   }
 }
 enhance(document);
@@ -56,6 +61,16 @@ function failed(list) {
 
 function changed(list) {
   showArrows(list);
+  items(list).forEach((item, index) => {
+    const position = item.querySelector("[data-sortable-position]");
+    if (position) position.value = index + 1;
+  });
+  // In the editor a new order is a change like any other (#428): the live
+  // totals in edit.html (hx-trigger "change" on .doc-stage) hear it as they
+  // would hear a typed field.
+  if (list.querySelector("[data-sortable-position]")) {
+    list.dispatchEvent(new Event("change", { bubbles: true }));
+  }
   const ids = items(list).map((item) => item.dataset.id);
   if (!list.dataset.sortableUrl) return;
   const body = new FormData();
