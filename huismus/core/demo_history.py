@@ -27,6 +27,8 @@ What's in it, so a screen always has something to show:
   month before the last on an invoice made from them (#81), the last
   month partly on a draft;
 - business trips in four of the last five years (#125), one year without;
+- an iPad (B) with three invoices of its own series in the last weeks, and
+  an iPhone (C) without numbers yet (#74);
 - a logo, so the PDFs look like the user's own.
 
 huismus/core/demo_data.py is five documents and shows nothing about how
@@ -259,6 +261,7 @@ def _create(rng: random.Random, last_day: date) -> None:
     _hours(rng, contacts, last_day)
     _articles(LAST_YEAR - FIRST_YEAR)
     _trips(rng, last_day)
+    _devices(rng, contacts, last_day)
     _vat_filings(last_day)
 
 
@@ -989,6 +992,41 @@ def _trips(rng: random.Random, last_day: date) -> None:
 
 
 # -- Recorded VAT returns (#377) -------------------------------------------
+
+
+def _devices(rng: random.Random, contacts: list[Contact], last_day: date) -> None:
+    """Two devices next to this one (#74): an iPad (B) that issued three
+    invoices in its own series in the last weeks, one of them paid, and an
+    iPhone (C) that has no numbers yet. Their invoices come in as the main
+    device will take them over: with the number the iPad gave them
+    (documents.issuing keeps a number that is set). This installation stays
+    the main device; it never draws from B's series."""
+    from huismus.devices.models import Device
+    from huismus.documents.numbering import format_number, series_template
+
+    for letter, name, days_ago in [("B", "iPad", 30), ("C", "iPhone", 3)]:
+        linked_at = _moment(last_day - timedelta(days=days_ago))
+        Device.objects.create(letter=letter, name=name, linked_at=linked_at)
+    settings = Settings.load()
+    index = LAST_YEAR - FIRST_YEAR
+    by_name = {_customer(c).company_name or _customer(c).last_name: c for c in contacts}
+    template = series_template(settings.invoice_number_format, "B")
+    for seq, (name, days_ago) in enumerate(
+        [("Studio Noordwind", 24), ("Bakkerij Jansen BV", 11), ("Ooievaar Advies", 2)], start=1
+    ):
+        day = last_day - timedelta(days=days_ago)
+        year = day.year if settings.number_reset_yearly else None
+        invoice = _new("invoice", by_name[name], day)
+        invoice.number = format_number(template, year=year, seq=seq)
+        invoice.save()
+        _lines(rng, invoice, index)
+        invoice = issue(invoice)
+        if seq == 1:
+            _pay(rng, invoice, last_day)
+
+
+def _moment(day: date) -> datetime:
+    return datetime.combine(day, time(10, 0), tzinfo=UTC)
 
 
 def _vat_filings(last_day: date) -> None:
