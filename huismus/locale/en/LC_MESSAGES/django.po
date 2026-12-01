@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 09:39+0100\n"
+"POT-Creation-Date: 2026-12-01 10:23+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -2809,8 +2809,16 @@ msgstr "Bank transfer"
 msgid "Contant"
 msgstr "Cash"
 
+msgid "Privé ontvangen"
+msgstr "Received privately"
+
 msgid "methode"
 msgstr "method"
+
+msgid ""
+"Kwam het geld op je eigen rekening, niet op die van de zaak? Kies dan Privé "
+"ontvangen."
+msgstr "Did the money go to your own account, not the business one? Choose Received privately."
 
 msgid "Aan"
 msgstr "To"
@@ -3116,6 +3124,9 @@ msgstr "The VAT of an issued document is immutable."
 
 msgid "betaald op"
 msgstr "paid on"
+
+msgid "privé ontvangen"
+msgstr "received privately"
 
 msgid "notitie"
 msgstr "note"
@@ -3508,6 +3519,14 @@ msgstr "The receipt is back with the receipts without an expense."
 msgid "Dit bonnetje hangt niet meer aan die uitgave."
 msgstr "This receipt is no longer attached to that expense."
 
+msgid "Privé betaald"
+msgstr "Paid privately"
+
+msgid ""
+"Met je eigen geld, niet van de zakelijke rekening. Huismus zoekt er dan geen "
+"afschrijving bij."
+msgstr "With your own money, not from the business account. Huismus then won't look for it in your bank statement."
+
 msgid "nieuwe categorie"
 msgstr "new category"
 
@@ -3641,6 +3660,9 @@ msgstr "expense categories"
 
 msgid "btw ter info (cent)"
 msgstr "VAT for reference (cents)"
+
+msgid "privé betaald"
+msgstr "paid privately"
 
 msgid "nakijken"
 msgstr "to check"
@@ -7646,7 +7668,9 @@ msgstr ""
 msgid ""
 "Sleep een categorie naar een andere plek, of gebruik de pijltjes. In die "
 "volgorde staan ze ook in keuzelijsten."
-msgstr "Drag a category to another place, or use the arrows. They're in this order in pickers too."
+msgstr ""
+"Drag a category to another place, or use the arrows. They're in this order "
+"in pickers too."
 
 msgid "RGS-code:"
 msgstr "RGS code:"
