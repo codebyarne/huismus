@@ -157,7 +157,7 @@ def test_the_check_of_a_build_tries_the_lock_twice(tmp_path, monkeypatch):
 
     # A lock that lets a second copy in fails the check.
     monkeypatch.setattr(lock, "_lock", lambda file: None)
-    with pytest.raises(AssertionError):
+    with pytest.raises(app.CheckFailed):
         app._check_the_lock()
 
 

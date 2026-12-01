@@ -71,7 +71,8 @@ def _row(columns, cells: dict) -> list:
     """A row in the order of `columns`, from cells by column key; a
     column without a cell stays empty."""
     unknown = set(cells) - {column.key for column in columns}
-    assert not unknown, unknown
+    if unknown:
+        raise ValueError(f"cells for unknown columns: {sorted(unknown)}")
     return [cells.get(column.key) for column in columns]
 
 
