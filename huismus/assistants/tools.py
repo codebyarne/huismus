@@ -102,6 +102,7 @@ from huismus.documents.quoting import (
     expire_quote,
     send_quote,
 )
+from huismus.documents.reminders import sent_reminders
 from huismus.documents.reopening import NOTHING_TO_UNDO, ReopenError, reopen, undo_reopen
 from huismus.documents.totals import compute_totals
 from huismus.documents.vat import default_rate, editor_value, rate_label
@@ -1623,6 +1624,8 @@ def preview_reminder(arguments):
         "subject": subject,
         "outstanding": _amount(invoice.outstanding_cents),
         "days_overdue": invoice.days_overdue,
+        # Which reminder this would be: 1, or 2, 3… with the follow-up text (#376).
+        "reminder_number": sent_reminders(invoice).next_number,
         "attachment": f"{invoice.number}.pdf",
     }
 

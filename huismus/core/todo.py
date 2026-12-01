@@ -56,6 +56,7 @@ class TodoItem:
     url: str = ""
     # An overdue invoice for which a (next) reminder makes sense (#376): its
     # button is the wide raspberry one. Just after a reminder it isn't.
+    # _overdue_item sets action and action_url from the same answer.
     wants_reminder: bool = False
 
     @property
