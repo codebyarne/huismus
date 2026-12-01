@@ -342,7 +342,7 @@ def _expense_form(request, expense):
             with transaction.atomic():
                 saved = save_expense(form, formset, receipt_form=new_receipt_form)
                 bank_reading.link_expense(bank_line, saved)
-        except ValueError:
+        except bank_reading.BookingRefused:
             messages.error(request, _("Deze afschrijving is al geboekt."))
             return _back_to_bank(request)
         messages.success(request, _("Uitgave bewaard. De afschrijving staat nu bij Geboekt."))

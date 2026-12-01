@@ -162,10 +162,10 @@ def test_linking_twice_is_refused():
     _read(_camt(("10.00", "Winkel Alfa", "2026-09-25"), ("30.00", "Winkel Gamma", "2026-09-25")))
     one = BankTransaction.objects.get(amount_cents=-1000)
     other = BankTransaction.objects.get(amount_cents=-3000)
-    with pytest.raises(ValueError):
+    with pytest.raises(reading.BookingRefused):
         reading.link_expense(one, second)  # one: already linked to its expense
     reading.link_expense(other, second)
-    with pytest.raises(ValueError):
+    with pytest.raises(reading.BookingRefused):
         reading.link_expense(one, first)
 
 
@@ -174,15 +174,36 @@ def test_an_expense_with_a_bank_line_is_not_given_a_second_one():
     _read(_camt(("10.00", "Winkel Alfa", "2026-09-24"), ("99.00", "Winkel Zeta", "2026-09-24")))
     assert BankTransaction.objects.get(amount_cents=-1000).expense == expense
     other = BankTransaction.objects.get(amount_cents=-9900)
-    with pytest.raises(ValueError):
+    with pytest.raises(reading.BookingRefused):
         reading.link_expense(other, expense)
+
+
+def test_each_refusal_says_why():
+    alfa, beta = _expense(1000, "Winkel Alfa"), _expense(2000, "Winkel Beta")
+    _read(_camt(("10.00", "Winkel Alfa", "2026-09-25"), ("30.00", "Winkel Gamma", "2026-09-25")))
+    linked = BankTransaction.objects.get(amount_cents=-1000)
+    waiting = BankTransaction.objects.get(amount_cents=-3000)
+    with pytest.raises(reading.BookingRefused) as refused:
+        reading.link_expense(linked, beta)
+    assert refused.value.reason == reading.BookingRefused.ALREADY_BOOKED
+    with pytest.raises(reading.BookingRefused) as refused:
+        reading.link_expense(waiting, alfa)
+    assert refused.value.reason == reading.BookingRefused.EXPENSE_HAS_LINE
+    Expense.objects.filter(pk=beta.pk).update(paid_privately=True)
+    beta.refresh_from_db()
+    with pytest.raises(reading.BookingRefused) as refused:
+        reading.link_expense(waiting, beta)
+    assert refused.value.reason == reading.BookingRefused.PAID_PRIVATELY
+    # A refusal is not a ValueError: a bug in a caller's own code that
+    # raises one isn't mistaken for "already booked".
+    assert not issubclass(reading.BookingRefused, ValueError)
 
 
 def test_lines_going_out_and_coming_in_keep_to_their_side():
     expense = _expense(1000, "A", day=date(2026, 1, 1))
     _read(_camt(("10.00", "A", "2026-09-24", "CRDT")))
     incoming = BankTransaction.objects.get()
-    with pytest.raises(ValueError):
+    with pytest.raises(reading.BookingRefused):
         reading.link_expense(incoming, expense)
 
 

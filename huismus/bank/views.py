@@ -665,7 +665,7 @@ def book(request, pk):
 def _book_several(request, line, invoices):
     try:
         booked = reading.book_several(line, invoices)
-    except ValueError:
+    except reading.BookingRefused:
         # Booked meanwhile, or one of them has nothing open any more.
         messages.error(
             request, _("Dit kan niet meer: de bijschrijving of een van de facturen is al geboekt.")
@@ -700,7 +700,7 @@ def _book_several(request, line, invoices):
 def _book(request, line, invoice):
     try:
         reading.book(line, invoice)
-    except ValueError:
+    except reading.BookingRefused:
         # Booked meanwhile (another tab, a double click).
         messages.error(request, _("Deze bijschrijving is al geboekt."))
         return
@@ -712,7 +712,7 @@ def _book(request, line, invoice):
 def _link(request, line, expense):
     try:
         reading.link_expense(line, expense)
-    except ValueError:
+    except reading.BookingRefused:
         # Linked meanwhile (another tab, a double click), or the expense
         # has its bank line already.
         messages.error(request, _("Deze afschrijving of uitgave is al geboekt."))
@@ -729,7 +729,7 @@ def undo(request, pk):
     several = [p.document for p in line.invoice_payments]
     try:
         reading.undo(line)
-    except ValueError:
+    except reading.BookingRefused:
         messages.error(request, _("Deze betaling was al teruggedraaid."))
         return _back(request)
     if was_private:
@@ -765,7 +765,7 @@ def undo(request, pk):
 def skip(request, pk):
     try:
         reading.skip(_line(pk))
-    except ValueError:
+    except reading.BookingRefused:
         pass  # already skipped or booked: nothing left to skip
 
     return _back(request)
@@ -777,7 +777,7 @@ def private(request, pk):
     line = _line(pk)
     try:
         reading.mark_private(line)
-    except ValueError:
+    except reading.BookingRefused:
         # Booked or made private meanwhile (another tab, a double click).
         messages.error(request, _("Deze regel was al verwerkt."))
         return _back(request)
@@ -793,7 +793,7 @@ def private(request, pk):
 def restore(request, pk):
     try:
         reading.unskip(_line(pk))
-    except ValueError:
+    except reading.BookingRefused:
         pass  # already back: nothing to restore
     return _back(request)
 
