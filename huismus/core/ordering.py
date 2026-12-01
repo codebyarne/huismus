@@ -6,8 +6,8 @@ for the keyboard and without JS (issues #427 and #428).
 Only the list logic lives here; each list stores its order itself.
 """
 
-UP, DOWN = "omhoog", "omlaag"
-STEPS = {UP: -1, DOWN: 1}
+# The value of an arrow button (richting=…), and how far it moves.
+STEPS = {"omhoog": -1, "omlaag": 1}
 
 
 def moved(items, item, step):

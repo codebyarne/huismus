@@ -11,9 +11,8 @@
 //       <… data-sortable-grip>                  what you drag
 //       <button data-move="-1">, data-move="1"  the arrows
 //
-// After a change the list gets a "sortable:change" event, with the items'
-// data-id values in their new order as event.detail. With data-sortable-url
-// that order is also POSTed there as volgorde=<id>, one per item. When that
+// After a change, with data-sortable-url, the items' data-id values are
+// POSTed there in their new order as volgorde=<id>, one per item. When that
 // fails (another tab changed the list, or Huismus can't be reached) the items
 // go back to the last stored order, and the <template> named in
 // data-sortable-failed is shown as a toast. This file only moves elements: it
@@ -58,7 +57,6 @@ function failed(list) {
 function changed(list) {
   showArrows(list);
   const ids = items(list).map((item) => item.dataset.id);
-  list.dispatchEvent(new CustomEvent("sortable:change", { bubbles: true, detail: ids }));
   if (!list.dataset.sortableUrl) return;
   const body = new FormData();
   for (const id of ids) body.append("volgorde", id);
@@ -96,14 +94,23 @@ document.addEventListener("click", (event) => {
   else neighbour.after(item);
   changed(list);
   flash(item);
-  const other = item.querySelector(`[data-move="${button.dataset.move === "-1" ? "1" : "-1"}"]`);
-  (button.disabled ? other : button).focus();
+  // At the top (or the bottom) this arrow can't go further: the other one.
+  const atTheEnd = button.dataset.move === "-1" ? item === items(list)[0] : item === items(list).at(-1);
+  const other = item.querySelector(`[data-move="${-button.dataset.move}"]`);
+  (atTheEnd ? other : button).focus();
 });
 
 // Dragging, with a mouse, a finger or a pen (pointer events, so a phone
-// works too). The item follows the pointer; passing the middle of a
-// neighbour swaps the two.
+// works too). The item swaps places with a neighbour as soon as the pointer
+// passes that neighbour's middle; a transform then draws the item under the
+// pointer, where the user holds it. The transform is only for the eye: every
+// measurement is made with it off.
 let drag = null;
+
+const middle = (element) => {
+  const box = element.getBoundingClientRect();
+  return box.top + box.height / 2;
+};
 
 document.addEventListener("pointerdown", (event) => {
   const grip = event.target.closest("[data-sortable-grip]");
@@ -112,7 +119,9 @@ document.addEventListener("pointerdown", (event) => {
   event.preventDefault();
   const item = grip.closest("[data-sortable-item]");
   const before = items(list).map((element) => element.dataset.id).join();
-  drag = { list, item, grip, startY: event.clientY, before, pointer: event.pointerId };
+  // Where in the item the pointer took hold, so the item doesn't jump.
+  const hold = event.clientY - item.getBoundingClientRect().top;
+  drag = { list, item, hold, before, pointer: event.pointerId };
   grip.setPointerCapture(event.pointerId);
   item.classList.add("is-dragging");
   document.body.classList.add("is-dragging");
@@ -121,32 +130,21 @@ document.addEventListener("pointerdown", (event) => {
 document.addEventListener("pointermove", (event) => {
   if (!drag || event.pointerId !== drag.pointer) return;
   const { item } = drag;
+  item.style.transform = "";
   const previous = item.previousElementSibling;
   const next = item.nextElementSibling;
-  const box = item.getBoundingClientRect();
-  if (previous?.matches("[data-sortable-item]")) {
-    const other = previous.getBoundingClientRect();
-    if (box.top + (event.clientY - drag.startY) - offset(item) < other.top + other.height / 2) {
-      previous.before(item);
-      drag.startY -= other.height;
-    }
+  if (previous?.matches("[data-sortable-item]") && event.clientY < middle(previous)) {
+    previous.before(item);
+  } else if (next?.matches("[data-sortable-item]") && event.clientY > middle(next)) {
+    next.after(item);
   }
-  if (next?.matches("[data-sortable-item]")) {
-    const other = next.getBoundingClientRect();
-    if (box.bottom + (event.clientY - drag.startY) - offset(item) > other.top + other.height / 2) {
-      next.after(item);
-      drag.startY += other.height;
-    }
-  }
-  item.style.transform = `translateY(${event.clientY - drag.startY}px)`;
+  const shift = event.clientY - drag.hold - item.getBoundingClientRect().top;
+  item.style.transform = `translateY(${shift}px)`;
   // Near the top or bottom of the screen: scroll along.
   const edge = 48;
   if (event.clientY < edge) window.scrollBy(0, -12);
   else if (event.clientY > window.innerHeight - edge) window.scrollBy(0, 12);
 });
-
-// How far the item is shifted now, to get its place without the shift.
-const offset = (item) => Number.parseFloat(item.style.transform.replace(/[^-\d.]/g, "")) || 0;
 
 function drop(event) {
   if (!drag || event.pointerId !== drag.pointer) return;

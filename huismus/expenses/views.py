@@ -527,7 +527,8 @@ def category_move(request, pk):
 def category_order(request):
     """The new order after a drag or an arrow with JS (core/sortable.js).
     409 when it isn't a new order of exactly the categories there are
-    (another tab added or deleted one); the page then reloads."""
+    (another tab added or deleted one); sortable.js then puts the rows back
+    in the stored order and says the order wasn't saved."""
     given = request.POST.getlist("volgorde")
     existing = [str(pk) for pk in ExpenseCategory.objects.values_list("pk", flat=True)]
     if not ordering.same_items(given, existing):

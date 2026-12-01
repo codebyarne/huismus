@@ -46,8 +46,7 @@ new line starts with the category of the line above it.
 Under **Categories** on the Expenses page you add, rename and order your
 categories. Drag a category by its grip to another place, or use the up and
 down arrows. Huismus saves the order right away. They're in this order in
-drop-down lists and on the year overview too. Click a category to see its
-expenses, of every year.
+drop-down lists too. Click a category to see its expenses, of every year.
 
 Under **Edit** you also choose the **Type of cost**. Huismus suggests one from
 the name, such as Telefoonkosten for "Phone". Your accountant sees that code
