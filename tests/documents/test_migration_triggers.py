@@ -150,3 +150,42 @@ def test_marking_reminders_keeps_the_mail_log_and_its_triggers():
     executor = MigrationExecutor(connection)
     executor.migrate(executor.loader.graph.leaf_nodes())
     clean_up_issued_documents_for_flush()
+
+
+def test_numbering_per_series_keeps_the_sequences_documents_and_triggers():
+    """0024 rebuilds only the sequence table (issue #74): every existing row
+    becomes the main device's series with the same value, and no issued
+    document or number changes."""
+    before = ("documents", "0023_private")
+    after = ("documents", "0024_number_series")
+    executor = MigrationExecutor(connection)
+    executor.migrate([before])
+    old_apps = executor.loader.project_state([before]).apps
+    Sequence = old_apps.get_model("documents", "NumberSequence")
+    Sequence.objects.create(kind="invoice", year=2026, last_value=14)
+    Sequence.objects.create(kind="quote", year=None, last_value=5)
+    Document = old_apps.get_model("documents", "Document")
+    document = Document.objects.create(kind="invoice", status="draft", number="2026-0014")
+    Document.objects.filter(pk=document.pk).update(status="issued")
+    triggers_before = _triggers()
+
+    executor = MigrationExecutor(connection)
+    executor.migrate([after])
+
+    assert _triggers() == triggers_before
+    new_apps = executor.loader.project_state([after]).apps
+    rows = new_apps.get_model("documents", "NumberSequence").objects.order_by("kind")
+    assert list(rows.values_list("series", "kind", "year", "last_value")) == [
+        ("", "invoice", 2026, 14),
+        ("", "quote", None, 5),
+    ]
+    issued = new_apps.get_model("documents", "Document").objects.get()
+    assert (issued.number, issued.status) == ("2026-0014", "issued")
+    with pytest.raises(Exception, match="immutable"):
+        new_apps.get_model("documents", "Document").objects.update(number="B-2026-0014")
+
+    from tests.support import clean_up_issued_documents_for_flush
+
+    executor = MigrationExecutor(connection)
+    executor.migrate(executor.loader.graph.leaf_nodes())
+    clean_up_issued_documents_for_flush()

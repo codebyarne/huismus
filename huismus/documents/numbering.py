@@ -10,6 +10,14 @@ expression (last_value = last_value + 1), which SQLite serializes via its
 normal write lock regardless of FOR UPDATE support — the second of two
 concurrent writers blocks on that UPDATE (up to DATABASES.OPTIONS.timeout,
 set in huismus/config/settings.py) rather than racing to read a stale value.
+
+Numbers are gap-free per series (issue #74, hard rule 3): every device of
+an administration numbers in a series of its own, and only that device
+draws from it. The main device's series is "" and its numbers are as they
+always were; a linked device puts its letter in front of the same format
+("B-2026-0003"). Which series this installation draws from comes from
+devices.identity, never from the caller: a function that takes `series`
+uses this device's when it is None.
 """
 
 import re
@@ -21,11 +29,25 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
 from huismus.contacts.numbering import ensure_customer_number
+from huismus.devices.identity import this_series
 
 from .models import Document, NumberSequence
 
+# The main device's series: no letter in its numbers.
+MAIN_SERIES = ""
 
-def ensure_sequence_row(kind: str, year: int | None) -> None:
+
+def _series(series: str | None) -> str:
+    return this_series() if series is None else series
+
+
+def series_template(template: str, series: str) -> str:
+    """The number format of a series: the letter and a dash in front, for
+    invoices and quotes alike. Nothing in front for the main device."""
+    return f"{series}-{template}" if series else template
+
+
+def ensure_sequence_row(kind: str, year: int | None, *, series: str) -> None:
     # Not NumberSequence.objects.get_or_create(): its SELECT-then-INSERT
     # runs inside its own nested savepoint, which under concurrent first-
     # ever-allocation for a (kind, year) raises SQLite's "database table is
@@ -40,13 +62,15 @@ def ensure_sequence_row(kind: str, year: int | None) -> None:
     with connection.cursor() as cursor:
         cursor.execute(
             f"INSERT OR IGNORE INTO {table} "  # noqa: S608 — table name from Django's own metadata, not input
-            "(kind, year, last_value, created_at, updated_at) VALUES (%s, %s, 0, %s, %s)",
-            [kind, year, now, now],
+            "(series, kind, year, last_value, created_at, updated_at) "
+            "VALUES (%s, %s, %s, 0, %s, %s)",
+            [series, kind, year, now, now],
         )
 
 
-def allocate_number(kind: str, year: int | None) -> int:
-    """Must be called inside the same transaction that issues the document."""
+def allocate_number(kind: str, year: int | None, *, series: str | None = None) -> int:
+    """Must be called inside the same transaction that issues the document.
+    Draws from this device's series unless `series` says which."""
     if not transaction.get_connection().in_atomic_block:
         # A plain exception, not an assert: this is a programmer error in
         # a caller (missing transaction.atomic()), not a condition that
@@ -55,13 +79,11 @@ def allocate_number(kind: str, year: int | None) -> int:
         # the exact race this function exists to close.
         raise RuntimeError("allocate_number() must be called inside transaction.atomic()")
 
-    ensure_sequence_row(kind, year)
-    NumberSequence.objects.filter(kind=kind, year=year).update(last_value=F("last_value") + 1)
-    return (
-        NumberSequence.objects.filter(kind=kind, year=year)
-        .values_list("last_value", flat=True)
-        .get()
-    )
+    series = _series(series)
+    ensure_sequence_row(kind, year, series=series)
+    row = NumberSequence.objects.filter(series=series, kind=kind, year=year)
+    row.update(last_value=F("last_value") + 1)
+    return row.values_list("last_value", flat=True).get()
 
 
 # Where the customer number goes when it isn't known yet: the settings
@@ -91,7 +113,13 @@ def number_for(kind: str, template: str, *, year: int | None, contact) -> str:
     # caller's transaction: if this document is refused, the contact is not
     # left with a number it never used.
     customer = ensure_customer_number(contact) if uses_customer_number(template) else ""
-    number = format_number(template, year=year, seq=allocate_number(kind, year), customer=customer)
+    series = this_series()
+    number = format_number(
+        series_template(template, series),
+        year=year,
+        seq=allocate_number(kind, year, series=series),
+        customer=customer,
+    )
     # Numbers are unique per series. With {customer} two could coincide
     # (customer 1 at sequence 10012 and customer 11 at 0012 are both
     # "110012"), and an imported document may already hold a number.
@@ -109,7 +137,12 @@ class NumberingError(Exception):
 
 
 def peek_next_number(
-    kind: str, template: str, *, year: int | None, customer: str = CUSTOMER_PLACEHOLDER
+    kind: str,
+    template: str,
+    *,
+    year: int | None,
+    customer: str = CUSTOMER_PLACEHOLDER,
+    series: str | None = None,
 ) -> str | None:
     """The number the next issued document of this kind would get, for
     display only (the settings page's "Volgende: ..."). Reads the sequence,
@@ -120,13 +153,12 @@ def peek_next_number(
     """
     if year is None and "{year" in template:
         return None
-    last_value = (
-        NumberSequence.objects.filter(kind=kind, year=year)
-        .values_list("last_value", flat=True)
-        .first()
-    )
+    series = _series(series)
+    seq = next_sequence_number(kind, year=year, series=series)
     try:
-        return format_number(template, year=year, seq=(last_value or 0) + 1, customer=customer)
+        return format_number(
+            series_template(template, series), year=year, seq=seq, customer=customer
+        )
     except (KeyError, IndexError, ValueError):
         return None
 
@@ -148,10 +180,10 @@ def next_numbers_if_issued_today(settings) -> dict[str, str | None]:
 _SEQUENCE_DOCUMENT_KINDS = {"invoice": ["invoice", "credit_note"], "quote": ["quote"]}
 
 
-def next_sequence_number(kind: str, *, year: int | None) -> int:
+def next_sequence_number(kind: str, *, year: int | None, series: str | None = None) -> int:
     """The {seq} the next document of this sequence gets. Reads only."""
     last_value = (
-        NumberSequence.objects.filter(kind=kind, year=year)
+        NumberSequence.objects.filter(series=_series(series), kind=kind, year=year)
         .values_list("last_value", flat=True)
         .first()
     )
@@ -215,7 +247,7 @@ def check_next_sequence_number(kind: str, template: str, *, year: int | None, va
         # An existing number that doesn't fit the format (an import) can
         # still be hit exactly. With {customer} the number isn't known
         # until the customer is; number_for() refuses it then.
-        number = format_number(template, year=year, seq=value)
+        number = format_number(series_template(template, this_series()), year=year, seq=value)
         if Document.objects.filter(kind__in=_SEQUENCE_DOCUMENT_KINDS[kind], number=number).exists():
             raise NumberingError(
                 _("Nummer %(number)s bestaat al. Kies een hoger volgnummer.") % {"number": number}
@@ -236,9 +268,12 @@ def set_next_sequence_number(kind: str, template: str, *, year: int | None, valu
         # write lock, so no document can be issued between the check and
         # the update. Reading first and writing after could instead
         # deadlock with a concurrent issue().
-        ensure_sequence_row(kind, year)
+        series = this_series()
+        ensure_sequence_row(kind, year, series=series)
         check_next_sequence_number(kind, template, year=year, value=value)
-        NumberSequence.objects.filter(kind=kind, year=year).update(last_value=value - 1)
+        NumberSequence.objects.filter(series=series, kind=kind, year=year).update(
+            last_value=value - 1
+        )
 
 
 def year_if_issued_today(reset_yearly: bool) -> int | None:
