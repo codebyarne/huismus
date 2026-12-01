@@ -4,10 +4,10 @@
         {% csrf_token %}
         {% if error %}<p class="hint-banner is-bad" id="fout" role="alert"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg><span>{{ error }}</span></p>{% endif %}
         <label class="dropzone" data-dropzone>
-            <input type="file" name="bestand" accept=".xml,.sta,.940,.mt940,.swi,.txt,.zip" required data-file-summary="gekozen-afschrift">
+            <input type="file" name="bestand" accept=".xml,.sta,.940,.mt940,.swi,.txt,.csv,.zip" required data-file-summary="gekozen-afschrift">
             <span class="dz-icon"><svg class="i i-lg" aria-hidden="true"><use href="#upload"></use></svg></span>
             <strong>{% translate "Sleep je bankafschrift hierheen" %}</strong>
-            <span class="small">{% translate "CAMT.053 of MT940, of een zip met meer afschriften." %}</span>
+            <span class="small">{% translate "CAMT.053, MT940 of de CSV van ING, of een zip met meer afschriften." %}</span>
             <span class="btn btn-secondary btn-sm" style="margin-top:var(--s-2)">{% translate "Bestand kiezen" %}</span>
         </label>
         <p class="small muted" id="gekozen-afschrift" aria-live="polite"></p>
