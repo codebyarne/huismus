@@ -350,7 +350,7 @@ html { scroll-behavior: smooth; scroll-padding-top: calc(68px + var(--s-4)); }
 .fx-hero { flex-direction: row; flex-wrap: wrap; align-items: center; gap: clamp(32px, 4vw, 48px); }
 .fx-hero-text { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: var(--s-6); }
 .fx-hero h1 { font: var(--fw-bold) clamp(2.5rem, 1.4rem + 4vw, 4.25rem)/1.02 var(--font-display); letter-spacing: -0.025em; text-wrap: balance; }
-.fx-hero .lede { color: var(--hero-muted); }
+.fx .band .lede { color: var(--hero-muted); }
 .fx-hero-links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); margin: 0; }
 .fx-hero-link { display: inline-flex; align-items: center; min-height: 48px; padding-inline: var(--s-2); font-weight: var(--fw-semibold); }
 .fx-mosaic { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: var(--s-5); padding: clamp(20px, 2.5vw, 28px); border: 1px solid rgb(255 255 255 / .14); border-radius: var(--r-xl); background: rgb(255 255 255 / .06); }
@@ -529,6 +529,15 @@ html { scroll-behavior: smooth; scroll-padding-top: calc(68px + var(--s-4)); }
 .fx-cards .fx-card-name { display: flex; align-items: flex-start; gap: var(--s-3); color: var(--text); font-size: 1rem; line-height: 1.4; }
 .fx-cards .fx-yes { width: 22px; height: 22px; margin-top: 1px; }
 .fx-cards .more { margin-top: auto; color: var(--primary-ink); font-size: var(--fs-sm); }
+/* Inklappen doe je alleen op een telefoon (zie hieronder); daarboven staat alles open. */
+.fx-fold, .fx-unfold { display: none; }
+.fx-unfold { align-items: center; justify-content: space-between; gap: var(--s-2); min-height: 48px; margin-top: var(--s-1); padding: 0 16px; border-radius: var(--r-md); box-shadow: inset 0 0 0 1px var(--border); background: var(--surface); color: var(--primary-ink); font-weight: var(--fw-semibold); cursor: pointer; }
+.fx-unfold .i { transition: transform .2s; }
+.fx-unfold-hide { display: none; }
+.fx-fold:checked + .fx-group-head .fx-unfold-show { display: none; }
+.fx-fold:checked + .fx-group-head .fx-unfold-hide { display: inline; }
+.fx-fold:checked + .fx-group-head .fx-unfold .i { transform: rotate(180deg); }
+.fx-fold:focus-visible + .fx-group-head .fx-unfold { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 @media (max-width: 900px) {
   .fx-switch-picture { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
@@ -546,6 +555,12 @@ html { scroll-behavior: smooth; scroll-padding-top: calc(68px + var(--s-4)); }
   .fx-coming-grid > .fx-highlight { grid-column: auto; }
   .fx-chips { position: static; }
   .fx-chips h2 { width: 100%; }
+  /* Op een telefoon is elke groep dicht tot je hem openklapt; een chip bovenaan opent hem ook (:target). */
+  .fx-fold { display: block; }
+  .fx-unfold { display: flex; }
+  .fx-group { gap: var(--s-4); padding-block: var(--s-6); }
+  .fx-group:not(:target):not(:has(.fx-fold:checked)) .fx-cards { display: none; }
+  .fx-group:target .fx-unfold { display: none; }
   /* Op een telefoon: Huismus naast één pakket, dat je kiest. */
   .fx-pick { display: flex; }
   .fx-table table { min-width: 0; }
