@@ -485,7 +485,7 @@ def test_facturen_csv_has_the_payment_link_on_the_invoice():
 
 def test_an_einvoice_and_its_pdf_are_both_in_the_export():
     """The .xml is the original (#378): it goes along with its PDF."""
-    from huismus.core.demo_einvoice import invoice
+    from huismus.demo.einvoice import invoice
     from huismus.expenses import einvoice_expense
 
     receipt = Attachment.objects.create(

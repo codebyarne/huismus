@@ -23,8 +23,8 @@ import pytest
 from huismus.business.models import Settings
 from huismus.contacts.models import Contact
 from huismus.core import help
-from huismus.core.demo_history import LAST_YEAR
 from huismus.core.models import Attachment
+from huismus.demo.history import LAST_YEAR
 from huismus.documents.models import Article, Document, RecurringInvoice
 from huismus.expenses.models import Expense, ExpenseCategory
 from huismus.hours.models import TimeEntry
@@ -45,7 +45,7 @@ ENGLISH_CATALOG = (
 def _first(queryset, what):
     """The first object, or a clear failure if the demo history has none."""
     found = queryset.order_by("pk").first()
-    assert found is not None, f"huismus/core/demo_history.py has no {what}; this test needs one"
+    assert found is not None, f"huismus/demo/history.py has no {what}; this test needs one"
     return found
 
 
@@ -54,7 +54,7 @@ def _bank_statement():
     with one line skipped, so every block of the bank pages shows."""
     from huismus.bank import demo, reading
     from huismus.bank.models import BankStatement, BankTransaction
-    from huismus.core.demo_history import LAST_DAY
+    from huismus.demo.history import LAST_DAY
 
     if not BankStatement.objects.exists():
         reading.read_statement("demo.xml", demo.demo_statement(LAST_DAY))
@@ -74,7 +74,7 @@ def _pages():
     overdue = next(
         (d for d in documents.filter(kind="invoice", status="issued") if d.is_overdue), None
     )
-    assert overdue is not None, "huismus/core/demo_history.py has no overdue invoice"
+    assert overdue is not None, "huismus/demo/history.py has no overdue invoice"
     statement = _bank_statement()
     pages = [
         "/",
@@ -126,7 +126,7 @@ def _pages():
         f"/uitgaven/{_first(Expense.objects.filter(needs_review=True), 'expense to check').pk}/",
         # Verwerken (huismus/expenses/process_views.py): an expense with a
         # photo, one with a PDF, and a receipt from the tray with a reason
-        # (huismus/core/demo_receipts.py); the flow: tests/e2e/test_process.py.
+        # (huismus/demo/receipts.py); the flow: tests/e2e/test_process.py.
         *(
             f"/uitgaven/verwerken/uitgave/{expense.pk}/"
             for expense in Expense.objects.filter(needs_review=True)
@@ -148,21 +148,21 @@ def _pages():
         *(f"/uitgaven/nieuw/foto/{receipt.pk}/" for receipt in Attachment.objects.in_tray()[:1]),
         # Uren (#80): this month, every month (weeks, totals, "Meer laden"),
         # a customer, and an entry without a rate and one at its extremes
-        # (demo_messy); the flow: tests/e2e/test_hours.py.
+        # (demo.messy); the flow: tests/e2e/test_hours.py.
         "/uren/",
         "/uren/?maand=alle",
         f"/uren/?maand=alle&klant={_first(TimeEntry.objects, 'hours').contact_id}",
         f"/uren/{_first(TimeEntry.objects.filter(rate_cents=None), 'hours without a rate').pk}/",
         f"/uren/{_first(TimeEntry.objects.filter(hours=24), 'a day of hours').pk}/",
         # An invoice from the hours (#81): the oldest month still to invoice,
-        # twenty long lines per day (demo_messy), and hours on an invoice.
+        # twenty long lines per day (demo.messy), and hours on an invoice.
         "/uren/factuur/",
         "/uren/factuur/?per=dag&klant="
         + str(_first(TimeEntry.objects.filter(rate_cents=8750), "a month of hours").contact_id),
         f"/uren/{_first(TimeEntry.objects.filter(invoice__status='issued'), 'invoiced').pk}/",
         f"/uren/{_first(TimeEntry.objects.filter(invoice__status='draft'), 'on a draft').pk}/",
         # Kilometers (#125): this year, every year ("Meer laden"), the year
-        # without trips, and the trips at their extremes (demo_messy); the
+        # without trips, and the trips at their extremes (demo.messy); the
         # flow: tests/e2e/test_mileage.py.
         "/kilometers/",
         "/kilometers/?jaar=alle",

@@ -8,7 +8,7 @@ below it."""
 import pytest
 from playwright.sync_api import expect
 
-from huismus.core.demo_einvoice import invoice
+from huismus.demo.einvoice import invoice
 from huismus.expenses.models import Expense
 
 pytestmark = pytest.mark.django_db(transaction=True)

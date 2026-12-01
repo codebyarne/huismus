@@ -237,14 +237,14 @@ def contact(transactional_db):
 
 @pytest.fixture
 def history(transactional_db):
-    """A nine-year administration (huismus/core/demo_history.py), the size of a real
+    """A nine-year administration (huismus/demo/history.py), the size of a real
     one. Use it for what only shows on long lists: filters, pagination,
     clicking through."""
-    from huismus.core.demo_history import create_history
-    from huismus.core.demo_messy import add_mess
-    from huismus.core.demo_receipts import add_receipts
+    from huismus.demo.history import create_history
+    from huismus.demo.messy import add_mess
+    from huismus.demo.receipts import add_receipts
 
     create_history()
-    # The extremes on top (huismus/core/demo_messy.py): where screens break.
+    # The extremes on top (huismus/demo/messy.py): where screens break.
     add_mess()
     add_receipts()

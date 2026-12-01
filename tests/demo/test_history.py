@@ -3,7 +3,7 @@
 import pytest
 from django.db.models import Count
 
-from huismus.core.demo_history import FIRST_YEAR, LAST_DAY, LAST_YEAR, create_history
+from huismus.demo.history import FIRST_YEAR, LAST_DAY, LAST_YEAR, create_history
 from huismus.documents.models import Document, DocumentLine
 
 pytestmark = pytest.mark.django_db
@@ -40,7 +40,7 @@ def test_the_draft_shows_its_total_like_one_made_in_the_editor():
 
 def test_history_shows_every_kind_of_thing_huismus_keeps():
     """What the demo set is for: every screen has something to show. A new
-    feature that keeps something gets a line here and in demo_history.py."""
+    feature that keeps something gets a line here and in huismus/demo/history.py."""
     from huismus.business.models import Settings
     from huismus.contacts.models import Contact, ContactPerson
     from huismus.documents.models import Article, EmailLog, RecurringInvoice
@@ -160,7 +160,7 @@ def test_history_shows_every_kind_of_thing_huismus_keeps():
 
 
 def test_the_mess_for_the_browser_tests_goes_on_top_and_adds_up():
-    from huismus.core.demo_messy import HTML, add_mess
+    from huismus.demo.messy import HTML, add_mess
 
     create_history()
     add_mess()
@@ -182,8 +182,8 @@ def test_the_mess_for_the_browser_tests_goes_on_top_and_adds_up():
 def test_the_receipts_have_an_einvoice_to_check_and_one_huismus_couldnt_fill():
     """#378: an expense from a supplier's e-invoice, with its PDF and .xml,
     and an .xml in the tray with its reason."""
-    from huismus.core.demo_receipts import add_receipts
     from huismus.core.models import Attachment
+    from huismus.demo.receipts import add_receipts
     from huismus.expenses import einvoice_expense
     from huismus.expenses.models import Expense
 

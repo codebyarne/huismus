@@ -5,11 +5,11 @@
 from django.core.management.base import BaseCommand, CommandError
 
 from huismus.contacts.models import Contact
-from huismus.core.demo_data import create_demo_data
-from huismus.core.demo_history import create_history
-from huismus.core.demo_messy import add_mess
-from huismus.core.demo_receipts import add_receipts
 from huismus.core.site_data import create_site_data
+from huismus.demo.basic import create_demo_data
+from huismus.demo.history import create_history
+from huismus.demo.messy import add_mess
+from huismus.demo.receipts import add_receipts
 from huismus.documents.models import Document
 
 
@@ -56,7 +56,7 @@ class Command(BaseCommand):
                 "database. Voeg --yes toe om dit te bevestigen."
             )
         # A hard refusal, not just a warning: demo invoices go through the
-        # real issue()/send_quote() path (deliberately — see huismus/core/demo_data.py's
+        # real issue()/send_quote() path (deliberately — see huismus/demo/basic.py's
         # docstring), which permanently allocates the next gap-free invoice
         # number from the same sequence real invoices use (invariants 2 and
         # 3). Against an already-used database that's not a mistake you can
@@ -80,7 +80,7 @@ class Command(BaseCommand):
             create_history()
             if options["rommelig"]:
                 add_mess()
-            # Something to show in Verwerken (huismus/core/demo_receipts.py).
+            # Something to show in Verwerken (huismus/demo/receipts.py).
             add_receipts()
         else:
             create_demo_data()

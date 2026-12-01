@@ -13,8 +13,8 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from PIL import Image
 from playwright.sync_api import expect
 
-from huismus.core.demo_receipts import _pdf, _photo
 from huismus.core.models import Attachment
+from huismus.demo.receipts import _pdf, _photo
 from huismus.expenses.models import Expense, ExpenseCategory
 from huismus.expenses.photo_views import SOURCE
 from huismus.expenses.receipts import sha256_of

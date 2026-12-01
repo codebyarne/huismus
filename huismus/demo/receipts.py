@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Receipts for the nine-year demo administration (demo_history.py), so
+"""Receipts for the nine-year demo administration (demo/history.py), so
 Verwerken has something to show: a photo and a PDF of two pages on the two
 expenses to check, and two receipts without an expense, one of them left
 by Huismus with a reason; and a supplier's e-invoice filled in to check,
@@ -18,8 +18,8 @@ from django.core.files.base import ContentFile
 from django.utils import timezone
 from PIL import Image, ImageDraw, ImageFont
 
-from huismus.core import demo_einvoice
 from huismus.core.models import Attachment
+from huismus.demo import einvoice
 from huismus.expenses import einvoice_expense, inbox, reading
 from huismus.expenses.models import Expense
 from huismus.expenses.receipts import sha256_of
@@ -128,7 +128,7 @@ def add_receipts() -> None:
     einvoice_expense.fill(
         _attach(
             "factuur-de-zwaluw.xml",
-            demo_einvoice.invoice(
+            einvoice.invoice(
                 supplier="Drukkerij De Zwaluw B.V.",
                 number="DZ-2026-1107",
                 issue_date=timezone.localdate().isoformat(),

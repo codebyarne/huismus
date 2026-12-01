@@ -20,7 +20,8 @@ from django.conf import settings
 from django.core.management import call_command
 from django.db import connection
 
-from huismus.core import demo_history, help, site
+from huismus.core import help, site
+from huismus.demo import history
 
 ROOT = Path(settings.BASE_DIR)
 
@@ -185,7 +186,7 @@ def test_browser_tests_open_every_page_in_three_widths_and_three_engines():
     # "Een factuur uitgeven", in a browser.
     assert 'app.click("#uitgeven-knop")' in _text("tests/e2e/test_browser.py")
     assert "WIDTHS = [390, 1024, 1440]" in _text("tests/e2e/test_walkthrough.py")
-    assert demo_history.LAST_YEAR - demo_history.FIRST_YEAR + 1 == 9
+    assert history.LAST_YEAR - history.FIRST_YEAR + 1 == 9
     ci = _text(".github/workflows/ci.yml")
     assert """all='["chromium", "webkit", "firefox"]'""" in ci
     assert """echo 'list=["chromium"]'""" in ci
