@@ -10,7 +10,6 @@ receipt no expense names, a file Huismus doesn't know) is named in the
 report; nothing is left out without a word.
 """
 
-import hashlib
 import re
 from dataclasses import dataclass, field
 from functools import cache
@@ -26,9 +25,8 @@ from huismus.export.bundle import pdf_folder
 from huismus.export.csv_format import LANGUAGES, normalised
 
 from . import csv_template
-from .archive import keep_originals
 from .commit import ensure_main_device
-from .counting import COUNTED_SECTIONS, check_count, section
+from .counting import section
 from .csv_commit import (
     ContactReport,
     import_contact_persons,
@@ -58,6 +56,7 @@ from .csv_tables import (
 )
 from .expenses import RECEIPT_SUFFIXES
 from .models import ImportRun
+from .runs import finish_run
 from .sources import Export, ImportSourceError, files_in_upload
 
 # How many file names one note lists before it says how many more there are.
@@ -427,24 +426,5 @@ def run_csv_import(exports: list[Export], *, commit: bool) -> ImportRun:
             "expenses": section(expenses_report, parsed.expenses, parsed.orphan_lines["expenses"]),
             "notes": parsed.notes,
         }
-        for kind, name in COUNTED_SECTIONS:
-            check_count(report[name], _(kind))
-
-        # Inside the transaction: a dry run leaves no row behind at all.
-        run = ImportRun.objects.create(
-            source=SOURCE,
-            dry_run=not commit,
-            file_hashes={
-                f"{export.name}/{name}": hashlib.sha256(content).hexdigest()
-                for export in exports
-                for name, content in export.files.items()
-            },
-            report=report,
-            committed=commit,
-        )
-        if commit:
-            # The files as given, in data/import-archief/ (imports.archive).
-            keep_originals(exports)
-        else:
-            transaction.set_rollback(True)
+        run = finish_run(exports, report, source=SOURCE, commit=commit, keep_sheet_rows=False)
     return run
