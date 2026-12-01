@@ -181,7 +181,7 @@
                                 <span class="r-title"><strong>{{ block.title }}</strong></span>
                                 <svg class="i chev" aria-hidden="true"><use href="#chevron-down"></use></svg>
                             </summary>
-                            <div class="r-body"><div class="fieldset">
+                            <div class="r-body">{% if block.help %}<p class="small muted" style="margin:0 0 var(--s-3)">{{ block.help }}</p>{% endif %}<div class="fieldset">
                                 {% for bound_field, label in block.fields %}{% field bound_field label=label %}{% endfor %}
                             </div></div>
                         </details>

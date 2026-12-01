@@ -7,6 +7,7 @@ from datetime import timedelta
 import pytest
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.formats import date_format
 
 from huismus.contacts.models import Contact
 from huismus.core.dashboard import outstanding_invoices
@@ -97,20 +98,65 @@ def test_one_day_and_a_hundred_days_overdue_read_differently():
     assert "dagen" not in titles[1]
 
 
-def test_an_overdue_row_shows_what_is_still_owed_and_the_last_reminder():
+def _reminded(invoice, days_ago, *, succeeded=True):
+    EmailLog.objects.create(
+        document=invoice,
+        sent_at=timezone.now() - timedelta(days=days_ago),
+        to="klant@example.invalid",
+        subject="x",
+        succeeded=succeeded,
+        reminder=True,
+    )
+
+
+def _detail(item):
+    return item.detail.replace("\xa0", " ")
+
+
+def test_an_overdue_row_without_a_reminder_says_only_who_and_what_is_owed():
     invoice = _overdue(5, cents=50000)
     invoice.payments.create(paid_on=TODAY, amount_cents=20000)
-    EmailLog.objects.create(
-        document=invoice, to="klant@example.invalid", subject="x", succeeded=True, reminder=True
-    )
-    EmailLog.objects.create(  # a failed one doesn't count, nor an ordinary mail
-        document=invoice, to="klant@example.invalid", subject="x", succeeded=False, reminder=True
-    )
+    _reminded(invoice, 2, succeeded=False)  # a failed one doesn't count
 
     (item,) = _todo().items
 
-    detail = item.detail.replace("\xa0", " ")
-    assert detail.startswith("Klant BV · € 300,00 · laatste herinnering: ")
+    assert _detail(item) == "Klant BV · € 300,00"
+    assert item.action == "Herinnering sturen"
+    assert item.is_late
+
+
+def test_just_after_a_reminder_the_row_goes_to_the_invoice():
+    invoice = _overdue(20, cents=50000)
+    _reminded(invoice, 13)
+
+    (item,) = _todo().items
+
+    sent_on = date_format(TODAY - timedelta(days=13), "SHORT_DATE_FORMAT")
+    assert _detail(item) == f"Klant BV · € 500,00 · herinnering gestuurd op {sent_on}"
+    assert (item.action, item.action_url) == (
+        "Bekijken",
+        reverse("documents:edit", args=[invoice.pk]),
+    )
+    assert item.is_late  # still raspberry: it is still overdue
+    assert not item.wants_reminder
+
+
+def test_fourteen_days_after_the_last_reminder_it_is_time_for_another():
+    invoice = _overdue(40, cents=50000)
+    _reminded(invoice, 30)
+    _reminded(invoice, 14)
+
+    (item,) = _todo().items
+
+    sent_on = date_format(TODAY - timedelta(days=14), "SHORT_DATE_FORMAT")
+    assert _detail(item) == (
+        f"Klant BV · € 500,00 · laatste herinnering op {sent_on}: tijd voor een volgende?"
+    )
+    assert (item.action, item.action_url) == (
+        "Herinnering sturen",
+        reverse("documents:reminder", args=[invoice.pk]),
+    )
+    assert item.wants_reminder
 
 
 def test_the_invoice_that_fell_due_last_comes_first_and_the_rest_is_one_row():

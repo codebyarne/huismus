@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 10:44+0100\n"
+"POT-Creation-Date: 2026-12-01 15:05+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -690,6 +690,12 @@ msgstr ""
 msgid "Herinnering"
 msgstr ""
 
+msgid "Volgende herinnering"
+msgstr ""
+
+msgid "Voor elke herinnering na de eerste."
+msgstr ""
+
 msgid "onderwerp in het Nederlands"
 msgstr ""
 
@@ -976,6 +982,18 @@ msgid "onderwerp herinnering (engels)"
 msgstr ""
 
 msgid "tekst herinnering (engels)"
+msgstr ""
+
+msgid "onderwerp volgende herinnering (nederlands)"
+msgstr ""
+
+msgid "tekst volgende herinnering (nederlands)"
+msgstr ""
+
+msgid "onderwerp volgende herinnering (engels)"
+msgstr ""
+
+msgid "tekst volgende herinnering (engels)"
 msgstr ""
 
 msgid "organisatie"
@@ -2445,7 +2463,11 @@ msgstr[0] "Factuur %(number)s is %(days)s dag te laat"
 msgstr[1] "Factuur %(number)s is %(days)s dagen te laat"
 
 #, python-format
-msgid "laatste herinnering: %(date)s"
+msgid "laatste herinnering op %(date)s: tijd voor een volgende?"
+msgstr ""
+
+#, python-format
+msgid "herinnering gestuurd op %(date)s"
 msgstr ""
 
 #, python-format
@@ -2846,7 +2868,29 @@ msgid "Herinnering: factuur {nummer} van {bedrijf}"
 msgstr ""
 
 #, python-brace-format
+msgid "Nog een herinnering: factuur {nummer} van {bedrijf}"
+msgstr ""
+
+#, python-brace-format
 msgid "Beste {naam},"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Je kreeg al een herinnering voor factuur {nummer}, maar er staat nog "
+"{openstaand} open. De vervaldatum was {vervaldatum}. In de bijlage vind je "
+"de factuur nog een keer."
+msgstr ""
+
+#, python-brace-format
+msgid "Betalen kan ook met deze link: {betaallink}"
+msgstr ""
+
+msgid ""
+"Wil je het bedrag nu overmaken? Heb je al betaald, laat het dan even weten."
+msgstr ""
+
+msgid "Met vriendelijke groet,"
 msgstr ""
 
 #, python-brace-format
@@ -2855,16 +2899,9 @@ msgid ""
 "{vervaldatum}. In de bijlage vind je de factuur."
 msgstr ""
 
-#, python-brace-format
-msgid "Betalen kan ook met deze link: {betaallink}"
-msgstr ""
-
 msgid ""
 "Wil je het bedrag zo snel mogelijk overmaken? Heb je al betaald, dan kun je "
 "deze mail vergeten."
-msgstr ""
-
-msgid "Met vriendelijke groet,"
 msgstr ""
 
 #, python-brace-format
@@ -6378,6 +6415,10 @@ msgid "Totaal incl. btw"
 msgstr "Totaal incl. btw"
 
 #, python-format
+msgid "Herinnering %(count)s voor factuur %(number)s"
+msgstr ""
+
+#, python-format
 msgid "Herinnering voor factuur %(number)s"
 msgstr ""
 
@@ -6656,8 +6697,15 @@ msgid "Betaalstatus"
 msgstr ""
 
 #, python-format
-msgid "Laatste herinnering: %(date)s"
-msgstr ""
+msgid "%(count)s herinnering gestuurd op <span class=\"num\">%(date)s</span>"
+msgid_plural ""
+"%(count)s herinneringen gestuurd, de laatste op <span "
+"class=\"num\">%(date)s</span>"
+msgstr[0] ""
+"%(count)s herinnering gestuurd op <span class=\"num\">%(date)s</span>"
+msgstr[1] ""
+"%(count)s herinneringen gestuurd, de laatste op <span "
+"class=\"num\">%(date)s</span>"
 
 msgid "Afgehandeld"
 msgstr ""
