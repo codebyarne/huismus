@@ -100,7 +100,7 @@ def test_rejects_garbage_named_heic():
 def test_the_unsupported_type_names_heic():
     with pytest.raises(ValidationError) as caught:
         validate_receipt(SimpleUploadedFile("bon.docx", b"PK"))
-    assert caught.value.messages == ["Kies een PDF-, PNG-, JPG- of HEIC-bestand."]
+    assert caught.value.messages == ["Kies een PDF-, PNG-, JPG-, HEIC- of XML-bestand."]
 
 
 def test_rejects_a_heic_of_too_many_pixels(monkeypatch):
@@ -152,3 +152,21 @@ def test_other_receipts_are_stored_as_they_are():
     upload = SimpleUploadedFile("bon.png", _png_bytes())
 
     assert stored_receipt(upload) is upload
+
+
+def test_an_xml_is_a_receipt_when_it_is_xml():
+    validate_receipt(SimpleUploadedFile("factuur.xml", b"<Invoice/>"))
+
+
+def test_a_broken_xml_is_refused():
+    with pytest.raises(ValidationError) as caught:
+        validate_receipt(SimpleUploadedFile("factuur.xml", b"<niet af"))
+    assert caught.value.messages == [
+        "Huismus kan dit xml-bestand niet openen. Kies een ander bestand."
+    ]
+
+
+def test_an_xml_bomb_is_refused():
+    bomb = b'<!DOCTYPE x [<!ENTITY a "a">]><x>&a;</x>'
+    with pytest.raises(ValidationError):
+        validate_receipt(SimpleUploadedFile("factuur.xml", bomb))

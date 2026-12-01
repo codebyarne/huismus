@@ -28,10 +28,22 @@ not from the business account? Tick **Paid privately**. The expense counts in
 your costs as usual. Huismus won't look for it in your bank statement and
 books it as a private deposit. Your accountant sees it in the audit file.
 
+### Reverse charge
+
+If a receipt or e-invoice says the VAT is reverse charged, your supplier
+didn't charge VAT. You declare that VAT yourself in your VAT return,
+under 2a, 4a or 4b. Under conditions you may deduct it again under 5b. Choose
+**reverse charge** for the line (Netherlands, other EU country or outside the
+EU) and fill in the VAT you declare yourself under **VAT**. Huismus then puts
+that line in your VAT return. What applies to your case is in the
+Belastingdienst's [explanation of the VAT return
+2026](https://download.belastingdienst.nl/belastingdienst/docs/toelichting_bij_btw_aangifte_ob0731t63fd.pdf)
+(English from page 36).
+
 ## Receipts
 
-Drop a receipt on the expense, or choose a file: a photo (JPG, PNG or HEIC)
-or a PDF. Huismus keeps a HEIC photo as a JPG. For a new expense you can do this at the top of the form, before you click
+Drop a receipt on the expense, or choose a file: a photo (JPG, PNG or HEIC),
+a PDF or an e-invoice (xml). Huismus keeps a HEIC photo as a JPG. For a new expense you can do this at the top of the form, before you click
 **Save**. An expense can have more than one receipt: add the others after
 saving.
 
@@ -41,6 +53,33 @@ phone](telefoon.en.md).
 
 Receipts from the road can also go in a folder that Huismus picks up
 itself. See [Receipts on the road](bonnetjes.en.md).
+
+## An e-invoice
+
+More and more suppliers send their invoice as an e-invoice too: an xml file
+(UBL). It already holds the supplier, the date, the amounts and the VAT per
+rate. Choose such a file under **New expense** in the field **Receipt**, or
+put it in your receipts folder. Huismus then fills in the expense itself,
+without an AI service:
+
+- the date and the supplier of the invoice;
+- as description "Invoice" with the supplier's number;
+- one line per VAT rate, with the amount including VAT and the VAT, to the
+  cent as on the invoice.
+
+The expense then waits under **Process** for you to check. Choose a category
+and click **Looks right**.
+
+If the e-invoice holds a pdf, that is the receipt. If not, Huismus makes a pdf
+to view the invoice. The xml file always stays with the expense: it is the
+original.
+
+If the VAT is reverse charged, the e-invoice shows no VAT. Huismus fills in
+the rate; you fill in the VAT you declare yourself.
+
+If Huismus can't fill in the file, for example a credit note or an invoice in
+dollars, it goes to **Receipts without an expense**. You make the expense
+there yourself.
 
 ## Categories
 

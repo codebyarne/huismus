@@ -165,3 +165,23 @@ def test_the_mess_for_the_browser_tests_goes_on_top_and_adds_up():
     assert trips.filter(purpose=HTML).exists()
     late = [d for d in invoices if d.is_overdue]
     assert len(late) > 15
+
+
+def test_the_receipts_have_an_einvoice_to_check_and_one_huismus_couldnt_fill():
+    """#378: an expense from a supplier's e-invoice, with its PDF and .xml,
+    and an .xml in the tray with its reason."""
+    from huismus.core.demo_receipts import add_receipts
+    from huismus.core.models import Attachment
+    from huismus.expenses import einvoice_expense
+    from huismus.expenses.models import Expense
+
+    create_history()
+    add_receipts()
+    expense = Expense.objects.get(source=einvoice_expense.SOURCE)
+    assert expense.needs_review
+    assert sorted(a.filename for a in expense.attachments.all()) == [
+        "factuur-de-zwaluw.pdf",
+        "factuur-de-zwaluw.xml",
+    ]
+    unknown = Attachment.objects.in_tray().get(file__endswith=".xml")
+    assert unknown.read_reason == einvoice_expense.NOT_FILLED

@@ -84,6 +84,11 @@ def _take_from_tray(receipt: Attachment, expense: Expense) -> None:
     inside the transaction that saves the expense."""
     if not Attachment.objects.in_tray().filter(pk=receipt.pk).update(expense=expense):
         raise NotAdded(str(RECEIPT_GONE))
+    # An e-invoice takes its PDFs along (#378). Imported here:
+    # einvoice_expense builds on reading, which builds on this module.
+    from .einvoice_expense import add_pdfs
+
+    add_pdfs(expense, receipt)
 
 
 def add_expense(
@@ -185,7 +190,14 @@ def detach_receipt(expense: Expense, receipt: Attachment) -> bool:
         return False
     # One update: it only moves the receipt if it still hangs there.
     taken = Attachment.objects.filter(pk=receipt.pk, expense=expense, kind="receipt")
-    return bool(taken.update(expense=None))
+    with transaction.atomic():
+        if not taken.update(expense=None):
+            return False
+        # An e-invoice's PDFs stay with it: they go, it waits on its own.
+        from .einvoice_expense import remove_pdfs
+
+        remove_pdfs(receipt)
+    return True
 
 
 def delete_expense(expense: Expense) -> None:

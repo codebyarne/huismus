@@ -708,11 +708,17 @@ def get_settings(arguments):
 RECEIPT_GONE = adding.RECEIPT_GONE
 
 
+def _tray_receipts():
+    """The receipts that wait for an expense, without an e-invoice (.xml):
+    Huismus reads that itself, and never hands one to an AI (#378)."""
+    return Attachment.objects.in_tray().without_xml()
+
+
 def _tray_receipt(pk) -> Attachment:
     """Only a receipt that waits for an expense: every other attachment
     stays closed to the assistant (SPEC.md M16)."""
     try:
-        return Attachment.objects.in_tray().get(pk=int(pk))
+        return _tray_receipts().get(pk=int(pk))
     except (TypeError, ValueError, Attachment.DoesNotExist) as error:
         raise ToolError(str(RECEIPT_GONE)) from error
 
@@ -728,7 +734,7 @@ def list_receipts(arguments):
                 "received": _date(timezone.localdate(receipt.created_at)),
                 "type": "pdf" if receipt.is_pdf else "image",
             }
-            for receipt in Attachment.objects.in_tray().order_by("created_at", "pk")
+            for receipt in _tray_receipts().order_by("created_at", "pk")
         ],
     }
 

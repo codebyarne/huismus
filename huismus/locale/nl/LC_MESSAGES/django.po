@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 15:17+0100\n"
+"POT-Creation-Date: 2026-12-01 15:36+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -3392,6 +3392,10 @@ msgstr ""
 msgid "Dit bonnetje hangt niet meer aan die uitgave."
 msgstr ""
 
+#, python-format
+msgid "Factuur %(number)s"
+msgstr ""
+
 msgid "Privé betaald"
 msgstr ""
 
@@ -3479,7 +3483,7 @@ msgstr ""
 msgid "Dropbox gaf een fout. Huismus probeert het over 10 minuten opnieuw."
 msgstr ""
 
-msgid "Kies een PDF-, PNG-, JPG- of HEIC-bestand."
+msgid "Kies een PDF-, PNG-, JPG-, HEIC- of XML-bestand."
 msgstr ""
 
 #, python-format
@@ -3551,6 +3555,9 @@ msgid "Uitgave opgeslagen."
 msgstr ""
 
 msgid "Uitgave nagekeken."
+msgstr ""
+
+msgid "Huismus kan deze e-factuur niet invullen. Maak de uitgave zelf."
 msgstr ""
 
 msgid "Niet gelezen: dit lijkt geen bonnetje."
@@ -3658,6 +3665,9 @@ msgstr ""
 msgid "Huismus kan deze PDF niet openen. Kies een ander bestand."
 msgstr ""
 
+msgid "Huismus kan dit xml-bestand niet openen. Kies een ander bestand."
+msgstr ""
+
 msgid "Huismus kan deze afbeelding niet openen. Kies een ander bestand."
 msgstr ""
 
@@ -3665,6 +3675,9 @@ msgstr ""
 msgid ""
 "De naam eindigt op .%(extension)s, maar het bestand is iets anders. Kies een "
 "ander bestand."
+msgstr ""
+
+msgid "Wat je zelf invulde, is niet bewaard."
 msgstr ""
 
 msgid "Deze afschrijving is al geboekt."
@@ -3808,10 +3821,6 @@ msgid "subtotaal"
 msgstr ""
 
 msgid "totaal"
-msgstr ""
-
-#, python-format
-msgid "Factuur %(number)s"
 msgstr ""
 
 #, python-format
@@ -7154,6 +7163,16 @@ msgstr[0] ""
 msgstr[1] ""
 
 #, python-format
+msgid "Huismus vulde deze uitgave in uit de e-factuur van %(supplier)s."
+msgstr ""
+
+msgid "Kies een categorie."
+msgstr ""
+
+msgid "Klopt alles?"
+msgstr ""
+
+#, python-format
 msgid "Huismus las dit bonnetje met %(service)s."
 msgstr ""
 
@@ -7163,9 +7182,6 @@ msgid_plural "Nieuwe categorieën: %(names)s."
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Klopt alles?"
-msgstr ""
-
 msgid "Je AI-assistent vulde deze uitgave in. Klopt alles?"
 msgstr ""
 
@@ -7174,6 +7190,10 @@ msgid "Bonnetje %(name)s"
 msgstr ""
 
 msgid "Bonnetje openen"
+msgstr ""
+
+#, python-format
+msgid "E-factuur (xml) · %(name)s"
 msgstr ""
 
 msgid "Bezig met ophalen…"
@@ -7285,6 +7305,20 @@ msgstr ""
 msgid "Begrepen"
 msgstr ""
 
+msgid ""
+"Huismus maakte deze weergave van een e-factuur. Het origineel is het xml-"
+"bestand bij de uitgave."
+msgstr ""
+
+msgid "Bedrag zonder btw"
+msgstr ""
+
+msgid "Btw-tarief"
+msgstr ""
+
+msgid "Bedrag met btw"
+msgstr ""
+
 #, python-format
 msgid ""
 "Je deed al aangifte over %(name)s. Sla je dit op, dan klopt die aangifte "
@@ -7330,10 +7364,24 @@ msgid_plural "%(count)s bestanden"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "E-factuur verwijderen"
+msgstr ""
+
 msgid "Bonnetje verwijderen"
 msgstr ""
 
+msgid "E-factuur (xml)"
+msgstr ""
+
 msgid "Foto"
+msgstr ""
+
+msgid "Deze e-factuur verwijderen?"
+msgstr ""
+
+msgid ""
+"Huismus verwijdert de e-factuur en de pdf die erbij hoort. Dat kun je niet "
+"ongedaan maken."
 msgstr ""
 
 msgid "Dit bonnetje verwijderen?"
@@ -7348,7 +7396,11 @@ msgstr ""
 msgid "Sleep een bonnetje hierheen"
 msgstr ""
 
-msgid "of kies een bestand · JPG, PNG, HEIC, PDF"
+msgid "of kies een bestand · JPG, PNG, HEIC, PDF of e-factuur (XML)"
+msgstr ""
+
+msgid ""
+"Een e-factuur vult Huismus zelf in. Je kijkt hem daarna na in Verwerken."
 msgstr ""
 
 msgid ""
@@ -7462,6 +7514,11 @@ msgid "Huismus leest dit bonnetje…"
 msgstr ""
 
 msgid "Hoort bij een uitgave die er al is?"
+msgstr ""
+
+msgid ""
+"Btw verlegd: op de e-factuur staat geen btw. Vul de btw in die je zelf "
+"aangeeft."
 msgstr ""
 
 msgid ""

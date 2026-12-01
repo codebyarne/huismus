@@ -16,11 +16,13 @@ from django.contrib.auth.decorators import login_required
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 
+from huismus.core import help
 from huismus.core.models import Attachment
 
-from . import batch, reading
+from . import batch, einvoice_expense, reading
 from .attach_views import attached_notice
 from .forms import ExpenseLineFormSet, ReceiptUploadForm
 from .models import Expense
@@ -64,6 +66,18 @@ def _one_more_line(request, instance):
     return ExpenseLineFormSet(data, instance=instance, prefix="lines")
 
 
+def _einvoice_context(expense, tray_receipt) -> dict:
+    """What Verwerken shows of an e-invoice (#378): the supplier for the
+    notice, whether a line still needs its category, and the .xml to show
+    below the receipt (of the expense, or the receipt from the tray itself)."""
+    if expense is None:
+        return {"einvoice_xml": tray_receipt if tray_receipt.is_xml else None}
+    return {
+        **einvoice_expense.notice(expense),
+        "einvoice_xml": einvoice_expense.xml_of(expense),
+    }
+
+
 @login_required
 def process_item(request, kind, pk):
     if kind not in (batch.EXPENSE, batch.RECEIPT):
@@ -79,7 +93,7 @@ def process_item(request, kind, pk):
             # Checked meanwhile, in another tab or on its own page.
             return redirect(_start(done))
         instance, tray_receipt = expense, None
-        receipt = expense.attachments.filter(kind="receipt").order_by("pk").first()
+        receipt = einvoice_expense.receipt_to_show(expense)
     else:
         expense = None
         tray_receipt = Attachment.objects.in_tray().filter(pk=pk).first()
@@ -97,6 +111,7 @@ def process_item(request, kind, pk):
         }
 
     form, formset, _upload = bind_forms(request, instance, upload=False)
+    reverse_hint = einvoice_expense.mark_reverse_charge_fields(expense, formset) if expense else ""
     if request.method == "POST":
         if "regel_toevoegen" in request.POST:
             formset = _one_more_line(request, instance)
@@ -136,6 +151,13 @@ def process_item(request, kind, pk):
             # Overslaan: the next one, nothing saved, `klaar` the same.
             "skip_to": skip_to.url(done) if skip_to else None,
             "read_by": reading.read_by(expense) if expense else "",
+            # An expense from an e-invoice (#378): its own notice, the .xml
+            # below the receipt, and the hint at a reverse-charge line.
+            **_einvoice_context(expense, tray_receipt),
+            "reverse_hint": reverse_hint,
+            "reverse_help_url": help.url(
+                "uitgaven", "#reverse-charge" if get_language() == "en" else "#btw-verlegd"
+            ),
             "new_categories": reading.new_categories(expense) if expense else [],
             # "Geen bonnetje bij deze uitgave.": the expense page's own upload.
             "receipt_form": ReceiptUploadForm() if expense and receipt is None else None,

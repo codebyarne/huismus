@@ -24,7 +24,7 @@ from django.utils.translation import gettext as _
 
 from huismus.core.models import Attachment
 
-from . import batch, reading
+from . import batch, einvoice, einvoice_expense, reading
 from .adding import RECEIPT_GONE
 from .forms import ExpenseForm, ExpenseLineFormSet, ReceiptUploadForm
 from .models import Expense
@@ -51,6 +51,13 @@ def photo_upload(request):
         messages.error(request, form.errors["file"][0])
         return _go(request, reverse("expenses:create"))
     uploaded = form.cleaned_data["file"]
+    if einvoice.is_xml(uploaded.name):
+        # An e-invoice (#378): Huismus fills it in, on to Verwerken.
+        item = einvoice_expense.take_in(uploaded, source=SOURCE)
+        if item is None:
+            messages.error(request, str(RECEIPT_GONE))
+            return _go(request, reverse("expenses:list"))
+        return _go(request, item.url())
     receipt = Attachment.objects.create(
         file=uploaded, kind="receipt", sha256=sha256_of(uploaded), source=SOURCE
     )

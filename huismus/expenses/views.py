@@ -23,7 +23,7 @@ from huismus.core.models import Attachment
 from huismus.core.sorting import chosen_sort, sort_headers
 from huismus.reports import filing
 
-from . import adding, batch, inbox, reading
+from . import adding, batch, einvoice, einvoice_expense, inbox, reading
 from .forms import (
     ExpenseCategoryForm,
     ExpenseForm,
@@ -152,6 +152,10 @@ def expense_list(request):
     )
 
 
+# Attachment.source of an e-invoice chosen on Nieuwe uitgave.
+EINVOICE_UPLOAD = "e-factuur-gekozen"
+
+
 class TrayReceiptGone(Exception):
     """The receipt from the tray no longer waits for an expense: made into
     an expense or removed meanwhile, in another tab."""
@@ -232,7 +236,38 @@ def save_expense(form, formset, *, receipt_form=None, tray_receipt=None) -> Expe
             taken = Attachment.objects.in_tray().filter(pk=tray_receipt.pk)
             if not taken.update(expense=saved):
                 raise TrayReceiptGone()
+            # An e-invoice takes its PDFs along (#378).
+            einvoice_expense.add_pdfs(saved, tray_receipt)
     return saved
+
+
+def _chose_einvoice(receipt_form) -> bool:
+    """An .xml in the receipt field: an e-invoice, whatever else was typed
+    (#378; product-owner 2026-12-01)."""
+    if not receipt_form.is_bound or not receipt_form.is_valid():
+        return False
+    uploaded = receipt_form.cleaned_data["file"]
+    return bool(uploaded) and einvoice.is_xml(uploaded.name)
+
+
+def _typed(form, formset) -> bool:
+    """Whether the user filled in anything besides the receipt: a field
+    that differs from how the page came (the date aside, which the user
+    fills in for the browser without JS)."""
+    return any(name != "date" for name in form.changed_data) or formset.has_changed()
+
+
+def _from_einvoice(request, form, formset, uploaded):
+    """The e-invoice into the tray and read: on to Verwerken at the expense
+    Huismus made, or at the .xml with the reason it couldn't. The fields
+    typed on the page are not saved: the e-invoice wins."""
+    item = einvoice_expense.take_in(uploaded, source=EINVOICE_UPLOAD)
+    if item is None:
+        messages.error(request, str(adding.RECEIPT_GONE))
+        return redirect("expenses:list")
+    if _typed(form, formset):
+        messages.info(request, _("Wat je zelf invulde, is niet bewaard."))
+    return redirect(item.url())
 
 
 class BankLineGone(Exception):
@@ -287,6 +322,8 @@ def _expense_form(request, expense):
     form, formset, new_receipt_form = bind_forms(
         request, instance, upload=expense is None, bank_line=bank_line
     )
+    if new_receipt_form and bank_line is None and _chose_einvoice(new_receipt_form):
+        return _from_einvoice(request, form, formset, new_receipt_form.cleaned_data["file"])
     # Before saving: a change to what a recorded VAT return counted needs
     # "Toch opslaan" (issue #377). Read before all_valid(): validating puts
     # the new date on the expense.
@@ -358,6 +395,9 @@ def _expense_form(request, expense):
         # service it was read with then, not the one in the settings now.
         context["read_by"] = reading.read_by(expense)
         context["new_categories"] = reading.new_categories(expense)
+        context.update(einvoice_expense.notice(expense))
+        # The receipts, an e-invoice's .xml after its PDF (#378).
+        context["attachments"] = sorted(expense.attachments.all(), key=lambda a: a.is_xml)
     # "Hierna nog 2." and "Overslaan": the next in Verwerken, without saving.
     if expense and expense.needs_review:
         skip_to = batch.next_item(current, stack)
@@ -433,9 +473,13 @@ def receipt_upload(request, pk):
         form = ReceiptUploadForm(request.POST, request.FILES)
         if form.is_valid():
             uploaded = form.cleaned_data["file"]
-            Attachment.objects.create(
-                expense=expense, file=uploaded, kind="receipt", sha256=sha256_of(uploaded)
-            )
+            if einvoice.is_xml(uploaded.name):
+                # The .xml and its PDFs; the fields stay as they are (#378).
+                einvoice_expense.attach_to(expense, uploaded)
+            else:
+                Attachment.objects.create(
+                    expense=expense, file=uploaded, kind="receipt", sha256=sha256_of(uploaded)
+                )
             messages.success(request, _("Bonnetje toegevoegd."))
         else:
             # The form's own reason: "Dit bonnetje is groter dan 10 MB. …"
@@ -462,8 +506,11 @@ def receipt_delete(request, pk, attachment_pk):
         # Storage delete first: if it fails, the row (and the file) stay
         # around to try again, rather than losing track of an orphaned
         # file with no Attachment row left pointing at it.
-        attachment.file.delete(save=False)
-        attachment.delete()
+        with transaction.atomic():
+            # An e-invoice's PDFs go with it (#378): first, while it has its pk.
+            einvoice_expense.remove_pdfs(attachment)
+            attachment.file.delete(save=False)
+            attachment.delete()
         messages.success(request, _("Bonnetje verwijderd."))
     return redirect("expenses:edit", pk=expense.pk)
 

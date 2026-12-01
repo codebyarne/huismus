@@ -317,6 +317,21 @@ document.addEventListener("change", (event) => {
     event.target.form.requestSubmit();
   }
 });
+// An e-invoice (.xml) in the receipt field of Nieuwe uitgave: Huismus fills
+// in the expense itself, so the form goes at once, with the busy state of
+// its submit button (#378). Without JS it goes with "Opslaan".
+document.addEventListener("change", (event) => {
+  const input = event.target;
+  if (!input.matches?.("input[type=file][data-einvoice-submit]")) return;
+  if (![...input.files].some((file) => file.name.toLowerCase().endsWith(".xml"))) return;
+  // The form's own submit button, for its busy state.
+  const button = input.form.querySelector("button[type=submit]:not([name])");
+  // The e-invoice fills in the fields: the empty required ones don't stop
+  // it. Only for this send: requestSubmit() checks them before it returns.
+  input.form.noValidate = true;
+  input.form.requestSubmit(button);
+  input.form.noValidate = false;
+});
 for (const type of ["dragenter", "dragover", "dragleave", "drop"]) {
   document.addEventListener(type, (event) => {
     const zone = event.target.closest?.("[data-dropzone]");

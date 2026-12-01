@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 15:17+0100\n"
+"POT-Creation-Date: 2026-12-01 15:36+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -3569,6 +3569,10 @@ msgstr "The receipt is back with the receipts without an expense."
 msgid "Dit bonnetje hangt niet meer aan die uitgave."
 msgstr "This receipt is no longer attached to that expense."
 
+#, python-format
+msgid "Factuur %(number)s"
+msgstr "Invoice %(number)s"
+
 msgid "Privé betaald"
 msgstr "Paid privately"
 
@@ -3661,8 +3665,8 @@ msgstr "Your Dropbox storage is full."
 msgid "Dropbox gaf een fout. Huismus probeert het over 10 minuten opnieuw."
 msgstr "Dropbox gave an error. Huismus tries again in 10 minutes."
 
-msgid "Kies een PDF-, PNG-, JPG- of HEIC-bestand."
-msgstr "Choose a PDF, PNG, JPG or HEIC file."
+msgid "Kies een PDF-, PNG-, JPG-, HEIC- of XML-bestand."
+msgstr "Choose a PDF, PNG, JPG, HEIC or XML file."
 
 #, python-format
 msgid "Dit bonnetje is groter dan %(max_mb)s MB. Kies een kleiner bestand."
@@ -3734,6 +3738,9 @@ msgstr "Expense saved."
 
 msgid "Uitgave nagekeken."
 msgstr "Expense checked."
+
+msgid "Huismus kan deze e-factuur niet invullen. Maak de uitgave zelf."
+msgstr "Huismus can't fill in this e-invoice. Make the expense yourself."
 
 msgid "Niet gelezen: dit lijkt geen bonnetje."
 msgstr "Not read: this doesn't look like a receipt."
@@ -3849,6 +3856,9 @@ msgstr "Create one on the service's site. Huismus never shows it again."
 msgid "Huismus kan deze PDF niet openen. Kies een ander bestand."
 msgstr "Huismus can't open this PDF. Choose another file."
 
+msgid "Huismus kan dit xml-bestand niet openen. Kies een ander bestand."
+msgstr "Huismus can't open this xml file. Choose another file."
+
 msgid "Huismus kan deze afbeelding niet openen. Kies een ander bestand."
 msgstr "Huismus can't open this image. Choose another file."
 
@@ -3859,6 +3869,9 @@ msgid ""
 msgstr ""
 "The name ends in .%(extension)s, but the file is something else. Choose "
 "another file."
+
+msgid "Wat je zelf invulde, is niet bewaard."
+msgstr "What you filled in yourself wasn't kept."
 
 msgid "Deze afschrijving is al geboekt."
 msgstr "This payment is already recorded."
@@ -4007,10 +4020,6 @@ msgstr "subtotal"
 
 msgid "totaal"
 msgstr "total"
-
-#, python-format
-msgid "Factuur %(number)s"
-msgstr "Invoice %(number)s"
 
 #, python-format
 msgid ""
@@ -7675,6 +7684,16 @@ msgstr[0] "%(count)s new expense to check."
 msgstr[1] "%(count)s new expenses to check."
 
 #, python-format
+msgid "Huismus vulde deze uitgave in uit de e-factuur van %(supplier)s."
+msgstr "Huismus filled in this expense from the e-invoice of %(supplier)s."
+
+msgid "Kies een categorie."
+msgstr "Choose a category."
+
+msgid "Klopt alles?"
+msgstr "Is everything right?"
+
+#, python-format
 msgid "Huismus las dit bonnetje met %(service)s."
 msgstr "Huismus read this receipt with %(service)s."
 
@@ -7683,9 +7702,6 @@ msgid "Nieuwe categorie: %(names)s."
 msgid_plural "Nieuwe categorieën: %(names)s."
 msgstr[0] "New category: %(names)s."
 msgstr[1] "New categories: %(names)s."
-
-msgid "Klopt alles?"
-msgstr "Is everything right?"
 
 msgid "Je AI-assistent vulde deze uitgave in. Klopt alles?"
 msgstr "Your AI assistant filled in this expense. Is everything right?"
@@ -7696,6 +7712,10 @@ msgstr "Receipt %(name)s"
 
 msgid "Bonnetje openen"
 msgstr "Open receipt"
+
+#, python-format
+msgid "E-factuur (xml) · %(name)s"
+msgstr "E-invoice (xml) · %(name)s"
 
 msgid "Bezig met ophalen…"
 msgstr "Picking up receipts…"
@@ -7812,6 +7832,22 @@ msgstr "This category has expenses"
 msgid "Begrepen"
 msgstr "Got it"
 
+msgid ""
+"Huismus maakte deze weergave van een e-factuur. Het origineel is het xml-"
+"bestand bij de uitgave."
+msgstr ""
+"Huismus made this view of an e-invoice. The original is the xml file with "
+"the expense."
+
+msgid "Bedrag zonder btw"
+msgstr "Amount excluding VAT"
+
+msgid "Btw-tarief"
+msgstr "VAT rate"
+
+msgid "Bedrag met btw"
+msgstr "Amount including VAT"
+
 #, python-format
 msgid ""
 "Je deed al aangifte over %(name)s. Sla je dit op, dan klopt die aangifte "
@@ -7861,11 +7897,27 @@ msgid_plural "%(count)s bestanden"
 msgstr[0] "%(count)s file"
 msgstr[1] "%(count)s files"
 
+msgid "E-factuur verwijderen"
+msgstr "Delete e-invoice"
+
 msgid "Bonnetje verwijderen"
 msgstr "Delete receipt"
 
+msgid "E-factuur (xml)"
+msgstr "E-invoice (xml)"
+
 msgid "Foto"
 msgstr "Photo"
+
+msgid "Deze e-factuur verwijderen?"
+msgstr "Delete this e-invoice?"
+
+msgid ""
+"Huismus verwijdert de e-factuur en de pdf die erbij hoort. Dat kun je niet "
+"ongedaan maken."
+msgstr ""
+"Huismus deletes the e-invoice and the pdf that belongs to it. You can't undo "
+"this."
 
 msgid "Dit bonnetje verwijderen?"
 msgstr "Delete this receipt?"
@@ -7879,8 +7931,13 @@ msgstr "Add receipt"
 msgid "Sleep een bonnetje hierheen"
 msgstr "Drop a receipt here"
 
-msgid "of kies een bestand · JPG, PNG, HEIC, PDF"
-msgstr "or choose a file · JPG, PNG, HEIC, PDF"
+msgid "of kies een bestand · JPG, PNG, HEIC, PDF of e-factuur (XML)"
+msgstr "or choose a file · JPG, PNG, HEIC, PDF or e-invoice (XML)"
+
+msgid ""
+"Een e-factuur vult Huismus zelf in. Je kijkt hem daarna na in Verwerken."
+msgstr ""
+"Huismus fills in an e-invoice for you. You check it in Process afterwards."
 
 msgid ""
 "Kies het bonnetje opnieuw: je browser bewaart het niet als er nog iets "
@@ -8000,6 +8057,13 @@ msgstr "Huismus is reading this receipt…"
 
 msgid "Hoort bij een uitgave die er al is?"
 msgstr "For an expense you already have?"
+
+msgid ""
+"Btw verlegd: op de e-factuur staat geen btw. Vul de btw in die je zelf "
+"aangeeft."
+msgstr ""
+"Reverse charge: the e-invoice shows no VAT. Fill in the VAT you declare "
+"yourself."
 
 msgid ""
 "Huismus stuurt elk bonnetje uit je bonnetjesmap naar een AI-dienst die jij "

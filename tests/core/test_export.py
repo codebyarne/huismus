@@ -481,3 +481,17 @@ def test_facturen_csv_has_the_payment_link_on_the_invoice():
     assert links[own.number] == "https://betaal.example/eigen"
     assert links[credit_note.number] == ""
     assert links[none.number] == ""
+
+
+def test_an_einvoice_and_its_pdf_are_both_in_the_export():
+    """The .xml is the original (#378): it goes along with its PDF."""
+    from huismus.core.demo_einvoice import invoice
+    from huismus.expenses import einvoice_expense
+
+    receipt = Attachment.objects.create(
+        file=ContentFile(invoice(issue_date="2025-05-01"), name="wolk.xml"), kind="receipt"
+    )
+    expense = einvoice_expense.fill(receipt).expense
+    names = _zip(2025).namelist()
+    assert f"bonnetjes/{expense.pk}-wolk.xml" in names
+    assert f"bonnetjes/{expense.pk}-wolk.pdf" in names
