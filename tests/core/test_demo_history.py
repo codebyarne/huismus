@@ -180,8 +180,8 @@ def test_the_receipts_have_an_einvoice_to_check_and_one_huismus_couldnt_fill():
     expense = Expense.objects.get(source=einvoice_expense.SOURCE)
     assert expense.needs_review
     assert sorted(a.filename for a in expense.attachments.all()) == [
-        "factuur-hosting-noord.pdf",
-        "factuur-hosting-noord.xml",
+        "factuur-de-zwaluw.pdf",
+        "factuur-de-zwaluw.xml",
     ]
     unknown = Attachment.objects.in_tray().get(file__endswith=".xml")
     assert unknown.read_reason == einvoice_expense.NOT_FILLED
