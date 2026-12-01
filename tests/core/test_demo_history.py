@@ -123,6 +123,18 @@ def test_history_shows_every_kind_of_thing_huismus_keeps():
     assert not trips.filter(date__year=LAST_YEAR - 1).exists()  # a year without trips
     assert trips.filter(date__year=LAST_YEAR - 2).exists()
 
+    # A series per device (#74): an iPad with invoices of its own, an iPhone
+    # without numbers yet; this installation is still the main device.
+    from huismus.devices.identity import this_device_letter
+    from huismus.devices.models import Device
+
+    assert list(Device.objects.values_list("letter", "name")) == [("B", "iPad"), ("C", "iPhone")]
+    ipad = invoices.filter(number__startswith="B-")
+    assert ipad.count() == 3
+    assert {d.payment_state for d in ipad} >= {"paid", "unpaid"}
+    assert not documents.filter(number__startswith="C-").exists()
+    assert this_device_letter() == "A"
+
     # Recorded VAT returns (#377): three quarters, the oldest changed since.
     from huismus.reports.filing import changed_filings
     from huismus.reports.models import VatFiling
