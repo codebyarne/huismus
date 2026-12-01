@@ -1,9 +1,9 @@
 {% load i18n documents_tags forms %}
 {% comment %}One line in the editor. `line_form` is a form of the line formset
 (or its empty_form, with __prefix__), `cents` its live line total or None.{% endcomment %}
-<div class="line{% if line_form.errors %} has-error{% endif %}" id="{{ line_form.prefix }}">
-    {{ line_form.id }}
-    <span class="grip" aria-hidden="true"><svg class="i"><use href="#grip"></use></svg></span>
+<div class="line{% if line_form.errors %} has-error{% endif %}" id="{{ line_form.prefix }}" data-sortable-item data-id="{{ line_form.prefix }}">
+    {{ line_form.id }}{{ line_form.ORDER }}
+    <span class="grip" data-sortable-grip aria-hidden="true"><svg class="i"><use href="#grip"></use></svg></span>
     {% with n=line_form.prefix %}
     {% comment %}A growing textarea, not a one-line input: long descriptions stay readable
     (app.js sizes it to its text; Enter makes a new line, which the PDF keeps).{% endcomment %}
@@ -15,10 +15,20 @@
     <span class="line-total{% if cents is None %} muted{% endif %}" id="{{ n }}-totaal">{% if cents is None %}·{% else %}{{ cents|money_for:document }}{% endif %}</span>
     {% comment %}The trash icon is the label of the formset's DELETE checkbox:
     no JS needed, and CSS strikes the line through while it's checked.{% endcomment %}
+    <div class="line-actions">
+    {% comment %}The arrows (issue #428): submit buttons of the editor's form, so they work
+    without JS; with JS core/sortable.js moves the line here and sets ORDER. Without JS
+    the first and last of the loop are off; with JS sortable.js decides (showArrows), also
+    for a line copied from the empty form, which has no loop.{% endcomment %}
+    <div class="move-buttons">
+        <button type="submit" class="btn btn-ghost btn-sm btn-icon" name="verplaats" value="{{ line_form.prefix }}:omhoog" data-move="-1" formnovalidate{% if forloop.first %} disabled{% endif %} aria-label="{% translate 'Regel omhoog' %}" title="{% translate 'Omhoog' %}"><svg class="i i-sm" aria-hidden="true"><use href="#chevron-up"></use></svg></button>
+        <button type="submit" class="btn btn-ghost btn-sm btn-icon" name="verplaats" value="{{ line_form.prefix }}:omlaag" data-move="1" formnovalidate{% if forloop.last %} disabled{% endif %} aria-label="{% translate 'Regel omlaag' %}" title="{% translate 'Omlaag' %}"><svg class="i i-sm" aria-hidden="true"><use href="#chevron-down"></use></svg></button>
+    </div>
     <label class="btn btn-ghost btn-sm btn-icon line-delete" title="{% translate 'Regel verwijderen' %}">
         <input type="checkbox" name="{{ line_form.DELETE.html_name }}" class="sr-only"{% if line_form.DELETE.value %} checked{% endif %}>
         <svg class="i" aria-hidden="true"><use href="#trash"></use></svg><span class="sr-only">{% translate "Regel verwijderen" %}</span>
     </label>
+    </div>
     {% if line_form.errors %}
     <p class="error line-error" id="{{ n }}-fout"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg>{% for field in line_form %}{% for error in field.errors %}{{ field.label|capfirst }}: {{ error|after_colon }} {% endfor %}{% endfor %}</p>
     {% endif %}

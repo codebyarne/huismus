@@ -55,12 +55,32 @@ def preview_totals(
     return totals, line_totals
 
 
+def line_place(order, index):
+    """Where a line stands: its ORDER value (issue #428), else its place
+    in the form. The index breaks ties."""
+    try:
+        return (int(order), index)
+    except (TypeError, ValueError):
+        return (index + 1, index)
+
+
+def lines_in_order(formset):
+    """The line forms in the order the editor shows them. Saving uses the
+    same order, so what you see is what the PDF gets."""
+    numbered = sorted(
+        enumerate(formset.forms),
+        key=lambda pair: line_place(pair[1]["ORDER"].value(), pair[0]),
+    )
+    return [form for _index, form in numbered]
+
+
 def counted_forms(formset):
     """(form, cleaned_data) of every line form that is filled in, valid and
     not marked for deletion — the lines saving would keep. The one place
     that decides this, for the live totals and the PDF preview alike. The
-    caller has called formset.is_valid() (the errors are shown by the page)."""
-    for form in formset.forms:
+    caller has called formset.is_valid() (the errors are shown by the page).
+    In the order the editor shows them, so the PDF preview has it too."""
+    for form in lines_in_order(formset):
         data = getattr(form, "cleaned_data", None) or {}
         is_blank_extra = not form.has_changed() and not form.instance.pk
         if is_blank_extra or form.errors or data.get("DELETE"):

@@ -6716,6 +6716,12 @@ msgstr ""
 msgid "Aantal"
 msgstr "Quantity"
 
+msgid "Regel omhoog"
+msgstr "Move line up"
+
+msgid "Regel omlaag"
+msgstr "Move line down"
+
 msgid "Regel verwijderen"
 msgstr "Remove line"
 

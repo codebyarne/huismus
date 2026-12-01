@@ -81,7 +81,7 @@ One table for quotes, invoices and credit notes.
 - `source`, `external_id`
 
 ### DocumentLine
-`document` FK, `position`, `description`, `quantity` (Decimal, 3 dp, optional: empty = fixed price, counts as 1), `unit`, `unit_price_cents`, `tax_rate_bp` (0 for KOR; which rates a line may have: `huismus/documents/vat.py`, invariant 6), `reverse_charge` ("verlegd": the line has 0% and the PDF says so, M18), `line_total_cents`.
+`document` FK, `position` (the order on the PDF: you set it in a draft or an editable quote by dragging a line, or with its up and down arrows, and it is saved with the draft; issue #428), `description`, `quantity` (Decimal, 3 dp, optional: empty = fixed price, counts as 1), `unit`, `unit_price_cents`, `tax_rate_bp` (0 for KOR; which rates a line may have: `huismus/documents/vat.py`, invariant 6), `reverse_charge` ("verlegd": the line has 0% and the PDF says so, M18), `line_total_cents`.
 
 ### Article
 `description`, `unit`, `unit_price_cents` (without VAT), `tax_rate_bp`, `reverse_charge`: a line someone uses often, picked in the editor (M32). A line copies it and keeps no link to it.

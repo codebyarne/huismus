@@ -10,6 +10,11 @@ Klik op **Nieuwe factuur**. Kies een klant, of maak er meteen een met
 **+ Nieuwe klant**. Vul daarna de regels in: een omschrijving, het aantal, de
 eenheid en de prijs. Huismus rekent het totaal uit terwijl je typt.
 
+Wil je een regel ergens anders? Sleep hem aan de greep links naar een andere
+plek, of gebruik de pijltjes omhoog en omlaag naast de prullenbak. Zo komen
+de regels op de pdf. De nieuwe volgorde bewaar je met **Concept opslaan**,
+net als de rest. Bij een offerte werkt het hetzelfde.
+
 Met **Concept opslaan** bewaar je hem om later verder te gaan. Een concept
 kun je zo vaak wijzigen als je wilt, of weer verwijderen. Met
 **Voorbeeld-pdf** zie je hoe de factuur eruit gaat zien.

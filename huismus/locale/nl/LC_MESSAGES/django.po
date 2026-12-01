@@ -6276,6 +6276,12 @@ msgstr ""
 msgid "Aantal"
 msgstr ""
 
+msgid "Regel omhoog"
+msgstr ""
+
+msgid "Regel omlaag"
+msgstr ""
+
 msgid "Regel verwijderen"
 msgstr ""
 
