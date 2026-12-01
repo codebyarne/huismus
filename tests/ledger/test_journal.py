@@ -230,8 +230,8 @@ def test_a_booking_that_does_not_close_stops_the_ledger(monkeypatch):
     Payment.objects.create(document=invoice, paid_on=date(2025, 3, 1), amount_cents=12100)
     real = journal_module._payment
 
-    def off_by_a_cent(payment):
-        transaction = real(payment)
+    def off_by_a_cent(payment, private):
+        transaction = real(payment, private)
         transaction.lines[0].cents += 1
         return transaction
 

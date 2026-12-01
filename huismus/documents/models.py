@@ -509,6 +509,17 @@ class Payment(TimestampedModel):
                 {"document": _("Alleen op uitgegeven facturen kan een betaling worden geboekt.")}
             )
 
+    @property
+    def counts_as_private(self) -> bool:
+        """Received privately: chosen as such (#160, part 2), or booked from a
+        line of a private account (part 3). The ledger reads the same."""
+        if self.received_privately:
+            return True
+        from huismus.bank.private_accounts import is_private
+
+        line = getattr(self, "bank_transaction", None)
+        return line is not None and is_private(line.account_iban)
+
 
 class EmailLog(TimestampedModel):
     """SPEC.md section 4 and M10: one row per attempt to mail a document,

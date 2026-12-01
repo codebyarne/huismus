@@ -130,6 +130,17 @@ class Expense(TimestampedModel):
         label = self.supplier or self.description[:30] or str(_("Uitgave"))
         return f"{label} (€ {euros(self.amount_cents)})"
 
+    @property
+    def counts_as_paid_privately(self) -> bool:
+        """Paid privately: ticked (#160, part 2), or linked to a line of a
+        private account (part 3). The ledger reads the same."""
+        if self.paid_privately:
+            return True
+        from huismus.bank.private_accounts import is_private
+
+        line = getattr(self, "bank_transaction", None)
+        return line is not None and is_private(line.account_iban)
+
 
 class ExpenseLine(TimestampedModel):
     """One line of an expense, as in Moneybird's incoming documents: its
