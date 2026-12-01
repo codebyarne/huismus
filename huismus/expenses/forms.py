@@ -203,11 +203,10 @@ class ExpenseCategoryForm(forms.ModelForm):
 
     class Meta:
         model = ExpenseCategory
-        fields = ["name", "sort_order", "rgs_code"]
+        fields = ["name", "rgs_code"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["sort_order"].required = False
         self.fields["rgs_code"].choices = rgs.choices(self.instance.name or "")
 
     @property
@@ -220,14 +219,13 @@ class ExpenseCategoryForm(forms.ModelForm):
         """The code of what the list shows now, shown small under it."""
         return self["rgs_code"].value() or self.suggested_rgs_code
 
-    def clean_sort_order(self):
-        """Empty — the "Nieuwe categorie" row only asks for a name — puts
-        the category at the bottom."""
-        value = self.cleaned_data["sort_order"]
-        if value is None:
+    def save(self, commit=True):
+        """A new category goes to the bottom; its place changes by dragging
+        or with the arrows on Categorieën (issue #427), not here."""
+        if self.instance.pk is None:
             last = ExpenseCategory.objects.aggregate(Max("sort_order"))["sort_order__max"]
-            value = 0 if last is None else last + 1
-        return value
+            self.instance.sort_order = 0 if last is None else last + 1
+        return super().save(commit)
 
 
 class ReceiptUploadForm(forms.Form):

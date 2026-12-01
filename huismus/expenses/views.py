@@ -7,14 +7,17 @@ from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.db.models import Count, Exists, F, OuterRef, Q, Subquery, Sum
 from django.db.models.functions import Lower
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext_lazy as _
+from django.views.decorators.http import require_POST
 
 from huismus.bank import reading as bank_reading
 from huismus.bank.models import BankTransaction
+from huismus.core import ordering
 from huismus.core.models import Attachment
 from huismus.core.sorting import chosen_sort, sort_headers
 from huismus.reports import filing
@@ -457,9 +460,12 @@ def receipt_delete(request, pk, attachment_pk):
 def _render_categories(request, *, new_form=None, editing=None, edit_form=None):
     """The categories page. `editing` is the category shown as an inline form
     (from ?bewerk=<pk>, or after a failed save with its errors)."""
+    # order_by() by hand: Django drops Meta.ordering from a query with a
+    # GROUP BY (the count), and the list then followed the ids, not the
+    # order you set (found with issue #427).
     categories = ExpenseCategory.objects.annotate(
         expense_count=Count("lines__expense", distinct=True)
-    )
+    ).order_by("sort_order", "name")
     if editing is not None and edit_form is None:
         edit_form = ExpenseCategoryForm(instance=editing)
     return render(
@@ -502,6 +508,32 @@ def category_edit(request, pk):
         messages.success(request, _("Categorie opgeslagen."))
         return redirect("expenses:category_list")
     return _render_categories(request, editing=category, edit_form=form)
+
+
+@login_required
+@require_POST
+def category_move(request, pk):
+    """An arrow next to the grip, without JS: one place up or down. Back on
+    the list at that category, so the next press is right there."""
+    category = get_object_or_404(ExpenseCategory, pk=pk)
+    step = ordering.STEPS.get(request.POST.get("richting", ""))
+    if step is not None:
+        adding.move_category(category, step)
+    return redirect(reverse("expenses:category_list") + f"#categorie-{category.pk}")
+
+
+@login_required
+@require_POST
+def category_order(request):
+    """The new order after a drag or an arrow with JS (core/sortable.js).
+    409 when it isn't a new order of exactly the categories there are
+    (another tab added or deleted one); the page then reloads."""
+    given = request.POST.getlist("volgorde")
+    existing = [str(pk) for pk in ExpenseCategory.objects.values_list("pk", flat=True)]
+    if not ordering.same_items(given, existing):
+        return HttpResponse(status=409)
+    adding.put_categories_in_order([int(pk) for pk in given])
+    return HttpResponse(status=204)
 
 
 @login_required

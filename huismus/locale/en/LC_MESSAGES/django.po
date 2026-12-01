@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 08:57+0100\n"
+"POT-Creation-Date: 2026-12-01 09:39+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -5192,7 +5192,9 @@ msgstr "private, or no expense yet"
 msgid ""
 "Hoort een regel toch bij je administratie, of is het privé? Klik op "
 "Verwerken."
-msgstr "Does a line belong in your records after all, or is it private? Click Process."
+msgstr ""
+"Does a line belong in your records after all, or is it private? Click "
+"Process."
 
 msgid "Bij of af"
 msgstr "In or out"
@@ -6285,6 +6287,20 @@ msgstr[1] "%(counter)s fields need attention:"
 #, python-format
 msgid "Omzet per maand in %(year)s"
 msgstr "Revenue per month in %(year)s"
+
+#, python-format
+msgid "%(name)s omhoog"
+msgstr "Move %(name)s up"
+
+msgid "Omhoog"
+msgstr "Up"
+
+#, python-format
+msgid "%(name)s omlaag"
+msgstr "Move %(name)s down"
+
+msgid "Omlaag"
+msgstr "Down"
 
 msgid "Je kiest dan per regel het btw-tarief."
 msgstr "You then choose the VAT rate per line."
@@ -7622,20 +7638,21 @@ msgstr ""
 "this receipt."
 
 msgid ""
-"De volgorde bepaalt hoe categorieën in keuzelijsten en in het jaaroverzicht "
-"staan."
+"Sleep een categorie naar een andere plek, of gebruik de pijltjes. Zo staan "
+"ze ook in keuzelijsten en in het jaaroverzicht."
 msgstr ""
-"The order decides how categories appear in drop-downs and in the year "
-"overview."
-
-msgid "Volgorde"
-msgstr "Order"
+"Drag a category to another place, or use the arrows. They're in this order "
+"in pickers and the year overview too."
 
 msgid "RGS-code:"
 msgstr "RGS code:"
 
 msgid "geen uitgaven"
 msgstr "no expenses"
+
+#, python-format
+msgid "%(name)s bewerken"
+msgstr "Edit %(name)s"
 
 #, python-format
 msgid "%(name)s verwijderen: niet mogelijk, er horen uitgaven bij"
@@ -7667,6 +7684,9 @@ msgid ""
 msgstr ""
 "Give those expenses another category first, or rename this category. That "
 "way no expense loses its category."
+
+msgid "De volgorde is niet bewaard. Probeer het nog eens."
+msgstr "The order wasn't saved. Try again."
 
 msgid "Deze categorie heeft uitgaven"
 msgstr "This category has expenses"
@@ -10640,6 +10660,16 @@ msgstr ""
 "Huismus is made in the Netherlands by Arne Krijnsen. You can read about him "
 "and his other work on <a href=\"https://www.arnekrijnsen.com\">arnekrijnsen."
 "com</a>."
+
+#~ msgid ""
+#~ "De volgorde bepaalt hoe categorieën in keuzelijsten en in het "
+#~ "jaaroverzicht staan."
+#~ msgstr ""
+#~ "The order decides how categories appear in drop-downs and in the year "
+#~ "overview."
+
+#~ msgid "Volgorde"
+#~ msgstr "Order"
 
 #~ msgid "Andere uitgave"
 #~ msgstr "Other expense"

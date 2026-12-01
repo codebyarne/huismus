@@ -21,7 +21,7 @@ REGISTER = DESIGN / "schermen.toml"
 # The URLs from before the rule. This number only goes down: an existing screen
 # that gets a new design moves to [schermen]. Raising it to make a new screen
 # pass skips the design, which is exactly what this test is for.
-BESTAAND_MAX = 140
+BESTAAND_MAX = 139
 
 IMAGES = {".png", ".jpg", ".jpeg", ".webp"}
 

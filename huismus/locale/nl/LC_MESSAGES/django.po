@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 08:57+0100\n"
+"POT-Creation-Date: 2026-12-01 09:39+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -5885,6 +5885,20 @@ msgstr[1] ""
 msgid "Omzet per maand in %(year)s"
 msgstr ""
 
+#, python-format
+msgid "%(name)s omhoog"
+msgstr ""
+
+msgid "Omhoog"
+msgstr ""
+
+#, python-format
+msgid "%(name)s omlaag"
+msgstr ""
+
+msgid "Omlaag"
+msgstr ""
+
 msgid "Je kiest dan per regel het btw-tarief."
 msgstr ""
 
@@ -7121,17 +7135,18 @@ msgid ""
 msgstr ""
 
 msgid ""
-"De volgorde bepaalt hoe categorieën in keuzelijsten en in het jaaroverzicht "
-"staan."
-msgstr ""
-
-msgid "Volgorde"
+"Sleep een categorie naar een andere plek, of gebruik de pijltjes. Zo staan "
+"ze ook in keuzelijsten en in het jaaroverzicht."
 msgstr ""
 
 msgid "RGS-code:"
 msgstr ""
 
 msgid "geen uitgaven"
+msgstr ""
+
+#, python-format
+msgid "%(name)s bewerken"
 msgstr ""
 
 #, python-format
@@ -7161,6 +7176,9 @@ msgstr ""
 msgid ""
 "Geef die uitgaven eerst een andere categorie, of geef deze categorie een "
 "andere naam. Zo raakt geen uitgave zijn categorie kwijt."
+msgstr ""
+
+msgid "De volgorde is niet bewaard. Probeer het nog eens."
 msgstr ""
 
 msgid "Deze categorie heeft uitgaven"
