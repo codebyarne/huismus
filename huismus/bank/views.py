@@ -690,7 +690,8 @@ def account(request, iban):
         wanted = request.POST.get("privaat") == "on"
         if wanted and is_business:
             error = _(
-                "Deze rekening staat op je facturen. Daar betalen je klanten op, dus hij is van je zaak en kan geen privérekening zijn."
+                "Deze rekening staat op je facturen. Daar betalen je klanten op, dus hij is "
+                "van je zaak en kan geen privérekening zijn."
             )
             private = True
         else:
