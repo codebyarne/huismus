@@ -427,9 +427,9 @@ iedereen werkt.
 De Windows-installer wordt gratis ondertekend via SignPath Foundation
 (besluit van 2026-11-12), zodra die het project heeft aangenomen; tot dan is
 hij niet ondertekend. De Mac-app wordt ondertekend met een Developer ID en door Apple
-genotariseerd (besluit van 2026-11-12), zodra de geheimen daarvoor in GitHub
-staan; tot dan is hij alleen ad hoc ondertekend. Wat een gebruiker de eerste
-keer ziet en kiest ("Toch openen", SmartScreen) staat in
+genotariseerd (besluit van 2026-11-12), sinds v0.2.0; zonder de geheimen
+(een fork) is hij alleen ad hoc ondertekend. Wat een gebruiker de eerste
+keer ziet en kiest (SmartScreen) staat in
 [`docs/hulp/desktop-app.nl.md`](hulp/desktop-app.nl.md). Een app die je zelf
 bouwde heeft dat niet nodig.
 
