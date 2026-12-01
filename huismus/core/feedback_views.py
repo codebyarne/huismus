@@ -205,12 +205,7 @@ def _panel(request, form, state, failed=False):
         data = form.cleaned_data
         context["fb_image"] = data["image"]
         context["fb_outgoing"] = feedback.quick_outgoing(
-            instance,
-            data["kind"],
-            data["message"],
-            data["email"],
-            data["page"],
-            bool(data["image"]),
+            instance, feedback.QuickNote.from_form(data), has_image=bool(data["image"])
         )
     if request.headers.get("HX-Target") == PANEL_TARGET:
         return render(request, "core/_feedback_panel.html", context)
@@ -233,11 +228,8 @@ def quick(request):
     try:
         feedback.send_quick(
             Settings.load(),
-            data["kind"],
-            data["message"],
-            data["email"],
-            data["page"],
-            feedback.image_bytes(data["image"]) if data["image"] else None,
+            feedback.QuickNote.from_form(data),
+            image=feedback.image_bytes(data["image"]) if data["image"] else None,
         )
     except feedback.SendError:
         return _panel(request, form, "preview", failed=True)

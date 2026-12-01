@@ -83,7 +83,9 @@ def test_the_button_sends_the_kind_page_and_how_you_work_in_dutch(settings):
     instance = Settings(legal_entity="stichting", kor_enabled=True)
     with translation.override("en"):
         data = feedback.quick_form_data(
-            instance, "probleem", "Knop doet niets", "", "/facturen/", "en"
+            instance,
+            feedback.QuickNote("probleem", "Knop doet niets", "", "/facturen/"),
+            language="en",
         )
     assert data == {
         "_wpcf7_unit_tag": feedback.UNIT_TAG,
@@ -102,7 +104,9 @@ def test_the_button_sends_the_kind_page_and_how_you_work_in_dutch(settings):
 
 
 def test_without_a_legal_form_it_goes_empty():
-    data = feedback.quick_form_data(Settings(), "idee", "x", "", "", "nl")
+    data = feedback.quick_form_data(
+        Settings(), feedback.QuickNote("idee", "x", "", ""), language="nl"
+    )
     assert data["rechtsvorm"] == ""
     assert "organisatie" not in data
 
@@ -113,9 +117,13 @@ def test_the_overview_shows_every_field_that_goes():
     with translation.override("nl"):
         shown = dict(
             (str(label), value)
-            for label, value in feedback.quick_outgoing(instance, "vraag", "Hoe?", "", "/", True)
+            for label, value in feedback.quick_outgoing(
+                instance, feedback.QuickNote("vraag", "Hoe?", "", "/"), has_image=True
+            )
         )
-    sent = feedback.quick_form_data(instance, "vraag", "Hoe?", "", "/", "nl")
+    sent = feedback.quick_form_data(
+        instance, feedback.QuickNote("vraag", "Hoe?", "", "/"), language="nl"
+    )
     # The picture has its own line.
     fields = [key for key in sent if not key.startswith("_wpcf7")]
     assert len(shown) == len(fields) + 1
@@ -186,7 +194,9 @@ def _parts(request):
 def test_send_quick_posts_the_fields_and_the_picture_as_a_file(monkeypatch):
     sent = _site_says(monkeypatch, {"status": "mail_sent"})
     png = _png(3)
-    feedback.send_quick(Settings(), "idee", "Uren", "", "/", png, "nl")
+    feedback.send_quick(
+        Settings(), feedback.QuickNote("idee", "Uren", "", "/"), image=png, language="nl"
+    )
     (request,) = sent
     assert request.get_header("User-agent") == f"Huismus/{current_version()}"
     parts = _parts(request)
@@ -195,19 +205,25 @@ def test_send_quick_posts_the_fields_and_the_picture_as_a_file(monkeypatch):
     assert picture.get_content_type() == "image/png"
     assert picture.get_payload(decode=True) == png
     fields = {name: part.get_payload(decode=True).decode().strip() for name, part in parts.items()}
-    assert fields == feedback.quick_form_data(Settings(), "idee", "Uren", "", "/", "nl")
+    assert fields == feedback.quick_form_data(
+        Settings(), feedback.QuickNote("idee", "Uren", "", "/"), language="nl"
+    )
 
 
 def test_send_quick_without_a_picture_sends_no_file(monkeypatch):
     sent = _site_says(monkeypatch, {"status": "mail_sent"})
-    feedback.send_quick(Settings(), "vraag", "Hoe?", "", "", None, "nl")
+    feedback.send_quick(
+        Settings(), feedback.QuickNote("vraag", "Hoe?", "", ""), image=None, language="nl"
+    )
     assert "afbeelding" not in _parts(sent[0])
 
 
 def test_send_quick_fails_unless_the_site_mailed_it(monkeypatch):
     _site_says(monkeypatch, {"status": "validation_failed"})
     with pytest.raises(feedback.SendError):
-        feedback.send_quick(Settings(), "vraag", "Hoe?", "", "", None, "nl")
+        feedback.send_quick(
+            Settings(), feedback.QuickNote("vraag", "Hoe?", "", ""), image=None, language="nl"
+        )
 
 
 # ---------- The button and its panel ----------
@@ -222,7 +238,11 @@ def logged_in(client, db):
 @pytest.fixture
 def sends(monkeypatch):
     calls = []
-    monkeypatch.setattr(feedback, "send_quick", lambda *args: calls.append(args))
+    monkeypatch.setattr(
+        feedback,
+        "send_quick",
+        lambda instance, note, image=None: calls.append((instance, note, image)),
+    )
     return calls
 
 
@@ -272,14 +292,11 @@ def test_send_sends_the_picture_as_bytes(logged_in, sends):
     response = _post(logged_in, "versturen", image=_data_url(png))
     assert 'id="fb-verstuurd"' in response.content.decode()
     assert "Alleen de appbouwer leest het." in response.content.decode()
-    ((instance, kind, message, mail, page, image),) = sends
-    assert (kind, message, mail, page, image) == (
-        "probleem",
-        "Knop doet niets",
-        "lotte@example.com",
-        "/facturen/",
-        png,
+    ((instance, note, image),) = sends
+    assert note == feedback.QuickNote(
+        "probleem", "Knop doet niets", "lotte@example.com", "/facturen/"
     )
+    assert image == png
     assert isinstance(instance, Settings)
 
 
@@ -291,7 +308,7 @@ def test_without_a_picture_none_goes(logged_in, sends):
 def test_a_page_that_is_not_ours_goes_as_nothing(logged_in, sends):
     _post(logged_in, "versturen", page="https://example.com/")
     _post(logged_in, "versturen", page="/bestaat-niet/")
-    assert [call[4] for call in sends] == ["", ""]
+    assert [note.page for _instance, note, _image in sends] == ["", ""]
 
 
 def test_a_broken_picture_is_refused_and_nothing_goes(logged_in, sends):
@@ -331,7 +348,7 @@ def test_change_goes_back_to_the_form_with_the_picture(logged_in, sends):
 
 
 def test_a_failed_send_keeps_the_overview(logged_in, monkeypatch):
-    def fail(*args):
+    def fail(*args, **kwargs):
         raise feedback.SendError("offline")
 
     monkeypatch.setattr(feedback, "send_quick", fail)
