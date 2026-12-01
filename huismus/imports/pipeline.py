@@ -6,7 +6,6 @@ shared logic behind `manage.py import_moneybird` and the import page
 dry-run report by default, commit.
 """
 
-import hashlib
 from dataclasses import dataclass, field
 from io import BytesIO
 from pathlib import Path, PurePosixPath
@@ -20,7 +19,6 @@ from django.utils.translation import gettext_noop, ngettext
 from huismus.business.models import Settings
 
 from . import csv_pipeline
-from .archive import keep_originals, keep_rows
 from .columns import COLUMNS, check_columns
 from .commit import (
     ensure_main_device,
@@ -30,7 +28,7 @@ from .commit import (
     import_sales_invoices,
 )
 from .contacts import parse_contacts
-from .counting import COUNTED_SECTIONS, check_count, section
+from .counting import section
 from .csv_tables import is_complete
 from .detect import FileKind, detect_workbook, unknown_sheets
 from .expenses import parse_expenses, receipts_by_external_id
@@ -38,6 +36,7 @@ from .invoices import parse_sales_invoices, pdfs_by_external_id
 from .models import ImportRun
 from .quotes import parse_quotes
 from .report_check import check_reports
+from .runs import finish_run
 from .settings_proposal import propose_settings
 from .sources import Export, ImportSourceError, read_exports
 from .ubl import UblCheck, apply_ubl
@@ -460,38 +459,7 @@ def _run_import(
             report["sales_invoices"]["moneybird_reports"] = moneybird_reports
             report["sales_invoices"]["ubl"] = parsed.ubl.as_report()
 
-        for kind, name in COUNTED_SECTIONS:
-            check_count(report[name], _(kind))
-        # Keyed by export too: two exports can hold a file of the same name.
-        file_hashes = {
-            f"{export.name}/{name}": hashlib.sha256(content).hexdigest()
-            for export in exports
-            for name, content in export.files.items()
-        }
-
-        # Written unconditionally here, inside the same block: SPEC.md
-        # section 7 is explicit that a dry-run "leaves the database
-        # byte-identical" and writes "nothing" — that includes this audit
-        # row too, not just the imported Contact/Document rows, so the
-        # rollback below (when not committing) must undo it the same way.
-        run = ImportRun.objects.create(
-            source=SOURCE,
-            dry_run=not commit,
-            file_hashes=file_hashes,
-            report=report,
-            committed=commit,
-        )
-
-        if commit:
-            keep_rows(run, exports)
-            # Files, inside the transaction on purpose: if writing them
-            # fails, the import stops and nothing is saved, so the done
-            # page never says the export is kept when it isn't. Each file
-            # is named after its content, so one left behind by a later
-            # failure is the same file the next import keeps.
-            keep_originals(exports)
-        else:
-            transaction.set_rollback(True)
+        run = finish_run(exports, report, source=SOURCE, commit=commit, keep_sheet_rows=True)
 
     return run
 
