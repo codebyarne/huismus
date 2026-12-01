@@ -14,6 +14,7 @@
 [schermen]
 
 [geen_scherm]
+"bank:private" = "Een actie (POST) op de pagina Bank: een bankregel privé maken. Het design van de knop staat in docs/design/ronde-160-prive/ (#160)."
 
 [bestaand]
 adressen = [
