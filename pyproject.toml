@@ -26,6 +26,10 @@ desktop = [
     "certifi>=2024.2.2",  # root certificates for HTTPS in the packaged app (update check, feedback form); Docker uses the system's
     "pyinstaller>=6.11",
     "pywebview>=5.3",
+    # Imported by desktop/ itself, not only by pywebview and WeasyPrint:
+    "cffi>=1.17",  # opens the app's own Pango libraries by path (desktop/app.py, _use_the_apps_own_pango)
+    "pyobjc-framework-Cocoa>=10.3; sys_platform == 'darwin'",  # the macOS language and the window (desktop/app.py, desktop/webkit.py)
+    "pyobjc-framework-WebKit>=10.3; sys_platform == 'darwin'",  # the WKWebView settings of the window (desktop/webkit.py)
 ]
 ios = [
     "cryptography>=44",  # the app for iPhone and iPad writes and reads the age format itself (huismus/core/age.py): pyrage has no iOS version
