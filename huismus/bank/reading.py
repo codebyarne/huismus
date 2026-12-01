@@ -514,8 +514,9 @@ class Split:
 
 def _book_split(line: BankTransaction, invoices) -> Split:
     """The payments of a line for several invoices, in what reading and
-    the user's choice share. `invoices` are Documents or OpenInvoices;
-    what is open and their order come from open_invoices()."""
+    the user's choice share. `invoices` are Documents or OpenInvoices; only
+    their pk is read. What is open, and the order oldest first that split()
+    relies on, come from open_invoices() (sorted on issue date)."""
     chosen = {invoice.pk for invoice in invoices}
     open_now = [invoice for invoice in open_invoices() if invoice.pk in chosen]
     if not chosen or len(open_now) != len(chosen):
@@ -578,6 +579,9 @@ def undo(line: BankTransaction):
     # (#255; the oldest invoice comes first again).
     payments = line.invoice_payments
     line.payment = None
+    # The (oldest) invoice is the first choice again, so the line waits
+    # under Te doen, not under Niet herkend. Deleting a payment of a transfer
+    # for several also deletes its SplitPayment row (CASCADE).
     line.proposed_document = payments[0].document
     line.state = State.OPEN
     line.save()

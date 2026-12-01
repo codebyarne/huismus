@@ -121,8 +121,28 @@ def test_the_invoice_page_says_which_other_invoice_the_transfer_paid(client):  #
     line = BankTransaction.objects.get()
     page = client.post(
         reverse("bank:undo", args=[line.pk]),
-        {"terug": reverse("documents:edit", args=[a.pk]), "factuur": a.pk},
+        {"terug": reverse("documents:edit", args=[a.pk]), "vanaf_factuur": a.pk},
         follow=True,
     )
     assert f"Betalingen teruggedraaid, ook op factuur {b.number}." in _text(page)
     assert Document.objects.get(pk=a.pk).payment_state == "unpaid"
+
+
+def test_confirm_of_a_proposal_for_several_books_them(client):  # noqa: F811
+    a, b = _invoice(121000), _invoice(60500)
+    _upload(client, _camt(("1815.00", "Klant BV", f"Facturen {a.number} en {b.number}")))
+    line = BankTransaction.objects.get()
+    client.post(reverse("bank:undo", args=[line.pk]), {"terug": PAGE})
+    page = client.post(reverse("bank:confirm", args=[line.pk]), {"terug": PAGE}, follow=True)
+    assert "Geboekt op 2 facturen." in _text(page)
+
+
+def test_a_value_that_is_no_invoice_books_nothing(client):  # noqa: F811
+    a = _invoice(121000)
+    _upload(client, _camt(("500.00", "Klant BV", "deel")))
+    line = BankTransaction.objects.get()
+    page = client.post(
+        reverse("bank:book", args=[line.pk]), {"factuur": [a.pk, "x"], "terug": PAGE}, follow=True
+    )
+    assert "Kies een factuur." in page.text
+    assert not Payment.objects.exists()
