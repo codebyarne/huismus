@@ -153,8 +153,10 @@ def test_a_line_that_fits_no_invoice_waits_folded_and_asks_nothing(client):
 
 def test_a_hint_when_the_text_names_more_than_one_invoice(client):
     a, b = _invoice(1000), _invoice(2000)
-    page = _upload(client, _camt(("30.00", "Klant BV", f"{a.number} en {b.number}")))
-    assert "Deze betaling noemt meer dan één factuur." in page.text
+    page = _upload(client, _camt(("25.00", "Klant BV", f"{a.number} en {b.number}")))
+    assert "Deze betaling noemt meer dan één factuur. Kies ze bij Meer facturen tegelijk." in (
+        page.text
+    )
 
 
 def test_back_never_leaves_huismus(client):

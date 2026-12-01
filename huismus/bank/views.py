@@ -13,7 +13,7 @@ and shows 20 lines at a time (product-owner agent 2026-11-21). Every
 action is a plain POST that comes back to the page, on the same tab.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from django.contrib import messages
@@ -23,6 +23,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.formats import date_format
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.text import get_text_list
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy, ngettext
 from django.views.decorators.http import require_POST
@@ -35,7 +36,7 @@ from huismus.ledger import reconciliation
 from . import balances, expense_matching, reading
 from .expense_matching import OpenExpense
 from .lines import StatementReadError, clean_iban
-from .matching import OpenInvoice, match
+from .matching import LIKELY, SURE, OpenInvoice, knows_payer, match
 from .models import BankBalance, BankStatement, BankTransaction, PrivateAccount
 from .private_accounts import business_iban, private_ibans
 
@@ -126,6 +127,11 @@ class Waiting:
     # open on it.
     proposal: OpenInvoice | OpenExpense | None = None
     difference_cents: int = 0
+    # One transfer for several invoices (#255): the invoices Huismus
+    # proposes together, oldest first (then `proposal` is None), and for
+    # Meer facturen tegelijk every open invoice with whether it is ticked.
+    several: tuple[OpenInvoice, ...] = ()
+    ticks: list[tuple[OpenInvoice, bool]] = field(default_factory=list)
     # Money out only: an expense without a bank line has exactly this
     # amount, in the window of expense_matching, and is chosen first in the
     # list: "Er is al een uitgave met dit bedrag."
@@ -136,6 +142,35 @@ class Waiting:
     @property
     def short_cents(self) -> int:
         return -self.difference_cents
+
+    @property
+    def several_numbers_text(self) -> str:
+        """ "2026-015 en 2026-016": the numbers of a proposal for several."""
+        return and_list(invoice.number for invoice in self.several)
+
+    @property
+    def several_open_cents(self) -> int:
+        return sum(invoice.outstanding_cents for invoice in self.several)
+
+    @property
+    def several_customer(self) -> str:
+        return self.several[0].customer if self.several else ""
+
+
+def and_list(items) -> str:
+    """ "a, b en c" in the language of the request."""
+    return get_text_list([str(item) for item in items], _("en"))
+
+
+def _ticks(line, found, open_invoices) -> list[tuple[OpenInvoice, bool]]:
+    """Meer facturen tegelijk (#255; product-owner agent 2026-12-01): every
+    open invoice, the ones the text names first and ticked, then the
+    payer's (by name or IBAN), then the rest."""
+    named = list(found.several or (found.candidates if found.several_numbers else ()))
+    as_line = reading.as_statement_line(line)
+    payers = [i for i in open_invoices if i not in named and knows_payer(i, as_line)]
+    rest = [i for i in open_invoices if i not in named and i not in payers]
+    return [(i, True) for i in named] + [(i, False) for i in payers + rest]
 
 
 # How many expenses with another amount the list adds: the closest in
@@ -165,6 +200,13 @@ def _waiting_incoming(line, open_invoices, by_pk) -> tuple[str, Waiting]:
         if invoice not in choices:
             choices.append(invoice)
     item = Waiting(line, choices, several_numbers=found.several_numbers)
+    item.ticks = _ticks(line, found, open_invoices)
+    if found.several and found.kind in (SURE, LIKELY):
+        # One transfer for several, exactly what is open on them together:
+        # proposed (a short number), or booked by Huismus and undone, or
+        # sure only now (#255). Matching runs again, so nothing is stored.
+        item.several = found.several
+        return "proposed", item
     if line.state == State.PROPOSED and stored is not None:
         item.proposal = stored
         item.difference_cents = line.amount_cents - stored.outstanding_cents
@@ -569,15 +611,51 @@ def book(request, pk):
         else:
             _link(request, line, expense)
         return _back_to_statement_of(request, line)
-    invoice_pk = request.POST.get("factuur", "")
-    invoice = Document.objects.filter(
-        pk=invoice_pk if invoice_pk.isdigit() else None, kind="invoice", status="issued"
-    ).first()
-    if invoice is None:
+    # One from the list, or several ticked under Meer facturen tegelijk (#255).
+    pks = {pk for pk in request.POST.getlist("factuur") if pk.isdigit()}
+    invoices = list(Document.objects.filter(pk__in=pks, kind="invoice", status="issued"))
+    if not invoices or len(invoices) != len(pks):
         messages.error(request, _("Kies een factuur."))
+    elif len(invoices) == 1:
+        _book(request, line, invoices[0])
     else:
-        _book(request, line, invoice)
+        _book_several(request, line, invoices)
     return _back_to_statement_of(request, line)
+
+
+def _book_several(request, line, invoices):
+    try:
+        booked = reading.book_several(line, invoices)
+    except ValueError:
+        # Booked meanwhile, or one of them has nothing open any more.
+        messages.error(
+            request, _("Dit kan niet meer: de bijschrijving of een van de facturen is al geboekt.")
+        )
+        return
+    count = len(booked.parts)
+    said = [
+        ngettext("Geboekt op %(count)s factuur.", "Geboekt op %(count)s facturen.", count)
+        % {"count": count}
+    ]
+    if booked.difference_cents > 0:
+        said.append(
+            _("%(amount)s meer dan er samen open staat.")
+            % {"amount": money(booked.difference_cents)}
+        )
+    elif booked.difference_cents < 0:
+        said.append(
+            _(
+                "%(amount)s minder dan er samen open staat. "
+                "De rest blijft open op factuur %(number)s."
+            )
+            % {"amount": money(-booked.difference_cents), "number": booked.parts[-1][0].number}
+        )
+    if booked.not_reached:
+        said.append(
+            _("Het bedrag was op voor factuur %(numbers)s; die blijft open.")
+            % {"numbers": and_list(i.number for i in booked.not_reached)}
+        )
+    messages.success(request, " ".join(said))
 
 
 def _book(request, line, invoice):
@@ -609,6 +687,7 @@ def undo(request, pk):
     line = _line(pk)
     # Read before undo: afterwards the line waits again.
     was_private = line.is_private
+    several = [p.document for p in line.invoice_payments]
     try:
         reading.undo(line)
     except ValueError:
@@ -623,6 +702,19 @@ def undo(request, pk):
                 "Koppeling teruggedraaid. De uitgave blijft staan en de afschrijving "
                 "staat weer bij Te doen."
             ),
+        )
+    elif len(several) > 1:
+        # One transfer for several invoices (#255): from an invoice's page,
+        # the others; from Bank, all of them.
+        here = request.POST.get("factuur", "")
+        others = [d.number for d in several if str(d.pk) != here]
+        messages.success(
+            request,
+            _(
+                "Betalingen teruggedraaid, ook op factuur %(numbers)s. "
+                "De bijschrijving staat weer bij Te doen."
+            )
+            % {"numbers": and_list(others)},
         )
     else:
         messages.success(request, _("Betaling teruggedraaid. Hij staat weer bij Te doen."))

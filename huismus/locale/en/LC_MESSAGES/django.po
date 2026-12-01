@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 14:52+0100\n"
+"POT-Creation-Date: 2026-12-01 15:34+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -516,6 +516,12 @@ msgstr "bank line"
 msgid "bankregels"
 msgstr "bank lines"
 
+msgid "deel van een overboeking"
+msgstr "part of a transfer"
+
+msgid "delen van een overboeking"
+msgstr "parts of a transfer"
+
 msgid "datum beginsaldo"
 msgstr "opening balance date"
 
@@ -598,6 +604,9 @@ msgid_plural "%(count)s waren al ingelezen."
 msgstr[0] "%(count)s was read before."
 msgstr[1] "%(count)s were read before."
 
+msgid "en"
+msgstr "and"
+
 #, python-format
 msgid ""
 "Er mist een afschrift van %(iban)s tussen %(end)s en %(start)s. Het saldo "
@@ -659,6 +668,30 @@ msgstr[1] ""
 "Huismus leaves the other %(count)s lines of your private account out of your "
 "records."
 
+msgid ""
+"Dit kan niet meer: de bijschrijving of een van de facturen is al geboekt."
+msgstr "This can no longer be done: the payment or one of the invoices is already recorded."
+
+#, python-format
+msgid "Geboekt op %(count)s factuur."
+msgid_plural "Geboekt op %(count)s facturen."
+msgstr[0] "Recorded on %(count)s invoice."
+msgstr[1] "Recorded on %(count)s invoices."
+
+#, python-format
+msgid "%(amount)s meer dan er samen open staat."
+msgstr "%(amount)s more than is open together."
+
+#, python-format
+msgid ""
+"%(amount)s minder dan er samen open staat. De rest blijft open op factuur "
+"%(number)s."
+msgstr "%(amount)s less than is open together. The rest stays open on invoice %(number)s."
+
+#, python-format
+msgid "Het bedrag was op voor factuur %(numbers)s; die blijft open."
+msgstr "The amount ran out before invoice %(numbers)s; it stays open."
+
 #, python-format
 msgid "Betaling geboekt op factuur %(number)s."
 msgstr "Payment recorded on invoice %(number)s."
@@ -673,6 +706,12 @@ msgid ""
 "Koppeling teruggedraaid. De uitgave blijft staan en de afschrijving staat "
 "weer bij Te doen."
 msgstr "Link undone. The expense stays, and the payment is back under To do."
+
+#, python-format
+msgid ""
+"Betalingen teruggedraaid, ook op factuur %(numbers)s. De bijschrijving staat "
+"weer bij Te doen."
+msgstr "Payments undone, also on invoice %(numbers)s. The payment is back under To do."
 
 msgid "Betaling teruggedraaid. Hij staat weer bij Te doen."
 msgstr "Payment undone. It's back under To do."
@@ -2481,8 +2520,8 @@ msgid "Importeren uit andere pakketten en uit Excel"
 msgstr "Import from other bookkeeping apps and from Excel"
 
 msgid ""
-"Met het sjabloon, en een handleiding voor Rompslomp, Tellow, e-Boekhouden."
-"nl, Jortt, Exact Online, SnelStart, MoneyMonk en Excel."
+"Met het sjabloon, en een handleiding voor Rompslomp, Tellow, e-"
+"Boekhouden.nl, Jortt, Exact Online, SnelStart, MoneyMonk en Excel."
 msgstr ""
 "With the template, and a guide for Rompslomp, Tellow, e-Boekhouden.nl, "
 "Jortt, Exact Online, SnelStart, MoneyMonk and Excel."
@@ -2794,7 +2833,6 @@ msgstr "High rate"
 msgid "Laag tarief"
 msgstr "Low rate"
 
-#, python-format
 msgid "0% of niet bij jou belast"
 msgstr "0% or not taxed with you"
 
@@ -3587,7 +3625,6 @@ msgstr "Fill in the VAT amount. No VAT paid? Then fill in 0."
 msgid "Kies het btw-tarief."
 msgstr "Choose the VAT rate."
 
-#, python-format
 msgid "Bij 0% of geen btw is het btw-bedrag € 0,00."
 msgstr "With 0% or no VAT, the VAT amount is € 0.00."
 
@@ -3672,7 +3709,6 @@ msgstr "Saved. Huismus picks up new receipts from %(place)s by itself."
 msgid "Bonnetje verwijderd."
 msgstr "Receipt deleted."
 
-#, python-format
 msgid "0% of geen btw"
 msgstr "0% or no VAT"
 
@@ -4617,9 +4653,6 @@ msgstr "discount per line"
 msgid "prijs"
 msgstr "price"
 
-msgid "en"
-msgstr "and"
-
 #, python-format
 msgid ""
 "Bij %(count)s factuur stonden de prijzen in Moneybird inclusief btw. Huismus "
@@ -4776,7 +4809,6 @@ msgstr "Revenue 1a high rate"
 msgid "Omzet 1b laag tarief"
 msgstr "Revenue 1b low rate"
 
-#, python-format
 msgid "Omzet 1e 0% of niet bij jou belast"
 msgstr "Revenue 1e 0% or not taxed with you"
 
@@ -4902,7 +4934,6 @@ msgstr "Supplies/services subject to the high VAT rate"
 msgid "Leveringen/diensten belast met laag tarief"
 msgstr "Supplies/services subject to the low VAT rate"
 
-#, python-format
 msgid "Leveringen/diensten belast met 0% of niet bij u belast"
 msgstr "Supplies/services taxed at 0% or not taxed to you"
 
@@ -5067,15 +5098,18 @@ msgstr "Record"
 msgid "Kies een uitgave…"
 msgstr "Pick an expense…"
 
+msgid "Meer facturen tegelijk"
+msgstr "Several invoices at once"
+
+msgid "Boeken op deze facturen"
+msgstr "Record on these invoices"
+
 msgid "Meer"
 msgstr "More"
 
 msgid ""
-"Deze betaling noemt meer dan één factuur. Registreer hem dan zelf op elke "
-"factuur en sla hem hier over."
-msgstr ""
-"This payment mentions more than one invoice. Record it on each invoice "
-"yourself and skip it here."
+"Deze betaling noemt meer dan één factuur. Kies ze bij Meer facturen tegelijk."
+msgstr "This payment mentions more than one invoice. Pick them under Several invoices at once."
 
 msgid "Er is al een uitgave met dit bedrag. Is het die? Kies hem dan en boek."
 msgstr ""
@@ -5116,6 +5150,10 @@ msgstr "Expense of %(date)s · %(supplier)s · %(amount)s"
 
 msgid "Bij deze uitgave mist het bonnetje."
 msgstr "This expense has no receipt yet."
+
+#, python-format
+msgid "Facturen %(numbers)s · %(client)s · samen open %(amount)s"
+msgstr "Invoices %(numbers)s · %(client)s · open together %(amount)s"
 
 #, python-format
 msgid "Factuur %(number)s · %(customer)s · open %(open)s"
@@ -7150,6 +7188,9 @@ msgstr "Payments"
 msgid "uit bankafschrift: %(name)s"
 msgstr "from bank statement: %(name)s"
 
+msgid "samen met factuur"
+msgstr "together with invoice"
+
 msgid "Nog geen betalingen geregistreerd."
 msgstr "No payments recorded yet."
 
@@ -7825,7 +7866,9 @@ msgstr "Got it"
 msgid ""
 "Huismus maakte deze weergave van een e-factuur. Het origineel is het xml-"
 "bestand bij de uitgave."
-msgstr "Huismus made this view of an e-invoice. The original is the xml file with the expense."
+msgstr ""
+"Huismus made this view of an e-invoice. The original is the xml file with "
+"the expense."
 
 msgid "Bedrag zonder btw"
 msgstr "Amount excluding VAT"
@@ -7903,7 +7946,9 @@ msgstr "Delete this e-invoice?"
 msgid ""
 "Huismus verwijdert de e-factuur en de pdf die erbij hoort. Dat kun je niet "
 "ongedaan maken."
-msgstr "Huismus deletes the e-invoice and the pdf that belongs to it. You can't undo this."
+msgstr ""
+"Huismus deletes the e-invoice and the pdf that belongs to it. You can't undo "
+"this."
 
 msgid "Dit bonnetje verwijderen?"
 msgstr "Delete this receipt?"
@@ -7922,7 +7967,8 @@ msgstr "or choose a file · JPG, PNG, HEIC, PDF or e-invoice (XML)"
 
 msgid ""
 "Een e-factuur vult Huismus zelf in. Je kijkt hem daarna na in Verwerken."
-msgstr "Huismus fills in an e-invoice for you. You check it in Process afterwards."
+msgstr ""
+"Huismus fills in an e-invoice for you. You check it in Process afterwards."
 
 msgid ""
 "Kies het bonnetje opnieuw: je browser bewaart het niet als er nog iets "
@@ -8046,7 +8092,9 @@ msgstr "For an expense you already have?"
 msgid ""
 "Btw verlegd: op de e-factuur staat geen btw. Vul de btw in die je zelf "
 "aangeeft."
-msgstr "Reverse charge: the e-invoice shows no VAT. Fill in the VAT you declare yourself."
+msgstr ""
+"Reverse charge: the e-invoice shows no VAT. Fill in the VAT you declare "
+"yourself."
 
 msgid ""
 "Huismus stuurt elk bonnetje uit je bonnetjesmap naar een AI-dienst die jij "
@@ -10819,12 +10867,12 @@ msgstr "Who makes Huismus"
 
 msgid ""
 "Huismus wordt gemaakt in Nederland door Arne Krijnsen. Over de maker en wat "
-"die nog meer doet, lees je op <a href=\"https://www.arnekrijnsen."
-"com\">arnekrijnsen.com</a>."
+"die nog meer doet, lees je op <a href=\"https://"
+"www.arnekrijnsen.com\">arnekrijnsen.com</a>."
 msgstr ""
 "Huismus is made in the Netherlands by Arne Krijnsen. You can read about him "
-"and his other work on <a href=\"https://www.arnekrijnsen.com\">arnekrijnsen."
-"com</a>."
+"and his other work on <a href=\"https://"
+"www.arnekrijnsen.com\">arnekrijnsen.com</a>."
 
 #~ msgid "Dit is de rekening op je facturen. Die blijft van je zaak."
 #~ msgstr ""
@@ -12067,10 +12115,6 @@ msgstr ""
 #~ msgid_plural "%(count)s stonden al geboekt"
 #~ msgstr[0] "%(count)s already recorded"
 #~ msgstr[1] "%(count)s already recorded"
-
-#~ msgid ""
-#~ "Niets nieuws: alle bijschrijvingen in dit bestand waren al ingelezen."
-#~ msgstr "Nothing new: every incoming payment in this file was read before."
 
 #~ msgid "Betaling teruggedraaid. Hij staat weer bij Zelf kiezen."
 #~ msgstr "Payment undone. It's back under Pick an invoice."

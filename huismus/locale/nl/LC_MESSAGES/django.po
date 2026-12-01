@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 14:52+0100\n"
+"POT-Creation-Date: 2026-12-01 15:34+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -482,6 +482,12 @@ msgstr ""
 msgid "bankregels"
 msgstr ""
 
+msgid "deel van een overboeking"
+msgstr ""
+
+msgid "delen van een overboeking"
+msgstr ""
+
 msgid "datum beginsaldo"
 msgstr ""
 
@@ -564,6 +570,9 @@ msgid_plural "%(count)s waren al ingelezen."
 msgstr[0] "%(count)s was al ingelezen."
 msgstr[1] "%(count)s waren al ingelezen."
 
+msgid "en"
+msgstr ""
+
 #, python-format
 msgid ""
 "Er mist een afschrift van %(iban)s tussen %(end)s en %(start)s. Het saldo "
@@ -610,6 +619,30 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
+msgid ""
+"Dit kan niet meer: de bijschrijving of een van de facturen is al geboekt."
+msgstr ""
+
+#, python-format
+msgid "Geboekt op %(count)s factuur."
+msgid_plural "Geboekt op %(count)s facturen."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(amount)s meer dan er samen open staat."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(amount)s minder dan er samen open staat. De rest blijft open op factuur "
+"%(number)s."
+msgstr ""
+
+#, python-format
+msgid "Het bedrag was op voor factuur %(numbers)s; die blijft open."
+msgstr ""
+
 #, python-format
 msgid "Betaling geboekt op factuur %(number)s."
 msgstr "Betaling geboekt op factuur %(number)s."
@@ -622,6 +655,12 @@ msgstr ""
 
 msgid ""
 "Koppeling teruggedraaid. De uitgave blijft staan en de afschrijving staat "
+"weer bij Te doen."
+msgstr ""
+
+#, python-format
+msgid ""
+"Betalingen teruggedraaid, ook op factuur %(numbers)s. De bijschrijving staat "
 "weer bij Te doen."
 msgstr ""
 
@@ -2360,8 +2399,8 @@ msgid "Importeren uit andere pakketten en uit Excel"
 msgstr ""
 
 msgid ""
-"Met het sjabloon, en een handleiding voor Rompslomp, Tellow, e-Boekhouden."
-"nl, Jortt, Exact Online, SnelStart, MoneyMonk en Excel."
+"Met het sjabloon, en een handleiding voor Rompslomp, Tellow, e-"
+"Boekhouden.nl, Jortt, Exact Online, SnelStart, MoneyMonk en Excel."
 msgstr ""
 
 msgid "Auditfile voor je boekhouder"
@@ -2656,7 +2695,6 @@ msgstr ""
 msgid "Laag tarief"
 msgstr ""
 
-#, python-format
 msgid "0% of niet bij jou belast"
 msgstr ""
 
@@ -3409,7 +3447,6 @@ msgstr ""
 msgid "Kies het btw-tarief."
 msgstr ""
 
-#, python-format
 msgid "Bij 0% of geen btw is het btw-bedrag € 0,00."
 msgstr ""
 
@@ -3491,7 +3528,6 @@ msgstr ""
 msgid "Bonnetje verwijderd."
 msgstr ""
 
-#, python-format
 msgid "0% of geen btw"
 msgstr ""
 
@@ -4326,9 +4362,6 @@ msgstr ""
 msgid "prijs"
 msgstr ""
 
-msgid "en"
-msgstr ""
-
 #, python-format
 msgid ""
 "Bij %(count)s factuur stonden de prijzen in Moneybird inclusief btw. Huismus "
@@ -4472,7 +4505,6 @@ msgstr ""
 msgid "Omzet 1b laag tarief"
 msgstr ""
 
-#, python-format
 msgid "Omzet 1e 0% of niet bij jou belast"
 msgstr ""
 
@@ -4598,7 +4630,6 @@ msgstr ""
 msgid "Leveringen/diensten belast met laag tarief"
 msgstr ""
 
-#, python-format
 msgid "Leveringen/diensten belast met 0% of niet bij u belast"
 msgstr ""
 
@@ -4752,15 +4783,18 @@ msgstr "Boeken"
 msgid "Kies een uitgave…"
 msgstr ""
 
+msgid "Meer facturen tegelijk"
+msgstr ""
+
+msgid "Boeken op deze facturen"
+msgstr ""
+
 msgid "Meer"
 msgstr ""
 
 msgid ""
-"Deze betaling noemt meer dan één factuur. Registreer hem dan zelf op elke "
-"factuur en sla hem hier over."
+"Deze betaling noemt meer dan één factuur. Kies ze bij Meer facturen tegelijk."
 msgstr ""
-"Deze betaling noemt meer dan één factuur. Registreer hem dan zelf op elke "
-"factuur en sla hem hier over."
 
 msgid "Er is al een uitgave met dit bedrag. Is het die? Kies hem dan en boek."
 msgstr ""
@@ -4795,6 +4829,10 @@ msgid "Uitgave van %(date)s · %(supplier)s · %(amount)s"
 msgstr ""
 
 msgid "Bij deze uitgave mist het bonnetje."
+msgstr ""
+
+#, python-format
+msgid "Facturen %(numbers)s · %(client)s · samen open %(amount)s"
 msgstr ""
 
 #, python-format
@@ -6680,6 +6718,9 @@ msgstr ""
 #, python-format
 msgid "uit bankafschrift: %(name)s"
 msgstr "uit bankafschrift: %(name)s"
+
+msgid "samen met factuur"
+msgstr ""
 
 msgid "Nog geen betalingen geregistreerd."
 msgstr ""
@@ -9853,8 +9894,8 @@ msgstr ""
 
 msgid ""
 "Huismus wordt gemaakt in Nederland door Arne Krijnsen. Over de maker en wat "
-"die nog meer doet, lees je op <a href=\"https://www.arnekrijnsen."
-"com\">arnekrijnsen.com</a>."
+"die nog meer doet, lees je op <a href=\"https://"
+"www.arnekrijnsen.com\">arnekrijnsen.com</a>."
 msgstr ""
 
 #~ msgid "Andere factuur"

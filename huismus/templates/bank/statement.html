@@ -54,7 +54,7 @@
     <section class="card">
         <ul class="list">
             {% for item in to_do %}{% with line=item.line %}
-            <li style="flex-wrap:wrap" id="regel-{{ line.pk }}"{% if item.proposal %} data-voorstel{% endif %}>
+            <li style="flex-wrap:wrap" id="regel-{{ line.pk }}"{% if item.proposal or item.several %} data-voorstel{% endif %}>
                 {% include "bank/_side.html" %}
                 {% include "bank/_handle.html" %}
             </li>
@@ -75,7 +75,7 @@
             <li style="flex-wrap:wrap" id="regel-{{ line.pk }}">
                 <span class="list-icon is-ok"><svg class="i i-sm" aria-hidden="true"><use href="#check"></use></svg></span>
                 <div class="grow">
-                    {% include "bank/_amount.html" %} · {% if line.is_private %}<span data-prive>{% if line.is_outgoing %}{% translate "Privé-opname" %}{% else %}{% translate "Privéstorting" %}{% endif %}</span>{% elif line.expense %}<a href="{% url 'expenses:edit' line.expense.pk %}">{% blocktranslate with name=line.expense.description|default:line.expense.supplier|truncatechars:60 %}Uitgave · {{ name }}{% endblocktranslate %}</a>{% else %}<a href="{% url 'documents:edit' line.payment.document.pk %}">{% blocktranslate with number=line.payment.document.number %}Factuur {{ number }}{% endblocktranslate %}</a>{% endif %}
+                    {% include "bank/_amount.html" %} · {% if line.is_private %}<span data-prive>{% if line.is_outgoing %}{% translate "Privé-opname" %}{% else %}{% translate "Privéstorting" %}{% endif %}</span>{% elif line.expense %}<a href="{% url 'expenses:edit' line.expense.pk %}">{% blocktranslate with name=line.expense.description|default:line.expense.supplier|truncatechars:60 %}Uitgave · {{ name }}{% endblocktranslate %}</a>{% else %}{% with payments=line.invoice_payments %}{% if payments|length > 1 %}<span data-meer-facturen-geboekt>{% translate "Facturen" %} {% for payment in payments %}<a href="{% url 'documents:edit' payment.document.pk %}">{{ payment.document.number }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% else %}<a href="{% url 'documents:edit' payments.0.document.pk %}">{% blocktranslate with number=payments.0.document.number %}Factuur {{ number }}{% endblocktranslate %}</a>{% endif %}{% endwith %}{% endif %}
                     <div class="small muted" style="overflow-wrap:anywhere">{{ line.booked_on|date:"SHORT_DATE_FORMAT" }}{% if line.counterparty_name %} · {{ line.counterparty_name }}{% endif %}{% if line.state == "already_booked" %} · {% translate "stond al geboekt" %}{% endif %}</div>
                 </div>
                 {% if line.can_undo %}<form method="post" action="{% url 'bank:undo' line.pk %}">{% csrf_token %}<input type="hidden" name="terug" value="{{ here }}"><button type="submit" class="btn btn-ghost btn-sm">{% translate "Terugdraaien" %}</button></form>{% endif %}
