@@ -235,7 +235,7 @@ def test_undo_leaves_a_payment_booked_by_hand_alone():
     Payment.objects.create(document=invoice, paid_on=date(2026, 11, 14), amount_cents=121000)
     _read(_camt(("1210.00", "Klant BV", f"Factuur {invoice.number}")))
     line = BankTransaction.objects.get()
-    with pytest.raises(ValueError):
+    with pytest.raises(reading.BookingRefused):
         reading.undo(line)
     assert Payment.objects.count() == 1
 
@@ -259,7 +259,7 @@ def test_booking_twice_is_refused():
     _read(_camt(("500.00", "Iemand", "deel")))
     line = BankTransaction.objects.get()
     reading.book(line, invoice)
-    with pytest.raises(ValueError):
+    with pytest.raises(reading.BookingRefused):
         reading.book(line, invoice)
     assert Payment.objects.count() == 1
 
@@ -267,7 +267,7 @@ def test_booking_twice_is_refused():
 def test_booking_on_a_draft_or_quote_is_refused():
     draft = Document.objects.create(kind="invoice", status="draft")
     _read(_camt(("5.00", "Iemand", "deel")))
-    with pytest.raises(ValueError):
+    with pytest.raises(reading.BookingRefused):
         reading.book(BankTransaction.objects.get(), draft)
 
 
@@ -435,7 +435,7 @@ def test_a_booked_line_cannot_be_private():
     invoice = _invoice(121000)
     _read(_camt(("1210.00", "Klant BV", f"Factuur {invoice.number}")))
     line = BankTransaction.objects.get()
-    with pytest.raises(ValueError):
+    with pytest.raises(reading.BookingRefused):
         reading.mark_private(line)
     line.refresh_from_db()
     assert line.state == State.BOOKED
@@ -445,7 +445,7 @@ def test_private_twice_is_refused():
     _read(_camt(("5.00", "Iemand", "iets")))
     line = BankTransaction.objects.get()
     reading.mark_private(line)
-    with pytest.raises(ValueError):
+    with pytest.raises(reading.BookingRefused):
         reading.mark_private(line)
 
 
@@ -515,9 +515,9 @@ def test_booking_several_twice_or_after_one_is_refused():
     _read(_camt(("1815.00", "Iemand", "twee")))
     line = BankTransaction.objects.get()
     reading.book_several(line, [first, second])
-    with pytest.raises(ValueError):
+    with pytest.raises(reading.BookingRefused):
         reading.book_several(line, [first, second])
-    with pytest.raises(ValueError):
+    with pytest.raises(reading.BookingRefused):
         reading.book(line, first)
     assert Payment.objects.count() == 2
 
@@ -529,9 +529,9 @@ def test_booking_several_on_a_paid_or_draft_invoice_is_refused():
     draft = Document.objects.create(kind="invoice", status="draft")
     _read(_camt(("605.00", "Iemand", "x")))
     line = BankTransaction.objects.get()
-    with pytest.raises(ValueError):
+    with pytest.raises(reading.BookingRefused):
         reading.book_several(line, [paid, other])
-    with pytest.raises(ValueError):
+    with pytest.raises(reading.BookingRefused):
         reading.book_several(line, [draft, other])
     assert Payment.objects.count() == 1
 

@@ -176,7 +176,7 @@ def test_linking_an_expense_paid_privately_to_a_bank_line_is_refused():
     reading.read_statement(
         "af.xml", _camt(("39.95", "Boekhandel", "boek")).replace(b"CRDT", b"DBIT")
     )
-    with pytest.raises(ValueError):
+    with pytest.raises(reading.BookingRefused):
         reading.link_expense(BankTransaction.objects.get(), paid)
 
 
