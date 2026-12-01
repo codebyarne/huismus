@@ -152,7 +152,7 @@ class App:
             self._background_started = True
 
     def install_update(self, package, sha256):
-        """core.updates.installer: hands package to desktop/updater.py and
+        """core.updates.hooks.installer: hands package to desktop/updater.py and
         closes, so the script can replace the app."""
         from desktop import updater
         from huismus.core import updates
@@ -166,7 +166,7 @@ class App:
         threading.Timer(1.0, self.window.destroy).start()
 
     def check_replaceable(self):
-        """core.updates.precheck: the installed app, or UpdateError when
+        """core.updates.hooks.precheck: the installed app, or UpdateError when
         it can't be replaced where it is."""
         from desktop import updater
         from huismus.core.updates import UpdateError
