@@ -13,9 +13,8 @@ toevoegen.
 - Keuring door de product-owner-agent (`huismus-intern/besluiten.md`):
   - **Stap 3 goedgekeurd op 2026-12-01** (S3-Facturen, S3-Nummering). Bouwen wacht nog
     op de uitkomst van de proef in het plan.
-  - **Stap 4 en 5 afgekeurd op 2026-12-01**, met een lijst aanpassingen en nieuwe
-    artboards. Die staan nu op het canvas (zie Stappen) en wachten op een nieuwe
-    keuring.
+  - **Stap 4 en 5 goedgekeurd op 2026-12-01**, na één ronde aanpassingen, met vijf
+    eisen erbij (hieronder, 8 tot en met 12).
 - Telefoon 390 px, desktop 1440 px, iPad 1024 px voor de meekijker; licht en donker voor
   de belangrijkste standen; één Engelse (H07-Devices-English). Alle data is verzonnen.
 - De schermafbeeldingen zijn de artboards. De gestippelde vakken met "Ontwerp:" zijn
@@ -129,3 +128,23 @@ toevoegen.
   met uitleg).
 - O07: op het hoofdapparaat: "1 ding van je iPad kon niet verwerkt worden."
   O08: wat niet overgenomen is, met de reden ("Dit apparaat" bovenaan).
+
+### Erbij na de tweede keuring (PO-agent, 2026-12-01)
+
+8. **Uitzetten (H17):** Huismus neemt eerst over wat de meekijkers al in de cloud zetten
+   en kijkt daarna niet meer in de cloud. Tekst: "Huismus neemt eerst over wat je iPad en
+   iPhone al in Dropbox zetten. Daarna zet hij geen kopie meer weg en worden ze
+   ontkoppeld. Hebben ze daarna nog iets, dan bewaren ze het als bestand; dat lees je hier
+   in bij Apparaten." Is er ooit een letter uitgedeeld, dan staat "Bestand inlezen" ook
+   op Apparaten als het uit staat. Een meekijker die ziet dat Apparaten uit staat, toont
+   K08b.
+9. **Instellingen op de meekijker (K10):** de naam alleen te lezen ("Naam wijzig je op je
+   hoofdapparaat"); Updates blijft, en in de desktop-app ook Wachtwoord. "Dit apparaat
+   ontkoppelen…" opent de dialoog van H14 met: "Dit apparaat ontkoppelen? Huismus zet
+   eerst alles wat je hier deed in je cloud. Daarna krijgt dit apparaat geen nieuwe kopie
+   meer." Daarna K08.
+10. **Verlopen code (H06b):** de server weigert hem altijd; de afbeelding beslist niets.
+11. **H11:** de rij "Dit apparaat" met "Mislukt" staat er ook, zoals in H10.
+12. **O07 en H13 op de telefoon:** het bestaande meldingscomponent, met een spatie of de
+    link op een eigen regel.
+
