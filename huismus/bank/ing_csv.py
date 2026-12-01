@@ -134,12 +134,10 @@ def _decode(data: bytes) -> str | None:
 
 
 def is_ing_csv(data: bytes) -> bool:
-    # Cut at the last line break in the head: never in a UTF-8 character.
-    head = data[:4096]
-    text = _decode(head[: head.rfind(b"\n") + 1] or head)
-    if not text or not text.strip():
+    # A header line is short; 64 KB is far more than ING's.
+    first = _decode(data[:65536].lstrip(b"\xef\xbb\xbf \t\r\n").split(b"\n", 1)[0])
+    if not first:
         return False
-    first = text.lstrip().splitlines()[0]
     return _is_header(next(csv.reader([first], delimiter=";"), []))
 
 
@@ -273,23 +271,33 @@ def _date(text: str) -> date:
 
 def _balance(account: str, rows: list[tuple[date, int, str]]) -> StatementBalance | None:
     """What the account held before the oldest line and after the newest,
-    only when ING gives a balance after every line and each one is the
-    one before plus the line, to the cent. Otherwise none: Huismus never
-    makes up a balance the bank didn't write (SPEC.md, M29)."""
+    following the lines in time (product-owner agent 2026-12-01). ING puts
+    the newest first (its CSV description); a file the other way round is
+    followed from the top. Only when ING gives a balance after every line
+    and each one is the one before plus the line, to the cent. Otherwise
+    none: Huismus never makes up a balance the bank didn't write (SPEC.md,
+    M29)."""
     if not rows or any(not balance for _, _, balance in rows):
         return None
-    oldest_first = list(reversed(rows))
+    for in_time in (list(reversed(rows)), rows):
+        days = [day for day, _, _ in in_time]
+        if days == sorted(days) and (balance := _chain(account, in_time)) is not None:
+            return balance
+    return None
+
+
+def _chain(account: str, in_time: list[tuple[date, int, str]]) -> StatementBalance | None:
     try:
-        after = [_cents(balance) for _, _, balance in oldest_first]
+        after = [_cents(balance) for _, _, balance in in_time]
     except StatementReadError:
         return None
-    for previous, (_, cents, _), current in zip(after, oldest_first[1:], after[1:], strict=False):
+    for previous, (_, cents, _), current in zip(after, in_time[1:], after[1:], strict=False):
         if previous + cents != current:
             return None
     return StatementBalance(
         account_iban=account,
-        opening_on=oldest_first[0][0],
-        opening_cents=after[0] - oldest_first[0][1],
-        closing_on=oldest_first[-1][0],
+        opening_on=in_time[0][0],
+        opening_cents=after[0] - in_time[0][1],
+        closing_on=in_time[-1][0],
         closing_cents=after[-1],
     )

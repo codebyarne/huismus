@@ -490,9 +490,9 @@ def statement_page(request):
                 ) % {"column": exc.column}
             except ing_csv.RowError as exc:
                 error = _(
-                    "Regel %(n)s van dit CSV-bestand kan Huismus niet lezen: de datum of het "
-                    "bedrag staat er anders in dan ING het geeft. Download het opnieuw in "
-                    "Mijn ING en lees het in zonder het eerst te openen."
+                    "Regel %(n)s van dit CSV-bestand kan Huismus niet lezen: de datum, het "
+                    "bedrag of Af Bij staat er anders in dan ING het geeft. Download het "
+                    "opnieuw in Mijn ING en lees het in zonder het eerst te openen."
                 ) % {"n": exc.line}
             except StatementReadError:
                 error = NOT_A_STATEMENT

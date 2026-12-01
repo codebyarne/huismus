@@ -9,8 +9,8 @@ from django.contrib.auth import get_user_model
 
 from huismus.bank.models import BankStatement
 
-from .test_reading import _invoice, _settings  # noqa: F401
-from .test_reading_ing_csv import HEADER, _ing, _row
+from .test_reading import _camt, _invoice, _settings  # noqa: F401
+from .test_reading_ing_csv import ACCOUNT, HEADER, _ing, _row
 from .test_views import _upload
 
 pytestmark = pytest.mark.django_db
@@ -66,3 +66,11 @@ def test_the_drop_zone_takes_a_csv(client):
     assert ".csv" in page.text
     assert "CAMT.053, MT940 of de CSV van ING" in page.text
     assert "Die leest Huismus niet" not in page.text
+
+
+def test_a_csv_with_only_payments_read_as_camt_says_nothing_new(client):
+    iban = "NL02TEST0123456788"
+    _upload(client, _camt(("12.00", "A", "een", iban), account=ACCOUNT))
+    page = _upload(client, _ing(_row("12,00", "A", "EEN!", iban)), NAME)
+    assert "Niets nieuws: alle betalingen in dit bestand waren al ingelezen." in page.text
+    assert BankStatement.objects.count() == 1
