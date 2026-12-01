@@ -396,6 +396,8 @@ def _expense_form(request, expense):
         context["read_by"] = reading.read_by(expense)
         context["new_categories"] = reading.new_categories(expense)
         context.update(einvoice_expense.notice(expense))
+        # The receipts, an e-invoice's .xml after its PDF (#378).
+        context["attachments"] = sorted(expense.attachments.all(), key=lambda a: a.is_xml)
     # "Hierna nog 2." and "Overslaan": the next in Verwerken, without saving.
     if expense and expense.needs_review:
         skip_to = batch.next_item(current, stack)

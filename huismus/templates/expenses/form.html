@@ -71,7 +71,7 @@ expense.pk.{% endcomment %}
         {% with count=expense.attachments.count %}<span class="small muted">{% blocktranslate count count=count %}{{ count }} bestand{% plural %}{{ count }} bestanden{% endblocktranslate %}</span>{% endwith %}
     </div>
     <div class="receipts">
-        {% for attachment in expense.attachments.all %}
+        {% for attachment in attachments %}
         <div class="receipt">
             {% blocktranslate with name=attachment.filename asvar receipt_label %}Bonnetje {{ name }}{% endblocktranslate %}
             <a class="thumb" href="{{ attachment.file.url }}" hx-boost="false" target="_blank" rel="noopener" {% if attachment.is_xml %}download{% else %}data-view-receipt="bonnetje-bekijken" data-name="{{ attachment.filename }}" data-label="{{ receipt_label }}"{% if attachment.is_pdf %} data-pdf{% endif %}{% endif %}>

@@ -211,3 +211,10 @@ def test_the_expense_page_says_it_came_from_the_einvoice(logged_in):
     assert "uit de e-factuur van Hosting De Wolk B.V. Kies een categorie." in page
     assert "Je AI-assistent vulde" not in page
     assert 'aria-label="E-factuur verwijderen"' in page
+
+
+def test_the_expense_page_lists_the_pdf_before_the_xml(logged_in):
+    _new(logged_in)
+    expense = Expense.objects.get()
+    page = logged_in.get(reverse("expenses:edit", args=[expense.pk])).content.decode()
+    assert page.index("factuur-wolk.pdf") < page.index("factuur-wolk.xml")
