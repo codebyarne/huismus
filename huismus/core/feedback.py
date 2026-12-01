@@ -26,6 +26,7 @@ import logging
 import secrets
 import sys
 import urllib.request
+from dataclasses import dataclass
 
 from django.conf import settings
 from django.utils import translation
@@ -212,18 +213,32 @@ def image_bytes(data_url: str) -> bytes | None:
     return image
 
 
-def quick_outgoing(instance, kind, message, email, page, has_image, language=None) -> list:
+@dataclass(frozen=True)
+class QuickNote:
+    """What the feedback button collected (QuickFeedbackForm)."""
+
+    kind: str  # a key of KINDS
+    message: str
+    email: str  # "" when the user gave none
+    page: str  # the address the button was pressed on
+
+    @classmethod
+    def from_form(cls, data: dict) -> "QuickNote":
+        return cls(data["kind"], data["message"], data["email"], data["page"])
+
+
+def quick_outgoing(instance, note: QuickNote, *, has_image: bool, language=None) -> list:
     """Everything the feedback button sends, as (label, value) for the
     overview. send_quick() sends these fields and the picture; like the
     choices, the kind and Hoe je werkt go in Dutch, whatever the app's language."""
     language = form_language(language)
     you = profile(instance)
     return [
-        (_("Soort"), _label(KINDS, kind)),
-        (_("Bericht"), message),
-        (_("Pagina"), page),
+        (_("Soort"), _label(KINDS, note.kind)),
+        (_("Bericht"), note.message),
+        (_("Pagina"), note.page),
         (_("Afbeelding"), _("ja, hierboven") if has_image else _("geen")),
-        (_("E-mailadres"), email),
+        (_("E-mailadres"), note.email),
         (_("Hoe je werkt"), how_you_work(instance)),
         (_("Rechtsvorm"), legal_entity_label(you) or _("niet ingevuld")),
         (_("Btw"), VAT_WORDS[you.vat]),
@@ -233,7 +248,7 @@ def quick_outgoing(instance, kind, message, email, page, has_image, language=Non
     ]
 
 
-def quick_form_data(instance, kind, message, email, page, language=None) -> dict:
+def quick_form_data(instance, note: QuickNote, *, language=None) -> dict:
     """The fields of the form on the site for the feedback button: the same
     form as form_data(), with soort, pagina and werkwijze besides. Hoe je
     werkt goes in Dutch, like the choices."""
@@ -244,11 +259,11 @@ def quick_form_data(instance, kind, message, email, page, language=None) -> dict
         "_wpcf7_container_post": str(PAGE_ID),
         **profile_fields(profile(instance)),
         "gebruik": _form_text(PLATFORMS, runs_on()),
-        "soort": _form_text(KINDS, kind),
-        "wens": message,
-        "pagina": page,
+        "soort": _form_text(KINDS, note.kind),
+        "wens": note.message,
+        "pagina": note.page,
         "werkwijze": work,
-        "email": email,
+        "email": note.email,
         "versie": current_version(),
         "taal": form_language(language),
     }
@@ -281,11 +296,11 @@ def send(wish: str, email: str, language: str | None = None) -> None:
     _post(*multipart(form_data(wish, email, language)))
 
 
-def send_quick(instance, kind, message, email, page, image=None, language=None) -> None:
+def send_quick(instance, note: QuickNote, *, image: bytes | None = None, language=None) -> None:
     """Post what the feedback button collected, with the picture of the
     screen as a file when there is one. Raises SendError like send()."""
     files = {"afbeelding": ("huismus.png", "image/png", image)} if image else None
-    _post(*multipart(quick_form_data(instance, kind, message, email, page, language), files))
+    _post(*multipart(quick_form_data(instance, note, language=language), files))
 
 
 def _post(data: bytes, content_type: str) -> None:
