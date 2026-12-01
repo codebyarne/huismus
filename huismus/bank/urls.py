@@ -13,5 +13,6 @@ urlpatterns = [
     path("<int:pk>/boeken/", views.book, name="book"),
     path("<int:pk>/terugdraaien/", views.undo, name="undo"),
     path("<int:pk>/overslaan/", views.skip, name="skip"),
+    path("<int:pk>/prive/", views.private, name="private"),
     path("<int:pk>/terugzetten/", views.restore, name="restore"),
 ]

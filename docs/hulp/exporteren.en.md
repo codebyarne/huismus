@@ -69,13 +69,14 @@ chose for it (see [Categories](uitgaven.en.md#categories)).
 
 What isn't in it, because Huismus doesn't keep track of it:
 
-- your equity and what you took out or put in privately;
+- your equity, and what you took out or put in privately without a bank line;
 - investments and depreciation;
 - whether you paid an expense privately: an expense is set against the bank.
 
 Did you import bank statements? Then each account is in it with its balance,
 as on the statement. A bank line you skipped or Huismus didn't recognise is on
-**Bank lines still to process**.
+**Bank lines still to process**. A bank line you called **Private** is on
+**Private withdrawals** or **Private deposits**.
 
 At the start of the year there's only what customers still owed you then, and
 your bank balance.

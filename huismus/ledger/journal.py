@@ -42,6 +42,8 @@ from .accounts import (
     INPUT_VAT,
     NO_CATEGORY,
     OPENING_SUSPENSE,
+    PRIVATE_DEPOSITS,
+    PRIVATE_WITHDRAWALS,
     REVENUE,
     REVENUE_ELSEWHERE,
     VAT_ELSEWHERE,
@@ -207,15 +209,22 @@ def _purchase(expense, cost_account: dict, no_vat: bool) -> Transaction:
 def _bank_line(line, bank_account: dict[str, str]) -> Transaction:
     """A line of a statement: the bank of its IBAN against "Bankregels nog
     te verwerken". What it paid (a payment, an expense) books the other side
-    of that account; a line nobody booked stays on it (until #160)."""
+    of that account; a line nobody booked stays on it. A private line books
+    Privé-opnamen or Privé-stortingen instead (#160)."""
     account = bank_account.get(line.account_iban, BANK)
+    if not line.is_private:
+        other = BANK_SUSPENSE
+    elif line.is_outgoing:
+        other = PRIVATE_WITHDRAWALS  # money from the business to the owner
+    else:
+        other = PRIVATE_DEPOSITS  # the owner's own money into the business
     return Transaction(
         BANK_JOURNAL,
         line.booked_on,
         " – ".join(filter(None, [line.counterparty_name, line.description[:100]]))
         or _("Bankregel"),
         line.bank_reference or f"bank-{line.pk}",
-        lines=[Line(account, line.amount_cents), Line(BANK_SUSPENSE, -line.amount_cents)],
+        lines=[Line(account, line.amount_cents), Line(other, -line.amount_cents)],
     )
 
 

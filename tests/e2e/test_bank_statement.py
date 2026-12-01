@@ -58,7 +58,8 @@ def test_read_confirm_pick_undo_skip_and_read_again(app, history, tmp_path):
     # mark it as an invoice payment.
     app.locator("#niet-herkend > summary").click()
     unknown = app.locator("#niet-herkend li", has_text="Terugbetaling borg")
-    unknown.get_by_text("Als factuurbetaling markeren").click()
+    # One button per line (owner 2026-12-01, #160): its choices fold out.
+    unknown.get_by_text("Verwerken").click()
     unknown.locator("select").select_option(index=1)
     unknown.get_by_role("button", name="Boeken").click()
     # Wait for the line under Geboekt, not for a message: the one from
@@ -79,6 +80,7 @@ def test_read_confirm_pick_undo_skip_and_read_again(app, history, tmp_path):
     # it, and put it back.
     app.goto(app.base + "/bank/")
     back = app.locator("#te-doen li", has_text="Terugbetaling borg")
+    back.get_by_text("Verwerken").click()
     back.get_by_role("button", name="Overslaan").click()
     expect(app.locator("#te-doen li", has_text="Terugbetaling borg")).to_have_count(0)
     app.get_by_role("link", name="Overgeslagen (1)").click()
@@ -112,6 +114,7 @@ def test_money_going_out_make_an_expense_undo_and_confirm(app, history, tmp_path
     expect(app.locator("#niet-herkend")).to_have_attribute("open", "")
     expect(app.locator("#niet-herkend li", has_text="Verhuur Opslag Noord")).to_have_count(0)
     bol = app.locator("#niet-herkend li", has_text="Bol.com")
+    bol.get_by_text("Verwerken").click()
     bol.get_by_role("link", name="Uitgave maken").click()
 
     # Nieuwe uitgave, with what the bank knows; the demo charges VAT, so
@@ -148,6 +151,7 @@ def test_money_going_out_make_an_expense_undo_and_confirm(app, history, tmp_path
     # By its id: the other lines' lists now name the Bol.com expense too.
     back = app.locator(f"#te-doen #regel-{line.pk}")
     expect(back.get_by_text("Er is al een uitgave met dit bedrag.")).to_be_visible()
+    back.get_by_text("Verwerken").click()
     back.get_by_role("button", name="Boeken").click()
     expect(app.get_by_text("Afschrijving geboekt bij de uitgave.")).to_be_visible()
 

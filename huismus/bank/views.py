@@ -14,6 +14,7 @@ action is a plain POST that comes back to the page, on the same tab.
 """
 
 from dataclasses import dataclass
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -219,13 +220,17 @@ def to_do_and_unknown() -> tuple[list[Waiting], list[Waiting]]:
     return to_do, unknown
 
 
+# Lines with a place in the books: an invoice, an expense, or private (#160).
+HANDLED = (State.BOOKED, State.CONFIRMED, State.ALREADY_BOOKED, State.PRIVATE)
+
+
 def booked_lines(statement) -> list[BankTransaction]:
     """Geboekt: a statement's lines that are booked, by Huismus, by the
     user, or before the statement came in."""
     if statement is None:
         return []
     lines = statement.transactions.select_related("payment__document", "expense")
-    return [t for t in lines if t.state in (State.BOOKED, State.CONFIRMED, State.ALREADY_BOOKED)]
+    return [t for t in lines if t.state in HANDLED]
 
 
 def to_do_count() -> int:
@@ -259,11 +264,7 @@ def _report(statement, to_do_pks) -> Report | None:
     lines = list(statement.transactions.all())
     coming_in = [t for t in lines if not t.is_outgoing]
     going_out = [t for t in lines if t.is_outgoing]
-    fitting = sum(
-        1
-        for t in lines
-        if t.state in (State.BOOKED, State.CONFIRMED, State.ALREADY_BOOKED) or t.pk in to_do_pks
-    )
+    fitting = sum(1 for t in lines if t.state in HANDLED or t.pk in to_do_pks)
     days = [t.booked_on for t in lines]
     return Report(
         total=len(lines),
@@ -475,6 +476,23 @@ def _back(request):
     return redirect("bank:statement")
 
 
+def _back_to_statement_of(request, line):
+    """Back where the user was, but on the statement the line is on: Geboekt
+    and the tiles show one statement, and a line from Niet herkend can be
+    on an older one. Otherwise a line just booked seems to vanish (#160)."""
+    target = request.POST.get("terug", "")
+    if not url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()}):
+        target = reverse("bank:statement")
+    parts = urlsplit(target)
+    shown = dict(parse_qsl(parts.query)).get("afschrift")
+    latest = BankStatement.objects.values_list("pk", flat=True).first()
+    if parts.path != reverse("bank:statement") or str(line.statement_id) == (shown or str(latest)):
+        return redirect(target)
+    query = [(k, v) for k, v in parse_qsl(parts.query) if k != "afschrift"]
+    query.append(("afschrift", str(line.statement_id)))
+    return redirect(urlunsplit(parts._replace(query=urlencode(query))))
+
+
 def _line(pk):
     return get_object_or_404(BankTransaction, pk=pk)
 
@@ -487,7 +505,7 @@ def confirm(request, pk):
         _link(request, line, line.proposed_expense)
     elif line.state == State.PROPOSED and line.proposed_document_id:
         _book(request, line, line.proposed_document)
-    return _back(request)
+    return _back_to_statement_of(request, line)
 
 
 @login_required
@@ -501,7 +519,7 @@ def book(request, pk):
             messages.error(request, _("Kies een uitgave."))
         else:
             _link(request, line, expense)
-        return _back(request)
+        return _back_to_statement_of(request, line)
     invoice_pk = request.POST.get("factuur", "")
     invoice = Document.objects.filter(
         pk=invoice_pk if invoice_pk.isdigit() else None, kind="invoice", status="issued"
@@ -510,7 +528,7 @@ def book(request, pk):
         messages.error(request, _("Kies een factuur."))
     else:
         _book(request, line, invoice)
-    return _back(request)
+    return _back_to_statement_of(request, line)
 
 
 def _book(request, line, invoice):
@@ -540,12 +558,16 @@ def _link(request, line, expense):
 @require_POST
 def undo(request, pk):
     line = _line(pk)
+    # Read before undo: afterwards the line waits again.
+    was_private = line.is_private
     try:
         reading.undo(line)
     except ValueError:
         messages.error(request, _("Deze betaling was al teruggedraaid."))
         return _back(request)
-    if line.is_outgoing:
+    if was_private:
+        messages.success(request, _("Teruggedraaid. De betaling wacht weer op je."))
+    elif line.is_outgoing:
         messages.success(
             request,
             _(
@@ -567,6 +589,23 @@ def skip(request, pk):
         pass  # already skipped or booked: nothing left to skip
 
     return _back(request)
+
+
+@login_required
+@require_POST
+def private(request, pk):
+    line = _line(pk)
+    try:
+        reading.mark_private(line)
+    except ValueError:
+        # Booked or made private meanwhile (another tab, a double click).
+        messages.error(request, _("Deze regel was al verwerkt."))
+        return _back(request)
+    if line.is_outgoing:
+        messages.success(request, _("Afschrijving geboekt als privé-opname."))
+    else:
+        messages.success(request, _("Bijschrijving geboekt als privéstorting."))
+    return _back_to_statement_of(request, line)
 
 
 @login_required

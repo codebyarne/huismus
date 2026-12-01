@@ -101,8 +101,9 @@ REVENUE = {"1a": "8010", "1b": "8020", "1e": "8050", "3b": "8080"}
 BANK_RGS = "BLimBanRba"
 
 # docs/auditfile.md, section 3, and docs/rgs.md; the RGS codes from RGS 3.8.
-# Equity, private withdrawals and deposits, the result and creditors have
-# no bookings yet: they are for #160, #110 and #398, which book on them.
+# Equity, the result and creditors have no bookings yet: #110 and #398
+# book on them. A private bank line books on private withdrawals or
+# deposits (#160).
 FIXED_ACCOUNTS = [
     (EQUITY, gettext_lazy("Eigen vermogen"), "BEivKapOnd"),
     (PRIVATE_WITHDRAWALS, gettext_lazy("Privé-opnamen"), "BEivKapPro"),

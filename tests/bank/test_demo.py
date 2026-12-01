@@ -34,6 +34,8 @@ def test_every_kind_of_line():
         State.OPEN: 5,
     }
     assert result.summary()["outgoing"] == 8
+    # One of those is private money (#160), for the browser test.
+    assert going_out.filter(description="Naar privérekening").count() == 1
 
 
 def test_the_demo_statement_has_a_balance_that_fits_its_lines():
