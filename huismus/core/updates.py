@@ -333,6 +333,11 @@ def prepare(now: datetime | None = None) -> None:
     release = available()
     if release is None or not settings.DESKTOP:
         return
+    with _one_download:
+        _prepare(release, now)
+
+
+def _prepare(release: Release, now: datetime | None) -> None:
     status = load_status()
     if status.downloaded.get("version") == release.version and _waiting_file(status):
         return
@@ -518,6 +523,13 @@ installer = None
 precheck = None
 
 
+# One download at a time, with its macOS check: prepare() runs in the
+# background (the hourly look, "Nu zoeken") and "Bijwerken" may come while
+# it's busy. Two downloads into the same file, or two mounts of it, left a
+# .dmg that didn't open (BUGS-BY-HAND.md).
+_one_download = threading.Lock()
+
+
 def download(release: Release, folder: Path) -> Path:
     """Downloads the release's file to folder and checks its SHA-256.
     UpdateError, and no file left, when either fails."""
@@ -589,13 +601,16 @@ def install(release: Release) -> None:
         raise UpdateError("no-installer")
     if precheck is not None:
         precheck()
-    waiting_file = _downloaded(release)
-    package = waiting_file or download(release, _update_folder())
-    # Read again, also for a file downloaded ahead: the last check before
-    # anything changes. Recorded first, so Updates can say which macOS it
-    # needs and the file is used once macOS is updated.
-    minimum = _read_minimum_os(package)
-    _record_download(release, package, minimum)
+    # After a download prepare() is busy with: that one, not a second
+    # into the same file (BUGS-BY-HAND.md).
+    with _one_download:
+        waiting_file = _downloaded(release)
+        package = waiting_file or download(release, _update_folder())
+        # Read again, also for a file downloaded ahead: the last check before
+        # anything changes. Recorded first, so Updates can say which macOS it
+        # needs and the file is used once macOS is updated.
+        minimum = _read_minimum_os(package)
+        _record_download(release, package, minimum)
     if too_old_for(minimum):
         raise NeedsNewerMacOS
     try:
