@@ -113,8 +113,21 @@ Is een afschrijving geen uitgave? Is het geld voor jezelf, klik dan op
 **Privé**. Anders laat je hem staan onder **Niet herkend**, of klik je op
 **Overslaan**.
 
-Noemt een overboeking meer dan één factuur? Registreer de betaling dan zelf
-op elke factuur, met **Betaling registreren**, en sla de regel hier over.
+## Eén overboeking voor meer facturen
+
+Betaalt een klant twee of meer facturen in één keer? Noemt de omschrijving die
+facturen en klopt het bedrag precies met wat er samen openstaat, dan boekt
+Huismus het zelf: elke factuur krijgt een eigen betaling.
+
+Klopt het bedrag niet, of noemt de klant de nummers niet, dan kies je ze zelf.
+Klik bij de regel op **Verwerken** en dan op **Meer facturen tegelijk**. Vink de
+facturen aan en klik op **Boeken op deze facturen**. Elke factuur krijgt eerst
+wat erop openstaat, de oudste eerst. Is het bedrag te klein, dan blijft de rest
+open op de laatste. Is het te groot, dan gaat het meer naar de nieuwste.
+
+**Terugdraaien** haalt de betalingen van alle facturen van die overboeking weg,
+ook als je het doet op de pagina van één factuur. Daar zie je bij de betaling
+met welke facturen hij samen binnenkwam.
 
 ## Je saldo
 
