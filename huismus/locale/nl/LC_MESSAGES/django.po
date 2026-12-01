@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 16:17+0100\n"
+"POT-Creation-Date: 2026-12-01 16:33+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -519,10 +519,8 @@ msgstr ""
 
 msgid ""
 "Huismus herkent dit bestand niet als bankafschrift. Download het bij je bank "
-"als CAMT.053 of MT940."
+"als CAMT.053 of MT940, of bij ING als CSV."
 msgstr ""
-"Huismus herkent dit bestand niet als bankafschrift. Download het bij je bank "
-"als CAMT.053 of MT940."
 
 msgid "Dit bestand is groter dan 50 MB. Kies bij je bank een kortere periode."
 msgstr "Dit bestand is groter dan 50 MB. Kies bij je bank een kortere periode."
@@ -600,12 +598,33 @@ msgid ""
 msgstr ""
 
 #, python-format
+msgid "Huismus kent de kolom \"%(name)s\" niet en las hem niet."
+msgstr ""
+
+#, python-format
+msgid "Huismus kent de kolommen %(names)s niet en las ze niet."
+msgstr ""
+
+#, python-format
 msgid ""
 "Deze zip is uitgepakt groter dan %(max_mb)s MB, te groot om in te lezen. "
 "Kies bij je bank een kortere periode."
 msgstr ""
 "Deze zip is uitgepakt groter dan %(max_mb)s MB, te groot om in te lezen. "
 "Kies bij je bank een kortere periode."
+
+#, python-format
+msgid ""
+"In dit CSV-bestand van ING mist de kolom \"%(column)s\". Download het opnieuw"
+" in Mijn ING als kommagescheiden CSV."
+msgstr ""
+
+#, python-format
+msgid ""
+"Regel %(n)s van dit CSV-bestand kan Huismus niet lezen: de datum of het "
+"bedrag staat er anders in dan ING het geeft. Download het opnieuw in Mijn "
+"ING en lees het in zonder het eerst te openen."
+msgstr ""
 
 msgid ""
 "Niets nieuws: alle betalingen in dit bestand waren al ingelezen. Het saldo "
@@ -4874,8 +4893,8 @@ msgstr "%(amount)s minder dan er open staat. De rest blijft open."
 msgid "Sleep je bankafschrift hierheen"
 msgstr "Sleep je bankafschrift hierheen"
 
-msgid "CAMT.053 of MT940, of een zip met meer afschriften."
-msgstr "CAMT.053 of MT940, of een zip met meer afschriften."
+msgid "CAMT.053, MT940 of de CSV van ING, of een zip met meer afschriften."
+msgstr ""
 
 msgid "Bestand kiezen"
 msgstr "Bestand kiezen"
@@ -4907,12 +4926,9 @@ msgstr ""
 "Kies CAMT.053 als je bank het heeft, anders MT940. Kies de periode sinds de "
 "vorige keer; overlappen is geen probleem."
 
-msgid "Mijn ING Zakelijk, bij het downloaden het bestandstype kiezen."
-msgstr "Mijn ING Zakelijk, bij het downloaden het bestandstype kiezen."
-
 msgid ""
-"Een particuliere rekening bij ING geeft alleen CSV en pdf. Die leest Huismus "
-"niet; registreer betalingen van klanten dan zelf op de factuur."
+"Particulier: kies in Mijn ING de kommagescheiden CSV. Zakelijk: kies "
+"CAMT.053."
 msgstr ""
 
 msgid "de transacties downloaden als CAMT.053"
@@ -9962,6 +9978,9 @@ msgid ""
 "die nog meer doet, lees je op <a href=\"https://"
 "www.arnekrijnsen.com\">arnekrijnsen.com</a>."
 msgstr ""
+
+#~ msgid "Mijn ING Zakelijk, bij het downloaden het bestandstype kiezen."
+#~ msgstr "Mijn ING Zakelijk, bij het downloaden het bestandstype kiezen."
 
 #~ msgid ""
 #~ "Je vraag en je e-mailadres gaan via een formulier op arnekrijnsen.com per "
