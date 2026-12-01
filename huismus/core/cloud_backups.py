@@ -40,12 +40,11 @@ from pathlib import Path
 
 from defusedxml import ElementTree
 from django.conf import settings
-from django.db import connections
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from pyrage import DecryptError, passphrase
 
-from . import maintenance, no_redirects
+from . import background, maintenance, no_redirects
 from .backup import CLOUD_FILE_PREFIX, BackupError, create_backup, sample_data_in_use
 from .private_files import write_owner_only
 
@@ -767,15 +766,7 @@ def uploading() -> bool:
 
 def _start(work) -> None:
     """Runs work in its own thread; tests replace this to run it at once."""
-
-    def run():
-        try:
-            work()
-        finally:
-            # A thread's own database connections stay open otherwise.
-            connections.close_all()
-
-    threading.Thread(target=run, name="huismus-cloud-upload", daemon=True).start()
+    background.start(work, name="huismus-cloud-upload", logger=logger, failure="Upload mislukt")
 
 
 def upload_in_background() -> bool:
