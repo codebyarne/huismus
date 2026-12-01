@@ -28,10 +28,21 @@ de zakelijke rekening? Vink dan **Privé betaald** aan. De uitgave telt gewoon
 mee in je kosten. Huismus zoekt er geen afschrijving bij en boekt het als
 privéstorting. Je boekhouder ziet het in de auditfile.
 
+### Btw verlegd
+
+Staat er op een bonnetje of e-factuur "btw verlegd", dan rekende je leverancier
+geen btw. Die btw geef je zelf aan in je btw-aangifte, bij vraag 2a, 4a of 4b.
+Onder voorwaarden mag je hem bij 5b weer aftrekken. Kies bij de regel **Btw
+verlegd** (Nederland, ander EU-land of buiten de EU) en vul bij **Btw** de btw
+in die je zelf aangeeft. Huismus zet die regel dan in je btw-aangifte. Wat voor
+jouw geval geldt, staat in de [Toelichting bij de btw-aangifte
+2026](https://download.belastingdienst.nl/belastingdienst/docs/toelichting_bij_btw_aangifte_ob0731t63fd.pdf)
+van de Belastingdienst.
+
 ## Bonnetjes
 
 Sleep een bonnetje op de uitgave, of kies een bestand: een foto (JPG, PNG of
-HEIC) of een pdf. Een HEIC-foto bewaart Huismus als JPG. Bij een nieuwe uitgave kan dat al bovenaan het formulier, voordat je op
+HEIC), een pdf of een e-factuur (xml). Een HEIC-foto bewaart Huismus als JPG. Bij een nieuwe uitgave kan dat al bovenaan het formulier, voordat je op
 **Opslaan** klikt. Een uitgave kan meer bonnetjes hebben: de rest voeg je toe
 na het opslaan.
 
@@ -41,6 +52,32 @@ telefoon](telefoon.nl.md).
 
 Bonnetjes van onderweg kun je ook in een map zetten die Huismus zelf
 ophaalt. Zie [Bonnetjes onderweg](bonnetjes.nl.md).
+
+## Een e-factuur
+
+Steeds meer leveranciers sturen hun factuur ook als e-factuur: een xml-bestand
+(UBL). Daar staan de leverancier, de datum, de bedragen en de btw per tarief al
+in. Kies zo'n bestand bij **Nieuwe uitgave** in het vak **Bonnetje**, of zet
+het in je bonnetjesmap. Huismus vult de uitgave dan zelf in, zonder AI-dienst:
+
+- de datum en de leverancier van de factuur;
+- als omschrijving "Factuur" met het nummer van de leverancier;
+- een regel per btw-tarief, met het bedrag inclusief btw en de btw, tot op
+  de cent zoals op de factuur.
+
+De uitgave staat daarna bij **Verwerken** om na te kijken. Kies een categorie
+en klik op **Klopt**.
+
+Zit er een pdf in de e-factuur, dan is die het bonnetje. Zo niet, dan maakt
+Huismus een pdf om de factuur te bekijken. Het xml-bestand blijft altijd bij
+de uitgave: dat is het origineel.
+
+Is de btw verlegd, dan staat er op de e-factuur geen btw. Het tarief vult
+Huismus in; de btw die je zelf aangeeft, vul jij in.
+
+Kan Huismus het bestand niet invullen, bijvoorbeeld een creditnota of een
+factuur in dollars, dan komt het bij **Bonnetjes zonder uitgave**. Daar maak
+je de uitgave zelf.
 
 ## Categorieën
 
