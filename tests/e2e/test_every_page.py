@@ -105,6 +105,8 @@ def _pages():
         "/bank/",
         f"/bank/?afschrift={statement.pk}",
         "/bank/overgeslagen/",
+        # A private account (#160, part 3), marked in the demo history.
+        "/bank/rekening/NL44TEST0009876543/",
         "/contacten/",
         "/contacten/nieuw/",
         f"/contacten/{_first(Contact.objects, 'contact').pk}/",

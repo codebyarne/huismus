@@ -12,6 +12,7 @@
 # krijgt een bestaand scherm een nieuw design, verhuis het dan naar [schermen].
 
 [schermen]
+"bank:account" = "ronde-160-prive-deel-3"
 "expenses:category_list" = "ronde-427-slepen"
 
 [geen_scherm]

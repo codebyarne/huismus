@@ -141,6 +141,11 @@ def test_history_shows_every_kind_of_thing_huismus_keeps():
     assert Expense.objects.filter(paid_privately=True).count() == 1
     assert Payment.objects.filter(received_privately=True).count() == 1
 
+    # A private account (#160, part 3).
+    from huismus.bank.models import PrivateAccount
+
+    assert PrivateAccount.objects.count() == 1
+
 
 def test_the_mess_for_the_browser_tests_goes_on_top_and_adds_up():
     from huismus.core.demo_messy import HTML, add_mess
