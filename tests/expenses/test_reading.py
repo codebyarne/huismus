@@ -286,7 +286,7 @@ def test_a_refused_key_sends_the_receipt_again_next_time(service):
     receipt.refresh_from_db()
     assert receipt.read_at is None
     assert reading.load().failed
-    assert reading.failure_sentence() == (
+    assert reading.failure_to_show() == (
         "127.0.0.1 weigert je sleutel. Kijk of je hem goed hebt overgenomen."
     )
     assert not reading.active()
@@ -295,7 +295,7 @@ def test_a_refused_key_sends_the_receipt_again_next_time(service):
     service.answer(ANSWER)
     assert reading.read_waiting() == 1
     assert not reading.load().failed
-    assert reading.failure_sentence() == ""
+    assert reading.failure_to_show() == ""
 
 
 @pytest.mark.parametrize("status", [429, 500])
@@ -472,12 +472,12 @@ def test_now_tries_a_failed_receipt_again_without_a_new_file(service, folder, mo
     service.key = "een-andere"
     inbox.fetch_in_background()
     assert Attachment.objects.in_tray().count() == 1
-    assert reading.failure_sentence()
+    assert reading.failure_to_show()
     service.key = KEY
     service.answer(ANSWER)
     inbox.fetch_in_background()
     assert Expense.objects.count() == 1
-    assert reading.failure_sentence() == ""
+    assert reading.failure_to_show() == ""
 
 
 def test_a_similar_expense_deleted_since_keeps_the_reason(service):
