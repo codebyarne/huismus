@@ -111,10 +111,10 @@ def test_a_discount_is_read_from_the_export():
 @pytest.mark.django_db
 def test_a_discount_is_named_once_and_not_also_as_a_discrepancy():
     (contacts,) = _files(2014, "contacts/lindeboom_communicatie_contacts.xlsx")
-    import_contacts(parse_contacts(contacts), commit=True)
+    import_contacts(parse_contacts(contacts))
     header, lines = _files(2014, "estimates/offertes_export.xlsx", "offertes_regels_export.xlsx")
 
-    report = import_quotes(parse_quotes(header, lines), commit=True)
+    report = import_quotes(parse_quotes(header, lines))
 
     (discount,) = report.discounts
     assert discount.startswith("Offerte 2013-0011: subtotaal Moneybird € 732,33")

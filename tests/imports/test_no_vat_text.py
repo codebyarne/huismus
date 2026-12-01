@@ -29,7 +29,7 @@ def _settings(**fields):
 
 def _import():
     """The 2019 example, with one invoice at 21% VAT: the example has none."""
-    import_contacts(_parsed_2019_contacts(), commit=True)
+    import_contacts(_parsed_2019_contacts())
     invoices = _parsed_2019_invoices()
     first = invoices[0]
     tax = (first.stated_subtotal_cents * 21 + 50) // 100
@@ -39,8 +39,8 @@ def _import():
         stated_tax_cents=tax,
         stated_total_cents=first.stated_subtotal_cents + tax,
     )
-    import_sales_invoices(invoices, {}, commit=True, write_attachments=False)
-    import_quotes(_parsed_2019_quotes(), commit=True)
+    import_sales_invoices(invoices, {}, write_attachments=False)
+    import_quotes(_parsed_2019_quotes())
 
 
 @pytest.mark.parametrize(

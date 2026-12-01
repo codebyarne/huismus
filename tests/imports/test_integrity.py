@@ -16,7 +16,7 @@ import pytest
 
 from huismus.core.backup import create_backup
 from huismus.imports.models import ImportedRow
-from huismus.imports.pipeline import run_moneybird_import
+from huismus.imports.pipeline import run_import
 
 pytestmark = pytest.mark.django_db
 
@@ -54,15 +54,15 @@ def _counted(section: dict) -> int:
 
 @pytest.mark.parametrize("commit", [False, True])
 def test_every_document_in_the_export_is_counted(all_years, data_dir, commit):
-    report = run_moneybird_import(all_years, commit=commit).report
+    report = run_import(all_years, commit=commit).report
 
     for name in SECTIONS:
         assert report[name]["in_export"] == _counted(report[name]) > 0, name
 
 
 def test_a_second_import_counts_the_same_documents(all_years, data_dir):
-    first = run_moneybird_import(all_years, commit=True).report
-    second = run_moneybird_import(all_years, commit=True).report
+    first = run_import(all_years, commit=True).report
+    second = run_import(all_years, commit=True).report
 
     for name in SECTIONS:
         assert second[name]["in_export"] == first[name]["in_export"], name
@@ -102,7 +102,7 @@ def test_a_line_without_a_document_is_named_with_its_row(
 ):
     export = _export_with_orphan_line(tmp_path, year, lines_file)
 
-    report = run_moneybird_import(export, commit=False).report
+    report = run_import(export, commit=False).report
 
     assert report[section]["orphan_lines"] == [{"row": 2, "export": export.name}]
 
@@ -124,7 +124,7 @@ def test_a_count_that_doesnt_add_up_stops_the_import_and_saves_nothing(monkeypat
     monkeypatch.setattr(pipeline, "import_quotes", one_too_few)
 
     with translation.override("en"), pytest.raises(ImportSourceError) as raised:
-        run_moneybird_import(FIXTURES / "lindeboom_communicatie_2019.zip", commit=True)
+        run_import(FIXTURES / "lindeboom_communicatie_2019.zip", commit=True)
 
     assert str(raised.value) == (
         "Something went wrong in Huismus: the count for quotes doesn't add up "
@@ -135,7 +135,7 @@ def test_a_count_that_doesnt_add_up_stops_the_import_and_saves_nothing(monkeypat
 
 
 def test_the_sample_exports_have_no_lines_without_a_document(all_years, data_dir):
-    report = run_moneybird_import(all_years, commit=False).report
+    report = run_import(all_years, commit=False).report
 
     for name in ("sales_invoices", "quotes", "expenses"):
         assert report[name]["orphan_lines"] == [], name
@@ -150,7 +150,7 @@ def _rows_of(year, sheet_name):
 
 
 def test_a_commit_keeps_every_row_of_every_imported_sheet(data_dir):
-    run = run_moneybird_import(FIXTURES / "lindeboom_communicatie_2014.zip", commit=True)
+    run = run_import(FIXTURES / "lindeboom_communicatie_2014.zip", commit=True)
 
     kept = ImportedRow.objects.filter(run=run)
     for sheet_name in (
@@ -173,7 +173,7 @@ def test_a_commit_keeps_every_row_of_every_imported_sheet(data_dir):
 
 
 def test_a_column_huismus_doesnt_know_is_kept_in_the_rows(data_dir):
-    run = run_moneybird_import(FIXTURES / "lindeboom_communicatie_2014.zip", commit=True)
+    run = run_import(FIXTURES / "lindeboom_communicatie_2014.zip", commit=True)
 
     row = ImportedRow.objects.filter(run=run, sheet="verkoopfacturen_regels_export").first()
 
@@ -181,18 +181,18 @@ def test_a_column_huismus_doesnt_know_is_kept_in_the_rows(data_dir):
 
 
 def test_a_second_import_keeps_nothing_twice(data_dir):
-    run_moneybird_import(FIXTURES / "lindeboom_communicatie_2014.zip", commit=True)
+    run_import(FIXTURES / "lindeboom_communicatie_2014.zip", commit=True)
     before = ImportedRow.objects.count()
     archive = sorted((data_dir / "import-archief").iterdir())
 
-    run_moneybird_import(FIXTURES / "lindeboom_communicatie_2014.zip", commit=True)
+    run_import(FIXTURES / "lindeboom_communicatie_2014.zip", commit=True)
 
     assert ImportedRow.objects.count() == before
     assert sorted((data_dir / "import-archief").iterdir()) == archive
 
 
 def test_a_dry_run_keeps_nothing(data_dir):
-    run_moneybird_import(FIXTURES / "lindeboom_communicatie_2014.zip", commit=False)
+    run_import(FIXTURES / "lindeboom_communicatie_2014.zip", commit=False)
 
     assert not ImportedRow.objects.exists()
     assert not (data_dir / "import-archief").exists()
@@ -201,7 +201,7 @@ def test_a_dry_run_keeps_nothing(data_dir):
 def test_a_commit_keeps_the_original_export_as_it_was(data_dir):
     original = (FIXTURES / "lindeboom_communicatie_2014.zip").read_bytes()
 
-    run_moneybird_import(FIXTURES / "lindeboom_communicatie_2014.zip", commit=True)
+    run_import(FIXTURES / "lindeboom_communicatie_2014.zip", commit=True)
 
     (kept,) = (data_dir / "import-archief").iterdir()
     assert kept.read_bytes() == original
@@ -209,7 +209,7 @@ def test_a_commit_keeps_the_original_export_as_it_was(data_dir):
 
 
 def test_the_original_export_goes_into_the_backup(data_dir, tmp_path):
-    run_moneybird_import(FIXTURES / "lindeboom_communicatie_2014.zip", commit=True)
+    run_import(FIXTURES / "lindeboom_communicatie_2014.zip", commit=True)
 
     backup = create_backup(tmp_path / "backups")
 
