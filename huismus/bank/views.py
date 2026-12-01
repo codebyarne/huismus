@@ -697,8 +697,8 @@ def account(request, iban):
                 messages.success(
                     request,
                     _(
-                        "%(iban)s is nu je privérekening. Huismus toont er alleen wat bij je "
-                        "facturen of uitgaven past."
+                        "%(iban)s is nu je privérekening, geen rekening van je zaak. Huismus toont "
+                        "er alleen wat bij je facturen of uitgaven past."
                     )
                     % {"iban": _grouped(iban)},
                 )

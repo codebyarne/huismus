@@ -46,6 +46,6 @@ def test_a_private_account_shows_only_what_fits(app, history, tmp_path):
     app.locator("[data-privaat-link]").first.click()
     app.get_by_label("Privérekening").check()
     app.get_by_role("button", name="Opslaan").click()
-    expect(app.get_by_text("is nu je privérekening.")).to_be_visible()
+    expect(app.get_by_text("is nu je privérekening, geen rekening van je zaak.")).to_be_visible()
     assert PrivateAccount.objects.filter(iban=PRIVATE_ACCOUNT).exists()
     expect(app.get_by_text("Woonstichting Noord")).to_have_count(0)

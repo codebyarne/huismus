@@ -59,15 +59,16 @@ def test_making_an_account_private_and_back(client):  # noqa: F811
     _read(_camt(("5.00", "Iemand", "iets"), account=PRIVATE))
     url = f"/bank/rekening/{PRIVATE}/"
     page = client.get(url).content.decode()
-    assert "Gebruik je deze rekening vooral privé" in page
+    assert "Is dit je eigen rekening, en niet die van je zaak?" in page
+    assert "Privérekening, niet van mijn zaak" in page
     assert 'name="privaat"' in page and "checked" not in page.split('name="privaat"')[1][:40]
 
     response = client.post(url, {"privaat": "on"}, follow=True)
     assert PrivateAccount.objects.filter(iban=PRIVATE).exists()
-    assert "NL44 TEST 0009 8765 43 is nu je privérekening." in response.content.decode()
-    assert "is je privérekening. Huismus toont er alleen wat bij je facturen of uitgaven past." in (
+    assert "NL44 TEST 0009 8765 43 is nu je privérekening, geen rekening van je zaak." in (
         response.content.decode()
     )
+    assert "is je privérekening, geen rekening van je zaak." in (response.content.decode())
 
     response = client.post(url, {}, follow=True)
     assert not PrivateAccount.objects.exists()
@@ -139,8 +140,8 @@ def test_in_english(client):  # noqa: F811
     _read(_camt(("5.00", "Iemand", "iets"), account=PRIVATE))
     client.cookies["django_language"] = "en"
     page = client.get(f"/bank/rekening/{PRIVATE}/").content.decode()
-    assert "Do you mostly use this account privately" in page
-    assert "Private account" in page
+    assert "Is this your own account, not your business's?" in page.replace("&#x27;", "'")
+    assert "Private account, not my business's" in page.replace("&#x27;", "'")
 
 
 def test_undo_from_a_private_account_puts_the_line_under_te_doen(client):  # noqa: F811

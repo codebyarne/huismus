@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 10:23+0100\n"
+"POT-Creation-Date: 2026-12-01 10:34+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -500,6 +500,12 @@ msgstr ""
 msgid "banksaldi"
 msgstr ""
 
+msgid "privérekening"
+msgstr ""
+
+msgid "privérekeningen"
+msgstr ""
+
 msgid ""
 "Huismus herkent dit bestand niet als bankafschrift. Download het bij je bank "
 "als CAMT.053 of MT940."
@@ -596,6 +602,15 @@ msgid "Niets nieuws: alle betalingen in dit bestand waren al ingelezen."
 msgstr ""
 
 #, python-format
+msgid ""
+"De andere regel van je privérekening laat Huismus buiten je boekhouding."
+msgid_plural ""
+"De andere %(count)s regels van je privérekening laat Huismus buiten je "
+"boekhouding."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
 msgid "Betaling geboekt op factuur %(number)s."
 msgstr "Betaling geboekt op factuur %(number)s."
 
@@ -620,6 +635,20 @@ msgid "Afschrijving geboekt als privé-opname."
 msgstr ""
 
 msgid "Bijschrijving geboekt als privéstorting."
+msgstr ""
+
+msgid "Dit is de rekening op je facturen. Die blijft van je zaak."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(iban)s is nu je privérekening, geen rekening van je zaak. Huismus toont er "
+"alleen wat bij je facturen of uitgaven past."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(iban)s is weer een rekening van je zaak. Alle regels staan weer op Bank."
 msgstr ""
 
 msgid "Ja"
@@ -4701,6 +4730,9 @@ msgstr ""
 msgid "volgens je afschrift"
 msgstr ""
 
+msgid "Privérekening?"
+msgstr ""
+
 msgid "Kies een factuur…"
 msgstr "Kies een factuur…"
 
@@ -4740,6 +4772,16 @@ msgid "Uitgave maken"
 msgstr ""
 
 msgid "Privé"
+msgstr ""
+
+#, python-format
+msgid ""
+"<span class=\"num\" style=\"white-space:nowrap\">%(iban)s</span> is je "
+"privérekening, geen rekening van je zaak. Huismus toont er alleen wat bij je "
+"facturen of uitgaven past."
+msgstr ""
+
+msgid "Wijzigen"
 msgstr ""
 
 #, python-format
@@ -4813,6 +4855,32 @@ msgstr "Een zip is goed."
 
 msgid "Meer uitleg per bank"
 msgstr "Meer uitleg per bank"
+
+#, python-format
+msgid "Rekening %(iban)s"
+msgstr ""
+
+msgid "Rekening"
+msgstr ""
+
+msgid ""
+"Is dit je eigen rekening, en niet die van je zaak? En komt er soms iets van "
+"je zaak op? Zet hem dan op privérekening."
+msgstr ""
+
+msgid "Privérekening, niet van mijn zaak"
+msgstr ""
+
+msgid ""
+"Geen zakelijke rekening: Huismus toont ervan alleen wat bij een factuur of "
+"uitgave past. De rest blijft buiten je boekhouding, ook wat al ingelezen is."
+msgstr ""
+
+msgid "Annuleren"
+msgstr ""
+
+msgid "Opslaan"
+msgstr ""
 
 msgid "Overgeslagen"
 msgstr ""
@@ -5117,9 +5185,6 @@ msgstr ""
 msgid "Herstellen"
 msgstr ""
 
-msgid "Opslaan"
-msgstr ""
-
 msgid ""
 "Hier koppel je een AI-assistent aan Huismus. Daarna werk je in de app van de "
 "assistent zelf."
@@ -5154,9 +5219,6 @@ msgid ""
 "Huismus."
 msgstr ""
 
-msgid "Annuleren"
-msgstr ""
-
 msgid "Waar komen de back-ups?"
 msgstr ""
 
@@ -5188,9 +5250,6 @@ msgid "Kies de gekoppelde map, dan gaat het vanzelf."
 msgstr ""
 
 msgid "Kies een map, dan gaat het vanzelf."
-msgstr ""
-
-msgid "Wijzigen"
 msgstr ""
 
 msgid "Een back-up terugzetten…"
