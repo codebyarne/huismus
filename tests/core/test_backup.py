@@ -298,6 +298,7 @@ def test_restoring_unpacks_inside_the_data_dir(settings, tmp_path):
         "receipts-folder.json",
         "voor-nepdata.tar.gz",
         "import-staging",
+        "this-device.json",
     ],
 )
 def test_a_restore_never_takes_what_a_backup_leaves_out(settings, tmp_path, name):

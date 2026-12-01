@@ -78,6 +78,7 @@ INSTALLED_APPS = [
     "huismus.reports",
     "huismus.bank",
     "huismus.assistants",
+    "huismus.devices",
 ]
 
 MIDDLEWARE = [
