@@ -13,7 +13,7 @@ from django.utils import timezone
 
 from huismus.assistants.tools import BY_NAME
 from huismus.bank import reading
-from huismus.bank import views as bank_views
+from huismus.bank import to_do as bank_to_do
 from huismus.business import smtp
 from huismus.core.dashboard import outstanding_invoices
 from huismus.core.models import Attachment
@@ -152,7 +152,7 @@ def test_the_bank_as_its_page_shows_it(tool, business, customer):
     )
     data, _text, is_error = tool("list_bank")
     assert not is_error
-    to_do, unknown = bank_views.to_do_and_unknown()
+    to_do, unknown = bank_to_do.to_do_and_unknown()
     assert [line["id"] for line in data["to_do"]] == [item.line.pk for item in to_do]
     [waiting] = data["to_do"]
     assert waiting["proposal"]["number"] == likely.number

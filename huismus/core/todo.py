@@ -17,7 +17,7 @@ from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 
-from huismus.bank.views import to_do_count as bank_to_do_count
+from huismus.bank.to_do import to_do_count as bank_to_do_count
 from huismus.core.templatetags.money import money
 from huismus.documents.listing import contact_name, expiry_hint
 from huismus.documents.models import Document

@@ -370,9 +370,9 @@ def test_a_receipt_taken_meanwhile_is_not_used_twice(client, user, monkeypatch):
     receipt = _in_tray()
     other = Expense.objects.create(date="2026-11-05", amount_cents=100)
     # Taken by another tab between opening the page and saving it.
-    from huismus.expenses import views
+    from huismus.expenses import editing
 
-    real_save = views.save_expense
+    real_save = editing.save_expense
 
     def taken_first(*args, **kwargs):
         Attachment.objects.filter(pk=receipt.pk).update(expense=other)

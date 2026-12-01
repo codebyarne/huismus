@@ -181,7 +181,7 @@ def test_undo_from_a_private_account_puts_the_line_under_te_doen(client):  # noq
 
 
 def test_the_to_do_count_leaves_hidden_lines_out(client):  # noqa: F811
-    from huismus.bank.views import to_do_count
+    from huismus.bank.to_do import to_do_count
 
     _read(_camt(("50.00", "Oma", "verjaardag"), account=PRIVATE))
     PrivateAccount.objects.create(iban=PRIVATE)

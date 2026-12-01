@@ -11,7 +11,7 @@ from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 
-from huismus.bank import views
+from huismus.bank import to_do
 from huismus.bank.models import BankTransaction
 from huismus.business.models import Settings
 from huismus.expenses.models import Expense
@@ -51,13 +51,13 @@ def test_a_proposal_for_an_expense_is_under_te_doen_and_confirms(client):
     assert "Af · uitgave" in text
     assert " · Hosting Noord · € 24,20" in text
     assert "Bij deze uitgave mist het bonnetje." in text
-    assert views.to_do_count() == 1
+    assert to_do.to_do_count() == 1
     line = BankTransaction.objects.get()
     page = client.post(reverse("bank:confirm", args=[line.pk]), {"terug": PAGE}, follow=True)
     line.refresh_from_db()
     assert (line.state, line.expense) == (State.CONFIRMED, hosting)
     assert "Afschrijving geboekt bij de uitgave." in page.text
-    assert views.to_do_count() == 0
+    assert to_do.to_do_count() == 0
 
 
 def test_an_expense_with_the_amount_is_under_te_doen_first_in_the_list(client):
@@ -66,7 +66,7 @@ def test_an_expense_with_the_amount_is_under_te_doen_first_in_the_list(client):
     text = _text(page)
     assert "Er is al een uitgave met dit bedrag. Is het die? Kies hem dan en boek." in text
     assert f'<option value="{ns.pk}" selected>' in text
-    assert views.to_do_count() == 1
+    assert to_do.to_do_count() == 1
     line = BankTransaction.objects.get()
     client.post(reverse("bank:book", args=[line.pk]), {"uitgave": ns.pk, "terug": PAGE})
     line.refresh_from_db()
@@ -76,7 +76,7 @@ def test_an_expense_with_the_amount_is_under_te_doen_first_in_the_list(client):
 def test_a_line_that_fits_nothing_asks_nothing(client):
     page = _upload(client, _camt(("412.00", "Bol.com", "2026-09-25")))
     text = _text(page)
-    assert views.to_do_count() == 0
+    assert to_do.to_do_count() == 0
     assert 'id="niet-herkend"' in text
     line = BankTransaction.objects.get()
     assert f"/uitgaven/nieuw/?afschrijving={line.pk}" in text
@@ -219,7 +219,7 @@ def test_the_expense_shows_its_bank_line_and_undo_keeps_it(client):
     assert line.state == State.OPEN
     assert "Afgeschreven op" not in _text(client.get(page_url))
     # The expense is the first choice again, under Te doen.
-    assert views.to_do_count() == 1
+    assert to_do.to_do_count() == 1
 
 
 def test_before_anything_is_read_the_drop_zone_comes_first(client):

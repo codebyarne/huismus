@@ -24,15 +24,11 @@ from huismus.core.sorting import chosen_sort, sort_headers
 from huismus.reports import filing
 
 from . import adding, batch, einvoice, einvoice_expense, inbox, reading
+from .editing import all_valid, bind_forms, save_expense
 from .forms import (
     ExpenseCategoryForm,
-    ExpenseForm,
-    ExpenseLineFormSet,
-    ExpenseLineFormSetWithEmptyLine,
-    NewExpenseReceiptForm,
     ReceiptUploadForm,
 )
-from .lines import save_lines
 from .models import Expense, ExpenseCategory, ExpenseLine
 from .receipts import sha256_of
 
@@ -154,91 +150,6 @@ def expense_list(request):
 
 # Attachment.source of an e-invoice chosen on Nieuwe uitgave.
 EINVOICE_UPLOAD = "e-factuur-gekozen"
-
-
-class TrayReceiptGone(Exception):
-    """The receipt from the tray no longer waits for an expense: made into
-    an expense or removed meanwhile, in another tab."""
-
-
-def bind_forms(request, instance, *, upload: bool, bank_line=None):
-    """The expense form, its lines and (for a new expense without a receipt
-    from the tray) the upload field, bound to the POST or fresh. Shared by
-    the expense page and Verwerken (process_views). `bank_line`: Uitgave
-    maken from a line going out (#257): date, supplier, description and
-    gross amount from the bank; category and VAT left empty, the bank
-    doesn't know them (product-owner agent 2026-11-21, ronde 9 point 7)."""
-    # Privé betaald, but not for an expense on a bank line or made from one
-    # (#160): that money came from the business account.
-    on_bank_line = bank_line is not None or (
-        instance.pk is not None and BankTransaction.objects.filter(expense=instance).exists()
-    )
-    show_private = not on_bank_line
-    if request.method == "POST":
-        form = ExpenseForm(request.POST, instance=instance, show_private=show_private)
-        formset = ExpenseLineFormSet(request.POST, instance=instance, prefix="lines")
-        receipt_form = NewExpenseReceiptForm(request.POST, request.FILES) if upload else None
-    elif bank_line is not None:
-        form = ExpenseForm(
-            instance=instance,
-            show_private=show_private,
-            initial={
-                "date": bank_line.booked_on,
-                "supplier": bank_line.counterparty_name[
-                    : Expense._meta.get_field("supplier").max_length
-                ],
-                "description": bank_line.description,
-            },
-        )
-        formset = ExpenseLineFormSet(
-            instance=instance, prefix="lines", initial=[{"amount_cents": bank_line.gross_cents}]
-        )
-        receipt_form = NewExpenseReceiptForm() if upload else None
-    else:
-        form = ExpenseForm(instance=instance, show_private=show_private)
-        formset_class = (
-            ExpenseLineFormSetWithEmptyLine if request.GET.get("regel") else ExpenseLineFormSet
-        )
-        # The empty line starts with the category of the last line.
-        last = instance.lines.last() if instance.pk else None
-        formset = formset_class(
-            instance=instance, prefix="lines", initial=[{"category": last and last.category_id}]
-        )
-        receipt_form = NewExpenseReceiptForm() if upload else None
-    return form, formset, receipt_form
-
-
-def all_valid(*forms) -> bool:
-    """Every form checked, so each shows its own errors."""
-    return all([form.is_valid() for form in forms if form is not None])
-
-
-def save_expense(form, formset, *, receipt_form=None, tray_receipt=None) -> Expense:
-    """Saves a valid expense form with its lines, through save_lines(), the
-    one place that sets the expense's amount, and with its receipt: an
-    uploaded one, or one from the tray. Saving is checking it: "Nakijken"
-    goes. TrayReceiptGone, and nothing saved, when the receipt from the
-    tray no longer waits."""
-    # Not a form field: form.save() saves this same instance.
-    form.instance.needs_review = False
-    with transaction.atomic():
-        saved = form.save()
-        save_lines(saved, formset.line_inputs())
-        uploaded = receipt_form and receipt_form.cleaned_data["file"]
-        if uploaded:
-            Attachment.objects.create(
-                expense=saved, file=uploaded, kind="receipt", sha256=sha256_of(uploaded)
-            )
-        if tray_receipt is not None:
-            # Out of the tray, onto the expense. Only if it still waits:
-            # two tabs never put it on two expenses. If not, the exception
-            # undoes the new expense too.
-            taken = Attachment.objects.in_tray().filter(pk=tray_receipt.pk)
-            if not taken.update(expense=saved):
-                raise TrayReceiptGone()
-            # An e-invoice takes its PDFs along (#378).
-            einvoice_expense.add_pdfs(saved, tray_receipt)
-    return saved
 
 
 def _chose_einvoice(receipt_form) -> bool:
