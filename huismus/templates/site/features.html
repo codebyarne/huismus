@@ -195,11 +195,14 @@
     </nav>
     {% for group in features.groups %}
     <div class="fx-group" id="{{ group.slug }}">
+        {# Op een telefoon is elke groep dicht; dit vinkje klapt hem open (site.css, "Alle functies"). #}
+        <input class="fx-fold sr-only" type="checkbox" id="open-{{ group.slug }}">
         <div class="fx-group-head">
             <p class="fx-nr">0{{ forloop.counter }}</p>
             <h3>{{ group.name }}</h3>
             <p>{{ group.intro }}</p>
             <p class="fx-works"><svg class="i" width="16" height="16" aria-hidden="true"><use href="#check"></use></svg>{% blocktranslate count count=group.items|length %}{{ count }} werkt nu{% plural %}{{ count }} werken nu{% endblocktranslate %}</p>
+            <label class="fx-unfold" for="open-{{ group.slug }}"><span class="fx-unfold-show">{% blocktranslate count count=group.items|length %}Toon de functie{% plural %}Toon alle {{ count }} functies{% endblocktranslate %}</span><span class="fx-unfold-hide">{% translate "Minder tonen" %}</span><svg class="i" width="16" height="16" aria-hidden="true"><use href="#chevron-down"></use></svg></label>
         </div>
         <ul class="fx-cards">
             {% for feature in group.items %}
