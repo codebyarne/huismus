@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 10:40+0100\n"
+"POT-Creation-Date: 2026-12-01 10:44+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -685,11 +685,6 @@ msgstr "Payment booked as a private withdrawal."
 
 msgid "Bijschrijving geboekt als privéstorting."
 msgstr "Payment booked as a private deposit."
-
-msgid ""
-"Deze rekening staat op je facturen. Daar betalen je klanten op, dus hij is "
-"van je zaak en kan geen privérekening zijn."
-msgstr "This account is on your invoices. Your customers pay into it, so it belongs to your business and can't be a private account."
 
 #, python-format
 msgid ""
@@ -5206,6 +5201,11 @@ msgstr ""
 "Not a business account: Huismus only shows what fits an invoice or expense "
 "from it. The rest stays out of your records, including what you already read "
 "in."
+
+msgid ""
+"Deze rekening staat op je facturen. Zet je hem op privérekening, dan boekt "
+"Huismus betalingen van klanten erop als Privé ontvangen."
+msgstr "This account is on your invoices. Make it a private account and Huismus books customers' payments into it as received privately."
 
 msgid "Annuleren"
 msgstr "Cancel"

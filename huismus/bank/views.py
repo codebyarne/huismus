@@ -467,7 +467,6 @@ def statement_page(request):
                 "boekhouding.",
                 left_out,
             ) % {"count": left_out}
-    business = business_iban()
     private = private_ibans()
     return render(
         request,
@@ -484,9 +483,6 @@ def statement_page(request):
                 {
                     "balance": b,
                     "iban": _grouped(b.account_iban),
-                    # Not the account on the invoices: that stays the
-                    # business's (#160, part 3).
-                    "can_be_private": b.account_iban != business,
                     "raw_iban": b.account_iban,
                 }
                 for b in balances.latest()
@@ -674,7 +670,8 @@ def restore(request, pk):
 @login_required
 def account(request, iban):
     """Rekening <IBAN>: is it a private account (#160, part 3)? One tick, a
-    plain POST. The account on the invoices stays the business's."""
+    plain POST. Also the account on the invoices can be (the owner,
+    2026-12-01): the page then says what that means for customers' payments."""
     iban = clean_iban(iban)
     known = (
         BankTransaction.objects.filter(account_iban=iban).exists()
@@ -683,36 +680,27 @@ def account(request, iban):
     )
     if not known:
         raise Http404
-    is_business = iban == business_iban()
-    private = PrivateAccount.objects.filter(iban=iban).exists() and not is_business
-    error = None
+    private = PrivateAccount.objects.filter(iban=iban).exists()
     if request.method == "POST":
         wanted = request.POST.get("privaat") == "on"
-        if wanted and is_business:
-            error = _(
-                "Deze rekening staat op je facturen. Daar betalen je klanten op, dus hij is "
-                "van je zaak en kan geen privérekening zijn."
+        if wanted and not private:
+            PrivateAccount.objects.get_or_create(iban=iban)
+            messages.success(
+                request,
+                _(
+                    "%(iban)s is nu je privérekening, geen rekening van je zaak. Huismus toont "
+                    "er alleen wat bij je facturen of uitgaven past."
+                )
+                % {"iban": _grouped(iban)},
             )
-            private = True
-        else:
-            if wanted and not private:
-                PrivateAccount.objects.get_or_create(iban=iban)
-                messages.success(
-                    request,
-                    _(
-                        "%(iban)s is nu je privérekening, geen rekening van je zaak. Huismus toont "
-                        "er alleen wat bij je facturen of uitgaven past."
-                    )
-                    % {"iban": _grouped(iban)},
-                )
-            elif not wanted and private:
-                PrivateAccount.objects.filter(iban=iban).delete()
-                messages.success(
-                    request,
-                    _("%(iban)s is weer een rekening van je zaak. Alle regels staan weer op Bank.")
-                    % {"iban": _grouped(iban)},
-                )
-            return redirect("bank:statement")
+        elif not wanted and private:
+            PrivateAccount.objects.filter(iban=iban).delete()
+            messages.success(
+                request,
+                _("%(iban)s is weer een rekening van je zaak. Alle regels staan weer op Bank.")
+                % {"iban": _grouped(iban)},
+            )
+        return redirect("bank:statement")
     return render(
         request,
         "bank/account.html",
@@ -720,6 +708,6 @@ def account(request, iban):
             "nav_section": "bank",
             "iban": _grouped(iban),
             "private": private,
-            "error": error,
+            "on_invoices": iban == business_iban(),
         },
     )

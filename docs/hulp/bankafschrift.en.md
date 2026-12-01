@@ -71,8 +71,8 @@ Huismus only shows what fits an open invoice or expense from that account, and
 you confirm it as usual. The invoice then shows the payment as received
 privately, the expense as paid privately. Huismus leaves the other lines out of
 your records and out of your business's balance. Untick it later and all lines
-are back on Bank. The account on your invoices always stays your business
-account.
+are back on Bank. The account on your invoices can be a private account too: then
+Huismus books customers' payments into it as received privately.
 
 What is under **To do** stays on the page, also when you come back later.
 On the overview it's at the top of **To do**.

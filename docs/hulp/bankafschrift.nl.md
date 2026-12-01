@@ -69,8 +69,9 @@ niet die van je zaak. Huismus toont van die rekening alleen nog
 wat bij een open factuur of uitgave past, en dat bevestig je zoals altijd. De
 factuur staat dan op Privé ontvangen, de uitgave op Privé betaald. De andere
 regels laat Huismus buiten je boekhouding en buiten het saldo van je zaak. Zet
-je het vinkje later uit, dan staan alle regels weer op Bank. De rekening op je
-facturen blijft altijd van je zaak.
+je het vinkje later uit, dan staan alle regels weer op Bank. Ook de rekening op je
+facturen kan een privérekening zijn: dan boekt Huismus betalingen van klanten
+erop als Privé ontvangen.
 
 Wat onder **Te doen** staat, blijft op de pagina, ook als je later terugkomt.
 Op het overzicht staat het bovenaan bij **Te doen**.

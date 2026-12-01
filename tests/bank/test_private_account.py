@@ -37,10 +37,11 @@ def _all():
     return balances(journal(date(2000, 1, 1), date(2100, 12, 31)))
 
 
-def test_the_account_on_the_invoices_is_never_private():
+def test_the_account_on_the_invoices_can_be_private_too():
+    """One private account for everything (the owner, 2026-12-01)."""
     PrivateAccount.objects.create(iban=BUSINESS)
     PrivateAccount.objects.create(iban=PRIVATE)
-    assert private_ibans() == {PRIVATE}
+    assert private_ibans() == {BUSINESS, PRIVATE}
 
 
 def test_ibans_compare_cleaned():

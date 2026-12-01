@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Which bank accounts are private (#160, part 3; product-owner agent
-2026-12-01). The account on the invoices (Instellingen › Bedrijf) is never
-private, also when it becomes one of these later: settings win.
+2026-12-01). Any account can be, also the one on the invoices (the owner,
+2026-12-01: someone may use one private account for everything).
 
 The set is compared with `account_iban` of lines and balances as stored:
 reading a statement cleans every IBAN (camt.py, mt940.py: clean_iban), so
@@ -21,7 +21,6 @@ def business_iban() -> str:
 def private_ibans() -> set[str]:
     """The IBANs whose lines stay out of the books, cleaned for comparing."""
     ibans = {clean_iban(iban) for iban in PrivateAccount.objects.values_list("iban", flat=True)}
-    ibans.discard(business_iban())
     ibans.discard("")
     return ibans
 

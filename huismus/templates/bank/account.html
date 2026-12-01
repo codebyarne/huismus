@@ -15,9 +15,8 @@
 <form class="card card-pad stack" method="post" style="gap:var(--s-5);max-width:720px">
     {% csrf_token %}
     <div class="field">
-        <label class="check"><input type="checkbox" name="privaat"{% if private %} checked{% endif %}{% if error %} aria-invalid="true"{% endif %} aria-describedby="{% if error %}privaat-fout {% endif %}privaat-help">{% translate "Privérekening, niet van mijn zaak" %}</label>
-        {% if error %}<p class="error" id="privaat-fout"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg>{{ error }}</p>{% endif %}
-        <span class="help" id="privaat-help">{% translate "Geen zakelijke rekening: Huismus toont ervan alleen wat bij een factuur of uitgave past. De rest blijft buiten je boekhouding, ook wat al ingelezen is." %}</span>
+        <label class="check"><input type="checkbox" name="privaat"{% if private %} checked{% endif %}aria-describedby="privaat-help">{% translate "Privérekening, niet van mijn zaak" %}</label>
+        <span class="help" id="privaat-help">{% translate "Geen zakelijke rekening: Huismus toont ervan alleen wat bij een factuur of uitgave past. De rest blijft buiten je boekhouding, ook wat al ingelezen is." %}{% if on_invoices %} {% translate "Deze rekening staat op je facturen. Zet je hem op privérekening, dan boekt Huismus betalingen van klanten erop als Privé ontvangen." %}{% endif %}</span>
     </div>
     <div class="row" style="justify-content:flex-end;gap:var(--s-2)"><a class="btn btn-secondary" href="{% url 'bank:statement' %}">{% translate "Annuleren" %}</a><button class="btn btn-primary" type="submit">{% translate "Opslaan" %}</button></div>
 </form>

@@ -36,7 +36,7 @@ def _private_statement(invoice):
     )
 
 
-def test_the_tile_of_another_account_links_to_private_account(client):  # noqa: F811
+def test_every_tile_links_to_private_account(client):  # noqa: F811
     from datetime import date
 
     from huismus.bank.models import BankBalance
@@ -50,9 +50,8 @@ def test_the_tile_of_another_account_links_to_private_account(client):  # noqa: 
             closing_cents=100,
         )
     page = client.get(PAGE).content.decode()
-    assert page.count("data-privaat-link") == 1
-    assert f"/bank/rekening/{PRIVATE}/" in page
-    assert f"/bank/rekening/{BUSINESS}/" not in page
+    assert page.count("data-privaat-link") == 2
+    assert f"/bank/rekening/{PRIVATE}/" in page and f"/bank/rekening/{BUSINESS}/" in page
 
 
 def test_making_an_account_private_and_back(client):  # noqa: F811
@@ -77,17 +76,18 @@ def test_making_an_account_private_and_back(client):  # noqa: F811
     )
 
 
-def test_the_account_on_the_invoices_cannot_be_private(client):  # noqa: F811
+def test_the_account_on_the_invoices_can_be_private_and_says_what_that_means(client):  # noqa: F811
+    """The owner, 2026-12-01: no rule forbids it; the page says what it means."""
     _read(_camt(("5.00", "Iemand", "iets"), account=BUSINESS))
-    response = client.post(f"/bank/rekening/{BUSINESS}/", {"privaat": "on"})
-    page = response.content.decode()
-    assert response.status_code == 200
-    assert (
-        "Deze rekening staat op je facturen. Daar betalen je klanten op, dus hij is "
-        "van je zaak en kan geen privérekening zijn." in page
-    )
-    assert 'aria-invalid="true"' in page
-    assert not PrivateAccount.objects.exists()
+    _read(_camt(("6.00", "Iemand", "iets"), account=PRIVATE), name="prive.xml")
+    url = f"/bank/rekening/{BUSINESS}/"
+    note = "Deze rekening staat op je facturen."
+    assert note in client.get(url).content.decode()
+    assert note not in client.get(f"/bank/rekening/{PRIVATE}/").content.decode()
+
+    client.post(url, {"privaat": "on"})
+
+    assert PrivateAccount.objects.filter(iban=BUSINESS).exists()
 
 
 def test_an_unknown_account_is_not_found(client):  # noqa: F811
