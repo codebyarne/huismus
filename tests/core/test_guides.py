@@ -13,7 +13,8 @@ import pytest
 from django.conf import settings
 from django.core.management import call_command
 
-from huismus.core import guides, help, site
+from huismus.core import guides, help
+from huismus.website import pages
 
 ROOT = Path(settings.BASE_DIR)
 SOURCE_FILES = ("belastingregels.md", "invoice-requirements.md")
@@ -34,9 +35,9 @@ def _render(slug, language):
     return guides.render(
         slug,
         language,
-        help_link=lambda s, a: site.help_url(language, s, a),
-        link=lambda s: site.guides_url(language, s),
-        examples_link=site.examples_url(language),
+        help_link=lambda s, a: pages.help_url(language, s, a),
+        link=lambda s: pages.guides_url(language, s),
+        examples_link=pages.examples_url(language),
     )
 
 
@@ -87,7 +88,7 @@ def test_a_page_names_its_sources_and_the_day_they_were_checked(slug, language):
 @pytest.mark.parametrize("slug,language", PAGES)
 def test_a_page_ends_with_how_to_do_it_in_huismus_and_a_help_page(slug, language):
     in_huismus = _render(slug, language).in_huismus_html
-    help_pages = {site.help_url(language, topic): topic for topic in site.TOPICS}
+    help_pages = {pages.help_url(language, topic): topic for topic in pages.TOPICS}
     targets = [href.partition("#") for href in _links(in_huismus)]
     assert targets and all(target in help_pages for target, _hash, _anchor in targets)
     for target, _hash, anchor in targets:
@@ -115,24 +116,24 @@ def test_both_languages_have_the_same_sources():
 
 @pytest.mark.parametrize("language", help.LANGUAGES)
 def test_the_site_has_every_page_in_the_menu_the_list_the_sitemap_and_llms_txt(out, language):
-    index = site.guides_url(language)
-    home = (out / site.home_url(language).strip("/") / "index.html").read_text(encoding="utf-8")
+    index = pages.guides_url(language)
+    home = (out / pages.home_url(language).strip("/") / "index.html").read_text(encoding="utf-8")
     # The menu and the foot.
     assert home.count(f'href="{index}"') == 2
     listed = _links((out / index.strip("/") / "index.html").read_text(encoding="utf-8"))
     sitemap = (out / "sitemap.xml").read_text(encoding="utf-8")
     llms = (out / "llms.txt").read_text(encoding="utf-8")
-    assert f"https://{site.DOMAIN}{index}</loc>" in sitemap
+    assert f"https://{pages.DOMAIN}{index}</loc>" in sitemap
     for slug in guides.GUIDES:
-        address = site.guides_url(language, slug)
+        address = pages.guides_url(language, slug)
         html = (out / address.strip("/") / "index.html").read_text(encoding="utf-8")
         assert f"<h1>{guides.title(slug, language)}</h1>" in html.replace("&#x27;", "'")
         assert 'id="in-huismus"' in html and 'id="bronnen"' in html
         assert address in listed
-        assert f"https://{site.DOMAIN}{address}</loc>" in sitemap
-        assert f"(https://{site.DOMAIN}{address}): " in llms
+        assert f"https://{pages.DOMAIN}{address}</loc>" in sitemap
+        assert f"(https://{pages.DOMAIN}{address}): " in llms
 
 
 def test_a_page_links_to_itself_in_the_other_language(out):
     html = (out / "uitleg" / "kor" / "index.html").read_text(encoding="utf-8")
-    assert f'hreflang="en" href="https://{site.DOMAIN}/en/guides/kor/"' in html
+    assert f'hreflang="en" href="https://{pages.DOMAIN}/en/guides/kor/"' in html

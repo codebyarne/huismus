@@ -12,7 +12,7 @@ components, so it looks like Huismus. `manage.py build_site <map>` writes it;
 .github/workflows/pages.yml publishes it.
 
 The pictures of the app come from docs/site/, made by scripts/site-beelden.sh
-on a made-up administration (core/site_data.py).
+on a made-up administration (website/data.py).
 
 Addresses: Dutch at the root, English under /en/.
 
@@ -45,9 +45,24 @@ from django.template.loader import render_to_string
 from django.utils import translation
 from PIL import Image
 
-from . import guides, help, site_compare, site_examples, site_features, site_question, updates
+from huismus.core import guides, help, updates
+from huismus.core.site_urls import (
+    DOMAIN,
+    EXAMPLE_FILES_URL,
+    contribute_url,
+    examples_url,
+    features_url,
+    guides_url,
+    help_url,
+    home_url,
+    install_url,
+    made_url,
+    switching_url,
+    why_url,
+)
 
-DOMAIN = "mijnhuismus.nl"
+from . import compare, examples, features, question
+
 REPOSITORY = "https://github.com/codebyarne/huismus"
 # "Feedback geven" asks you to fill in the form below it, which only the app has.
 TOPICS = tuple(slug for slug in help.TOPICS if slug != help.FEEDBACK)
@@ -70,7 +85,7 @@ ANIMATIONS = ("factuur-maken", "importeren")
 # Parts of a screen, shown large (Camera.detail in scripts/site_beelden.py).
 DETAILS = ("jaar", "btw-aangifte", "verwerken")
 # The parts that also come as a phone shows them (….phone.webp), like a still:
-# from the administration without the KOR (core/site_data.py).
+# from the administration without the KOR (website/data.py).
 PHONE_DETAILS = ("btw-aangifte", "verwerken")
 MEDIA = STILLS + ANIMATIONS + DETAILS
 MEDIA_DIR = Path(settings.BASE_DIR) / "docs" / "site"
@@ -108,7 +123,7 @@ PHOTOS = {
 
 # "Zo wordt Huismus gemaakt" (issue #313) says "meer dan … tests": a round
 # number under the count of test functions in tests/, so it stays true while
-# tests are added. tests/core/test_site_made.py holds it, and every other
+# tests are added. tests/website/test_made.py holds it, and every other
 # statement on that page, against the code.
 TESTS_AT_LEAST = 2500
 # What that page links to in the repository, for a visitor who wants to check.
@@ -125,81 +140,12 @@ _FONTS = ("inter-latin-wght-normal.woff2", "bricolage-grotesque-latin-opsz-norma
 _SITE_CSS = Path(settings.BASE_DIR) / "huismus" / "templates" / "site" / "site.css"
 
 
-def home_url(language: str) -> str:
-    return "/" if language == "nl" else "/en/"
-
-
-def help_url(language: str, slug: str = "", anchor: str = "") -> str:
-    base = "/hulp/" if language == "nl" else "/en/help/"
-    return base + (f"{slug}/" if slug else "") + anchor
-
-
-def guides_url(language: str, slug: str = "") -> str:
-    """Uitleg: how something works for a freelancer, apart from Huismus
-    (core.guides, issue #308)."""
-    base = "/uitleg/" if language == "nl" else "/en/guides/"
-    return base + (f"{slug}/" if slug else "")
-
-
-def examples_url(language: str) -> str:
-    """Voorbeelden: an invoice, a quote and a timesheet to download
-    (core.site_examples, issue #309)."""
-    return "/voorbeelden/" if language == "nl" else "/en/examples/"
-
-
-# Where the downloads and their pictures are: one copy, for both languages.
-EXAMPLE_FILES_URL = "/voorbeelden/bestanden/"
-
-
-def whats_new_url(language: str) -> str:
-    """Wat is er nieuw on the site: rebuilt with every release, so it already
-    has the version an installed Huismus is about to get."""
-    return f"https://{DOMAIN}{help_url(language, 'nieuw')}"
-
-
-def features_overview_url(language: str | None) -> str:
-    """The page Functies on the site, for the app's Hulp: everything Huismus
-    can do and what comes later is only there."""
-    language = "en" if (language or "")[:2] == "en" else "nl"
-    return f"https://{DOMAIN}{features_url(language)}"
-
-
-def install_url(language: str) -> str:
-    return "/installeren/" if language == "nl" else "/en/install/"
-
-
-def features_url(language: str) -> str:
-    return "/functies/" if language == "nl" else "/en/features/"
-
-
-def switching_url(language: str) -> str:
-    """Overstappen in the menu: the help page with the steps, per package
-    (issue #122; owner 2026-11-13: live once the template import and the
-    guides per package are)."""
-    return help_url(language, help.SWITCHING)
-
-
-def why_url(language: str) -> str:
-    return "/waarom/" if language == "nl" else "/en/why/"
-
-
-def made_url(language: str) -> str:
-    """Zo wordt Huismus gemaakt: who decides, who writes, and what guards the
-    app (issue #313). Not in the menu; Waarom Huismus bestaat and the foot
-    link to it."""
-    return "/gemaakt/" if language == "nl" else "/en/made/"
-
-
 def _thousands(number: int, language: str) -> str:
     """2500 as a Dutch (2.500) or an English (2,500) reader writes it."""
     return f"{number:,}".replace(",", "." if language == "nl" else ",")
 
 
-def contribute_url(language: str) -> str:
-    return "/meebouwen/" if language == "nl" else "/en/contribute/"
-
-
-# Stel een vraag (core.site_question): the form, and where the plugin on
+# Stel een vraag (website.question): the form, and where the plugin on
 # arnekrijnsen.com sends the visitor back to after it.
 QUESTION_STATES = {
     "form": ("", ""),
@@ -301,24 +247,24 @@ def _short(text: str, limit: int = 160) -> str:
 
 
 def _features() -> dict:
-    now, coming = site_features.counts()
+    now, coming = features.counts()
     return {
-        "groups": site_features.FEATURES,
+        "groups": features.FEATURES,
         "now_count": now,
         "coming_count": coming,
-        "highlights": site_features.HIGHLIGHTS,
-        "coming": site_features.COMING,
-        "never": site_features.NEVER,
+        "highlights": features.HIGHLIGHTS,
+        "coming": features.COMING,
+        "never": features.NEVER,
     }
 
 
 def _compare() -> dict:
     return {
-        "vendors": site_compare.VENDORS,
-        "sections": site_compare.SECTIONS,
-        "same": site_compare.same_everywhere(),
-        "checked": site_compare.CHECKED,
-        "sources": site_compare.SOURCES,
+        "vendors": compare.VENDORS,
+        "sections": compare.SECTIONS,
+        "same": compare.same_everywhere(),
+        "checked": compare.CHECKED,
+        "sources": compare.SOURCES,
     }
 
 
@@ -333,18 +279,18 @@ def _examples(language: str) -> list[dict]:
     return [
         {
             "slug": example,
-            "title": site_examples.TITLES[example],
+            "title": examples.TITLES[example],
             "preview_url": EXAMPLE_FILES_URL
-            + site_examples.file_name(example, language, site_examples.PREVIEW_FORMAT),
+            + examples.file_name(example, language, examples.PREVIEW_FORMAT),
             "downloads": [
                 (
-                    site_examples.FORMAT_LABELS[format],
-                    EXAMPLE_FILES_URL + site_examples.file_name(example, language, format),
+                    examples.FORMAT_LABELS[format],
+                    EXAMPLE_FILES_URL + examples.file_name(example, language, format),
                 )
-                for format in site_examples.FORMATS
+                for format in examples.FORMATS
             ],
         }
-        for example in site_examples.EXAMPLES
+        for example in examples.EXAMPLES
     ]
 
 
@@ -421,13 +367,13 @@ def _pages(language: str, version: str) -> dict[str, tuple[str, dict]]:
                     "state": state,
                     # Verstuurd and Mislukt only follow the form.
                     "noindex": state != "form",
-                    "promise": site_question.PROMISE,
-                    "action_url": site_question.ACTION_URL,
-                    "hidden_fields": site_question.hidden_fields(language),
-                    "platforms": site_question.PLATFORMS,
-                    "honeypot": site_question.HONEYPOT,
-                    "max_question": site_question.MAX_QUESTION,
-                    "max_email": site_question.MAX_EMAIL,
+                    "promise": question.PROMISE,
+                    "action_url": question.ACTION_URL,
+                    "hidden_fields": question.hidden_fields(language),
+                    "platforms": question.PLATFORMS,
+                    "honeypot": question.HONEYPOT,
+                    "max_question": question.MAX_QUESTION,
+                    "max_email": question.MAX_EMAIL,
                 },
             )
             for state in QUESTION_STATES
@@ -505,12 +451,12 @@ def _pages(language: str, version: str) -> dict[str, tuple[str, dict]]:
             "nav": "examples",
             "switch_url": examples_url(other),
             # Also the page's line in llms.txt (_for_ai_assistants).
-            "page_title": site_examples.PAGE_TITLE,
-            "page_summary": site_examples.PAGE_SUMMARY,
+            "page_title": examples.PAGE_TITLE,
+            "page_summary": examples.PAGE_SUMMARY,
             "examples": _examples(language),
-            "preview_width": site_examples.PREVIEW_WIDTH,
+            "preview_width": examples.PREVIEW_WIDTH,
             # A4: 210 by 297.
-            "preview_height": round(site_examples.PREVIEW_WIDTH * 297 / 210),
+            "preview_height": round(examples.PREVIEW_WIDTH * 297 / 210),
             "invoice_guide_url": guides_url(language, "factuureisen"),
             "kor_guide_url": guides_url(language, "kor"),
             # Where Huismus does this itself: the help pages on invoices and quotes.
@@ -610,7 +556,7 @@ def build(out: Path) -> list[str]:
         shutil.copy(social_image(language), out / f"delen.{language}.png")
     example_files = out / EXAMPLE_FILES_URL.strip("/")
     example_files.mkdir(parents=True)
-    for path in site_examples.files():
+    for path in examples.files():
         shutil.copy(path, example_files / path.name)
     shutil.copy(_STATIC / "huismus.css", out / "huismus.css")
     shutil.copy(_SITE_CSS, out / "site.css")
@@ -702,7 +648,7 @@ def _for_ai_assistants() -> str:
                 summary = _short(guides.summary(slug, language))
                 lines.append(f"- [{guides.title(slug, language)}]({address}): {summary}")
             lines.append(
-                f"- [{site_examples.PAGE_TITLE}](https://{DOMAIN}{examples_url(language)}):"
-                f" {site_examples.PAGE_SUMMARY}"
+                f"- [{examples.PAGE_TITLE}](https://{DOMAIN}{examples_url(language)}):"
+                f" {examples.PAGE_SUMMARY}"
             )
     return "\n".join(lines) + "\n"

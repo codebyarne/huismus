@@ -20,8 +20,9 @@ from django.conf import settings
 from django.core.management import call_command
 from django.db import connection
 
-from huismus.core import help, site
+from huismus.core import help
 from huismus.demo import history
+from huismus.website import pages
 
 ROOT = Path(settings.BASE_DIR)
 
@@ -51,23 +52,23 @@ def _foot(html: str) -> str:
 
 @pytest.mark.parametrize("language", help.LANGUAGES)
 def test_the_page_is_reached_from_why_and_every_foot_but_not_from_the_menu(out, language):
-    made = site.made_url(language)
+    made = pages.made_url(language)
     page = _html(out, made)
     link = f'href="{made}"'
-    assert link in _html(out, site.why_url(language)).split('<footer class="site-foot')[0]
-    assert link in _foot(_html(out, site.help_url(language)))
+    assert link in _html(out, pages.why_url(language)).split('<footer class="site-foot')[0]
+    assert link in _foot(_html(out, pages.help_url(language)))
     assert link not in _menu(page)
-    assert f'href="{site.why_url(language)}"' in page.split('<footer class="site-foot')[0]
-    assert f"https://{site.DOMAIN}{made}" in (out / "sitemap.xml").read_text()
-    assert f"https://{site.DOMAIN}{made}" in (out / "llms.txt").read_text()
+    assert f'href="{pages.why_url(language)}"' in page.split('<footer class="site-foot')[0]
+    assert f"https://{pages.DOMAIN}{made}" in (out / "sitemap.xml").read_text()
+    assert f"https://{pages.DOMAIN}{made}" in (out / "llms.txt").read_text()
 
 
 @pytest.mark.parametrize("language", help.LANGUAGES)
 def test_every_link_to_the_source_is_a_file_that_exists(out, language):
-    page = _html(out, site.made_url(language))
-    for path in site.MADE_SOURCES.values():
+    page = _html(out, pages.made_url(language))
+    for path in pages.MADE_SOURCES.values():
         assert (ROOT / path).exists(), path
-        assert f"{site.REPOSITORY}/" in page and f"/main/{path}" in page, path
+        assert f"{pages.REPOSITORY}/" in page and f"/main/{path}" in page, path
 
 
 @pytest.mark.parametrize(("language", "number"), [("nl", "2.500"), ("en", "2,500")])
@@ -78,9 +79,9 @@ def test_it_says_how_many_tests_there_are_and_never_more_than_there_are(out, lan
         len(re.findall(r"^\s*def test_\w+", path.read_text(encoding="utf-8"), re.M))
         for path in (ROOT / "tests").rglob("test_*.py")
     )
-    assert functions > site.TESTS_AT_LEAST
-    assert site._thousands(site.TESTS_AT_LEAST, language) == number
-    assert number in _html(out, site.made_url(language))
+    assert functions > pages.TESTS_AT_LEAST
+    assert pages._thousands(pages.TESTS_AT_LEAST, language) == number
+    assert number in _html(out, pages.made_url(language))
 
 
 def test_one_command_runs_every_check_and_github_runs_it_on_every_change():
@@ -218,7 +219,7 @@ def test_the_maker_decides_and_the_agreements_say_so():
     public list of work, what the maker sees and decides, "leest de maker
     niet regel voor regel na" and trying a new version on the maker's own
     records: all agreements in CLAUDE.md, which the page links to."""
-    rules = _text(site.MADE_SOURCES["rules"])
+    rules = _text(pages.MADE_SOURCES["rules"])
     for agreement in (
         "De backlog staat openbaar in de issues",
         "eigenaar sleept wat eerst moet naar boven",
@@ -237,7 +238,7 @@ def test_the_rules_the_small_steps_and_the_sources_are_agreements_too():
     """ "De regels […] staan in gewone tekst bij de code", reviewers with one
     task each, small steps with a plan, tests before the code for invoicing,
     and tax statements only from an official source."""
-    rules = _text(site.MADE_SOURCES["rules"])
+    rules = _text(pages.MADE_SOURCES["rules"])
     for agreement in (
         "## Hard rules (invariants)",
         "write a short plan",
@@ -254,4 +255,4 @@ def test_the_rules_the_small_steps_and_the_sources_are_agreements_too():
 def test_the_bugs_found_by_hand_are_where_the_page_says():
     """The list of bugs found by hand names the kinds without a check yet
     as "nog geen"."""
-    assert "nog geen" in _text(site.MADE_SOURCES["bugs"])
+    assert "nog geen" in _text(pages.MADE_SOURCES["bugs"])

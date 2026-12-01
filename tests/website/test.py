@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The Huismus site: huismus/core/site.py, built by manage.py build_site."""
+"""The Huismus site: huismus/website/pages.py, built by manage.py build_site."""
 
 import json
 import re
@@ -10,7 +10,8 @@ import pytest
 from django.core.management import CommandError, call_command
 from django.utils import translation
 
-from huismus.core import help, site, site_question
+from huismus.core import help
+from huismus.website import pages, question
 
 
 class _Page(HTMLParser):
@@ -57,25 +58,25 @@ def out(tmp_path_factory):
 @pytest.mark.parametrize("language", help.LANGUAGES)
 def test_every_topic_but_feedback_has_a_page_in_both_languages(out, language):
     for slug in help.TOPICS:
-        path = out / site.help_url(language, slug).strip("/") / "index.html"
+        path = out / pages.help_url(language, slug).strip("/") / "index.html"
         assert path.exists() == (slug != help.FEEDBACK), slug
-    assert (out / site.help_url(language).strip("/") / "index.html").exists()
-    assert (out / site.home_url(language).strip("/") / "index.html").exists()
+    assert (out / pages.help_url(language).strip("/") / "index.html").exists()
+    assert (out / pages.home_url(language).strip("/") / "index.html").exists()
 
 
 def test_every_link_inside_the_site_lands_on_a_page_and_heading(out):
     """Also the links between help files (`back-ups.nl.md#…` in docs/hulp/)."""
-    addresses = [site.home_url(lang) for lang in help.LANGUAGES]
-    addresses += [site.install_url(lang) for lang in help.LANGUAGES]
-    addresses += [site.features_url(lang) for lang in help.LANGUAGES]
-    addresses += [site.why_url(lang) for lang in help.LANGUAGES]
-    addresses += [site.contribute_url(lang) for lang in help.LANGUAGES]
-    addresses += [site.made_url(lang) for lang in help.LANGUAGES]
+    addresses = [pages.home_url(lang) for lang in help.LANGUAGES]
+    addresses += [pages.install_url(lang) for lang in help.LANGUAGES]
+    addresses += [pages.features_url(lang) for lang in help.LANGUAGES]
+    addresses += [pages.why_url(lang) for lang in help.LANGUAGES]
+    addresses += [pages.contribute_url(lang) for lang in help.LANGUAGES]
+    addresses += [pages.made_url(lang) for lang in help.LANGUAGES]
     addresses += [
-        site.download_page_url(lang, n) for lang in help.LANGUAGES for n in site.PLATFORMS
+        pages.download_page_url(lang, n) for lang in help.LANGUAGES for n in pages.PLATFORMS
     ]
-    addresses += [site.help_url(lang) for lang in help.LANGUAGES]
-    addresses += [site.help_url(lang, slug) for lang in help.LANGUAGES for slug in site.TOPICS]
+    addresses += [pages.help_url(lang) for lang in help.LANGUAGES]
+    addresses += [pages.help_url(lang, slug) for lang in help.LANGUAGES for slug in pages.TOPICS]
     for address in addresses:
         page = _read(out, address)
         for link in page.links:
@@ -85,7 +86,7 @@ def test_every_link_inside_the_site_lands_on_a_page_and_heading(out):
             if not link.startswith("/"):
                 # Another site, or a help file that core.help didn't turn into a page.
                 # Meebouwen links to the developer docs in the repository on purpose.
-                in_repository = link.startswith(f"{site.REPOSITORY}/blob/")
+                in_repository = link.startswith(f"{pages.REPOSITORY}/blob/")
                 assert link.startswith("https://"), (address, link)
                 assert ".md" not in link or in_repository, (address, link)
                 continue
@@ -105,34 +106,34 @@ def test_every_link_inside_the_site_lands_on_a_page_and_heading(out):
 def test_the_download_buttons_always_get_the_newest_release(out, language):
     """A button goes to a download page, which starts the newest file: no
     version in the address, so it never points at an old release."""
-    for address in (site.home_url(language), site.install_url(language)):
+    for address in (pages.home_url(language), pages.install_url(language)):
         links = _read(out, address).links
-        assert site.download_page_url(language, "mac") in links
-        assert site.STORE_URL in links
-    for name, platform in site.PLATFORMS.items():
-        page = out / site.download_page_url(language, name).strip("/") / "index.html"
+        assert pages.download_page_url(language, "mac") in links
+        assert pages.STORE_URL in links
+    for name, platform in pages.PLATFORMS.items():
+        page = out / pages.download_page_url(language, name).strip("/") / "index.html"
         html = page.read_text(encoding="utf-8")
-        latest = f"{site.REPOSITORY}/releases/latest/download/{site.LATEST_ASSETS[platform]}"
+        latest = f"{pages.REPOSITORY}/releases/latest/download/{pages.LATEST_ASSETS[platform]}"
         assert f'<meta http-equiv="refresh" content="0; url={latest}">' in html
         assert f'href="{latest}"' in html
 
 
 def test_every_release_carries_the_files_the_buttons_point_at():
-    release = (site.MEDIA_DIR.parent.parent / ".github" / "workflows" / "release.yml").read_text()
-    for name in site.LATEST_ASSETS.values():
+    release = (pages.MEDIA_DIR.parent.parent / ".github" / "workflows" / "release.yml").read_text()
+    for name in pages.LATEST_ASSETS.values():
         assert f"dist/{name}" in release
 
 
 def test_every_picture_of_the_app_is_there_in_both_languages_and_themes(out):
     """scripts/site-beelden.sh makes them; a missing one is a broken image."""
-    for path in site.media_files():
+    for path in pages.media_files():
         assert path.exists(), f"{path.name}: draai ./scripts/site-beelden.sh"
-    for path in site.media_files(site.SITE_SCHEMES):
+    for path in pages.media_files(pages.SITE_SCHEMES):
         assert (out / "beelden" / path.name).exists()
     for language in help.LANGUAGES:
-        html = (out / site.home_url(language).strip("/") / "index.html").read_text()
+        html = (out / pages.home_url(language).strip("/") / "index.html").read_text()
         assert f"/beelden/factuur-maken.{language}.light.webp" in html
-        assert f"https://{site.DOMAIN}/delen.{language}.png" in html
+        assert f"https://{pages.DOMAIN}/delen.{language}.png" in html
         assert (out / f"delen.{language}.png").exists()
 
 
@@ -141,8 +142,8 @@ def test_the_home_page_shows_the_app_without_the_kor_too(out, language):
     """The site says "met of zonder KOR" (issue #130): who charges VAT sees
     the VAT return and a receipt with its VAT, and on a narrow screen each as
     a phone shows it, so the amounts are not cut off."""
-    html = (out / site.home_url(language).strip("/") / "index.html").read_text()
-    for name in site.PHONE_DETAILS:
+    html = (out / pages.home_url(language).strip("/") / "index.html").read_text()
+    for name in pages.PHONE_DETAILS:
         assert f'src="/beelden/{name}.{language}.light.webp"' in html
         assert f'srcset="/beelden/{name}.{language}.light.phone.webp"' in html
     # Every picture reserves its room: a size the template can't find is empty.
@@ -152,7 +153,7 @@ def test_the_home_page_shows_the_app_without_the_kor_too(out, language):
 
 @pytest.mark.parametrize("language", help.LANGUAGES)
 def test_install_and_contribute_have_a_page_in_both_languages(out, language):
-    for address in (site.install_url(language), site.contribute_url(language)):
+    for address in (pages.install_url(language), pages.contribute_url(language)):
         assert (out / address.strip("/") / "index.html").exists()
 
 
@@ -166,15 +167,15 @@ def test_the_english_pages_are_in_english(out):
 
 @pytest.mark.parametrize("language", help.LANGUAGES)
 def test_the_help_index_has_the_same_groups_as_the_app_without_feedback(out, language):
-    html = (out / site.help_url(language).strip("/") / "index.html").read_text(encoding="utf-8")
+    html = (out / pages.help_url(language).strip("/") / "index.html").read_text(encoding="utf-8")
     with translation.override(language):
-        titles = [str(group.title) for group in help.groups(site.TOPICS)]
+        titles = [str(group.title) for group in help.groups(pages.TOPICS)]
     assert re.findall(r'<h2 id="help-group-\d+">([^<]+)</h2>', html) == titles
-    assert site.help_url(language, help.FEEDBACK) not in html
+    assert pages.help_url(language, help.FEEDBACK) not in html
     sections = html.split('<section class="help-group"')[1:]
-    for section, group in zip(sections, help.groups(site.TOPICS), strict=True):
+    for section, group in zip(sections, help.groups(pages.TOPICS), strict=True):
         for slug in group.topics:
-            assert f'href="{site.help_url(language, slug)}"' in section
+            assert f'href="{pages.help_url(language, slug)}"' in section
 
 
 def test_without_a_counter_code_the_site_counts_nothing(out):
@@ -183,7 +184,7 @@ def test_without_a_counter_code_the_site_counts_nothing(out):
 
 
 def test_with_a_counter_code_every_page_counts_its_own_address(tmp_path, monkeypatch):
-    monkeypatch.setenv(site.COUNTER_VARIABLE, "huismus")
+    monkeypatch.setenv(pages.COUNTER_VARIABLE, "huismus")
     call_command("build_site", str(tmp_path))
     page = (tmp_path / "en" / "download" / "mac" / "index.html").read_text(encoding="utf-8")
     assert 'src="https://huismus.goatcounter.com/count?p=%2Fen%2Fdownload%2Fmac%2F"' in page
@@ -191,8 +192,8 @@ def test_with_a_counter_code_every_page_counts_its_own_address(tmp_path, monkeyp
 
 
 def test_it_looks_like_the_app_and_has_its_own_domain(out):
-    assert (out / "huismus.css").read_bytes() == (site._STATIC / "huismus.css").read_bytes()
-    assert (out / "CNAME").read_text().strip() == site.DOMAIN
+    assert (out / "huismus.css").read_bytes() == (pages._STATIC / "huismus.css").read_bytes()
+    assert (out / "CNAME").read_text().strip() == pages.DOMAIN
     assert (out / ".nojekyll").exists() and (out / "404.html").exists()
 
 
@@ -213,17 +214,17 @@ def test_a_folder_that_is_not_a_site_is_never_emptied(tmp_path):
 
 @pytest.mark.parametrize("language", help.LANGUAGES)
 def test_functies_and_the_home_page_show_every_feature_that_works(out, language):
-    """One list (core/site_features.py): every feature that works now on both
-    pages, in the language of the page."""
+    """One list (huismus/website/features.py): every feature that works now
+    on both pages, in the language of the page."""
     from django.utils.html import escape
 
-    from huismus.core import site_features
+    from huismus.website import features
 
-    home = (out / site.home_url(language).strip("/") / "index.html").read_text()
-    features = (out / site.features_url(language).strip("/") / "index.html").read_text()
+    home = (out / pages.home_url(language).strip("/") / "index.html").read_text()
+    functies = (out / pages.features_url(language).strip("/") / "index.html").read_text()
     with translation.override(language):
-        names = [str(f.name) for group in site_features.FEATURES for f in group.items]
-    for page in (home, features):
+        names = [str(f.name) for group in features.FEATURES for f in group.items]
+    for page in (home, functies):
         for name in names:
             assert escape(name) in page, name
 
@@ -234,65 +235,65 @@ def test_what_is_coming_is_the_big_steps_without_a_date(out, language):
     "Binnenkort verwacht" and nothing else, no count of every issue and no month."""
     from django.utils.html import escape
 
-    from huismus.core import site_features
+    from huismus.website import features
 
-    page = (out / site.features_url(language).strip("/") / "index.html").read_text()
+    page = (out / pages.features_url(language).strip("/") / "index.html").read_text()
     coming = page.split('id="komt-eraan"', 1)[1].split("</section>", 1)[0]
     with translation.override(language):
         soon = str(translation.gettext("Binnenkort verwacht"))
-        for feature in site_features.HIGHLIGHTS + site_features.COMING:
+        for feature in features.HIGHLIGHTS + features.COMING:
             assert escape(str(feature.name)) in coming, feature.name
-    _now, count = site_features.counts()
+    _now, count = features.counts()
     assert coming.count(f'<p class="fx-soon">{soon}</p>') == count
     assert "Verwacht in" not in page and "Expected in" not in page
 
 
 @pytest.mark.parametrize("language", help.LANGUAGES)
 def test_the_comparison_shows_every_package_and_row(out, language):
-    """Every package and row of site_compare.py, and the rows every package does
+    """Every package and row of compare.py, and the rows every package does
     marked, so "Alleen de verschillen" can hide them without a script."""
     from django.utils.html import escape
 
-    from huismus.core import site_compare
+    from huismus.website import compare
 
-    page = (out / site.features_url(language).strip("/") / "index.html").read_text()
+    page = (out / pages.features_url(language).strip("/") / "index.html").read_text()
     table = page.split('id="vergelijken"', 1)[1].split("</section>", 1)[0]
-    for vendor in site_compare.VENDORS:
+    for vendor in compare.VENDORS:
         assert escape(vendor.name) in table, vendor.name
     with translation.override(language):
-        for _section, rows in site_compare.SECTIONS:
+        for _section, rows in compare.SECTIONS:
             for row in rows:
                 assert escape(str(row.label)) in table, row.label
-    same = sum(row.same for _section, rows in site_compare.SECTIONS for row in rows)
+    same = sum(row.same for _section, rows in compare.SECTIONS for row in rows)
     assert same and table.count('<tr class="is-same">') == same
     assert 'id="vergelijk-verschil"' in table
-    for _name, url in site_compare.SOURCES:
+    for _name, url in compare.SOURCES:
         assert url in table
 
 
 def test_every_row_of_the_comparison_has_a_cell_per_package():
-    from huismus.core import site_compare
+    from huismus.website import compare
 
-    for _section, rows in site_compare.SECTIONS:
+    for _section, rows in compare.SECTIONS:
         for row in rows:
-            assert len(row.cells) == len(site_compare.VENDORS), row.label
+            assert len(row.cells) == len(compare.VENDORS), row.label
 
 
 def test_every_help_link_of_a_feature_is_a_help_page():
-    from huismus.core import site_features
+    from huismus.website import features
 
-    for group in site_features.FEATURES:
+    for group in features.FEATURES:
         for feature in group.items:
-            assert not feature.help or feature.help in site.TOPICS, feature.name
+            assert not feature.help or feature.help in pages.TOPICS, feature.name
 
 
 def test_nothing_is_loaded_from_another_site(out):
     """Letters, pictures and styles come with the site: no CDN, no web fonts
     from elsewhere, no script."""
-    for name in site._FONTS:
+    for name in pages._FONTS:
         assert (out / "fonts" / name).exists()
     for language in help.LANGUAGES:
-        for address in (site.home_url(language), site.features_url(language)):
+        for address in (pages.home_url(language), pages.features_url(language)):
             html = (out / address.strip("/") / "index.html").read_text()
             sources = re.findall(r'(?:src|srcset)="([^"]+)"', html)
             sources += re.findall(
@@ -309,7 +310,7 @@ def test_the_top_of_the_home_page_is_a_person(out):
     The line about trying first comes right under the card. She is in the card
     only: Voor wie shows the four others."""
     for language in help.LANGUAGES:
-        home = (out / site.home_url(language).strip("/") / "index.html").read_text()
+        home = (out / pages.home_url(language).strip("/") / "index.html").read_text()
         card = home[home.index('<div class="hero-card">') : home.index('class="hero-chip"')]
         assert re.search(
             rf'<img [^>]*src="/beelden/fotos/werkplaats\.{language}\.1600\.webp"'
@@ -335,21 +336,22 @@ def test_every_photo_is_there_in_both_widths(out):
     """scripts/site-beelden.sh makes them (scripts/site_fotos.py); a photo
     with the app on the laptop shows it in the language of the page."""
     homes = " ".join(
-        (out / site.home_url(lang).strip("/") / "index.html").read_text() for lang in help.LANGUAGES
+        (out / pages.home_url(lang).strip("/") / "index.html").read_text()
+        for lang in help.LANGUAGES
     )
-    for path in site.photo_files():
+    for path in pages.photo_files():
         assert path.exists(), f"{path.name}: draai ./scripts/site-beelden.sh"
         assert (out / "beelden" / "fotos" / path.name).exists()
         assert f"/beelden/fotos/{path.name}" in homes
     for language in help.LANGUAGES:
-        home = (out / site.home_url(language).strip("/") / "index.html").read_text()
-        for name in site.PHOTOS_WITH_SCREEN:
+        home = (out / pages.home_url(language).strip("/") / "index.html").read_text()
+        for name in pages.PHOTOS_WITH_SCREEN:
             assert f"/beelden/fotos/{name}.{language}." in home
 
 
 def test_every_picture_on_a_page_has_a_description(out):
     for language in help.LANGUAGES:
-        html = (out / site.home_url(language).strip("/") / "index.html").read_text()
+        html = (out / pages.home_url(language).strip("/") / "index.html").read_text()
         images = re.findall(r"<img [^>]*>", html)
         assert len(images) >= 10
         for image in images:
@@ -358,13 +360,13 @@ def test_every_picture_on_a_page_has_a_description(out):
 
 def test_a_search_engine_finds_every_page_but_the_downloads(out):
     sitemap = (out / "sitemap.xml").read_text()
-    assert f"https://{site.DOMAIN}/functies/" in sitemap and "/download/" not in sitemap
+    assert f"https://{pages.DOMAIN}/functies/" in sitemap and "/download/" not in sitemap
     assert "sitemap.xml" in (out / "robots.txt").read_text()
     download = (out / "download" / "mac" / "index.html").read_text()
     assert '<meta name="robots" content="noindex">' in download
     home = (out / "index.html").read_text()
-    assert f'<link rel="canonical" href="https://{site.DOMAIN}/">' in home
-    assert f'hreflang="en" href="https://{site.DOMAIN}/en/"' in home
+    assert f'<link rel="canonical" href="https://{pages.DOMAIN}/">' in home
+    assert f'hreflang="en" href="https://{pages.DOMAIN}/en/"' in home
 
 
 def _every_address(out):
@@ -402,7 +404,7 @@ def test_a_description_fits_in_a_search_result(out):
 
 def test_with_less_motion_an_animation_stands_still(out):
     for language in help.LANGUAGES:
-        html = (out / site.home_url(language).strip("/") / "index.html").read_text()
+        html = (out / pages.home_url(language).strip("/") / "index.html").read_text()
         for name in ("factuur-maken", "importeren"):
             still = f"/beelden/{name}.{language}.light.still.webp"
             assert still in html
@@ -427,32 +429,32 @@ def test_on_the_home_page_the_jump_in_the_menu_has_its_own_address(out):
 
 
 def test_a_help_page_is_described_in_whole_words():
-    assert site._short("Kort.") == "Kort."
+    assert pages._short("Kort.") == "Kort."
     text = "Eerste zin is kort. " + "Tweede zin is veel te lang " * 10 + "."
-    assert site._short(text) == "Eerste zin is kort."
-    assert site._short("woord " * 60).endswith("woord…")
-    assert len(site._short("woord " * 60)) <= 160
+    assert pages._short(text) == "Eerste zin is kort."
+    assert pages._short("woord " * 60).endswith("woord…")
+    assert len(pages._short("woord " * 60)) <= 160
 
 
 @pytest.mark.parametrize("language", help.LANGUAGES)
 def test_why_huismus_exists_has_a_page_the_home_page_and_every_foot_link_to(out, language):
     """Who makes Huismus and why (the owner, 2026-11-18)."""
-    why = site.why_url(language)
+    why = pages.why_url(language)
     page = (out / why.strip("/") / "index.html").read_text()
     assert "https://www.arnekrijnsen.com" in page
-    home = _read(out, site.home_url(language))
+    home = _read(out, pages.home_url(language))
     assert why in home.links
-    assert why in _read(out, site.help_url(language)).links
+    assert why in _read(out, pages.help_url(language)).links
 
 
 def test_the_films_are_on_the_dutch_home_page_and_the_receipts_help(out):
     """A film and its still come with the site, and nothing of it loads or
     plays until the visitor presses play."""
-    for path in site.film_files():
+    for path in pages.film_files():
         assert path.exists(), f"{path.name}: zie docs/README.md, Films"
         assert (out / "beelden" / path.name).exists()
     home = (out / "index.html").read_text()
-    receipts = (out / site.help_url("nl", "bonnetjes").strip("/") / "index.html").read_text()
+    receipts = (out / pages.help_url("nl", "bonnetjes").strip("/") / "index.html").read_text()
     for page, name in ((home, "rondleiding"), (receipts, "bonnetjes")):
         (video,) = re.findall(r"<video [^>]*>", page)
         assert f'poster="/beelden/film-{name}.nl.webp"' in video
@@ -463,7 +465,7 @@ def test_the_films_are_on_the_dutch_home_page_and_the_receipts_help(out):
     # Any other help page has no film.
     assert (
         "<video"
-        not in (out / site.help_url("nl", "facturen").strip("/") / "index.html").read_text()
+        not in (out / pages.help_url("nl", "facturen").strip("/") / "index.html").read_text()
     )
 
 
@@ -483,7 +485,7 @@ def test_the_english_home_page_has_the_english_tour_and_no_other_film(out):
 
 def test_a_film_is_small_enough_for_a_phone_on_the_road():
     """The sharp film, which only a wide screen takes, may be larger."""
-    for path in site.film_files():
+    for path in pages.film_files():
         if path.name.endswith(".hd.mp4"):
             limit = 8_000_000
         else:
@@ -495,26 +497,26 @@ def test_a_wide_screen_gets_the_sharp_film_and_a_phone_the_small_one(out):
     """The browser takes the first source that fits: the sharp one only from
     a wide window, the small one otherwise. No script chooses."""
     home = (out / "index.html").read_text()
-    for name in site.FILMS_SHARP:
+    for name in pages.FILMS_SHARP:
         assert (out / "beelden" / f"film-{name}.nl.hd.mp4").exists()
         sharp = (
             f'<source src="/beelden/film-{name}.nl.hd.mp4" type="video/mp4" '
-            f'media="(min-width: {site.FILM_SHARP_FROM}px)">'
+            f'media="(min-width: {pages.FILM_SHARP_FROM}px)">'
         )
         small = f'<source src="/beelden/film-{name}.nl.mp4" type="video/mp4">'
         assert sharp in home and small in home
         assert home.index(sharp) < home.index(small)
-    receipts = (out / site.help_url("nl", "bonnetjes").strip("/") / "index.html").read_text()
+    receipts = (out / pages.help_url("nl", "bonnetjes").strip("/") / "index.html").read_text()
     assert ".hd.mp4" not in receipts
 
 
 def test_a_film_on_the_site_has_sound_only_once_the_owner_has_heard_it():
     """Owner, 2026-11-19: ./scripts/promo-film.sh site leaves the sound track
     out; an mp4 with one has an AAC track ("mp4a"). The tour has a voice the
-    owner has heard (site.FILMS_WITH_VOICE)."""
-    for path in site.film_files():
+    owner has heard (pages.FILMS_WITH_VOICE)."""
+    for path in pages.film_files():
         if path.suffix == ".mp4":
-            voiced = any(f"film-{name}." in path.name for name in site.FILMS_WITH_VOICE)
+            voiced = any(f"film-{name}." in path.name for name in pages.FILMS_WITH_VOICE)
             assert (b"mp4a" in path.read_bytes()) == voiced, path.name
 
 
@@ -522,8 +524,8 @@ def test_a_film_with_a_voice_has_its_words_as_captions(out):
     """Who can't hear the voice, or has the sound off, reads along: a text
     track in Dutch, shown from the start. A film without a voice has none."""
     home = (out / "index.html").read_text()
-    receipts = (out / site.help_url("nl", "bonnetjes").strip("/") / "index.html").read_text()
-    for name in site.FILMS_WITH_VOICE:
+    receipts = (out / pages.help_url("nl", "bonnetjes").strip("/") / "index.html").read_text()
+    for name in pages.FILMS_WITH_VOICE:
         captions = (out / "beelden" / f"film-{name}.nl.vtt").read_text(encoding="utf-8")
         assert captions.startswith("WEBVTT\n")
         cues = re.findall(r"^(\d\d:\d\d\.\d{3}) --> (\d\d:\d\d\.\d{3})$", captions, re.M)
@@ -572,54 +574,54 @@ def test_overstappen_in_the_menu_is_a_page_and_what_to_do_next_links_to_it(out, 
     """Issue #122: someone coming from another package finds the page with the
     steps from the menu on every page, from the block on the home page, and
     from what to do after installing."""
-    switching = site.switching_url(language)
-    assert switching == site.help_url(language, help.SWITCHING)
+    switching = pages.switching_url(language)
+    assert switching == pages.help_url(language, help.SWITCHING)
     for address in (
-        site.home_url(language),
-        site.help_url(language),
-        site.install_url(language),
-        *(site.download_page_url(language, name) for name in site.PLATFORMS),
+        pages.home_url(language),
+        pages.help_url(language),
+        pages.install_url(language),
+        *(pages.download_page_url(language, name) for name in pages.PLATFORMS),
     ):
         assert _read(out, address).links.count(switching) >= 1, address
     # The menu, and "Zo stap je over" in the block Overstappen.
-    assert _read(out, site.home_url(language)).links.count(switching) == 2
+    assert _read(out, pages.home_url(language)).links.count(switching) == 2
     # Under "Daarna": the menu's link and one in the text.
-    assert _read(out, site.install_url(language)).links.count(switching) == 2
+    assert _read(out, pages.install_url(language)).links.count(switching) == 2
     html = (out / switching.strip("/") / "index.html").read_text(encoding="utf-8")
     assert f'<a href="{switching}" aria-current="page">' in html
 
 
 @pytest.mark.parametrize("language", help.LANGUAGES)
 def test_overstappen_links_to_every_package_and_aan_de_slag_links_to_it(out, language):
-    switching = site.switching_url(language)
+    switching = pages.switching_url(language)
     links = _read(out, switching).links
     for slug in ("moneybird", "importeren", *help.PACKAGES):
-        assert site.help_url(language, slug) in links, slug
+        assert pages.help_url(language, slug) in links, slug
     # Aan de slag: the menu and the text.
-    assert _read(out, site.help_url(language, "beginnen")).links.count(switching) == 2
+    assert _read(out, pages.help_url(language, "beginnen")).links.count(switching) == 2
 
 
 def test_an_ai_assistant_finds_what_huismus_is_and_every_help_page(out):
     """llms.txt (issue #295): one file with what Huismus is and a line per page,
-    and every address in it is a page of the site."""
+    and every address in it is a page of the pages."""
     text = (out / "llms.txt").read_text(encoding="utf-8")
     assert text.startswith("# Huismus\n\n> ")
-    addresses = re.findall(rf"https://{re.escape(site.DOMAIN)}(/[^\s)]*)", text)
+    addresses = re.findall(rf"https://{re.escape(pages.DOMAIN)}(/[^\s)]*)", text)
     for language in help.LANGUAGES:
-        for slug in site.TOPICS:
-            assert site.help_url(language, slug) in addresses, slug
+        for slug in pages.TOPICS:
+            assert pages.help_url(language, slug) in addresses, slug
     for address in addresses:
         assert (out / address.strip("/") / "index.html").exists(), address
 
 
 @pytest.mark.parametrize("language", help.LANGUAGES)
 def test_the_home_page_tells_a_search_engine_what_the_app_is(out, language):
-    html = (out / site.home_url(language).strip("/") / "index.html").read_text(encoding="utf-8")
+    html = (out / pages.home_url(language).strip("/") / "index.html").read_text(encoding="utf-8")
     data = json.loads(
         re.search(r'<script type="application/ld\+json">(.*?)</script>', html).group(1)
     )
     assert data["@type"] == "SoftwareApplication" and data["isAccessibleForFree"] is True
-    assert data["description"] and data["sameAs"] == site.REPOSITORY
+    assert data["description"] and data["sameAs"] == pages.REPOSITORY
     assert data["downloadUrl"].endswith("#downloaden")
 
 
@@ -628,17 +630,17 @@ def test_windows_goes_to_the_store_and_the_installer_stays_reachable(out, langua
     """The Windows button leads to the Microsoft Store; Installeren keeps the
     unsigned installer behind a details element, and the installer's own
     page points back to the Store (huismus-intern/besluiten.md, 2026-11-25)."""
-    install = (out / site.install_url(language).strip("/") / "index.html").read_text(
+    install = (out / pages.install_url(language).strip("/") / "index.html").read_text(
         encoding="utf-8"
     )
     windows = install.split('id="windows"', 1)[1].split("</section>", 1)[0]
-    assert site.STORE_URL in windows
+    assert pages.STORE_URL in windows
     details = windows.split("<details", 1)[1].split("</details>", 1)[0]
-    assert site.download_page_url(language, "windows") in details
+    assert pages.download_page_url(language, "windows") in details
     assert "how-to" in details
-    page = out / site.download_page_url(language, "windows").strip("/") / "index.html"
+    page = out / pages.download_page_url(language, "windows").strip("/") / "index.html"
     html = page.read_text(encoding="utf-8")
-    assert site.STORE_URL in html and "<details" not in html
+    assert pages.STORE_URL in html and "<details" not in html
 
 
 class _Form(HTMLParser):
@@ -673,43 +675,43 @@ class _Form(HTMLParser):
 def test_the_question_form_posts_to_the_form_on_arnekrijnsen_com(out, language):
     """Stel een vraag (huismus-intern/besluiten.md, 2026-11-25): a plain form,
     no JavaScript, with the names the form on arnekrijnsen.com knows."""
-    html = (out / site.question_url(language).strip("/") / "index.html").read_text()
+    html = (out / pages.question_url(language).strip("/") / "index.html").read_text()
     form = _Form()
     form.feed(html)
-    assert form.form["action"] == site_question.ACTION_URL
+    assert form.form["action"] == question.ACTION_URL
     assert form.form["method"] == "post"
     assert "<script" not in html
     hidden = {
         name: attrs["value"] for name, attrs in form.fields.items() if attrs.get("type") == "hidden"
     }
-    assert hidden == dict(site_question.hidden_fields(language))
+    assert hidden == dict(question.hidden_fields(language))
     assert hidden["taal"] == language
     assert "required" in form.fields["vraag"] and "required" in form.fields["email"]
     assert form.fields["email"]["type"] == "email"
     assert "required" not in form.fields["gebruik"]
     # The values the select on arnekrijnsen.com accepts, the same in both languages.
-    assert form.options["gebruik"] == ["", *(value for value, _label in site_question.PLATFORMS)]
+    assert form.options["gebruik"] == ["", *(value for value, _label in question.PLATFORMS)]
     # The honeypot: in the form, empty, out of reach of the keyboard and screen readers.
-    trap = form.fields[site_question.HONEYPOT]
+    trap = form.fields[question.HONEYPOT]
     assert trap["tabindex"] == "-1" and not trap.get("value")
     assert re.search(r'<div class="question-trap" aria-hidden="true">', html)
     # Only these go: no version, no name.
-    assert set(form.fields) == {*hidden, "vraag", "email", "gebruik", site_question.HONEYPOT}
+    assert set(form.fields) == {*hidden, "vraag", "email", "gebruik", question.HONEYPOT}
 
 
 @pytest.mark.parametrize("language", help.LANGUAGES)
 def test_sent_and_failed_are_pages_a_search_engine_skips(out, language):
     sitemap = (out / "sitemap.xml").read_text()
     llms = (out / "llms.txt").read_text(encoding="utf-8")
-    question = site.question_url(language)
-    assert f"https://{site.DOMAIN}{question}<" in sitemap
-    assert f"https://{site.DOMAIN}{question}\n" in llms
+    question = pages.question_url(language)
+    assert f"https://{pages.DOMAIN}{question}<" in sitemap
+    assert f"https://{pages.DOMAIN}{question}\n" in llms
     for state in ("sent", "failed"):
-        address = site.question_url(language, state)
+        address = pages.question_url(language, state)
         page = (out / address.strip("/") / "index.html").read_text()
         assert '<meta name="robots" content="noindex">' in page
         assert address not in sitemap and address not in llms
-    failed = (out / site.question_url(language, "failed").strip("/") / "index.html").read_text()
+    failed = (out / pages.question_url(language, "failed").strip("/") / "index.html").read_text()
     assert "mailto:hallo@mijnhuismus.nl" in failed
 
 
@@ -717,16 +719,16 @@ def test_sent_and_failed_are_pages_a_search_engine_skips(out, language):
 def test_the_foot_and_the_help_link_to_the_question_but_uitleg_does_not(out, language):
     """In the foot of every page and below the help; not in the menu, and not
     below Uitleg, which is about tax (huismus-intern/besluiten.md, 2026-11-25)."""
-    question = site.question_url(language)
+    question = pages.question_url(language)
     for address in (
-        site.home_url(language),
-        site.help_url(language),
-        site.help_url(language, "facturen"),
+        pages.home_url(language),
+        pages.help_url(language),
+        pages.help_url(language, "facturen"),
     ):
         assert question in _read(out, address).links, address
-    help_page = (out / site.help_url(language, "facturen").strip("/") / "index.html").read_text()
+    help_page = (out / pages.help_url(language, "facturen").strip("/") / "index.html").read_text()
     assert help_page.count(f'href="{question}"') == 2
-    guide = (out / site.guides_url(language, "kor").strip("/") / "index.html").read_text()
+    guide = (out / pages.guides_url(language, "kor").strip("/") / "index.html").read_text()
     assert guide.count(f'href="{question}"') == 1
     menu = guide.split('id="site-nav"')[1].split("</nav>")[0]
     assert question not in menu
@@ -735,4 +737,4 @@ def test_the_foot_and_the_help_link_to_the_question_but_uitleg_does_not(out, lan
 def test_the_question_form_points_at_a_real_form_on_arnekrijnsen_com():
     """0 means the form on arnekrijnsen.com isn't there yet: the site would
     post to nothing and say nothing (huismus-intern/wordpress/, plugin 1.8.0)."""
-    assert site_question.FORM_ID > 0 and site_question.PAGE_ID > 0
+    assert question.FORM_ID > 0 and question.PAGE_ID > 0
