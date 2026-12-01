@@ -35,6 +35,7 @@ def test_a_private_account_shows_only_what_fits(app, history, tmp_path):
     # Back to a business account: every line is on Bank again.
     app.locator("[data-privaat]").get_by_role("link", name="Wijzigen").click()
     expect(app.locator("h1")).to_contain_text("Rekening")
+    expect(app.get_by_label("Privérekening")).to_be_checked()  # shows what is saved
     app.get_by_label("Privérekening").uncheck()
     app.get_by_role("button", name="Opslaan").click()
     expect(app.get_by_text("is weer een rekening van je zaak.")).to_be_visible()
@@ -44,6 +45,7 @@ def test_a_private_account_shows_only_what_fits(app, history, tmp_path):
 
     # And private again, from the tile's link.
     app.locator("[data-privaat-link]").first.click()  # the only account with a balance
+    expect(app.get_by_label("Privérekening")).not_to_be_checked()
     app.get_by_label("Privérekening").check()
     app.get_by_role("button", name="Opslaan").click()
     expect(app.get_by_text("is nu je privérekening, geen rekening van je zaak.")).to_be_visible()
