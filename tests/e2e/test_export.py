@@ -86,9 +86,9 @@ def test_the_button_spins_until_the_zip_is_there_and_the_page_stays(app, contact
     # when the server made the ZIP: spinning before, clickable after.
     import time
 
-    from huismus.core import export
+    from huismus.export import bundle
 
-    write_zip = export.write_zip
+    write_zip = bundle.write_zip
     server = {}
 
     def write_zip_and_note_when(file, year):
@@ -99,7 +99,7 @@ def test_the_button_spins_until_the_zip_is_there_and_the_page_stays(app, contact
         server["finished"] = time.time() * 1000
         time.sleep(0.2)
 
-    monkeypatch.setattr(export, "write_zip", write_zip_and_note_when)
+    monkeypatch.setattr(bundle, "write_zip", write_zip_and_note_when)
     app.goto(app.base + "/instellingen/exporteren/")
     button = app.get_by_role("button", name="ZIP downloaden")
     button.evaluate(

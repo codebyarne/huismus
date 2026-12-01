@@ -413,9 +413,9 @@ def test_with_less_motion_an_animation_stands_still(out):
 
 def test_every_picture_that_comes_with_the_site_is_on_a_page(out):
     """No megabytes nobody sees."""
-    pages = " ".join(path.read_text() for path in out.rglob("index.html"))
+    html = " ".join(path.read_text() for path in out.rglob("index.html"))
     for path in (out / "beelden").rglob("*.webp"):
-        assert f"/beelden/{path.relative_to(out / 'beelden')}" in pages, path.name
+        assert f"/beelden/{path.relative_to(out / 'beelden')}" in html, path.name
 
 
 def test_on_the_home_page_the_jump_in_the_menu_has_its_own_address(out):
@@ -703,9 +703,9 @@ def test_the_question_form_posts_to_the_form_on_arnekrijnsen_com(out, language):
 def test_sent_and_failed_are_pages_a_search_engine_skips(out, language):
     sitemap = (out / "sitemap.xml").read_text()
     llms = (out / "llms.txt").read_text(encoding="utf-8")
-    question = pages.question_url(language)
-    assert f"https://{pages.DOMAIN}{question}<" in sitemap
-    assert f"https://{pages.DOMAIN}{question}\n" in llms
+    question_url = pages.question_url(language)
+    assert f"https://{pages.DOMAIN}{question_url}<" in sitemap
+    assert f"https://{pages.DOMAIN}{question_url}\n" in llms
     for state in ("sent", "failed"):
         address = pages.question_url(language, state)
         page = (out / address.strip("/") / "index.html").read_text()
@@ -719,19 +719,19 @@ def test_sent_and_failed_are_pages_a_search_engine_skips(out, language):
 def test_the_foot_and_the_help_link_to_the_question_but_uitleg_does_not(out, language):
     """In the foot of every page and below the help; not in the menu, and not
     below Uitleg, which is about tax (huismus-intern/besluiten.md, 2026-11-25)."""
-    question = pages.question_url(language)
+    question_url = pages.question_url(language)
     for address in (
         pages.home_url(language),
         pages.help_url(language),
         pages.help_url(language, "facturen"),
     ):
-        assert question in _read(out, address).links, address
+        assert question_url in _read(out, address).links, address
     help_page = (out / pages.help_url(language, "facturen").strip("/") / "index.html").read_text()
-    assert help_page.count(f'href="{question}"') == 2
+    assert help_page.count(f'href="{question_url}"') == 2
     guide = (out / pages.guides_url(language, "kor").strip("/") / "index.html").read_text()
-    assert guide.count(f'href="{question}"') == 1
+    assert guide.count(f'href="{question_url}"') == 1
     menu = guide.split('id="site-nav"')[1].split("</nav>")[0]
-    assert question not in menu
+    assert question_url not in menu
 
 
 def test_the_question_form_points_at_a_real_form_on_arnekrijnsen_com():

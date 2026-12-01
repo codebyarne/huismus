@@ -11,8 +11,8 @@ from lxml import etree
 
 from huismus.bank.models import BankTransaction
 from huismus.business.models import Settings
-from huismus.core import xaf
 from huismus.expenses.lines import ExpenseLineInput, create_expense
+from huismus.export import xaf
 from huismus.ledger import accounts
 from huismus.ledger.journal import journal
 from huismus.reports.periods import Period

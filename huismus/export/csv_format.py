@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The columns of the export's CSV files (SPEC.md M19), in one place.
 
-The export (core.export) writes them and the import of the same format
+The export (export.bundle) writes them and the import of the same format
 (imports.csv_*, SPEC.md M22) reads them back, so the two can't drift apart.
 A label is the Dutch column name; the export translates it to the language
 of the screen, the import knows it in both.

@@ -9,9 +9,9 @@ from pathlib import Path
 import pytest
 from lxml import etree
 
-from huismus.core import xaf
 from huismus.demo.history import CATEGORIES
 from huismus.expenses.models import ExpenseCategory
+from huismus.export import xaf
 from huismus.ledger import rgs
 from huismus.ledger.accounts import KIND_BY_GROUP, Kind, category_account, chart, kind_of
 

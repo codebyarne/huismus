@@ -16,18 +16,18 @@ import pytest
 from lxml import etree
 
 from huismus.business.models import Settings
-from huismus.core import export, xaf
 from huismus.demo.history import FIRST_YEAR, LAST_YEAR, create_history
 from huismus.documents.models import Document, DocumentLine, Payment
 from huismus.documents.reopening import reopen
 from huismus.expenses.lines import ExpenseLineInput, create_expense
 from huismus.expenses.models import Expense, ExpenseCategory
+from huismus.export import bundle, xaf
 from huismus.ledger import accounts
 from huismus.reports.periods import YEAR, Period
 from huismus.reports.vat_return import compute_vat_return
 from huismus.reports.year_overview import compute_year_overview
 
-from .test_export import _business, _contact, _credit_note, _draft, _invoice  # noqa: F401
+from .test_bundle import _business, _contact, _credit_note, _draft, _invoice  # noqa: F401
 
 pytestmark = pytest.mark.django_db
 
@@ -304,7 +304,7 @@ def test_the_export_has_an_auditfile_per_year():
 
     def names(year):
         buffer = io.BytesIO()
-        export.write_zip(buffer, year)
+        bundle.write_zip(buffer, year)
         return {n for n in zipfile.ZipFile(buffer).namelist() if n.endswith(".xaf")}
 
     assert names(2025) == {"auditfile-2025.xaf"}

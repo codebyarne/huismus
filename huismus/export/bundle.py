@@ -9,7 +9,7 @@ customers, their contact persons, expenses and expense lines, and hours and
 trips when there are any in the period (core.csv_files), the
 recorded VAT returns when there are any (#406), the
 PDF of every document and every receipt, and an auditfile per year
-(core.xaf). Never a draft, nor a document back in
+(export.xaf). Never a draft, nor a document back in
 draft through "Toch bewerken". A year counts by document date, as on the
 year overview, and an expense by its own date; customers are always all of
 them.
@@ -33,6 +33,7 @@ from django.utils.translation import gettext_lazy, pgettext
 
 from huismus.business.models import Settings
 from huismus.contacts.models import Contact, ContactPerson
+from huismus.core.csv_files import Amount, csv_bytes
 from huismus.documents.models import Document
 from huismus.documents.payment_link import payment_link_for
 from huismus.documents.pdf import render_pdf
@@ -44,9 +45,8 @@ from huismus.reports import filing
 from huismus.reports.models import VatFiling
 from huismus.reports.vat_return import BOX_LABELS, BOX_ORDER
 
-from . import export_format, xaf
-from .csv_files import Amount, csv_bytes
-from .export_format import expense_labels, labels
+from . import csv_format, xaf
+from .csv_format import expense_labels, labels
 
 QUOTE_STATUSES = ["sent", "accepted", "declined", "expired"]
 
@@ -124,13 +124,13 @@ def _invoices(year):
         }
     )
 
-    header = labels(export_format.INVOICE_COLUMNS)
+    header = labels(csv_format.INVOICE_COLUMNS)
     for rate in rates:
         header += [
-            _(export_format.RATE_REVENUE) % {"rate": percent(rate)},
-            _(export_format.RATE_TAX) % {"rate": percent(rate)},
+            _(csv_format.RATE_REVENUE) % {"rate": percent(rate)},
+            _(csv_format.RATE_TAX) % {"rate": percent(rate)},
         ]
-    header += labels(export_format.INVOICE_COLUMNS_AFTER_RATES)
+    header += labels(csv_format.INVOICE_COLUMNS_AFTER_RATES)
 
     # Each row fills its cells in the order of the header above.
     def table():
@@ -198,7 +198,7 @@ def _quotes(year):
         "lines", Prefetch("related_documents", queryset=invoices, to_attr="invoices")
     ).order_by("issue_date", "number", "pk")
     rows = list(documents)
-    header = labels(export_format.QUOTE_COLUMNS)
+    header = labels(csv_format.QUOTE_COLUMNS)
     table = (
         [
             quote.number,
@@ -222,7 +222,7 @@ def _quotes(year):
 
 
 def _lines(documents):
-    header = labels(export_format.LINE_COLUMNS)
+    header = labels(csv_format.LINE_COLUMNS)
 
     def table():
         for document in documents:
@@ -249,7 +249,7 @@ def _lines(documents):
 
 
 def _contacts():
-    header = labels(export_format.CONTACT_COLUMNS)
+    header = labels(csv_format.CONTACT_COLUMNS)
     table = (
         [
             contact.customer_number,
@@ -292,7 +292,7 @@ def _contact_persons():
         ]
         for person in persons
     )
-    return labels(export_format.CONTACT_PERSON_COLUMNS), table
+    return labels(csv_format.CONTACT_PERSON_COLUMNS), table
 
 
 def _receipt_name(expense, attachment) -> str:
@@ -311,7 +311,7 @@ def _expenses(year):
         expense.receipts = [a for a in expense.all_attachments if a.kind == "receipt"]
     # As on the expense page: "ter info" only without VAT (SPEC.md M21).
     kor_enabled = Settings.load().no_vat
-    header = expense_labels(export_format.EXPENSE_COLUMNS, kor_enabled=kor_enabled)
+    header = expense_labels(csv_format.EXPENSE_COLUMNS, kor_enabled=kor_enabled)
     table = (
         [
             expense.pk,
@@ -320,13 +320,13 @@ def _expenses(year):
             expense.description,
             Amount(expense.amount_cents),
             None if expense.vat_info_cents is None else Amount(expense.vat_info_cents),
-            export_format.RECEIPT_SEPARATOR.join(
+            csv_format.RECEIPT_SEPARATOR.join(
                 _receipt_name(expense, receipt) for receipt in expense.receipts
             ),
         ]
         for expense in expenses
     )
-    line_header = expense_labels(export_format.EXPENSE_LINE_COLUMNS, kor_enabled=kor_enabled)
+    line_header = expense_labels(csv_format.EXPENSE_LINE_COLUMNS, kor_enabled=kor_enabled)
     line_table = (
         [
             expense.pk,
@@ -364,7 +364,7 @@ def _hours(year):
         ]
         for entry in entries
     ]
-    return labels(export_format.HOURS_COLUMNS), table
+    return labels(csv_format.HOURS_COLUMNS), table
 
 
 def _trips(year):
@@ -375,7 +375,7 @@ def _trips(year):
     table = [
         [trip.date, trip.origin, trip.destination, trip.purpose, trip.distance_km] for trip in trips
     ]
-    return labels(export_format.MILEAGE_COLUMNS), table
+    return labels(csv_format.MILEAGE_COLUMNS), table
 
 
 def _filing_row(recorded, box, description, tax, revenue=None) -> list:
@@ -420,7 +420,7 @@ def _vat_filings(year):
             table.append(
                 _filing_row(recorded, "", _("waarvan verlegd"), amounts["reverse_charged"])
             )
-    return labels(export_format.VAT_FILING_COLUMNS), table
+    return labels(csv_format.VAT_FILING_COLUMNS), table
 
 
 def pdf_folder(kind: str) -> str:

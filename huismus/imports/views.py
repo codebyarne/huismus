@@ -12,9 +12,9 @@ from django.utils.translation import gettext_lazy as _
 
 from huismus.business.models import Settings
 from huismus.core import help
-from huismus.core.export_format import LANGUAGES
 from huismus.devices.identity import this_device_letter
 from huismus.devices.models import MAIN_LETTER
+from huismus.export.csv_format import LANGUAGES
 
 from . import csv_template, staging
 from .csv_parse import SOURCE as CSV
