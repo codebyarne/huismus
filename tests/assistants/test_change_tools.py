@@ -463,6 +463,22 @@ def test_a_line_is_booked_on_a_chosen_invoice_and_undone(tool, business, custome
     assert line.state == BankTransaction.State.OPEN
 
 
+def test_one_transfer_for_several_invoices_is_shown_and_undone_whole(tool, business, customer):
+    # #255: the AI can't book several yet, but reads and undoes them.
+    from huismus.bank import reading
+
+    first, second = _issued(customer), _issued(customer)
+    line = _bank_line(first.total_cents + second.total_cents)
+    reading.book_several(line, [first, second])
+    preview, _text, error = tool("preview_bank_booking", id=line.pk)
+    assert not error
+    assert preview["action"] == "undo_bank_booking"
+    assert [i["invoice"]["number"] for i in preview["invoices"]] == [first.number, second.number]
+    _found, _text, error = tool("undo_bank_booking", id=line.pk)
+    assert not error
+    assert not Payment.objects.exists()
+
+
 def test_booking_twice_is_refused(tool, business, customer):
     invoice = _issued(customer)
     line = _bank_line(20000)
