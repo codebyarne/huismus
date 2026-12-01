@@ -687,6 +687,22 @@ def test_bijwerken_during_the_background_download_waits_for_it(found, monkeypatc
         reading.pop()
         return ""
 
+    class NotesWhoWaits:
+        """The real lock, and an event once a second caller waits for it."""
+
+        def __init__(self, lock):
+            self.lock, self.someone_waits = lock, threading.Event()
+
+        def __enter__(self):
+            if self.lock.locked():
+                self.someone_waits.set()
+            return self.lock.__enter__()
+
+        def __exit__(self, *exc):
+            return self.lock.__exit__(*exc)
+
+    lock = NotesWhoWaits(updates._one_download)
+    monkeypatch.setattr(updates, "_one_download", lock)
     handed = []
     monkeypatch.setattr(updates, "download", slow_download)
     monkeypatch.setattr(updates.hooks, "minimum_os", read_minimum)
@@ -706,7 +722,8 @@ def test_bijwerken_during_the_background_download_waits_for_it(found, monkeypatc
 
     clicked = threading.Thread(target=bijwerken)
     clicked.start()
-    time.sleep(0.2)
+    # Bijwerken waits for the download that is running, not a moment.
+    assert lock.someone_waits.wait(5)
     go_on.set()
     background.join(5)
     clicked.join(5)
