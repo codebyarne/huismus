@@ -12,6 +12,7 @@ from django.utils.translation import gettext_lazy as _
 from huismus.core import profile as profile_axes
 from huismus.core.forms import EuroCentsField
 from huismus.core.profile import LEGAL_ENTITY_CHOICES
+from huismus.devices.letters import device_for_format, prefix
 from huismus.documents import mail_texts
 from huismus.documents.numbering import (
     NumberingError,
@@ -236,6 +237,18 @@ class SettingsForm(forms.ModelForm):
                     "en {seq:04d} voor het volgnummer."
                 )
             ) from None
+        # Never the start of a device's series (issue #74): its numbers
+        # would look like that device's, or be the same. Only a changed
+        # format: the saved one was checked when the letter was given out.
+        device = device_for_format(value) if value != getattr(self.instance, name) else None
+        if device is not None:
+            raise ValidationError(
+                _(
+                    "Een nummer dat met %(prefix)s begint, is van je %(name)s. "
+                    "Laat het formaat anders beginnen."
+                ),
+                params={"prefix": prefix(device.letter), "name": device.name},
+            )
         return value
 
     def clean_invoice_number_format(self):
