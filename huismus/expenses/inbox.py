@@ -44,7 +44,6 @@ from pathlib import Path, PurePosixPath
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
-from django.db import connections
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -610,18 +609,16 @@ def start_thread() -> threading.Thread:
     desktop app (desktop/app.py) and gunicorn's one worker
     (gunicorn.conf.py) start it once."""
 
-    def every_minute():
-        at_start = True
-        while True:
-            try:
-                fetch_if_due(at_start)
-            except Exception:
-                logger.exception("Bonnetjes ophalen mislukt")
-            finally:
-                connections.close_all()
-            at_start = False
-            time.sleep(60)
+    first = [True]
 
-    thread = threading.Thread(target=every_minute, name="huismus-receipts", daemon=True)
-    thread.start()
-    return thread
+    def fetch_when_due() -> None:
+        at_start, first[0] = first[0], False
+        fetch_if_due(at_start)
+
+    return background.repeat(
+        fetch_when_due,
+        seconds=60,
+        name="huismus-receipts",
+        logger=logger,
+        failure="Bonnetjes ophalen mislukt",
+    )

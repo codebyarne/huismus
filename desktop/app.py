@@ -18,14 +18,12 @@ import shutil
 import sys
 import tempfile
 import threading
-import time
 
 from desktop import lock, paths, screens
 from desktop.lock import AlreadyOpen
 from desktop.server import MigrationFailed, Server
 
 logger = logging.getLogger("huismus.desktop")
-BACKUP_CHECK_SECONDS = 60 * 60
 
 
 def main():
@@ -102,7 +100,7 @@ class App:
         self.window = None
         self.api = Api(self)
         self._lock = None
-        self._background = None
+        self._background_started = False
 
     def boot(self):
         """In pywebview's own thread, after the window is shown."""
@@ -143,20 +141,13 @@ class App:
 
             webview2.serve(url)
         self.window.load_url(f"{url}{START_PATH}?token={os.environ['HUISMUS_WINDOW_TOKEN']}")
-        if self._background is None:
-            self._background = threading.Thread(target=_every_hour, daemon=True)
-            self._background.start()
-            # Every ten minutes a look in the receipts folder, and one at
-            # once when something new is there (SPEC.md M20).
-            from huismus.expenses import inbox, watch
+        if not self._background_started:
+            # Backups, the update check (downloaded ahead for the next
+            # start) and the receipts folder, as in gunicorn.
+            from huismus.config import background
 
-            inbox.start_thread()
-            watch.start_thread()
-            # The copy for the other devices, or fetching it on a viewer
-            # (issue #74): only while the app is open, caught up at opening.
-            from huismus.devices import sync
-
-            sync.start_thread()
+            background.start()
+            self._background_started = True
 
     def install_update(self, package, sha256):
         """core.updates.installer: hands package to desktop/updater.py and
@@ -358,26 +349,6 @@ class Api:
         if not chosen:
             return None
         return chosen if isinstance(chosen, str) else chosen[0]
-
-
-def _every_hour():
-    """When the app opens and, while it stays open, every hour: a backup if
-    today has none yet (huismus/core/auto_backups.py), and a look for a new
-    version once a day if that's on, downloaded ahead for the next start
-    (huismus/core/updates.py)."""
-    from huismus.core import auto_backups, updates
-
-    while True:
-        try:
-            auto_backups.run_if_due()
-        except Exception:
-            logger.exception("Back-up mislukt")
-        try:
-            updates.check_if_due()
-            updates.prepare()
-        except Exception:
-            logger.exception("Zoeken naar een nieuwe versie mislukt")
-        time.sleep(BACKUP_CHECK_SECONDS)
 
 
 def _pending_update() -> dict:

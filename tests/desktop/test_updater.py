@@ -256,19 +256,19 @@ def _booted(data_dir, installs):
         patch("huismus.core.updates.install_at_start", return_value=installs) as at_start,
         patch("huismus.assistants.claude.write_address"),
         patch("huismus.assistants.claude.remove_saved"),
-        patch("desktop.app.threading.Thread") as thread,
+        patch("huismus.config.background.start") as background,
     ):
         shell.boot()
-    return shell, at_start, thread
+    return shell, at_start, background
 
 
 def test_at_start_a_waiting_version_is_installed_before_the_window_opens(data_dir, monkeypatch):
     monkeypatch.setenv("HUISMUS_WINDOW_TOKEN", "t")
-    shell, at_start, thread = _booted(data_dir, installs=True)
+    shell, at_start, background = _booted(data_dir, installs=True)
 
     at_start.assert_called_once()
     shell.window.load_url.assert_not_called()
-    thread.assert_not_called()  # no backup or check in a closing app
+    background.assert_not_called()  # no backup or check in a closing app
 
 
 @pytest.mark.parametrize("platform, reader", [("darwin", updater.minimum_macos), ("win32", None)])
