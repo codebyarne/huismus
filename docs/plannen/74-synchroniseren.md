@@ -127,19 +127,44 @@ Op een meekijker:
 Design: ja — een nieuwe kaart en pagina (Apparaten), koppelen met een code, de meekijker
 met "Stand van…" en "Nog niet op je laptop", en de letter in nummers.
 
-## Open vragen (voor de PO-agent)
+## Besluiten van de PO-agent (2026-12-01, `huismus-intern/besluiten.md`)
 
-1. **Concepten onderweg.** Een concept dat je onderweg maakt, blijft op de meekijker tot
-   je het uitbrengt. Of gaat het als concept naar het hoofdapparaat? Mijn advies: het
-   blijft op de meekijker en gaat pas mee bij uitbrengen; dan bestaat het nooit op twee
-   plekken.
-2. **Klantnummer onderweg.** Een nieuwe klant van onderweg krijgt zijn klantnummer pas op
-   het hoofdapparaat. Bevat het nummerformaat `{customer}` (de standaard van Moneybird),
-   dan kan de meekijker zo'n factuur niet nummeren. Advies: dan kan uitbrengen voor een
-   nieuwe klant pas als het hoofdapparaat hem verwerkt heeft, met die uitleg erbij.
-3. **Ander hoofdapparaat** (nieuwe laptop): via een back-up terugzetten zoals nu, en de
-   meekijkers volgen vanzelf? Of een knop "Maak dit het hoofdapparaat"?
-4. **Betaald zetten onderweg**: niet op het lijstje van de eigenaar. Zo laten?
-5. Wat er nog geldt uit de keuring van het vorige plan (PO-agent, 2026-12-01): het eerste
-   apparaat zonder letter, `B-` vooraan, letters nooit opnieuw, Docker als apparaat,
-   pas binnen met bonnetje en pdf. Graag bevestigen of aanpassen.
+1. **Concepten onderweg** blijven op de meekijker tot je ze uitbrengt ("Alleen op dit
+   apparaat"). Een concept van het hoofdapparaat is op de meekijker alleen te lezen.
+2. **Klantnummer:** bevat het nummerformaat `{customer}`, dan brengt de meekijker een
+   factuur voor een nieuwe klant pas uit als het hoofdapparaat die klant heeft; de knop
+   zegt waarom. Een concept mag wel.
+3. **Ander hoofdapparaat:** geen knop; via een back-up terugzetten, zoals nu. Er zijn
+   nooit twee hoofdapparaten: de kopie zegt wie hem schreef, en een hoofdapparaat dat een
+   nieuwere kopie van een ander ziet, stopt ("Je administratie staat nu op een ander
+   apparaat."). Is de kopie in de cloud nieuwer dan de back-up, dan zegt Huismus dat.
+4. **Betaald zetten onderweg:** niet nu.
+5. **Letters:** het hoofdapparaat zonder letter, meekijkers `B-`, `C-` (ook offertes),
+   nooit opnieuw uitgedeeld, met controles bij koppelen en bij een nieuw nummerformaat.
+   Docker kan hoofdapparaat en meekijker zijn. Eén item is één versleuteld bestand, met
+   het bewijsstuk erin.
+
+Aanpassingen:
+
+- **Uitgebracht is overnemen.** Een factuur of verstuurde offerte van onderweg komt
+  altijd precies zo binnen, met de snapshot en pdf van de meekijker. Past hij niet, dan
+  toch overnemen met een melding; corrigeren gaat met een creditnota. Alleen een klant,
+  uitgave of uren die niet passen, blijven staan met de reden.
+- **Elk item één keer**, met een vaste id, ook na het terugzetten van een oudere back-up.
+- **Een nieuwe klant** gaat vóór de factuur die hem gebruikt.
+- **Dezelfde formulieren en controles** als op het hoofdapparaat, met en zonder KOR.
+- **Mailen** alleen met internet. Het mailwachtwoord gaat versleuteld mee in de kopie;
+  stap 4 gaat langs `review-veiligheid`.
+- **Wat de meekijker niet kan, toont hij niet**; op die plek: "Dit doe je op je laptop."
+  ("Je laptop" past niet als het hoofdapparaat een Pi is: het design kiest de tekst.)
+- **De proef (stap 2)** zegt per onderdeel ja of nee: Django, SQLite, een pdf gelijk aan
+  die van de desktop, pyrage ontsleutelt een back-up, HEIC, mailen, opstarttijd en
+  grootte. In de simulator, zonder betaald Apple-account. Een nee gaat met advies naar
+  de eigenaar vóór stap 3, behalve als alleen de pdf niet lukt (dan het terugvalpad).
+
+## De Pi als hoofdapparaat (eigenaar, 2026-12-01)
+
+Dit is de opstelling waar we eerst op mikken en op testen: een Pi met Docker als
+hoofdapparaat, de iPad als meekijker. De Pi staat altijd aan en neemt alles meteen over;
+thuis gebruik je hem in de browser zoals nu. Hij blijft onbereikbaar vanaf internet en
+praat alleen zelf met Dropbox of WebDAV (iCloud Drive kan de Pi niet bereiken).
