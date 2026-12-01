@@ -16,8 +16,10 @@ half-up to the cent. The subtotal is total − tax. So the total is exactly
 what the user typed, and each group's revenue + VAT is that group.
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
+from typing import Protocol
 
 
 @dataclass(frozen=True)
@@ -27,6 +29,15 @@ class LineInput:
     DocumentLine instances (same three attribute names)."""
 
     quantity: Decimal | None
+    unit_price_cents: int
+    tax_rate_bp: int
+
+
+class TotalsLine(Protocol):
+    """What compute_totals() reads of a line: a DocumentLine, or a
+    LineInput for a line that isn't saved yet."""
+
+    quantity: Decimal | None  # None: a fixed price, counted once
     unit_price_cents: int
     tax_rate_bp: int
 
@@ -71,10 +82,9 @@ def _group_tax_cents(group_cents: int, rate_bp: int, prices_include_vat: bool) -
     return round_half_up_cents(Decimal(group_cents) * Decimal(rate_bp) / Decimal(10000))
 
 
-def compute_totals(lines, *, prices_include_vat: bool = False) -> Totals:
-    """`lines`: any iterable of objects with .quantity (Decimal),
-    .unit_price_cents (int) and .tax_rate_bp (int) — DocumentLine instances
-    or LineInput for tests/previews of not-yet-saved lines.
+def compute_totals(lines: Iterable[TotalsLine], *, prices_include_vat: bool = False) -> Totals:
+    """`lines`: DocumentLine instances, or LineInput for tests and previews
+    of lines not saved yet (TotalsLine says what is read of them).
     `prices_include_vat`: the document's Document.prices_include_vat. The
     line totals are then amounts including VAT, and subtotal_per_rate is
     each group without its VAT."""
