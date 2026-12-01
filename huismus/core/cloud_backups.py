@@ -43,7 +43,7 @@ from django.conf import settings
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from . import background, encryption, maintenance, no_redirects
+from . import background, encryption, maintenance, no_redirects, status_files
 from .backup import CLOUD_FILE_PREFIX, BackupError, create_backup, sample_data_in_use
 from .private_files import write_owner_only
 
@@ -107,30 +107,14 @@ class CodeError(ValueError):
 
 
 @dataclass
-class Config:
+class Config(status_files.Attempts):
     service: str = ""  # DROPBOX or WEBDAV; "" when nothing is linked
     code_confirmed: bool = False  # the user saw and saved the code
     dropbox_refresh_token: str = ""
     webdav_url: str = ""
     webdav_username: str = ""
     webdav_password: str = ""
-    last_success: str = ""  # ISO timestamps, as in core.auto_backups
-    last_failure: str = ""
-    failure_reason: str = ""
     last_size: int = 0
-
-    @property
-    def last_success_at(self) -> datetime | None:
-        return datetime.fromisoformat(self.last_success) if self.last_success else None
-
-    @property
-    def last_failure_at(self) -> datetime | None:
-        return datetime.fromisoformat(self.last_failure) if self.last_failure else None
-
-    @property
-    def failed(self) -> bool:
-        failure, success = self.last_failure_at, self.last_success_at
-        return failure is not None and (success is None or failure > success)
 
     @property
     def service_label(self) -> str:
