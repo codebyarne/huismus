@@ -17,10 +17,10 @@ from huismus.imports.pipeline import (
     PROPOSED,
     _files_of_kind,
     _pick_primary,
-    run_moneybird_import,
-    run_moneybird_import_from_uploads,
+    run_import,
+    run_import_of,
 )
-from huismus.imports.sources import ImportSourceError, read_files
+from huismus.imports.sources import ImportSourceError, read_files, read_uploaded_exports
 
 pytestmark = pytest.mark.django_db
 
@@ -31,7 +31,7 @@ def test_dry_run_creates_no_database_rows_at_all():
     # SPEC.md section 7: a dry-run "leaves the database byte-identical"
     # and writes "nothing" — that includes the ImportRun audit row
     # itself, not just the imported Contact/Document rows.
-    run = run_moneybird_import(FIXTURES / "lindeboom_communicatie_2019", commit=False)
+    run = run_import(FIXTURES / "lindeboom_communicatie_2019", commit=False)
 
     assert isinstance(run, ImportRun)
     assert run.dry_run is True
@@ -44,8 +44,8 @@ def test_dry_run_creates_no_database_rows_at_all():
 def test_dry_run_leaves_no_orphan_pdf_files_on_disk(settings, tmp_path):
     # Regression: a FileField writes its bytes to storage immediately
     # (Django's FileField.pre_save()), outside any DB transaction — a
-    # rollback can't undo that. run_moneybird_import() always calls
-    # import_sales_invoices(..., commit=True) internally (so contacts
+    # rollback can't undo that. run_import() always calls
+    # import_sales_invoices(..., write_attachments=True) internally (so contacts
     # stay visible across the shared transaction), which used to also
     # mean every dry run silently wrote every original invoice PDF to
     # disk with no way to clean it up — fixed via the separate
@@ -58,7 +58,7 @@ def test_dry_run_leaves_no_orphan_pdf_files_on_disk(settings, tmp_path):
     # make an "any files exist" check meaningless.
     settings.MEDIA_ROOT = tmp_path
 
-    run_moneybird_import(FIXTURES / "lindeboom_communicatie_2019", commit=False)
+    run_import(FIXTURES / "lindeboom_communicatie_2019", commit=False)
 
     assert Attachment.objects.count() == 0
     assert list(tmp_path.iterdir()) == []
@@ -71,14 +71,14 @@ def test_dry_run_still_links_invoices_to_their_freshly_seen_contacts():
     # the outer level — otherwise the contacts "imported" moments ago are
     # already gone (rolled back) by the time the invoice import looks
     # them up, and every invoice wrongly reports a missing contact.
-    run = run_moneybird_import(FIXTURES / "lindeboom_communicatie_2019", commit=False)
+    run = run_import(FIXTURES / "lindeboom_communicatie_2019", commit=False)
 
     assert run.report["sales_invoices"]["skipped_missing_contact"] == []
     assert run.report["sales_invoices"]["new"] == 13
 
 
 def test_commit_imports_contacts_invoices_and_quotes_from_a_full_export():
-    run = run_moneybird_import(FIXTURES / "lindeboom_communicatie_2019", commit=True)
+    run = run_import(FIXTURES / "lindeboom_communicatie_2019", commit=True)
 
     assert run.committed is True
     assert Contact.objects.count() == 58
@@ -93,7 +93,7 @@ def test_a_year_with_no_quote_files_imports_fine_with_no_quotes_section():
     # Confirmed for real: the 2021 fixture year has zero estimates/ files
     # (Moneybird omits the section rather than exporting it empty) — the
     # pipeline must not treat this as an error.
-    run = run_moneybird_import(FIXTURES / "lindeboom_communicatie_2021", commit=True)
+    run = run_import(FIXTURES / "lindeboom_communicatie_2021", commit=True)
 
     assert run.report["quotes"] is None
     assert not any("offerte" in note.lower() for note in run.report["notes"])
@@ -102,7 +102,7 @@ def test_a_year_with_no_quote_files_imports_fine_with_no_quotes_section():
 def test_works_from_a_raw_zip_directly():
     # The owner's explicit requirement: the import must accept the export the
     # way it actually arrives from Moneybird, not a pre-extracted folder.
-    run_moneybird_import(FIXTURES / "lindeboom_communicatie_2019.zip", commit=True)
+    run_import(FIXTURES / "lindeboom_communicatie_2019.zip", commit=True)
 
     assert Contact.objects.count() == 58
     assert Document.objects.filter(kind="invoice").count() == 13
@@ -110,22 +110,22 @@ def test_works_from_a_raw_zip_directly():
 
 
 def test_reports_recurring_invoice_schedules_are_not_imported():
-    run = run_moneybird_import(FIXTURES / "lindeboom_communicatie_2019", commit=False)
+    run = run_import(FIXTURES / "lindeboom_communicatie_2019", commit=False)
 
     assert any("periodieke facturen" in note for note in run.report["notes"])
 
 
 def test_records_a_hash_per_source_file():
-    run = run_moneybird_import(FIXTURES / "lindeboom_communicatie_2019", commit=False)
+    run = run_import(FIXTURES / "lindeboom_communicatie_2019", commit=False)
 
     assert len(run.file_hashes) > 0
     assert all(len(h) == 64 for h in run.file_hashes.values())  # sha256 hex digest
 
 
 def test_a_second_commit_reports_zero_new():
-    run_moneybird_import(FIXTURES / "lindeboom_communicatie_2019", commit=True)
+    run_import(FIXTURES / "lindeboom_communicatie_2019", commit=True)
 
-    second = run_moneybird_import(FIXTURES / "lindeboom_communicatie_2019", commit=True)
+    second = run_import(FIXTURES / "lindeboom_communicatie_2019", commit=True)
 
     assert second.report["contacts"]["new"] == 0
     assert second.report["sales_invoices"]["new"] == 0
@@ -163,7 +163,7 @@ def test_run_from_uploads_works_the_same_as_from_a_path():
     zip_bytes = (FIXTURES / "lindeboom_communicatie_2019.zip").read_bytes()
     upload = SimpleUploadedFile("lindeboom_communicatie_2019.zip", zip_bytes)
 
-    run = run_moneybird_import_from_uploads([upload], commit=True)
+    run = run_import_of(read_uploaded_exports([upload]), commit=True)
 
     assert run.committed is True
     assert Contact.objects.count() == 58
@@ -187,7 +187,7 @@ def _both_years_in(directory: Path) -> Path:
 
 
 def test_several_exports_in_one_run_import_all_of_them(tmp_path):
-    run = run_moneybird_import(_both_years_in(tmp_path), commit=True)
+    run = run_import(_both_years_in(tmp_path), commit=True)
 
     assert Document.objects.filter(kind="invoice").count() == 13 + 7
     assert Document.objects.filter(kind="quote").count() == 7
@@ -205,7 +205,7 @@ def test_a_contact_in_several_exports_counts_once():
         for year in ("2019", "2021")
     ]
 
-    run = run_moneybird_import_from_uploads(uploads, commit=True)
+    run = run_import_of(read_uploaded_exports(uploads), commit=True)
 
     assert run.report["contacts"] == {**run.report["contacts"], "new": 58, "updated": 0}
     assert run.report["contacts"]["unchanged"] == 0
@@ -215,7 +215,7 @@ def test_a_contact_that_differs_between_exports_comes_from_the_newest_one(tmp_pa
     # "Newest" is the last export by name: Moneybird names them
     # <administratie>_<jaar>. The report says so, instead of silently
     # picking one.
-    run = run_moneybird_import(_both_years_in(tmp_path), commit=True)
+    run = run_import(_both_years_in(tmp_path), commit=True)
 
     files_2021 = read_files(FIXTURES / "lindeboom_communicatie_2021.zip")
     contacts_file = _pick_primary(_files_of_kind(files_2021, FileKind.CONTACTS))
@@ -228,9 +228,9 @@ def test_a_contact_that_differs_between_exports_comes_from_the_newest_one(tmp_pa
 
 def test_importing_several_exports_twice_changes_nothing(tmp_path):
     source = _both_years_in(tmp_path)
-    run_moneybird_import(source, commit=True)
+    run_import(source, commit=True)
 
-    run = run_moneybird_import(source, commit=True)
+    run = run_import(source, commit=True)
 
     assert run.report["contacts"]["new"] == 0
     assert run.report["contacts"]["updated"] == 0
@@ -239,7 +239,7 @@ def test_importing_several_exports_twice_changes_nothing(tmp_path):
 
 
 def test_a_dry_run_of_several_exports_writes_nothing(tmp_path):
-    run = run_moneybird_import(_both_years_in(tmp_path), commit=False)
+    run = run_import(_both_years_in(tmp_path), commit=False)
 
     assert run.report["sales_invoices"]["new"] == 20
     assert Document.objects.count() == 0
@@ -255,7 +255,7 @@ def test_two_unzipped_exports_side_by_side_fail_clearly(tmp_path):
         shutil.copytree(FIXTURES / f"lindeboom_communicatie_{year}", tmp_path / year)
 
     with pytest.raises(ImportSourceError, match="meer dan één export"):
-        run_moneybird_import(tmp_path, commit=False)
+        run_import(tmp_path, commit=False)
 
 
 # Settings from the export (imports.settings_proposal): the web dry run
@@ -267,7 +267,7 @@ def test_two_unzipped_exports_side_by_side_fail_clearly(tmp_path):
 def test_a_dry_run_with_the_proposal_shows_numbering_continuing_and_saves_nothing():
     before = Settings.load().invoice_number_format
 
-    run = run_moneybird_import(
+    run = run_import(
         FIXTURES / "lindeboom_communicatie_2019.zip", commit=False, settings_values=PROPOSED
     )
 
@@ -287,9 +287,7 @@ def test_a_commit_saves_the_confirmed_settings_before_importing():
         "number_reset_yearly": False,
     }
 
-    run_moneybird_import(
-        FIXTURES / "lindeboom_communicatie_2019.zip", commit=True, settings_values=values
-    )
+    run_import(FIXTURES / "lindeboom_communicatie_2019.zip", commit=True, settings_values=values)
 
     settings = Settings.load()
     assert settings.business_name == "Lindeboom Communicatie"
@@ -298,7 +296,7 @@ def test_a_commit_saves_the_confirmed_settings_before_importing():
 
 
 def test_without_settings_values_settings_stay_as_they_are():
-    run_moneybird_import(FIXTURES / "lindeboom_communicatie_2019.zip", commit=True)
+    run_import(FIXTURES / "lindeboom_communicatie_2019.zip", commit=True)
 
     assert Settings.load().business_name == ""
 
@@ -311,7 +309,7 @@ def test_without_a_contacts_file_the_note_points_to_the_year_export(tmp_path):
         FIXTURES / "lindeboom_communicatie_2019" / "sales_invoices_details", tmp_path / "b"
     )
 
-    run = run_moneybird_import(tmp_path, commit=False)
+    run = run_import(tmp_path, commit=False)
 
     assert (
         "Er zat geen klantenbestand bij, dus Huismus importeert geen klanten. "
