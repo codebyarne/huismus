@@ -278,3 +278,16 @@ def mark_reverse_charge_fields(expense: Expense, formset) -> str:
             form.fields["vat_info_cents"].widget.attrs["aria-describedby"] = REVERSE_HINT_ID
             found = True
     return REVERSE_HINT_ID if found else ""
+
+
+def notice(expense: Expense) -> dict:
+    """What the notice on an expense to check says of an e-invoice, on its
+    page and in Verwerken (expenses/_read_notice.html): the supplier, its
+    last full stop left to the sentence ("… van Hosting B.V. Kies …"), and
+    whether a line still needs its category. Empty for other expenses."""
+    if expense.source != SOURCE:
+        return {}
+    return {
+        "einvoice_supplier": expense.supplier.rstrip("."),
+        "needs_category": expense.lines.filter(category=None).exists(),
+    }
