@@ -316,8 +316,8 @@ class PaymentForm(forms.ModelForm):
         if on_page:
             self.fields["method"].choices = PAGE_PAYMENT_METHOD_CHOICES
             self.fields["method"].help_text = _(
-                "Kwam het geld op je eigen rekening, niet op die van de zaak? Kies dan Privé "
-                "ontvangen."
+                "Kreeg je het geld contant en hield je het zelf, of kwam het op je eigen "
+                "rekening? Kies dan Privé ontvangen."
             )
 
     def _post_clean(self):

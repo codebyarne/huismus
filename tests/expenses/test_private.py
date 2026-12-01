@@ -118,7 +118,8 @@ def test_received_privately_is_a_choice_before_anders(client):
     page = client.get(reverse("documents:edit", args=[invoice.pk])).content.decode()
     options = page[page.index('name="method"') :].split("</select>")[0]
     assert options.index("Privé ontvangen") < options.index("Anders")
-    assert "Kwam het geld op je eigen rekening, niet op die van de zaak?" in page
+    # Cash you kept counts as received privately too (#160, part 4).
+    assert "Kreeg je het geld contant en hield je het zelf" in page
 
 
 def test_choosing_it_records_a_payment_received_privately(client):
@@ -155,6 +156,7 @@ def test_in_english(client):
     invoice = _invoice(121000)
     page = client.get(reverse("documents:edit", args=[invoice.pk])).content.decode()
     assert "Received privately" in page
+    assert "Paid in cash and kept it yourself, or paid into your own account?" in page
 
 
 def test_the_ai_connection_cannot_record_a_payment_privately():

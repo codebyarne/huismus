@@ -2709,8 +2709,8 @@ msgid "methode"
 msgstr ""
 
 msgid ""
-"Kwam het geld op je eigen rekening, niet op die van de zaak? Kies dan Privé "
-"ontvangen."
+"Kreeg je het geld contant en hield je het zelf, of kwam het op je eigen "
+"rekening? Kies dan Privé ontvangen."
 msgstr ""
 
 msgid "Aan"

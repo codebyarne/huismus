@@ -69,7 +69,7 @@ chose for it (see [Categories](uitgaven.en.md#categories)).
 
 What isn't in it, because Huismus doesn't keep track of it:
 
-- your equity, and cash you took out privately or put into the business;
+- your equity;
 - investments and depreciation.
 
 Did you import bank statements? Then each account is in it with its balance,

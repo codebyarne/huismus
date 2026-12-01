@@ -147,8 +147,11 @@ uitgave met een afschrijving, dan staat die afschrijving weer op **Bank**.
 Een regel die je oversloeg, vind je onder **Overgeslagen**. Met
 **Terugzetten** staat hij weer op de pagina.
 
-Contant betaald? Dat staat niet op je afschrift. Zet de factuur zelf op
-betaald. Een uitgave met bonnetje telt gewoon mee, ook zonder bankregel.
+**Contant geld.** Contant geld staat niet op je afschrift. Betaalde een klant
+contant en hield je het geld zelf? Kies bij **Betaling registreren** **Privé
+ontvangen**. Betaalde je iets voor de zaak contant? Maak een uitgave met het
+bonnetje en vink **Privé betaald** aan. Pinde je geld van de zakelijke
+rekening, of stortte je contant geld erop? Klik bij die regel op **Privé**.
 
 Las je een afschrift in voordat Huismus afschrijvingen kende? Lees hetzelfde
 bestand dan nog een keer in. Huismus voegt alleen de afschrijvingen toe.

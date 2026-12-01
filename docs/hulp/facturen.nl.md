@@ -128,7 +128,8 @@ te laat. Is er betaald, klik dan op **Betaling registreren**. Het bedrag
 staat al ingevuld met wat er nog openstaat. Een deel betalen kan ook.
 
 Betaalde je klant op je eigen rekening, of gaf hij het geld aan jou? Kies dan
-bij **Betaling registreren** **Privé ontvangen**. Huismus boekt het als
+bij **Betaling registreren** **Privé ontvangen**, ook als je het contant kreeg
+en zelf hield. Huismus boekt het als
 privé-opname.
 
 Veel betalingen tegelijk? Lees je bankafschrift in, dan boekt Huismus ze

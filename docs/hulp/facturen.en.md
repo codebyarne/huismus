@@ -125,7 +125,8 @@ When a payment comes in, click **Record payment**. The amount is already
 filled in with what's still open. A partial payment works too.
 
 Did your customer pay into your own account, or hand the money to you?
-Choose **Received privately** under **Record payment**. Huismus books it as a
+Choose **Received privately** under **Record payment**, also when you got it in
+cash and kept it. Huismus books it as a
 private withdrawal.
 
 Many payments at once? Import your bank statement and Huismus records them

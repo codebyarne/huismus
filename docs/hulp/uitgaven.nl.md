@@ -24,7 +24,8 @@ laptop en een tas? Gebruik dan **Regel toevoegen** en geef elke regel zijn
 eigen categorie.
 
 **Privé betaald.** Betaalde je iets voor de zaak met je eigen geld, niet van
-de zakelijke rekening? Vink dan **Privé betaald** aan. De uitgave telt gewoon
+de zakelijke rekening? Vink dan **Privé betaald** aan, ook als je contant
+betaalde. De uitgave telt gewoon
 mee in je kosten. Huismus zoekt er geen afschrijving bij en boekt het als
 privéstorting. Je boekhouder ziet het in de auditfile.
 
