@@ -260,7 +260,8 @@ def suggestions() -> list[tuple[str, Path]]:
 
 
 def failure_sentence(status: Status) -> str:
-    """Why the last look failed, for Bonnetjesmap and the tray."""
+    """Why the last look failed, for Bonnetjesmap and the tray. The caller
+    checks status.failed first."""
     if status.failure_reason == STORAGE:
         return _("Huismus kon een bonnetje niet bewaren. Is de schijf van Huismus vol?")
     if status.source in (DROPBOX, WEBDAV):

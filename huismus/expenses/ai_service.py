@@ -297,7 +297,7 @@ def test_connection(config: Config) -> None:
         raise
 
 
-def failure_sentence(reason: str, config: Config) -> str:
+def reason_sentence(reason: str, config: Config) -> str:
     """Why a request to the service failed, in plain words."""
     values = {"service": name(config), "model": config.model}
     if reason == REFUSED:

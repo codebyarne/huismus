@@ -137,7 +137,7 @@ def _works(form: ReadingForm) -> bool:
     try:
         ai_service.test_connection(form.config)
     except ServiceError as error:
-        form.add_error(None, ai_service.failure_sentence(error.reason, form.config))
+        form.add_error(None, ai_service.reason_sentence(error.reason, form.config))
         return False
     return True
 
@@ -158,7 +158,7 @@ def settings_page(request):
             try:
                 ai_service.test_connection(saved)
             except ServiceError as error:
-                messages.error(request, ai_service.failure_sentence(error.reason, saved))
+                messages.error(request, ai_service.reason_sentence(error.reason, saved))
             else:
                 messages.success(
                     request,
@@ -203,7 +203,7 @@ def settings_page(request):
             "sentence": _sentence(form),
             "waiting": _waiting_sentence(),
             "key_help": key_help,
-            "failure": reading.failure_sentence(),
+            "failure": reading.failure_to_show(),
             "help_url": help.url("bonnetjes", HELP_ANCHOR.get(get_language(), HELP_ANCHOR["nl"])),
         },
     )

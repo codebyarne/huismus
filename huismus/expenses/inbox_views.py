@@ -46,7 +46,7 @@ def _state() -> dict:
         "help_url": help.url("bonnetjes"),
         # Huismus reading the receipts (SPEC.md M20, part 3).
         "reading_now": reading_now,
-        "reading_failure": reading.failure_sentence(),
+        "reading_failure": reading.failure_to_show(),
     }
 
 

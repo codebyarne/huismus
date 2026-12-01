@@ -112,13 +112,13 @@ def forget_failure() -> None:
     _update(last_failure="", failure_reason="")
 
 
-def failure_sentence() -> str:
+def failure_to_show() -> str:
     """Why the last request failed, or "" when it didn't (or it's off)."""
     status = load()
     config = ai_service.load()
     if not ai_service.is_on(config) or not status.failed:
         return ""
-    return ai_service.failure_sentence(status.failure_reason, config)
+    return ai_service.reason_sentence(status.failure_reason, config)
 
 
 def is_on() -> bool:
