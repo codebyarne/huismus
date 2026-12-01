@@ -16,13 +16,12 @@ from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_POST
 
+from huismus.core.query_params import LIST_PAGE_SIZE, shown_rows
+
 from . import listing
 from .forms import TripForm, earlier_places
 from .models import Trip
 
-# How many trips the list shows at first, and how many more each "Meer
-# laden" adds.
-LIST_PAGE_SIZE = 50
 ALL_YEARS = "alle"
 
 
@@ -39,13 +38,6 @@ def _year(value: str | None, this_year: int) -> int | None:
 
 def _year_param(year: int | None) -> str:
     return ALL_YEARS if year is None else str(year)
-
-
-def _int(value) -> int | None:
-    try:
-        return int(value)
-    except (TypeError, ValueError):
-        return None
 
 
 def _query(**params) -> str:
@@ -75,7 +67,7 @@ def _back_to_list(trip: Trip, this_year: int) -> str:
 def trip_list(request):
     this_year = timezone.localdate().year
     year = _year(request.GET.get("jaar"), this_year)
-    shown = max(_int(request.GET.get("toon")) or LIST_PAGE_SIZE, LIST_PAGE_SIZE)
+    shown = shown_rows(request.GET, LIST_PAGE_SIZE)
 
     if request.method == "POST":
         form = _new_form(request.POST)

@@ -16,6 +16,7 @@ from huismus.business import smtp
 from huismus.business.kor_limit import kor_limit_crossed_by
 from huismus.business.models import Settings
 from huismus.contacts.models import Contact
+from huismus.core.query_params import LIST_PAGE_SIZE, int_param, shown_rows
 from huismus.core.sorting import chosen_sort, sort_headers, sorted_rows
 from huismus.core.templatetags.money import euros
 from huismus.devices.series import ALL_SERIES, other_devices_sentence, series_filter
@@ -82,17 +83,6 @@ from .recurring_views import make_drafts_and_say_so
 from .reopening import ReopenError, reopen, undo_reopen
 from .totals import tax_rows
 
-# How many rows the invoice list shows at first, and how many more each
-# "Meer laden" adds.
-LIST_PAGE_SIZE = 50
-
-
-def _int_param(request, name, default):
-    try:
-        return int(request.GET[name])
-    except (KeyError, ValueError):
-        return default
-
 
 @login_required
 def document_list(request):
@@ -107,11 +97,11 @@ def document_list(request):
     make_drafts_and_say_so(request)
     this_year = timezone.localdate().year
     year_param = request.GET.get("jaar", "alle")
-    year = None if year_param == "alle" else _int_param(request, "jaar", this_year)
+    year = None if year_param == "alle" else int_param(request.GET, "jaar", this_year)
     tab_slugs = [slug for slug, _label in INVOICE_TABS]
     tab = request.GET.get("tab") if request.GET.get("tab") in tab_slugs else tab_slugs[0]
     query = request.GET.get("q", "").strip()
-    shown = max(_int_param(request, "toon", LIST_PAGE_SIZE), LIST_PAGE_SIZE)
+    shown = shown_rows(request.GET, LIST_PAGE_SIZE)
 
     invoices = Document.objects.filter(kind__in=["invoice", "credit_note"])
     years_with_invoices = {d.year for d in invoices.dates("issue_date", "year")}
@@ -425,7 +415,7 @@ def _new_document(request, kind):
                 "prices_include_vat": settings.default_prices_include_vat,
                 # ?contact=<pk>: back from "Nieuw contact" (contacts.views
                 # ._back_to_invoice) with the new customer chosen.
-                "contact": Contact.objects.filter(pk=_int_param(request, "contact", None)).first(),
+                "contact": Contact.objects.filter(pk=int_param(request.GET, "contact")).first(),
             },
         )
         formset = line_formset(document)
