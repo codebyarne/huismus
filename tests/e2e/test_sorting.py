@@ -1,6 +1,8 @@
 """Putting things in your own order: drag by the grip, or the arrows
 (issues #427 and #428, core/sortable.js)."""
 
+import re
+
 import pytest
 from playwright.sync_api import expect
 
@@ -17,6 +19,13 @@ def categories(app):
 def _shown(app):
     cells = app.locator("[data-sortable-item] td[data-cell=primary]")
     return [text.strip() for text in cells.all_inner_texts()]
+
+
+def _open(app, path="/uitgaven/categorieen/"):
+    """Open the page and wait for sortable.js: before it runs, an arrow is a
+    plain POST that reloads the page, and a second key press is lost."""
+    app.goto(app.base + path)
+    expect(app.locator("[data-sortable]").first).to_have_class(re.compile(r"\bis-sortable\b"))
 
 
 def _stored():
@@ -39,7 +48,7 @@ def _drag(app, source, target):
 @pytest.mark.parametrize("width", [1440, 390])
 def test_dragging_a_category_stores_the_new_order(app, categories, width):
     app.set_viewport_size({"width": width, "height": 900})
-    app.goto(app.base + "/uitgaven/categorieen/")
+    _open(app)
     rows = app.locator("[data-sortable-item]")
 
     _drag(app, rows.nth(3), rows.nth(1))
@@ -50,7 +59,7 @@ def test_dragging_a_category_stores_the_new_order(app, categories, width):
 
 
 def test_an_arrow_moves_it_and_keeps_the_focus_for_the_next_press(app, categories):
-    app.goto(app.base + "/uitgaven/categorieen/")
+    _open(app)
     down = app.get_by_role("button", name="Software omlaag")
 
     down.focus()
@@ -66,7 +75,7 @@ def test_an_arrow_moves_it_and_keeps_the_focus_for_the_next_press(app, categorie
 
 def test_when_saving_fails_the_rows_go_back_with_a_message(app, categories):
     app.tolerate.append("409")  # the refused save, on purpose
-    app.goto(app.base + "/uitgaven/categorieen/")
+    _open(app)
     # Another tab adds a category: this page's order no longer names them all.
     ExpenseCategory.objects.create(name="Telefoon", sort_order=9)
 
@@ -80,7 +89,7 @@ def test_when_saving_fails_the_rows_go_back_with_a_message(app, categories):
 def test_when_huismus_cant_be_reached_the_rows_go_back_too(app, categories):
     """The Mac or Windows app closed behind the window, or the network gone."""
     app.tolerate.append("ERR_FAILED")
-    app.goto(app.base + "/uitgaven/categorieen/")
+    _open(app)
     app.route("**/categorieen/volgorde/", lambda route: route.abort())
 
     app.get_by_role("button", name="Software omlaag").click()
@@ -93,7 +102,7 @@ def test_when_huismus_cant_be_reached_the_rows_go_back_too(app, categories):
 def test_on_a_phone_the_arrows_are_big_enough_to_tap(app, categories):
     """WCAG 2.2 AA: a target of at least 24 by 24 px."""
     app.set_viewport_size({"width": 360, "height": 800})
-    app.goto(app.base + "/uitgaven/categorieen/")
+    _open(app)
     for button in app.locator("[data-move]").all():
         box = button.bounding_box()
         assert box["width"] >= 24 and box["height"] >= 24
