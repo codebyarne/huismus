@@ -125,7 +125,7 @@ def is_on() -> bool:
     return ai_service.is_on() and not sample_data_in_use()
 
 
-def waiting():
+def receipts_to_read():
     """The receipts Huismus will still read: in the tray, not read yet. Never
     an e-invoice (.xml): Huismus reads that itself (einvoice_expense)."""
     return Attachment.objects.in_tray().filter(read_at__isnull=True).exclude(file__iendswith=".xml")
@@ -163,7 +163,7 @@ def new_expenses() -> int:
     return expenses.count()
 
 
-def seen() -> None:
+def mark_seen() -> None:
     """The Nakijken list was opened. Written only when something was new."""
     if new_expenses():
         _update(seen_until=timezone.now().isoformat())
@@ -429,9 +429,10 @@ def read_waiting() -> int:
     try:
         config = ai_service.load()
         count = 0
-        for pk in list(waiting().order_by("created_at", "pk").values_list("pk", flat=True)):
+        to_read = receipts_to_read().order_by("created_at", "pk").values_list("pk", flat=True)
+        for pk in list(to_read):
             # Taken meanwhile (made by hand, deleted): the next one.
-            receipt = waiting().filter(pk=pk).first()
+            receipt = receipts_to_read().filter(pk=pk).first()
             if receipt is None:
                 continue
             if read_one(receipt, config) is None:
@@ -456,7 +457,7 @@ def _start(work) -> None:
 def read_in_background() -> None:
     """After the service is saved: the receipts that wait, without making
     the page wait for the service."""
-    if is_on() and waiting().exists():
+    if is_on() and receipts_to_read().exists():
         _start(read_when_open)
 
 

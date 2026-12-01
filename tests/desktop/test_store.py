@@ -157,7 +157,7 @@ def test_the_store_version_never_looks_downloads_or_installs(store):
             updates.prepare()
         fetch.assert_not_called()
         assert updates.available() is None
-        assert updates.waiting() is None and updates.downloading() is None
+        assert updates.ready_to_install() is None and updates.being_downloaded() is None
         assert not updates.install_at_start()
     finally:
         updates.installer = None

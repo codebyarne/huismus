@@ -120,7 +120,7 @@ def _sentence(form: ReadingForm) -> str:
 
 def _waiting_sentence() -> str:
     # The ones that will go to the service, not those already read.
-    count = reading.waiting().count()
+    count = reading.receipts_to_read().count()
     if not count:
         return ""
     return ngettext(

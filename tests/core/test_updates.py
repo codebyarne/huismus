@@ -260,7 +260,7 @@ def found(fake_list):
 def test_a_new_version_is_downloaded_and_checked_in_the_background(found):
     updates.prepare()
 
-    waiting = updates.waiting()
+    waiting = updates.ready_to_install()
     assert waiting.version == "1.4.0"
     assert Path(updates.load_status().downloaded["path"]).read_bytes() == PACKAGE
 
@@ -270,7 +270,7 @@ def test_nothing_is_downloaded_while_it_is_off(found):
     with patch("urllib.request.urlopen") as urlopen:
         updates.prepare()
     urlopen.assert_not_called()
-    assert updates.waiting() is None
+    assert updates.ready_to_install() is None
 
 
 def test_a_failed_download_is_tried_again_after_a_day(found):
@@ -280,7 +280,7 @@ def test_a_failed_download_is_tried_again_after_a_day(found):
         updates.prepare(now + timedelta(hours=1))
         updates.prepare(now + timedelta(hours=25))
     assert d.call_count == 2
-    assert updates.waiting() is None
+    assert updates.ready_to_install() is None
 
 
 def test_a_newer_release_replaces_the_waiting_one(found, tmp_path):
@@ -366,7 +366,7 @@ def test_a_failed_automatic_install_is_tried_only_once(found, monkeypatch):
     updates.prepare()
     assert updates.install_at_start() is False
     assert len(calls) == 1
-    assert updates.waiting() is None and updates.available().version == "1.4.0"
+    assert updates.ready_to_install() is None and updates.available().version == "1.4.0"
 
 
 @pytest.mark.django_db(transaction=True)
@@ -390,7 +390,7 @@ def test_a_failed_backup_at_start_is_tried_again_at_the_next_start(found, monkey
         assert updates.install_at_start() is False
     status = updates.load_status()
     assert status.auto_failed == "" and status.not_installed == ""
-    assert updates.waiting() is not None  # the file stays for the next start
+    assert updates.ready_to_install() is not None  # the file stays for the next start
 
     assert updates.install_at_start() is True
     assert len(handed) == 1
@@ -411,20 +411,20 @@ def test_an_app_that_cant_replace_itself_makes_no_backup(found, monkeypatch):
 
 
 def test_between_finding_and_downloading_it_says_it_is_being_downloaded(found):
-    assert updates.downloading().version == "1.4.0"
+    assert updates.being_downloaded().version == "1.4.0"
     updates.prepare()
-    assert updates.downloading() is None and updates.waiting() is not None
+    assert updates.being_downloaded() is None and updates.ready_to_install() is not None
 
 
 def test_after_a_failed_download_it_doesnt_say_downloading(found):
     with patch("huismus.core.updates.download", side_effect=updates.UpdateError("download")):
         updates.prepare()
-    assert updates.downloading() is None
+    assert updates.being_downloaded() is None
 
 
 def test_after_a_failed_automatic_install_it_doesnt_say_downloading(found):
     updates.update_status(auto_failed="1.4.0")
-    assert updates.downloading() is None
+    assert updates.being_downloaded() is None
 
 
 # -- A version for a newer macOS (issue #155) -----------------------------------
@@ -467,8 +467,8 @@ def test_a_version_for_a_newer_macos_waits_and_says_which(needs_15):
     updates.prepare()
 
     assert updates.needs_macos() == "15"
-    assert updates.waiting() is None
-    assert updates.downloading() is None
+    assert updates.ready_to_install() is None
+    assert updates.being_downloaded() is None
     # Kept: it's installed once macOS is up to date.
     assert Path(updates.load_status().downloaded["path"]).exists()
 
@@ -526,7 +526,7 @@ def test_an_even_newer_version_for_a_newer_macos_replaces_the_waiting_one(needs_
     updates.prepare()
 
     assert updates.load_status().downloaded["version"] == "1.5.0"
-    assert updates.needs_macos() == "15" and updates.waiting() is None
+    assert updates.needs_macos() == "15" and updates.ready_to_install() is None
 
 
 def test_an_app_that_cant_be_read_is_installed_as_before(found, monkeypatch):
@@ -538,7 +538,7 @@ def test_an_app_that_cant_be_read_is_installed_as_before(found, monkeypatch):
     updates.prepare()
 
     assert updates.needs_macos() == ""
-    assert updates.waiting() is not None
+    assert updates.ready_to_install() is not None
 
 
 def test_a_macos_is_named_as_the_mac_names_it():
@@ -551,7 +551,7 @@ def test_without_a_minimum_reader_nothing_is_held_back(found, monkeypatch):
     # Windows and Docker register none (desktop/app.py).
     monkeypatch.setattr(updates, "this_macos", lambda: "14.6.1")
     updates.prepare()
-    assert updates.needs_macos() == "" and updates.waiting() is not None
+    assert updates.needs_macos() == "" and updates.ready_to_install() is not None
 
 
 # -- Docker: only a notice ------------------------------------------------------
@@ -586,8 +586,8 @@ def test_in_docker_a_found_version_is_never_downloaded(docker, monkeypatch, tmp_
 
         download.assert_not_called()
         assert updates.available().version == "7.0.0"
-        assert updates.downloading() is None
-        assert updates.waiting() is None
+        assert updates.being_downloaded() is None
+        assert updates.ready_to_install() is None
 
 
 def test_gunicorn_starts_the_daily_look_next_to_the_backups():
@@ -622,7 +622,7 @@ def test_the_running_version_is_new_until_it_is_seen(data_dir):
     with patch("huismus.core.updates.current_version", return_value="1.4.0"):
         updates.update_status(seen_version="1.3.0")
         assert updates.updated_to() == "1.4.0"
-        updates.seen()
+        updates.mark_seen()
         assert updates.updated_to() == ""
         assert updates.load_status().seen_version == "1.4.0"
 

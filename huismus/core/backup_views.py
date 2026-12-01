@@ -76,7 +76,7 @@ def backups(request):
             "how_to_link_url": _how_to_link_url(),
             "cloud": cloud,
             "cloud_ready": cloud_backups.is_ready(),
-            "uploading": cloud_backups.uploading(),
+            "uploading": cloud_backups.is_uploading(),
             # None when the last upload didn't fail; else the reason, maybe "".
             "cloud_failure": cloud_backups.failure_sentence(cloud)
             if cloud.service and cloud.failed
@@ -155,7 +155,7 @@ def _backup_now(request):
             messages.error(request, auto_backups.failure_sentence(auto_backups.load_status()))
     if cloud_backups.is_ready():
         service = cloud_backups.load().service_label
-        if cloud_backups.uploading():
+        if cloud_backups.is_uploading():
             messages.success(
                 request, _("Er gaat al een back-up naar %(service)s.") % {"service": service}
             )

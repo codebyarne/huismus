@@ -470,14 +470,14 @@ def test_fetching_now_runs_in_the_background(folder, monkeypatch):
     (folder / "bon.pdf").write_bytes(PDF)
 
     assert inbox.fetch_in_background()
-    assert inbox.fetching()
+    assert inbox.is_fetching()
     # A second click starts nothing new.
     assert inbox.fetch_in_background()
     assert len(started) == 1
 
     started[0]()
 
-    assert not inbox.fetching()
+    assert not inbox.is_fetching()
     assert Attachment.objects.in_tray().count() == 1
 
 
@@ -715,7 +715,7 @@ def test_an_xml_huismus_cant_fill_waits_in_the_tray_and_no_ai_gets_it(folder):
     assert inbox.fetch().fetched == 1
     receipt = Attachment.objects.in_tray().get()
     assert reading.reason_sentence(receipt).startswith("Huismus kan deze e-factuur")
-    assert not reading.waiting().exists()
+    assert not reading.receipts_to_read().exists()
 
 
 def test_a_broken_xml_stays_in_the_folder(folder):

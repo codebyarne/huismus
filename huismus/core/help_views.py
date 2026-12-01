@@ -31,5 +31,5 @@ def page(request, slug):
         return feedback_views.render_help_page(request)
     if slug == help.WHATS_NEW:
         # Read: the overview's "Huismus is bijgewerkt" has done its job.
-        updates.seen()
+        updates.mark_seen()
     return render(request, "core/help_page.html", {"page": help.render(slug)})

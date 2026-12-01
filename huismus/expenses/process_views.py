@@ -50,7 +50,7 @@ def process(request):
     if stack:
         return redirect(stack[0].url(_done(request)))
     # Opening Verwerken makes the overview's "nieuwe uitgaven" seen.
-    reading.seen()
+    reading.mark_seen()
     return render(request, "expenses/process.html", {"empty": True, **attached_notice(request)})
 
 
@@ -82,7 +82,7 @@ def _einvoice_context(expense, tray_receipt) -> dict:
 def process_item(request, kind, pk):
     if kind not in (batch.EXPENSE, batch.RECEIPT):
         raise Http404
-    reading.seen()
+    reading.mark_seen()
     done = _done(request)
     stack = batch.items()
     current = batch.Item(kind, pk)

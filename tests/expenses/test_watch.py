@@ -126,11 +126,11 @@ def test_while_a_look_runs_the_next_glance_tries_again(folder, monkeypatch):
     watch.round_(state)
     (folder / "bon.pdf").write_bytes(PDF)
 
-    monkeypatch.setattr(inbox, "fetching", lambda: True)
+    monkeypatch.setattr(inbox, "is_fetching", lambda: True)
     watch.round_(state)
     assert looks == []
 
-    monkeypatch.setattr(inbox, "fetching", lambda: False)
+    monkeypatch.setattr(inbox, "is_fetching", lambda: False)
     watch.round_(state)
     assert looks == [1]
 

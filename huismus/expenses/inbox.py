@@ -431,7 +431,7 @@ def _can_look() -> bool:
     return is_on() and not sample_data_in_use()
 
 
-def fetching() -> bool:
+def is_fetching() -> bool:
     """A look is running: every ten minutes, or after "Nu ophalen"."""
     return _fetch_lock.locked()
 
@@ -444,7 +444,7 @@ def _start(work) -> None:
 def fetch_in_background() -> bool:
     """ "Nu ophalen": a look without making the page wait for Dropbox
     (huismus-intern/besluiten.md, 2026-11-05). The lock is taken here, so
-    the page that follows already sees fetching(). True when a look is
+    the page that follows already sees is_fetching(). True when a look is
     running now, this one or one that already was."""
     if not _can_look():
         return False
@@ -574,7 +574,7 @@ def new_receipts() -> int:
     return reading.still_new(receipts).count()
 
 
-def seen() -> None:
+def mark_seen() -> None:
     """The tray was opened: nothing is new any more. Written only when
     something was, so an ordinary visit writes nothing. A receipt fetched
     between the count and the write counts as seen: the tray, rendered

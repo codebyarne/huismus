@@ -28,7 +28,7 @@ def _state() -> dict:
     The other way round a look that ended in between left the page with the
     old status (say, the red line of an earlier failure) and nothing that
     asks again: it stayed that way until a reload."""
-    fetching, reading_now = inbox.fetching(), reading.is_reading()
+    fetching, reading_now = inbox.is_fetching(), reading.is_reading()
     status = inbox.load()
     on = inbox.is_on(status)
     return {
@@ -133,7 +133,7 @@ def tray(request):
     if request.method == "POST" and request.POST.get("action") == "now":
         return _fetch_now(request, "expenses:tray")
     # What the overview called new is seen now.
-    inbox.seen()
+    inbox.mark_seen()
     reading_active = reading.active()
     return render(
         request,

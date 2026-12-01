@@ -95,7 +95,7 @@ def _glance(watch: Watch, status: inbox.Status) -> float:
         watch.known = now
         return FOLDER_SECONDS
     new = now - watch.known
-    if new and inbox.fetching():
+    if new and inbox.is_fetching():
         # A look is running; whether it saw the new file is unknown, so
         # known stays as it was and the next glance tries again.
         return FOLDER_SECONDS

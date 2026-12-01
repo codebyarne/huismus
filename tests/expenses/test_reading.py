@@ -391,7 +391,7 @@ def test_new_expenses_to_check_until_the_list_is_opened(service):
     service.answer(ANSWER)
     reading.read_waiting()
     assert reading.new_expenses() == 1
-    reading.seen()
+    reading.mark_seen()
     assert reading.new_expenses() == 0
 
 
