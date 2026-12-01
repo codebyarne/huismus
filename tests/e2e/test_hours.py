@@ -25,9 +25,14 @@ def customers(contact):
 
 
 def _worked_yesterday(bakery):
-    """The bakery worked at € 85 an hour last time."""
+    """The bakery worked at € 85 an hour last time.
+
+    Yesterday, but never in last month: the page shows this month, and on
+    the 1st yesterday fell outside it (the totals came out 2 hours short).
+    """
+    today = timezone.localdate()
     TimeEntry.objects.create(
-        date=timezone.localdate() - timedelta(days=1),
+        date=today - timedelta(days=1) if today.day > 1 else today,
         contact=bakery,
         hours=Decimal("2"),
         rate_cents=8500,
