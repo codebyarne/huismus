@@ -23,9 +23,9 @@ pytestmark = pytest.mark.django_db
 def _shell_hooks(monkeypatch):
     # App.boot registers the shell's installer and precheck in core.updates;
     # never left behind for other tests.
-    monkeypatch.setattr(updates, "installer", None)
-    monkeypatch.setattr(updates, "precheck", None)
-    monkeypatch.setattr(updates, "minimum_os", None)
+    monkeypatch.setattr(updates.hooks, "installer", None)
+    monkeypatch.setattr(updates.hooks, "precheck", None)
+    monkeypatch.setattr(updates.hooks, "minimum_os", None)
 
 
 def test_the_install_script_is_valid_shell_and_quotes_its_paths(tmp_path):
@@ -277,7 +277,7 @@ def test_only_the_mac_app_reads_which_macos_a_version_needs(
 ):
     monkeypatch.setattr("sys.platform", platform)
     _booted(data_dir, installs=True)
-    assert updates.minimum_os is reader
+    assert updates.hooks.minimum_os is reader
 
 
 def test_without_a_waiting_version_the_window_opens_as_always(data_dir, monkeypatch):

@@ -123,13 +123,15 @@ class App:
         claude.write_address(url)
         claude.remove_saved()
 
-        updates.installer = self.install_update
-        updates.precheck = self.check_replaceable
+        minimum_os = None
         if sys.platform == "darwin":
             # Never a new version that wouldn't open on this macOS (issue #155).
             from desktop import updater
 
-            updates.minimum_os = updater.minimum_macos
+            minimum_os = updater.minimum_macos
+        updates.connect_desktop(
+            installer=self.install_update, precheck=self.check_replaceable, minimum_os=minimum_os
+        )
         if updates.install_at_start():
             # A version downloaded earlier: installed before anyone works
             # (huismus-intern/besluiten.md, 2026-11-04). The window closes.

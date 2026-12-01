@@ -142,7 +142,7 @@ def release(fake_list):
 @pytest.mark.django_db(transaction=True)
 def test_install_downloads_checks_backs_up_and_hands_over(release, data_dir, monkeypatch):
     handed = []
-    monkeypatch.setattr(updates, "installer", lambda *args: handed.append(args))
+    monkeypatch.setattr(updates.hooks, "installer", lambda *args: handed.append(args))
 
     with patch("huismus.core.updates.current_version", return_value="1.3.0"):
         updates.install(release)
@@ -159,7 +159,7 @@ def test_install_downloads_checks_backs_up_and_hands_over(release, data_dir, mon
 def test_a_file_that_doesnt_match_its_digest_is_never_installed(release, monkeypatch):
     release.sha256 = "00" * 32
     handed = []
-    monkeypatch.setattr(updates, "installer", lambda *args: handed.append(args))
+    monkeypatch.setattr(updates.hooks, "installer", lambda *args: handed.append(args))
 
     with pytest.raises(updates.UpdateError, match="digest"):
         updates.install(release)
@@ -170,7 +170,7 @@ def test_a_file_that_doesnt_match_its_digest_is_never_installed(release, monkeyp
 
 def test_without_a_digest_nothing_is_downloaded(release, monkeypatch):
     release.sha256 = ""
-    monkeypatch.setattr(updates, "installer", lambda *args: None)
+    monkeypatch.setattr(updates.hooks, "installer", lambda *args: None)
     with patch("urllib.request.urlopen") as urlopen, pytest.raises(updates.UpdateError):
         updates.install(release)
     urlopen.assert_not_called()
@@ -191,7 +191,7 @@ def test_only_https_from_the_real_list(monkeypatch):
 
 def test_when_the_backup_fails_nothing_changes(release, monkeypatch):
     handed = []
-    monkeypatch.setattr(updates, "installer", lambda *args: handed.append(args))
+    monkeypatch.setattr(updates.hooks, "installer", lambda *args: handed.append(args))
     with (
         patch("huismus.core.auto_backups.create_backup", side_effect=OSError(28, "No space left")),
         pytest.raises(updates.UpdateError, match="backup"),
@@ -204,7 +204,7 @@ def test_when_the_app_cant_replace_itself_nothing_is_pending(release, monkeypatc
     def not_writable(package, sha256):
         raise updates.UpdateError("not-writable")
 
-    monkeypatch.setattr(updates, "installer", not_writable)
+    monkeypatch.setattr(updates.hooks, "installer", not_writable)
     with pytest.raises(updates.UpdateError):
         updates.install(release)
     assert updates.load_status().pending == {}
@@ -230,7 +230,7 @@ def test_an_unexpected_installer_error_leaves_nothing_pending(release, monkeypat
     def broken(package, sha256):
         raise RuntimeError("oops")
 
-    monkeypatch.setattr(updates, "installer", broken)
+    monkeypatch.setattr(updates.hooks, "installer", broken)
     with pytest.raises(updates.UpdateError, match="install"):
         updates.install(release)
     assert updates.load_status().pending == {}
@@ -312,7 +312,7 @@ def test_turning_it_off_throws_the_waiting_version_away(found):
 def test_at_start_the_waiting_version_is_installed(found, monkeypatch):
     updates.prepare()
     handed = []
-    monkeypatch.setattr(updates, "installer", lambda *args: handed.append(args))
+    monkeypatch.setattr(updates.hooks, "installer", lambda *args: handed.append(args))
 
     with patch("urllib.request.urlopen") as urlopen:
         assert updates.install_at_start() is True
@@ -326,7 +326,7 @@ def test_at_start_the_waiting_version_is_installed(found, monkeypatch):
 
 def test_at_start_nothing_happens_without_a_waiting_version(found, monkeypatch):
     handed = []
-    monkeypatch.setattr(updates, "installer", lambda *args: handed.append(args))
+    monkeypatch.setattr(updates.hooks, "installer", lambda *args: handed.append(args))
     assert updates.install_at_start() is False
     assert handed == []
 
@@ -335,7 +335,7 @@ def test_at_start_nothing_happens_while_it_is_off(found, monkeypatch):
     updates.prepare()
     updates.update_status(enabled=False)
     handed = []
-    monkeypatch.setattr(updates, "installer", lambda *args: handed.append(args))
+    monkeypatch.setattr(updates.hooks, "installer", lambda *args: handed.append(args))
     assert updates.install_at_start() is False
     assert handed == []
 
@@ -343,7 +343,7 @@ def test_at_start_nothing_happens_while_it_is_off(found, monkeypatch):
 def test_at_start_outside_the_app_nothing_happens(found, monkeypatch):
     # The demo server and Docker have no installer: no failure to remember.
     updates.prepare()
-    monkeypatch.setattr(updates, "installer", None)
+    monkeypatch.setattr(updates.hooks, "installer", None)
     assert updates.install_at_start() is False
     assert updates.load_status().auto_failed == ""
 
@@ -357,7 +357,7 @@ def test_a_failed_automatic_install_is_tried_only_once(found, monkeypatch):
         calls.append(package)
         raise updates.UpdateError("not-writable")
 
-    monkeypatch.setattr(updates, "installer", not_writable)
+    monkeypatch.setattr(updates.hooks, "installer", not_writable)
 
     assert updates.install_at_start() is False
     status = updates.load_status()
@@ -375,7 +375,7 @@ def test_a_damaged_waiting_file_is_downloaded_again(found, monkeypatch):
     updates.prepare()
     Path(updates.load_status().downloaded["path"]).write_bytes(b"half")
     handed = []
-    monkeypatch.setattr(updates, "installer", lambda *args: handed.append(args))
+    monkeypatch.setattr(updates.hooks, "installer", lambda *args: handed.append(args))
 
     updates.install(updates.available())
 
@@ -386,7 +386,7 @@ def test_a_damaged_waiting_file_is_downloaded_again(found, monkeypatch):
 def test_a_failed_backup_at_start_is_tried_again_at_the_next_start(found, monkeypatch):
     updates.prepare()
     handed = []
-    monkeypatch.setattr(updates, "installer", lambda *args: handed.append(args))
+    monkeypatch.setattr(updates.hooks, "installer", lambda *args: handed.append(args))
     with patch("huismus.core.auto_backups.create_backup", side_effect=OSError(28, "No space")):
         assert updates.install_at_start() is False
     status = updates.load_status()
@@ -403,8 +403,8 @@ def test_an_app_that_cant_replace_itself_makes_no_backup(found, monkeypatch):
     def cannot():
         raise updates.UpdateError("not-writable")
 
-    monkeypatch.setattr(updates, "installer", lambda *args: None)
-    monkeypatch.setattr(updates, "precheck", cannot)
+    monkeypatch.setattr(updates.hooks, "installer", lambda *args: None)
+    monkeypatch.setattr(updates.hooks, "precheck", cannot)
     with patch("huismus.core.auto_backups.safety_backup") as backup:
         assert updates.install_at_start() is False
     backup.assert_not_called()
@@ -439,7 +439,7 @@ def test_after_a_failed_automatic_install_it_doesnt_say_downloading(found):
 def needs_15(found, monkeypatch):
     """1.4.0 found on a Mac with macOS 14.6.1, and it asks macOS 15.0."""
     read = []
-    monkeypatch.setattr(updates, "minimum_os", lambda package: read.append(package) or "15.0")
+    monkeypatch.setattr(updates.hooks, "minimum_os", lambda package: read.append(package) or "15.0")
     monkeypatch.setattr(updates, "this_macos", lambda: "14.6.1")
     return read
 
@@ -477,7 +477,7 @@ def test_a_version_for_a_newer_macos_waits_and_says_which(needs_15):
 def test_a_version_for_a_newer_macos_is_not_installed_at_start(needs_15, monkeypatch):
     updates.prepare()
     handed = []
-    monkeypatch.setattr(updates, "installer", lambda *args: handed.append(args))
+    monkeypatch.setattr(updates.hooks, "installer", lambda *args: handed.append(args))
 
     with patch("huismus.core.auto_backups.safety_backup") as backup:
         assert updates.install_at_start() is False
@@ -495,7 +495,7 @@ def test_after_updating_macos_it_is_installed_at_start(needs_15, monkeypatch):
     updates.prepare()
     monkeypatch.setattr(updates, "this_macos", lambda: "15.1")
     handed = []
-    monkeypatch.setattr(updates, "installer", lambda *args: handed.append(args))
+    monkeypatch.setattr(updates.hooks, "installer", lambda *args: handed.append(args))
 
     assert updates.needs_macos() == ""
     assert updates.install_at_start() is True
@@ -505,7 +505,7 @@ def test_after_updating_macos_it_is_installed_at_start(needs_15, monkeypatch):
 def test_bijwerken_refuses_a_version_for_a_newer_macos(needs_15, monkeypatch):
     # Not downloaded ahead: the button downloads and reads it itself.
     handed = []
-    monkeypatch.setattr(updates, "installer", lambda *args: handed.append(args))
+    monkeypatch.setattr(updates.hooks, "installer", lambda *args: handed.append(args))
 
     with (
         patch("huismus.core.auto_backups.safety_backup") as backup,
@@ -534,7 +534,7 @@ def test_an_app_that_cant_be_read_is_installed_as_before(found, monkeypatch):
     def unreadable(package):
         raise OSError("hdiutil failed")
 
-    monkeypatch.setattr(updates, "minimum_os", unreadable)
+    monkeypatch.setattr(updates.hooks, "minimum_os", unreadable)
     monkeypatch.setattr(updates, "this_macos", lambda: "14.6.1")
     updates.prepare()
 
@@ -689,8 +689,8 @@ def test_bijwerken_during_the_background_download_waits_for_it(found, monkeypatc
 
     handed = []
     monkeypatch.setattr(updates, "download", slow_download)
-    monkeypatch.setattr(updates, "minimum_os", read_minimum)
-    monkeypatch.setattr(updates, "installer", lambda *args: handed.append(args))
+    monkeypatch.setattr(updates.hooks, "minimum_os", read_minimum)
+    monkeypatch.setattr(updates.hooks, "installer", lambda *args: handed.append(args))
 
     background = threading.Thread(target=updates.prepare)
     background.start()
