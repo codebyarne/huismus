@@ -1361,6 +1361,17 @@ form > div > .settings-section .card-head { border-bottom: 0; padding-bottom: 0;
 .settings-list > li:first-child a { border-radius: var(--r-lg) var(--r-lg) 0 0; }
 .settings-list > li:last-child a { border-radius: 0 0 var(--r-lg) var(--r-lg); }
 .settings-list > li:only-child a { border-radius: var(--r-lg); }
+/* Reeksen per apparaat (#74): each device's series, its letter on a tile. The
+   rows wrap on a phone instead of cutting the numbers off. */
+.series-card { margin-top: var(--s-5); }
+.series-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--r-md); }
+.series-list > li { display: flex; align-items: center; gap: 14px; padding: var(--s-3) var(--s-4); }
+.series-list > li + li { border-top: 1px solid var(--border); }
+.series-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.series-name { font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
+.series-line { font-size: var(--fs-sm); color: var(--text-muted); overflow-wrap: anywhere; }
+.letter-tile { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: var(--r-md); background: var(--primary-soft); color: var(--primary-ink); font-family: var(--font-mono); font-weight: var(--fw-bold); }
+.letter-tile.is-main { background: var(--surface-2); color: var(--text-muted); }
 .settings-icon, .settings-chevron { color: var(--text-muted); flex: none; }
 .settings-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .settings-title { font-weight: var(--fw-semibold); }

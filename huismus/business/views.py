@@ -10,6 +10,7 @@ from django.views.decorators.http import require_POST
 
 from huismus.core import help
 from huismus.core.appearance import theme_of
+from huismus.devices.series import series_rows
 from huismus.documents.numbering import NumberingError, next_numbers_if_issued_today
 
 from . import smtp, topics
@@ -79,9 +80,12 @@ def topic_page(request, slug):
         # "Volgende als je vandaag uitgeeft: ..." under the number formats,
         # from the saved settings.
         # A rejected form has already changed instance; load it afresh.
-        next_numbers = next_numbers_if_issued_today(Settings.load())
+        saved = Settings.load()
+        next_numbers = next_numbers_if_issued_today(saved)
         context["next_invoice_number"] = next_numbers["invoice"]
         context["next_quote_number"] = next_numbers["quote"]
+        # "Reeksen per apparaat" (issue #74), once there is another device.
+        context["series_rows"] = series_rows(saved)
     elif slug == "mailen":
         context["smtp_password_set"] = bool(smtp.password())
         context["smtp_configured"] = smtp.is_configured(instance)

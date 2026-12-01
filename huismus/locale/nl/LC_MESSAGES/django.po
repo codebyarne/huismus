@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 20:15+0100\n"
+"POT-Creation-Date: 2026-12-02 00:31+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -813,6 +813,12 @@ msgstr ""
 msgid ""
 "Dit formaat klopt niet. Gebruik {year} voor het jaar en {seq:04d} voor het "
 "volgnummer."
+msgstr ""
+
+#, python-format
+msgid ""
+"Een nummer dat met %(prefix)s begint, is van je %(name)s. Laat het formaat "
+"anders beginnen."
 msgstr ""
 
 #, python-brace-format
@@ -2545,8 +2551,8 @@ msgid "Importeren uit andere pakketten en uit Excel"
 msgstr ""
 
 msgid ""
-"Met het sjabloon, en een handleiding voor Rompslomp, Tellow, e-"
-"Boekhouden.nl, Jortt, Exact Online, SnelStart, MoneyMonk en Excel."
+"Met het sjabloon, en een handleiding voor Rompslomp, Tellow, e-Boekhouden."
+"nl, Jortt, Exact Online, SnelStart, MoneyMonk en Excel."
 msgstr ""
 
 msgid "Auditfile voor je boekhouder"
@@ -2925,6 +2931,7 @@ msgstr ""
 msgid "Laag tarief"
 msgstr ""
 
+#, python-format
 msgid "0% of niet bij jou belast"
 msgstr ""
 
@@ -2944,6 +2951,70 @@ msgid "Verkoop"
 msgstr ""
 
 msgid "Inkoop"
+msgstr ""
+
+msgid "letter"
+msgstr ""
+
+msgid "gekoppeld op"
+msgstr ""
+
+msgid "ontkoppeld op"
+msgstr ""
+
+msgid "apparaat"
+msgstr ""
+
+msgid "apparaten"
+msgstr ""
+
+msgid "Huismus thuis"
+msgstr ""
+
+msgid "Alle reeksen"
+msgstr ""
+
+#, python-format
+msgid "%(letter)s van je %(name)s"
+msgstr ""
+
+#, python-format
+msgid ""
+"Nummers met een letter vooraan komen van een ander apparaat: %(devices)s."
+msgstr ""
+
+#, python-format
+msgid "Zonder letter · volgende factuur %(invoice)s · offerte %(quote)s"
+msgstr ""
+
+#, python-format
+msgid "Zonder letter · volgende factuur %(invoice)s"
+msgstr ""
+
+msgid "Zonder letter"
+msgstr ""
+
+#, python-format
+msgid "Volgende factuur %(invoice)s · offerte %(quote)s"
+msgstr ""
+
+#, python-format
+msgid "Volgende factuur %(invoice)s"
+msgstr ""
+
+#, python-format
+msgid "Laatste factuur %(invoice)s · offerte %(quote)s"
+msgstr ""
+
+#, python-format
+msgid "Laatste factuur %(invoice)s"
+msgstr ""
+
+#, python-format
+msgid "Laatste offerte %(quote)s"
+msgstr ""
+
+msgid "Nog geen nummers"
 msgstr ""
 
 msgid "Artikel toegevoegd."
@@ -3156,6 +3227,9 @@ msgid "De offerte is geldig tot {geldig_tot}."
 msgstr ""
 
 msgid "offerte"
+msgstr ""
+
+msgid "reeks"
 msgstr ""
 
 msgid "jaar"
@@ -3677,6 +3751,7 @@ msgstr ""
 msgid "Kies het btw-tarief."
 msgstr ""
 
+#, python-format
 msgid "Bij 0% of geen btw is het btw-bedrag € 0,00."
 msgstr ""
 
@@ -3758,6 +3833,7 @@ msgstr ""
 msgid "Bonnetje verwijderd."
 msgstr ""
 
+#, python-format
 msgid "0% of geen btw"
 msgstr ""
 
@@ -4735,6 +4811,7 @@ msgstr ""
 msgid "Omzet 1b laag tarief"
 msgstr ""
 
+#, python-format
 msgid "Omzet 1e 0% of niet bij jou belast"
 msgstr ""
 
@@ -4860,6 +4937,7 @@ msgstr ""
 msgid "Leveringen/diensten belast met laag tarief"
 msgstr ""
 
+#, python-format
 msgid "Leveringen/diensten belast met 0% of niet bij u belast"
 msgstr ""
 
@@ -5897,6 +5975,23 @@ msgid ""
 "{bedrag}, {naam} en {bedrijf}; bij een factuur en een herinnering ook "
 "{vervaldatum} en {betaallink}, bij een herinnering {openstaand}, bij een "
 "offerte {geldig_tot}."
+msgstr ""
+
+msgid "Reeksen per apparaat"
+msgstr ""
+
+msgid ""
+"Elk apparaat geeft zijn eigen nummers uit, zonder gaten. Een gekoppeld "
+"apparaat zet zijn letter vooraan, met hetzelfde formaat. Zo krijgt geen "
+"nummer ooit twee facturen."
+msgstr ""
+
+msgid "(dit apparaat)"
+msgstr ""
+
+msgid ""
+"Een letter wordt nooit opnieuw uitgedeeld, ook niet als je een apparaat "
+"ontkoppelt."
 msgstr ""
 
 #, python-format
@@ -7228,6 +7323,9 @@ msgid "Zoek op nummer of klant"
 msgstr ""
 
 msgid "Alle jaren"
+msgstr ""
+
+msgid "Reeks"
 msgstr ""
 
 #, python-format
@@ -10324,8 +10422,8 @@ msgstr ""
 
 msgid ""
 "Huismus wordt gemaakt in Nederland door Arne Krijnsen. Over de maker en wat "
-"die nog meer doet, lees je op <a href=\"https://"
-"www.arnekrijnsen.com\">arnekrijnsen.com</a>."
+"die nog meer doet, lees je op <a href=\"https://www.arnekrijnsen."
+"com\">arnekrijnsen.com</a>."
 msgstr ""
 
 #, python-format
