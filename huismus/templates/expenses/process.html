@@ -39,10 +39,10 @@ above the fields.{% endcomment %}
             {% csrf_token %}
             <input type="hidden" name="verwerken" value="1">
             <input type="hidden" name="klaar" value="{{ done }}">
-            <input type="file" name="file" accept="image/png,image/jpeg,image/heic,image/heif,.heic,.heif,application/pdf" aria-label="{% translate 'Bonnetje toevoegen' %}" data-autosubmit required>
+            <input type="file" name="file" accept="image/png,image/jpeg,image/heic,image/heif,.heic,.heif,application/pdf,.xml,application/xml,text/xml" aria-label="{% translate 'Bonnetje toevoegen' %}" data-autosubmit required>
             <span class="dz-icon"><svg class="i" aria-hidden="true"><use href="#upload"></use></svg></span>
             <strong class="small">{% translate "Sleep een bonnetje hierheen" %}</strong>
-            <span class="small">{% translate "of kies een bestand · JPG, PNG, HEIC, PDF" %}</span>
+            <span class="small">{% translate "of kies een bestand · JPG, PNG, HEIC, PDF of e-factuur (XML)" %}</span>
             <noscript><button type="submit" class="btn btn-sm" style="position:relative;z-index:1">{% translate "Bonnetje toevoegen" %}</button></noscript>
         </form>
         {% endif %}
@@ -67,6 +67,7 @@ above the fields.{% endcomment %}
             {% csrf_token %}
             <input type="hidden" name="klaar" value="{{ done }}">
             {% include "expenses/_fields.html" %}
+            {% if reverse_hint %}<div class="kor-note" id="{{ reverse_hint }}"><svg class="i" aria-hidden="true"><use href="#info"></use></svg><span>{% translate "Btw verlegd: op de e-factuur staat geen btw. Vul de btw in die je zelf aangeeft." %} <a href="{{ reverse_help_url }}">{% translate "Zo werkt het" %} →</a></span></div>{% endif %}
             <div class="row" style="justify-content:flex-end">
                 {% if skip_to %}<a class="btn btn-ghost" id="overslaan" href="{{ skip_to }}">{% translate "Overslaan" %}</a>{% endif %}
                 {% if expense %}<button class="btn btn-primary" type="submit" name="klopt" value="1">{% translate "Klopt" %}<span class="spinner"></span></button>
