@@ -22,12 +22,14 @@ def split(amount_cents: int, invoices: list[OpenInvoice]) -> list[tuple[OpenInvo
         raise ValueError("no invoice to pay")
     parts = []
     left = amount_cents
-    for invoice in invoices[:-1]:
-        if left <= invoice.outstanding_cents:
-            break
-        parts.append((invoice, invoice.outstanding_cents))
-        left -= invoice.outstanding_cents
-    # What is left goes onto the next one: all of it, less or more than is
-    # open there.
-    parts.append((invoices[len(parts)], left))
+    for invoice in invoices:
+        if left == 0:
+            break  # the money ran out: this one and the rest get nothing
+        pay = min(left, invoice.outstanding_cents)
+        parts.append((invoice, pay))
+        left -= pay
+    if left:
+        # More than is open on all of them: the extra goes onto the last.
+        last, paid = parts[-1]
+        parts[-1] = (last, paid + left)
     return parts

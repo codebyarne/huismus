@@ -173,3 +173,14 @@ def test_a_short_number_among_them_makes_it_a_proposal_when_the_sum_fits():
 def test_one_invoice_found_has_it_in_invoices_too():
     result = match(_line(121000, "Factuur 2026-015"), OPEN)
     assert result.invoices == (KORST,)
+
+
+def test_a_real_number_and_a_short_one_whose_sum_does_not_fit_stay_as_before():
+    # The short number may be a date ("15 nov"): no hint about several
+    # invoices, never sure, the named invoices first to choose from, as
+    # before #255. Only when the sum of all named fits is it a proposal.
+    short = OpenInvoice(pk=8, number="15", outstanding_cents=500, names=(), ibans=())
+    for amount in (121000, 90000):
+        result = match(_line(amount, "Factuur 2026-015 van 15 nov"), [KORST, short])
+        assert (result.kind, result.several, result.several_numbers) == (CHOOSE, (), False)
+        assert set(result.candidates[:2]) == {KORST, short}

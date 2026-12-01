@@ -201,6 +201,8 @@ def _waiting_incoming(line, open_invoices, by_pk) -> tuple[str, Waiting]:
             choices.append(invoice)
     item = Waiting(line, choices, several_numbers=found.several_numbers)
     item.ticks = _ticks(line, found, open_invoices)
+    # A proposal for several wins over a stored one: what is open now
+    # decides, and a stored one can only be one of them.
     if found.several and found.kind in (SURE, LIKELY):
         # One transfer for several, exactly what is open on them together:
         # proposed (a short number), or booked by Huismus and undone, or
@@ -596,6 +598,17 @@ def confirm(request, pk):
         _link(request, line, line.proposed_expense)
     elif line.state == State.PROPOSED and line.proposed_document_id:
         _book(request, line, line.proposed_document)
+    elif line.state in (State.PROPOSED, State.OPEN) and not line.is_outgoing:
+        # A proposal for several stores no invoice (#255): ask matching
+        # again. The page's Bevestigen posts them to `book`; this is for an
+        # old form or another tab.
+        found = match(reading.as_statement_line(line), reading.open_invoices())
+        if found.several:
+            _book_several(
+                request, line, Document.objects.filter(pk__in=[i.pk for i in found.several])
+            )
+        else:
+            messages.error(request, _("Kies een factuur."))
     return _back_to_statement_of(request, line)
 
 
@@ -612,9 +625,10 @@ def book(request, pk):
             _link(request, line, expense)
         return _back_to_statement_of(request, line)
     # One from the list, or several ticked under Meer facturen tegelijk (#255).
-    pks = {pk for pk in request.POST.getlist("factuur") if pk.isdigit()}
+    given = request.POST.getlist("factuur")
+    pks = {pk for pk in given if pk.isdigit()}
     invoices = list(Document.objects.filter(pk__in=pks, kind="invoice", status="issued"))
-    if not invoices or len(invoices) != len(pks):
+    if not invoices or len(invoices) != len(set(given)):
         messages.error(request, _("Kies een factuur."))
     elif len(invoices) == 1:
         _book(request, line, invoices[0])
@@ -706,7 +720,7 @@ def undo(request, pk):
     elif len(several) > 1:
         # One transfer for several invoices (#255): from an invoice's page,
         # the others; from Bank, all of them.
-        here = request.POST.get("factuur", "")
+        here = request.POST.get("vanaf_factuur", "")
         others = [d.number for d in several if str(d.pk) != here]
         messages.success(
             request,
