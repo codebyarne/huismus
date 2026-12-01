@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Ties detect/parse/commit together into one Moneybird import run — the
-shared logic behind `manage.py import_moneybird` and, later (M5 step 7),
-the web upload page. SPEC.md section 7's pipeline: parse, link, validate,
+shared logic behind `manage.py import_moneybird` and the import page
+(imports.views). SPEC.md section 7's pipeline: parse, link, validate,
 dry-run report by default, commit.
 """
 

@@ -254,3 +254,14 @@ def test_titles_follow_the_default_language(client, mcp):
     settings.save()
     titles = {t["name"]: t["title"] for t in mcp("tools/list")["result"]["tools"]}
     assert titles["issue_document"] == "Issue invoice"
+
+
+def test_the_route_the_page_and_the_window_check_share_one_address():
+    """The desktop window's token check leaves exactly MCP_PATH alone
+    (core.desktop): if the route ever moved without it, the AI connection
+    would be refused in the desktop app."""
+    from django.urls import reverse
+
+    from huismus.core.desktop import MCP_PATH
+
+    assert reverse("mcp") == MCP_PATH

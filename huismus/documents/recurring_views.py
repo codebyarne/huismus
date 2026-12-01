@@ -7,13 +7,13 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
-from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 
 from huismus.documents.listing import contact_name
 
 from .forms import RecurringForm
+from .mailing import long_date
 from .models import Document, RecurringInvoice
 from .recurring import (
     RecurringError,
@@ -48,10 +48,6 @@ def make_drafts_and_say_so(request) -> None:
             )
             % {"count": len(made)},
         )
-
-
-def _date(value) -> str:
-    return date_format(value, "j F Y")
 
 
 def start_form(invoice) -> RecurringForm:
@@ -97,7 +93,7 @@ def recurring_start(request, pk):
     messages.success(
         request,
         _("Deze factuur komt %(frequency)s terug. De volgende staat op %(date)s klaar als concept.")
-        % {"frequency": series.get_frequency_display(), "date": _date(series.next_date)},
+        % {"frequency": series.get_frequency_display(), "date": long_date(series.next_date)},
     )
     return redirect("documents:edit", pk=invoice.pk)
 
@@ -141,7 +137,7 @@ def recurring_detail(request, pk):
             messages.success(
                 request,
                 _("Opgeslagen. De volgende factuur staat op %(date)s klaar als concept.")
-                % {"date": _date(series.next_date)},
+                % {"date": long_date(series.next_date)},
             )
             return redirect("documents:recurring_detail", pk=series.pk)
     else:

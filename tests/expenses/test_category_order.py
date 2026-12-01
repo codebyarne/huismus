@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Huismus contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Issue #427: categories in order by dragging, or with the arrows.
 
 Without JS an arrow is a plain POST (category_move); with JS a drag or an

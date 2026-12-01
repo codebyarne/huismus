@@ -70,12 +70,8 @@ def planned_on(document: Document) -> datetime.date | None:
 def latest_in_series(series: RecurringInvoice) -> Document:
     """The invoice the next draft copies: the newest one still there. The
     invoice the series started from is issued and never deleted, so there
-    always is one."""
-    return (
-        Document.objects.filter(recurring_links__series=series)
-        .order_by("-created_at", "-pk")
-        .first()
-    )
+    always is one; Document.DoesNotExist if that ever fails."""
+    return Document.objects.filter(recurring_links__series=series).latest("created_at", "pk")
 
 
 def start_series(invoice: Document, frequency: str, next_date: datetime.date) -> RecurringInvoice:
