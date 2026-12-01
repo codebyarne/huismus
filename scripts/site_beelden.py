@@ -111,7 +111,7 @@ def _prepare(work: Path) -> tuple[Path, Path, Path, Path]:
     env = _env(administration, releases)
     _manage(env, "demo_data", "--yes", "--site")
     # No "Huismus is bijgewerkt naar …" on the overview: it dates the picture.
-    _manage(env, "shell", "-c", "from huismus.core import updates; updates.seen()")
+    _manage(env, "shell", "-c", "from huismus.core import updates; updates.mark_seen()")
     # A backup folder with a backup in it, as after the first day.
     _manage(
         env,
