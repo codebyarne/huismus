@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Voorbeelden on the site (issue #309): docs/site/voorbeelden/, made by
-scripts/site_voorbeelden.py, and the page huismus/core/site.py builds.
+scripts/site_voorbeelden.py, and the page huismus/website/pages.py builds.
 
 The page says the invoice with VAT has every detail the Belastingdienst
 asks for; test_the_invoice_with_vat_has_every_required_detail keeps that
@@ -21,9 +21,10 @@ from django.conf import settings
 from django.core.management import call_command
 from PIL import Image
 
-from huismus.core import help, site
-from huismus.core import site_examples as names
+from huismus.core import help
 from huismus.documents.totals import LineInput, compute_totals
+from huismus.website import examples as names
+from huismus.website import pages
 from scripts import site_voorbeelden
 
 FOLDER = names.EXAMPLES_DIR
@@ -266,7 +267,7 @@ def test_excel_has_no_macros_and_no_locked_sheet():
         assert not openpyxl.load_workbook(path).active.protection.sheet
 
 
-# --- The page on the site.
+# --- The page on the pages.
 
 
 @pytest.fixture(scope="module")
@@ -277,7 +278,7 @@ def out(tmp_path_factory):
 
 
 def _page(out, language) -> str:
-    return (out / site.examples_url(language).strip("/") / "index.html").read_text()
+    return (out / pages.examples_url(language).strip("/") / "index.html").read_text()
 
 
 @pytest.mark.parametrize("language", help.LANGUAGES)
@@ -285,16 +286,16 @@ def test_the_page_offers_every_example_in_its_own_language(out, language):
     html = _page(out, language)
     for example in names.EXAMPLES:
         for format in (*names.FORMATS, names.PREVIEW_FORMAT):
-            address = site.EXAMPLE_FILES_URL + names.file_name(example, language, format)
+            address = pages.EXAMPLE_FILES_URL + names.file_name(example, language, format)
             assert f'"{address}"' in html
             assert (out / address.strip("/")).is_file()
     other = "en" if language == "nl" else "nl"
     assert names.file_name(names.QUOTE, other, "pdf") not in html
-    assert f'href="{site.examples_url(other)}" hreflang="{other}"' in html
+    assert f'href="{pages.examples_url(other)}" hreflang="{other}"' in html
 
 
 def test_the_site_carries_one_copy_of_every_file_and_nothing_else(out):
-    folder = out / site.EXAMPLE_FILES_URL.strip("/")
+    folder = out / pages.EXAMPLE_FILES_URL.strip("/")
     assert {path.name for path in folder.iterdir()} == {path.name for path in names.files()}
 
 
@@ -314,10 +315,10 @@ def test_every_download_and_picture_says_what_it_is(out, language):
 def test_every_link_on_the_page_lands_on_a_page(out, language):
     html = _page(out, language)
     links = [link for link in re.findall(r'href="(/[^"#?]*)', html) if link.endswith("/")]
-    assert site.guides_url(language, "factuureisen") in links
-    assert site.guides_url(language, "kor") in links
-    assert site.help_url(language, "facturen") in links
-    assert site.help_url(language, "offertes") in links
+    assert pages.guides_url(language, "factuureisen") in links
+    assert pages.guides_url(language, "kor") in links
+    assert pages.help_url(language, "facturen") in links
+    assert pages.help_url(language, "offertes") in links
     for link in links:
         assert (out / link.strip("/") / "index.html").exists(), link
 
@@ -332,19 +333,19 @@ def test_the_english_page_is_in_english(out):
 
 @pytest.mark.parametrize("language", help.LANGUAGES)
 def test_the_foot_uitleg_and_the_invoice_page_link_to_it_but_the_menu_does_not(out, language):
-    address = site.examples_url(language)
-    home = (out / site.home_url(language).strip("/") / "index.html").read_text()
+    address = pages.examples_url(language)
+    home = (out / pages.home_url(language).strip("/") / "index.html").read_text()
     menu = home[home.index('<nav class="site-nav"') : home.index("</nav>")]
     foot = home[home.index('<nav class="foot-nav"') :]
     assert f'href="{address}"' in foot and f'href="{address}"' not in menu
-    for page in (site.guides_url(language), site.guides_url(language, "factuureisen")):
+    for page in (pages.guides_url(language), pages.guides_url(language, "factuureisen")):
         assert f'href="{address}"' in (out / page.strip("/") / "index.html").read_text(), page
 
 
 def test_a_search_engine_and_an_ai_assistant_find_the_page(out):
     sitemap, llms = (out / "sitemap.xml").read_text(), (out / "llms.txt").read_text()
     for language in help.LANGUAGES:
-        address = f"https://{site.DOMAIN}{site.examples_url(language)}"
+        address = f"https://{pages.DOMAIN}{pages.examples_url(language)}"
         assert f"<loc>{address}</loc>" in sitemap
         assert f"]({address}): " in llms
     assert "[Examples to download]" in llms and "[Voorbeelden om te downloaden]" in llms
@@ -352,8 +353,8 @@ def test_a_search_engine_and_an_ai_assistant_find_the_page(out):
 
 def test_the_site_is_built_without_the_packages_that_make_the_examples():
     """.github/workflows/pages.yml installs no dev packages."""
-    for module in ("site.py", "site_examples.py", "guides.py"):
-        source = (Path(settings.BASE_DIR) / "huismus" / "core" / module).read_text()
+    for module in ("website/pages.py", "website/examples.py", "core/guides.py"):
+        source = (Path(settings.BASE_DIR) / "huismus" / module).read_text()
         imported = re.findall(r"^\s*(?:from|import) ([\w.]+)", source, re.M)
         assert not {"docx", "xlsxwriter", "pypdfium2", "scripts"} & set(imported), module
 

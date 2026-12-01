@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Huismus next to other bookkeeping packages, for the comparison on Functies
-(huismus/core/site.py, the owner, 2026-12-01).
+(huismus/website/pages.py, the owner, 2026-12-01).
 
 Per package the cheapest plan that invoices, keeps receipts and gives the VAT
 return, as that package's own site said it on CHECKED. Where a site did not

@@ -73,7 +73,7 @@ hupje met een vleugelslag. Alleen CSS, en niet voor wie minder beweging vraagt.
 - De teksten van `../ronde-7/site-prompt.md`, met de Engelse erbij.
 - De vijf foto's van `../ronde-7/fotos/`. Niemand op de foto's is een gebruiker.
 - Het functieoverzicht met maand en jaar, uit één lijst voor de homepage en Functies
-  (`huismus/core/site_features.py`).
+  (`huismus/website/features.py`).
 
 ## Wat anders is in "Helder"
 

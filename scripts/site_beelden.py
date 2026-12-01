@@ -1,13 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Takes the pictures for the Huismus site (huismus/core/site.py), run by
+"""Takes the pictures for the Huismus site (huismus/website/pages.py), run by
 scripts/site-beelden.sh:
 
     site_beelden.py <folder>
 
 Writes <name>.<nl|en>.<light|dark>.webp for every name in site.MEDIA: a
 screenshot, or a short animation (an animated WebP plays like a GIF, without
-JS, and is far smaller). tests/core/test_site.py checks that all are there.
+JS, and is far smaller). tests/website/test.py checks that all are there.
 
 It also makes the picture a shared link shows (delen.<nl|en>.png: the logo,
 the headline and the overview on white, one designed plate) and, through
@@ -15,7 +15,7 @@ scripts/site_fotos.py, the photos with the app on the laptop's screen.
 
 Huismus runs as the desktop app does (HUISMUS_DESKTOP=true), in a temporary
 folder away from data/, on a small made-up administration
-(huismus/core/site_data.py), and on the same one without the KOR for the
+(huismus/website/data.py), and on the same one without the KOR for the
 VAT return and Verwerken. The animations issue invoices, so every round
 starts its own server on a fresh copy of that administration. The Moneybird
 import is filmed on an empty installation with the anonymised example export

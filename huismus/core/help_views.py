@@ -7,7 +7,7 @@ from django.http import Http404
 from django.shortcuts import render
 from django.utils.translation import get_language
 
-from . import feedback_views, help, site, updates
+from . import feedback_views, help, site_urls, updates
 
 
 @login_required
@@ -19,7 +19,7 @@ def index(request):
     return render(
         request,
         "core/help_index.html",
-        {"groups": groups, "features_url": site.features_overview_url(get_language())},
+        {"groups": groups, "features_url": site_urls.features_overview_url(get_language())},
     )
 
 

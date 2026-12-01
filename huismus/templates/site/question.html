@@ -7,7 +7,7 @@
 {% block main_class %}wrap site-narrow question-page{% endblock %}
 
 {% block content %}
-{% comment %}Stel een vraag (huismus/core/site_question.py, huismus-intern/besluiten.md, 2026-11-25): a plain HTML form, no JavaScript, that posts to Contact Form 7 on arnekrijnsen.com. The plugin there sends the visitor back to Verstuurd or Mislukt, this template with another state. The parts are those of the feedback panel in the app (_feedback_panel.html).{% endcomment %}
+{% comment %}Stel een vraag (huismus/website/question.py, huismus-intern/besluiten.md, 2026-11-25): a plain HTML form, no JavaScript, that posts to Contact Form 7 on arnekrijnsen.com. The plugin there sends the visitor back to Verstuurd or Mislukt, this template with another state. The parts are those of the feedback panel in the app (_feedback_panel.html).{% endcomment %}
 {% if state == "sent" %}
 <section class="card card-pad question-done" role="status">
     <span class="fb-vink" aria-hidden="true"><svg class="i i-lg"><use href="#check"></use></svg></span>
