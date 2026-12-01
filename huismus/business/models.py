@@ -5,15 +5,15 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
-from huismus.core import feedback
 from huismus.core.models import TimestampedModel
-from huismus.core.profile import LEGAL_ENTITY_CHOICES
 from huismus.core.validators import (
     validate_dutch_postal_code,
     validate_iban,
     validate_kvk_number,
     validate_payment_link,
 )
+
+from .choices import LEGAL_ENTITY_CHOICES, ORGANISATION_CHOICES, STATUS_CHOICES
 
 
 def logo_upload_to(instance, filename):
@@ -198,9 +198,9 @@ class Settings(TimestampedModel):
     # the legal form suggestion (business.legal_entity). And whether the
     # done page still asks.
     feedback_organisation = models.CharField(
-        _("organisatie"), max_length=20, choices=feedback.ORGANISATION_CHOICES, blank=True
+        _("organisatie"), max_length=20, choices=ORGANISATION_CHOICES, blank=True
     )
-    feedback_status = models.CharField(max_length=10, choices=feedback.STATUS_CHOICES, blank=True)
+    feedback_status = models.CharField(max_length=10, choices=STATUS_CHOICES, blank=True)
 
     # Instellingen › Menu (#260, SPEC.md principle 7): whether a whole
     # part is in the menu and under "Nieuw". A choice of the user, not a
