@@ -20,6 +20,7 @@ from huismus.bank.models import BankTransaction
 from huismus.bank.private_accounts import private_ibans
 from huismus.core import ordering
 from huismus.core.models import Attachment
+from huismus.core.query_params import LIST_PAGE_SIZE, int_param, shown_rows
 from huismus.core.sorting import chosen_sort, sort_headers
 from huismus.devices import identity as device_identity
 from huismus.reports import filing
@@ -33,17 +34,6 @@ from .forms import (
 from .models import Expense, ExpenseCategory, ExpenseLine
 from .receipts import sha256_of
 
-# How many expenses the list shows at first, and how many more each "Meer
-# laden" adds.
-LIST_PAGE_SIZE = 50
-
-
-def _int_param(request, name, default=None):
-    try:
-        return int(request.GET[name])
-    except (KeyError, ValueError):
-        return default
-
 
 @login_required
 def expense_list(request):
@@ -56,10 +46,10 @@ def expense_list(request):
     if request.GET.get("jaar") == "alle" or (to_check and "jaar" not in request.GET):
         year = None
     else:
-        year = _int_param(request, "jaar", this_year)
-    category_pk = _int_param(request, "categorie")
+        year = int_param(request.GET, "jaar", this_year)
+    category_pk = int_param(request.GET, "categorie")
     query = request.GET.get("q", "").strip()
-    shown = max(_int_param(request, "toon", LIST_PAGE_SIZE), LIST_PAGE_SIZE)
+    shown = shown_rows(request.GET, LIST_PAGE_SIZE)
 
     years_with_expenses = {d.year for d in Expense.objects.dates("date", "year")}
     years = sorted(years_with_expenses | {this_year}, reverse=True)
@@ -435,16 +425,9 @@ def receipt_upload(request, pk):
             messages.error(request, form.errors["file"][0])
     if request.POST.get("verwerken") and expense.needs_review:
         # From Verwerken ("Geen bonnetje bij deze uitgave."): back there.
-        done = _int_param_post(request, "klaar")
+        done = max(int_param(request.POST, "klaar", 0), 0)
         return redirect(batch.Item(batch.EXPENSE, expense.pk).url(done))
     return redirect("expenses:edit", pk=expense.pk)
-
-
-def _int_param_post(request, name) -> int:
-    try:
-        return max(int(request.POST.get(name, 0)), 0)
-    except ValueError:
-        return 0
 
 
 @login_required
@@ -498,7 +481,7 @@ def category_list(request):
         return _render_categories(request, new_form=form)
     editing = None
     if "bewerk" in request.GET:
-        editing = ExpenseCategory.objects.filter(pk=_int_param(request, "bewerk")).first()
+        editing = ExpenseCategory.objects.filter(pk=int_param(request.GET, "bewerk")).first()
     return _render_categories(request, editing=editing)
 
 

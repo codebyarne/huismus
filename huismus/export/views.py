@@ -11,6 +11,7 @@ from django.http import FileResponse
 from django.shortcuts import render
 
 from huismus.core import help
+from huismus.core.query_params import int_param
 
 from . import bundle
 
@@ -20,11 +21,8 @@ DOWNLOAD_COOKIE = "huismus_download"
 
 def _year(request) -> int | None:
     """?jaar=2025, or None for everything (also for anything else)."""
-    try:
-        year = int(request.GET.get("jaar", ""))
-    except ValueError:
-        return None
-    return year if year > 0 else None
+    year = int_param(request.GET, "jaar")
+    return year if year is not None and year > 0 else None
 
 
 @login_required

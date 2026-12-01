@@ -27,6 +27,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy, ngettext
 from django.views.decorators.http import require_POST
 
+from huismus.core.query_params import shown_rows
 from huismus.core.templatetags.money import money
 from huismus.documents.models import Document
 from huismus.expenses.models import Expense
@@ -240,9 +241,7 @@ def _unknown_view(request, unknown):
     tabs = bool(incoming and outgoing)
     side = request.GET.get("kant", "") if tabs else ""
     shown = {"bij": incoming, "af": outgoing}.get(side, unknown)
-    count = request.GET.get("toon", "")
-    # Never fewer than the first 20, whatever ?toon= says.
-    limit = max(int(count), SHOW_STEP) if count.isdigit() else SHOW_STEP
+    limit = shown_rows(request.GET, SHOW_STEP)
     return {
         "unknown": shown[:limit],
         "unknown_total": len(unknown),
