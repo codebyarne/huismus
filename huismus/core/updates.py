@@ -42,6 +42,7 @@ import sys
 import threading
 import tomllib
 import urllib.request
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -53,6 +54,40 @@ from . import background, status_files
 from .backup import UPDATE_STATUS_FILE_NAME
 
 logger = logging.getLogger("huismus.updates")
+
+
+@dataclass
+class DesktopHooks:
+    """What the desktop shell lends this module once its server runs
+    (desktop/app.py, App.boot, through connect_desktop()). All None outside
+    the packaged app (Docker, tests, the demo server): then install() says
+    updating only works in the app, and nothing is held back for macOS."""
+
+    # Takes the checked file, starts replacing the app and closes it, or
+    # raises UpdateError.
+    installer: Callable[[Path, str], None] | None = None
+    # Raises UpdateError when the app can't replace itself where it is, so
+    # no download or backup is spent on it.
+    precheck: Callable[[], None] | None = None
+    # The macOS a downloaded .dmg needs (LSMinimumSystemVersion), "" when it
+    # names none; only on a Mac. Set before the hourly thread's first
+    # prepare(); install() reads the package again anyway, so a minimum
+    # missed then is found before anything changes.
+    minimum_os: Callable[[Path], str] | None = None
+
+
+hooks = DesktopHooks()
+
+
+def connect_desktop(
+    *,
+    installer: Callable[[Path, str], None],
+    precheck: Callable[[], None],
+    minimum_os: Callable[[Path], str] | None = None,
+) -> None:
+    """The desktop shell's one call to make updating work in the app."""
+    hooks.installer, hooks.precheck, hooks.minimum_os = installer, precheck, minimum_os
+
 
 RELEASES_URL = "https://api.github.com/repos/codebyarne/huismus/releases"
 # The file a release carries for each platform (built by release.yml).
@@ -390,14 +425,6 @@ def being_downloaded() -> Release | None:
 
 # -- A newer macOS ------------------------------------------------------------
 
-# Set by the desktop shell on a Mac (desktop/app.py, App.boot): a function
-# that reads the oldest macOS a downloaded package opens on
-# (LSMinimumSystemVersion), "" when it names none. None on Windows, in
-# Docker and in tests: then nothing is held back. App.boot sets it before
-# the hourly thread's first prepare(); install() reads the package again
-# anyway, so a minimum missed then is found before anything changes.
-minimum_os = None
-
 
 def _read_minimum_os(package: Path) -> str:
     """The minimum from minimum_os, or "" when there is no reader or it
@@ -405,10 +432,10 @@ def _read_minimum_os(package: Path) -> str:
     the log (huismus-intern/besluiten.md, 2026-11-13): a .dmg that can't be
     mounted here can't be installed by desktop/updater.py either, and that
     script then opens the old app again."""
-    if minimum_os is None:
+    if hooks.minimum_os is None:
         return ""
     try:
-        return minimum_os(package) or ""
+        return hooks.minimum_os(package) or ""
     except Exception:
         logger.exception("Huismus kon niet lezen welke macOS %s nodig heeft", package)
         return ""
@@ -497,16 +524,6 @@ def turn_off() -> None:
 
 # -- Installing ---------------------------------------------------------------
 
-# Set by the desktop shell once its server runs (desktop/app.py, App.boot):
-# a function that takes the checked file, starts replacing the app and
-# closes it, or raises UpdateError. None outside the packaged app (on
-# Docker, in tests, on the demo server): then install() says updating only
-# works in the app.
-installer = None
-# Also set by the desktop shell: raises UpdateError when the app can't
-# replace itself where it is, so no download or backup is spent on it.
-precheck = None
-
 
 # One download at a time, with its macOS check: prepare() runs in the
 # background (the hourly look, "Nu zoeken") and "Bijwerken" may come while
@@ -583,10 +600,10 @@ def install(release: Release) -> None:
     nothing has changed."""
     from . import auto_backups
 
-    if installer is None:
+    if hooks.installer is None:
         raise UpdateError("no-installer")
-    if precheck is not None:
-        precheck()
+    if hooks.precheck is not None:
+        hooks.precheck()
     # After a download prepare() is busy with: that one, not a second
     # into the same file (BUGS-BY-HAND.md).
     with _one_download:
@@ -613,7 +630,7 @@ def install(release: Release) -> None:
         }
     )
     try:
-        installer(package, release.sha256)
+        hooks.installer(package, release.sha256)
     except Exception as error:
         # Nothing replaced: no update to look for at the next start.
         update_status(pending={})
@@ -633,7 +650,7 @@ def install_at_start() -> bool:
     tries again, and the overview's backup warning says what's wrong with
     the folder (huismus-intern/besluiten.md, 2026-11-04)."""
     release = ready_to_install()
-    if release is None or installer is None or by_store():
+    if release is None or hooks.installer is None or by_store():
         return False
     try:
         install(release)
