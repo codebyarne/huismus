@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 20:15+0100\n"
+"POT-Creation-Date: 2026-12-02 00:31+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -888,6 +888,12 @@ msgid ""
 msgstr ""
 "This format isn't valid. Use {year} for the year and {seq:04d} for the "
 "sequence number."
+
+#, python-format
+msgid ""
+"Een nummer dat met %(prefix)s begint, is van je %(name)s. Laat het formaat "
+"anders beginnen."
+msgstr "A number that starts with %(prefix)s belongs to your %(name)s. Start the format differently."
 
 #, python-brace-format
 msgid ""
@@ -2689,8 +2695,8 @@ msgid "Importeren uit andere pakketten en uit Excel"
 msgstr "Import from other bookkeeping apps and from Excel"
 
 msgid ""
-"Met het sjabloon, en een handleiding voor Rompslomp, Tellow, e-"
-"Boekhouden.nl, Jortt, Exact Online, SnelStart, MoneyMonk en Excel."
+"Met het sjabloon, en een handleiding voor Rompslomp, Tellow, e-Boekhouden."
+"nl, Jortt, Exact Online, SnelStart, MoneyMonk en Excel."
 msgstr ""
 "With the template, and a guide for Rompslomp, Tellow, e-Boekhouden.nl, "
 "Jortt, Exact Online, SnelStart, MoneyMonk and Excel."
@@ -3093,6 +3099,7 @@ msgstr "High rate"
 msgid "Laag tarief"
 msgstr "Low rate"
 
+#, python-format
 msgid "0% of niet bij jou belast"
 msgstr "0% or not taxed with you"
 
@@ -3113,6 +3120,70 @@ msgstr "Sales"
 
 msgid "Inkoop"
 msgstr "Purchases"
+
+msgid "letter"
+msgstr "letter"
+
+msgid "gekoppeld op"
+msgstr "linked on"
+
+msgid "ontkoppeld op"
+msgstr "unlinked on"
+
+msgid "apparaat"
+msgstr "device"
+
+msgid "apparaten"
+msgstr "devices"
+
+msgid "Huismus thuis"
+msgstr "Huismus at home"
+
+msgid "Alle reeksen"
+msgstr "All series"
+
+#, python-format
+msgid "%(letter)s van je %(name)s"
+msgstr "%(letter)s from your %(name)s"
+
+#, python-format
+msgid ""
+"Nummers met een letter vooraan komen van een ander apparaat: %(devices)s."
+msgstr "Numbers with a letter in front come from another device: %(devices)s."
+
+#, python-format
+msgid "Zonder letter · volgende factuur %(invoice)s · offerte %(quote)s"
+msgstr "No letter · next invoice %(invoice)s · quote %(quote)s"
+
+#, python-format
+msgid "Zonder letter · volgende factuur %(invoice)s"
+msgstr "No letter · next invoice %(invoice)s"
+
+msgid "Zonder letter"
+msgstr "No letter"
+
+#, python-format
+msgid "Volgende factuur %(invoice)s · offerte %(quote)s"
+msgstr "Next invoice %(invoice)s · quote %(quote)s"
+
+#, python-format
+msgid "Volgende factuur %(invoice)s"
+msgstr "Next invoice %(invoice)s"
+
+#, python-format
+msgid "Laatste factuur %(invoice)s · offerte %(quote)s"
+msgstr "Last invoice %(invoice)s · quote %(quote)s"
+
+#, python-format
+msgid "Laatste factuur %(invoice)s"
+msgstr "Last invoice %(invoice)s"
+
+#, python-format
+msgid "Laatste offerte %(quote)s"
+msgstr "Last quote %(quote)s"
+
+msgid "Nog geen nummers"
+msgstr "No numbers yet"
 
 msgid "Artikel toegevoegd."
 msgstr "Product added."
@@ -3335,6 +3406,9 @@ msgstr "The quote is valid until {geldig_tot}."
 
 msgid "offerte"
 msgstr "quote"
+
+msgid "reeks"
+msgstr "series"
 
 msgid "jaar"
 msgstr "year"
@@ -3885,6 +3959,7 @@ msgstr "Fill in the VAT amount. No VAT paid? Then fill in 0."
 msgid "Kies het btw-tarief."
 msgstr "Choose the VAT rate."
 
+#, python-format
 msgid "Bij 0% of geen btw is het btw-bedrag € 0,00."
 msgstr "With 0% or no VAT, the VAT amount is € 0.00."
 
@@ -3969,6 +4044,7 @@ msgstr "Saved. Huismus picks up new receipts from %(place)s by itself."
 msgid "Bonnetje verwijderd."
 msgstr "Receipt deleted."
 
+#, python-format
 msgid "0% of geen btw"
 msgstr "0% or no VAT"
 
@@ -5069,6 +5145,7 @@ msgstr "Revenue 1a high rate"
 msgid "Omzet 1b laag tarief"
 msgstr "Revenue 1b low rate"
 
+#, python-format
 msgid "Omzet 1e 0% of niet bij jou belast"
 msgstr "Revenue 1e 0% or not taxed with you"
 
@@ -5194,6 +5271,7 @@ msgstr "Supplies/services subject to the high VAT rate"
 msgid "Leveringen/diensten belast met laag tarief"
 msgstr "Supplies/services subject to the low VAT rate"
 
+#, python-format
 msgid "Leveringen/diensten belast met 0% of niet bij u belast"
 msgstr "Supplies/services taxed at 0% or not taxed to you"
 
@@ -6326,6 +6404,23 @@ msgstr ""
 "empty and Huismus uses its own text. Placeholders: {nummer}, {bedrag}, "
 "{naam} and {bedrijf}; for an invoice and a reminder also {vervaldatum} and "
 "{betaallink}, for a reminder {openstaand}, for a quote {geldig_tot}."
+
+msgid "Reeksen per apparaat"
+msgstr "Series per device"
+
+msgid ""
+"Elk apparaat geeft zijn eigen nummers uit, zonder gaten. Een gekoppeld "
+"apparaat zet zijn letter vooraan, met hetzelfde formaat. Zo krijgt geen "
+"nummer ooit twee facturen."
+msgstr "Each device gives out its own numbers, without gaps. A linked device puts its letter in front, with the same format. So no number ever goes on two invoices."
+
+msgid "(dit apparaat)"
+msgstr "(this device)"
+
+msgid ""
+"Een letter wordt nooit opnieuw uitgedeeld, ook niet als je een apparaat "
+"ontkoppelt."
+msgstr "A letter is never given out again, not even when you unlink a device."
 
 #, python-format
 msgid "%(counter)s veld heeft aandacht nodig"
@@ -7762,6 +7857,9 @@ msgstr "Search by number or customer"
 
 msgid "Alle jaren"
 msgstr "All years"
+
+msgid "Reeks"
+msgstr "Series"
 
 #, python-format
 msgid "%(shown)s van %(total)s factuur"
@@ -11230,8 +11328,8 @@ msgid ""
 "href=\"mailto:hallo@mijnhuismus.nl\">hallo@mijnhuismus.nl</a>."
 msgstr ""
 "Your question wasn't sent. Go back with your browser's back button and try "
-"again later. Still not working? Email <a "
-"href=\"mailto:hallo@mijnhuismus.nl\">hallo@mijnhuismus.nl</a>."
+"again later. Still not working? Email <a href=\"mailto:hallo@mijnhuismus."
+"nl\">hallo@mijnhuismus.nl</a>."
 
 msgid "Vragen over Huismus: installeren, overstappen, hoe iets werkt."
 msgstr "Questions about Huismus: installing, switching, how something works."
@@ -11346,12 +11444,12 @@ msgstr "Who makes Huismus"
 
 msgid ""
 "Huismus wordt gemaakt in Nederland door Arne Krijnsen. Over de maker en wat "
-"die nog meer doet, lees je op <a href=\"https://"
-"www.arnekrijnsen.com\">arnekrijnsen.com</a>."
+"die nog meer doet, lees je op <a href=\"https://www.arnekrijnsen."
+"com\">arnekrijnsen.com</a>."
 msgstr ""
 "Huismus is made in the Netherlands by Arne Krijnsen. You can read about him "
-"and his other work on <a href=\"https://"
-"www.arnekrijnsen.com\">arnekrijnsen.com</a>."
+"and his other work on <a href=\"https://www.arnekrijnsen.com\">arnekrijnsen."
+"com</a>."
 
 #~ msgid ""
 #~ "Back-ups rechtstreeks naar Google Drive en OneDrive, ook zonder hun app "
@@ -11686,10 +11784,6 @@ msgstr ""
 #~ "At the first start, choose <strong>Try with sample data</strong>. Huismus "
 #~ "fills itself with nine years of made-up records, and one button empties "
 #~ "it again."
-
-#, python-format
-#~ msgid "Meer over: %(name)s"
-#~ msgstr "More about: %(name)s"
 
 #~ msgid "Een tekstschrijver schrijft aan een bureau bij het raam."
 #~ msgstr "A copywriter writes at a desk by the window."
@@ -12232,9 +12326,6 @@ msgstr ""
 
 #~ msgid "Download de <strong>PDF's</strong> van je facturen als zip."
 #~ msgstr "Download the <strong>PDFs</strong> of your invoices as a zip."
-
-#~ msgid "Ontkoppeld."
-#~ msgstr "Disconnected."
 
 #, python-format
 #~ msgid "Het logo mag maximaal %(max_mb)s MB zijn."

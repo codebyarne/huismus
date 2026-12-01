@@ -18,6 +18,7 @@ from huismus.business.models import Settings
 from huismus.contacts.models import Contact
 from huismus.core.sorting import chosen_sort, sort_headers, sorted_rows
 from huismus.core.templatetags.money import euros
+from huismus.devices.series import ALL_SERIES, other_devices_sentence, series_filter
 from huismus.reports import filing
 
 from . import ubl
@@ -99,8 +100,9 @@ def document_list(request):
 
     Query parameters (all optional): tab (a slug from INVOICE_TABS), q
     (search), jaar (a year; default and "alle": every year, so an imported
-    history is all there) and toon (how many rows to show). Drafts have no
-    issue date yet and show in every year.
+    history is all there), reeks (a device's letter, once there is another
+    device: devices.series; default "alle") and toon (how many rows to
+    show). Drafts have no issue date yet and show in every year.
     """
     make_drafts_and_say_so(request)
     this_year = timezone.localdate().year
@@ -123,13 +125,21 @@ def document_list(request):
         .order_by(Case(When(status="draft", then=0), default=1), "-issue_date", "-number")
     )
 
-    found = [d for d in invoices if matches_search(d, query)]
+    series = series_filter(request.GET.get("reeks"))
+    found = [d for d in invoices if matches_search(d, query) and series.keeps(d)]
     rows = grouped([d for d in found if in_tab(d, tab)])
     sort = chosen_sort(request, INVOICE_SORT_KEYS)
     rows = sorted_rows(rows, sort, INVOICE_SORT_KEYS)
 
     def list_url(**changes):
-        params = {"tab": tab, "q": query, "jaar": year or "alle", "sorteer": sort, **changes}
+        params = {
+            "tab": tab,
+            "q": query,
+            "jaar": year or "alle",
+            "reeks": series.chosen,
+            "sorteer": sort,
+            **changes,
+        }
         return "?" + urlencode({k: v for k, v in params.items() if v})
 
     tabs = [
@@ -153,6 +163,9 @@ def document_list(request):
             "query": query,
             "year": year,
             "years": years,
+            "number_series": series,
+            "all_series": ALL_SERIES,
+            "other_devices_sentence": other_devices_sentence() if series.choices else "",
             "has_any": Document.objects.filter(kind__in=["invoice", "credit_note"]).exists(),
             "has_recurring": RecurringInvoice.objects.exists(),
             "has_articles": Article.objects.exists(),
@@ -899,16 +912,17 @@ def quote_list(request):
     tab_slugs = [slug for slug, _label in QUOTE_TABS]
     tab = request.GET.get("tab") if request.GET.get("tab") in tab_slugs else tab_slugs[0]
     query = request.GET.get("q", "").strip()
+    series = series_filter(request.GET.get("reeks"))
     quotes = Document.objects.filter(kind="quote").select_related("contact")
     quotes = quotes.order_by(Case(When(status="draft", then=0), default=1), "-issue_date", "-pk")
-    found = [q for q in quotes if matches_search(q, query)]
+    found = [q for q in quotes if matches_search(q, query) and series.keeps(q)]
     today = timezone.localdate()
     sort = chosen_sort(request, QUOTE_SORT_KEYS)
     shown = sorted_rows([q for q in found if in_quote_tab(q, tab)], sort, QUOTE_SORT_KEYS)
     rows = [(q, expiry_hint(q, today=today)) for q in shown]
 
     def list_url(**changes):
-        params = {"tab": tab, "q": query, "sorteer": sort, **changes}
+        params = {"tab": tab, "q": query, "reeks": series.chosen, "sorteer": sort, **changes}
         return "?" + urlencode({k: v for k, v in params.items() if v})
 
     tabs = [
@@ -928,6 +942,9 @@ def quote_list(request):
             "tabs": tabs,
             "tab": tab,
             "query": query,
+            "number_series": series,
+            "all_series": ALL_SERIES,
+            "other_devices_sentence": other_devices_sentence() if series.choices else "",
             "has_any": Document.objects.filter(kind="quote").exists(),
             "has_articles": Article.objects.exists(),
             "sort": sort_headers(sort, QUOTE_SORT_KEYS, lambda value: list_url(sorteer=value)),
