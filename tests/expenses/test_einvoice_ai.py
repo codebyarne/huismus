@@ -29,6 +29,6 @@ def test_the_assistant_neither_lists_nor_reads_an_xml():
 
 def test_reading_never_sends_an_xml():
     receipt = _xml_in_tray()
-    assert not reading.waiting().exists()
+    assert not reading.receipts_to_read().exists()
     with pytest.raises(receipts.Unreadable):
         receipts.read(receipt)

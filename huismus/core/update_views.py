@@ -94,8 +94,8 @@ def page(request):
             "version": updates.current_version(),
             "release": release,
             "whats_new_url": _whats_new_url(),
-            "waiting": updates.waiting() is not None,
-            "downloading": updates.downloading() is not None,
+            "waiting": updates.ready_to_install() is not None,
+            "downloading": updates.being_downloaded() is not None,
             # A newer macOS needed (issue #155): then no button.
             "needs_macos": updates.needs_macos_label(),
             "this_macos": updates.this_macos(),

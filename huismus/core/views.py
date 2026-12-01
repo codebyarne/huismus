@@ -132,7 +132,7 @@ def _updated_to(first_time: bool) -> str:
     2026-11-12). A GET that writes, on purpose: like the toasts, the
     overview is where a notice is used up."""
     if first_time or sample_data.in_use():
-        updates.seen()
+        updates.mark_seen()
         return ""
     return updates.updated_to()
 
@@ -152,8 +152,8 @@ def _update_notices(request) -> dict:
         updates.update_status(not_installed="")
     return {
         "new_release": updates.available(),
-        "release_waiting": updates.waiting(),
-        "release_downloading": updates.downloading(),
+        "release_waiting": updates.ready_to_install(),
+        "release_downloading": updates.being_downloaded(),
         "release_needs_macos": updates.needs_macos_label(),
     }
 
@@ -163,7 +163,7 @@ def _update_notices(request) -> dict:
 def updated_seen(request):
     """The close button of "Huismus is bijgewerkt" on the overview. With
     HTMX only the notice goes; without JS, back to the overview."""
-    updates.seen()
+    updates.mark_seen()
     if request.headers.get("HX-Request"):
         return HttpResponse()
     return redirect("home")
