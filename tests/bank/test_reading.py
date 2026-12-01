@@ -455,3 +455,116 @@ def test_reading_a_private_line_again_keeps_it_private():
     reading.mark_private(BankTransaction.objects.get())
     _read(data, name="opnieuw.xml")
     assert BankTransaction.objects.get().state == State.PRIVATE
+
+
+# One transfer for several invoices (#255).
+
+
+def test_booking_a_line_on_several_invoices_pays_each_oldest_first():
+    first = _invoice(121000)
+    second = _invoice(60500)
+    _read(_camt(("1500.00", "Iemand", "twee facturen")))
+    line = BankTransaction.objects.get()
+
+    reading.book_several(line, [second, first])
+
+    line.refresh_from_db()
+    assert line.state == State.CONFIRMED
+    assert line.payment is None
+    paid = {p.document_id: p.amount_cents for p in line.invoice_payments}
+    assert paid == {first.pk: 121000, second.pk: 29000}
+    assert all(p.method == "Overboeking" for p in line.invoice_payments)
+    assert all(p.paid_on == date(2026, 11, 14) for p in line.invoice_payments)
+    assert Document.objects.get(pk=first.pk).payment_state == "paid"
+    assert Document.objects.get(pk=second.pk).payment_state == "partial"
+
+
+def test_an_invoice_the_money_does_not_reach_gets_no_payment():
+    first = _invoice(121000)
+    second = _invoice(60500)
+    _read(_camt(("1000.00", "Iemand", "deel")))
+    line = BankTransaction.objects.get()
+
+    reading.book_several(line, [first, second])
+
+    assert [(p.document_id, p.amount_cents) for p in Payment.objects.all()] == [(first.pk, 100000)]
+
+
+def test_undo_of_several_invoices_removes_every_payment():
+    first = _invoice(121000)
+    second = _invoice(60500)
+    _read(_camt(("1815.00", "Iemand", "twee")))
+    line = BankTransaction.objects.get()
+    reading.book_several(line, [first, second])
+    line.refresh_from_db()
+    assert line.can_undo
+
+    reading.undo(line)
+
+    line.refresh_from_db()
+    assert not Payment.objects.exists()
+    assert line.state == State.OPEN
+    assert line.invoice_payments == []
+    # The oldest of them comes first again.
+    assert line.proposed_document == first
+
+
+def test_booking_several_twice_or_after_one_is_refused():
+    first = _invoice(121000)
+    second = _invoice(60500)
+    _read(_camt(("1815.00", "Iemand", "twee")))
+    line = BankTransaction.objects.get()
+    reading.book_several(line, [first, second])
+    with pytest.raises(ValueError):
+        reading.book_several(line, [first, second])
+    with pytest.raises(ValueError):
+        reading.book(line, first)
+    assert Payment.objects.count() == 2
+
+
+def test_booking_several_on_a_paid_or_draft_invoice_is_refused():
+    paid = _invoice(121000)
+    Payment.objects.create(document=paid, paid_on=date(2026, 11, 1), amount_cents=121000)
+    other = _invoice(60500)
+    draft = Document.objects.create(kind="invoice", status="draft")
+    _read(_camt(("605.00", "Iemand", "x")))
+    line = BankTransaction.objects.get()
+    with pytest.raises(ValueError):
+        reading.book_several(line, [paid, other])
+    with pytest.raises(ValueError):
+        reading.book_several(line, [draft, other])
+    assert Payment.objects.count() == 1
+
+
+def test_a_payment_of_a_split_line_is_not_found_again_as_already_booked():
+    first = _invoice(121000, company="Studio Noord")
+    second = _invoice(60500, company="Studio Noord")
+    _read(_camt(("1815.00", "Studio Noord", "twee")))
+    reading.book_several(BankTransaction.objects.get(), [first, second])
+    part = Payment.objects.get(document=second)
+    assert part.bank_line == BankTransaction.objects.get()
+
+    # A second line of 605,00 from the same customer is not that payment.
+    _read(_camt(("605.00", "Studio Noord", "nog een")))
+    assert BankTransaction.objects.filter(state=State.ALREADY_BOOKED).count() == 0
+
+
+def test_a_transfer_naming_several_invoices_with_their_sum_is_booked_by_huismus():
+    first = _invoice(121000)
+    second = _invoice(60500)
+    result = _read(_camt(("1815.00", "Klant", f"Facturen {first.number} en {second.number}")))
+
+    line = BankTransaction.objects.get()
+    assert line.state == State.BOOKED
+    assert result.booked == [line]
+    paid = {p.document_id: p.amount_cents for p in line.invoice_payments}
+    assert paid == {first.pk: 121000, second.pk: 60500}
+
+
+def test_several_invoices_with_another_amount_wait_and_book_nothing():
+    first = _invoice(121000)
+    second = _invoice(60500)
+    result = _read(_camt(("1500.00", "Klant", f"Facturen {first.number} en {second.number}")))
+
+    assert not Payment.objects.exists()
+    assert result.open == [BankTransaction.objects.get()]

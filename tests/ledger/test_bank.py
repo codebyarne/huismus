@@ -112,6 +112,27 @@ def test_a_payment_from_a_line_goes_through_the_suspense_account():
     assert accounts.BANK not in totals
 
 
+def test_the_payments_of_one_transfer_for_several_invoices_go_through_the_suspense_account():
+    # #255: one line, a payment per invoice, each through the suspense account.
+    from huismus.bank.models import SplitPayment
+
+    first = _invoice(issue_date="2026-01-02", lines=((1, 10000, 2100),))
+    second = _invoice(issue_date="2026-01-03", lines=((1, 5000, 2100),))
+    line = _line(_statement(), date(2026, 1, 9), 18150, state=State.BOOKED)
+    for invoice, cents in ((first, 12100), (second, 6050)):
+        payment = Payment.objects.create(
+            document=invoice, paid_on=date(2026, 1, 9), amount_cents=cents
+        )
+        SplitPayment.objects.create(line=line, payment=payment)
+
+    totals = _all()
+
+    assert totals["1201"] == 18150
+    assert totals.get(accounts.BANK_SUSPENSE, 0) == 0
+    assert totals[accounts.DEBTORS] == 0
+    assert accounts.BANK not in totals
+
+
 def test_a_payment_without_a_line_stays_on_bank_without_an_iban():
     invoice = _invoice(issue_date="2026-01-02", lines=((1, 10000, 2100),))
     Payment.objects.create(document=invoice, paid_on=date(2026, 1, 9), amount_cents=12100)

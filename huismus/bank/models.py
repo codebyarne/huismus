@@ -147,13 +147,52 @@ class BankTransaction(TimestampedModel):
         return self.state == self.State.PRIVATE
 
     @property
+    def invoice_payments(self) -> list[Payment]:
+        """The payments booked from or found for this line: its one payment,
+        or one per invoice of a transfer for several (#255)."""
+        if self.payment_id is not None:
+            return [self.payment]
+        if self.pk is None:
+            return []
+        return [split.payment for split in self.split_payments.select_related("payment__document")]
+
+    @property
     def can_undo(self) -> bool:
         """Booked from this line, by Huismus or by the user: a payment that
         was there before the statement is never taken back."""
         if self.is_private:
             return True
-        linked = self.payment_id is not None or self.expense_id is not None
+        linked = self.expense_id is not None or bool(self.invoice_payments)
         return linked and self.state in (self.State.BOOKED, self.State.CONFIRMED)
+
+
+class SplitPayment(TimestampedModel):
+    """One payment of a transfer for several invoices (#255): the line
+    pays each of them with its own ordinary `Payment`. A line for one
+    invoice keeps it in `BankTransaction.payment`; a line for several has
+    one of these per invoice and no `payment`. Undoing the line removes
+    them all (reading.undo)."""
+
+    line = models.ForeignKey(
+        BankTransaction,
+        on_delete=models.CASCADE,
+        related_name="split_payments",
+        verbose_name=_("bankregel"),
+    )
+    payment = models.OneToOneField(
+        Payment,
+        on_delete=models.CASCADE,
+        related_name="bank_split",
+        verbose_name=_("betaling"),
+    )
+
+    class Meta:
+        verbose_name = _("deel van een overboeking")
+        verbose_name_plural = _("delen van een overboeking")
+        ordering = ["pk"]
+
+    def __str__(self):
+        return f"{self.line_id} → {self.payment_id}"
 
 
 class BankBalance(TimestampedModel):

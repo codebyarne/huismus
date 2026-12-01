@@ -12,6 +12,11 @@ automatisch afvinken").
 - **Choose**: nothing fits, or more than one does. The user picks, from the
   candidates first.
 
+One transfer for several invoices (#255; product-owner agent 2026-12-01):
+when the text names two or more open invoices and the amount is exactly
+what is open on them together, it is sure if every number is long enough
+to be proof, else likely. Any other amount: the user chooses them.
+
 Pure: works on `OpenInvoice`s, so the rules are tested without a database.
 What is open comes from the caller (`reading.open_invoices`), from the one
 place payments and credit notes are summed.
@@ -54,8 +59,18 @@ class Match:
     # For CHOOSE: the invoices that fit in part, best first.
     candidates: tuple[OpenInvoice, ...] = ()
     # The text names more than one open invoice: one transfer for several
-    # (not booked by Huismus; the page says to record it per invoice).
+    # (#255): booked or proposed when the amount is what is open on them
+    # together, else the user picks them.
     several_numbers: bool = False
+    # SURE and LIKELY for several invoices: all of them, oldest first.
+    several: tuple[OpenInvoice, ...] = ()
+
+    @property
+    def invoices(self) -> tuple[OpenInvoice, ...]:
+        """What is booked or proposed: one invoice, or several."""
+        if self.several:
+            return self.several
+        return (self.invoice,) if self.invoice is not None else ()
 
 
 def number_pattern(number: str) -> re.Pattern:
@@ -95,7 +110,8 @@ def name_fits(customer_name: str, bank_name: str) -> bool:
     return re.search(rf"(?<![a-z0-9]){re.escape(customer)}(?![a-z0-9])", bank) is not None
 
 
-def _knows_payer(invoice: OpenInvoice, line: StatementLine) -> bool:
+def knows_payer(invoice: OpenInvoice, line: StatementLine) -> bool:
+    """The payer's IBAN is the customer's, or the customer's name fits."""
     if line.counterparty_iban and line.counterparty_iban in invoice.ibans:
         return True
     return any(name_fits(name, line.counterparty_name) for name in invoice.names if name)
@@ -109,7 +125,7 @@ def fits_without_amount(line: StatementLine, invoice: OpenInvoice) -> bool:
     if invoice.number and _long_enough(invoice.number):
         if number_pattern(invoice.number).search(text):
             return True
-    return _knows_payer(invoice, line)
+    return knows_payer(invoice, line)
 
 
 def _unique(invoices) -> tuple[OpenInvoice, ...]:
@@ -133,14 +149,20 @@ def match(line: StatementLine, open_invoices: list[OpenInvoice]) -> Match:
         invoice = proof[0]
         kind = SURE if invoice.outstanding_cents == line.amount_cents else LIKELY
         return Match(kind, invoice)
-    # More than one invoice named: one transfer for several, the user's.
+    # More than one invoice named: one transfer for several (#255). What
+    # is open on all of them together, to the cent: sure when every number
+    # is proof, likely when one is short. Any other amount: the user's.
+    together = sum(i.outstanding_cents for i in named)
+    if len(named) > 1 and proof and together == line.amount_cents:
+        kind = SURE if len(proof) == len(named) else LIKELY
+        return Match(kind, several=tuple(named), several_numbers=True)
     if len(proof) > 1:
         return Match(CHOOSE, candidates=tuple(named), several_numbers=True)
 
     # Step 2, by amount and payer: exactly one invoice with this open
     # amount whose customer's name or IBAN is the payer's.
     by_amount = [i for i in open_invoices if i.outstanding_cents == line.amount_cents]
-    by_payer = [i for i in open_invoices if _knows_payer(i, line)]
+    by_payer = [i for i in open_invoices if knows_payer(i, line)]
     both = [i for i in by_amount if i in by_payer]
     if len(both) == 1:
         return Match(LIKELY, both[0])
