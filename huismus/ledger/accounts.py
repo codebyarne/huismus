@@ -13,6 +13,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
 from huismus.bank.models import BankBalance, BankTransaction
+from huismus.bank.private_accounts import private_ibans
 from huismus.expenses.models import ExpenseCategory
 
 from . import rgs as category_codes
@@ -157,9 +158,13 @@ def bank_accounts() -> dict[str, Account]:
             if iban not in first_seen or seen < first_seen[iban]:
                 first_seen[iban] = seen
     ibans = sorted(first_seen, key=lambda iban: (first_seen[iban], iban))
+    # A private account (#160, part 3) is no bank of the business. It is
+    # left out after numbering, so no other account's number moves.
+    private = private_ibans()
     return {
         iban: Account(f"12{index:02d}", _("Bank %(iban)s") % {"iban": _grouped(iban)}, BANK_RGS)
         for index, iban in enumerate(ibans, 1)
+        if iban not in private
     }
 
 

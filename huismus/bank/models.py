@@ -187,3 +187,20 @@ class BankBalance(TimestampedModel):
 
     def __str__(self):
         return f"{self.account_iban} {self.closing_on} {self.closing_cents}"
+
+
+class PrivateAccount(TimestampedModel):
+    """A bank account the user marked private (#160, part 3): mostly private
+    money, now and then something for the business. Huismus shows only its
+    lines that fit an invoice or expense; the rest stays out of the books.
+    Everything follows from this row (bank.private_accounts): adding or
+    removing it changes no stored line."""
+
+    iban = models.CharField(_("rekening"), max_length=34, unique=True)
+
+    class Meta:
+        verbose_name = _("privérekening")
+        verbose_name_plural = _("privérekeningen")
+
+    def __str__(self):
+        return self.iban

@@ -30,6 +30,7 @@ from datetime import date
 from django.utils.translation import gettext as _
 
 from huismus.bank.models import BankBalance, BankTransaction
+from huismus.bank.private_accounts import private_ibans
 from huismus.business.models import Settings
 from huismus.documents.models import Document, Payment
 from huismus.expenses.models import INPUT_VAT_RATES, Expense, ExpenseCategory, VatRate
@@ -147,7 +148,7 @@ def _sale(document) -> Transaction:
     return transaction
 
 
-def _payment(payment) -> Transaction:
+def _payment(payment, private: set[str]) -> Transaction:
     document = payment.document
     cents = _sign(document) * payment.amount_cents
     return Transaction(
@@ -157,13 +158,13 @@ def _payment(payment) -> Transaction:
         document.number,
         invoice=document.number,
         lines=[
-            Line(_paid_through(payment), cents),
+            Line(_paid_through(payment, private), cents),
             Line(DEBTORS, -cents, "", document.contact_id),
         ],
     )
 
 
-def _paid_through(payment_or_expense) -> str:
+def _paid_through(payment_or_expense, private: set[str]) -> str:
     """Bank, or for a payment or expense booked from a bank line the
     suspense account: the line itself books the bank of its IBAN (#397,
     part 3), so the money isn't counted twice. Received or paid privately
@@ -171,7 +172,12 @@ def _paid_through(payment_or_expense) -> str:
     # A bank line comes first: its money is on the bank already. Private
     # and a bank line together can't happen (the form hides the tick, and
     # reading.link_expense refuses), but if it did, it would count once.
-    if getattr(payment_or_expense, "bank_transaction", None) is not None:
+    line = getattr(payment_or_expense, "bank_transaction", None)
+    if line is not None and line.account_iban in private:
+        # From a private account (#160, part 3): that line isn't in the
+        # books, so what it paid is private money.
+        return PRIVATE_WITHDRAWALS if isinstance(payment_or_expense, Payment) else PRIVATE_DEPOSITS
+    if line is not None:
         return BANK_SUSPENSE
     if isinstance(payment_or_expense, Payment) and payment_or_expense.received_privately:
         return PRIVATE_WITHDRAWALS
@@ -180,7 +186,7 @@ def _paid_through(payment_or_expense) -> str:
     return BANK
 
 
-def _purchase(expense, cost_account: dict, no_vat: bool) -> Transaction:
+def _purchase(expense, cost_account: dict, no_vat: bool, private: set[str]) -> Transaction:
     transaction = Transaction(
         PURCHASES,
         expense.date,
@@ -211,7 +217,7 @@ def _purchase(expense, cost_account: dict, no_vat: bool) -> Transaction:
     rest = expense.amount_cents - sum(line.amount_cents for line in expense_lines)
     if rest:
         lines.append(Line(NO_CATEGORY, rest, _("Bedrag zonder uitgaveregel")))
-    lines.append(Line(_paid_through(expense), -expense.amount_cents))
+    lines.append(Line(_paid_through(expense, private), -expense.amount_cents))
     return transaction
 
 
@@ -302,16 +308,20 @@ def journal(first_day: date, last_day: date) -> list[Transaction]:
     no_vat = Settings.load().no_vat
 
     transactions = [_sale(document) for document in sales]
-    transactions += [_payment(payment) for payment in payments]
-    transactions += [_purchase(expense, cost_account, no_vat) for expense in expenses]
+    private = private_ibans()
+    transactions += [_payment(payment, private) for payment in payments]
+    transactions += [_purchase(expense, cost_account, no_vat, private) for expense in expenses]
     bank_account = {iban: account.number for iban, account in bank_accounts().items()}
     transactions += [
         _opening_balance(balance, bank_account[balance.account_iban])
         for balance in _first_balances(first_day, last_day)
+        if balance.account_iban not in private
     ]
     transactions += [
         _bank_line(line, bank_account)
-        for line in BankTransaction.objects.filter(booked_on__range=(first_day, last_day))
+        for line in BankTransaction.objects.filter(booked_on__range=(first_day, last_day)).exclude(
+            account_iban__in=private
+        )
     ]
     for transaction in transactions:
         transaction.lines = [line for line in transaction.lines if line.cents]

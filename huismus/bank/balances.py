@@ -19,6 +19,7 @@ from datetime import date
 from itertools import groupby
 
 from .models import BankBalance
+from .private_accounts import private_ibans
 
 
 @dataclass(frozen=True)
@@ -45,7 +46,13 @@ class Gap:
 
 
 def _per_account(rows):
-    rows = sorted(rows, key=lambda b: (b.account_iban, b.closing_on, b.pk))
+    """Per account, its statements in order. Not a private account's: it is
+    no bank of the business (#160, part 3)."""
+    private = private_ibans()
+    rows = sorted(
+        (b for b in rows if b.account_iban not in private),
+        key=lambda b: (b.account_iban, b.closing_on, b.pk),
+    )
     return groupby(rows, key=lambda b: b.account_iban)
 
 
