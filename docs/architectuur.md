@@ -54,6 +54,7 @@ flowchart TB
     subgraph bank
         BankTransaction --> |statement| BankStatement
         BankBalance["BankBalance<br/>(saldo per afschrift)"]
+        PrivateAccount["PrivateAccount<br/>(IBAN van een privérekening)"]
     end
     subgraph assistants
         MCP["geen modellen<br/>(MCP op /mcp)"]
@@ -119,6 +120,10 @@ uit het diagram haalt:
   bestand is dezelfde rij. Huismus telt nooit regels op tot een saldo;
   `huismus/bank/balances.py` geeft het laatste saldo, het saldo op een dag en
   waar een afschrift mist.
+- **`PrivateAccount`** is een IBAN die de gebruiker privérekening noemde (M42).
+  Het hangt nergens aan en verandert geen regel: `huismus/bank/private_accounts.py`
+  zegt welke rekeningen privé zijn, en Bank, het grootboek en de saldi leiden
+  daaruit af wat ze tonen en boeken. De rekening op je facturen is nooit privé.
 - **`TimeEntry`** is een aantal uren voor een klant op een dag (M30). Geen
   document: wijzigen en verwijderen mag. Het bedrag wordt nooit bewaard,
   maar is altijd `line_total_cents(uren, tarief)`, de regel van een
