@@ -4,8 +4,9 @@
 
 docs/design/schermen.toml names every URL of the app: a screen with the
 folder of its design from Claude Design (approved before the build), or no
-screen at all (an action, a download) with the reason. A URL that is in neither fails here, so a new page can't
-reach main before someone made and approved its design (/mijlpaal, step 3).
+screen at all (an action, a download) with the reason. A URL that is in
+neither fails here, so a new page can't reach main before someone made and
+approved its design (/mijlpaal, step 3).
 """
 
 import tomllib
