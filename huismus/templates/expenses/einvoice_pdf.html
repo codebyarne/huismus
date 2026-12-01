@@ -1,0 +1,49 @@
+{% load i18n money %}<!doctype html>
+{% comment %}The readable view of a supplier's e-invoice without a PDF of its own (expenses.einvoice_expense.readable_pdf): what the file says, nothing more.{% endcomment %}
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE }}">
+<head>
+<meta charset="utf-8">
+<title>{{ invoice.supplier }} {{ invoice.number }}</title>
+<style>
+  @page { size: A4; margin: 20mm; }
+  body { font-family: sans-serif; font-size: 10pt; color: #1d1d1b; }
+  h1 { font-size: 16pt; margin: 0 0 2mm; }
+  .note { color: #5f5f5a; margin: 0 0 8mm; }
+  dl { display: grid; grid-template-columns: 35mm 1fr; gap: 1.5mm 4mm; margin: 0 0 8mm; }
+  dt { color: #5f5f5a; }
+  dd { margin: 0; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 6mm; }
+  th { text-align: left; color: #5f5f5a; font-weight: normal; border-bottom: 0.3mm solid #c8c8c0; padding: 1.5mm 0; }
+  td { padding: 1.5mm 0; border-bottom: 0.2mm solid #e5e5df; vertical-align: top; }
+  .num { text-align: right; white-space: nowrap; padding-left: 4mm; }
+  .total td { font-weight: bold; border-bottom: none; }
+</style>
+</head>
+<body>
+<h1>{{ invoice.supplier }}</h1>
+<p class="note">{% translate "Huismus maakte deze weergave van een e-factuur. Het origineel is het xml-bestand bij de uitgave." %}</p>
+<dl>
+  <dt>{% translate "Factuurnummer" %}</dt><dd>{{ invoice.number }}</dd>
+  <dt>{% translate "Factuurdatum" %}</dt><dd>{{ invoice.issue_date|date:"j F Y" }}</dd>
+</dl>
+{% if lines %}
+<table>
+  <thead><tr><th>{% translate "Omschrijving" %}</th><th class="num">{% translate "Aantal" %}</th><th class="num">{% translate "Btw" %}</th><th class="num">{% translate "Bedrag zonder btw" %}</th></tr></thead>
+  <tbody>
+  {% for item, rate in lines %}
+    <tr><td>{{ item.name }}</td><td class="num">{{ item.quantity }}</td><td class="num">{{ rate }}</td><td class="num">{{ item.net_cents|money }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+<table>
+  <thead><tr><th>{% translate "Btw-tarief" %}</th><th class="num">{% translate "Btw" %}</th><th class="num">{% translate "Bedrag met btw" %}</th></tr></thead>
+  <tbody>
+  {% for group, rate in groups %}
+    <tr><td>{{ rate }}</td><td class="num">{{ group.vat_cents|money }}</td><td class="num">{{ group.amount_cents|money }}</td></tr>
+  {% endfor %}
+    <tr class="total"><td>{% translate "Totaal" %}</td><td class="num">{{ invoice.vat_cents|money }}</td><td class="num">{{ invoice.total_cents|money }}</td></tr>
+  </tbody>
+</table>
+</body>
+</html>
