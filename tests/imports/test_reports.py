@@ -12,7 +12,7 @@ import openpyxl
 import pytest
 from django.utils import translation
 
-from huismus.imports.pipeline import run_moneybird_import
+from huismus.imports.pipeline import run_import
 from huismus.imports.reports import (
     ReportReadError,
     compare_cells,
@@ -99,7 +99,7 @@ def test_a_tax_overview_without_its_columns_is_not_guessed():
         read_tax_overview(content)
 
 
-# The check in the import (pipeline.run_moneybird_import) ------------------
+# The check in the import (pipeline.run_import) ------------------
 
 
 @pytest.fixture
@@ -158,7 +158,7 @@ def test_cells_within_a_cent_per_invoice_line_match():
 def test_the_sample_exports_match_moneybirds_own_reports(data_dir, year):
     export = FIXTURES / f"lindeboom_communicatie_{year}.zip"
 
-    section = run_moneybird_import(export, commit=False).report["sales_invoices"]
+    section = run_import(export, commit=False).report["sales_invoices"]
 
     assert section["moneybird_reports"] == {"differences": []}
 
@@ -173,7 +173,7 @@ def test_the_sample_exports_match_moneybirds_own_reports(data_dir, year):
 def test_moneybirds_rounding_per_line_is_no_difference(data_dir, year, customer):
     export = FIXTURES / f"lindeboom_communicatie_{year}.zip"
 
-    section = run_moneybird_import(export, commit=False).report["sales_invoices"]
+    section = run_import(export, commit=False).report["sales_invoices"]
 
     assert not any(customer in d for d in section["moneybird_reports"]["differences"])
 
@@ -185,7 +185,7 @@ def test_all_years_at_once_match_moneybirds_own_reports(data_dir, tmp_path):
     for year in (2013, 2014, 2019, 2021):
         shutil.copy(FIXTURES / f"lindeboom_communicatie_{year}.zip", directory)
 
-    section = run_moneybird_import(directory, commit=False).report["sales_invoices"]
+    section = run_import(directory, commit=False).report["sales_invoices"]
 
     assert section["moneybird_reports"] == {"differences": []}
 
@@ -197,7 +197,7 @@ def test_a_missing_invoice_shows_in_the_revenue_and_the_vat_report(data_dir, tmp
     export = _rewritten(tmp_path, 2014, _without_invoice("2014-0016"))
 
     with translation.override("nl"):
-        section = run_moneybird_import(export, commit=False).report["sales_invoices"]
+        section = run_import(export, commit=False).report["sales_invoices"]
 
     assert section["moneybird_reports"]["differences"] == [
         "Omzet december 2014, Gouden Golf Advies: Moneybird € 179,01, Huismus € 0,00",
@@ -211,7 +211,7 @@ def test_the_differences_are_in_english_on_an_english_screen(data_dir, tmp_path)
     export = _rewritten(tmp_path, 2014, _without_invoice("2014-0016"))
 
     with translation.override("en"):
-        section = run_moneybird_import(export, commit=False).report["sales_invoices"]
+        section = run_import(export, commit=False).report["sales_invoices"]
 
     assert section["moneybird_reports"]["differences"][0] == (
         "Revenue December 2014, Gouden Golf Advies: Moneybird € 179,01, Huismus € 0,00"
@@ -229,7 +229,7 @@ def test_a_report_in_another_layout_is_named_and_not_compared(data_dir, tmp_path
     export = _rewritten(tmp_path, 2014, change)
 
     with translation.override("nl"):
-        report = run_moneybird_import(export, commit=False).report
+        report = run_import(export, commit=False).report
 
     assert report["sales_invoices"]["moneybird_reports"] == {"differences": []}
     assert (
@@ -248,7 +248,7 @@ def test_without_reports_there_is_nothing_to_compare(data_dir, tmp_path):
             if "/revenue_by_contact/" not in item.filename and "/tax/" not in item.filename:
                 zout.writestr(item, zin.read(item))
 
-    section = run_moneybird_import(target, commit=False).report["sales_invoices"]
+    section = run_import(target, commit=False).report["sales_invoices"]
 
     assert section["moneybird_reports"] is None
 
@@ -282,7 +282,7 @@ def test_an_invoice_from_another_year_is_not_in_the_years_vat_total(data_dir, tm
     export = _rewritten(tmp_path, 2014, change)
 
     with translation.override("nl"):
-        section = run_moneybird_import(export, commit=False).report["sales_invoices"]
+        section = run_import(export, commit=False).report["sales_invoices"]
 
     assert section["moneybird_reports"]["differences"] == [
         "Omzet december 2014, Gouden Golf Advies: Moneybird € 179,01, Huismus € 0,00",

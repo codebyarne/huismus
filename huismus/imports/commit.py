@@ -4,12 +4,15 @@
 (source, external_id) (SPEC.md section 7), dry-run by default.
 
 Dry-run and commit share one code path: every import function here always
-performs the actual writes inside transaction.atomic(), and only rolls
-back at the very end when commit=False. A dry-run that instead computed
-its report by reading the database without writing would risk silently
-diverging from what a real commit does — SPEC.md's "a dry-run leaves the
-database byte-identical" is much more trustworthy when the two share
-every line of logic and differ only in whether the transaction commits.
+performs the actual writes, and the caller (imports.pipeline) decides once
+at the end whether its transaction commits. A dry-run that instead
+computed its report by reading the database without writing would risk
+silently diverging from what a real commit does — SPEC.md's "a dry-run
+leaves the database byte-identical" is much more trustworthy when the two
+share every line of logic and differ only in whether the transaction
+commits. Only files are different: a FileField writes to storage at once,
+which no rollback undoes, so the importers that keep files take
+`write_attachments`, the caller's real choice.
 """
 
 import hashlib
@@ -158,7 +161,7 @@ def snapshot_as_stated(contact: Contact, stated: dict[str, str]) -> dict:
     return snapshot
 
 
-def import_contacts(parsed_contacts, *, commit: bool) -> ImportReport:
+def import_contacts(parsed_contacts) -> ImportReport:
     report = ImportReport()
     with transaction.atomic():
         for parsed in parsed_contacts:
@@ -181,8 +184,6 @@ def import_contacts(parsed_contacts, *, commit: bool) -> ImportReport:
                     report.unchanged += 1
                 _sync_persons(existing, parsed.persons)
 
-        if not commit:
-            transaction.set_rollback(True)
     return report
 
 
@@ -190,25 +191,12 @@ def import_sales_invoices(
     parsed_invoices,
     pdfs_by_external_id: dict[str, bytes],
     *,
-    commit: bool,
-    write_attachments: bool | None = None,
+    write_attachments: bool,
     ubl_check: UblCheck | None = None,
 ) -> InvoiceImportReport:
-    # write_attachments defaults to `commit` for a standalone call (every
-    # existing caller before huismus/imports/pipeline.py existed), but the
-    # pipeline needs to tell these apart: it always passes commit=True so
-    # this function's own nested transaction never self-rollbacks before
-    # import_quotes() can see the same contacts (huismus/imports/pipeline.py's
-    # module docstring) — but a real PDF file write happens immediately,
-    # outside any transaction (FileField.pre_save()), so *that* decision
-    # must still reflect the caller's real dry-run/commit intent, not the
-    # transaction-nesting workaround. Found by review: before this fix,
-    # every dry run through the pipeline (CLI or web) silently wrote
-    # every original invoice PDF to disk and never cleaned it up, because
-    # `commit` was always True by the time it reached the file-write
-    # check below.
-    if write_attachments is None:
-        write_attachments = commit
+    # write_attachments: False on a dry run. A PDF is written to storage
+    # at once (FileField.pre_save()), outside any transaction, so the
+    # caller's rollback can't take it back (see the module docstring).
     # `ubl_check` (imports.ubl) hears of an invoice already in Huismus with
     # other lines than its UBL: a point of the UBL check, which the pipeline
     # collects for the whole import.
@@ -403,8 +391,6 @@ def import_sales_invoices(
             label=_("factuurnummers"),
         )
 
-        if not commit:
-            transaction.set_rollback(True)
     return report
 
 
@@ -458,7 +444,7 @@ def _import_draft_invoice(parsed, contact, settings, totals) -> None:
     document.save()
 
 
-def import_quotes(parsed_quotes, *, commit: bool) -> QuoteImportReport:
+def import_quotes(parsed_quotes) -> QuoteImportReport:
     report = QuoteImportReport()
     settings = Settings.load()
     imported_numbers: list[tuple] = []  # (issue_date, number, customer number): numbering
@@ -561,8 +547,6 @@ def import_quotes(parsed_quotes, *, commit: bool) -> QuoteImportReport:
             label=_("offertenummers"),
         )
 
-        if not commit:
-            transaction.set_rollback(True)
     return report
 
 
@@ -634,17 +618,13 @@ def import_expenses(
     parsed_expenses,
     receipts_by_external_id: dict[str, list[tuple[str, bytes]]],
     *,
-    commit: bool,
-    write_attachments: bool | None = None,
+    write_attachments: bool,
 ) -> ExpenseImportReport:
     """Moneybird's incoming documents as Expense rows, one per document,
     with their files as receipts (SPEC.md section 7). `write_attachments`:
-    as in import_sales_invoices(), the pipeline's real dry-run/commit
-    intent for files, which a rollback can't undo. Decisions on category,
+    as in import_sales_invoices(), False on a dry run. Decisions on category,
     status and description: huismus-intern/besluiten.md, 2026-11-01,
     "Uitgaven uit de Moneybird-import"."""
-    if write_attachments is None:
-        write_attachments = commit
     report = ExpenseImportReport()
     categories: dict[str, ExpenseCategory] = {}
 
@@ -700,8 +680,6 @@ def import_expenses(
                         source=SOURCE,
                     )
 
-        if not commit:
-            transaction.set_rollback(True)
     return report
 
 
