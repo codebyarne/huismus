@@ -22,8 +22,11 @@ SEQUENCE_KIND_CHOICES = [
 
 
 class NumberSequence(TimestampedModel):
-    """SPEC.md section 4. Allocated only via documents.numbering.allocate_number."""
+    """SPEC.md section 4. Allocated only via documents.numbering.allocate_number.
+    One row per series, kind and year: the series is "" for the main device
+    and a linked device's letter otherwise (issue #74, devices.models)."""
 
+    series = models.CharField(_("reeks"), max_length=1, blank=True, default="")
     kind = models.CharField(_("soort"), max_length=20, choices=SEQUENCE_KIND_CHOICES)
     year = models.PositiveSmallIntegerField(_("jaar"), null=True, blank=True)
     last_value = models.PositiveIntegerField(_("laatste waarde"), default=0)
@@ -38,20 +41,21 @@ class NumberSequence(TimestampedModel):
             # create multiple rows for the same kind when year IS NULL
             # (no yearly reset) — exactly the case documents.numbering
             # relies on being unique to serialize allocation correctly.
+            # Per series (issue #74): each device has its own rows.
             models.UniqueConstraint(
-                fields=["kind", "year"],
+                fields=["series", "kind", "year"],
                 condition=Q(year__isnull=False),
-                name="documents_unique_sequence_with_year",
+                name="documents_unique_series_sequence_with_year",
             ),
             models.UniqueConstraint(
-                fields=["kind"],
+                fields=["series", "kind"],
                 condition=Q(year__isnull=True),
-                name="documents_unique_sequence_without_year",
+                name="documents_unique_series_sequence_without_year",
             ),
         ]
 
     def __str__(self):
-        return f"{self.kind} {self.year or ''}".strip()
+        return f"{self.series} {self.kind} {self.year or ''}".strip()
 
 
 class ImmutableDocumentError(Exception):

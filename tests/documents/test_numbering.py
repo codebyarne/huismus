@@ -104,7 +104,7 @@ def test_ensure_sequence_row_is_race_safe_for_concurrent_first_creation():
     def ensure_one():
         try:
             with transaction.atomic():
-                ensure_sequence_row("invoice", 2030)
+                ensure_sequence_row("invoice", 2030, series="")
         finally:
             connections.close_all()
 
