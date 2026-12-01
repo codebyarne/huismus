@@ -25,6 +25,7 @@ from django.utils.translation import gettext_lazy
 
 from huismus.core.forms import amount_with_decimal_point
 from huismus.core.models import Attachment
+from huismus.core.query_params import shown_rows
 
 from . import adding, batch
 from .models import Expense, ExpenseLine
@@ -130,10 +131,7 @@ def choose(request, pk):
         return redirect(_with(url, **{ATTACHED: receipt.pk}))
 
     query = request.GET.get("q", "").strip()
-    try:
-        shown = max(int(request.GET.get("toon") or PAGE_SIZE), PAGE_SIZE)
-    except ValueError:
-        shown = PAGE_SIZE
+    shown = shown_rows(request.GET, PAGE_SIZE)
     similar = receipt.read_similar
     expenses = _expenses(query, similar)
     total = expenses.count()
