@@ -176,7 +176,7 @@ def test_the_overview_card_follows(client, year):
 
 
 def test_the_ai_connection_follows(year):
-    from huismus.assistants.tools import list_expenses
+    from huismus.assistants.tools.read import list_expenses
 
     _kor(False)
     data = list_expenses({"year": 2026})

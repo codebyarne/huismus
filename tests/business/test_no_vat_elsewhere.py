@@ -10,7 +10,7 @@ from datetime import date
 
 import pytest
 
-from huismus.assistants.tools import list_receipts
+from huismus.assistants.tools.expenses import list_receipts
 from huismus.business.kor_limit import kor_limit_crossed_by
 from huismus.business.models import Settings
 from huismus.expenses.forms import ExpenseLineFormSet

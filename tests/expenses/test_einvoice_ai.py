@@ -7,7 +7,8 @@ import pytest
 from django.core.files.base import ContentFile
 
 from huismus.assistants import receipts
-from huismus.assistants.tools import ToolError, list_receipts, read_receipt
+from huismus.assistants.tools.base import ToolError
+from huismus.assistants.tools.expenses import list_receipts, read_receipt
 from huismus.core.models import Attachment
 from huismus.expenses import reading
 
