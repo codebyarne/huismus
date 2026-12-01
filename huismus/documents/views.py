@@ -642,7 +642,7 @@ def _detail_context(document):
             # Your own payment link, as on the PDF (#375).
             "payment_link": payment_link_for(invoice),
             "settled_percent": settled_percent,
-            "payments": invoice.payments.select_related("bank_transaction"),
+            "payments": invoice.payments.select_related("bank_transaction", "bank_split__line"),
             "credit_notes": Document.objects.filter(
                 kind="credit_note", related_document=invoice
             ).order_by("issue_date", "pk"),

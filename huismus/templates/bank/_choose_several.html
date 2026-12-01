@@ -1,0 +1,13 @@
+{% load i18n money %}{% comment %}One transfer for several invoices (#255; product-owner agent 2026-12-01): tick them and book. Each gets what is open on it, oldest first (bank.splitting). The invoices the text names come first and ticked, then the payer's, then the rest (bank.views._ticks). Open when the text names several. A plain POST, also without JS. Expects `line`, `item` and `here`.{% endcomment %}
+<details{% if item.several_numbers %} open{% endif %} data-meer-facturen-kiezen>
+    <summary class="small" style="cursor:pointer">{% translate "Meer facturen tegelijk" %}</summary>
+    <form class="stack" method="post" action="{% url 'bank:book' line.pk %}" style="gap:var(--s-2);margin-top:var(--s-2)">
+        {% csrf_token %}<input type="hidden" name="terug" value="{{ here }}">
+        <fieldset class="stack" style="gap:var(--s-2);border:0;margin:0;padding:0;min-width:0">
+            <legend class="sr-only">{% translate "Facturen" %}</legend>
+            {% for invoice, ticked in item.ticks %}<label class="check small" style="overflow-wrap:anywhere"><input type="checkbox" name="factuur" value="{{ invoice.pk }}"{% if ticked %} checked{% endif %}><span>{{ invoice.number }} · {{ invoice.customer }} · {% blocktranslate with open=invoice.outstanding_cents|money %}open {{ open }}{% endblocktranslate %}</span></label>
+            {% endfor %}
+        </fieldset>
+        <div><button type="submit" class="btn btn-secondary btn-sm">{% translate "Boeken op deze facturen" %}</button></div>
+    </form>
+</details>

@@ -3,8 +3,9 @@
 """A fictional CAMT.053 statement for the open invoices and the expenses
 in this database (#77, #257), so the browser tests and the screenshots for
 the owner show every kind of line. Coming in: one Huismus books, one paid
-too much, one by name, one that names two invoices, one Huismus can't
-place, one already booked. Going out: one Huismus links (Bouwmarkt Noord
+too much, one by name, one that pays two invoices in full (booked by
+Huismus, #255), one that names two others and pays less (the user picks
+them), one Huismus can't place, one already booked. Going out: one Huismus links (Bouwmarkt Noord
 in the demo history), a card payment by date (NS) and a bill paid later by
 name (Hosting Noord), proposed; one where an expense has the amount (NS,
 in August), and four that fit nothing. Made up, like the rest of the demo
@@ -48,9 +49,11 @@ def _entry(amount_cents, booked_on, name, text, credit=True, iban=""):
 
 def demo_statement(booked_on: date) -> bytes:
     invoices = open_invoices()
-    if len(invoices) < 5:
-        raise ValueError("needs at least five open invoices")
+    if len(invoices) < 8:
+        raise ValueError("needs at least eight open invoices")
     sure, too_much, by_name, first, second = invoices[-5:]
+    # The sixth from the end is the private statement's.
+    less_first, less_second = invoices[-8:-6]
     entries = [
         _entry(sure.outstanding_cents, booked_on, sure.customer, f"Factuur {sure.number}"),
         _entry(
@@ -65,6 +68,12 @@ def demo_statement(booked_on: date) -> bytes:
             booked_on,
             first.customer,
             f"Facturen {first.number} en {second.number}",
+        ),
+        _entry(
+            less_first.outstanding_cents + less_second.outstanding_cents // 2,
+            booked_on,
+            less_first.customer,
+            f"Facturen {less_first.number} en {less_second.number}, rest volgt",
         ),
         _entry(
             15000,

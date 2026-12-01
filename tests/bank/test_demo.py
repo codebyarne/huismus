@@ -21,9 +21,9 @@ def test_every_kind_of_line():
     result = reading.read_statement("demo.xml", demo.demo_statement(LAST_DAY))
     coming_in = BankTransaction.objects.filter(amount_cents__gt=0)
     assert Counter(coming_in.values_list("state", flat=True)) == {
-        State.BOOKED: 1,
+        State.BOOKED: 2,  # one invoice, and two in full (#255)
         State.PROPOSED: 2,  # too much, and by name
-        State.OPEN: 2,  # two invoices named, and one Huismus can't place
+        State.OPEN: 2,  # two invoices named with less, and one Huismus can't place
         State.ALREADY_BOOKED: 1,
     }
     going_out = BankTransaction.objects.filter(amount_cents__lt=0)
