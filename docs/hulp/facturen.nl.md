@@ -94,6 +94,20 @@ laatste factuur 2026-0042, dan vul je 43 in. Voor offertes werkt het net zo.
 Dit kan tot je eerste factuur in Huismus. Daarna loopt het nummer vanzelf
 door, zodat er geen gat in je reeks komt.
 
+## Nummers met een letter vooraan
+
+Gebruik je Huismus op meer dan één apparaat, dan geeft elk apparaat zijn eigen
+nummers uit, zonder gaten. Je hoofdapparaat nummert zoals altijd. Een ander
+apparaat zet zijn letter vooraan, met hetzelfde formaat: de iPad geeft
+B-2026-0003, een offerte B-OFF-2026-001. Zo krijgt geen nummer ooit twee
+facturen, ook niet als een apparaat even offline is.
+
+Bij **Facturen** en **Offertes** kies je met **Reeks** de nummers van één
+apparaat. Bij **Instellingen → Facturen en nummering** zie je per apparaat
+zijn letter en zijn laatste nummers. Een letter wordt nooit opnieuw
+uitgedeeld, ook niet als je een apparaat ontkoppelt. Een nummerformaat dat
+begint met de letter van een apparaat en een streepje, kan daarom niet.
+
 ## Betalen met een QR-code
 
 Staat je IBAN in **Instellingen → Bedrijf**, dan zet Huismus een QR-code op

@@ -91,6 +91,19 @@ last invoice was 2026-0042, enter 43. Quotes work the same way.
 You can do this until your first invoice in Huismus. After that the number
 counts up by itself, so your series has no gap.
 
+## Numbers with a letter in front
+
+If you use Huismus on more than one device, each device gives out its own
+numbers, without gaps. Your main device numbers as always. Another device
+puts its letter in front, with the same format: the iPad gives B-2026-0003,
+a quote B-OFF-2026-001. So no number ever goes on two invoices, not even
+when a device is offline for a while.
+
+On **Invoices** and **Quotes**, **Series** shows the numbers of one device.
+**Settings → Invoices and numbering** shows each device's letter and its
+last numbers. A letter is never given out again, not even when you unlink a
+device. So a number format can't start with a device's letter and a dash.
+
 ## Paying with a QR code
 
 If your IBAN is in **Settings → Business**, Huismus puts a QR code on every
