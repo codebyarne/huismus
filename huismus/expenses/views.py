@@ -161,12 +161,16 @@ def bind_forms(request, instance, *, upload: bool, bank_line=None):
     gross amount from the bank; category and VAT left empty, the bank
     doesn't know them (product-owner agent 2026-11-21, ronde 9 point 7)."""
     if request.method == "POST":
-        form = ExpenseForm(request.POST, instance=instance)
+        form = ExpenseForm(
+            request.POST, instance=instance, private=True, from_bank_line=bank_line is not None
+        )
         formset = ExpenseLineFormSet(request.POST, instance=instance, prefix="lines")
         receipt_form = NewExpenseReceiptForm(request.POST, request.FILES) if upload else None
     elif bank_line is not None:
         form = ExpenseForm(
             instance=instance,
+            private=True,
+            from_bank_line=True,
             initial={
                 "date": bank_line.booked_on,
                 "supplier": bank_line.counterparty_name[
@@ -180,7 +184,7 @@ def bind_forms(request, instance, *, upload: bool, bank_line=None):
         )
         receipt_form = NewExpenseReceiptForm() if upload else None
     else:
-        form = ExpenseForm(instance=instance)
+        form = ExpenseForm(instance=instance, private=True)
         formset_class = (
             ExpenseLineFormSetWithEmptyLine if request.GET.get("regel") else ExpenseLineFormSet
         )

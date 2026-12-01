@@ -166,7 +166,12 @@ def _payment(payment) -> Transaction:
 def _paid_through(payment_or_expense) -> str:
     """Bank, or for a payment or expense booked from a bank line the
     suspense account: the line itself books the bank of its IBAN (#397,
-    part 3), so the money isn't counted twice."""
+    part 3), so the money isn't counted twice. Received or paid privately
+    (#160): the private account, and no bank at all."""
+    if getattr(payment_or_expense, "received_privately", False):
+        return PRIVATE_WITHDRAWALS
+    if getattr(payment_or_expense, "paid_privately", False):
+        return PRIVATE_DEPOSITS
     has_line = getattr(payment_or_expense, "bank_transaction", None) is not None
     return BANK_SUSPENSE if has_line else BANK
 

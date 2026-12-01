@@ -488,6 +488,10 @@ class Payment(TimestampedModel):
     paid_on = models.DateField(_("betaald op"))
     amount_cents = models.BigIntegerField(_("bedrag (cent)"))
     method = models.CharField(_("methode"), max_length=100, blank=True)
+    # The customer paid into the owner's own account (#160): the ledger
+    # books Privé-opnamen instead of the bank. Only the user's choice sets
+    # it, never the free text in `method` an import brings (rule 6).
+    received_privately = models.BooleanField(_("privé ontvangen"), default=False)
     note = models.TextField(_("notitie"), blank=True)
 
     class Meta:

@@ -60,8 +60,8 @@ Rekeningen die Huismus zelf beheert. De omschrijving is de kolom
 | Rekening | Naam in Huismus | RGS-code | Omschrijving in RGS 3.8 | Boekingen |
 |---|---|---|---|---|
 | 0500 | Eigen vermogen | BEivKapOnd | Ondernemingsvermogen exclusief fiscale reserves fiscaal | nog niet (#160, #110) |
-| 0510 | Privé-opnamen | BEivKapPro | Privé-opnamen | bankregels die je privé noemt (#160) |
-| 0520 | Privé-stortingen | BEivKapPrs | Privé-stortingen | bankregels die je privé noemt (#160) |
+| 0510 | Privé-opnamen | BEivKapPro | Privé-opnamen | bankregels die je privé noemt, betalingen die je privé ontving (#160) |
+| 0520 | Privé-stortingen | BEivKapPrs | Privé-stortingen | bankregels die je privé noemt, uitgaven die je privé betaalde (#160) |
 | 0590 | Resultaat lopend jaar | BEivOreRvh | Resultaat van het boekjaar | nog niet (#110) |
 | 1100 | Debiteuren | BVorDebHad | Handelsdebiteuren nominaal | facturen, creditnota's, betalingen |
 | 1200 | Bank | BLimBanRba | Rekening-courant bank | betalingen en uitgaven zonder bankregel |

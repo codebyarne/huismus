@@ -286,14 +286,36 @@ PAYMENT_METHOD_CHOICES = [
 ]
 
 
+# Received privately (#160): only on the page, before Anders. Choosing it
+# sets Payment.received_privately, which the ledger reads; the text in
+# `method` is only what the page showed. The AI connection keeps the
+# choices above (product-owner agent 2026-12-01: private there is later).
+RECEIVED_PRIVATELY = "Privé"
+PAGE_PAYMENT_METHOD_CHOICES = [
+    *PAYMENT_METHOD_CHOICES[:-1],
+    (RECEIVED_PRIVATELY, _("Privé ontvangen")),
+    PAYMENT_METHOD_CHOICES[-1],
+]
+
+
 class PaymentForm(forms.ModelForm):
     amount_cents = EuroCentsField(label=_("bedrag"))
-    method = forms.ChoiceField(label=_("methode"), choices=PAYMENT_METHOD_CHOICES)
+    method = forms.ChoiceField(
+        label=_("methode"),
+        choices=PAGE_PAYMENT_METHOD_CHOICES,
+        help_text=_(
+            "Kwam het geld op je eigen rekening, niet op die van de zaak? Kies dan Privé ontvangen."
+        ),
+    )
 
     class Meta:
         model = Payment
         fields = ["paid_on", "amount_cents", "method", "note"]
         widgets = {"paid_on": HTML5DateInput(), "note": forms.Textarea(attrs={"rows": 3})}
+
+    def _post_clean(self):
+        super()._post_clean()
+        self.instance.received_privately = self.cleaned_data.get("method") == RECEIVED_PRIVATELY
 
 
 class MailForm(forms.Form):

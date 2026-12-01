@@ -387,9 +387,10 @@ def as_statement_line(transaction_: BankTransaction) -> StatementLine:
 
 
 def open_expenses() -> list[expense_matching.OpenExpense]:
-    """Every expense without a bank line, newest first."""
+    """Every expense without a bank line that waits for one, newest first:
+    one paid privately never comes from the business account (#160)."""
     rows = (
-        Expense.objects.filter(bank_transaction__isnull=True)
+        Expense.objects.filter(bank_transaction__isnull=True, paid_privately=False)
         .prefetch_related("lines__category", "attachments")
         .order_by("-date", "-pk")
     )

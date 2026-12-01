@@ -127,6 +127,10 @@ Op de factuur zie je de betaalstatus: onbetaald, deels betaald, betaald of
 te laat. Is er betaald, klik dan op **Betaling registreren**. Het bedrag
 staat al ingevuld met wat er nog openstaat. Een deel betalen kan ook.
 
+Betaalde je klant op je eigen rekening, of gaf hij het geld aan jou? Kies dan
+bij **Betaling registreren** **Privé ontvangen**. Huismus boekt het als
+privé-opname.
+
 Veel betalingen tegelijk? Lees je bankafschrift in, dan boekt Huismus ze
 zelf. Zie [Bankafschrift inlezen](bankafschrift.nl.md).
 

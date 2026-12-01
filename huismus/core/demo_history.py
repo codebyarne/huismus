@@ -253,6 +253,7 @@ def _create(rng: random.Random, last_day: date) -> None:
     Contact.objects.filter(company_name__in=ARCHIVED).update(archived=True)
     _mails(rng, last_day)
     _expenses(rng, first_year, last_day)
+    _received_privately(last_day)
     _hours(rng, contacts, last_day)
     _articles(LAST_YEAR - FIRST_YEAR)
     _trips(rng, last_day)
@@ -836,7 +837,28 @@ def _expenses(rng: random.Random, first_year: int, last_day: date) -> None:
         ("NS", 6130, VatRate.LOW, travel, 23, "Reizen op rekening augustus"),
     ):
         add(last_day - timedelta(days=days), supplier, text, _line(gross, rate, category))
+    # A book paid with the owner's own money (#160): no bank line waits for
+    # it. Last, so the ids above stay; after the recorded VAT returns.
+    add(
+        last_day - timedelta(days=10),
+        "Boekhandel De Uil",
+        "Vakboek typografie",
+        _line(3995, VatRate.LOW, learning),
+        paid_privately=True,
+    )
     create_expenses(expenses)
+
+
+def _received_privately(last_day: date) -> None:
+    """One payment a year ago went to the owner's own account (#160): the
+    first of that year, so which one doesn't depend on the random seed."""
+    first = (
+        Payment.objects.filter(paid_on__year=last_day.year - 1, document__kind="invoice")
+        .order_by("paid_on", "pk")
+        .first()
+    )
+    if first is not None:
+        Payment.objects.filter(pk=first.pk).update(received_privately=True, method="Privé")
 
 
 def _expense_day(rng: random.Random, year: int, last_day: date) -> date:

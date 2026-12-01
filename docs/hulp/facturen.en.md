@@ -124,6 +124,10 @@ The invoice shows its payment status: unpaid, partly paid, paid or overdue.
 When a payment comes in, click **Record payment**. The amount is already
 filled in with what's still open. A partial payment works too.
 
+Did your customer pay into your own account, or hand the money to you?
+Choose **Received privately** under **Record payment**. Huismus books it as a
+private withdrawal.
+
 Many payments at once? Import your bank statement and Huismus records them
 itself. See [Import bank statement](bankafschrift.en.md).
 
