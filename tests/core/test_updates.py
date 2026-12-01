@@ -7,6 +7,7 @@ import hashlib
 import json
 import runpy
 import tarfile
+import threading
 from datetime import datetime, timedelta
 from pathlib import Path
 from unittest.mock import patch
@@ -14,7 +15,7 @@ from unittest.mock import patch
 import pytest
 from django.utils import timezone
 
-from huismus.core import auto_backups, updates
+from huismus.core import auto_backups, background, updates
 from huismus.core.backup import UPDATE_STATUS_FILE_NAME, create_backup
 
 pytestmark = pytest.mark.django_db
@@ -596,6 +597,7 @@ def test_gunicorn_starts_the_daily_look_next_to_the_backups():
         patch("huismus.core.auto_backups.start_hourly_thread") as backups,
         patch("huismus.core.updates.start_hourly_thread") as looking,
         patch("huismus.expenses.inbox.start_thread") as receipts,
+        patch("huismus.expenses.watch.start_thread"),
     ):
         conf["post_worker_init"](worker=None)
 
@@ -605,14 +607,25 @@ def test_gunicorn_starts_the_daily_look_next_to_the_backups():
 
 
 def test_the_daily_look_checks_once_and_waits(docker):
+    """One round, then an hour's wait; prepare() only downloads ahead in
+    the desktop app."""
+    waited = threading.Event()
+
+    def sleep(seconds):
+        assert seconds == 60 * 60
+        waited.set()
+        threading.Event().wait()  # one round is enough
+
     with (
         patch("huismus.core.updates.check_if_due") as check_if_due,
-        patch("huismus.core.updates.time.sleep", side_effect=StopIteration),
-        pytest.raises(StopIteration),
+        patch("huismus.core.updates.prepare") as prepare,
+        patch.object(background.time, "sleep", sleep),
     ):
-        updates.look_every_hour()
+        updates.start_hourly_thread()
+        assert waited.wait(5)
 
     check_if_due.assert_called_once_with()
+    prepare.assert_called_once_with()
 
 
 # -- "Huismus is bijgewerkt" (issue #149) --------------------------------------

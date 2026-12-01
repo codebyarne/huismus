@@ -29,6 +29,9 @@ from . import adding, einvoice, einvoice_expense, inbox, reading, stack
 from .editing import all_valid, bind_forms, save_expense
 from .forms import (
     ExpenseCategoryForm,
+    ExpenseForm,
+    ExpenseLineFormSet,
+    NewExpenseReceiptForm,
     ReceiptUploadForm,
 )
 from .models import Expense, ExpenseCategory, ExpenseLine

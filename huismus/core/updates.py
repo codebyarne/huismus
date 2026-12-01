@@ -40,7 +40,6 @@ import platform
 import re
 import sys
 import threading
-import time
 import tomllib
 import urllib.request
 from dataclasses import asdict, dataclass, field
@@ -50,7 +49,7 @@ from pathlib import Path
 from django.conf import settings
 from django.utils import timezone
 
-from . import status_files
+from . import background, status_files
 from .backup import UPDATE_STATUS_FILE_NAME
 
 logger = logging.getLogger("huismus.updates")
@@ -474,21 +473,21 @@ def needs_macos_label() -> str:
 
 
 def start_hourly_thread() -> threading.Thread:
-    """On Docker: a look for a new version when the server starts and then
-    once a day, if it's on. gunicorn calls this once in its one worker
-    (gunicorn.conf.py), next to the backups' thread."""
-    thread = threading.Thread(target=look_every_hour, name="huismus-updates", daemon=True)
-    thread.start()
-    return thread
+    """A look for a new version when Huismus starts and then once a day,
+    if it's on; in the desktop app also downloaded ahead for the next start
+    (prepare()). Started once, next to the backups (huismus.config.background)."""
 
+    def look_if_due() -> None:
+        check_if_due()
+        prepare()
 
-def look_every_hour() -> None:
-    while True:
-        try:
-            check_if_due()
-        except Exception:
-            logger.exception("Zoeken naar een nieuwe versie mislukt")
-        time.sleep(60 * 60)
+    return background.repeat(
+        look_if_due,
+        seconds=60 * 60,
+        name="huismus-updates",
+        logger=logger,
+        failure="Zoeken naar een nieuwe versie mislukt",
+    )
 
 
 def turn_off() -> None:

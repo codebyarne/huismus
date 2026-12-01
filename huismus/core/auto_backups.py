@@ -24,7 +24,6 @@ import sqlite3
 import sys
 import tarfile
 import threading
-import time
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -35,7 +34,7 @@ from django.db import connections
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from . import cloud_backups, maintenance, status_files
+from . import background, cloud_backups, maintenance, status_files
 from .backup import (
     BEFORE_SAMPLE_DATA_FILE_NAME,
     FALLBACK_DIR_NAME,
@@ -371,17 +370,16 @@ def start_hourly_thread() -> threading.Thread:
     2026-10-30). gunicorn calls this once in its one worker
     (gunicorn.conf.py); with more workers, each would make its own."""
 
-    def every_hour():
-        while True:
-            try:
-                run_if_due()
-            except Exception:
-                logger.exception("Back-up mislukt")
-            time.sleep(60 * 60)
+    def back_up_if_due() -> None:
+        run_if_due()
 
-    thread = threading.Thread(target=every_hour, name="huismus-backups", daemon=True)
-    thread.start()
-    return thread
+    return background.repeat(
+        back_up_if_due,
+        seconds=60 * 60,
+        name="huismus-backups",
+        logger=logger,
+        failure="Back-up mislukt",
+    )
 
 
 def prune(folder: Path, now: datetime) -> list[Path]:

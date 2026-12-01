@@ -12,19 +12,8 @@ timeout = 300
 
 
 def post_worker_init(worker):
-    """The daily backup (SPEC.md M15), the daily look for a new version
-    (SPEC.md M11) and the receipts folder (SPEC.md M20), started once the
+    """The background work (huismus.config.background), started once the
     worker has loaded Django."""
-    from huismus.core import auto_backups, updates
-    from huismus.expenses import inbox, watch
+    from huismus.config import background
 
-    auto_backups.start_hourly_thread()
-    updates.start_hourly_thread()
-    # Every ten minutes a look in the receipts folder, and one at once when
-    # something new is there (SPEC.md M20).
-    inbox.start_thread()
-    watch.start_thread()
-    # The copy for the other devices, or fetching it on a viewer (issue #74).
-    from huismus.devices import sync
-
-    sync.start_thread()
+    background.start()

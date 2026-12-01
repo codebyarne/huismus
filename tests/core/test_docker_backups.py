@@ -13,6 +13,7 @@ from unittest.mock import patch
 import pytest
 
 from huismus.core import auto_backups as backups
+from huismus.core import background
 from huismus.core.backup import create_backup
 
 pytestmark = pytest.mark.django_db
@@ -138,7 +139,7 @@ def test_the_hourly_thread_makes_the_daily_backup(data_dir):
 
     with (
         patch.object(backups, "run_if_due") as run_if_due,
-        patch.object(backups.time, "sleep", sleep),
+        patch.object(background.time, "sleep", sleep),
     ):
         thread = backups.start_hourly_thread()
         assert ran.wait(5)
@@ -162,7 +163,7 @@ def test_a_failing_round_does_not_stop_the_thread(data_dir):
 
     with (
         patch.object(backups, "run_if_due", run_if_due),
-        patch.object(backups.time, "sleep", sleep),
+        patch.object(background.time, "sleep", sleep),
     ):
         backups.start_hourly_thread()
         assert second.wait(5)
@@ -176,6 +177,7 @@ def test_gunicorn_starts_the_thread_in_its_worker():
         patch.object(backups, "start_hourly_thread") as start,
         patch("huismus.core.updates.start_hourly_thread"),
         patch("huismus.expenses.inbox.start_thread"),
+        patch("huismus.expenses.watch.start_thread"),
         patch("huismus.devices.sync.start_thread") as devices,
     ):
         config["post_worker_init"](worker=None)
