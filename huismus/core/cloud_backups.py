@@ -864,7 +864,9 @@ def fetch(name: str, destination: Path) -> Path:
 
 
 def failure_sentence(config: Config) -> str:
-    """Why the last upload failed, for the overview and Back-ups."""
+    """Why the last upload failed, for the overview and Back-ups; "" when
+    there is nothing more to say than that it failed. The caller checks
+    config.failed first."""
     service = config.service_label
     if config.failure_reason == REFUSED:
         if config.service == WEBDAV:

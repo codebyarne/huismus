@@ -108,6 +108,17 @@ def _update_status(**changes) -> Status:
     return status_files.update(_status_lock, load_status, _status_path(), changes)
 
 
+def failure_sentence(status: Status) -> str:
+    """Why the last backup to the folder failed, for Back-ups and its
+    message. The caller checks status.failed first, as for the other
+    failure_sentence()s (core.cloud_backups, expenses.inbox)."""
+    if status.failure_reason == UNREACHABLE:
+        return _("De map %(folder)s is niet bereikbaar.") % {"folder": folder_label(status.folder)}
+    if status.failure_reason == FULL:
+        return _("De map %(folder)s is vol.") % {"folder": folder_label(status.folder)}
+    return _("De back-up is mislukt.")
+
+
 def chosen_folder() -> Path | None:
     folder = load_status().folder
     return Path(folder) if folder else None

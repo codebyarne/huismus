@@ -282,7 +282,7 @@ def _receipt_reading_card(ok, off) -> dict:
         # own API key (BUGS-BY-HAND.md, 2026-11-07).
         line = _("Nog geen AI-dienst met API-sleutel")
         pill = (pgettext_lazy("setting", "Uit"), off)
-    elif reading.failure_sentence():
+    elif reading.failure_to_show():
         line, pill = _("Lezen is mislukt"), (_("Mislukt"), "state-attention")
     else:
         line = _("Met %(service)s") % {"service": ai_service.name()}

@@ -48,16 +48,6 @@ def sign_in_again(request, username: str) -> None:
         login(request, user)
 
 
-def _failure_sentence(status) -> str:
-    if status.failure_reason == auto_backups.UNREACHABLE:
-        return _("De map %(folder)s is niet bereikbaar.") % {
-            "folder": auto_backups.folder_label(status.folder)
-        }
-    if status.failure_reason == auto_backups.FULL:
-        return _("De map %(folder)s is vol.") % {"folder": auto_backups.folder_label(status.folder)}
-    return _("De back-up is mislukt.")
-
-
 def _how_to_link_url() -> str:
     return help.url("back-ups", HOW_TO_LINK_ANCHOR.get(get_language(), HOW_TO_LINK_ANCHOR["nl"]))
 
@@ -79,7 +69,7 @@ def backups(request):
             "status": status,
             "last_success": auto_backups.last_success(),
             "folder_label": auto_backups.folder_label(folder) if folder else "",
-            "folder_failure": _failure_sentence(status) if status.failed else "",
+            "folder_failure": auto_backups.failure_sentence(status) if status.failed else "",
             # Gone since the last backup (a USB drive pulled out).
             "folder_missing": bool(folder) and not status.failed and not folder.is_dir(),
             "first_step": auto_backups.first_step(),
@@ -120,7 +110,7 @@ def folder(request):
             elif auto_backups.make_backup():
                 messages.success(request, _("Opgeslagen. Er staat nu een back-up in de map."))
             else:
-                messages.error(request, _failure_sentence(auto_backups.load_status()))
+                messages.error(request, auto_backups.failure_sentence(auto_backups.load_status()))
             return redirect("business:backups")
         selected = choice
     else:
@@ -136,7 +126,7 @@ def folder(request):
         "business/backups_folder.html",
         {
             "status": status,
-            "failure": _failure_sentence(status) if status.failed else "",
+            "failure": auto_backups.failure_sentence(status) if status.failed else "",
             "folder_missing": bool(chosen) and not status.failed and not chosen.is_dir(),
             "folder_label": auto_backups.folder_label(chosen) if chosen else "",
             "suggestions": [
@@ -162,7 +152,7 @@ def _backup_now(request):
         if auto_backups.make_backup():
             messages.success(request, _("Back-up gemaakt in de map."))
         else:
-            messages.error(request, _failure_sentence(auto_backups.load_status()))
+            messages.error(request, auto_backups.failure_sentence(auto_backups.load_status()))
     if cloud_backups.is_ready():
         service = cloud_backups.load().service_label
         if cloud_backups.uploading():
