@@ -127,10 +127,10 @@ def add_receipts() -> None:
     # couldn't fill in, in the tray (#378).
     einvoice_expense.fill(
         _attach(
-            "factuur-hosting-noord.xml",
+            "factuur-de-zwaluw.xml",
             demo_einvoice.invoice(
-                supplier="Hosting Noord B.V.",
-                number="HN-2026-1107",
+                supplier="Drukkerij De Zwaluw B.V.",
+                number="DZ-2026-1107",
                 issue_date=timezone.localdate().isoformat(),
             ),
         )

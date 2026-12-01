@@ -30,8 +30,8 @@ books it as a private deposit. Your accountant sees it in the audit file.
 
 ### Reverse charge
 
-If a receipt or e-invoice says "btw verlegd" (VAT reverse charged), your
-supplier didn't charge VAT. You declare that VAT yourself in your VAT return,
+If a receipt or e-invoice says the VAT is reverse charged, your supplier
+didn't charge VAT. You declare that VAT yourself in your VAT return,
 under 2a, 4a or 4b. Under conditions you may deduct it again under 5b. Choose
 **reverse charge** for the line (Netherlands, other EU country or outside the
 EU) and fill in the VAT you declare yourself under **VAT**. Huismus then puts
