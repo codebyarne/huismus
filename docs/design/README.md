@@ -15,8 +15,8 @@
    privé; de link staat in `huismus-intern/werkwijze.md`. Een kopie van 1, gemaakt met
    `scripts/design_system_export.py`, om in Claude nieuwe designs mee te maken.
    Het noemt zelf uit welke commit het gebouwd is (README daar, en
-   `lastChange`). Laatst bijgewerkt: 2026-11-21, uit commit `88c96105` (de componenten van
-   Helder op `main`, iconen in de voorbeelden, het menu Licht/Donker werkt).
+   `lastChange`). Laatst bijgewerkt: 2026-12-01, uit commit `ea7ccf1` (`.line-fold` voor de
+   bankpagina, #160).
    De voorbeelden zetten `color-scheme` zelf, omdat Claude Design dat anders doet
    naar zijn eigen thema (`THEME_STYLE` in het script).
 
