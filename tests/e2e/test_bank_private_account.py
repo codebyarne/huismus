@@ -43,7 +43,7 @@ def test_a_private_account_shows_only_what_fits(app, history, tmp_path):
     expect(app.locator("#niet-herkend")).to_contain_text("Woonstichting Noord")
 
     # And private again, from the tile's link.
-    app.locator("[data-privaat-link]").first.click()
+    app.locator("[data-privaat-link]").first.click()  # the only account with a balance
     app.get_by_label("Privérekening").check()
     app.get_by_role("button", name="Opslaan").click()
     expect(app.get_by_text("is nu je privérekening, geen rekening van je zaak.")).to_be_visible()

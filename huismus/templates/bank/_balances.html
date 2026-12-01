@@ -1,9 +1,9 @@
-{% load i18n money %}{% comment %}The balance per account (#159, huismus.bank.balances.latest): a tile in the grid of statement.html, also when no statement is shown yet. Not for a private account (#160, part 3); every other account but the one on the invoices links to Privérekening?{% endcomment %}
+{% load i18n money %}{% comment %}The balance per account (#159, huismus.bank.balances.latest): a tile in the grid of statement.html, also when no statement is shown yet. Not for a private account (#160, part 3); every account links to Privérekening? (the owner 2026-12-01: also the one on the invoices).{% endcomment %}
     {% for item in balances %}
     <div class="card kpi" data-saldo>
         <span class="kpi-label">{% blocktranslate with date=item.balance.on|date:"SHORT_DATE_FORMAT" %}Saldo op {{ date }}{% endblocktranslate %}</span>
         <span class="kpi-value">{{ item.balance.cents|money }}</span>
-        <span class="kpi-sub">{% if balances|length > 1 or item.can_be_private %}<span class="num" style="white-space:nowrap">{{ item.iban }}</span>{% else %}{% translate "volgens je afschrift" %}{% endif %}</span>
-        {% if item.can_be_private %}<span class="kpi-sub"><a href="{% url 'bank:account' item.raw_iban %}" data-privaat-link>{% translate "Privérekening?" %}</a></span>{% endif %}
+        <span class="kpi-sub">{% if balances|length > 1 %}<span class="num" style="white-space:nowrap">{{ item.iban }}</span>{% else %}{% translate "volgens je afschrift" %}{% endif %}</span>
+        <span class="kpi-sub"><a href="{% url 'bank:account' item.raw_iban %}" data-privaat-link>{% translate "Privérekening?" %}</a></span>
     </div>
     {% endfor %}

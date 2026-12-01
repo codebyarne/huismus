@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 10:40+0100\n"
+"POT-Creation-Date: 2026-12-01 10:44+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -635,11 +635,6 @@ msgid "Afschrijving geboekt als privé-opname."
 msgstr ""
 
 msgid "Bijschrijving geboekt als privéstorting."
-msgstr ""
-
-msgid ""
-"Deze rekening staat op je facturen. Daar betalen je klanten op, dus hij is "
-"van je zaak en kan geen privérekening zijn."
 msgstr ""
 
 #, python-format
@@ -4876,6 +4871,11 @@ msgstr ""
 msgid ""
 "Geen zakelijke rekening: Huismus toont ervan alleen wat bij een factuur of "
 "uitgave past. De rest blijft buiten je boekhouding, ook wat al ingelezen is."
+msgstr ""
+
+msgid ""
+"Deze rekening staat op je facturen. Zet je hem op privérekening, dan boekt "
+"Huismus betalingen van klanten erop als Privé ontvangen."
 msgstr ""
 
 msgid "Annuleren"

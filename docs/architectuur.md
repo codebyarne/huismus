@@ -123,7 +123,7 @@ uit het diagram haalt:
 - **`PrivateAccount`** is een IBAN die de gebruiker privérekening noemde (M42).
   Het hangt nergens aan en verandert geen regel: `huismus/bank/private_accounts.py`
   zegt welke rekeningen privé zijn, en Bank, het grootboek en de saldi leiden
-  daaruit af wat ze tonen en boeken. De rekening op je facturen is nooit privé.
+  daaruit af wat ze tonen en boeken. Ook de rekening op je facturen kan privé zijn.
 - **`TimeEntry`** is een aantal uren voor een klant op een dag (M30). Geen
   document: wijzigen en verwijderen mag. Het bedrag wordt nooit bewaard,
   maar is altijd `line_total_cents(uren, tarief)`, de regel van een
