@@ -12,7 +12,7 @@ from django.core.files.base import ContentFile
 from django.urls import reverse
 
 from huismus.core.models import Attachment
-from huismus.expenses import batch
+from huismus.expenses import stack
 from huismus.expenses.models import Expense, ExpenseCategory
 
 pytestmark = pytest.mark.django_db
@@ -121,7 +121,7 @@ def test_no_expenses_yet(client, user):
     receipt = _receipt()
     text = _get(client, receipt).text
     assert 'id="geen-uitgaven"' in text
-    assert batch.Item(batch.RECEIPT, receipt.pk).url() in text
+    assert stack.Item(stack.RECEIPT, receipt.pk).url() in text
 
 
 def test_every_expense_has_a_receipt(client, user):
@@ -279,7 +279,7 @@ def test_an_unknown_expense(client, user):
 
 def test_verwerken_links_to_it_for_a_receipt(client, user):
     receipt = _receipt()
-    text = client.get(batch.Item(batch.RECEIPT, receipt.pk).url(2)).text
+    text = client.get(stack.Item(stack.RECEIPT, receipt.pk).url(2)).text
     assert 'id="bij-bestaande"' in text
     assert f"{reverse('expenses:tray_attach', args=[receipt.pk])}?terug=verwerken&amp;klaar=2" in (
         text
@@ -288,7 +288,7 @@ def test_verwerken_links_to_it_for_a_receipt(client, user):
 
 def test_verwerken_has_no_link_for_an_expense_to_check(client, user):
     expense = _expense(needs_review=True)
-    text = client.get(batch.Item(batch.EXPENSE, expense.pk).url()).text
+    text = client.get(stack.Item(stack.EXPENSE, expense.pk).url()).text
     assert 'id="bij-bestaande"' not in text
 
 
@@ -308,7 +308,7 @@ def test_choosing_from_verwerken_goes_on_to_the_next_one(client, user):
         _page(receipt)[0], {"uitgave": expense.pk, "terug": "verwerken", "klaar": "2"}
     )
 
-    next_url = batch.Item(batch.RECEIPT, older.pk).url(3)
+    next_url = stack.Item(stack.RECEIPT, older.pk).url(3)
     assert response.url == f"{next_url}&gekoppeld={receipt.pk}"
     text = client.get(response.url).text
     assert 'id="bonnetje-gekoppeld"' in text
@@ -345,4 +345,4 @@ def test_undo_in_verwerken_goes_back_to_that_receipt_not_done(client, user):
         {"uitgave": expense.pk, "plek": place},
     )
 
-    assert response.url == batch.Item(batch.RECEIPT, receipt.pk).url(2)
+    assert response.url == stack.Item(stack.RECEIPT, receipt.pk).url(2)

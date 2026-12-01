@@ -83,7 +83,7 @@ def test_set_up_a_folder_pick_up_now_and_make_an_expense(app, tmp_path):
 def test_make_expenses_of_three_receipts_one_after_the_other(app, tmp_path):
     """ "Uitgave maken" opens Verwerken: saving goes on to the next receipt,
     "Overslaan" skips one, and after the last one nothing is left
-    (huismus-intern/besluiten.md, 2026-11-06, huismus/expenses/batch.py)."""
+    (huismus-intern/besluiten.md, 2026-11-06, huismus/expenses/stack.py)."""
     folder = tmp_path / "bonnetjes"
     folder.mkdir()
     inbox.choose_folder(folder)
