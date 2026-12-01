@@ -19,6 +19,7 @@ from django.urls import Resolver404, resolve, reverse
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_POST
 
+from huismus.business import choices
 from huismus.business.models import Settings
 
 from . import feedback, help
@@ -76,8 +77,8 @@ def card_context(
         "feedback_form": form,
         "feedback_preview": preview,
         "feedback_failed": failed,
-        "feedback_skipped": instance.feedback_status == feedback.SKIPPED,
-        "feedback_sent": instance.feedback_status == feedback.SENT,
+        "feedback_skipped": instance.feedback_status == choices.SKIPPED,
+        "feedback_sent": instance.feedback_status == choices.SENT,
         "feedback_just_sent": SENT_PARAM in request.GET,
     }
     if preview:
@@ -121,8 +122,8 @@ def save(request):
     if "overslaan" in request.POST and place == DONE_PAGE:
         # Overslaan is only on the done page, and only while it asks (a
         # second tab could still show the question after sending).
-        if instance.feedback_status == feedback.NOT_ASKED:
-            instance.feedback_status = feedback.SKIPPED
+        if instance.feedback_status == choices.NOT_ASKED:
+            instance.feedback_status = choices.SKIPPED
             instance.save(update_fields=["feedback_status", "updated_at"])
         return redirect(back)
 
@@ -137,7 +138,7 @@ def save(request):
         feedback.send(data["wish"], data["email"])
     except feedback.SendError:
         return render_page(request, form=form, preview=True, failed=True)
-    instance.feedback_status = feedback.SENT
+    instance.feedback_status = choices.SENT
     instance.save(update_fields=["feedback_status", "updated_at"])
     return redirect(f"{back}?{SENT_PARAM}#vertel")
 

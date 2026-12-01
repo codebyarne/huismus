@@ -16,6 +16,7 @@ from django.contrib.auth import get_user_model
 from django.urls import reverse
 from django.utils import translation
 
+from huismus.business import choices
 from huismus.business.models import Settings
 from huismus.core import feedback
 from huismus.core.updates import current_version
@@ -163,7 +164,7 @@ def test_another_language_is_sent_as_dutch(db):
 def test_the_organisations_match_the_issue_form():
     """Same choices as the issue form "Idee of iets wat je mist", whose
     options read "Nederlands / English" (huismus-intern/besluiten.md, 2026-11-01)."""
-    assert [text for _key, text, _label in feedback.ORGANISATIONS] == _issue_options("organisatie")
+    assert [text for _key, text, _label in choices.ORGANISATIONS] == _issue_options("organisatie")
 
 
 def test_where_it_runs_is_an_option_of_the_issue_form():
@@ -175,7 +176,7 @@ def test_the_bug_form_asks_where_it_runs_with_the_same_choices():
     assert _issue_options("gebruik", bug_form) == [text for _k, text, _l in feedback.PLATFORMS]
 
 
-@pytest.mark.parametrize("choices", [feedback.ORGANISATIONS, feedback.PLATFORMS])
+@pytest.mark.parametrize("choices", [choices.ORGANISATIONS, feedback.PLATFORMS])
 def test_the_dutch_label_is_the_text_on_the_form(choices):
     """Two copies of each text: the one for the form and the translatable
     label. Change one, change the other."""

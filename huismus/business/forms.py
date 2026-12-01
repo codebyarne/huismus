@@ -11,7 +11,6 @@ from django.utils.translation import gettext_lazy as _
 
 from huismus.core import profile as profile_axes
 from huismus.core.forms import EuroCentsField
-from huismus.core.profile import LEGAL_ENTITY_CHOICES
 from huismus.devices.letters import device_for_format, prefix
 from huismus.documents import mail_texts
 from huismus.documents.numbering import (
@@ -25,6 +24,7 @@ from huismus.documents.numbering import (
 )
 
 from . import smtp
+from .choices import LEGAL_ENTITY_CHOICES
 from .legal_entity import suggestion
 from .logo import validate_and_sanitize_logo
 from .models import Settings
