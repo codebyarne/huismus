@@ -11,7 +11,7 @@ Full bookkeeping for Dutch freelancers (zzp'ers), on their own computer. Decided
 
 **Primary onboarding path: import everything from the package you leave, 1-to-1.** Moneybird first: its complete export imports for any user, to the cent. This is the reason the project exists and the hardest requirement. Rompslomp follows, then other packages and spreadsheets through one documented import format (issue #108). The first users to win over are freelancers leaving Moneybird or Rompslomp; then everyone who keeps their own books.
 
-The books stay local: one administration, on one installation (desktop app or Docker) or, once synchronising is built (M44, planned; decided by the owner on 2026-12-01), on several linked devices that each write only their own journal and their own invoice series, through the user's own cloud folder. What cannot work locally (a live bank connection, a phone app, filing returns directly, a payment link through a payment service such as iDEAL, Peppol) is out of scope until a separate decision (issue #64).
+The books stay local: one administration, on one installation (desktop app or Docker) or, once synchronising is built (M44, planned; decided by the owner on 2026-12-01), with one main device that holds the administration and other linked devices that read an encrypted copy through the user's own cloud and can only add a few things on the road, each in its own invoice series (issue #74). What cannot work locally (a live bank connection, a phone app, filing returns directly, a payment link through a payment service such as iDEAL, Peppol) is out of scope until a separate decision (issue #64).
 
 ### Non-goals
 
