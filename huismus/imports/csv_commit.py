@@ -20,7 +20,6 @@ from django.utils.translation import gettext as _
 
 from huismus.business.models import Settings
 from huismus.contacts.models import Contact, ContactPerson
-from huismus.core.export import percent
 from huismus.core.models import Attachment
 from huismus.core.templatetags.money import euros
 from huismus.documents.issuing import no_vat_text_for, reverse_charge_text_for
@@ -30,6 +29,7 @@ from huismus.documents.totals import compute_totals, line_total_cents, vat_rows
 from huismus.documents.vat_snapshot import store_vat_rows
 from huismus.expenses.lines import ExpenseLineInput, create_expense
 from huismus.expenses.models import Expense
+from huismus.export.bundle import percent
 
 from .commit import category_named, continue_numbering, snapshot_as_stated
 from .csv_parse import SOURCE, CsvDocument, CsvExpense
@@ -228,7 +228,7 @@ def _split_mismatches(parsed: CsvDocument, totals) -> list[str]:
 
 def pdf_key(kind: str, number: str) -> tuple[str, str]:
     """How a document's PDF is found: its kind and its number as the export
-    writes it in a file name (core.export.write_zip)."""
+    writes it in a file name (export.bundle.write_zip)."""
     return kind, number.replace("/", "-").replace("\\", "-")
 
 

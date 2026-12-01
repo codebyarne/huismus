@@ -12,11 +12,11 @@ from decimal import Decimal
 import pytest
 from django.utils import translation
 
-from huismus.core import export
+from huismus.export import bundle
 from huismus.imports.csv_tables import is_mileage_csv, kind_of
 from huismus.imports.pipeline import run_import
 from huismus.mileage.models import Trip
-from tests.core.test_export import _zip
+from tests.export.test_bundle import _zip
 
 pytestmark = pytest.mark.django_db
 
@@ -79,5 +79,5 @@ def test_importing_the_export_says_the_trips_stay_behind(tmp_path):
 
 def _zip_bytes():
     buffer = io.BytesIO()
-    export.write_zip(buffer, None)
+    bundle.write_zip(buffer, None)
     return buffer.getvalue()

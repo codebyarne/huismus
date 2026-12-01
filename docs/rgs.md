@@ -101,7 +101,7 @@ Elke boeking sluit: debet is credit. Een boeking die niet sluit, is een fout in
 Huismus; dan maakt Huismus geen auditfile en geen winst-en-verliesrekening.
 
 Het jaaroverzicht (`huismus/reports/year_overview.py`), en daarmee de
-winst-en-verliesrekening, en de auditfile (`huismus/core/xaf.py`) lezen uit
+winst-en-verliesrekening, en de auditfile (`huismus/export/xaf.py`) lezen uit
 hetzelfde grootboek. De tests
 houden het grootboek gelijk aan het jaaroverzicht en het btw-aangifterapport,
 met de KOR aan en uit, ook over negen jaar nepdata.

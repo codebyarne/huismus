@@ -14,15 +14,15 @@ from django.utils.formats import date_format
 from lxml import etree
 
 from huismus.bank.models import BankBalance, BankStatement, BankTransaction
-from huismus.core import xaf
 from huismus.documents.models import Payment
 from huismus.expenses.lines import ExpenseLineInput, create_expense
+from huismus.export import xaf
 from huismus.ledger import accounts
 from huismus.ledger.journal import balances, journal, year_journal
 from huismus.ledger.reconciliation import differences
 
 from ..bank.test_views import _settings, client  # noqa: F401
-from ..core.test_export import _business, _contact, _invoice  # noqa: F401
+from ..export.test_bundle import _business, _contact, _invoice  # noqa: F401
 
 pytestmark = pytest.mark.django_db
 

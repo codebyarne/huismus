@@ -3,7 +3,7 @@
 """The template of Huismus's own import format (SPEC.md M22): a ZIP with
 the seven CSV files of the export (M19), each with one made-up example, and
 a note on how to fill them. In the language of the screen, like the
-export. The columns come from core.export_format and the cells are written
+export. The columns come from export.csv_format and the cells are written
 by core.csv_files, so the template is always what the import reads.
 
 The import never takes an example that is still exactly as it is here
@@ -18,12 +18,12 @@ from decimal import Decimal
 from django.utils.translation import gettext as _
 from django.utils.translation import pgettext
 
-from huismus.core import export_format
 from huismus.core.csv_files import Amount, csv_bytes
-from huismus.core.export import payment_state_name, percent
-from huismus.core.export_format import expense_labels, labels
 from huismus.documents.models import DOCUMENT_KIND_CHOICES, STATUS_CHOICES
 from huismus.expenses.models import VatRate
+from huismus.export import csv_format
+from huismus.export.bundle import payment_state_name, percent
+from huismus.export.csv_format import expense_labels, labels
 
 RATE_BP = 2100
 
@@ -84,15 +84,15 @@ def _files() -> list[tuple[str, list[str], list[list]]]:
     amounts = {"subtotal": Amount(15000), "tax": Amount(3150), "total": Amount(18150)}
     rate = percent(RATE_BP)
 
-    invoice_header = labels(export_format.INVOICE_COLUMNS)
+    invoice_header = labels(csv_format.INVOICE_COLUMNS)
     invoice_header += [
-        _(export_format.RATE_REVENUE) % {"rate": rate},
-        _(export_format.RATE_TAX) % {"rate": rate},
+        _(csv_format.RATE_REVENUE) % {"rate": rate},
+        _(csv_format.RATE_TAX) % {"rate": rate},
     ]
-    invoice_header += labels(export_format.INVOICE_COLUMNS_AFTER_RATES)
+    invoice_header += labels(csv_format.INVOICE_COLUMNS_AFTER_RATES)
     invoice = (
         _row(
-            export_format.INVOICE_COLUMNS,
+            csv_format.INVOICE_COLUMNS,
             {
                 "kind": str(kinds["invoice"]),
                 "number": invoice_number,
@@ -108,7 +108,7 @@ def _files() -> list[tuple[str, list[str], list[list]]]:
         # "omzet 21%" and "btw 21%".
         + [Amount(15000), Amount(3150)]
         + _row(
-            export_format.INVOICE_COLUMNS_AFTER_RATES,
+            csv_format.INVOICE_COLUMNS_AFTER_RATES,
             {
                 "payment_state": payment_state_name("paid"),
                 "paid": Amount(18150),
@@ -118,7 +118,7 @@ def _files() -> list[tuple[str, list[str], list[list]]]:
         )
     )
     quote = _row(
-        export_format.QUOTE_COLUMNS,
+        csv_format.QUOTE_COLUMNS,
         {
             "number": quote_number,
             "issue_date": date(2026, 1, 5),
@@ -133,7 +133,7 @@ def _files() -> list[tuple[str, list[str], list[list]]]:
     )
     lines = [
         _row(
-            export_format.LINE_COLUMNS,
+            csv_format.LINE_COLUMNS,
             {
                 "kind": str(kinds[kind]),
                 "number": number,
@@ -150,7 +150,7 @@ def _files() -> list[tuple[str, list[str], list[list]]]:
         for kind, number in (("invoice", invoice_number), ("quote", quote_number))
     ]
     contact = _row(
-        export_format.CONTACT_COLUMNS,
+        csv_format.CONTACT_COLUMNS,
         {
             "customer_number": customer_number,
             "company_name": customer,
@@ -164,7 +164,7 @@ def _files() -> list[tuple[str, list[str], list[list]]]:
         },
     )
     person = _row(
-        export_format.CONTACT_PERSON_COLUMNS,
+        csv_format.CONTACT_PERSON_COLUMNS,
         {
             "customer_number": customer_number,
             "name": _("Sam Voorbeeld"),
@@ -173,7 +173,7 @@ def _files() -> list[tuple[str, list[str], list[list]]]:
     )
     paper = _("Printerpapier")
     expense = _row(
-        export_format.EXPENSE_COLUMNS,
+        csv_format.EXPENSE_COLUMNS,
         {
             "expense_id": "1",
             "date": date(2026, 1, 8),
@@ -184,7 +184,7 @@ def _files() -> list[tuple[str, list[str], list[list]]]:
         },
     )
     expense_line = _row(
-        export_format.EXPENSE_LINE_COLUMNS,
+        csv_format.EXPENSE_LINE_COLUMNS,
         {
             "expense_id": "1",
             "position": 1,
@@ -197,22 +197,22 @@ def _files() -> list[tuple[str, list[str], list[list]]]:
     )
     return [
         (pgettext("export file", "facturen"), invoice_header, [invoice]),
-        (pgettext("export file", "offertes"), labels(export_format.QUOTE_COLUMNS), [quote]),
-        (pgettext("export file", "regels"), labels(export_format.LINE_COLUMNS), lines),
-        (pgettext("export file", "klanten"), labels(export_format.CONTACT_COLUMNS), [contact]),
+        (pgettext("export file", "offertes"), labels(csv_format.QUOTE_COLUMNS), [quote]),
+        (pgettext("export file", "regels"), labels(csv_format.LINE_COLUMNS), lines),
+        (pgettext("export file", "klanten"), labels(csv_format.CONTACT_COLUMNS), [contact]),
         (
             pgettext("export file", "contactpersonen"),
-            labels(export_format.CONTACT_PERSON_COLUMNS),
+            labels(csv_format.CONTACT_PERSON_COLUMNS),
             [person],
         ),
         (
             pgettext("export file", "uitgaven"),
-            expense_labels(export_format.EXPENSE_COLUMNS, kor_enabled=False),
+            expense_labels(csv_format.EXPENSE_COLUMNS, kor_enabled=False),
             [expense],
         ),
         (
             pgettext("export file", "uitgaveregels"),
-            expense_labels(export_format.EXPENSE_LINE_COLUMNS, kor_enabled=False),
+            expense_labels(csv_format.EXPENSE_LINE_COLUMNS, kor_enabled=False),
             [expense_line],
         ),
     ]

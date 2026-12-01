@@ -23,8 +23,8 @@ from huismus.reports.profit_and_loss import compute_profit_and_loss
 from huismus.reports.vat_return import compute_vat_return
 from huismus.reports.year_overview import compute_year_overview
 
-from ..core.test_export import _business, _contact, _credit_note, _invoice  # noqa: F401
-from ..core.test_xaf import _a_year_of_everything, _set_no_vat
+from ..export.test_bundle import _business, _contact, _credit_note, _invoice  # noqa: F401
+from ..export.test_xaf import _a_year_of_everything, _set_no_vat
 
 pytestmark = pytest.mark.django_db
 

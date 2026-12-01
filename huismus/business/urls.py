@@ -3,15 +3,9 @@
 from django.urls import path
 
 from huismus.assistants import views as assistant_views
-from huismus.core import (
-    appearance_views,
-    backup_views,
-    cloud_views,
-    export_views,
-    password_views,
-    update_views,
-)
+from huismus.core import appearance_views, backup_views, cloud_views, password_views, update_views
 from huismus.expenses import inbox_views, reading_views
+from huismus.export import views as export_views
 
 from . import views
 

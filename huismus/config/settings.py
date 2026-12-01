@@ -79,6 +79,7 @@ INSTALLED_APPS = [
     "huismus.bank",
     "huismus.assistants",
     "huismus.devices",
+    "huismus.export",
     "huismus.demo",
     "huismus.website",
 ]

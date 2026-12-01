@@ -24,6 +24,7 @@ from lxml import etree
 
 from huismus.business.models import Settings
 from huismus.contacts.models import Contact
+from huismus.core.updates import current_version
 from huismus.ledger.accounts import (
     BANK_SUSPENSE,
     DEBTORS,
@@ -44,8 +45,6 @@ from huismus.ledger.journal import (
     opening_debtors,
     year_journal,
 )
-
-from .updates import current_version
 
 # As in the XSD and the test file of the Belastingdienst (docs/auditfile.md).
 NAMESPACE = (
