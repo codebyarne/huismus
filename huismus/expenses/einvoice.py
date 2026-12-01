@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """A supplier's e-invoice (UBL 2.1, as SI-UBL 2.0 and Peppol BIS write
-it), read into what an expense needs (issue #378; SPEC.md M42).
+it), read into what an expense needs (issue #378; SPEC.md M43).
 
 What Huismus takes, all of it stated in the file, nothing computed but
 sums to check:

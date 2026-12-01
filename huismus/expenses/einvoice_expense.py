@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """An expense to check, made from a supplier's e-invoice (issue #378;
-SPEC.md M42; product-owner 2026-12-01). The reading is
+SPEC.md M43; product-owner 2026-12-01). The reading is
 huismus/expenses/einvoice.py; this is what Huismus does with it, the way
 expenses.reading does with what an AI service read, without any service.
 
