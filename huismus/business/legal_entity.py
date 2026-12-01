@@ -6,7 +6,7 @@ can mean only one thing, else from the old answer in "Hoe gebruik je
 Huismus?". Only shown as preselected in the form; nothing is stored until
 the user saves (huismus-intern/product/profiel-en-functies.md, section 2a)."""
 
-from huismus.core.profile import (
+from .choices import (
     ASSOCIATION,
     FOUNDATION,
     PARTNERSHIP,

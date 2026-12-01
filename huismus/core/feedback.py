@@ -32,7 +32,9 @@ from django.utils import translation
 from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
 
-from .profile import KOR, LEGAL_ENTITY_CHOICES, NO_VAT, VAT, profile
+from huismus.business.choices import LEGAL_ENTITY_CHOICES
+
+from .profile import KOR, NO_VAT, VAT, profile
 from .updates import current_version
 
 logger = logging.getLogger("huismus.feedback")
@@ -59,18 +61,6 @@ TIMEOUT_SECONDS = 15
 MAX_WISH = 2000
 MAX_EMAIL = 400
 
-# (key stored in Settings, option text on the form, label in the app). The
-# card asked this until #302; what was sent last stays in
-# Settings.feedback_organisation, only for the legal form suggestion
-# (business.legal_entity).
-ORGANISATIONS = (
-    ("kor", "Eenmanszaak of vof met KOR", _("Eenmanszaak of vof met KOR")),
-    ("btw", "Eenmanszaak of vof met btw", _("Eenmanszaak of vof met btw")),
-    ("bv", "Bv of holding", _("Bv of holding")),
-    ("stichting", "Stichting", _("Stichting")),
-    ("vereniging", "Vereniging", _("Vereniging")),
-    ("anders", "Anders", _("Anders")),
-)
 # Where Huismus runs: not asked, Huismus knows (runs_on()).
 PLATFORMS = (
     ("mac", "Desktop-app op een Mac", _("Desktop-app op een Mac")),
@@ -78,14 +68,6 @@ PLATFORMS = (
     ("docker", "Docker, op een server of NAS", _("Docker, op een server of NAS")),
 )
 
-# Settings.feedback_status. Not asked yet: the done page of the step-by-step
-# start asks; skipped or sent: it doesn't ask again.
-NOT_ASKED = ""
-SKIPPED = "skipped"
-SENT = "sent"
-STATUS_CHOICES = [(NOT_ASKED, "not asked"), (SKIPPED, "skipped"), (SENT, "sent")]
-
-ORGANISATION_CHOICES = [(key, label) for key, _text, label in ORGANISATIONS]
 
 # The VAT axis of the profile in Hoe je werkt. The start keeps no answers,
 # only settings, so btw also means "not chosen yet".

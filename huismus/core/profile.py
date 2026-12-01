@@ -15,7 +15,7 @@ go to the feedback form as they are (#285).
 
 from functools import cached_property
 
-from django.utils.translation import gettext_lazy as _
+from huismus.business.models import Settings
 
 # Btw
 KOR = "kor"
@@ -36,22 +36,6 @@ MILEAGE = "kilometers"
 # Not a part of its own: a page under Facturen once there is a series (#82).
 RECURRING = "periodiek"
 
-# Rechtsvorm: the one axis that is stored (Settings.legal_entity, #302),
-# because no setting or data says it. Empty: not chosen.
-SOLE_PROPRIETOR = "eenmanszaak"
-PARTNERSHIP = "vof"
-PRIVATE_COMPANY = "bv"
-FOUNDATION = "stichting"
-ASSOCIATION = "vereniging"
-OTHER_FORM = "anders"
-LEGAL_ENTITY_CHOICES = [
-    (SOLE_PROPRIETOR, _("Eenmanszaak")),
-    (PARTNERSHIP, _("Vof")),
-    (PRIVATE_COMPANY, _("Bv")),
-    (FOUNDATION, _("Stichting")),
-    (ASSOCIATION, _("Vereniging")),
-    (OTHER_FORM, _("Anders")),
-]
 
 # Herkomst (rompslomp comes with #119): ImportRun.source → origin. A new
 # import source gets its own line here.
@@ -211,8 +195,5 @@ def profile(settings=None) -> Profile:
     instead of the stored one (an unsaved one in a test, or the one a view
     already loaded)."""
     if settings is None:
-        # Here, not at the top: business.models imports core.feedback, which imports this.
-        from huismus.business.models import Settings
-
         settings = Settings.load()
     return Profile(settings)
