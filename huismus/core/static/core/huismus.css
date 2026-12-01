@@ -350,6 +350,14 @@ a:hover { color: var(--primary-hover); }
   background: var(--surface); border: 1px solid var(--field-border); border-radius: var(--r-md);
   transition: border-color .15s, box-shadow .15s, background .15s;
 }
+/* Safari on an iPhone gives a date field a minimum width of its own and ignores width: 100%:
+   the fields of the invoice editor stuck out of the paper (the owner, 2026-12-01). It also
+   centres the date whatever text-align says; this lines it up like the field's own text. */
+.input:is([type=date], [type=time], [type=datetime-local], [type=month]) { min-width: 0; }
+@supports (-webkit-touch-callout: none) {
+  .input:is([type=date], [type=time], [type=datetime-local], [type=month]) { -webkit-appearance: none; appearance: none; }
+}
+.input::-webkit-date-and-time-value { text-align: inherit; }
 /* Pseudo-elementen lossen light-dark() niet overal op. currentColor is hier de tekstkleur van het veld,
    al opgelost; 62% daarvan haalt 4,5 : 1 op het veld, in licht en donker. */
 .input::placeholder, .textarea::placeholder, .palette-search input::placeholder { color: color-mix(in oklab, currentColor 62%, transparent); opacity: 1; }
@@ -692,7 +700,7 @@ input[type="search"]::-webkit-search-cancel-button {
 .doc-kind { font-size: var(--fs-3xl); font-weight: var(--fw-bold); letter-spacing: -0.03em; }
 .doc-meta { display: grid; grid-template-columns: auto 1fr; gap: 10px var(--s-4); align-items: center; align-content: start; font-size: var(--fs-sm); }
 .doc-meta dt { color: var(--text-muted); }
-.doc-meta dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.doc-meta dd { margin: 0; min-width: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .doc-meta .input { text-align: right; }
 .doc-address { font-size: var(--fs-md); line-height: 1.55; }
 .doc-address .who { font-weight: var(--fw-semibold); }
