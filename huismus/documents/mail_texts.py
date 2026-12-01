@@ -14,8 +14,10 @@ from django.utils.translation import gettext as _
 
 # The kinds of mail text, not Document.kind: one per kind of document, plus
 # "reminder", a payment reminder about an invoice (#114) with texts of its
-# own. {nummer}, {bedrag}, {naam} and {bedrijf} work in all of them.
-KINDS = ["invoice", "credit_note", "quote", "reminder"]
+# own, and "next_reminder" for every reminder after the first (#376).
+# {nummer}, {bedrag}, {naam} and {bedrijf} work in all of them.
+KINDS = ["invoice", "credit_note", "quote", "reminder", "next_reminder"]
+REMINDERS = ["reminder", "next_reminder"]
 LANGUAGES = ["nl", "en"]
 
 # Every placeholder, and the kinds it belongs to. The names are Dutch in
@@ -25,11 +27,11 @@ PLACEHOLDERS = {
     "bedrag": KINDS,
     "naam": KINDS,
     "bedrijf": KINDS,
-    "vervaldatum": ["invoice", "reminder"],
+    "vervaldatum": ["invoice", *REMINDERS],
     "geldig_tot": ["quote"],
-    "openstaand": ["reminder"],
+    "openstaand": REMINDERS,
     # Your own payment link (#375, documents.payment_link).
-    "betaallink": ["invoice", "reminder"],
+    "betaallink": ["invoice", *REMINDERS],
 }
 # A line with one of these is left out when it is empty: a date that is
 # not set, or no payment link.
@@ -50,7 +52,27 @@ def standard_text(kind: str, part: str, language: str) -> str:
                 "credit_note": _("Creditnota {nummer} van {bedrijf}"),
                 "quote": _("Offerte {nummer} van {bedrijf}"),
                 "reminder": _("Herinnering: factuur {nummer} van {bedrijf}"),
+                "next_reminder": _("Nog een herinnering: factuur {nummer} van {bedrijf}"),
             }[kind]
+        if kind == "next_reminder":
+            # No term, costs or interest: that is another question, first with
+            # a source (#376).
+            return (
+                _("Beste {naam},")
+                + "\n\n"
+                + _(
+                    "Je kreeg al een herinnering voor factuur {nummer}, maar er staat nog "
+                    "{openstaand} open. De vervaldatum was {vervaldatum}. In de bijlage vind je "
+                    "de factuur nog een keer."
+                )
+                + "\n"
+                + _("Betalen kan ook met deze link: {betaallink}")
+                + "\n\n"
+                + _("Wil je het bedrag nu overmaken? Heb je al betaald, laat het dan even weten.")
+                + "\n\n"
+                + _("Met vriendelijke groet,")
+                + "\n{bedrijf}\n"
+            )
         if kind == "reminder":
             return (
                 _("Beste {naam},")

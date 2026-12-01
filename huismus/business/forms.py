@@ -77,6 +77,11 @@ MAIL_TEXT_TITLES = {
     "credit_note": _("Creditnota"),
     "quote": _("Offerte"),
     "reminder": _("Herinnering"),
+    "next_reminder": _("Volgende herinnering"),
+}
+# One line at the top of a block, for a kind its title doesn't explain.
+MAIL_TEXT_HELP = {
+    "next_reminder": _("Voor elke herinnering na de eerste."),
 }
 MAIL_TEXT_PARTS = {
     ("subject", "nl"): _("onderwerp in het Nederlands"),

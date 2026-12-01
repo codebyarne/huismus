@@ -649,8 +649,9 @@ def _recurring(contacts: list[Contact], first_year: int, last_day: date) -> None
 def _mails(rng: random.Random, last_day: date) -> None:
     """What was mailed in the last two years, as Huismus logs it: every
     invoice, credit note and quote to a customer who gets mail, a payment
-    reminder for the late ones, and one mail the server refused (sent again
-    a few minutes later). Logged, not sent: the demo has no mail server."""
+    reminder for the late ones (a second one for those late long enough),
+    and one mail the server refused (sent again a few minutes later).
+    Logged, not sent: the demo has no mail server."""
     since = date(last_day.year - 1, 1, 1)
     documents = (
         Document.objects.with_payment_totals()
@@ -671,13 +672,17 @@ def _mails(rng: random.Random, last_day: date) -> None:
             )
         _log(document, at)
         if document.kind == "invoice" and document.is_overdue:
-            reminder_on = document.due_date + timedelta(days=7)
-            if reminder_on <= last_day:
-                _log(
-                    document,
-                    timezone.make_aware(datetime.combine(reminder_on, time(10, 15))),
-                    reminder=True,
-                )
+            # A first reminder a week after the due date, and for the ones that
+            # stay open a follow-up three weeks later (#376): Te doen then shows
+            # every state, from no reminder to time for another.
+            for days in (7, 28):
+                reminder_on = document.due_date + timedelta(days=days)
+                if reminder_on <= last_day:
+                    _log(
+                        document,
+                        timezone.make_aware(datetime.combine(reminder_on, time(10, 15))),
+                        reminder=True,
+                    )
 
 
 def _log(document: Document, at: datetime, *, error: str = "", reminder: bool = False) -> EmailLog:

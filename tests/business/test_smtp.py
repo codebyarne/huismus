@@ -319,6 +319,23 @@ def test_a_date_placeholder_only_fits_its_own_kind_of_document():
     assert "mail_credit_note_body_nl" in form.errors
 
 
+def test_the_follow_up_reminder_has_its_own_text_with_the_reminder_placeholders():
+    form = SettingsForm(instance=Settings.load())
+
+    assert form.initial["mail_next_reminder_subject_nl"] == (
+        "Nog een herinnering: factuur {nummer} van {bedrijf}"
+    )
+    assert form.initial["mail_next_reminder_subject_en"] == (
+        "Another reminder: invoice {nummer} from {bedrijf}"
+    )
+    assert "{openstaand}" in form.initial["mail_next_reminder_body_nl"]
+    form = SettingsForm(
+        _form_data(mail_next_reminder_body_nl="{openstaand} sinds {vervaldatum} {betaallink}"),
+        instance=Settings.load(),
+    )
+    assert "mail_next_reminder_body_nl" not in form.errors
+
+
 # --- The plain sentence above a mail error (designronde 3, D8) ---
 
 
