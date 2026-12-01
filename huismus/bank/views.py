@@ -33,7 +33,7 @@ from huismus.documents.models import Document
 from huismus.expenses.models import Expense
 from huismus.ledger import reconciliation
 
-from . import balances, expense_matching, reading
+from . import balances, expense_matching, ing_csv, reading
 from .expense_matching import OpenExpense
 from .lines import StatementReadError, clean_iban
 from .matching import LIKELY, SURE, OpenInvoice, knows_payer, match
@@ -47,7 +47,7 @@ MAX_UPLOAD_BYTES = 50 * 1024 * 1024
 # Lazy: translated in the language of the request, not when Python loads this.
 NOT_A_STATEMENT = gettext_lazy(
     "Huismus herkent dit bestand niet als bankafschrift. "
-    "Download het bij je bank als CAMT.053 of MT940."
+    "Download het bij je bank als CAMT.053 of MT940, of bij ING als CSV."
 )
 TOO_BIG = gettext_lazy("Dit bestand is groter dan 50 MB. Kies bij je bank een kortere periode.")
 
@@ -453,6 +453,19 @@ def _unknown_view(request, unknown):
     }
 
 
+def _tell_unknown_columns(request, names: list[str]):
+    """A CSV column Huismus doesn't know is read past, and named (CLAUDE.md
+    rule 6; product-owner agent 2026-12-01)."""
+    if not names:
+        return
+    if len(names) == 1:
+        text = _('Huismus kent de kolom "%(name)s" niet en las hem niet.') % {"name": names[0]}
+    else:
+        quoted = ", ".join(f'"{name}"' for name in names)
+        text = _("Huismus kent de kolommen %(names)s niet en las ze niet.") % {"names": quoted}
+    messages.warning(request, text)
+
+
 @login_required
 def statement_page(request):
     error = None
@@ -470,9 +483,21 @@ def statement_page(request):
                     "Deze zip is uitgepakt groter dan %(max_mb)s MB, te groot om in te "
                     "lezen. Kies bij je bank een kortere periode."
                 ) % {"max_mb": reading.MAX_UNZIPPED_BYTES // 1024**2}
+            except ing_csv.MissingColumnError as exc:
+                error = _(
+                    'In dit CSV-bestand van ING mist de kolom "%(column)s". Download het '
+                    "opnieuw in Mijn ING als kommagescheiden CSV."
+                ) % {"column": exc.column}
+            except ing_csv.RowError as exc:
+                error = _(
+                    "Regel %(n)s van dit CSV-bestand kan Huismus niet lezen: de datum of het "
+                    "bedrag staat er anders in dan ING het geeft. Download het opnieuw in "
+                    "Mijn ING en lees het in zonder het eerst te openen."
+                ) % {"n": exc.line}
             except StatementReadError:
                 error = NOT_A_STATEMENT
             else:
+                _tell_unknown_columns(request, result.unknown_columns)
                 if result.statement is None:
                     if result.balances_added:
                         nothing_new = _(
