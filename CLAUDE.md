@@ -135,8 +135,8 @@ De release-PR (versie in `pyproject.toml`) zet bovenaan `docs/hulp/nieuw.nl.md` 
 `nieuw.en.md` wat de gebruiker er nu mee kan, volgens `docs/schrijfwijzer.md`:
 wat je ziet of doet, niet hoe het gebouwd is; interne wijzigingen (tests, CI) laat
 je weg. Die pagina staat onder Hulp in elke installatie. Dezelfde PR werkt het
-functieoverzicht van de site bij (`huismus/core/site_features.py`): wat af is,
-gaat van `COMING` naar `FEATURES`, en de vergelijking (`huismus/core/site_compare.py`)
+functieoverzicht van de site bij (`huismus/website/features.py`): wat af is,
+gaat van `COMING` naar `FEATURES`, en de vergelijking (`huismus/website/compare.py`)
 krijgt een nieuwe datum als je hem opnieuw nakijkt.
 Kwam er sinds de vorige release alleen documentatie bij, dan is er geen release.
 

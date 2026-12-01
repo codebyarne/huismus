@@ -14,7 +14,7 @@ import pytest
 from django.core.management import call_command
 from playwright.sync_api import expect
 
-from huismus.core import site_compare
+from huismus.website import compare
 
 
 @pytest.fixture(scope="module")
@@ -35,7 +35,7 @@ def site_base(site_dir):
 
 
 def _same_rows():
-    return [row for _section, rows in site_compare.SECTIONS for row in rows if row.same]
+    return [row for _section, rows in compare.SECTIONS for row in rows if row.same]
 
 
 def test_only_the_differences_hides_what_every_package_does(page, site_base):

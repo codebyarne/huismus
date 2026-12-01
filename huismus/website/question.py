@@ -4,7 +4,7 @@
 question to the maker of Huismus, who answers by mail
 (huismus-intern/besluiten.md, 2026-11-25).
 
-The site is static HTML without JavaScript (core.site), so the form posts
+The site is static HTML without JavaScript (website.pages), so the form posts
 as a plain HTML form to a page on arnekrijnsen.com that holds a Contact
 Form 7 form. Contact Form 7 handles a POST with `_wpcf7` on any page of the
 site (its non-Ajax mode) and mails the question to the maker. The plugin

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Everything Huismus does today, and the big steps that are still to come:
 the one list behind the overview on the site's home page and the page Functies
-(huismus/core/site.py), so both always say the same.
+(huismus/website/pages.py), so both always say the same.
 
 FEATURES is what works now, per part of the app. COMING is what is still
 missing next to a full bookkeeping package, all "Binnenkort verwacht" and never

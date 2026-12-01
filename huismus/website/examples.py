@@ -5,7 +5,7 @@ VAT, a quote and a timesheet, each to download as Word, Excel and PDF, in
 Dutch and English.
 
 The files are in docs/site/voorbeelden/, made by scripts/site-voorbeelden.sh
-on made-up data and committed, like the pictures of the app; core.site copies
+on made-up data and committed, like the pictures of the app; website.pages copies
 them. This module only knows their names, so the site is built without the
 packages that write Word files.
 """
@@ -15,7 +15,7 @@ from pathlib import Path
 from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 
-from . import help
+from huismus.core import help
 
 EXAMPLES_DIR = Path(settings.BASE_DIR) / "docs" / "site" / "voorbeelden"
 

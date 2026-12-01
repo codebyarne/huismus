@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The made-up administration for the site's pictures (huismus/core/site_data.py)."""
+"""The made-up administration for the site's pictures (huismus/website/data.py)."""
 
 from datetime import date
 
@@ -8,13 +8,13 @@ import pytest
 from django.core.management import CommandError, call_command
 
 from huismus.business.models import Settings
-from huismus.core import site_data
-from huismus.core.site_data import create_site_data
 from huismus.documents.models import Document
 from huismus.expenses.models import Expense, ExpenseLine
 from huismus.expenses.reading import read_by
 from huismus.reports.periods import Period
 from huismus.reports.vat_return import compute_vat_return
+from huismus.website import data
+from huismus.website.data import create_site_data
 
 pytestmark = pytest.mark.django_db
 
@@ -105,6 +105,6 @@ def test_without_the_kor_the_vat_of_every_line_fits_its_rate():
 
 
 def test_the_drawn_receipt_says_what_the_expense_says():
-    printed = dict((text, amount) for text, amount, _ in site_data.RECEIPT)
-    assert printed["TOTAAL"] == f"{site_data.RECEIPT_GROSS / 100:.2f}".replace(".", ",")
-    assert printed["Btw 21%"] == f"{site_data.RECEIPT_VAT / 100:.2f}".replace(".", ",")
+    printed = dict((text, amount) for text, amount, _ in data.RECEIPT)
+    assert printed["TOTAAL"] == f"{data.RECEIPT_GROSS / 100:.2f}".replace(".", ",")
+    assert printed["Btw 21%"] == f"{data.RECEIPT_VAT / 100:.2f}".replace(".", ",")

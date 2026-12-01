@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Uitleg: pages on the Huismus site about how something works for a
 freelancer (what goes on an invoice, the KOR limit), apart from Huismus
-(issue #308). Only the site shows them (core.site); the app doesn't.
+(issue #308). Only the site shows them (website.pages); the app doesn't.
 
 One Markdown file per page per language, docs/uitleg/<slug>.<nl|en>.md, in
 three parts:
@@ -22,7 +22,7 @@ and safety"). tests/core/test_guides.py checks the parts and the links.
 
 A link to a help page is written as `../hulp/facturen.nl.md#uitgeven`, one
 to another page here as `kor.nl.md` and one to the examples to download
-(core.site_examples) as `../site/voorbeelden/`, so all three also work on GitHub.
+(website.examples) as `../site/voorbeelden/`, so all three also work on GitHub.
 """
 
 import re
@@ -96,7 +96,7 @@ def render(
 ) -> GuidePage:
     """The page as HTML. `help_link(slug, anchor)` gives the address of a
     help page, `link(slug)` that of another page here and `examples_link` is
-    that of Voorbeelden: the addresses are the site's (core.site), which
+    that of Voorbeelden: the addresses are the site's (website.pages), which
     builds on this module and not the other way round."""
 
     def rewrite(href: str) -> str | None:

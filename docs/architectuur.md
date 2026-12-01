@@ -66,6 +66,9 @@ flowchart TB
     subgraph demo
         Nepdata["geen modellen<br/>(nepdata)"]
     end
+    subgraph website
+        Site["geen modellen<br/>(de site, statisch)"]
+    end
     User(["Django User"])
 
     Document --> |contact| Contact
@@ -161,6 +164,7 @@ uit het diagram haalt:
 | `imports` | De Moneybird-import: herkennen, inlezen, proefdraai, doorvoeren, en bewaren wat er in de export stond. | `pipeline.py`, `detect.py`, `columns.py` (waar elke kolom heen gaat), `archive.py` (ruwe rijen en de originele export), `contacts.py`, `invoices.py`, `quotes.py`, `expenses.py` (inkomende documenten → uitgaven met bonnetjes), `commit.py`, `staging.py` |
 | `assistants` | De koppeling met AI-assistenten via MCP op `/mcp`, en de pagina Instellingen → AI-assistenten. | `protocol.py`, `tools.py`, `key.py`, `views.py` |
 | `bank` | Bankafschriften inlezen (CAMT, MT940, CSV), betalingen herkennen en boeken op facturen en uitgaven, saldi en privérekeningen. | `reading.py` (inlezen, boeken, terugdraaien), `matching.py`, `expense_matching.py`, `splitting.py`, `balances.py` |
+| `website` | De site mijnhuismus.nl als statische bestanden (`build_site`): de pagina's, Functies, de voorbeelden om te downloaden en het vragenformulier. Geen modellen; de app zelf gebruikt hem niet, alleen de adressen in `core/site_urls.py`. | `pages.py`, `features.py`, `compare.py`, `examples.py`, `data.py`, `question.py` |
 | `demo` | Nepdata: `demo_data`, de negen jaar van "Probeer met nepdata" en de browsertests, en de uitersten erbovenop. Geen modellen; geen andere app gebruikt hem, behalve `core.sample_data`. | `history.py`, `messy.py`, `receipts.py`, `einvoice.py`, `basic.py` |
 
 `huismus/ledger` is geen app maar een pakket zonder modellen: het
@@ -183,7 +187,8 @@ tests):
 | `ledger` | `business`, `documents`, `expenses`, `bank`, `reports` |
 | `assistants` | `core`, `business`, `contacts`, `documents`, `expenses`, `bank`, `reports` |
 | `business` | `core`, `documents`, `expenses`, `reports`, `assistants` |
-| `demo` | `core`, `business`, `contacts`, `documents`, `expenses`, `hours`, `mileage`, `bank`, `reports` |
+| `demo` | `core`, `business`, `contacts`, `documents`, `expenses`, `hours`, `mileage`, `bank`, `reports`, `website` (`demo_data --site`) |
+| `website` | `core`, `business`, `contacts`, `documents`, `expenses` |
 | `core` | `business`, `contacts`, `documents`, `expenses`, `hours`, `mileage`, `reports`, `imports`, `bank`, `ledger`, `assistants` (overzicht, back-ups, export, het profiel), `demo` (alleen `sample_data`) |
 
 Imports binnen een functie tellen mee. Er is dus geen strikte gelaagdheid,

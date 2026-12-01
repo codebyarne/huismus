@@ -5,12 +5,12 @@
 from django.core.management.base import BaseCommand, CommandError
 
 from huismus.contacts.models import Contact
-from huismus.core.site_data import create_site_data
 from huismus.demo.basic import create_demo_data
 from huismus.demo.history import create_history
 from huismus.demo.messy import add_mess
 from huismus.demo.receipts import add_receipts
 from huismus.documents.models import Document
+from huismus.website.data import create_site_data
 
 
 class Command(BaseCommand):

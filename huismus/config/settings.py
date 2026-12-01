@@ -80,6 +80,7 @@ INSTALLED_APPS = [
     "huismus.assistants",
     "huismus.devices",
     "huismus.demo",
+    "huismus.website",
 ]
 
 MIDDLEWARE = [
