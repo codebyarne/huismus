@@ -158,6 +158,13 @@ msgid "Deze bijschrijving is al geboekt."
 msgstr "This incoming payment is already recorded."
 
 msgid ""
+"Deze uitgave is privé betaald, dus niet van de zakelijke rekening. Kies een "
+"andere uitgave."
+msgstr ""
+"This expense was paid privately, so not from the business account. Choose "
+"another expense."
+
+msgid ""
 "Huismus heeft voor deze regel geen voorstel. Kies een factuur of uitgave."
 msgstr "Huismus has no match for this line. Choose an invoice or expense."
 

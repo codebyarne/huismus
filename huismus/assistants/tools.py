@@ -1381,20 +1381,25 @@ _ALREADY = {
     True: gettext_lazy("Deze afschrijving of uitgave is al geboekt."),
     False: gettext_lazy("Deze bijschrijving is al geboekt."),
 }
+_PAID_PRIVATELY = gettext_lazy(
+    "Deze uitgave is privé betaald, dus niet van de zakelijke rekening. Kies een andere uitgave."
+)
 
 
 def _book_to(line, target) -> dict:
-    """As the page's _book and _link, with the page's words for a refusal.
-    bank.reading refuses with ValueError: a line that is booked already, or
-    an expense with a bank line already. Its other refusals (a line in the
-    wrong direction, an invoice not issued) can't happen here: _chosen and
-    _proposal pick by direction, and _chosen only takes an issued invoice."""
+    """As the page's _book and _link, with the page's words for a refusal:
+    a line booked already, an expense with a bank line already, or one paid
+    privately. The other refusals (a line in the wrong direction, an
+    invoice not issued) can't happen here: _chosen and _proposal pick by
+    direction, and _chosen only takes an issued invoice."""
     try:
         if line.is_outgoing:
             bank_reading.link_expense(line, target)
         else:
             bank_reading.book(line, target)
-    except ValueError as refusal:
+    except bank_reading.BookingRefused as refusal:
+        if refusal.reason == refusal.PAID_PRIVATELY:
+            raise ToolError(str(_PAID_PRIVATELY)) from refusal
         raise ToolError(str(_ALREADY[line.is_outgoing])) from refusal
     line.refresh_from_db()
     return {**_booked_line(line), "path": reverse("bank:statement")}
@@ -1422,7 +1427,7 @@ def skip_bank_line(arguments):
     line = _bank_transaction(arguments)
     try:
         bank_reading.skip(line)
-    except ValueError as refusal:
+    except bank_reading.BookingRefused as refusal:
         raise ToolError(_("Deze bankregel staat niet bij Te doen.")) from refusal
     line.refresh_from_db()
     return {**_bank_line(line), "state": str(line.get_state_display())}
@@ -1432,7 +1437,7 @@ def restore_bank_line(arguments):
     line = _bank_transaction(arguments)
     try:
         bank_reading.unskip(line)
-    except ValueError as refusal:
+    except bank_reading.BookingRefused as refusal:
         raise ToolError(_("Deze bankregel is niet overgeslagen.")) from refusal
     line.refresh_from_db()
     return {**_bank_line(line), "state": str(line.get_state_display())}
@@ -1442,7 +1447,7 @@ def undo_bank_booking(arguments):
     line = _bank_transaction(arguments)
     try:
         bank_reading.undo(line)
-    except ValueError as refusal:
+    except bank_reading.BookingRefused as refusal:
         raise ToolError(_("Deze betaling was al teruggedraaid.")) from refusal
     line.refresh_from_db()
     return {**_bank_line(line), "state": str(line.get_state_display())}

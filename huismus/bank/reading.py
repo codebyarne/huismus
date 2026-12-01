@@ -70,6 +70,26 @@ class UnzippedTooBigError(StatementReadError):
     """A ZIP that unpacks to more than MAX_UNZIPPED_BYTES."""
 
 
+class BookingRefused(Exception):
+    """A line can't be booked, linked, undone, skipped or restored right
+    now: a refusal for the user (often a second tab or a double click), not
+    a bug. reason says which; each caller words it for its own page."""
+
+    ALREADY_BOOKED = "already booked"
+    WRONG_DIRECTION = "wrong direction"  # money out for an invoice, or in for an expense
+    NOT_ISSUED = "not an issued invoice"
+    NOT_OPEN = "not an open invoice"
+    EXPENSE_HAS_LINE = "expense already has a bank line"
+    PAID_PRIVATELY = "expense paid privately"
+    NOTHING_TO_UNDO = "nothing to undo"
+    NOT_WAITING = "not waiting"
+    NOT_SKIPPED = "not skipped"
+
+    def __init__(self, reason: str):
+        super().__init__(reason)
+        self.reason = reason
+
+
 @dataclass
 class ReadResult:
     booked: list[BankTransaction] = field(default_factory=list)
@@ -504,11 +524,11 @@ def book(line: BankTransaction, invoice: Document):
     """The user confirms the proposal, or chose this invoice."""
     line = BankTransaction.objects.select_for_update().get(pk=line.pk)
     if line.payment_id is not None or line.state not in (State.PROPOSED, State.OPEN):
-        raise ValueError("already booked")
+        raise BookingRefused(BookingRefused.ALREADY_BOOKED)
     if line.is_outgoing:
-        raise ValueError("money going out is not an invoice payment")
+        raise BookingRefused(BookingRefused.WRONG_DIRECTION)
     if invoice.kind != "invoice" or invoice.status != "issued":
-        raise ValueError("not an issued invoice")
+        raise BookingRefused(BookingRefused.NOT_ISSUED)
     line.payment = _book_payment(invoice, line.booked_on, line.amount_cents)
     line.proposed_document = None
     line.state = State.CONFIRMED
@@ -524,9 +544,9 @@ def book_several(line: BankTransaction, invoices: list[Document]):
     (splitting.split). Only invoices with something open."""
     line = BankTransaction.objects.select_for_update().get(pk=line.pk)
     if line.payment_id is not None or line.state not in (State.PROPOSED, State.OPEN):
-        raise ValueError("already booked")
+        raise BookingRefused(BookingRefused.ALREADY_BOOKED)
     if line.is_outgoing:
-        raise ValueError("money going out is not an invoice payment")
+        raise BookingRefused(BookingRefused.WRONG_DIRECTION)
     booked = _book_split(line, invoices)
     line.proposed_document = None
     line.state = State.CONFIRMED
@@ -562,7 +582,7 @@ def _book_split(line: BankTransaction, invoices) -> Split:
     open_now = [invoice for invoice in open_invoices() if invoice.pk in chosen]
     if not chosen or len(open_now) != len(chosen):
         # A draft, a quote, or an invoice with nothing open (any more).
-        raise ValueError("not an open invoice")
+        raise BookingRefused(BookingRefused.NOT_OPEN)
     parts = split(line.amount_cents, open_now)
     for invoice, cents in parts:
         payment = _book_payment(Document.objects.get(pk=invoice.pk), line.booked_on, cents)
@@ -577,15 +597,15 @@ def link_expense(line: BankTransaction, expense: Expense):
     expense itself doesn't change (CLAUDE.md rule 7)."""
     line = BankTransaction.objects.select_for_update().get(pk=line.pk)
     if line.expense_id is not None or line.state not in (State.PROPOSED, State.OPEN):
-        raise ValueError("already booked")
+        raise BookingRefused(BookingRefused.ALREADY_BOOKED)
     if not line.is_outgoing:
-        raise ValueError("money coming in is not an expense")
+        raise BookingRefused(BookingRefused.WRONG_DIRECTION)
     if BankTransaction.objects.filter(expense=expense).exists():
-        raise ValueError("expense already has a bank line")
+        raise BookingRefused(BookingRefused.EXPENSE_HAS_LINE)
     if expense.paid_privately:
         # Paid with the owner's own money: it never left the business
         # account (#160). Only a POST made by hand gets here.
-        raise ValueError("expense paid privately")
+        raise BookingRefused(BookingRefused.PAID_PRIVATELY)
     line.expense = expense
     line.proposed_expense = None
     line.state = State.CONFIRMED
@@ -602,7 +622,7 @@ def undo(line: BankTransaction):
     that was there before the statement is never removed."""
     line = BankTransaction.objects.select_for_update().get(pk=line.pk)
     if not line.can_undo:
-        raise ValueError("nothing to undo")
+        raise BookingRefused(BookingRefused.NOTHING_TO_UNDO)
     if line.is_private:
         # Nothing was booked on an invoice or expense: the line waits again,
         # its proposal (if it had one) as the first choice.
@@ -635,7 +655,7 @@ def undo(line: BankTransaction):
 def skip(line: BankTransaction):
     line = BankTransaction.objects.select_for_update().get(pk=line.pk)
     if line.state not in (State.PROPOSED, State.OPEN):
-        raise ValueError("not waiting")
+        raise BookingRefused(BookingRefused.NOT_WAITING)
     line.state = State.SKIPPED
     line.save(update_fields=["state", "updated_at"])
     return line
@@ -649,7 +669,7 @@ def mark_private(line: BankTransaction):
     Huismus changes."""
     line = BankTransaction.objects.select_for_update().get(pk=line.pk)
     if line.state not in (State.PROPOSED, State.OPEN, State.SKIPPED):
-        raise ValueError("not waiting")
+        raise BookingRefused(BookingRefused.NOT_WAITING)
     line.state = State.PRIVATE
     line.save(update_fields=["state", "updated_at"])
     return line
@@ -659,7 +679,7 @@ def mark_private(line: BankTransaction):
 def unskip(line: BankTransaction):
     line = BankTransaction.objects.select_for_update().get(pk=line.pk)
     if line.state != State.SKIPPED:
-        raise ValueError("not skipped")
+        raise BookingRefused(BookingRefused.NOT_SKIPPED)
     line.state = State.OPEN
     line.save(update_fields=["state", "updated_at"])
     return line

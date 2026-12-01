@@ -146,6 +146,13 @@ msgid "Deze bijschrijving is al geboekt."
 msgstr "Deze bijschrijving is al geboekt."
 
 msgid ""
+"Deze uitgave is privé betaald, dus niet van de zakelijke rekening. Kies een "
+"andere uitgave."
+msgstr ""
+"Deze uitgave is privé betaald, dus niet van de zakelijke rekening. Kies een "
+"andere uitgave."
+
+msgid ""
 "Huismus heeft voor deze regel geen voorstel. Kies een factuur of uitgave."
 msgstr ""
 
