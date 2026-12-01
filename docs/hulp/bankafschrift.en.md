@@ -142,8 +142,11 @@ line, that line is back on **Bank**.
 A line you skipped is under **Skipped**. **Restore** puts it back on the
 page.
 
-Paid in cash? That's not on your statement. Mark the invoice as paid
-yourself. An expense with a receipt counts as usual, without a bank line too.
+**Cash.** Cash isn't on your statement. Did a customer pay in cash and did you
+keep the money yourself? Choose **Received privately** under **Record
+payment**. Paid for something for your business in cash? Add an expense with
+the receipt and tick **Paid privately**. Took cash from the business account,
+or paid cash into it? Click **Private** on that line.
 
 Did you import a statement before Huismus knew about money going out? Import
 the same file again. Huismus only adds the payments going out.
