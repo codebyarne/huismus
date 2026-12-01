@@ -187,6 +187,15 @@ met precies wat er anders moet. Check:
 - Over wet of belasting: richting geven mag, alleen met een bron uit
   `docs/belastingregels.md` of `docs/invoice-requirements.md` (zie `CLAUDE.md`).
 
+Een plan keur je niet zonder de regel `Design: ja` of `Design: nee — <reden>`
+(`/mijlpaal`, stap 2). Toets een "nee": ziet de gebruiker iets wat er nog niet
+was (een scherm, een stap, een blok, een dialoog, een melding, een stand), dan
+is het ja, en keur je het plan af tot er een design is. Twijfel is ja.
+Een design komt uit Claude Design, op het Design System van Huismus (`/mijlpaal`,
+stap 3): je krijgt de schermafbeeldingen van de artboards. Schermafdrukken van
+wat al gebouwd is, of een design zonder canvas in Claude Design, keur je niet:
+dan is het design overgeslagen, en dat zeg je.
+
 Jouw designkeuring komt vóór het bouwen. Bij een grote wijziging met UI keurt de
 eigenaar daarna zelf de gebouwde flow, voordat die naar `main` gaat (`CLAUDE.md`,
 "Flow voorleggen"). Die keuring doe jij niet namens hem.

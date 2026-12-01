@@ -41,12 +41,24 @@ tekening (`scripts/make_wordmark.py`).
 
 ## Een nieuw design maken
 
-- Een HTML-bestand in een map per ronde (`docs/design/ronde-4/` enz.) dat de
-  echte CSS laadt (`<link rel="stylesheet" href="../../../core/static/core/huismus.css">`)
-  en de klassen van `componenten.html` gebruikt. Of in Claude, met het Design
-  System hierboven.
-- Fictieve data, Nederlandse teksten, screenshots op 390 en 1440 px, licht en
-  donker. De `product-owner`-agent keurt het (zie `/mijlpaal`, stap 3).
+Ziet de gebruiker iets nieuws, dan komt er eerst een design, vóór er code komt
+(`CLAUDE.md`, "Design vóór bouwen"). Hoe, staat in `/mijlpaal`, stap 3:
+
+- In **Claude Design**, op het Design System hierboven: een canvas met één artboard
+  per stand, telefoon (390 px) en desktop (1440 px), licht en donker, fictieve
+  data, Nederlandse teksten.
+- Een map per ronde (`ronde-<issue>-<onderwerp>/`) met de schermafbeeldingen van
+  de artboards en een `README.md`: de stappen, dat het canvas in Claude Design
+  staat, en de datum van de keuring. De link naar het canvas staat in
+  `huismus-intern/werkwijze.md`.
+- De `product-owner`-agent keurt het, vóór het bouwen.
+- Een nieuw adres in de app krijgt een regel in `schermen.toml`: onder
+  `[schermen]` met de map van zijn design, of onder `[geen_scherm]` met de reden.
+  `tests/core/test_design_per_scherm.py` faalt op een adres dat er niet in staat,
+  en op een map zonder schermafbeeldingen of zonder README die Claude Design noemt.
+
+Oudere rondes (tot en met `ronde-377-…`) zijn HTML op de echte CSS of
+schermafbeeldingen achteraf; die zijn naslag.
 
 ## Als je `huismus.css` of `icons.svg` wijzigt
 

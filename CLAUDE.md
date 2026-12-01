@@ -198,6 +198,17 @@ of verwijdert, wijzigingen in `scripts/verify.sh`, een grote wijziging met UI
 (zie "Flow voorleggen" hieronder), en als de eigenaar bij de PR zegt zelf te
 willen kijken.
 
+### Design vóór bouwen
+
+Ziet de gebruiker iets wat er nog niet was (een scherm, een stap in een taak, een
+blok, dialoog of melding), dan komt er eerst een design in Claude Design, op het
+Design System van Huismus, en keurt de `product-owner`-agent dat; pas daarna wordt
+het gebouwd (besluit eigenaar 2026-12-01). Schermafdrukken achteraf tellen niet. Elk plan zegt `Design: ja` of
+`Design: nee — <reden>`; twijfel is ja (`/mijlpaal`, stap 2 en 3). De poort bewaakt
+het voor nieuwe adressen: `docs/design/schermen.toml` noemt bij elk scherm de map
+van zijn design (schermafbeeldingen van de artboards en een README), en
+`tests/core/test_design_per_scherm.py` faalt op een adres dat er niet in staat.
+
 ### Flow voorleggen
 
 Een grote wijziging met UI gaat pas naar `main` als de eigenaar de flow heeft

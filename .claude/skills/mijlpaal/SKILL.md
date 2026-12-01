@@ -90,23 +90,55 @@ deze verschillen:
 
   De antwoorden gaan mee naar `product-owner`, die ook de rij in de tabel van
   `huismus-intern/product/profiel-en-functies.md` (sectie 3) bijwerkt.
+- **Design: ja of nee.** Zet in het plan één regel `Design: ja` of
+  `Design: nee — <reden>`. Ja zodra de gebruiker iets ziet wat er nog niet was:
+  een nieuw scherm of adres, een nieuwe stap in een taak, een nieuw blok,
+  dialoog of melding op een bestaand scherm, of een stand van iets wat op de
+  achtergrond loopt. Nee alleen voor een tekst, een kleur of uitlijning, een
+  bugfix die het oude gedrag terugbrengt, of werk zonder UI. Twijfel is ja.
+  `product-owner` keurt het plan niet zonder die regel, en toetst het "nee".
 - Elke open vraag naar `product-owner`. `ESCALEREN` → vraag de eigenaar (zie 9) en
   bouw intussen alleen wat er niet van afhangt.
 - Werk `SPEC.md` bij (mijlpaalnummer pas nu kiezen, na `git fetch`). Dit gaat
   mee in dezelfde PR als de code.
 
-## 3. Design (alleen als een gebruiker iets nieuws ziet)
+## 3. Design (bij `Design: ja`, altijd vóór het bouwen)
 
-- Maak het design als HTML die de echte `huismus/core/static/core/huismus.css` laadt
-  (geen eigen kopie van de CSS), met de componenten van
-  `docs/design/componenten.html` en het Design System in Claude
-  (`docs/design/README.md`), fictieve data, nl. Zet het in een map voor de
-  ronde onder `docs/design/`. Screenshots op 390 px en 1440 px, licht en donker.
-- Laat `product-owner` keuren. Afgekeurd → aanpassen en opnieuw, tot
+Deze stap sla je niet over en doe je niet achteraf: schermafdrukken van wat al
+gebouwd is, zijn geen design (dat is `verify-e2e`, stap 5). Bij `Design: nee` ga
+je door naar 4.
+
+- **Maak het design in Claude Design**, op het Design System van Huismus (de link
+  staat in `huismus-intern/werkwijze.md`, `docs/design/README.md`). Met de
+  Artifact-tool: `quickstart` met intent `design`, dan een nieuw Design-artifact
+  vanaf het type dat die noemt, titel `Huismus — <onderwerp>`, en volg de
+  instructies die het meegeeft; lees het Design System met een eigen `read`
+  (`design_systems: false` op de quickstart, want je hebt de link). Geen losse
+  HTML met een eigen kopie van de CSS, geen design uit je hoofd.
+- Op het canvas: één artboard per stand die de gebruiker ziet, in de volgorde van
+  de taak, ook leeg, bezig, mislukt en de dialoog. Telefoon (390 px) en desktop
+  (1440 px), licht en donker, fictieve data, nl. Alleen tokens en componenten uit
+  het Design System; mist er een, zet hem dan als nieuw onderdeel apart op het
+  canvas, zodat `product-owner` hem ziet.
+- Maak van elke artboard een schermafbeelding (Playwright, op de bestanden die
+  je publiceerde) en zet ze in een map voor de ronde onder `docs/design/`
+  (`ronde-<issue>-<onderwerp>/`), met een `README.md`: welke stappen, dat het
+  canvas in Claude Design staat, en de datum van de keuring. De link zelf is
+  privé: die gaat in `huismus-intern/werkwijze.md`, niet in deze repo.
+- Laat `product-owner` keuren op die schermafbeeldingen. Afgekeurd → het canvas
+  aanpassen (hetzelfde artifact), nieuwe schermafbeeldingen, en opnieuw, tot
   goedgekeurd. Hij legt het vast in `huismus-intern/besluiten.md`.
+- Commit de designmap meteen, als eerste commit van je branch (`docs(design): …`),
+  dus vóór de eerste regel code.
+- Nieuw adres in een `urls.py`: zet het in `docs/design/schermen.toml` onder
+  `[schermen]` met de map van het design (of onder `[geen_scherm]` met de reden,
+  voor een actie of download). `tests/core/test_design_per_scherm.py` maakt de
+  poort rood voor een adres dat er niet in staat.
 
 ## 4. Bouwen
 
+- Bij `Design: ja` begin je pas als `product-owner` het design goedkeurde. Bouw
+  wat gekeurd is; wijkt het onderweg af, laat de afwijking dan opnieuw keuren.
 - Domeinlogica (geld, nummering, onveranderlijkheid, creditnota's, import):
   **tests eerst** (`CLAUDE.md`).
 - Kleine commits, één onderwerp per commit, conventionele berichten.
@@ -134,7 +166,8 @@ Alles moet slagen voordat je verder gaat:
 
 - Rebase op de nieuwste `origin/main` (vertaalbestanden: zie `CLAUDE.md`).
   Push de branch, open de PR. Beschrijving in producttaal: wat de gebruiker
-  merkt, de PO-besluiten, wat niet getest kon worden.
+  merkt, de PO-besluiten, wat niet getest kon worden, en de regel
+  `Design: docs/design/<map>` (of `Design: nee — <reden>` uit het plan).
 - Raakt de PR iets van de escalatielijst (zoals een migratie die data
   wijzigt, of `scripts/verify.sh`): niet mergen, de eigenaar vragen (zie 9).
 - Een grote wijziging met UI (een nieuw scherm, of andere stappen in een taak):
