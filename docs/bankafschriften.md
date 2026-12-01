@@ -128,7 +128,8 @@ klopt iets niet meer, pas het dan hier aan, met de nieuwe datum.
 
 - **Particulier** (2026-12-01): RegioBank geeft PDF, CSV en CAMT.053 (Bij en
   Af › Zoeken & filteren › Je keuze downloaden).
-  [Rekeningoverzicht](https://www.regiobank.nl/service/online-bankieren/uw-rekeningoverzicht-in-mijn-regiobank.html).
+  Bron:
+  `https://www.regiobank.nl/service/online-bankieren/uw-rekeningoverzicht-in-mijn-regiobank.html`.
   SNS en ASN volgens het zoekfragment van hun uitleg ook; die pdf's zelf niet
   gelezen.
 
