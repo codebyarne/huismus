@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The stack of Verwerken (huismus/expenses/batch.py; huismus-intern/besluiten.md,
+"""The stack of Verwerken (huismus/expenses/stack.py; huismus-intern/besluiten.md,
 2026-11-06): first the expenses to check, newest first, then the receipts
 without an expense, newest first; after the last one, the top one left.
 The screen itself: tests/expenses/test_process.py."""
@@ -14,7 +14,7 @@ from django.core.files.base import ContentFile
 from django.urls import reverse
 
 from huismus.core.models import Attachment
-from huismus.expenses import batch, inbox
+from huismus.expenses import inbox, stack
 from huismus.expenses.lines import ExpenseLineInput, create_expense
 from huismus.expenses.models import Expense
 
@@ -85,11 +85,11 @@ def _in_tray(name):
 
 
 def _e(expense):
-    return batch.Item(batch.EXPENSE, expense.pk)
+    return stack.Item(stack.EXPENSE, expense.pk)
 
 
 def _r(receipt):
-    return batch.Item(batch.RECEIPT, receipt.pk)
+    return stack.Item(stack.RECEIPT, receipt.pk)
 
 
 def test_first_the_expenses_to_check_then_the_receipts_each_newest_first():
@@ -99,66 +99,66 @@ def test_first_the_expenses_to_check_then_the_receipts_each_newest_first():
     newest = _to_check("Nieuw", 5)
     _to_check("Al nagekeken", 4, needs_review=False)
 
-    assert batch.items() == [_e(newest), _e(oldest), _r(newer_receipt), _r(older_receipt)]
-    assert batch.count() == 4
+    assert stack.items() == [_e(newest), _e(oldest), _r(newer_receipt), _r(older_receipt)]
+    assert stack.count() == 4
 
 
 def test_on_the_same_day_the_newer_one_comes_first():
     first = _to_check("Eerst", 5)
     second = _to_check("Tweede", 5)
-    assert batch.items() == [_e(second), _e(first)]
+    assert stack.items() == [_e(second), _e(first)]
 
 
 def test_next_follows_the_order_and_comes_round_again():
     newest = _to_check("Nieuw", 5)
     oldest = _to_check("Oud", 3)
     receipt = _in_tray("bon.pdf")
-    stack = batch.items()
+    waiting = stack.items()
 
-    assert batch.next_item(_e(newest), stack) == _e(oldest)
-    assert batch.next_item(_e(oldest), stack) == _r(receipt)
+    assert stack.next_item(_e(newest), waiting) == _e(oldest)
+    assert stack.next_item(_e(oldest), waiting) == _r(receipt)
     # After the last one: the top one that is left.
-    assert batch.next_item(_r(receipt), stack) == _e(newest)
+    assert stack.next_item(_r(receipt), waiting) == _e(newest)
 
 
 def test_next_goes_by_where_it_was_also_when_saving_took_it_out():
     first = _to_check("Gamma", 5)
     second = _to_check("Praxis", 4)
     third = _to_check("Hornbach", 3)
-    stack = batch.items()
+    waiting = stack.items()
     # Checked, with a new date that would put it at the top.
     Expense.objects.filter(pk=second.pk).update(needs_review=False, date=datetime.date(2026, 11, 9))
 
-    assert batch.next_item(_e(second), stack) == _e(third)
+    assert stack.next_item(_e(second), waiting) == _e(third)
     assert first.pk != third.pk
 
 
 def test_next_skips_what_left_the_stack_meanwhile_and_takes_what_came_in():
     first = _to_check("Gamma", 5)
     gone = _to_check("Praxis", 4)
-    stack = batch.items()
+    waiting = stack.items()
     Expense.objects.filter(pk=gone.pk).update(needs_review=False)
     Expense.objects.filter(pk=first.pk).update(needs_review=False)
-    assert batch.next_item(_e(first), stack) is None
+    assert stack.next_item(_e(first), waiting) is None
     arrived = _in_tray("nieuw.pdf")
-    assert batch.next_item(_e(first), stack) == _r(arrived)
+    assert stack.next_item(_e(first), waiting) == _r(arrived)
 
 
 def test_nothing_next_when_it_is_the_only_one():
     only = _to_check("Enige", 5)
-    assert batch.next_item(_e(only), batch.items()) is None
+    assert stack.next_item(_e(only), stack.items()) is None
 
 
 def test_the_position_counts_the_ones_done_in_this_round():
     a, b, c = _to_check("A", 5), _to_check("B", 4), _to_check("C", 3)
-    stack = batch.items()
-    assert batch.position(_e(a), stack, 0) == (1, 3)
-    assert batch.position(_e(b), stack, 0) == (2, 3)  # after Overslaan
+    waiting = stack.items()
+    assert stack.position(_e(a), waiting, 0) == (1, 3)
+    assert stack.position(_e(b), waiting, 0) == (2, 3)  # after Overslaan
     # After Klopt on A, of 3: A is no longer in the stack, one is done.
     Expense.objects.filter(pk=a.pk).update(needs_review=False)
-    stack = batch.items()
-    assert batch.position(_e(b), stack, 1) == (2, 3)
-    assert batch.position(_e(c), stack, 1) == (3, 3)
+    waiting = stack.items()
+    assert stack.position(_e(b), waiting, 1) == (2, 3)
+    assert stack.position(_e(c), waiting, 1) == (3, 3)
 
 
 # --- The expense page's own notice ----------------------------------------

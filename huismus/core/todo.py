@@ -6,7 +6,7 @@ draft invoices, then receipts and expenses to check.
 
 Nothing is stored and nothing is counted anew: current_todo() gathers what
 the overview already has (core.dashboard.outstanding_invoices, the sent
-quotes, the drafts, expenses.batch.counts). Here they only become rows with
+quotes, the drafts, expenses.stack.counts). Here they only become rows with
 a text and a place to go. The Overzicht and the AI connection's
 get_overview (#273) both read current_todo(), so they say the same."""
 
@@ -22,7 +22,7 @@ from huismus.core.templatetags.money import money
 from huismus.documents.listing import contact_name, expiry_hint
 from huismus.documents.models import Document
 from huismus.documents.recurring import planned_on
-from huismus.expenses import batch
+from huismus.expenses import stack
 
 # Rows per kind. What doesn't fit becomes one closing row ("Nog 4 facturen
 # te laat") that goes to the list (huismus-intern/besluiten.md, 2026-11-18).
@@ -291,7 +291,7 @@ def build_todo(
 def current_todo(today, outstanding) -> Todo:
     """Te doen as it stands: `outstanding` is core.dashboard.outstanding_invoices(),
     which the overview needs for its cards too."""
-    to_check_count, tray_count = batch.counts()
+    to_check_count, tray_count = stack.counts()
     sent_quotes = Document.objects.filter(kind="quote", status="sent").select_related("contact")
     waiting_quotes = [
         (quote, expiry_hint(quote, today=today))

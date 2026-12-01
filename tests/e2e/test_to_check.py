@@ -27,7 +27,7 @@ def _from_the_assistant(supplier, cents):
 def test_check_three_expenses_from_the_assistant_one_after_the_other(app):
     """From an expense on the Nakijken list, "Klopt" goes on in Verwerken,
     "Overslaan" skips one without saving, and after the last one nothing is
-    left (huismus-intern/besluiten.md, 2026-11-06, huismus/expenses/batch.py)."""
+    left (huismus-intern/besluiten.md, 2026-11-06, huismus/expenses/stack.py)."""
     _from_the_assistant("Bouwmarkt", 4235)
     skipped = _from_the_assistant("NS", 1890)
     last = _from_the_assistant("Kantoorwinkel", 2599)

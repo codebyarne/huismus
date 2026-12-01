@@ -27,7 +27,7 @@ from huismus.core.forms import amount_with_decimal_point
 from huismus.core.models import Attachment
 from huismus.core.query_params import shown_rows
 
-from . import adding, batch
+from . import adding, stack
 from .models import Expense, ExpenseLine
 
 # How many expenses the list shows at first, and how many more each "Meer laden" adds.
@@ -114,17 +114,17 @@ def choose(request, pk):
 
     if request.method == "POST":
         expense = get_object_or_404(Expense, pk=request.POST.get("uitgave") or 0)
-        current = batch.Item(batch.RECEIPT, receipt.pk)
+        current = stack.Item(stack.RECEIPT, receipt.pk)
         # The stack before attaching: afterwards this receipt is out of it,
         # and next_item() needs where it was to find the one after it.
-        stack = batch.items()
+        waiting = stack.items()
         try:
             adding.attach_receipt(expense, receipt, to_check=False)
         except adding.NotAdded:
             messages.error(request, RECEIPT_GONE)
             return redirect(_back_url(back, done))
         if back == PROCESS:
-            following = batch.next_item(current, stack)
+            following = stack.next_item(current, waiting)
             url = following.url(done + 1) if following else reverse("expenses:process")
         else:
             url = reverse("expenses:tray")
@@ -151,7 +151,7 @@ def choose(request, pk):
             "done": done,
             "back_url": _back_url(back, done),
             "has_any": Expense.objects.exists(),
-            "make_url": batch.Item(batch.RECEIPT, receipt.pk).url(done),
+            "make_url": stack.Item(stack.RECEIPT, receipt.pk).url(done),
         },
     )
 
@@ -167,7 +167,7 @@ def _back_after_undo(url: str, receipt: Attachment) -> str:
         done = max(int(dict(parse_qsl(parts.query)).get("klaar") or 0) - 1, 0)
     except ValueError:
         done = 0
-    return batch.Item(batch.RECEIPT, receipt.pk).url(done)
+    return stack.Item(stack.RECEIPT, receipt.pk).url(done)
 
 
 # The pages "Ongedaan maken" may go back to.

@@ -24,7 +24,7 @@ from huismus.core.query_params import LIST_PAGE_SIZE, int_param, shown_rows
 from huismus.core.sorting import chosen_sort, sort_headers
 from huismus.reports import filing
 
-from . import adding, batch, einvoice, einvoice_expense, inbox, reading
+from . import adding, einvoice, einvoice_expense, inbox, reading, stack
 from .editing import all_valid, bind_forms, save_expense
 from .forms import (
     ExpenseCategoryForm,
@@ -132,8 +132,8 @@ def expense_list(request):
             "receipts_folder_on": inbox.is_on(),
             "to_check": to_check,
             # "Verwerken (24)": the whole stack, whatever the filters
-            # (huismus/expenses/batch.py).
-            "process_count": batch.count(),
+            # (huismus/expenses/stack.py).
+            "process_count": stack.count(),
         },
     )
 
@@ -206,7 +206,7 @@ def _expense_form(request, expense):
     # "Uitgave maken" from the tray used to open this page with
     # ?bonnetje=<pk>; it is Verwerken now (huismus/expenses/process_views.py).
     if expense is None and request.GET.get("bonnetje", "").isdigit():
-        return redirect(batch.Item(batch.RECEIPT, int(request.GET["bonnetje"])).url())
+        return redirect(stack.Item(stack.RECEIPT, int(request.GET["bonnetje"])).url())
     try:
         bank_line = _bank_line(request) if expense is None else None
     except BankLineGone:
@@ -216,8 +216,8 @@ def _expense_form(request, expense):
     # transaction, sets the sum of its lines.
     instance = expense or Expense(amount_cents=0)
     # The stack as it was, before saving takes this one out of it.
-    stack = batch.items()
-    current = batch.Item(batch.EXPENSE, expense.pk) if expense else None
+    waiting = stack.items()
+    current = stack.Item(stack.EXPENSE, expense.pk) if expense else None
     # A new expense takes its receipt along in the same form. An existing
     # one has the Bonnetjes section with its own upload (receipt_upload).
     form, formset, new_receipt_form = bind_forms(
@@ -254,7 +254,7 @@ def _expense_form(request, expense):
             # "Klopt" in the notice saves the form too, so nothing the user
             # just changed is lost; then on to the next one in Verwerken.
             messages.success(request, _("Uitgave nagekeken."))
-            return redirect(_next_in_stack(current, stack))
+            return redirect(_next_in_stack(current, waiting))
         messages.success(request, _("Uitgave opgeslagen."))
         url = reverse("expenses:edit", kwargs={"pk": saved.pk})
         # "Regel toevoegen" (form.html) is a submit button named
@@ -301,16 +301,16 @@ def _expense_form(request, expense):
         context["attachments"] = sorted(expense.attachments.all(), key=lambda a: a.is_xml)
     # "Hierna nog 2." and "Overslaan": the next in Verwerken, without saving.
     if expense and expense.needs_review:
-        skip_to = batch.next_item(current, stack)
+        skip_to = stack.next_item(current, waiting)
         context["skip_to"] = skip_to.url() if skip_to else None
-        context["left_after"] = len(stack) - 1
+        context["left_after"] = len(waiting) - 1
     return render(request, "expenses/form.html", context)
 
 
-def _next_in_stack(current, stack, done: int = 1) -> str:
+def _next_in_stack(current, waiting, done: int = 1) -> str:
     """Where "Klopt" goes: the next one in Verwerken, or after the last one
     Verwerken's "Niets meer te verwerken."."""
-    following = batch.next_item(current, stack)
+    following = stack.next_item(current, waiting)
     return following.url(done) if following else reverse("expenses:process")
 
 
@@ -388,7 +388,7 @@ def receipt_upload(request, pk):
     if request.POST.get("verwerken") and expense.needs_review:
         # From Verwerken ("Geen bonnetje bij deze uitgave."): back there.
         done = max(int_param(request.POST, "klaar", 0), 0)
-        return redirect(batch.Item(batch.EXPENSE, expense.pk).url(done))
+        return redirect(stack.Item(stack.EXPENSE, expense.pk).url(done))
     return redirect("expenses:edit", pk=expense.pk)
 
 

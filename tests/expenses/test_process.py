@@ -4,7 +4,7 @@
 2026-11-06): the stack one at a time, the receipt large beside the fields,
 "3 van 24" at the top. "Klopt" (an expense) and "Opslaan" (a receipt) save
 and go on; "Overslaan" goes on without saving. The order of the stack:
-tests/expenses/test_batch.py."""
+tests/expenses/test_stack.py."""
 
 import datetime
 import hashlib
