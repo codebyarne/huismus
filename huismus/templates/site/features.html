@@ -3,68 +3,215 @@
 
 {% block title %}{% translate "Alles wat Huismus kan" %} — Huismus{% endblock %}
 {% block og_title %}{% translate "Alles wat Huismus kan" %}{% endblock %}
-{% block description %}{% translate "Alles wat Huismus kan, van facturen en bonnetjes tot je btw-aangifterapport en je export, en wat later komt." %}{% endblock %}
-{% block main_class %}wrap features-page{% endblock %}
+{% block description %}{% translate "Alles wat Huismus kan, van facturen en bonnetjes tot je btw-aangifterapport, naast andere pakketten, en wat eraan komt." %}{% endblock %}
+{% block main_class %}wrap fx{% endblock %}
 
 {% block content %}
-{% comment %}Everything a bookkeeping needs, with a check or Later, from the same list as the overview on the home page (huismus/core/site_features.py).{% endcomment %}
-<div class="page-intro">
-    <h1>{% translate "Alles wat Huismus kan" %}</h1>
-    <p class="lede">{% translate "Alles wat je van een volwassen boekhouding mag verwachten, op één pagina. Met een vinkje werkt het nu, met Later staat het op de lijst." %}</p>
-    <p class="feature-count"><span><svg class="i" width="18" height="18" aria-hidden="true"><use href="#check"></use></svg>{% blocktranslate count count=features.now_count %}{{ count }} functie werkt nu{% plural %}{{ count }} functies werken nu{% endblocktranslate %}</span><span><span class="later">{% translate "Binnenkort verwacht" %}</span>{% blocktranslate count count=features.later_count %}{{ count }} staat op de lijst{% plural %}{{ count }} staan op de lijst{% endblocktranslate %}</span></p>
-</div>
+{% comment %}Functies in the design the owner approved on 2026-12-01 (canvas "Huismus – Functiespagina"): the petrol top with a block per feature, switching, the comparison, what is coming, a glance at the five parts and then every feature. The lists come from site_features.py and site_compare.py. No script: "Alleen de verschillen" and the package picker on a phone are radio buttons that CSS reads (site.css, "Functies").{% endcomment %}
 
-{% comment %}The roadmap: per group how much works now and what comes next, from the same list (site_features.roadmap()). No dates: "Binnenkort verwacht" is not a month (the owner, 2026-11-19).{% endcomment %}
-<section class="roadmap" aria-labelledby="roadmap-title">
-    <h2 id="roadmap-title">{% translate "Wat er is en wat eraan komt" %}</h2>
-    <div class="roadmap-head" aria-hidden="true"><span></span><span class="roadmap-head-done">{% translate "Gemaakt" %}<span class="roadmap-now">{% translate "Nu" %}</span></span><span class="roadmap-head-next">{% translate "Binnenkort verwacht" %}</span></div>
-    <ol class="roadmap-lanes">
-        {% for group, done, later in features.roadmap %}
-        <li class="roadmap-lane">
-            <a class="roadmap-name" href="#onderdeel-{{ forloop.counter }}">{{ group }}</a>
-            <div class="roadmap-done">
-                <span class="roadmap-blocks" aria-hidden="true">{% for feature in done %}<i title="{{ feature.name }}"></i>{% endfor %}</span>
-                <span class="roadmap-count">{% blocktranslate count count=done|length %}{{ count }} werkt nu{% plural %}{{ count }} werken nu{% endblocktranslate %}</span>
-            </div>
-            {% if later %}<div class="roadmap-next">
-                <span class="roadmap-next-label">{% translate "Binnenkort verwacht" %}</span>
-                <ul>{% for feature in later %}<li>{{ feature.name }}</li>{% endfor %}</ul>
-            </div>{% endif %}
-        </li>
-        {% endfor %}
-    </ol>
+<section class="band fx-hero" aria-labelledby="fx-titel">
+    <div class="fx-hero-text">
+        <h1 id="fx-titel">{% translate "Alles wat een boekhouding moet kunnen." %}</h1>
+        <p class="lede">{% translate "Facturen, bonnetjes, je bank, de btw en je jaar. Op je eigen computer, zonder abonnement. En je neemt al je jaren mee." %}</p>
+        <p class="fx-hero-links">
+            <a class="btn btn-lg btn-on-petrol" href="#alle-functies">{% translate "Bekijk alle functies" %}<svg class="i" width="18" height="18" aria-hidden="true"><use href="#arrow-right"></use></svg></a>
+            <a class="btn btn-lg btn-on-petrol-quiet" href="#meenemen"><svg class="i" width="18" height="18" aria-hidden="true"><use href="#swap"></use></svg>{% translate "Overstappen" %}</a>
+            <a class="fx-hero-link" href="#komt-eraan">{% translate "Wat eraan komt" %}</a>
+        </p>
+    </div>
+    <div class="fx-mosaic">
+        <p class="fx-mosaic-count"><strong>{{ features.now_count }}</strong><span>{% blocktranslate count count=features.groups|length %}functies werken nu,<br>in {{ count }} onderdeel.{% plural %}functies werken nu,<br>in {{ count }} onderdelen.{% endblocktranslate %}</span></p>
+        <ul class="fx-mosaic-rows">
+            {% for group in features.groups %}
+            <li><a href="#{{ group.slug }}">{{ group.name }}</a><span aria-hidden="true">{% for feature in group.items %}<i title="{{ feature.name }}"></i>{% endfor %}</span></li>
+            {% endfor %}
+        </ul>
+    </div>
 </section>
 
-<figure class="page-photo page-photo-wide">
-    {% translate "Een meubelmaker met een stofmasker op schuurt een stoel in haar werkplaats. Op de werkbank staat een laptop met Huismus open." as alt %}
-    {% include "site/_foto.html" with name="werkplaats" screen=True alt=alt small=800 large=1600 width=1600 height=640 sizes="(min-width: 1264px) 1200px, 100vw" %}
-</figure>
+<section class="fx-switch" id="meenemen" aria-labelledby="fx-meenemen">
+    <div class="fx-switch-text">
+        <p class="fx-pill"><svg class="i" width="16" height="16" aria-hidden="true"><use href="#swap"></use></svg>{% translate "Overstappen" %}</p>
+        <h2 id="fx-meenemen">{% translate "Neem al je jaren mee." %}</h2>
+        <p class="lede">{% translate "Je klanten, facturen, offertes en uitgaven, met de pdf’s en de bonnetjes. Huismus rekent elk bedrag na tot op de cent. En eerst is het een proefdraai: je ziet wat erin komt voordat er iets verandert." %}</p>
+        <ul class="fx-checks">
+            <li><svg class="i" width="18" height="18" aria-hidden="true"><use href="#check"></use></svg><span>{% blocktranslate %}<strong>Moneybird:</strong> alles in één keer, 1-op-1.{% endblocktranslate %}</span></li>
+            <li><svg class="i" width="18" height="18" aria-hidden="true"><use href="#check"></use></svg><span>{% blocktranslate %}<strong>Andere pakketten en Excel:</strong> met het sjabloon en een handleiding per pakket.{% endblocktranslate %}</span></li>
+            <li><svg class="i" width="18" height="18" aria-hidden="true"><use href="#check"></use></svg><span>{% blocktranslate %}<strong>En weer weg?</strong> Exporteer alles als CSV met de pdf’s. Dat opent ook zonder Huismus.{% endblocktranslate %}</span></li>
+        </ul>
+        <p class="fx-actions">
+            <a class="btn btn-primary btn-lg" href="{{ switching_url }}">{% translate "Zo stap je over" %}<svg class="i" width="18" height="18" aria-hidden="true"><use href="#arrow-right"></use></svg></a>
+            <a class="more" href="{{ help.overstappen }}">{% translate "Hulp per pakket" %} <span aria-hidden="true">→</span></a>
+        </p>
+    </div>
+    <div class="fx-switch-picture">
+        <div class="fx-from">
+            <p class="fx-label">{% translate "Van" %}</p>
+            <ul>
+                <li class="is-main">Moneybird<span>{% translate "1-op-1" %}</span></li>
+                <li>e-Boekhouden.nl<span>{% translate "sjabloon" %}</span></li>
+                <li>Jortt<span>{% translate "sjabloon" %}</span></li>
+                <li>Tellow<span>{% translate "sjabloon" %}</span></li>
+                <li>Rompslomp<span>{% translate "sjabloon" %}</span></li>
+                <li>Exact Online<span>{% translate "sjabloon" %}</span></li>
+                <li>SnelStart<span>{% translate "sjabloon" %}</span></li>
+                <li>MoneyMonk<span>{% translate "sjabloon" %}</span></li>
+                <li>Excel<span>{% translate "sjabloon" %}</span></li>
+            </ul>
+        </div>
+        <svg class="i fx-arrow" width="28" height="28" aria-hidden="true"><use href="#arrow-right"></use></svg>
+        <figure class="fx-trial">
+            <div class="fx-trial-card" aria-hidden="true">
+                <p class="fx-trial-head"><svg width="32" height="32"><use href="#mus"></use></svg><span><strong>{% translate "Proefdraai" %}</strong>{% translate "Er is nog niets veranderd" %}</span></p>
+                <ul>
+                    <li><span><strong>86</strong> {% translate "klanten" %}</span><span class="ok">{% translate "compleet" %}</span></li>
+                    <li><span><strong>412</strong> {% translate "facturen" %}</span><span class="ok">{% translate "tot op de cent" %}</span></li>
+                    <li><span><strong>37</strong> {% translate "offertes" %}</span><span class="ok">{% translate "compleet" %}</span></li>
+                    <li><span>{% blocktranslate %}<strong>1.208</strong> uitgaven{% endblocktranslate %}</span><span class="ok">{% translate "met bonnetje" %}</span></li>
+                </ul>
+                <p class="fx-trial-total"><span>{% translate "Omzet van negen jaar" %}</span><strong>{% translate "€ 0,00 verschil" %}</strong></p>
+                <p class="fx-trial-note"><svg class="i" width="14" height="14"><use href="#check"></use></svg>{% translate "Alles klopt. Daarna pas importeer je echt." %}</p>
+            </div>
+            <figcaption>{% translate "Zo ziet de proefdraai eruit. De aantallen zijn verzonnen." %}</figcaption>
+        </figure>
+    </div>
+</section>
 
-<section class="features-now" aria-label="{% translate 'Alle functies' %}">
-    {% for group, items in features.groups %}
-    <div class="feature-row" id="onderdeel-{{ forloop.counter }}">
-        <h2>{{ group }}</h2>
-        <ul>
-            {% for feature in items %}
-            <li{% if feature.later %} class="is-later"{% endif %}>{% if feature.later %}<span class="later">{% translate "Binnenkort verwacht" %}</span>{% else %}<svg class="i" width="18" height="18" aria-label="{% translate 'Werkt nu' %}" role="img"><use href="#check"></use></svg>{% endif %}<div><strong>{% if feature.help %}<a href="{% if language == 'nl' %}/hulp/{% else %}/en/help/{% endif %}{{ feature.help }}/">{{ feature.name }} <span aria-hidden="true">→</span></a>{% else %}{{ feature.name }}{% endif %}</strong>{% if feature.text %}<span>{{ feature.text }}</span>{% endif %}</div></li>
+<section class="fx-compare" id="vergelijken" aria-labelledby="fx-naast">
+    <div class="fx-head">
+        <h2 id="fx-naast">{% translate "Naast andere pakketten" %}</h2>
+        <p class="lede">{% blocktranslate with date=compare.checked|date:"j F Y" %}Wat je krijgt bij het goedkoopste abonnement waarmee je factureert, bonnetjes bewaart en je btw-aangifte doet. Nagekeken op {{ date }} op de sites van de pakketten zelf.{% endblocktranslate %}</p>
+    </div>
+    {% comment %}Radio buttons, no script: CSS hides the rows every package does when "Alleen de verschillen" is on, and on a phone shows one package next to Huismus.{% endcomment %}
+    <fieldset class="fx-toggle">
+        <legend class="sr-only">{% translate "Wat je ziet" %}</legend>
+        <input type="radio" name="vergelijk" id="vergelijk-alles" checked><label for="vergelijk-alles">{% translate "Alles" %}</label>
+        <input type="radio" name="vergelijk" id="vergelijk-verschil"><label for="vergelijk-verschil">{% translate "Alleen de verschillen" %}</label>
+    </fieldset>
+    <fieldset class="fx-pick">
+        <legend>{% translate "Vergelijk met" %}</legend>
+        {% for vendor in compare.vendors %}{% if not forloop.first %}<input type="radio" name="pakket" id="pakket-{{ forloop.counter0 }}"{% if forloop.counter0 == 1 %} checked{% endif %}><label for="pakket-{{ forloop.counter0 }}">{{ vendor.name }}</label>{% endif %}{% endfor %}
+    </fieldset>
+    <p class="fx-same"><svg class="i" width="16" height="16" aria-hidden="true"><use href="#check"></use></svg><span>{% translate "Dit kunnen ze allemaal, dus het staat niet in de tabel:" %}</span>{% for label in compare.same %}<span class="fx-tag">{{ label }}</span>{% endfor %}</p>
+    <div class="fx-table" tabindex="0" role="region" aria-labelledby="fx-naast">
+        <table>
+            <thead>
+                <tr>
+                    <td></td>
+                    {% for vendor in compare.vendors %}<th scope="col" data-col="{{ forloop.counter0 }}"><span class="fx-vendor">{{ vendor.name }}</span><span class="fx-price">{{ vendor.price }}</span><span class="fx-plan">{{ vendor.plan }}</span></th>{% endfor %}
+                </tr>
+            </thead>
+            {% for section, rows in compare.sections %}
+            <tbody>
+                <tr class="fx-section"><th scope="rowgroup" colspan="{{ compare.vendors|length|add:1 }}">{{ section }}</th></tr>
+                {% for row in rows %}
+                <tr{% if row.same %} class="is-same"{% endif %}>
+                    <th scope="row">{{ row.label }}{% if not row.same %} <span class="fx-row-tag{% if row.cells.0 is False %} is-not{% endif %}">{{ row.tag }}</span>{% endif %}</th>
+                    {% for cell in row.cells %}<td data-col="{{ forloop.counter0 }}">{% if cell is True %}<span class="fx-yes" role="img" aria-label="{% translate 'Ja' %}"><svg class="i" width="13" height="13" aria-hidden="true"><use href="#check"></use></svg></span>{% elif cell is False %}<span class="fx-no" role="img" aria-label="{% translate 'Nee' %}">–</span>{% else %}<span class="fx-cell-text">{{ cell }}</span>{% endif %}</td>{% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+            {% endfor %}
+        </table>
+    </div>
+    <div class="fx-notes">
+        <div>
+            <h3>{% translate "Waar een ander pakket beter past" %}</h3>
+            <p>{% translate "Wil je dat je bank je afschriften vanzelf stuurt, je btw-aangifte direct vanuit het pakket indienen of e-facturen via Peppol versturen? Dat kan Huismus nog niet. De pakketten met een abonnement doen dat wel." %}</p>
+        </div>
+        <div>
+            <h3>{% translate "Klopt er iets niet meer?" %}</h3>
+            <p>{% blocktranslate with url=question_url %}Pakketten veranderen. Zie je iets wat niet meer klopt, <a href="{{ url }}">laat het weten</a> en we passen het aan.{% endblocktranslate %}</p>
+            <p class="small muted">{% translate "Bronnen:" %} {% for name, url in compare.sources %}<a href="{{ url }}" rel="noopener">{{ name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+        </div>
+    </div>
+</section>
+
+<section class="fx-coming" id="komt-eraan" aria-labelledby="fx-komt">
+    <div class="fx-head">
+        <h2 id="fx-komt">{% translate "Wat eraan komt" %}</h2>
+        <p class="lede">{% translate "Wat je elke dag nodig hebt, doet Huismus al. Dit zijn de grote stappen die nog komen: tot Huismus net zo compleet is als de grote pakketten, en je er overal mee werkt." %}</p>
+    </div>
+    <ul class="fx-coming-grid">
+        {% for feature in features.highlights %}
+        <li class="fx-highlight">
+            <p class="fx-soon">{% translate "Binnenkort verwacht" %}</p>
+            <h3>{{ feature.name }}</h3>
+            <p>{{ feature.text }}</p>
+            {% if forloop.first %}
+            <div class="fx-admins" aria-hidden="true">
+                <p class="fx-label">{% translate "Administratie" %}</p>
+                <span class="is-current"><i></i>Atelier Vos<small>KOR</small></span>
+                <span><i></i>Vos Advies<small>{% translate "btw" %}</small></span>
+                <span class="fx-admins-more">{% translate "en zoveel als je wilt" %}</span>
+            </div>
+            {% else %}
+            <div class="fx-devices" aria-hidden="true">
+                <span class="fx-laptop"><span><i></i><i></i><i></i><i></i></span></span>
+                <span class="fx-sync"><svg class="i" width="24" height="24"><use href="#swap"></use></svg>{% translate "synchroniseert" %}</span>
+                <span class="fx-phone"><i></i><i></i><i></i><i></i></span>
+            </div>
+            {% endif %}
+        </li>
+        {% endfor %}
+        {% for feature in features.coming %}
+        <li>
+            <p class="fx-soon">{% translate "Binnenkort verwacht" %}</p>
+            <h3>{{ feature.name }}</h3>
+            <p>{{ feature.text }}</p>
+        </li>
+        {% endfor %}
+    </ul>
+    <div class="fx-coming-foot">
+        <p>{% blocktranslate with url=repository|add:"/issues" %}Daarnaast staan er kleinere dingen op de lijst. Die lijst is openbaar: <a href="{{ url }}">bekijk hem op GitHub</a>.{% endblocktranslate %} <strong>{% translate "Doet Huismus niet:" %}</strong> {% for feature in features.never %}{{ feature.name|lower }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+        <a class="btn" href="{{ question_url }}"><svg class="i" width="18" height="18" aria-hidden="true"><use href="#chat"></use></svg>{% translate "Mis je iets? Vertel het" %}</a>
+    </div>
+</section>
+
+<section class="fx-glance" aria-labelledby="fx-oogopslag">
+    <div class="fx-head">
+        <h2 id="fx-oogopslag">{% translate "In één oogopslag" %}</h2>
+        <p class="lede">{% blocktranslate count count=features.groups|length %}{{ count }} onderdeel. Klik er een aan voor alles wat erbij hoort.{% plural %}{{ count }} onderdelen. Klik er een aan voor alles wat erbij hoort.{% endblocktranslate %}</p>
+    </div>
+    <div class="fx-bento">
+        {% for group in features.groups %}
+        <a class="fx-tile fx-tile-{{ group.slug }}" href="#{{ group.slug }}">
+            <span class="fx-tile-text">
+                <span class="fx-icon"><svg class="i" width="22" height="22" aria-hidden="true"><use href="#{% cycle 'file' 'receipt' 'percent' 'swap' 'globe' %}"></use></svg></span>
+                <span class="fx-tile-name">{{ group.name }}</span>
+                <span class="fx-tile-intro">{{ group.intro }}</span>
+                <span class="more">{% blocktranslate count count=group.items|length %}{{ count }} functie{% plural %}{{ count }} functies{% endblocktranslate %} <span aria-hidden="true">→</span></span>
+            </span>
+            {% include "site/_features_vignet.html" with slug=group.slug %}
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="fx-all" id="alle-functies" aria-labelledby="fx-alles">
+    <nav class="fx-chips" aria-labelledby="fx-alles">
+        <h2 id="fx-alles">{% translate "Alle functies" %}</h2>
+        {% for group in features.groups %}<a href="#{{ group.slug }}">{{ group.name }}<span>{{ group.items|length }}</span></a>{% endfor %}
+    </nav>
+    {% for group in features.groups %}
+    <div class="fx-group" id="{{ group.slug }}">
+        <div class="fx-group-head">
+            <p class="fx-nr">0{{ forloop.counter }}</p>
+            <h3>{{ group.name }}</h3>
+            <p>{{ group.intro }}</p>
+            <p class="fx-works"><svg class="i" width="16" height="16" aria-hidden="true"><use href="#check"></use></svg>{% blocktranslate count count=group.items|length %}{{ count }} werkt nu{% plural %}{{ count }} werken nu{% endblocktranslate %}</p>
+        </div>
+        <ul class="fx-cards">
+            {% for feature in group.items %}
+            <li>
+                <p class="fx-card-name"><span class="fx-yes" role="img" aria-label="{% translate 'Werkt nu' %}"><svg class="i" width="13" height="13" aria-hidden="true"><use href="#check"></use></svg></span><strong>{{ feature.name }}</strong></p>
+                {% if feature.text %}<p>{{ feature.text }}</p>{% endif %}
+                {% if feature.help %}<a class="more" href="{% if language == 'nl' %}/hulp/{% else %}/en/help/{% endif %}{{ feature.help }}/">{% translate "Zo werkt het" %}<span class="sr-only">: {{ feature.name }}</span> <span aria-hidden="true">→</span></a>{% endif %}
+            </li>
             {% endfor %}
         </ul>
     </div>
     {% endfor %}
-    <p class="small muted">{% blocktranslate with url=help.nieuw %}Later is geen datum. Wat af is, staat bij <a href="{{ url }}">Wat is er nieuw</a>.{% endblocktranslate %}</p>
-</section>
-
-<section class="trio duo-two" aria-label="{% translate 'Misschien en niet' %}">
-    <div>
-        <h2>{% translate "Misschien later" %}</h2>
-        <ul>{% for feature in features.maybe %}<li>{{ feature.name }}</li>{% endfor %}</ul>
-        <p class="small muted">{% translate "Hierover is nog niets besloten. Een deel vraagt een dienst op internet, en dat komt pas als het veilig en eenvoudig kan." %}</p>
-    </div>
-    <div>
-        <h2>{% translate "Doet Huismus niet" %}</h2>
-        <ul>{% for feature in features.never %}<li>{{ feature.name }}</li>{% endfor %}</ul>
-        <p class="small muted">{% translate "Huismus telt wat jij invult." %}</p>
-    </div>
 </section>
 
 <section class="band band-final" id="downloaden">

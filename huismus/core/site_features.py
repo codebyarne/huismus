@@ -1,15 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Everything a bookkeeping for a freelancer needs, and whether Huismus does it
-now or later: the one list behind the overview on the site's home page and the
-page Functies (huismus/core/site.py), so both always say the same.
+"""Everything Huismus does today, and the big steps that are still to come:
+the one list behind the overview on the site's home page and the page Functies
+(huismus/core/site.py), so both always say the same.
 
-The point is to show how complete Huismus is: every feature you would expect
-of a full bookkeeping package is here, with a check when it works today and
-"Binnenkort verwacht" when it is on the list (the owner, 2026-11-19; it
-replaced "Later" of 2026-11-18, which replaced the months of 2026-11-17). It is
-not a date. The release PR gives what is finished
-its check (CLAUDE.md, Releases).
+FEATURES is what works now, per part of the app. COMING is what is still
+missing next to a full bookkeeping package, all "Binnenkort verwacht" and never
+a date (the owner, 2026-12-01: the important steps, not a count of every issue;
+the open issues on GitHub hold the rest). The release PR moves what is finished
+from COMING to FEATURES (CLAUDE.md, Releases).
 """
 
 from dataclasses import dataclass
@@ -23,17 +22,25 @@ class Feature:
     text: str = ""
     # The help topic that explains it (docs/hulp/<slug>.*.md).
     help: str = ""
-    # On the list, not in Huismus yet.
-    later: bool = False
 
 
-def _later(name, text=""):
-    return Feature(name, text, later=True)
+@dataclass(frozen=True)
+class Group:
+    name: str
+    # The anchor on Functies (#factureren).
+    slug: str
+    intro: str
+    items: tuple[Feature, ...]
 
 
 FEATURES = (
-    (
+    Group(
         _("Factureren"),
+        "factureren",
+        _(
+            "Van offerte tot betaling. Een factuur krijgt pas een nummer als je hem "
+            "uitgeeft, en daarna verandert hij niet meer."
+        ),
         (
             Feature(_("Klanten"), _("Elk met een eigen betalingstermijn, als je dat wilt.")),
             Feature(
@@ -77,8 +84,13 @@ FEATURES = (
             ),
         ),
     ),
-    (
+    Group(
         _("Uitgaven"),
+        "uitgaven",
+        _(
+            "Elk bonnetje bij zijn uitgave. Maak een foto, zet hem in een map, en Huismus "
+            "vult de uitgave alvast in."
+        ),
         (
             Feature(
                 _("Bonnetjes als foto of pdf"),
@@ -97,11 +109,15 @@ FEATURES = (
             ),
             Feature(_("Categorieën"), _("Je deelt je kosten in zoals jij dat wilt.")),
             Feature(_("Kilometers"), _("Je ritten bij je administratie."), "kilometers"),
-            _later(_("Investeringen en afschrijving")),
         ),
     ),
-    (
-        _("Btw en jaar"),
+    Group(
+        _("Btw, bank en jaar"),
+        "btw",
+        _(
+            "Met of zonder KOR. Aan het eind van het kwartaal staan de bedragen per rubriek "
+            "klaar om over te nemen."
+        ),
         (
             Feature(
                 _("Kleineondernemersregeling (KOR), met je grens in beeld"),
@@ -144,8 +160,13 @@ FEATURES = (
             Feature(_("Winst-en-verliesrekening"), _("Per jaar."), "boekhouder"),
         ),
     ),
-    (
+    Group(
         _("Overstappen en bewaren"),
+        "overstappen",
+        _(
+            "Neem al je jaren mee, met de pdf’s en de bonnetjes. En alles gaat er net zo "
+            "makkelijk weer uit."
+        ),
         (
             Feature(
                 _("Import uit Moneybird met proefdraai"),
@@ -178,16 +199,15 @@ FEATURES = (
                 _("Het bestand dat boekhoudpakketten van boekhouders inlezen."),
                 "exporteren",
             ),
-            _later(
-                _(
-                    "Back-ups rechtstreeks naar Google Drive en OneDrive, ook zonder hun app "
-                    "op je computer"
-                )
-            ),
         ),
     ),
-    (
+    Group(
         _("De app"),
+        "app",
+        _(
+            "Een gewone app voor Mac en Windows, of op je eigen server. Dan werkt hij ook op "
+            "je telefoon."
+        ),
         (
             Feature(
                 _("Mac en Windows, werkt zichzelf bij"),
@@ -217,8 +237,62 @@ FEATURES = (
     ),
 )
 
-# Nothing is decided about these (SPEC.md section 1), so they are not "Later".
-MAYBE = (Feature(_("Een koppeling met je bank")),)
+# The two big steps, shown large on Functies (the owner, 2026-12-01).
+HIGHLIGHTS = (
+    Feature(
+        _("Meerdere administraties"),
+        _(
+            "Heb je meer dan één bedrijf, of houd je ook de boekhouding van je partner "
+            "bij? Dan beheer je ze allemaal in één Huismus, elk met eigen nummers, btw "
+            "en back-ups."
+        ),
+    ),
+    Feature(
+        _("Op al je apparaten"),
+        _(
+            "Een app voor je telefoon. En één administratie op je laptop, je telefoon en "
+            "je andere computer, die tussen je apparaten meesynchroniseert. Versleuteld, "
+            "dus niemand anders kan erin kijken."
+        ),
+    ),
+)
+
+# What still separates Huismus from a full bookkeeping package, in the order
+# of the board.
+COMING = (
+    Feature(
+        _("Bank- en kassaldo"),
+        _("Het saldo in Huismus klopt met je bank en je kas, op elke dag."),
+    ),
+    Feature(
+        _("Privé-opnames en eigen vermogen"),
+        _("Wat je uit je zaak haalt of erin stopt, apart bijgehouden."),
+    ),
+    Feature(
+        _("Jaarrekening: balans en winst-en-verliesrekening"),
+        _("Je hele jaar op een rij: wat je bezit, wat je schuldig bent en wat je verdiende."),
+    ),
+    Feature(
+        _("Investeringen en afschrijving"),
+        _("Een laptop of een bus over een paar jaar afschrijven."),
+    ),
+    Feature(
+        _("Uitgaven die je nog moet betalen"),
+        _("Inkoopfacturen die openstaan, te laat zijn of betaald."),
+    ),
+    Feature(
+        _("Overzicht voor je inkomstenbelasting"),
+        _("De bedragen van je jaar, klaar om over te nemen."),
+    ),
+    Feature(
+        _("Voor je accountant: kolommenbalans en grootboekkaart"),
+        _("De overzichten waar een accountant mee werkt."),
+    ),
+    Feature(
+        _("Overstappen midden in het jaar"),
+        _("Begin met je beginstand en wat er nog openstaat."),
+    ),
+)
 
 NEVER = (
     Feature(_("Salarissen")),
@@ -228,20 +302,6 @@ NEVER = (
 
 
 def counts() -> tuple[int, int]:
-    """(how many work today, how many come later)."""
-    every = [feature for _group, items in FEATURES for feature in items]
-    later = sum(feature.later for feature in every)
-    return len(every) - later, later
-
-
-def roadmap() -> list[tuple[str, list[Feature], list[Feature]]]:
-    """Per group: (name, what works now, what comes later), for the roadmap at
-    the top of the page Functies. Made from FEATURES, so it says the same."""
-    return [
-        (
-            group,
-            [feature for feature in items if not feature.later],
-            [feature for feature in items if feature.later],
-        )
-        for group, items in FEATURES
-    ]
+    """(how many work today, how many big steps are coming)."""
+    now = sum(len(group.items) for group in FEATURES)
+    return now, len(HIGHLIGHTS) + len(COMING)
