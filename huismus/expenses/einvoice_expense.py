@@ -40,7 +40,7 @@ from weasyprint import HTML
 from huismus.business.models import Settings
 from huismus.core.models import Attachment
 
-from . import batch, reading
+from . import reading, stack
 from .einvoice import REVERSE_CHARGE, NotFilled, SupplierInvoice, read
 from .lines import ExpenseLineInput, create_expense
 from .models import Expense, VatRate
@@ -232,7 +232,7 @@ def attach_to(expense: Expense, uploaded) -> None:
         add_pdfs(expense, xml)
 
 
-def take_in(uploaded, source: str) -> batch.Item | None:
+def take_in(uploaded, source: str) -> stack.Item | None:
     """An .xml chosen on Nieuwe uitgave or on the phone: into the tray and
     filled in. Where Verwerken opens: at the expense Huismus made, or at
     the .xml with its reason; None when another tab took it meanwhile."""
@@ -243,8 +243,8 @@ def take_in(uploaded, source: str) -> batch.Item | None:
     if outcome.taken:
         return None
     if outcome.expense is not None:
-        return batch.Item(batch.EXPENSE, outcome.expense.pk)
-    return batch.Item(batch.RECEIPT, receipt.pk)
+        return stack.Item(stack.EXPENSE, outcome.expense.pk)
+    return stack.Item(stack.RECEIPT, receipt.pk)
 
 
 # -- On the page -----------------------------------------------------------------------
