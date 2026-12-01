@@ -26,10 +26,10 @@ from huismus.core.models import Attachment
 
 from . import batch, einvoice, einvoice_expense, reading
 from .adding import RECEIPT_GONE
+from .editing import TrayReceiptGone, all_valid, save_expense
 from .forms import ExpenseForm, ExpenseLineFormSet, ReceiptUploadForm
 from .models import Expense
 from .receipts import sha256_of
-from .views import TrayReceiptGone, all_valid, save_expense
 
 # Attachment.source of a photo taken here.
 SOURCE = "telefoon"

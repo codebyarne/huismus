@@ -57,7 +57,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
 from huismus.bank import reading as bank_reading
-from huismus.bank import views as bank
+from huismus.bank import to_do as bank
 from huismus.bank.models import BankStatement, BankTransaction
 from huismus.business import smtp
 from huismus.business.kor_limit import kor_limit_crossed_by, kor_limit_status
@@ -539,7 +539,7 @@ def get_year_overview(arguments):
 
 
 # How many invoices or expenses to choose from a line under Te doen
-# gives: the ones that fit first (bank.views).
+# gives: the ones that fit first (bank.to_do).
 BANK_CHOICES = 5
 
 
