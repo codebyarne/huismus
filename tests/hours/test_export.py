@@ -13,7 +13,7 @@ from django.utils import translation
 
 from huismus.contacts.models import Contact
 from huismus.hours.models import TimeEntry
-from tests.core.test_export import _zip
+from tests.export.test_bundle import _zip
 
 pytestmark = pytest.mark.django_db
 

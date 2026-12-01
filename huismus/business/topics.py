@@ -339,7 +339,7 @@ def _receipt_reading_card(ok, off) -> dict:
 
 
 def _export_card() -> dict:
-    """Exporteren (SPEC.md M19, core.export_views), next to Back-ups. No
+    """Exporteren (SPEC.md M19, export.views), next to Back-ups. No
     pill: nothing to switch on."""
     return {
         "title": _("Exporteren"),

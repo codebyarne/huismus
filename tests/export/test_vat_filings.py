@@ -15,7 +15,7 @@ from huismus.expenses.models import VatRate
 from huismus.reports.filing import file_return
 from huismus.reports.periods import Period
 
-from .test_export import _contact, _invoice, _rows, _zip
+from .test_bundle import _contact, _invoice, _rows, _zip
 
 pytestmark = pytest.mark.django_db
 
@@ -122,7 +122,7 @@ def test_the_import_of_its_own_export_names_the_returns_and_goes_on(tmp_path):
     """Not read in yet: never taken for another file (hard rule 6)."""
     import io
 
-    from huismus.core import export
+    from huismus.export import bundle
     from huismus.imports.csv_tables import is_vat_filings_csv, kind_of
     from huismus.imports.pipeline import run_import
     from huismus.reports.models import VatFiling
@@ -138,7 +138,7 @@ def test_the_import_of_its_own_export_names_the_returns_and_goes_on(tmp_path):
         assert kind_of(name, content) is None
 
     buffer = io.BytesIO()
-    export.write_zip(buffer, None)
+    bundle.write_zip(buffer, None)
     path = tmp_path / "huismus-export.zip"
     path.write_bytes(buffer.getvalue())
     VatFiling.objects.all().delete()

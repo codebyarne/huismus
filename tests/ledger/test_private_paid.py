@@ -13,10 +13,10 @@ from lxml import etree
 
 from huismus.bank import reading
 from huismus.business.models import Settings
-from huismus.core import xaf
 from huismus.documents.models import Payment
 from huismus.expenses.lines import ExpenseLineInput, create_expense
 from huismus.expenses.models import Expense
+from huismus.export import xaf
 from huismus.ledger import accounts
 from huismus.ledger.journal import journal
 from huismus.reports.periods import Period

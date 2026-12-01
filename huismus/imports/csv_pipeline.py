@@ -22,8 +22,8 @@ from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 
 from huismus.business.models import Settings
-from huismus.core.export import pdf_folder
-from huismus.core.export_format import LANGUAGES, normalised
+from huismus.export.bundle import pdf_folder
+from huismus.export.csv_format import LANGUAGES, normalised
 
 from . import csv_template
 from .archive import keep_originals
@@ -98,7 +98,7 @@ def _pdf_kinds() -> dict[str, str]:
     return kinds
 
 
-# The auditfile the export writes per year (core.export.write_zip).
+# The auditfile the export writes per year (export.bundle.write_zip).
 AUDITFILE_NAME = re.compile(r"auditfile-\d{4}\.xaf")
 
 

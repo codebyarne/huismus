@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Instellingen → Exporteren (SPEC.md M19): a choice of everything or one
-year, and the ZIP (core.export) as a plain GET that works without JS."""
+year, and the ZIP (export.bundle) as a plain GET that works without JS."""
 
 import re
 import tempfile
@@ -10,7 +10,9 @@ from django.contrib.auth.decorators import login_required
 from django.http import FileResponse
 from django.shortcuts import render
 
-from . import export, help
+from huismus.core import help
+
+from . import bundle
 
 # Read by app.js, so not HttpOnly; it holds only the page's own token.
 DOWNLOAD_COOKIE = "huismus_download"
@@ -30,7 +32,7 @@ def page(request):
     return render(
         request,
         "business/export.html",
-        {"years": export.years(), "chosen": _year(request), "help_url": help.url("exporteren")},
+        {"years": bundle.years(), "chosen": _year(request), "help_url": help.url("exporteren")},
     )
 
 
@@ -41,10 +43,10 @@ def download(request):
     removes it, once it has been sent."""
     year = _year(request)
     file = tempfile.TemporaryFile()
-    export.write_zip(file, year)
+    bundle.write_zip(file, year)
     file.seek(0)
     response = FileResponse(
-        file, as_attachment=True, filename=export.filename(year), content_type="application/zip"
+        file, as_attachment=True, filename=bundle.filename(year), content_type="application/zip"
     )
     # The page's busy button waits for this cookie (app.js, data-download).
     token = request.GET.get("klaar", "")

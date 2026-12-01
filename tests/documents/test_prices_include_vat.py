@@ -186,14 +186,14 @@ def test_the_export_says_which_documents_have_prices_including_vat(monkeypatch):
     import io
     import zipfile
 
-    from huismus.core import export
+    from huismus.export import bundle
 
-    monkeypatch.setattr(export, "_pdf", lambda document: b"%PDF-")
+    monkeypatch.setattr(bundle, "_pdf", lambda document: b"%PDF-")
     _settings()
     with_vat = issue(_draft())
     without = issue(_draft(prices_include_vat=False))
     buffer = io.BytesIO()
-    export.write_zip(buffer, None)
+    bundle.write_zip(buffer, None)
     with zipfile.ZipFile(buffer) as archive:
 
         def rows(name):

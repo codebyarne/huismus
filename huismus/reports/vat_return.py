@@ -175,7 +175,7 @@ def customer_country(document) -> str:
 def sales_box(rate_bp: int, reverse_charge: bool, country: str) -> str | None:
     """The box of one VAT row of a sale, or None when the row is named
     under "Niet meegeteld": reverse charged to a customer outside the EU or
-    without a country, or another rate. The auditfile (core.xaf) puts its
+    without a country, or another rate. The auditfile (export.xaf) puts its
     rows in the same boxes."""
     if reverse_charge:
         if country in EU_COUNTRIES and country != "NL":

@@ -16,7 +16,6 @@ from django.utils import translation
 
 from huismus.business.models import Settings
 from huismus.contacts.models import Contact
-from huismus.core import export
 from huismus.core.models import Attachment
 from huismus.demo import history
 from huismus.documents.drafts import create_credit_note
@@ -25,6 +24,7 @@ from huismus.documents.models import Document, DocumentLine, DocumentVatRow, Pay
 from huismus.documents.quoting import accept_quote, convert_to_invoice, send_quote
 from huismus.expenses.lines import ExpenseLineInput, create_expense
 from huismus.expenses.models import Expense, ExpenseCategory
+from huismus.export import bundle
 from huismus.imports.models import ImportRun
 from huismus.imports.pipeline import run_import
 from huismus.reports.year_overview import compute_year_overview
@@ -35,12 +35,12 @@ pytestmark = pytest.mark.django_db
 @pytest.fixture(autouse=True)
 def _fake_pdfs(monkeypatch):
     """Rendering every PDF takes long and isn't what these tests are about."""
-    monkeypatch.setattr(export, "_pdf", lambda document: b"%PDF-" + document.number.encode())
+    monkeypatch.setattr(bundle, "_pdf", lambda document: b"%PDF-" + document.number.encode())
 
 
 def _export_bytes(year=None) -> bytes:
     buffer = io.BytesIO()
-    export.write_zip(buffer, year)
+    bundle.write_zip(buffer, year)
     return buffer.getvalue()
 
 
@@ -58,7 +58,7 @@ def _exported_and_gone(make, *, language="nl") -> tuple[bytes, dict]:
 
 
 def _figures() -> dict:
-    years = sorted(export.years())
+    years = sorted(bundle.years())
     documents = Document.objects.with_payment_totals()
     return {
         "contacts": Contact.objects.count(),
@@ -90,7 +90,7 @@ def _csv(content: bytes, name: str) -> list[dict]:
     return list(csv.DictReader(io.StringIO(text), delimiter=";"))
 
 
-def _write(tmp_path, content: bytes, name="export.zip"):
+def _write(tmp_path, content: bytes, name="bundle.zip"):
     path = tmp_path / name
     path.write_bytes(content)
     return path

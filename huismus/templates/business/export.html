@@ -13,7 +13,7 @@
     </div>
 </div>
 
-{% comment %}A plain GET (SPEC.md M19), without hx-boost: the answer is a file, not a page. data-download: the button spins until the file is there (app.js; the hidden field carries the token core.export_views sends back as a cookie).{% endcomment %}
+{% comment %}A plain GET (SPEC.md M19), without hx-boost: the answer is a file, not a page. data-download: the button spins until the file is there (app.js; the hidden field carries the token export.views sends back as a cookie).{% endcomment %}
 <section class="card settings-section">
     <form class="card-pad stack" style="gap:var(--s-5)" method="get" action="{% url 'business:export_zip' %}" hx-boost="false" data-download>
         <input type="hidden" name="klaar" value="">

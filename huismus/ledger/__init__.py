@@ -4,5 +4,5 @@
 as a booking on accounts, each account with a kind and an RGS code. The
 user never books debit and credit: Huismus derives the bookings from what
 they already do (journal.py). The year overview (reports/year_overview.py,
-and with it the profit and loss statement) and the auditfile (core/xaf.py)
+and with it the profit and loss statement) and the auditfile (export/xaf.py)
 read from here, so they can never differ."""

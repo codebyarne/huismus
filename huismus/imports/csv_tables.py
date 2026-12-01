@@ -5,7 +5,7 @@ export writes (M19), filled by Huismus itself or by hand from another
 package or a spreadsheet.
 
 A file is recognised by its column names, never by its file name, and a
-column by its name in Dutch or English (core.export_format), never by its
+column by its name in Dutch or English (export.csv_format), never by its
 place (CLAUDE.md, hard rule 6). A required column that is missing stops
 the import with its name; a column Huismus doesn't know is named in the
 report and left out. A cell that can't be read (a date, an amount) stops
@@ -24,10 +24,10 @@ from functools import cache
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext as _
 
-from huismus.core import export_format
-from huismus.core.export_format import Column, in_both_languages, normalised
 from huismus.core.forms import amount_with_decimal_point
 from huismus.core.validators import validate_payment_link
+from huismus.export import csv_format
+from huismus.export.csv_format import Column, in_both_languages, normalised
 
 from .sources import ImportSourceError
 
@@ -43,13 +43,13 @@ class CsvKind(Enum):
 
 
 COLUMNS: dict[CsvKind, tuple[Column, ...]] = {
-    CsvKind.CONTACTS: export_format.CONTACT_COLUMNS,
-    CsvKind.CONTACT_PERSONS: export_format.CONTACT_PERSON_COLUMNS,
-    CsvKind.INVOICES: export_format.INVOICE_COLUMNS + export_format.INVOICE_COLUMNS_AFTER_RATES,
-    CsvKind.QUOTES: export_format.QUOTE_COLUMNS,
-    CsvKind.LINES: export_format.LINE_COLUMNS,
-    CsvKind.EXPENSES: export_format.EXPENSE_COLUMNS,
-    CsvKind.EXPENSE_LINES: export_format.EXPENSE_LINE_COLUMNS,
+    CsvKind.CONTACTS: csv_format.CONTACT_COLUMNS,
+    CsvKind.CONTACT_PERSONS: csv_format.CONTACT_PERSON_COLUMNS,
+    CsvKind.INVOICES: csv_format.INVOICE_COLUMNS + csv_format.INVOICE_COLUMNS_AFTER_RATES,
+    CsvKind.QUOTES: csv_format.QUOTE_COLUMNS,
+    CsvKind.LINES: csv_format.LINE_COLUMNS,
+    CsvKind.EXPENSES: csv_format.EXPENSE_COLUMNS,
+    CsvKind.EXPENSE_LINES: csv_format.EXPENSE_LINE_COLUMNS,
 }
 
 # A file is one of ours from this many known column names on: one name
@@ -85,8 +85,8 @@ def _rate_patterns() -> list[tuple[str, re.Pattern]]:
     either language. The rate itself is read by _rate_bp()."""
     patterns = []
     for part, template in (
-        ("revenue", export_format.RATE_REVENUE),
-        ("tax", export_format.RATE_TAX),
+        ("revenue", csv_format.RATE_REVENUE),
+        ("tax", csv_format.RATE_TAX),
     ):
         for text in in_both_languages(template):
             before, after = (re.escape(normalised(piece)) for piece in text.split("%(rate)s"))
@@ -97,7 +97,7 @@ def _rate_patterns() -> list[tuple[str, re.Pattern]]:
 
 
 def _rate_bp(percent: str) -> int:
-    """ "21" -> 2100, "5,5" -> 550: as core.export._percent() writes it."""
+    """ "21" -> 2100, "5,5" -> 550: as export.bundle.percent() writes it."""
     return int(Decimal(percent.replace(",", ".")) * 100)
 
 
@@ -323,9 +323,7 @@ def _header_names(columns) -> tuple[frozenset[str], ...]:
     """The header row of an exported file, per language. Without uren.csv's
     invoice column (#81), so an export from before it is still recognised."""
     labels = [
-        export_format.in_both_languages(column.label)
-        for column in columns
-        if column.key != "invoice"
+        csv_format.in_both_languages(column.label) for column in columns if column.key != "invoice"
     ]
     return tuple(frozenset(normalised(label[i]) for label in labels) for i in range(len(labels[0])))
 
@@ -339,19 +337,19 @@ def is_hours_csv(file_name: str, content: bytes) -> bool:
     """uren.csv from Huismus's own export (#80). Not read in yet (#358):
     the import names it and goes on, instead of taking it for another file
     because it has a "datum" and an "omschrijving"."""
-    return _has_header_of(export_format.HOURS_COLUMNS, file_name, content)
+    return _has_header_of(csv_format.HOURS_COLUMNS, file_name, content)
 
 
 def is_mileage_csv(file_name: str, content: bytes) -> bool:
     """kilometers.csv from Huismus's own export (#125). Not read in yet,
     like uren.csv."""
-    return _has_header_of(export_format.MILEAGE_COLUMNS, file_name, content)
+    return _has_header_of(csv_format.MILEAGE_COLUMNS, file_name, content)
 
 
 def is_vat_filings_csv(file_name: str, content: bytes) -> bool:
     """btw-aangiftes.csv from Huismus's own export (#406). Not read in yet,
     like uren.csv: never taken for another file."""
-    return _has_header_of(export_format.VAT_FILING_COLUMNS, file_name, content)
+    return _has_header_of(csv_format.VAT_FILING_COLUMNS, file_name, content)
 
 
 def is_unread_csv(file_name: str, content: bytes) -> bool:

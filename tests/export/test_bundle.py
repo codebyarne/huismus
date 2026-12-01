@@ -17,7 +17,6 @@ from django.utils import translation
 
 from huismus.business.models import Settings
 from huismus.contacts.models import Contact
-from huismus.core import export
 from huismus.core.models import Attachment
 from huismus.documents.drafts import create_credit_note
 from huismus.documents.issuing import issue
@@ -26,6 +25,7 @@ from huismus.documents.quoting import accept_quote, convert_to_invoice, send_quo
 from huismus.documents.reopening import reopen
 from huismus.expenses.lines import ExpenseLineInput, create_expense
 from huismus.expenses.models import ExpenseCategory
+from huismus.export import bundle
 from huismus.reports.year_overview import compute_year_overview
 
 pytestmark = pytest.mark.django_db
@@ -83,7 +83,7 @@ def _credit_note(invoice, issue_date="2025-04-01"):
 
 def _zip(year=None) -> zipfile.ZipFile:
     buffer = io.BytesIO()
-    export.write_zip(buffer, year)
+    bundle.write_zip(buffer, year)
     buffer.seek(0)
     return zipfile.ZipFile(buffer)
 
@@ -384,7 +384,7 @@ def test_years_to_choose_are_the_years_with_something_in_them_newest_first():
     _draft(issue_date="2019-01-01")
     create_expense([ExpenseLineInput("", 100, None, None)], date="2025-01-01")
 
-    assert export.years() == [2025, 2023]
+    assert bundle.years() == [2025, 2023]
 
 
 # The page and the download.
