@@ -73,12 +73,26 @@ they are:
 Choose **Other**, fill in the fields, save and choose **Send test mail**. If
 you leave "Sender" empty, Huismus mails from your business e-mail address.
 
+## Sending a reminder
+
+When an invoice is late, **Send reminder** is at the top of the invoice and under
+**To do** on the overview. You get the mail form with the text of a reminder and the
+invoice attached. You send it yourself: Huismus never sends a reminder on its own.
+
+After the first reminder, the form starts with the **Follow-up reminder** text, and the
+title says which one it is: "Reminder 2 for invoice …". The invoice shows how many
+reminders went out and when the last one did. A failed one doesn't count.
+
+Under **To do** you see where each invoice stands. Just sent a reminder? Then it says
+when, and the row takes you to the invoice. Is the last one 14 days ago or more,
+Huismus asks whether it's time for another.
+
 ## Changing the standard text
 
 Every mail starts with a subject and a text you set yourself, under
 **Settings → Mail → Standard texts**. There's a text for each kind of
-document (invoice, credit note, quote) and for a reminder, in Dutch and in
-English. A document
+document (invoice, credit note, quote), for a reminder and for a follow-up
+reminder, in Dutch and in English. A document
 in English gets the English text. Before you send a mail, you can still
 change all of it.
 
