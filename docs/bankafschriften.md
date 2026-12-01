@@ -1,6 +1,6 @@
 # Bankafschriften: welke bestanden de Nederlandse banken geven
 
-Voor issue #77 (SPEC.md M23): je downloadt een afschrift bij je bank en
+Voor issue #77 (SPEC.md M23) en #254 (de CSV van ING): je downloadt een afschrift bij je bank en
 leest het in Huismus in. Hier staat welk formaat elke bank geeft, waar je het
 downloadt, en wat Huismus eruit leest. Alles gelezen op **2026-11-20**, bij de
 bank zelf (hulppagina of formaatbeschrijving) of bij de Betaalvereniging,
@@ -19,7 +19,13 @@ klopt iets niet meer, pas het dan hier aan, met de nieuwe datum.
   leest de zip zonder uitpakken.
 - **Rabobank** stopte per 15 november 2026 met het onderhoud van MT940. De
   einddatum is uitgesteld; het formaat blijft voorlopig beschikbaar.
-- CSV en PDF leest Huismus niet: elke bank heeft er een eigen indeling voor.
+- **De CSV van ING** leest Huismus ook (#254): een particuliere rekening bij
+  ING geeft geen CAMT.053 of MT940. Andere CSV's en PDF leest Huismus niet:
+  elke bank heeft er een eigen indeling voor.
+- **Particuliere rekeningen** (nagekeken op **2026-12-01**): Triodos, ABN AMRO
+  en de Volksbank geven ook particulier CAMT.053. ING geeft alleen CSV en PDF.
+  Rabobank, Knab en Revolut noemen voor particulier alleen CSV, Excel of PDF;
+  bunq heeft MT940.
 
 ## Per bank
 
@@ -29,8 +35,10 @@ klopt iets niet meer, pas het dan hier aan, met de nieuwe datum.
   details", CSV en PDF. Je kiest het bestandstype bij het downloaden. Een
   precies menupad voor zakelijk staat niet op de pagina's van ING die we lazen.
   [Bestandsformaten](https://www.ing.nl/zakelijk/betalen/betalingen-doen/bestandsformaten)
-- **Particulier**: alleen CSV en PDF. Volgens ING zijn MT940 en CAMT.053
-  alleen voor zakelijke rekeningen.
+- **Particulier**: alleen CSV ("Kommagescheiden CSV") en PDF. Volgens ING
+  zijn MT940 en CAMT.053 alleen voor zakelijke rekeningen. Huismus leest de
+  CSV (zie onder). Een menupad staat niet in de CSV-beschrijving; de pagina
+  "Afschriften downloaden" was op 2026-12-01 niet te lezen.
   [CSV-beschrijving](https://assets.ing.com/m/d2beb3f085411bc8/original/ING_CSV_Mijn_ING_Januari2026_tcm162-201483.pdf),
   [Afschriften downloaden](https://www.ing.nl/particulier/digitaal-bankieren/afschriften-downloaden)
 - CAMT.053: versie `.001.02`.
@@ -57,7 +65,14 @@ klopt iets niet meer, pas het dan hier aan, met de nieuwe datum.
   kenmerk als `/REMI//CDTRREFTP//CD/SCOR/ISSR/CUR/CDTRREF/<kenmerk>`. Meer
   rekeningen en dagen per bestand.
   [Formaatbeschrijving MT940 Structured](https://media.rabobank.com/asset/2da2a993-ae7e-420b-b5eb-4f7355733902/Format-description-MT940S-Structured.pdf)
-- Particulier: niet apart nagekeken.
+- **Particulier** (2026-12-01): de hulppagina noemt CSV en PDF, via "Maak
+  een transactieoverzicht op maat" (rekening, downloadformaat, periode).
+  CAMT.053 en MT940 noemt Rabobank alleen op zakelijke pagina's: voor
+  particulier niet nagekeken. De pagina gaf ons een 403; alleen het
+  zoekfragment gelezen.
+  [Overzicht betaalrekening](https://www.rabobank.nl/particulieren/service/financiele-overzichten/overzicht-betaalrekening-ontvangen),
+  [Formaatbeschrijving CSV](https://media.rabobank.com/m/4a7130f6f0042a57/original/pdf_formaatbeschrijving_csv-pdf.pdf)
+  (komma's, datum JJJJ-MM-DD, bedrag met teken; leest Huismus niet).
 
 ### ABN AMRO
 
@@ -80,11 +95,17 @@ klopt iets niet meer, pas het dan hier aan, met de nieuwe datum.
 - PDF, CSV of MT940, geen CAMT.053. In de app: Profiel › Accounting › Export
   Statement, of rekening › Instellingen › Export statement.
   [How do I export a bank statement](https://help.bunq.com/articles/how-do-i-export-a-bank-statement)
-- Het verschil tussen zakelijk en particulier noemt bunq niet. Welke
+- Het verschil tussen zakelijk en particulier noemt bunq niet (2026-12-01:
+  PDF, CSV en MT940, [What types of bank statements](https://help.bunq.com/articles/what-types-of-bank-statements-can-i-export)). Welke
   `:86:`-variant bunq gebruikt, staat niet op die pagina: Huismus leest dan
   de hele tekst als omschrijving.
 
 ### Knab (zakelijk)
+
+- **Particulier**: geen eigen hulppagina van Knab gevonden (2026-12-01).
+  Antwoorden van Knab op het eigen forum (2016–2017) noemen CSV en Excel,
+  MT940 alleen zakelijk: niet nagekeken bij Knab zelf.
+  [Community](https://community.knab.nl/betalen-sparen-23/is-het-mogelijk-om-een-financieel-overzicht-in-mt940-bestand-te-downloaden-167)
 
 - CAMT.053, Excel, CSV en MT940 (gestructureerd), in de Persoonlijke
   Bankomgeving. Het menupad is niet nagekeken bij Knab zelf.
@@ -93,7 +114,8 @@ klopt iets niet meer, pas het dan hier aan, met de nieuwe datum.
 ### Triodos
 
 - CSV, Excel, CAMT.053, MT940 (gestructureerd) en PDF, in de app en
-  Internet Bankieren. Het menupad is niet nagekeken bij Triodos zelf.
+  Internet Bankieren, voor een betaal- of spaarrekening (ook particulier;
+  2026-12-01: Zelf regelen › Downloads › Transacties exporteren). Het menupad is niet nagekeken bij Triodos zelf.
   [In welke bestandstypen](https://www.triodos.nl/veelgestelde-vragen/in-welke-bestandstypen-kan-ik-overzichten-downloaden?id=ecea2482a3bc)
 - CAMT.053: `.001.02`.
   [Formaatbeschrijving CAMT.053](https://www.triodos.nl/downloads/camt053-formaatbeschrijving?id=78266bc3bd46)
@@ -103,6 +125,12 @@ klopt iets niet meer, pas het dan hier aan, met de nieuwe datum.
   [Formaatbeschrijving MT940](https://www.triodos.nl/downloads/mt940-formaatbeschrijving?id=833b31cfd216)
 
 ### SNS, ASN en RegioBank (de Volksbank)
+
+- **Particulier** (2026-12-01): RegioBank geeft PDF, CSV en CAMT.053 (Bij en
+  Af › Zoeken & filteren › Je keuze downloaden).
+  [Rekeningoverzicht](https://www.regiobank.nl/service/online-bankieren/uw-rekeningoverzicht-in-mijn-regiobank.html).
+  SNS en ASN volgens het zoekfragment van hun uitleg ook; die pdf's zelf niet
+  gelezen.
 
 - Alleen CAMT.053 (`.001.02`), als zip. MT940 is vervangen.
   - SNS: Mijn SNS › rekeningoverzicht › transacties downloaden › periode ›
@@ -116,6 +144,10 @@ klopt iets niet meer, pas het dan hier aan, met de nieuwe datum.
     [CAMT.053](https://www.regiobank.nl/zakelijk/service/koppeling-boekhoudpakket/camt.053.html)
 
 ### Revolut Business
+
+- **Particulier** (2026-12-01, alleen het zoekfragment: de pagina gaf een
+  403): PDF of Excel; CSV, CAMT.053 en MT940 alleen bij Business.
+  [Account statement](https://help.revolut.com/en-US/help/profile-and-plan/managing-my-account/account-statement-per-chosen-currency/)
 
 - PDF, CSV, XML (CAMT.053) en TXT (MT940): Home › … › Statements › Account
   statement › rekening › periode › bestandstype › Generate. Eén afschrift per
@@ -137,13 +169,27 @@ terugboekingen en nog niet geboekte regels laat Huismus weg.
   en de [formaatbeschrijving van Rabobank](https://media.rabobank.com/m/51aef0ab9e13e87c/original/Formaatbeschrijving_CAMT-053_v1-5-4_FEB2021_NL-pdf.pdf).
 - **MT940** (`huismus/bank/mt940.py`): `:61:` en `:86:` in de varianten
   hierboven.
+- **De CSV van ING** (`huismus/bank/ing_csv.py`), volgens ING's
+  [Kommagescheiden CSV Formaatbeschrijving](https://assets.ing.com/m/d2beb3f085411bc8/original/ING_CSV_Mijn_ING_Januari2026_tcm162-201483.pdf)
+  (januari 2026): puntkomma's, alles tussen aanhalingstekens, een kopregel
+  per blok rekeningen. Huismus zoekt de kolommen op naam (hoofdletters maken
+  niet uit): `Datum` (jjjjmmdd), `Naam / Omschrijving`, `Rekening`,
+  `Tegenrekening`, `Af Bij`, `Bedrag (EUR)` (of `Bedrag` met `Valuta`) en
+  `Mededelingen`; uit die laatste de tekst na "Omschrijving:" en "Kenmerk:".
+  "Reden:" staat er alleen bij een terugboeking: die laat Huismus weg.
+  `Saldo na mutatie` geeft het saldo, alleen als elke regel tot op de cent
+  aansluit op de vorige. De oudere variant met komma's en een andere codering
+  dan UTF-8 leest Huismus niet: daarvoor vonden we geen bron.
 - Een **betalingskenmerk** is 7 tot 16 cijfers en komt als gestructureerde
   referentie mee. [Betaalvereniging](https://www.betaalvereniging.nl/en/knowledge-base/special-accounts-and-services/payment-reference/)
 
-Wissel je van formaat (eerst MT940, daarna CAMT.053) voor een periode die je
-al inlas, dan kan dezelfde betaling twee keer verschijnen: de banken schrijven
-de omschrijving in beide formaten net anders. Huismus boekt hem dan niet
-nog eens als de factuur al betaald is; de regel staat bij Zelf kiezen.
+Wissel je van formaat (eerst MT940, daarna CAMT.053, of de CSV van ING en
+CAMT.053) voor een periode die je al inlas, dan schrijft de bank de
+omschrijving in elk formaat net anders. Daarom geldt een regel uit een ander
+formaat met dezelfde rekening, dag, hetzelfde bedrag en dezelfde IBAN als een
+regel die er al is, als die regel (sinds #254): Huismus leest hem niet nog
+eens in. Twee zulke regels in het nieuwe bestand tegen één in het oude geven
+er één nieuwe.
 
 ## Waarom geen bibliotheek
 
