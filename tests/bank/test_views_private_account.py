@@ -1,0 +1,142 @@
+# SPDX-FileCopyrightText: 2026 Huismus contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Bank with a private account (#160, part 3, #435; design
+docs/design/ronde-160-prive-deel-3/): the tile's link, the page Rekening,
+and what Bank shows of such an account."""
+
+import pytest
+
+from huismus.bank.models import BankTransaction, PrivateAccount
+
+from .test_reading import _camt, _invoice, _read
+from .test_views import PAGE, _settings, client  # noqa: F401
+
+pytestmark = pytest.mark.django_db
+
+BUSINESS = "NL91ABNA0417164300"
+PRIVATE = "NL44TEST0009876543"
+State = BankTransaction.State
+
+
+def _with_balance(data: bytes) -> bytes:
+    return data.replace(
+        b"<Stmt><Acct>",
+        b'<Stmt><Bal><Tp><CdOrPrtry><Cd>CLBD</Cd></CdOrPrtry></Tp><Amt Ccy="EUR">100.00</Amt>'
+        b"<CdtDbtInd>CRDT</CdtDbtInd><Dt><Dt>2026-11-30</Dt></Dt></Bal><Acct>",
+    )
+
+
+def _private_statement(invoice):
+    """A private account: one payment of an invoice, two private lines."""
+    return _camt(
+        ("1210.00", "Klant BV", f"Factuur {invoice.number}"),
+        ("50.00", "Oma", "verjaardag"),
+        ("20.00", "Vriend", "pizza"),
+        account=PRIVATE,
+    )
+
+
+def test_the_tile_of_another_account_links_to_private_account(client):  # noqa: F811
+    from huismus.bank.models import BankBalance
+    from datetime import date
+
+    for iban in (BUSINESS, PRIVATE):
+        BankBalance.objects.create(
+            account_iban=iban,
+            opening_on=date(2026, 11, 1),
+            opening_cents=0,
+            closing_on=date(2026, 11, 30),
+            closing_cents=100,
+        )
+    page = client.get(PAGE).content.decode()
+    assert page.count("data-privaat-link") == 1
+    assert f"/bank/rekening/{PRIVATE}/" in page
+    assert f"/bank/rekening/{BUSINESS}/" not in page
+
+
+def test_making_an_account_private_and_back(client):  # noqa: F811
+    _read(_camt(("5.00", "Iemand", "iets"), account=PRIVATE))
+    url = f"/bank/rekening/{PRIVATE}/"
+    page = client.get(url).content.decode()
+    assert "Gebruik je deze rekening vooral privé" in page
+    assert 'name="privaat"' in page and "checked" not in page.split('name="privaat"')[1][:40]
+
+    response = client.post(url, {"privaat": "on"}, follow=True)
+    assert PrivateAccount.objects.filter(iban=PRIVATE).exists()
+    assert "NL44 TEST 0009 8765 43 is nu je privérekening." in response.content.decode()
+    assert "is je privérekening. Huismus toont er alleen wat bij je facturen of uitgaven past." in (
+        response.content.decode()
+    )
+
+    response = client.post(url, {}, follow=True)
+    assert not PrivateAccount.objects.exists()
+    assert "is weer een rekening van je zaak. Alle regels staan weer op Bank." in (
+        response.content.decode()
+    )
+
+
+def test_the_account_on_the_invoices_cannot_be_private(client):  # noqa: F811
+    _read(_camt(("5.00", "Iemand", "iets"), account=BUSINESS))
+    response = client.post(f"/bank/rekening/{BUSINESS}/", {"privaat": "on"})
+    page = response.content.decode()
+    assert response.status_code == 200
+    assert "Dit is de rekening op je facturen. Die blijft van je zaak." in page
+    assert 'aria-invalid="true"' in page
+    assert not PrivateAccount.objects.exists()
+
+
+def test_an_unknown_account_is_not_found(client):  # noqa: F811
+    assert client.get("/bank/rekening/NL00NOPE0000000000/").status_code == 404
+
+
+def test_bank_shows_only_what_fits_from_a_private_account(client):  # noqa: F811
+    invoice = _invoice(121000)
+    PrivateAccount.objects.create(iban=PRIVATE)
+    statement = _read(_private_statement(invoice)).statement
+
+    page = client.get(f"{PAGE}?afschrift={statement.pk}").content.decode()
+
+    assert "Oma" not in page and "Vriend" not in page
+    assert "Klant BV" in page  # booked by Huismus: under Geboekt
+    assert "De andere 2 regels van je privérekening laat Huismus buiten je boekhouding." in page
+    # The tiles count what Bank shows: the one booked line.
+    assert "1 betaling" in page.split('id="rapport"')[1][:600]
+
+
+def test_a_line_to_choose_for_from_a_private_account_has_no_private_button(client):  # noqa: F811
+    invoice = _invoice(121000)
+    PrivateAccount.objects.create(iban=PRIVATE)
+    _read(_camt(("1000.00", "Klant BV", f"Factuur {invoice.number}"), account=PRIVATE))
+    line = BankTransaction.objects.get()
+    assert line.state == State.PROPOSED
+
+    page = client.get(PAGE).content.decode()
+
+    assert f'id="regel-{line.pk}"' in page
+    assert f'action="/bank/{line.pk}/prive/"' not in page
+
+
+def test_skipped_lines_of_a_private_account_are_not_listed(client):  # noqa: F811
+    _read(_camt(("5.00", "Iemand", "iets"), account=PRIVATE))
+    line = BankTransaction.objects.get()
+    client.post(f"/bank/{line.pk}/overslaan/", {"terug": PAGE})
+    PrivateAccount.objects.create(iban=PRIVATE)
+    assert "Iemand" not in client.get("/bank/overgeslagen/").content.decode()
+    assert "Overgeslagen (1)" not in client.get(PAGE).content.decode()
+
+
+def test_switching_back_shows_every_line_again(client):  # noqa: F811
+    invoice = _invoice(121000)
+    account = PrivateAccount.objects.create(iban=PRIVATE)
+    statement = _read(_private_statement(invoice)).statement
+    account.delete()
+    page = client.get(f"{PAGE}?afschrift={statement.pk}").content.decode()
+    assert "Oma" in page and "Vriend" in page
+
+
+def test_in_english(client):  # noqa: F811
+    _read(_camt(("5.00", "Iemand", "iets"), account=PRIVATE))
+    client.cookies["django_language"] = "en"
+    page = client.get(f"/bank/rekening/{PRIVATE}/").content.decode()
+    assert "Do you mostly use this account privately" in page
+    assert "Private account" in page

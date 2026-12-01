@@ -17,6 +17,7 @@ from django.views.decorators.http import require_POST
 
 from huismus.bank import reading as bank_reading
 from huismus.bank.models import BankTransaction
+from huismus.bank.private_accounts import private_ibans
 from huismus.core import ordering
 from huismus.core.models import Attachment
 from huismus.core.sorting import chosen_sort, sort_headers
@@ -102,6 +103,8 @@ def expense_list(request):
         expenses.prefetch_related("lines__category")
         .annotate(has_receipt=Exists(Attachment.objects.filter(expense=OuterRef("pk"))))
         .annotate(shown_cents=_shown_cents(category_pk))
+        # Paid from a private account counts as paid privately (#160, part 3).
+        .annotate(bank_iban=F("bank_transaction__account_iban"))
         .order_by(*_expense_order(sort))[:shown]
     )
     params = {
@@ -125,6 +128,7 @@ def expense_list(request):
         "expenses/list.html",
         {
             "expenses": rows,
+            "private_ibans": private_ibans(),
             "total": total,
             "total_cents": total_cents,
             "more_url": more_url,
