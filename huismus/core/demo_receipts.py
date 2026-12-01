@@ -3,7 +3,8 @@
 """Receipts for the nine-year demo administration (demo_history.py), so
 Verwerken has something to show: a photo and a PDF of two pages on the two
 expenses to check, and two receipts without an expense, one of them left
-by Huismus with a reason. Made up and drawn here, like everything in
+by Huismus with a reason; and a supplier's e-invoice filled in to check,
+with an .xml Huismus couldn't fill in (#378). Made up and drawn here, like everything in
 demo_data: CLAUDE.md's privacy rules apply.
 
 Not in "Probeer met nepdata" (sample_data.py): its files would stay in
@@ -17,8 +18,9 @@ from django.core.files.base import ContentFile
 from django.utils import timezone
 from PIL import Image, ImageDraw, ImageFont
 
+from huismus.core import demo_einvoice
 from huismus.core.models import Attachment
-from huismus.expenses import inbox, reading
+from huismus.expenses import einvoice_expense, inbox, reading
 from huismus.expenses.models import Expense
 from huismus.expenses.receipts import sha256_of
 
@@ -121,6 +123,20 @@ def add_receipts() -> None:
         read_by="Mistral",
         read_reason=reading.NO_TOTAL,
     )
+    # A supplier's e-invoice Huismus filled in, to check, and an .xml it
+    # couldn't fill in, in the tray (#378).
+    einvoice_expense.fill(
+        _attach(
+            "factuur-hosting-noord.xml",
+            demo_einvoice.invoice(
+                supplier="Hosting Noord B.V.",
+                number="HN-2026-1107",
+                issue_date=timezone.localdate().isoformat(),
+            ),
+        )
+    )
+    unknown = _attach("leveringsbon.xml", b"<Leveringsbon><Nummer>LB-17</Nummer></Leveringsbon>")
+    einvoice_expense.fill(unknown)
     # Picked up one after the other: the tray shows the newest first.
     Attachment.objects.filter(pk=left.pk).update(created_at=now - timedelta(minutes=5))
     Attachment.objects.filter(pk=tray.pk).update(created_at=now)
