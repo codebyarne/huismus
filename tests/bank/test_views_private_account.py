@@ -37,8 +37,9 @@ def _private_statement(invoice):
 
 
 def test_the_tile_of_another_account_links_to_private_account(client):  # noqa: F811
-    from huismus.bank.models import BankBalance
     from datetime import date
+
+    from huismus.bank.models import BankBalance
 
     for iban in (BUSINESS, PRIVATE):
         BankBalance.objects.create(
