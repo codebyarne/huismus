@@ -13,8 +13,10 @@ plaats van #143) en 2026-12-01 (hieronder).
   ander apparaat heeft een kopie om te lezen en kan onderweg alleen dingen *toevoegen*.
 - **Een reeks per apparaat** blijft: harde regel 3 en invariant 2 zeggen nu "zonder
   gaten per reeks, en elke reeks deelt maar één apparaat uit".
-- **De app komt alleen voor iPhone en iPad** (App Store, circa €99 per jaar). Android
-  niet.
+- **De app komt alleen voor iPhone en iPad.** Android niet. De eigenaar heeft al een
+  Apple Developer-account, dus daar komen geen nieuwe kosten bij. De eerste publicatie in
+  de App Store gaat wel eerst langs de eigenaar (escalatielijst punt 5).
+- **Een nieuwe klant toevoegen in de app** hoort erbij (eigenaar, 2026-12-01).
 
 ## Wat de gebruiker merkt
 
