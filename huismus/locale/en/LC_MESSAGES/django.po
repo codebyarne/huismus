@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 10:23+0100\n"
+"POT-Creation-Date: 2026-12-01 10:34+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -534,6 +534,12 @@ msgstr "bank balance"
 msgid "banksaldi"
 msgstr "bank balances"
 
+msgid "privérekening"
+msgstr "private account"
+
+msgid "privérekeningen"
+msgstr "private accounts"
+
 msgid ""
 "Huismus herkent dit bestand niet als bankafschrift. Download het bij je bank "
 "als CAMT.053 of MT940."
@@ -642,6 +648,18 @@ msgid "Niets nieuws: alle betalingen in dit bestand waren al ingelezen."
 msgstr "Nothing new: every payment in this file was read before."
 
 #, python-format
+msgid ""
+"De andere regel van je privérekening laat Huismus buiten je boekhouding."
+msgid_plural ""
+"De andere %(count)s regels van je privérekening laat Huismus buiten je "
+"boekhouding."
+msgstr[0] ""
+"Huismus leaves the other line of your private account out of your records."
+msgstr[1] ""
+"Huismus leaves the other %(count)s lines of your private account out of your "
+"records."
+
+#, python-format
 msgid "Betaling geboekt op factuur %(number)s."
 msgstr "Payment recorded on invoice %(number)s."
 
@@ -667,6 +685,20 @@ msgstr "Payment booked as a private withdrawal."
 
 msgid "Bijschrijving geboekt als privéstorting."
 msgstr "Payment booked as a private deposit."
+
+msgid "Dit is de rekening op je facturen. Die blijft van je zaak."
+msgstr "This is the account on your invoices. It stays your business account."
+
+#, python-format
+msgid ""
+"%(iban)s is nu je privérekening, geen rekening van je zaak. Huismus toont er "
+"alleen wat bij je facturen of uitgaven past."
+msgstr "%(iban)s is now your private account, not a business account. Huismus only shows what fits your invoices or expenses."
+
+#, python-format
+msgid ""
+"%(iban)s is weer een rekening van je zaak. Alle regels staan weer op Bank."
+msgstr "%(iban)s is a business account again. All its lines are back on Bank."
 
 msgid "Ja"
 msgstr "Yes"
@@ -2818,7 +2850,9 @@ msgstr "method"
 msgid ""
 "Kwam het geld op je eigen rekening, niet op die van de zaak? Kies dan Privé "
 "ontvangen."
-msgstr "Did the money go to your own account, not the business one? Choose Received privately."
+msgstr ""
+"Did the money go to your own account, not the business one? Choose Received "
+"privately."
 
 msgid "Aan"
 msgstr "To"
@@ -3525,7 +3559,9 @@ msgstr "Paid privately"
 msgid ""
 "Met je eigen geld, niet van de zakelijke rekening. Huismus zoekt er dan geen "
 "afschrijving bij."
-msgstr "With your own money, not from the business account. Huismus then won't look for it in your bank statement."
+msgstr ""
+"With your own money, not from the business account. Huismus then won't look "
+"for it in your bank statement."
 
 msgid "nieuwe categorie"
 msgstr "new category"
@@ -5007,6 +5043,9 @@ msgstr "Balance on %(date)s"
 msgid "volgens je afschrift"
 msgstr "from your bank statement"
 
+msgid "Privérekening?"
+msgstr "Private account?"
+
 msgid "Kies een factuur…"
 msgstr "Pick an invoice…"
 
@@ -5049,6 +5088,16 @@ msgstr "Create expense"
 
 msgid "Privé"
 msgstr "Private"
+
+#, python-format
+msgid ""
+"<span class=\"num\" style=\"white-space:nowrap\">%(iban)s</span> is je "
+"privérekening, geen rekening van je zaak. Huismus toont er alleen wat bij je "
+"facturen of uitgaven past."
+msgstr "<span class=\"num\" style=\"white-space:nowrap\">%(iban)s</span> is your private account, not a business account. Huismus only shows what fits your invoices or expenses."
+
+msgid "Wijzigen"
+msgstr "Change"
 
 #, python-format
 msgid "Uitgave van %(date)s · %(supplier)s · %(amount)s"
@@ -5125,6 +5174,32 @@ msgstr "A zip is fine."
 
 msgid "Meer uitleg per bank"
 msgstr "More about each bank"
+
+#, python-format
+msgid "Rekening %(iban)s"
+msgstr "Account %(iban)s"
+
+msgid "Rekening"
+msgstr "Account"
+
+msgid ""
+"Is dit je eigen rekening, en niet die van je zaak? En komt er soms iets van "
+"je zaak op? Zet hem dan op privérekening."
+msgstr "Is this your own account, not your business's? And does something for your business come in on it now and then? Then make it a private account."
+
+msgid "Privérekening, niet van mijn zaak"
+msgstr "Private account, not my business's"
+
+msgid ""
+"Geen zakelijke rekening: Huismus toont ervan alleen wat bij een factuur of "
+"uitgave past. De rest blijft buiten je boekhouding, ook wat al ingelezen is."
+msgstr "Not a business account: Huismus only shows what fits an invoice or expense from it. The rest stays out of your records, including what you already read in."
+
+msgid "Annuleren"
+msgstr "Cancel"
+
+msgid "Opslaan"
+msgstr "Save"
 
 msgid "Overgeslagen"
 msgstr "Skipped"
@@ -5444,9 +5519,6 @@ msgstr "System follows the setting of your phone or computer."
 msgid "Herstellen"
 msgstr "Reset"
 
-msgid "Opslaan"
-msgstr "Save"
-
 msgid ""
 "Hier koppel je een AI-assistent aan Huismus. Daarna werk je in de app van de "
 "assistent zelf."
@@ -5488,9 +5560,6 @@ msgid ""
 msgstr ""
 "Programs that use the current key will no longer be able to reach Huismus."
 
-msgid "Annuleren"
-msgstr "Cancel"
-
 msgid "Waar komen de back-ups?"
 msgstr "Where do the backups go?"
 
@@ -5528,9 +5597,6 @@ msgstr "Choose the linked folder, and it happens by itself."
 
 msgid "Kies een map, dan gaat het vanzelf."
 msgstr "Choose a folder, and it happens by itself."
-
-msgid "Wijzigen"
-msgstr "Change"
 
 msgid "Een back-up terugzetten…"
 msgstr "Restore a backup…"
@@ -10688,6 +10754,9 @@ msgstr ""
 "Huismus is made in the Netherlands by Arne Krijnsen. You can read about him "
 "and his other work on <a href=\"https://www.arnekrijnsen.com\">arnekrijnsen."
 "com</a>."
+
+#~ msgid "Privérekening"
+#~ msgstr "Private account"
 
 #~ msgid ""
 #~ "De volgorde bepaalt hoe categorieën in keuzelijsten en in het "

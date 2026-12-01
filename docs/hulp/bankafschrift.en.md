@@ -62,9 +62,11 @@ Made a mistake? Click **Undo** under **Recorded**. Skipped such a line before?
 Huismus doesn't book money between two accounts of your business yet, like to
 a business savings account. Skip that line.
 
-**Private account.** Does a customer sometimes pay into your private account,
-or do you pay for something for your business from it? Read in that statement
-too and click **Private account?** at that account's balance. From then on
+**Private account.** Besides your business account, do you have an account of
+your own that a customer sometimes pays into, or that you pay for something
+for your business from? Read in that statement
+too, click **Private account?** at that account's balance and tick that it's
+your own account, not your business's. From then on
 Huismus only shows what fits an open invoice or expense from that account, and
 you confirm it as usual. The invoice then shows the payment as received
 privately, the expense as paid privately. Huismus leaves the other lines out of
