@@ -242,7 +242,7 @@ def test_a_draft_gives_a_preview(full, business, customer, monkeypatch):
         made.append(kwargs)
         return b"%PDF-1.7 voorbeeld"
 
-    monkeypatch.setattr("huismus.assistants.tools.render_pdf", render)
+    monkeypatch.setattr("huismus.assistants.tools.read.render_pdf", render)
     result, content = full("get_document_pdf", id=draft.pk)
     assert _pdf(content) == b"%PDF-1.7 voorbeeld"
     assert made == [{"preview": True}]

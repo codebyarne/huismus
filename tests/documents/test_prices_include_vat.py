@@ -256,11 +256,11 @@ def test_a_recurring_invoice_takes_the_choice_of_the_last_one():
 
 
 def test_the_ai_connection_starts_a_draft_with_the_setting():
-    from huismus.assistants import tools
+    from huismus.assistants.tools import drafts
 
     _settings(prices_include_vat=True)
     contact = Contact.objects.create(company_name="Klant BV")
-    detail = tools.create_draft(
+    detail = drafts.create_draft(
         {
             "kind": "invoice",
             "contact_id": contact.pk,
