@@ -117,7 +117,10 @@ def demo_private_statement(booked_on: date) -> bytes:
     invoices = open_invoices()
     if len(invoices) < 6:
         raise ValueError("needs at least six open invoices")
+    # demo_statement pays the last five open invoices; this one the sixth
+    # from the end, so the two statements never pay the same invoice.
     customer_pays = invoices[-6]
+    amounts = [customer_pays.outstanding_cents, 250000, -8714, -129500, -2399]
     entries = [
         _entry(
             customer_pays.outstanding_cents,
@@ -130,10 +133,9 @@ def demo_private_statement(booked_on: date) -> bytes:
         _entry(129500, booked_on, "Woonstichting Noord", "Huur december", credit=False),
         _entry(2399, booked_on, "Streamdienst", "Abonnement", credit=False),
     ]
-    lines = camt.read(_document(booked_on, "", entries, account=PRIVATE_ACCOUNT)).lines
     opening = 312_040
     balances = _balance("OPBD", opening, booked_on)
-    balances += _balance("CLBD", opening + sum(line.amount_cents for line in lines), booked_on)
+    balances += _balance("CLBD", opening + sum(amounts), booked_on)
     return _document(booked_on, balances, entries, account=PRIVATE_ACCOUNT, statement_id=2)
 
 

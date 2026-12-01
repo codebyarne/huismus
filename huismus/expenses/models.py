@@ -136,6 +136,7 @@ class Expense(TimestampedModel):
         private account (part 3). The ledger reads the same."""
         if self.paid_privately:
             return True
+        # Here, not at the top: bank imports this module.
         from huismus.bank.private_accounts import is_private
 
         line = getattr(self, "bank_transaction", None)

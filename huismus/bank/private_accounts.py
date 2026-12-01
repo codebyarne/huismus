@@ -2,7 +2,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Which bank accounts are private (#160, part 3; product-owner agent
 2026-12-01). The account on the invoices (Instellingen › Bedrijf) is never
-private, also when it becomes one of these later: settings win."""
+private, also when it becomes one of these later: settings win.
+
+The set is compared with `account_iban` of lines and balances as stored:
+reading a statement cleans every IBAN (camt.py, mt940.py: clean_iban), so
+both sides are spaceless and upper case."""
 
 from huismus.business.models import Settings
 

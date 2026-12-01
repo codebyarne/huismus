@@ -692,7 +692,7 @@ def account(request, iban):
             error = _("Dit is de rekening op je facturen. Die blijft van je zaak.")
             private = True
         else:
-            if wanted:
+            if wanted and not private:
                 PrivateAccount.objects.get_or_create(iban=iban)
                 messages.success(
                     request,
@@ -702,7 +702,7 @@ def account(request, iban):
                     )
                     % {"iban": _grouped(iban)},
                 )
-            else:
+            elif not wanted and private:
                 PrivateAccount.objects.filter(iban=iban).delete()
                 messages.success(
                     request,
