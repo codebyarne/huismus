@@ -72,10 +72,8 @@ def _einvoice_context(expense, tray_receipt) -> dict:
     below the receipt (of the expense, or the receipt from the tray itself)."""
     if expense is None:
         return {"einvoice_xml": tray_receipt if tray_receipt.is_xml else None}
-    from_einvoice = expense.source == einvoice_expense.SOURCE
     return {
-        "einvoice_supplier": expense.supplier if from_einvoice else "",
-        "needs_category": from_einvoice and expense.lines.filter(category=None).exists(),
+        **einvoice_expense.notice(expense),
         "einvoice_xml": einvoice_expense.xml_of(expense),
     }
 

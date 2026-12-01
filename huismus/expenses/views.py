@@ -395,6 +395,7 @@ def _expense_form(request, expense):
         # service it was read with then, not the one in the settings now.
         context["read_by"] = reading.read_by(expense)
         context["new_categories"] = reading.new_categories(expense)
+        context.update(einvoice_expense.notice(expense))
     # "Hierna nog 2." and "Overslaan": the next in Verwerken, without saving.
     if expense and expense.needs_review:
         skip_to = batch.next_item(current, stack)

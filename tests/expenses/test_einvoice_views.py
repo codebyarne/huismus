@@ -201,3 +201,13 @@ def test_the_help_has_the_anchor_verwerken_links_to(logged_in, language, anchor)
     with translation.override(language):
         page = logged_in.get(reverse("help:page", args=["uitgaven"]), HTTP_ACCEPT_LANGUAGE=language)
     assert f'id="{anchor}"' in page.content.decode()
+
+
+def test_the_expense_page_says_it_came_from_the_einvoice(logged_in):
+    _new(logged_in)
+    expense = Expense.objects.get()
+    page = logged_in.get(reverse("expenses:edit", args=[expense.pk])).content.decode()
+    # One full stop after "B.V.", not two.
+    assert "uit de e-factuur van Hosting De Wolk B.V. Kies een categorie." in page
+    assert "Je AI-assistent vulde" not in page
+    assert 'aria-label="E-factuur verwijderen"' in page

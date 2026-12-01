@@ -80,7 +80,7 @@ expense.pk.{% endcomment %}
             </a>
             <div class="r-row">
                 <span class="r-name" title="{{ attachment.filename }}">{{ attachment.filename }}</span>
-                <button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label="{% translate 'Bonnetje verwijderen' %}" command="show-modal" commandfor="verwijder-bon-{{ attachment.pk }}"><svg class="i i-sm" aria-hidden="true"><use href="#trash"></use></svg></button>
+                <button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label="{% if attachment.is_xml %}{% translate 'E-factuur verwijderen' %}{% else %}{% translate 'Bonnetje verwijderen' %}{% endif %}" command="show-modal" commandfor="verwijder-bon-{{ attachment.pk }}"><svg class="i i-sm" aria-hidden="true"><use href="#trash"></use></svg></button>
             </div>
             <span class="muted">{% if attachment.is_pdf %}PDF{% elif attachment.is_xml %}{% translate "E-factuur (xml)" %}{% else %}{% translate "Foto" %}{% endif %}</span>
         </div>
