@@ -49,4 +49,6 @@ urlpatterns = [
     path("categorieen/", views.category_list, name="category_list"),
     path("categorieen/<int:pk>/", views.category_edit, name="category_edit"),
     path("categorieen/<int:pk>/verwijderen/", views.category_delete, name="category_delete"),
+    path("categorieen/<int:pk>/verplaatsen/", views.category_move, name="category_move"),
+    path("categorieen/volgorde/", views.category_order, name="category_order"),
 ]

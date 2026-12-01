@@ -619,9 +619,10 @@ def list_bank(arguments):
 
 def list_categories(arguments):
     """Uitgaven → Categorieën, with the same count per category."""
+    # order_by() by hand: a GROUP BY drops Meta.ordering (issue #427).
     categories = ExpenseCategory.objects.annotate(
         expense_count=Count("lines__expense", distinct=True)
-    )
+    ).order_by("sort_order", "name")
     return {
         "categories": [
             {"id": category.pk, "name": category.name, "expenses": category.expense_count}
@@ -1107,8 +1108,8 @@ def _category(arguments) -> ExpenseCategory:
 
 
 def _save_category(form) -> dict:
-    """As the row on Categorieën: ExpenseCategoryForm, an empty sort order
-    puts it at the bottom."""
+    """As the row on Categorieën: ExpenseCategoryForm, a new one goes to
+    the bottom."""
     if not form.is_valid():
         raise ToolError(form_messages.as_text(form))
     category = form.save()
@@ -1132,10 +1133,7 @@ def add_category(arguments):
 
 def rename_category(arguments):
     category = _category(arguments)
-    form = ExpenseCategoryForm(
-        {"name": arguments.get("name") or "", "sort_order": category.sort_order},
-        instance=category,
-    )
+    form = ExpenseCategoryForm({"name": arguments.get("name") or ""}, instance=category)
     return _save_category(form)
 
 

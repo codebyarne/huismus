@@ -111,7 +111,7 @@ One table for quotes, invoices and credit notes.
 `expense` FK, `position`, `description`, `amount_cents` (gross), `vat_info_cents` (informational; optional with the KOR on, required without it, where € 0,00 is a valid answer: decided by the owner 2026-11-05; the amount stays gross; with the KOR off this is the input VAT once that is built), `vat_rate` (21, 9, 0 or one of three kinds of reverse charge; required without the KOR, empty = never counted as input VAT; M21), `category` FK (optional). The year overview's per-category breakdown and the list's category filter work per line. Existing expenses got one line each with their amount, VAT and category (migration `expenses.0002`).
 
 ### ExpenseCategory
-`name`, `sort_order`, `made_for` (the expense Huismus made the category for while reading its receipt, M20 part 3; else empty).
+`name`, `sort_order` (set by dragging the category, or with its up and down arrows, on Uitgaven › Categorieën; stored as 0, 1, 2, … and not a field you type, issue #427), `made_for` (the expense Huismus made the category for while reading its receipt, M20 part 3; else empty).
 
 ### TimeEntry
 `date`, `contact` FK (PROTECT: a customer is archived, never deleted), `description`, `hours` (Decimal, 2 dp, more than 0 and at most 24), `rate_cents` (per hour, excluding VAT when you charge VAT; empty = hours you don't bill). `invoice` FK (nullable, SET_NULL: the invoice the hours are on, M35). Hours worked for a customer (M30). Not a document: changed and deleted freely until they are on an invoice, draft or not; deleting that draft frees them, a credit note leaves them on the invoice. The amount is never stored: it is `line_total_cents(hours, rate_cents)`, the rule of an invoice line (`huismus/hours/entries.py`, invariant 3).

@@ -568,6 +568,31 @@ input[type="search"]::-webkit-search-cancel-button {
 /* Op een telefoon krijgt het zoekveld een eigen regel, zodat de placeholder past; de keuzelijsten schuiven eronder. */
 @media (max-width: 560px) { .toolbar .input-affix { flex-basis: 100%; max-width: none; } }
 
+/* Zelf op volgorde zetten (#427, #428): een greep om te slepen en pijltjes ernaast.
+   core/sortable.js zet .is-sortable op de lijst; zonder JS doet de greep niets en
+   staat hij er niet, de pijltjes werken dan als gewone knop. */
+.grip { visibility: hidden; color: var(--text-muted); cursor: grab; display: grid; place-items: center; width: 24px; height: 32px; border-radius: 6px; touch-action: none; user-select: none; }
+.grip:hover { color: var(--text); background: var(--surface-2); }
+.is-sortable .grip { visibility: visible; }
+.move-buttons { display: inline-flex; gap: 2px; }
+.move-buttons form { display: contents; }
+.move-buttons .btn:disabled { opacity: .3; }
+[data-sortable-item].is-dragging { position: relative; z-index: 2; background: var(--surface); box-shadow: var(--sh-pop); cursor: grabbing; }
+[data-sortable-item].is-moved { animation: moved 1.2s ease-out; }
+@keyframes moved { from { background: var(--primary-soft); } }
+body.is-dragging { cursor: grabbing; user-select: none; }
+.sortable-table td[data-cell="grip"] { padding-right: 0; }
+@container (max-width: 720px) {
+  .table.sortable-table tbody tr[data-sortable-item]:not(.is-editing) { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 8px; padding-left: 8px; }
+  .table.sortable-table td[data-cell="grip"] { grid-column: 1; grid-row: 1 / span 2; align-self: center; }
+  .table.sortable-table tr[data-sortable-item]:not(.is-editing) td[data-cell="primary"],
+  .table.sortable-table tr[data-sortable-item]:not(.is-editing) td[data-cell="secondary"] { grid-column: 2; }
+  .table.sortable-table tr[data-sortable-item]:not(.is-editing) td[data-cell="action"] { grid-column: 3; }
+  /* Vier knoppen naast een naam: Bewerken wordt een icoon, zodat de naam de ruimte houdt. */
+  .table.sortable-table .btn-label-wide { width: 32px; padding: 0; }
+  .table.sortable-table .btn-label-wide > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
 /* ---------- 7. Statuspills ---------- */
 .pill {
   --pill-bg: var(--draft-bg); --pill-fg: var(--draft);

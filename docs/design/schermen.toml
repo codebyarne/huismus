@@ -12,9 +12,12 @@
 # krijgt een bestaand scherm een nieuw design, verhuis het dan naar [schermen].
 
 [schermen]
+"expenses:category_list" = "ronde-427-slepen"
 
 [geen_scherm]
 "bank:private" = "Een actie (POST) op de pagina Bank: een bankregel privé maken. Het design van de knop staat in docs/design/ronde-160-prive/ (#160)."
+"expenses:category_move" = "actie: een pijltje zonder JS verplaatst een categorie en gaat terug naar Categorieën"
+"expenses:category_order" = "actie: core/sortable.js bewaart de volgorde na slepen; antwoordt zonder pagina"
 
 [bestaand]
 adressen = [
@@ -83,7 +86,6 @@ adressen = [
     "documents:reopen_undo",
     "expenses:category_delete",
     "expenses:category_edit",
-    "expenses:category_list",
     "expenses:create",
     "expenses:delete",
     "expenses:edit",

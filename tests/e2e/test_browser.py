@@ -1767,23 +1767,6 @@ def test_connecting_an_ai_assistant_and_copying_the_key(app, browser_name):
     assert key.current() == ""
 
 
-def test_on_a_phone_the_order_field_of_a_category_is_labelled_in_english(app):
-    """The label used to come from huismus.css, which gettext never sees
-    (BUGS-BY-HAND.md, 2026-10-30)."""
-    from huismus.expenses.models import ExpenseCategory
-
-    category = ExpenseCategory.objects.create(name="Reiskosten", sort_order=3)
-    app.set_viewport_size({"width": 390, "height": 844})
-    app.context.add_cookies([{"name": "django_language", "value": "en", "url": app.base}])
-    app.goto(app.base + f"/uitgaven/categorieen/?bewerk={category.pk}")
-    cell = app.locator("tr.is-editing td[data-cell=order]")
-    label = cell.get_by_text("Order", exact=True)
-    expect(label).to_be_visible()
-    # An sr-only label is 1px wide; text from ::before is not in the DOM.
-    assert label.bounding_box()["width"] > 20
-    assert cell.evaluate("td => getComputedStyle(td, '::before').content") in ("none", "normal")
-
-
 def test_on_a_phone_the_whole_name_of_a_category_shows_while_you_edit_it(app):
     """Annuleren and Opslaan took the room next to the name, which showed
     "Telefoon (" of "Telefoon en internet" at 360 px (issue #416)."""

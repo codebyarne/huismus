@@ -44,9 +44,10 @@ Mis je een categorie terwijl je een uitgave invult? Typ de naam in het veld
 nieuwe regel begint met de categorie van de regel erboven.
 
 Via **Categorieën** op de pagina Uitgaven maak, hernoem en sorteer je je
-categorieën. De volgorde bepaalt hoe ze in keuzelijsten en in het
-jaaroverzicht staan. Klik op een categorie om de uitgaven erin te zien, van
-alle jaren.
+categorieën. Sleep een categorie aan de greep naar een andere plek, of gebruik
+de pijltjes omhoog en omlaag. Huismus bewaart de volgorde meteen. Zo staan ze
+ook in keuzelijsten en in het jaaroverzicht. Klik op een categorie om de
+uitgaven erin te zien, van alle jaren.
 
 Bij **Bewerken** kies je ook de **Soort kosten**. Huismus stelt er een voor bij
 de naam, zoals Telefoonkosten bij "Telefoon". Je boekhouder ziet die code (uit

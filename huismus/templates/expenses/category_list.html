@@ -9,37 +9,36 @@
     <div class="titles">
         <a class="back" href="{% url 'expenses:list' %}"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{% translate "Uitgaven" %}</a>
         <h1>{% translate "Categorieën" %}</h1>
-        <p class="lede">{% translate "De volgorde bepaalt hoe categorieën in keuzelijsten en in het jaaroverzicht staan." %}</p>
+        <p class="lede">{% translate "Sleep een categorie naar een andere plek, of gebruik de pijltjes. Zo staan ze ook in keuzelijsten en in het jaaroverzicht." %}</p>
     </div>
 </div>
 
 <section class="card">
     {% if categories %}
     <div class="table-wrap">
-        <table class="table stackable">
+        <table class="table stackable sortable-table">
             <thead>
                 <tr>
+                    <th class="w-min"></th>
                     <th>{% translate "Naam" %}</th>
-                    <th class="r">{% translate "Volgorde" %}</th>
                     <th class="r">{% translate "Uitgaven" %}</th>
                     <th class="r"><span class="sr-only">{% translate "Acties" %}</span></th>
                 </tr>
             </thead>
-            <tbody>
+            {% comment %}Issue #427: core/sortable.js makes the grips drag and sends the new
+            order to data-sortable-url; the arrows are plain POSTs without it.{% endcomment %}
+            <tbody{% if not editing_pk %} data-sortable data-sortable-url="{% url 'expenses:category_order' %}" data-sortable-failed="volgorde-mislukt"{% endif %}>
                 {% for category in categories %}
                 {% if category.pk == editing_pk %}
                 {% comment %}Inline edit row: the inputs sit in table cells and reach
                 their form through the form= attribute.{% endcomment %}
-                <tr class="is-editing" style="border-bottom:0">
+                <tr class="is-editing" style="border-bottom:0" id="categorie-{{ category.pk }}" data-sortable-item data-id="{{ category.pk }}">
+                    <td data-cell="hide"></td>
                     <td data-cell="primary">
                         <form id="cat-{{ category.pk }}" method="post" action="{% url 'expenses:category_edit' category.pk %}">{% csrf_token %}</form>
                         <label class="sr-only" for="cat-{{ category.pk }}-name">{% translate "Naam" %}</label>
                         <input id="cat-{{ category.pk }}-name" form="cat-{{ category.pk }}" class="input input-sm" name="name" value="{{ edit_form.name.value|default:'' }}" required autofocus{% if edit_form.name.errors %} aria-invalid="true"{% endif %}>
                         {% for error in edit_form.name.errors %}<p class="error"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg>{{ error }}</p>{% endfor %}
-                    </td>
-                    <td data-cell="order" class="r">
-                        <label class="sr-only" for="cat-{{ category.pk }}-order">{% translate "Volgorde" %}</label>
-                        <input id="cat-{{ category.pk }}-order" form="cat-{{ category.pk }}" class="input input-sm order num" name="sort_order" inputmode="numeric" value="{{ edit_form.sort_order.value|default_if_none:'' }}">
                     </td>
                     <td data-cell="secondary" class="r num muted">{% blocktranslate count count=category.expense_count %}{{ count }} uitgave{% plural %}{{ count }} uitgaven{% endblocktranslate %}</td>
                     <td data-cell="action" class="r w-min">
@@ -66,14 +65,15 @@
                     </td>
                 </tr>
                 {% else %}
-                <tr>
+                <tr id="categorie-{{ category.pk }}" data-sortable-item data-id="{{ category.pk }}">
+                    <td data-cell="grip" class="w-min"><span class="grip" data-sortable-grip aria-hidden="true"><svg class="i"><use href="#grip"></use></svg></span></td>
                     {% comment %}A category with expenses leads to those expenses, over all years (the owner, 2026-11-16).{% endcomment %}
                     <td data-cell="primary">{% if category.expense_count %}<a class="row-link" href="{% url 'expenses:list' %}?categorie={{ category.pk }}&amp;jaar=alle">{{ category.name }}</a>{% else %}{{ category.name }}{% endif %}</td>
-                    <td data-cell="hide" class="r num">{{ category.sort_order }}</td>
                     <td data-cell="secondary" class="r num muted">{% if category.expense_count %}<a href="{% url 'expenses:list' %}?categorie={{ category.pk }}&amp;jaar=alle">{% blocktranslate count count=category.expense_count %}{{ count }} uitgave{% plural %}{{ count }} uitgaven{% endblocktranslate %}</a>{% else %}{% translate "geen uitgaven" %}{% endif %}</td>
                     <td data-cell="action" class="r w-min">
                         <div class="row" style="gap:4px;flex-wrap:nowrap">
-                            <a class="btn btn-ghost btn-sm" href="?bewerk={{ category.pk }}"><svg class="i i-sm" aria-hidden="true"><use href="#edit"></use></svg>{% translate "Bewerken" %}</a>
+                            {% url "expenses:category_move" category.pk as move_url %}{% include "core/_move_buttons.html" with action=move_url name=category.name first=forloop.first last=forloop.last %}
+                            <a class="btn btn-ghost btn-sm btn-label-wide" href="?bewerk={{ category.pk }}" aria-label="{% blocktranslate with name=category.name %}{{ name }} bewerken{% endblocktranslate %}"><svg class="i i-sm" aria-hidden="true"><use href="#edit"></use></svg><span>{% translate "Bewerken" %}</span></a>
                             {% if category.expense_count %}
                             <button type="button" class="btn btn-ghost btn-sm btn-icon" command="show-modal" commandfor="niet-verwijderen"
                                     aria-label="{% blocktranslate with name=category.name %}{{ name }} verwijderen: niet mogelijk, er horen uitgaven bij{% endblocktranslate %}"
@@ -117,6 +117,10 @@
 </section>
 
 <div class="flash flash-info" style="margin-top:var(--s-4)"><svg class="i" aria-hidden="true"><use href="#info"></use></svg><div class="flash-body small">{% translate "Geef die uitgaven eerst een andere categorie, of geef deze categorie een andere naam. Zo raakt geen uitgave zijn categorie kwijt." %}</div></div>
+
+{% comment %}Shown by core/sortable.js when the new order could not be saved; the rows
+go back to the stored order (product-owner agent, 2026-12-01).{% endcomment %}
+<template id="volgorde-mislukt"><div class="toast flash-error" role="alert"><svg class="i" aria-hidden="true"><use href="#x-circle"></use></svg><div class="flash-body"><strong>{% translate "De volgorde is niet bewaard. Probeer het nog eens." %}</strong></div><button type="button" class="btn btn-ghost btn-sm btn-icon" data-dismiss aria-label="{% translate 'Sluiten' %}"><svg class="i i-sm" aria-hidden="true"><use href="#x"></use></svg></button></div></template>
 
 <dialog class="dialog" id="niet-verwijderen" aria-labelledby="niet-verwijderen-titel">
     <div class="dialog-body">
