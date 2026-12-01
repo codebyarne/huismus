@@ -29,6 +29,8 @@ from django.core.files.base import ContentFile
 from django.utils.translation import gettext_lazy as _
 from PIL import Image, ImageOps, UnidentifiedImageError
 
+from huismus.imports.ubl import UblReadError, parse_root
+
 # Lets Pillow open HEIC/HEIF, everywhere in the process: also where a logo
 # is checked (huismus/business/logo.py), which refuses it because it is
 # none of the formats a logo may be. Pillow's limit on pixels applies to a
@@ -73,9 +75,22 @@ def validate_receipt(uploaded_file):
             raise ValidationError(_("Huismus kan deze PDF niet openen. Kies een ander bestand."))
         return
 
+    if extension == "xml":
+        # An e-invoice (issue #378). Only well-formed XML, parsed without
+        # entities (defusedxml); whether Huismus can fill an expense from
+        # it is decided later (expenses.einvoice): if not, it is an
+        # ordinary receipt.
+        try:
+            parse_root(data)
+        except UblReadError as exc:
+            raise ValidationError(
+                _("Huismus kan dit xml-bestand niet openen. Kies een ander bestand.")
+            ) from exc
+        return
+
     expected_format = RASTER_FORMATS.get(extension)
     if expected_format is None:
-        raise ValidationError(_("Kies een PDF-, PNG-, JPG- of HEIC-bestand."))
+        raise ValidationError(_("Kies een PDF-, PNG-, JPG-, HEIC- of XML-bestand."))
 
     try:
         image = Image.open(BytesIO(data))

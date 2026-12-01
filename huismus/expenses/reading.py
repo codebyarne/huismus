@@ -57,6 +57,8 @@ from .models import Expense, ExpenseCategory, VatRate
 
 # Expense.source of an expense Huismus made from a receipt it read.
 SOURCE = "bonnetjes-lezen"
+# And from an e-invoice, without any service (einvoice_expense.SOURCE).
+EINVOICE_SOURCE = "e-factuur"
 
 # Why a receipt stayed in the tray (Attachment.read_reason): stored, never
 # rename these values. The first three are also the model's "kind".
@@ -64,6 +66,9 @@ UNREADABLE, NOT_A_RECEIPT, MORE_THAN_ONE = "unreadable", "not_a_receipt", "more_
 NO_TOTAL, NOT_ADDING_UP, NO_VAT = "no_total", "not_adding_up", "no_vat"
 NO_VAT_RATE = "no_vat_rate"
 SIMILAR, TIMEOUT = "similar", "timeout"
+# An .xml Huismus read itself and can't fill an expense from
+# (expenses.einvoice_expense.NOT_FILLED).
+NOT_EINVOICE = "not_einvoice"
 
 # The language a new category's name is asked in (Settings.default_language).
 LANGUAGE_NAMES = {"nl": "Dutch", "en": "English"}
@@ -139,8 +144,9 @@ def is_on() -> bool:
 
 
 def waiting():
-    """The receipts Huismus will still read: in the tray, not read yet."""
-    return Attachment.objects.in_tray().filter(read_at__isnull=True)
+    """The receipts Huismus will still read: in the tray, not read yet. Never
+    an e-invoice (.xml): Huismus reads that itself (einvoice_expense)."""
+    return Attachment.objects.in_tray().filter(read_at__isnull=True).exclude(file__iendswith=".xml")
 
 
 def is_reading() -> bool:
@@ -168,7 +174,7 @@ def new_expenses() -> int:
     opened, still to check. Only reads: the overview asks every 30 seconds."""
     if sample_data_in_use():
         return 0
-    expenses = Expense.objects.filter(needs_review=True, source=SOURCE)
+    expenses = Expense.objects.filter(needs_review=True, source__in=[SOURCE, EINVOICE_SOURCE])
     seen_until = load().seen_until
     if seen_until:
         expenses = expenses.filter(created_at__gt=datetime.datetime.fromisoformat(seen_until))
@@ -507,6 +513,8 @@ def reason_sentence(receipt: Attachment) -> str:
     if receipt.read_at is None:
         return ""
     reason = receipt.read_reason
+    if reason == NOT_EINVOICE:
+        return _("Huismus kan deze e-factuur niet invullen. Maak de uitgave zelf.")
     if reason == NOT_A_RECEIPT:
         return _("Niet gelezen: dit lijkt geen bonnetje.")
     if reason == MORE_THAN_ONE:

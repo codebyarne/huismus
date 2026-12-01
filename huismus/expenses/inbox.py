@@ -54,7 +54,7 @@ from huismus.core.auto_backups import FolderError
 from huismus.core.backup import RECEIPTS_FOLDER_FILE_NAME, sample_data_in_use
 from huismus.core.models import Attachment
 
-from . import reading
+from . import einvoice_expense, reading
 from .receipts import (
     MAX_RECEIPT_BYTES,
     RASTER_FORMATS,
@@ -86,7 +86,7 @@ UNREACHABLE, REFUSED, FULL, NOT_WEBDAV, OTHER = (
 STORAGE = "storage"
 # Why a file was left in the folder.
 WRONG_TYPE, TOO_BIG, DAMAGED, UNREADABLE = "wrong_type", "too_big", "damaged", "unreadable"
-ACCEPTED_EXTENSIONS = {"pdf", *RASTER_FORMATS}
+ACCEPTED_EXTENSIONS = {"pdf", "xml", *RASTER_FORMATS}
 
 _status_lock = threading.Lock()
 # One look at a time: every ten minutes, and "Nu ophalen".
@@ -317,7 +317,7 @@ def _dropbox_sentence(reason: str) -> str:
 def skip_sentence(reason: str) -> str:
     """Why a file stayed in the folder."""
     if reason == WRONG_TYPE:
-        return _("Kies een PDF-, PNG-, JPG- of HEIC-bestand.")
+        return _("Kies een PDF-, PNG-, JPG-, HEIC- of XML-bestand.")
     if reason == TOO_BIG:
         return _("Dit bonnetje is groter dan %(max_mb)s MB. Kies een kleiner bestand.") % {
             "max_mb": MAX_RECEIPT_BYTES // (1024 * 1024)
@@ -565,7 +565,9 @@ def _store(upload: ContentFile) -> bool:
     sha256 = sha256_of(upload)
     if Attachment.objects.filter(kind="receipt", sha256=sha256).exists():
         return False
-    Attachment.objects.create(file=upload, kind="receipt", sha256=sha256, source=SOURCE)
+    receipt = Attachment.objects.create(file=upload, kind="receipt", sha256=sha256, source=SOURCE)
+    # An e-invoice is read at once, here, without any service (#378).
+    einvoice_expense.fill_if_einvoice(receipt)
     return True
 
 

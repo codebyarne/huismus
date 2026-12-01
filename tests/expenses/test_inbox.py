@@ -684,3 +684,42 @@ def _sha(data):
 
 def test_status_file_is_in_the_data_dir(folder, data_dir):
     assert (Path(data_dir) / "receipts-folder.json").exists()
+
+
+# -- An e-invoice in the folder (#378) ----------------------------------------------
+
+
+def test_an_einvoice_becomes_an_expense_to_check(folder):
+    from huismus.core.demo_einvoice import invoice
+    from huismus.expenses import einvoice_expense
+    from huismus.expenses.models import Expense
+
+    (folder / "factuur-wolk.xml").write_bytes(invoice())
+    assert inbox.fetch().fetched == 1
+    expense = Expense.objects.get()
+    assert expense.needs_review
+    assert expense.source == einvoice_expense.SOURCE
+    assert expense.amount_cents == 14520
+    assert sorted(a.filename for a in expense.attachments.all()) == [
+        "factuur-wolk.pdf",
+        "factuur-wolk.xml",
+    ]
+    assert not Attachment.objects.in_tray().exists()
+    assert (folder / "Opgehaald" / "factuur-wolk.xml").exists()
+
+
+def test_an_xml_huismus_cant_fill_waits_in_the_tray_and_no_ai_gets_it(folder):
+    from huismus.expenses import reading
+
+    (folder / "iets.xml").write_bytes(b"<iets>anders</iets>")
+    assert inbox.fetch().fetched == 1
+    receipt = Attachment.objects.in_tray().get()
+    assert reading.reason_sentence(receipt).startswith("Huismus kan deze e-factuur")
+    assert not reading.waiting().exists()
+
+
+def test_a_broken_xml_stays_in_the_folder(folder):
+    (folder / "kapot.xml").write_bytes(b"<niet af")
+    result = inbox.fetch()
+    assert result.fetched == 0
+    assert result.skipped == [{"name": "kapot.xml", "reason": inbox.DAMAGED}]
