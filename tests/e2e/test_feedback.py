@@ -108,7 +108,11 @@ def test_skip_and_the_done_page_no_longer_asks(app):
 @pytest.fixture
 def quick_sends(monkeypatch):
     calls = []
-    monkeypatch.setattr(feedback, "send_quick", lambda *args: calls.append(args))
+    monkeypatch.setattr(
+        feedback,
+        "send_quick",
+        lambda instance, note, image=None: calls.append((instance, note, image)),
+    )
     return calls
 
 
@@ -143,12 +147,9 @@ def test_the_button_opens_the_panel_point_check_and_send(app, contact, quick_sen
 
     panel.get_by_role("button", name="Versturen").click()
     expect(panel.locator("#fb-verstuurd")).to_be_visible()
-    ((_instance, kind, message, address, page, png),) = quick_sends
-    assert (kind, message, address, page) == (
-        "idee",
-        "Klanten op plaats sorteren",
-        "info@example.invalid",
-        "/contacten/",
+    ((_instance, note, png),) = quick_sends
+    assert note == feedback.QuickNote(
+        "idee", "Klanten op plaats sorteren", "info@example.invalid", "/contacten/"
     )
     assert png.startswith(feedback.PNG_SIGNATURE)
 
