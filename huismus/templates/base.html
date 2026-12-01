@@ -154,7 +154,7 @@ the desktop app, even in a narrow window on a touch screen.{% endcomment %}
             <svg class="i" aria-hidden="true"><use href="#image"></use></svg>{% translate "Foto maken" %}
         </label>
         <label class="btn btn-lg">
-            <input class="sr-only" type="file" name="file" accept="image/*,application/pdf" data-camera>
+            <input class="sr-only" type="file" name="file" accept="image/*,application/pdf,.xml,application/xml,text/xml" data-camera>
             <svg class="i" aria-hidden="true"><use href="#upload"></use></svg>{% translate "Foto of bestand kiezen" %}
         </label>
         <a class="btn btn-ghost btn-lg" href="{% url 'expenses:create' %}">{% translate "Zonder bonnetje" %}</a>

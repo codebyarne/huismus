@@ -127,6 +127,11 @@ class Attachment(TimestampedModel):
     def is_pdf(self):
         return self.file.name.lower().endswith(".pdf")
 
+    @property
+    def is_xml(self):
+        """An e-invoice (UBL): a file to download, not to show (#378)."""
+        return self.file.name.lower().endswith(".xml")
+
 
 THEME_CHOICES = [
     ("", _("Systeem")),

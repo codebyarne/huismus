@@ -16,11 +16,13 @@ from django.contrib.auth.decorators import login_required
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 
+from huismus.core import help
 from huismus.core.models import Attachment
 
-from . import batch, reading
+from . import batch, einvoice_expense, reading
 from .attach_views import attached_notice
 from .forms import ExpenseLineFormSet, ReceiptUploadForm
 from .models import Expense
@@ -79,7 +81,7 @@ def process_item(request, kind, pk):
             # Checked meanwhile, in another tab or on its own page.
             return redirect(_start(done))
         instance, tray_receipt = expense, None
-        receipt = expense.attachments.filter(kind="receipt").order_by("pk").first()
+        receipt = einvoice_expense.receipt_to_show(expense)
     else:
         expense = None
         tray_receipt = Attachment.objects.in_tray().filter(pk=pk).first()
@@ -97,6 +99,7 @@ def process_item(request, kind, pk):
         }
 
     form, formset, _upload = bind_forms(request, instance, upload=False)
+    reverse_hint = einvoice_expense.reverse_charge_hint(expense, formset) if expense else ""
     if request.method == "POST":
         if "regel_toevoegen" in request.POST:
             formset = _one_more_line(request, instance)
@@ -136,6 +139,19 @@ def process_item(request, kind, pk):
             # Overslaan: the next one, nothing saved, `klaar` the same.
             "skip_to": skip_to.url(done) if skip_to else None,
             "read_by": reading.read_by(expense) if expense else "",
+            # An expense from an e-invoice (#378): its own notice, the .xml
+            # below the receipt, and the hint at a reverse-charge line.
+            "einvoice_supplier": (
+                expense.supplier if expense and expense.source == einvoice_expense.SOURCE else ""
+            ),
+            "needs_category": bool(expense) and expense.lines.filter(category=None).exists(),
+            "einvoice_xml": einvoice_expense.xml_of(expense)
+            if expense
+            else (tray_receipt if tray_receipt.is_xml else None),
+            "reverse_hint": reverse_hint,
+            "reverse_help_url": help.url(
+                "uitgaven", "#reverse-charge" if get_language() == "en" else "#btw-verlegd"
+            ),
             "new_categories": reading.new_categories(expense) if expense else [],
             # "Geen bonnetje bij deze uitgave.": the expense page's own upload.
             "receipt_form": ReceiptUploadForm() if expense and receipt is None else None,
