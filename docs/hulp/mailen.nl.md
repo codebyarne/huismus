@@ -76,12 +76,27 @@ het deze:
 Kies **Anders**, vul de velden in, sla op en kies **Testmail sturen**. Laat
 je "Afzender" leeg, dan mailt Huismus vanaf het e-mailadres van je bedrijf.
 
+## Een herinnering sturen
+
+Is een factuur te laat, dan staat **Herinnering sturen** bovenaan de factuur en bij
+**Te doen** op het overzicht. Je krijgt het mailformulier met de tekst van een
+herinnering en de factuur als bijlage. Versturen doe je zelf: Huismus stuurt nooit
+vanzelf een herinnering.
+
+Na de eerste herinnering begint het formulier met de tekst van **Volgende herinnering**,
+en de titel zegt welke het is: "Herinnering 2 voor factuur …". Op de factuur staat
+hoeveel herinneringen er gingen en wanneer de laatste. Een mislukte telt niet mee.
+
+Bij **Te doen** zie je per factuur hoe het staat. Net een herinnering gestuurd? Dan
+staat er wanneer, en brengt de rij je naar de factuur. Is de laatste 14 dagen of
+langer geleden, dan vraagt Huismus of het tijd is voor een volgende.
+
 ## De standaardtekst aanpassen
 
 Elke mail begint met een onderwerp en een tekst die je zelf instelt, bij
 **Instellingen → Mailen → Standaardteksten**. Er is een tekst per soort
-document (factuur, creditnota, offerte) en voor een herinnering, in het
-Nederlands en in het Engels.
+document (factuur, creditnota, offerte), voor een herinnering en voor een
+volgende herinnering, in het Nederlands en in het Engels.
 Een Engels document krijgt de Engelse tekst. Voordat je een mail verstuurt,
 kun je alles nog aanpassen.
 
