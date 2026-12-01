@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Start Huismus met 9 jaar nepdata (huismus/core/demo_history.py) in een tijdelijke
+# Start Huismus met 9 jaar nepdata (huismus/demo/history.py) in een tijdelijke
 # map, los van data/. Voor handmatig kijken en voor de verify-e2e-agent:
 # één commando, en de echte administratie wordt nooit aangeraakt.
 #

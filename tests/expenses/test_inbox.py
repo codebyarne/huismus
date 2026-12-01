@@ -690,7 +690,7 @@ def test_status_file_is_in_the_data_dir(folder, data_dir):
 
 
 def test_an_einvoice_becomes_an_expense_to_check(folder):
-    from huismus.core.demo_einvoice import invoice
+    from huismus.demo.einvoice import invoice
     from huismus.expenses import einvoice_expense
     from huismus.expenses.models import Expense
 

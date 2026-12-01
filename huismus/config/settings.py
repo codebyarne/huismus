@@ -83,6 +83,7 @@ INSTALLED_APPS = [
     "huismus.bank",
     "huismus.assistants",
     "huismus.devices",
+    "huismus.demo",
 ]
 
 MIDDLEWARE = [

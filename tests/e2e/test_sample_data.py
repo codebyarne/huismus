@@ -15,7 +15,7 @@ from huismus.core import sample_data
 from huismus.documents.models import Document
 
 # Filling makes nine years of records, with invoices from the hours issued
-# the real way (demo_history._hours_invoiced): about 6 s here, more on CI.
+# the real way (demo.history._hours_invoiced): about 6 s here, more on CI.
 # Longer than the clock of a click (conftest TIMEOUT), so the click waits
 # for the next page with this one.
 FILL_TIMEOUT = 30_000

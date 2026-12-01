@@ -13,8 +13,8 @@ import pytest
 from django.core.files.base import ContentFile
 from playwright.sync_api import expect
 
-from huismus.core.demo_receipts import _pdf, _photo
 from huismus.core.models import Attachment
+from huismus.demo.receipts import _pdf, _photo
 from huismus.expenses import inbox
 from huismus.expenses.lines import ExpenseLineInput, create_expense
 from huismus.expenses.models import Expense

@@ -17,7 +17,7 @@ from lxml import etree
 
 from huismus.business.models import Settings
 from huismus.core import export, xaf
-from huismus.core.demo_history import FIRST_YEAR, LAST_YEAR, create_history
+from huismus.demo.history import FIRST_YEAR, LAST_YEAR, create_history
 from huismus.documents.models import Document, DocumentLine, Payment
 from huismus.documents.reopening import reopen
 from huismus.expenses.lines import ExpenseLineInput, create_expense

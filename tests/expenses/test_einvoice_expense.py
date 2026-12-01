@@ -11,8 +11,8 @@ import pytest
 from django.core.files.base import ContentFile
 
 from huismus.business.models import Settings
-from huismus.core.demo_einvoice import PDF, invoice, line, subtotal
 from huismus.core.models import Attachment
+from huismus.demo.einvoice import PDF, invoice, line, subtotal
 from huismus.expenses import einvoice_expense, inbox, reading
 from huismus.expenses.lines import ExpenseLineInput, create_expense
 from huismus.expenses.models import Expense, VatRate

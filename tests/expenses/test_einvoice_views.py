@@ -11,8 +11,8 @@ from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 
-from huismus.core.demo_einvoice import invoice, line, subtotal
 from huismus.core.models import Attachment
+from huismus.demo.einvoice import invoice, line, subtotal
 from huismus.expenses import batch
 from huismus.expenses.lines import ExpenseLineInput, create_expense
 from huismus.expenses.models import Expense, VatRate

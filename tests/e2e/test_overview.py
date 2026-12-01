@@ -27,7 +27,7 @@ def _open_overview(app, width):
 @pytest.mark.parametrize("width", WIDTHS)
 def test_te_doen_lists_what_waits_and_each_row_goes_where_you_solve_it(app, history, width):
     overdue = outstanding_invoices()["overdue"]
-    assert len(overdue) > 3, "huismus/core/demo_history.py has too few overdue invoices"
+    assert len(overdue) > 3, "huismus/demo/history.py has too few overdue invoices"
     _open_overview(app, width)
 
     todo = app.locator(".todo")

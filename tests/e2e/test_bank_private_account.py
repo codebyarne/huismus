@@ -10,7 +10,7 @@ from playwright.sync_api import expect
 
 from huismus.bank.demo import PRIVATE_ACCOUNT, demo_private_statement
 from huismus.bank.models import PrivateAccount
-from huismus.core.demo_history import LAST_DAY
+from huismus.demo.history import LAST_DAY
 
 pytestmark = pytest.mark.django_db(transaction=True)
 

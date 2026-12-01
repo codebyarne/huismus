@@ -7,7 +7,7 @@ late, one quote waiting, one draft. It comes twice: under the KOR, and (with
 receipt an AI service read, for the pictures of the VAT return and of
 Verwerken (issue #130).
 
-huismus/core/demo_history.py is for finding UI bugs: long names, many late
+huismus/demo/history.py is for finding UI bugs: long names, many late
 invoices. This one is for showing what Huismus looks like on a normal day.
 Made up, like everything in demo_data: CLAUDE.md's privacy rules apply.
 

@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The extremes, on top of the demo history (huismus/core/demo_history.py),
+"""The extremes, on top of the demo history (huismus/demo/history.py),
 for the browser tests: what a real administration has now and then and a
 screen must survive. A name without spaces, one with HTML in it, accents,
 an invoice of forty lines, an amount of over a million and one of a cent,
@@ -27,7 +27,7 @@ from huismus.expenses.models import ExpenseCategory, VatRate
 from huismus.hours.models import TimeEntry
 from huismus.mileage.models import Trip
 
-from .demo_history import FIRST_YEAR, LAST_DAY, LAST_YEAR
+from .history import FIRST_YEAR, LAST_DAY, LAST_YEAR
 
 LONG = "Stichting tot Bevordering van de Kennis over Middeleeuwse Kloosterarchitectuur in Noord-Brabant en Limburg"  # noqa: E501
 NO_SPACES = "Ontwerpbureau" + "Langenaamzonderspatiesdienietafbreekt" * 2 + "BV"

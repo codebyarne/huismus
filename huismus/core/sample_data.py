@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """ "Probeer met nepdata" on the empty overview (huismus-intern/besluiten.md,
-2026-10-30): nine years of made-up records (huismus/core/demo_history.py) to look
+2026-10-30): nine years of made-up records (huismus/demo/history.py) to look
 around in, and one button to be rid of them again.
 
 Filling first backs up the current state to a fixed file in data/
@@ -28,11 +28,11 @@ from django.db import connections, transaction
 from django.utils import timezone
 
 from huismus.contacts.models import Contact
+from huismus.demo.history import create_history
 from huismus.documents.models import Document
 
 from . import maintenance
 from .backup import BEFORE_SAMPLE_DATA_FILE_NAME, create_backup, restore_backup, sample_data_in_use
-from .demo_history import create_history
 
 
 class NotEmpty(Exception):
