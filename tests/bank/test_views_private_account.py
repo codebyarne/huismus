@@ -82,7 +82,10 @@ def test_the_account_on_the_invoices_cannot_be_private(client):  # noqa: F811
     response = client.post(f"/bank/rekening/{BUSINESS}/", {"privaat": "on"})
     page = response.content.decode()
     assert response.status_code == 200
-    assert "Dit is de rekening op je facturen. Die blijft van je zaak." in page
+    assert (
+        "Deze rekening staat op je facturen. Daar betalen je klanten op, dus hij is van je zaak en kan geen privérekening zijn."
+        in page
+    )
     assert 'aria-invalid="true"' in page
     assert not PrivateAccount.objects.exists()
 
