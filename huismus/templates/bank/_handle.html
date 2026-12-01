@@ -16,7 +16,7 @@
         {% else %}
         {% include "bank/_choose.html" %}
         {% endif %}
-        <div class="row" style="gap:var(--s-2);flex-wrap:wrap">{% include "bank/_private.html" %}{% include "bank/_skip.html" %}</div>
+        <div class="row" style="gap:var(--s-2);flex-wrap:wrap">{% if not item.private_account %}{% include "bank/_private.html" %}{% endif %}{% include "bank/_skip.html" %}</div>
         {% if line.is_outgoing and not item.proposal %}{% if item.same_amount %}
         <a class="small" href="{% url 'expenses:create' %}?afschrijving={{ line.pk }}&amp;terug={{ here|urlencode }}">{% translate "Of maak een nieuwe uitgave" %}</a>
         {% else %}

@@ -19,7 +19,7 @@
 {% if ledger_notices %}<div class="notices" id="saldo-verschil">{% for notice in ledger_notices %}<div class="hint-banner is-warn"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg><span>{{ notice.text }}{% if notice.url %} <a href="{{ notice.url }}">{% translate "Bekijk dat afschrift" %}</a>{% endif %}</span></div>{% endfor %}</div>{% endif %}
 {% if not statement %}{% if balances %}<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--s-3);margin-bottom:var(--s-5)" id="rapport">
     {% include "bank/_balances.html" %}
-</div>{% endif %}{% include "bank/_read_in.html" with top=True %}{% else %}
+</div>{% endif %}{% include "bank/_private_accounts.html" %}{% include "bank/_read_in.html" with top=True %}{% else %}
 
 {% if report or balances %}
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--s-3)" id="rapport">
@@ -44,6 +44,7 @@
     {% include "bank/_balances.html" %}
 </div>
 {% endif %}
+{% include "bank/_private_accounts.html" %}
 {% if summary %}<p class="small muted" id="samenvatting" style="margin-top:var(--s-3)">{{ summary }}</p>{% endif %}
 
 <div style="margin-top:var(--s-8)">

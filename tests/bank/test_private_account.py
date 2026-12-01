@@ -83,8 +83,9 @@ def test_a_payment_from_a_private_account_is_received_privately():
     PrivateAccount.objects.create(iban=PRIVATE)
 
     (payment_booking,) = [
-        t for t in journal(date(2026, 1, 1), date(2026, 12, 31)) if t.reference == invoice.number
-        and t.journal == "BNK"
+        t
+        for t in journal(date(2026, 1, 1), date(2026, 12, 31))
+        if t.reference == invoice.number and t.journal == "BNK"
     ]
 
     assert sorted((line.account, line.cents) for line in payment_booking.lines) == sorted(
@@ -164,8 +165,11 @@ def test_the_next_year_opens_without_the_private_account_and_closes():
     root = etree.fromstring(xaf.auditfile(2026))
     ns = {"x": xaf.NAMESPACE}
     opening = [
-        (line.findtext("x:accID", namespaces=ns), line.findtext("x:amnt", namespaces=ns),
-         line.findtext("x:amntTp", namespaces=ns))
+        (
+            line.findtext("x:accID", namespaces=ns),
+            line.findtext("x:amnt", namespaces=ns),
+            line.findtext("x:amntTp", namespaces=ns),
+        )
         for line in root.iterfind(".//x:obLine", ns)
     ]
     numbers = {account for account, _a, _t in opening}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% blocktranslate %}Rekening {{ iban }}{% endblocktranslate %} — Huismus{% endblock %}
+
+{% block content %}
+{% comment %}Rekening <IBAN> (#160, part 3, #435; design docs/design/ronde-160-prive-deel-3/): one tick, a property of this account you save (docs/design/README.md, rule 11). Works without JS.{% endcomment %}
+<div class="page-head">
+    <div class="titles">
+        <a class="back" href="{% url 'bank:statement' %}"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{% translate "Bank" %}</a>
+        <h1>{% translate "Rekening" %} <span class="num" style="white-space:nowrap">{{ iban }}</span></h1>
+        <p class="lede">{% translate "Gebruik je deze rekening vooral privé, en komt er soms iets van je zaak op? Zet hem dan op privérekening." %}</p>
+    </div>
+</div>
+<form class="card card-pad stack" method="post" style="gap:var(--s-5);max-width:720px">
+    {% csrf_token %}
+    <div class="field">
+        <label class="check"><input type="checkbox" name="privaat"{% if private %} checked{% endif %}{% if error %} aria-invalid="true"{% endif %} aria-describedby="{% if error %}privaat-fout {% endif %}privaat-help">{% translate "Privérekening" %}</label>
+        {% if error %}<p class="error" id="privaat-fout"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg>{{ error }}</p>{% endif %}
+        <span class="help" id="privaat-help">{% translate "Huismus toont van deze rekening alleen wat bij een factuur of uitgave past. De rest blijft buiten je boekhouding, ook wat al ingelezen is." %}</span>
+    </div>
+    <div class="row" style="justify-content:flex-end;gap:var(--s-2)"><a class="btn btn-secondary" href="{% url 'bank:statement' %}">{% translate "Annuleren" %}</a><button class="btn btn-primary" type="submit">{% translate "Opslaan" %}</button></div>
+</form>
+{% endblock %}

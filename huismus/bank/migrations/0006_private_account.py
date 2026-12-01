@@ -4,7 +4,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("bank", "0005_private_line"),
     ]
@@ -26,9 +25,7 @@ class Migration(migrations.Migration):
                 ("updated_at", models.DateTimeField(auto_now=True)),
                 (
                     "iban",
-                    models.CharField(
-                        max_length=34, unique=True, verbose_name="rekening"
-                    ),
+                    models.CharField(max_length=34, unique=True, verbose_name="rekening"),
                 ),
             ],
             options={
