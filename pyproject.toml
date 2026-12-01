@@ -26,6 +26,10 @@ desktop = [
     "certifi>=2024.2.2",  # root certificates for HTTPS in the packaged app (update check, feedback form); Docker uses the system's
     "pyinstaller>=6.11",
     "pywebview>=5.3",
+    # Imported by desktop/ itself, not only by pywebview and WeasyPrint:
+    "cffi>=1.17",  # opens the app's own Pango libraries by path (desktop/app.py, _use_the_apps_own_pango)
+    "pyobjc-framework-Cocoa>=10.3; sys_platform == 'darwin'",  # the macOS language and the window (desktop/app.py, desktop/webkit.py)
+    "pyobjc-framework-WebKit>=10.3; sys_platform == 'darwin'",  # the WKWebView settings of the window (desktop/webkit.py)
 ]
 dev = [
     "ruff>=0.8",

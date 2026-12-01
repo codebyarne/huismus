@@ -582,7 +582,10 @@ dependencies = [
 [package.dev-dependencies]
 desktop = [
     { name = "certifi" },
+    { name = "cffi" },
     { name = "pyinstaller" },
+    { name = "pyobjc-framework-cocoa", marker = "sys_platform == 'darwin'" },
+    { name = "pyobjc-framework-webkit", marker = "sys_platform == 'darwin'" },
     { name = "pywebview" },
 ]
 dev = [
@@ -618,7 +621,10 @@ requires-dist = [
 [package.metadata.requires-dev]
 desktop = [
     { name = "certifi", specifier = ">=2024.2.2" },
+    { name = "cffi", specifier = ">=1.17" },
     { name = "pyinstaller", specifier = ">=6.11" },
+    { name = "pyobjc-framework-cocoa", marker = "sys_platform == 'darwin'", specifier = ">=10.3" },
+    { name = "pyobjc-framework-webkit", marker = "sys_platform == 'darwin'", specifier = ">=10.3" },
     { name = "pywebview", specifier = ">=5.3" },
 ]
 dev = [
