@@ -89,11 +89,15 @@ def test_a_reminder_goes_to_the_customer_with_the_reminder_text(tool, mail_set_u
     assert not error
     assert preview["to"] == "korrel@example.invalid"
     assert preview["days_overdue"] == 12
+    assert preview["reminder_number"] == 1
     assert not mail.outbox
     found, _text, error = tool("send_reminder", id=invoice.pk)
     assert not error and found["sent"]
     assert mail.outbox[0].subject == preview["subject"]
     assert EmailLog.objects.get().reminder is True
+    again, _text, _error = tool("preview_reminder", id=invoice.pk)
+    assert again["reminder_number"] == 2
+    assert again["subject"].startswith("Nog een herinnering: ")
 
 
 def test_no_reminder_for_an_invoice_that_is_not_late(tool, mail_set_up, customer):

@@ -20,6 +20,7 @@ from . import mail_texts, ubl
 from .models import EmailLog
 from .payment_link import payment_link_for
 from .pdf import render_pdf
+from .reminders import sent_reminders
 
 # The statuses with a PDF made from the snapshots (views.PDF_STATUSES).
 MAILABLE_STATUSES = {
@@ -50,7 +51,7 @@ def default_message(document, *, reminder=False) -> tuple[str, str]:
     """Subject and body to start from: the mail text from the settings for
     this kind and language, or the standard text (documents.mail_texts),
     filled in from the document. With reminder, the text of a payment
-    reminder for the invoice."""
+    reminder for the invoice: the first, or after that the follow-up text."""
     customer = document.contact_snapshot or {}
     values = {
         "nummer": document.number,
@@ -61,7 +62,10 @@ def default_message(document, *, reminder=False) -> tuple[str, str]:
     kind = document.kind
     values["betaallink"] = payment_link_for(document)
     if reminder:
-        kind = "reminder"
+        # The first reminder has its own text, every next one another (#376),
+        # counted when the form opens: the user sends what the form shows,
+        # so a second tab or a retry after a failure changes nothing sent.
+        kind = "next_reminder" if sent_reminders(document).count else "reminder"
         values["openstaand"] = money(document.outstanding_cents)
         # A link of this invoice itself likely asks for its whole amount:
         # once part is paid or credited, it would ask too much (PO,

@@ -116,3 +116,76 @@ def test_with_nothing_to_do_the_overview_says_so(app):
     expect(app.locator("#niets-te-doen")).to_have_text("Er wacht niets op je.")
     expect(app.locator("#te-doen-teller")).to_have_count(0)
     expect(app.locator("#nog-te-ontvangen")).to_contain_text("Niets openstaand")
+
+
+def _overdue_with_reminders(number, days_late, *reminders_days_ago):
+    """An issued, overdue invoice with reminders that went out so many days ago."""
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from huismus.documents.models import EmailLog
+
+    today = timezone.localdate()
+    invoice = Document.objects.create(
+        kind="invoice",
+        status="issued",
+        number=number,
+        contact=Contact.objects.create(company_name=f"Klant {number}", email="k@example.invalid"),
+        issue_date=today - timedelta(days=days_late + 30),
+        due_date=today - timedelta(days=days_late),
+        subtotal_cents=10000,
+        total_cents=10000,
+    )
+    for days_ago in reminders_days_ago:
+        EmailLog.objects.create(
+            document=invoice,
+            sent_at=timezone.now() - timedelta(days=days_ago),
+            to="k@example.invalid",
+            subject="Herinnering",
+            succeeded=True,
+            reminder=True,
+        )
+    return invoice
+
+
+@pytest.mark.parametrize("width", [390, 1440])
+def test_te_doen_says_when_a_next_reminder_makes_sense(app, settings, width):
+    # #376: no reminder yet or the last one 14 days or more ago: the wide
+    # raspberry button. Just after one: "Bekijken", on a phone an arrow.
+    from tests.e2e.test_browser import _mail_set_up
+
+    _mail_set_up(settings)
+    _overdue_with_reminders("2026-0101", 3)
+    just = _overdue_with_reminders("2026-0102", 12, 5)
+    time_for = _overdue_with_reminders("2026-0103", 40, 33, 20)
+    _open_overview(app, width)
+
+    rows = {
+        number: app.locator(".todo-item.is-late", has_text=number)
+        for number in ("2026-0101", "2026-0102", "2026-0103")
+    }
+    expect(rows["2026-0101"].get_by_role("link", name="Herinnering sturen")).to_be_visible()
+    expect(rows["2026-0102"]).to_contain_text("herinnering gestuurd op")
+    expect(rows["2026-0102"].get_by_role("link", name="Herinnering sturen")).to_have_count(0)
+    expect(rows["2026-0103"]).to_contain_text("tijd voor een volgende?")
+
+    arrow = rows["2026-0102"].get_by_role("link", name=re.compile(r"^Bekijken: "))
+    if width < 800:
+        # One target with an arrow, not a wide button: the text keeps its room.
+        box, row = arrow.bounding_box(), rows["2026-0102"].bounding_box()
+        assert box["width"] < row["width"] * 0.2, (box, row)
+        assert box["y"] < row["y"] + row["height"] / 2 + box["height"], (box, row)
+    arrow.click()
+    expect(app).to_have_url(f"{app.base}/facturen/{just.pk}/")
+    expect(app.locator("#herinneringen")).to_contain_text("1 herinnering gestuurd op")
+
+    app.goto(app.base + "/")
+    rows["2026-0103"].get_by_role("link", name="Herinnering sturen").click()
+    expect(app.locator("h1")).to_have_text(f"Herinnering 3 voor factuur {time_for.number}")
+    expect(app.get_by_label("Onderwerp")).to_have_value(re.compile(r"^Nog een herinnering: "))
+
+    # Sent, the invoice counts it.
+    app.get_by_role("button", name="Versturen").last.click()
+    expect(app).to_have_url(f"{app.base}/facturen/{time_for.pk}/")
+    expect(app.locator("#herinneringen")).to_contain_text("3 herinneringen gestuurd, de laatste op")

@@ -98,6 +98,8 @@ def test_history_shows_every_kind_of_thing_huismus_keeps():
 
     mails = EmailLog.objects.all()
     assert mails.filter(reminder=True).exists()
+    # A follow-up reminder too (#376), with its own text.
+    assert mails.filter(reminder=True, subject__startswith="Nog een herinnering").exists()
     assert mails.filter(succeeded=False).exists()
     assert mails.exclude(e_invoice_name="").exists()
     assert mails.filter(e_invoice_name="", reminder=False).exists()

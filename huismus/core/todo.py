@@ -22,6 +22,7 @@ from huismus.core.templatetags.money import money
 from huismus.documents.listing import contact_name, expiry_hint
 from huismus.documents.models import Document
 from huismus.documents.recurring import planned_on
+from huismus.documents.reminders import sent_reminders
 from huismus.expenses import batch
 
 # Rows per kind. What doesn't fit becomes one closing row ("Nog 4 facturen
@@ -53,6 +54,10 @@ class TodoItem:
     icon: str
     # Where the title goes, when that is another place than the button.
     url: str = ""
+    # An overdue invoice for which a (next) reminder makes sense (#376): its
+    # button is the wide raspberry one. Just after a reminder it isn't.
+    # _overdue_item sets action and action_url from the same answer.
+    wants_reminder: bool = False
 
     @property
     def is_late(self) -> bool:
@@ -76,7 +81,7 @@ def _more(title: str, detail: str, url: str, icon: str) -> TodoItem:
     return TodoItem(MORE, title, detail, _("Bekijken"), url, icon)
 
 
-def _overdue_item(invoice) -> TodoItem:
+def _overdue_item(invoice, today) -> TodoItem:
     days = invoice.days_overdue
     values = {"number": invoice.number, "days": days}
     if days >= DAYS_BECOME_A_DATE:
@@ -94,19 +99,33 @@ def _overdue_item(invoice) -> TodoItem:
             % values
         )
     parts = [contact_name(invoice), money(invoice.outstanding_cents)]
-    last_reminder = invoice.emails.filter(succeeded=True, reminder=True).order_by("sent_at").last()
-    if last_reminder:
-        parts.append(
-            _("laatste herinnering: %(date)s") % {"date": _short_date(last_reminder.sent_at)}
-        )
+    # The reminders that went out (#376): none, one just sent, or time for
+    # another. Huismus sends nothing itself; the row only says so.
+    reminders = sent_reminders(invoice)
+    wants_reminder = reminders.wants_another(today)
+    if reminders.last_on:
+        # A date doesn't break over two lines (product-owner agent 2026-12-01).
+        date = _short_date(reminders.last_on).replace(" ", "\xa0")
+        if wants_reminder:
+            parts.append(
+                _("laatste herinnering op %(date)s: tijd voor een volgende?") % {"date": date}
+            )
+        else:
+            parts.append(_("herinnering gestuurd op %(date)s") % {"date": date})
+    invoice_url = reverse("documents:edit", args=[invoice.pk])
     return TodoItem(
         kind=OVERDUE,
         title=title,
         detail=" · ".join(parts),
-        action=_("Herinnering sturen"),
-        action_url=reverse("documents:reminder", args=[invoice.pk]),
+        # Just after a reminder the row goes to the invoice: no wide button
+        # that asks for another one already.
+        action=_("Herinnering sturen") if wants_reminder else _("Bekijken"),
+        action_url=reverse("documents:reminder", args=[invoice.pk])
+        if wants_reminder
+        else invoice_url,
         icon="clock",
-        url=reverse("documents:edit", args=[invoice.pk]),
+        url=invoice_url,
+        wants_reminder=wants_reminder,
     )
 
 
@@ -201,7 +220,7 @@ def build_todo(
     (product-owner agent 2026-11-20)."""
     overdue, waiting_quotes, drafts = list(overdue), list(waiting_quotes), list(drafts)
     items = [_bank_item(bank_count)] if bank_count else []
-    items += [_overdue_item(invoice) for invoice in overdue[:MAX_PER_KIND]]
+    items += [_overdue_item(invoice, today) for invoice in overdue[:MAX_PER_KIND]]
     rest = len(overdue) - MAX_PER_KIND
     if rest > 0:
         items.append(

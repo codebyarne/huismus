@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 10:44+0100\n"
+"POT-Creation-Date: 2026-12-01 15:05+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -747,6 +747,12 @@ msgstr "Quote"
 msgid "Herinnering"
 msgstr "Reminder"
 
+msgid "Volgende herinnering"
+msgstr "Follow-up reminder"
+
+msgid "Voor elke herinnering na de eerste."
+msgstr "For every reminder after the first."
+
 msgid "onderwerp in het Nederlands"
 msgstr "subject in Dutch"
 
@@ -1046,6 +1052,18 @@ msgstr "reminder subject (English)"
 
 msgid "tekst herinnering (engels)"
 msgstr "reminder text (English)"
+
+msgid "onderwerp volgende herinnering (nederlands)"
+msgstr "follow-up reminder subject (Dutch)"
+
+msgid "tekst volgende herinnering (nederlands)"
+msgstr "follow-up reminder text (Dutch)"
+
+msgid "onderwerp volgende herinnering (engels)"
+msgstr "follow-up reminder subject (English)"
+
+msgid "tekst volgende herinnering (engels)"
+msgstr "follow-up reminder text (English)"
 
 msgid "organisatie"
 msgstr "organisation"
@@ -2572,8 +2590,12 @@ msgstr[0] "Invoice %(number)s is %(days)s day overdue"
 msgstr[1] "Invoice %(number)s is %(days)s days overdue"
 
 #, python-format
-msgid "laatste herinnering: %(date)s"
-msgstr "last reminder: %(date)s"
+msgid "laatste herinnering op %(date)s: tijd voor een volgende?"
+msgstr "last reminder on %(date)s: time for another?"
+
+#, python-format
+msgid "herinnering gestuurd op %(date)s"
+msgstr "reminder sent on %(date)s"
 
 #, python-format
 msgid "Offerte %(number)s wacht sinds %(date)s op antwoord"
@@ -2990,8 +3012,35 @@ msgid "Herinnering: factuur {nummer} van {bedrijf}"
 msgstr "Reminder: invoice {nummer} from {bedrijf}"
 
 #, python-brace-format
+msgid "Nog een herinnering: factuur {nummer} van {bedrijf}"
+msgstr "Another reminder: invoice {nummer} from {bedrijf}"
+
+#, python-brace-format
 msgid "Beste {naam},"
 msgstr "Dear {naam},"
+
+#, python-brace-format
+msgid ""
+"Je kreeg al een herinnering voor factuur {nummer}, maar er staat nog "
+"{openstaand} open. De vervaldatum was {vervaldatum}. In de bijlage vind je "
+"de factuur nog een keer."
+msgstr ""
+"You already received a reminder for invoice {nummer}, but {openstaand} is "
+"still outstanding. The due date was {vervaldatum}. You'll find the invoice "
+"attached again."
+
+#, python-brace-format
+msgid "Betalen kan ook met deze link: {betaallink}"
+msgstr "You can also pay with this link: {betaallink}"
+
+msgid ""
+"Wil je het bedrag nu overmaken? Heb je al betaald, laat het dan even weten."
+msgstr ""
+"Could you transfer the amount now? If you've already paid, please let us "
+"know."
+
+msgid "Met vriendelijke groet,"
+msgstr "Kind regards,"
 
 #, python-brace-format
 msgid ""
@@ -3001,19 +3050,12 @@ msgstr ""
 "Invoice {nummer} still has {openstaand} outstanding. It was due on "
 "{vervaldatum}. You'll find the invoice attached."
 
-#, python-brace-format
-msgid "Betalen kan ook met deze link: {betaallink}"
-msgstr "You can also pay with this link: {betaallink}"
-
 msgid ""
 "Wil je het bedrag zo snel mogelijk overmaken? Heb je al betaald, dan kun je "
 "deze mail vergeten."
 msgstr ""
 "Could you transfer the amount as soon as possible? If you've already paid, "
 "please ignore this email."
-
-msgid "Met vriendelijke groet,"
-msgstr "Kind regards,"
 
 #, python-brace-format
 msgid "In de bijlage vind je factuur {nummer} van {bedrag}."
@@ -5205,7 +5247,9 @@ msgstr ""
 msgid ""
 "Deze rekening staat op je facturen. Zet je hem op privérekening, dan boekt "
 "Huismus betalingen van klanten erop als Privé ontvangen."
-msgstr "This account is on your invoices. Make it a private account and Huismus books customers' payments into it as received privately."
+msgstr ""
+"This account is on your invoices. Make it a private account and Huismus "
+"books customers' payments into it as received privately."
 
 msgid "Annuleren"
 msgstr "Cancel"
@@ -6835,6 +6879,10 @@ msgid "Totaal incl. btw"
 msgstr "Total incl. VAT"
 
 #, python-format
+msgid "Herinnering %(count)s voor factuur %(number)s"
+msgstr "Reminder %(count)s for invoice %(number)s"
+
+#, python-format
 msgid "Herinnering voor factuur %(number)s"
 msgstr "Reminder for invoice %(number)s"
 
@@ -7123,8 +7171,13 @@ msgid "Betaalstatus"
 msgstr "Payment status"
 
 #, python-format
-msgid "Laatste herinnering: %(date)s"
-msgstr "Last reminder: %(date)s"
+msgid "%(count)s herinnering gestuurd op <span class=\"num\">%(date)s</span>"
+msgid_plural ""
+"%(count)s herinneringen gestuurd, de laatste op <span "
+"class=\"num\">%(date)s</span>"
+msgstr[0] "%(count)s reminder sent on <span class=\"num\">%(date)s</span>"
+msgstr[1] ""
+"%(count)s reminders sent, the last on <span class=\"num\">%(date)s</span>"
 
 msgid "Afgehandeld"
 msgstr "Settled"
@@ -10766,6 +10819,10 @@ msgstr ""
 "Huismus is made in the Netherlands by Arne Krijnsen. You can read about him "
 "and his other work on <a href=\"https://www.arnekrijnsen.com\">arnekrijnsen."
 "com</a>."
+
+#, python-format
+#~ msgid "Laatste herinnering: %(date)s"
+#~ msgstr "Last reminder: %(date)s"
 
 #~ msgid "Dit is de rekening op je facturen. Die blijft van je zaak."
 #~ msgstr ""
