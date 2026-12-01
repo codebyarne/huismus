@@ -55,3 +55,7 @@ scripts/promo/film/public/opname/
 scripts/promo/film/public/huisstijl/
 scripts/promo/film/stem/
 scripts/promo/film/muziek.*
+
+# desloppify: lokale staat van de kwaliteitsscan
+.desloppify/
+scorecard.png

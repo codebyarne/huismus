@@ -205,7 +205,7 @@ def check() -> int:
         window = urllib.request.build_opener(urllib.request.HTTPCookieProcessor())
         start = f"{url}{START_PATH}?token={os.environ['HUISMUS_WINDOW_TOKEN']}"
         with window.open(start, timeout=30) as page:
-            assert page.status == 200 and page.url == f"{url}/", page.url
+            _expect(page.status == 200 and page.url == f"{url}/", page.url)
         from django.urls import reverse
 
         from huismus.documents.models import Document
@@ -220,7 +220,7 @@ def check() -> int:
             import weasyprint
 
             pdf = weasyprint.HTML(string="<p>Huismus</p>").write_pdf()
-        assert pdf.startswith(b"%PDF"), "geen PDF"
+        _expect(pdf.startswith(b"%PDF"), "geen PDF")
         _check_the_certificates()
         _check_heic()
     except Exception:
@@ -233,6 +233,17 @@ def check() -> int:
     return 0
 
 
+class CheckFailed(Exception):
+    """One of check()'s conditions does not hold in this build."""
+
+
+def _expect(condition: bool, message: str) -> None:
+    """check()'s own assert: stays in a build made with -O, where a plain
+    assert would vanish and every check would pass."""
+    if not condition:
+        raise CheckFailed(message)
+
+
 def _check_the_certificates():
     """HTTPS works on a computer without Homebrew. On a Mac the root
     certificates come from inside the app (SSL_CERT_FILE, _configure_django);
@@ -241,8 +252,8 @@ def _check_the_certificates():
 
     if getattr(sys, "frozen", False) and sys.platform == "darwin":
         cafile = ssl.get_default_verify_paths().cafile or ""
-        assert cafile.startswith(str(paths.bundle_dir())), f"certificaten buiten de app: {cafile}"
-    assert ssl.create_default_context().cert_store_stats()["x509_ca"] > 0, "geen certificaten"
+        _expect(cafile.startswith(str(paths.bundle_dir())), f"certificaten buiten de app: {cafile}")
+    _expect(ssl.create_default_context().cert_store_stats()["x509_ca"] > 0, "geen certificaten")
 
 
 def _check_heic():
@@ -259,7 +270,7 @@ def _check_heic():
     heic = BytesIO()
     pillow_heif.from_pillow(Image.new("RGB", (8, 8), "white")).save(heic)
     jpg = stored_receipt(ContentFile(heic.getvalue(), name="bon.heic"))
-    assert Image.open(jpg).format == "JPEG", "HEIC niet te lezen"
+    _expect(Image.open(jpg).format == "JPEG", "HEIC niet te lezen")
 
 
 def _check_the_lock():
@@ -269,13 +280,13 @@ def _check_the_lock():
     held = lock.acquire(path)
     try:
         # On Windows the id sits beside the locked byte, readable by others.
-        assert lock.holder(path) == os.getpid(), "het slot zegt niet wie het heeft"
+        _expect(lock.holder(path) == os.getpid(), "het slot zegt niet wie het heeft")
         lock.acquire(path).close()
     except AlreadyOpen:
         return
     finally:
         held.close()
-    raise AssertionError("Huismus kon twee keer geopend worden")
+    raise CheckFailed("Huismus kon twee keer geopend worden")
 
 
 class Api:
@@ -456,7 +467,8 @@ def _configure_django(data):
         os.environ.setdefault("SSL_CERT_FILE", certifi.where())
 
 
-RELEASE_TEST_TOKEN = "HUISMUS_RELEASE_TEST_TOKEN"
+# The name of the environment variable, not a token.
+RELEASE_TEST_TOKEN_VAR = "HUISMUS_RELEASE_TEST_TOKEN"
 
 
 def _window_token() -> str:
@@ -466,7 +478,7 @@ def _window_token() -> str:
     itself. It hands the token to this one process; whoever can do that
     can read the process anyway. Taken out of the environment at once, and
     only a long one counts."""
-    given = os.environ.pop(RELEASE_TEST_TOKEN, "")
+    given = os.environ.pop(RELEASE_TEST_TOKEN_VAR, "")
     return given if len(given) >= 32 else secrets.token_urlsafe(32)
 
 
