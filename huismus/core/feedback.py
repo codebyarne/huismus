@@ -8,10 +8,10 @@ Huismus sends it itself, to the Contact Form 7 form on arnekrijnsen.com,
 but only when the user presses Versturen after seeing everything that goes
 along: the third kind of outgoing request of SPEC.md principle 6. Where
 Huismus runs, its version and its language Huismus fills in itself, and
-from the profile (profile.py) the legal form and VAT (#302), whether there is a
+from the profile (profile.py) the legal form and VAT, whether there is a
 text for reverse-charge invoices and the language invoices are in (#268);
-they are in that overview too. The card no longer asks the organisation:
-the profile knows the legal form and the VAT (#302).
+they are in that overview too. The card asks for no organisation: the
+profile knows the legal form and the VAT (#302).
 
 The profile's values go as they are (bv, kor), in hidden fields on the
 site. Where Huismus runs and the kind of message go as the option text of

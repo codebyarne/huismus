@@ -40,9 +40,9 @@ class Settings(TimestampedModel):
     """
 
     business_name = models.CharField(_("bedrijfsnaam"), max_length=200)
-    # The free text from before #302: kept as it is and in every snapshot,
-    # but no document shows it. Only Instellingen › Bedrijf still has the
-    # field, and only while it holds text.
+    # Free text that older versions asked for: kept as it is and in every
+    # snapshot, but no document shows it. Instellingen › Bedrijf shows the
+    # field only while it holds text; legal_entity is the choice (#302).
     legal_form = models.CharField(_("rechtsvorm"), max_length=100, blank=True)
     # The choice, for the profile (core.profile, #302). Never in a snapshot.
     legal_entity = models.CharField(
@@ -193,10 +193,10 @@ class Settings(TimestampedModel):
     )
     mail_reminder_body_en = models.TextField(_("tekst herinnering (engels)"), blank=True)
 
-    # Hoe gebruik je Huismus? (huismus.core.feedback): the organisation the
-    # card sent until #302. Nothing writes it any more; it is only read for
-    # the legal form suggestion (business.legal_entity). And whether the
-    # done page still asks.
+    # Hoe gebruik je Huismus? (huismus.core.feedback): the organisation an
+    # older card sent, read only for the legal form suggestion
+    # (business.legal_entity); nothing writes it. And whether the done page
+    # still asks.
     feedback_organisation = models.CharField(
         _("organisatie"), max_length=20, choices=ORGANISATION_CHOICES, blank=True
     )

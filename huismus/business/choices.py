@@ -25,10 +25,9 @@ LEGAL_ENTITY_CHOICES = [
 ]
 
 
-# (key stored in Settings, option text on the form, label in the app). The
-# card asked this until #302; what was sent last stays in
-# Settings.feedback_organisation, only for the legal form suggestion
-# (business.legal_entity).
+# (key stored in Settings, option text on the form, label in the app). What
+# an older card sent stays in Settings.feedback_organisation, read only for
+# the legal form suggestion (business.legal_entity).
 ORGANISATIONS = (
     ("kor", "Eenmanszaak of vof met KOR", _("Eenmanszaak of vof met KOR")),
     ("btw", "Eenmanszaak of vof met btw", _("Eenmanszaak of vof met btw")),
