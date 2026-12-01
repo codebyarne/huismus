@@ -221,7 +221,7 @@ def put_categories_in_order(pks: list[int]) -> None:
 
 def move_category(category: ExpenseCategory, step: int) -> None:
     """One place up (-1) or down (+1), the arrows next to the grip."""
-    pks = list(ExpenseCategory.objects.values_list("pk", flat=True))
+    pks = list(ExpenseCategory.objects.order_by("sort_order", "name").values_list("pk", flat=True))
     put_categories_in_order(ordering.moved(pks, category.pk, step))
 
 

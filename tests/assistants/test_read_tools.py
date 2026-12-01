@@ -186,6 +186,15 @@ def test_categories_with_their_count(tool, business):
     ]
 
 
+def test_categories_in_the_order_set_on_categorieen(tool, business):
+    """The count made Django drop the model's ordering: the list followed the
+    ids, not the order you dragged (issue #427)."""
+    ExpenseCategory.objects.create(name="Reizen", sort_order=1)
+    ExpenseCategory.objects.create(name="Software", sort_order=0)
+    data, _text, _error = tool("list_categories")
+    assert [c["name"] for c in data["categories"]] == ["Software", "Reizen"]
+
+
 # --- A document's PDF ---
 
 

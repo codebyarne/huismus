@@ -77,8 +77,35 @@ def test_when_saving_fails_the_rows_go_back_with_a_message(app, categories):
     assert _stored() == [*NAMES, "Telefoon"]
 
 
+def test_when_huismus_cant_be_reached_the_rows_go_back_too(app, categories):
+    """The Mac or Windows app closed behind the window, or the network gone."""
+    app.tolerate.append("ERR_FAILED")
+    app.goto(app.base + "/uitgaven/categorieen/")
+    app.route("**/categorieen/volgorde/", lambda route: route.abort())
+
+    app.get_by_role("button", name="Software omlaag").click()
+
+    expect(app.get_by_role("alert")).to_contain_text("De volgorde is niet bewaard")
+    assert _shown(app) == NAMES
+    assert _stored() == NAMES
+
+
+def test_on_a_phone_the_arrows_are_big_enough_to_tap(app, categories):
+    """WCAG 2.2 AA: a target of at least 24 by 24 px."""
+    app.set_viewport_size({"width": 360, "height": 800})
+    app.goto(app.base + "/uitgaven/categorieen/")
+    for button in app.locator("[data-move]").all():
+        box = button.bounding_box()
+        assert box["width"] >= 24 and box["height"] >= 24
+    grip = app.locator("[data-sortable-grip]").first
+    assert grip.get_attribute("aria-hidden") == "true"
+    assert grip.get_attribute("tabindex") is None
+
+
 def test_without_js_the_arrows_still_work_and_there_is_no_grip(browser, app, categories):
-    context = browser.new_context(java_script_enabled=False, locale="nl-NL")
+    context = browser.new_context(
+        java_script_enabled=False, locale="nl-NL", viewport={"width": 390, "height": 844}
+    )
     page = context.new_page()
     context.add_cookies(app.context.cookies())
     page.goto(app.base + "/uitgaven/categorieen/")

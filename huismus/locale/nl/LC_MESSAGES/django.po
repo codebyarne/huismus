@@ -7135,8 +7135,8 @@ msgid ""
 msgstr ""
 
 msgid ""
-"Sleep een categorie naar een andere plek, of gebruik de pijltjes. Zo staan "
-"ze ook in keuzelijsten en in het jaaroverzicht."
+"Sleep een categorie naar een andere plek, of gebruik de pijltjes. In die "
+"volgorde staan ze ook in keuzelijsten."
 msgstr ""
 
 msgid "RGS-code:"
