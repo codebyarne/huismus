@@ -133,7 +133,7 @@ def test_the_choices_start_with_the_suggestion_then_go_by_description():
     choices = rgs.choices("Telefoon")
 
     assert choices[0] == ("", "Voorstel van Huismus: Telefoonkosten")
-    assert ("WBedKanTef", "Telefoonkosten · WBedKanTef") in choices
+    assert ("WBedKanTef", "Telefoonkosten") in choices
     descriptions = [label for _code, label in choices[1:]]
     assert descriptions == sorted(descriptions, key=str.lower)
     assert len(choices) == len(rgs.COST_CODES) + 1

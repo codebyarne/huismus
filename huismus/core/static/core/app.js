@@ -324,6 +324,16 @@ for (const type of ["dragenter", "dragover", "dragleave", "drop"]) {
   });
 }
 
+// "Soort kosten" (Uitgaven › Categorieën): the RGS code under the list
+// follows the choice; the empty choice is Huismus's suggestion, in
+// data-rgs-suggestion. Without JS the code shows the saved choice.
+document.addEventListener("change", (event) => {
+  const select = event.target;
+  if (!select.matches?.("select[data-rgs-suggestion]")) return;
+  const code = select.closest(".field")?.querySelector("[data-rgs-code]");
+  if (code) code.textContent = select.value || select.dataset.rgsSuggestion;
+});
+
 // Multi-file inputs with data-file-summary="<id>": show which files were
 // chosen before the form is sent (the server says what it recognized).
 document.addEventListener("change", (event) => {
