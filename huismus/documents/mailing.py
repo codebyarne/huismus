@@ -10,7 +10,8 @@ goes into EmailLog.
 import hashlib
 
 from django.core import mail
-from django.utils import dateformat, translation
+from django.utils import translation
+from django.utils.formats import date_format
 
 from huismus.business import smtp
 from huismus.business.models import Settings
@@ -42,8 +43,9 @@ def default_recipients(document) -> str:
     return (document.contact_snapshot or {}).get("email", "")
 
 
-def _date(value) -> str:
-    return dateformat.format(value, "j F Y")
+def long_date(value) -> str:
+    """A date in words, as a mail or a message says it: "3 december 2026"."""
+    return date_format(value, "j F Y")
 
 
 def default_message(document, *, reminder=False) -> tuple[str, str]:
@@ -70,9 +72,9 @@ def default_message(document, *, reminder=False) -> tuple[str, str]:
             values["betaallink"] = ""
     with translation.override(document.language):
         if document.due_date:
-            values["vervaldatum"] = _date(document.due_date)
+            values["vervaldatum"] = long_date(document.due_date)
         if document.expiry_date:
-            values["geldig_tot"] = _date(document.expiry_date)
+            values["geldig_tot"] = long_date(document.expiry_date)
     business = Settings.load()
     language = document.language if document.language in mail_texts.LANGUAGES else "nl"
     subject, body = (
