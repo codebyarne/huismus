@@ -422,7 +422,21 @@ def test_category_edit_shows_the_suggested_kind_of_cost(client):
     html = response.content.decode()
     assert "Soort kosten" in html
     assert '<option value="" selected>Voorstel van Huismus: Telefoonkosten</option>' in html
-    assert '<option value="WBedKanCea">Contributies en abonnementen · WBedKanCea</option>' in html
+    assert '<option value="WBedKanCea">Contributies en abonnementen</option>' in html
+
+
+def test_category_edit_shows_the_code_small_under_the_choice(client):
+    """The code is for the accountant: not in the list (a phone's picker
+    can't make it small), but under it, for the current choice."""
+    _login(client)
+    category = ExpenseCategory.objects.create(name="Telefoon")
+    other = ExpenseCategory.objects.create(name="Bank", rgs_code="WBedKanCea")
+
+    suggested = client.get(reverse("expenses:category_list") + f"?bewerk={category.pk}")
+    chosen = client.get(reverse("expenses:category_list") + f"?bewerk={other.pk}")
+
+    assert "RGS-code: <span data-rgs-code>WBedKanTef</span>" in suggested.content.decode()
+    assert "RGS-code: <span data-rgs-code>WBedKanCea</span>" in chosen.content.decode()
 
 
 def test_category_edit_saves_a_kind_of_cost_from_the_list(client):

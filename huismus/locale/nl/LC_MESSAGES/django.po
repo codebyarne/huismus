@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 08:24+0100\n"
+"POT-Creation-Date: 2026-12-01 07:35+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -7106,6 +7106,9 @@ msgid ""
 msgstr ""
 
 msgid "Volgorde"
+msgstr ""
+
+msgid "RGS-code:"
 msgstr ""
 
 msgid "geen uitgaven"

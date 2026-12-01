@@ -210,6 +210,16 @@ class ExpenseCategoryForm(forms.ModelForm):
         self.fields["sort_order"].required = False
         self.fields["rgs_code"].choices = rgs.choices(self.instance.name or "")
 
+    @property
+    def suggested_rgs_code(self) -> str:
+        """The code of the empty choice: Huismus's suggestion for the name."""
+        return rgs.suggest(self.instance.name or "")
+
+    @property
+    def current_rgs_code(self) -> str:
+        """The code of what the list shows now, shown small under it."""
+        return self["rgs_code"].value() or self.suggested_rgs_code
+
     def clean_sort_order(self):
         """Empty — the "Nieuwe categorie" row only asks for a name — puts
         the category at the bottom."""

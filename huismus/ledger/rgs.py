@@ -120,9 +120,11 @@ def code_of(category) -> str:
 def choices(name: str) -> list[tuple[str, str]]:
     """The choices of the field "Soort kosten" for a category called
     `name`: first the suggestion (an empty value: it follows the name),
-    then every code by its description."""
+    then every code by its description. The code itself isn't in the
+    label: the form shows it small under the list (a phone's picker
+    can't), and only the accountant needs it."""
     suggestion = COST_CODES[suggest(name)]
     return [("", _("Voorstel van Huismus: %(description)s") % {"description": suggestion})] + [
-        (code, f"{description} · {code}")
+        (code, description)
         for code, description in sorted(COST_CODES.items(), key=lambda item: item[1].lower())
     ]

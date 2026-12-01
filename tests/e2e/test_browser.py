@@ -1799,6 +1799,22 @@ def test_on_a_phone_the_whole_name_of_a_category_shows_while_you_edit_it(app):
     assert save.bounding_box()["y"] > name.bounding_box()["y"] + name.bounding_box()["height"]
 
 
+def test_the_rgs_code_under_soort_kosten_follows_the_choice(app):
+    """The list shows descriptions only; the code sits small under it and
+    follows the choice, back to the suggestion's (the owner, 2026-12-01)."""
+    from huismus.expenses.models import ExpenseCategory
+
+    category = ExpenseCategory.objects.create(name="Telefoon", sort_order=3)
+    app.goto(app.base + f"/uitgaven/categorieen/?bewerk={category.pk}")
+    kind = app.get_by_label("Soort kosten")
+    code = app.locator(f"#cat-{category.pk}-rgs-code")
+    expect(code).to_have_text("RGS-code: WBedKanTef")
+    kind.select_option("WBedAdlBan")
+    expect(code).to_have_text("RGS-code: WBedAdlBan")
+    kind.select_option("")
+    expect(code).to_have_text("RGS-code: WBedKanTef")
+
+
 def test_an_expense_gets_a_second_line_in_another_category(app):
     """Regel toevoegen adds a line on the spot, each line has its own
     category, and the expense's total is the sum (huismus-intern/besluiten.md,
