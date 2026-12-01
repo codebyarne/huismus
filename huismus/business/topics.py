@@ -69,6 +69,7 @@ TOPICS = (
             "kor_limit_cents",
             "kor_warning_percent",
             "reverse_charge_text",
+            "prices_include_vat",
         ),
     ),
     Topic(
@@ -77,6 +78,7 @@ TOPICS = (
         _("Betalingstermijn, nummerformaten en standaardtaal."),
         (
             "default_payment_terms_days",
+            "payment_link",
             "invoice_number_format",
             "quote_number_format",
             "number_reset_yearly",
@@ -116,7 +118,7 @@ TOPICS += (
         "menu",
         _("Menu"),
         _("Kies wat je in het menu ziet. Waar al iets in staat, blijft erin."),
-        ("show_quotes", "show_expenses", "show_bank"),
+        ("show_quotes", "show_hours", "show_expenses", "show_mileage", "show_bank"),
     ),
 )
 
@@ -125,7 +127,9 @@ BY_SLUG = {topic.slug: topic for topic in TOPICS}
 # The parts in the order of the menu, for the card's line.
 PART_NAMES = (
     (profile_axes.QUOTES, _("Offertes")),
+    (profile_axes.HOURS, _("Uren")),
     (profile_axes.EXPENSES, _("Uitgaven")),
+    (profile_axes.MILEAGE, _("Kilometers")),
     (profile_axes.BANK, _("Bank")),
 )
 

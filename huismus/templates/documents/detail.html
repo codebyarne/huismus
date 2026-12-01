@@ -69,11 +69,12 @@ the live settings or contact.{% endcomment %}
                 <dt>{% translate "Factuurdatum" %}</dt><dd>{{ document.issue_date|date:"SHORT_DATE_FORMAT" }}</dd>
                 {% if document.delivery_date %}<dt>{% translate "Leverdatum" %}</dt><dd>{{ document.delivery_date|date:"SHORT_DATE_FORMAT" }}</dd>{% endif %}
                 {% if document.due_date and not is_credit %}<dt>{% translate "Vervaldatum" %}</dt><dd>{{ document.due_date|date:"SHORT_DATE_FORMAT" }}</dd>{% endif %}
+                {% if payment_link %}<dt>{% translate "Betaallink" %}</dt><dd style="overflow-wrap:anywhere">{{ payment_link }}</dd>{% endif %}
             </dl>
         </div>
         {% if document.intro_text %}<p style="margin-bottom:var(--s-5)">{{ document.intro_text|linebreaksbr }}</p>{% endif %}
         <table class="doc-table">
-            <thead><tr><th>{% translate "Omschrijving" %}</th><th class="r">{% translate "Aantal" %}</th><th class="r">{% translate "Prijs" %}</th><th class="r">{% translate "Btw" %}</th><th class="r">{% translate "Totaal" %}</th></tr></thead>
+            <thead><tr><th>{% translate "Omschrijving" %}</th><th class="r">{% translate "Aantal" %}</th><th class="r">{% if document.prices_include_vat %}{% translate "Prijs incl. btw" %}{% else %}{% translate "Prijs" %}{% endif %}</th><th class="r">{% translate "Btw" %}</th><th class="r">{% if document.prices_include_vat %}{% translate "Totaal incl. btw" %}{% else %}{% translate "Totaal" %}{% endif %}</th></tr></thead>
             <tbody>
                 {% for line in document.lines.all %}
                 <tr>
@@ -153,7 +154,7 @@ the live settings or contact.{% endcomment %}
                 <li>
                     <span class="list-icon is-ok"><svg class="i i-sm" aria-hidden="true"><use href="#check"></use></svg></span>
                     {% with bank=payment.bank_transaction %}
-                    <div class="grow"><strong class="num">{{ payment.amount_cents|money }}</strong><div class="small muted">{{ payment.paid_on|date:"SHORT_DATE_FORMAT" }}{% if payment.method %} · {{ payment.method }}{% endif %}{% if bank %} · {% blocktranslate with name=bank.counterparty_name|default:bank.description|truncatechars:60 %}uit bankafschrift: {{ name }}{% endblocktranslate %}{% endif %}{% if payment.note %} · {{ payment.note }}{% endif %}</div></div>
+                    <div class="grow"><strong class="num">{{ payment.amount_cents|money }}</strong><div class="small muted">{{ payment.paid_on|date:"SHORT_DATE_FORMAT" }}{% if payment.counts_as_private %} · <span data-prive>{% translate "Privé ontvangen" %}</span>{% elif payment.method %} · {{ payment.method }}{% endif %}{% if bank %} · {% blocktranslate with name=bank.counterparty_name|default:bank.description|truncatechars:60 %}uit bankafschrift: {{ name }}{% endblocktranslate %}{% endif %}{% if payment.note %} · {{ payment.note }}{% endif %}</div></div>
                     {% if bank.can_undo %}<form method="post" action="{% url 'bank:undo' bank.pk %}" style="position:relative;z-index:1">{% csrf_token %}<input type="hidden" name="terug" value="{{ request.get_full_path }}"><button type="submit" class="btn btn-ghost btn-sm">{% translate "Terugdraaien" %}</button></form>{% endif %}
                     {% endwith %}
                 </li>
@@ -172,6 +173,12 @@ the live settings or contact.{% endcomment %}
             <a class="file-item file-link" href="{% url 'documents:pdf_page' document.pk %}?versie=opnieuw"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#refresh"></use></svg></span><span><span class="f-name">{% translate "Opnieuw gegenereerd" %}</span><span class="f-meta">{% if document.reopened_at %}{% translate "Zoals hij nu is, na het bewerken" %}{% else %}{% translate "Ter controle, door Huismus gemaakt" %}{% endif %}</span></span><svg class="i" aria-hidden="true"><use href="#chevron-right"></use></svg></a>
             {% else %}
             <a class="file-item file-link" href="{% url 'documents:pdf_page' document.pk %}"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#file"></use></svg></span><span><span class="f-name">{{ document.get_kind_display }}-{{ document.number }}.pdf</span><span class="f-meta">A4 · {{ document.get_language_display }}</span></span><svg class="i" aria-hidden="true"><use href="#chevron-right"></use></svg></a>
+            {% endif %}
+            {% comment %}The e-invoice (#169, documents.ubl): a download, or the sentence why there is none.{% endcomment %}
+            {% if e_invoice_problem %}
+            <div class="file-item" id="e-factuur"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#file"></use></svg></span><span><span class="f-name">{{ document.get_kind_display }}-{{ document.number }}.xml</span><span class="f-meta">{{ e_invoice_problem }}</span></span></div>
+            {% else %}
+            <a class="file-item file-link" id="e-factuur" href="{% url 'documents:e_invoice' document.pk %}" hx-boost="false" download><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#file"></use></svg></span><span><span class="f-name">{{ document.get_kind_display }}-{{ document.number }}.xml</span><span class="f-meta">{% translate "E-factuur (UBL), voor het boekhoudpakket van je klant" %}</span></span><svg class="i" aria-hidden="true"><use href="#download"></use></svg></a>
             {% endif %}
         </section>
 
@@ -197,6 +204,7 @@ the live settings or contact.{% endcomment %}
             <p class="muted">{% blocktranslate with number=document.number %}Hij wordt weer een concept, met nummer {{ number }} en dezelfde datum. Pas aan wat nodig is en geef hem daarna opnieuw uit.{% endblocktranslate %}</p>
             {% endif %}
             {% if paid_cents %}<p class="muted">{% blocktranslate with amount=paid_cents|money %}Er is al {{ amount }} betaald. Die betaling blijft staan.{% endblocktranslate %}</p>{% endif %}
+            {% if filed_in %}<p class="muted">{% blocktranslate with name=filed_in %}Je deed al aangifte over {{ name }}. Pas je hem aan, dan klopt die aangifte niet meer.{% endblocktranslate %}</p>{% endif %}
             <p class="small muted">{% translate "Bedenk je je, dan zet Annuleren in de editor hem terug zoals je hem uitgaf." %}</p>
             {% if original_pdf %}<p class="small muted">{% if document.source == "csv" %}{% translate "De originele PDF blijft bewaard, maar klopt na het bewerken niet meer met de factuur." %}{% else %}{% translate "De originele PDF uit Moneybird blijft bewaard, maar klopt na het bewerken niet meer met de factuur." %}{% endif %}</p>{% endif %}
             {% else %}

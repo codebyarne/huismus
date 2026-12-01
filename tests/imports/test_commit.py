@@ -477,3 +477,18 @@ def test_an_imported_invoice_keeps_its_vat_per_rate_only_when_its_totals_add_up(
         assert sum(row.revenue_cents for row in rows) == document.subtotal_cents
         assert sum(row.tax_cents for row in rows) == document.tax_cents
     assert any(document.vat_rows.exists() for document in adding_up)
+
+
+def test_an_imported_invoice_never_gets_the_payment_link_from_the_settings():
+    # #375: the link in the settings is for new invoices. An invoice from
+    # the package you leave was issued without it (invariant 5).
+    from huismus.documents.payment_link import payment_link_for
+
+    settings = Settings.load()
+    settings.payment_link = "https://betaal.example/huismus-demo"
+    settings.save()
+    import_contacts(_parsed_2019_contacts(), commit=True)
+    parsed = _parsed_2019_invoices()
+    import_sales_invoices(parsed, {}, commit=True, write_attachments=False)
+    assert Document.objects.exists()
+    assert {payment_link_for(document) for document in Document.objects.all()} == {""}

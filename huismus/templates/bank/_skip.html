@@ -1,0 +1,1 @@
+{% load i18n %}{% comment %}Overslaan for a line that waits. Expects `line` and `here`.{% endcomment %}<form method="post" action="{% url 'bank:skip' line.pk %}">{% csrf_token %}<input type="hidden" name="terug" value="{{ here }}"><button type="submit" class="btn btn-ghost btn-sm">{% translate "Overslaan" %}</button></form>

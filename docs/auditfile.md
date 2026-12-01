@@ -115,7 +115,7 @@ Verplicht volgens het XSD, en wat Huismus erin zet:
 
 ## 3. Rekeningschema
 
-Een vast schema, met per rekening een code uit het Referentie GrootboekSchema
+Een vast schema, met per rekening een code uit het Referentie Grootboekschema
 (RGS). Bron: de definitieve versie
 [RGS 3.8](https://www.referentiegrootboekschema.nl/definitieve-versie-rgs-38),
 bestand `RGS 3.8-def.xlsx` (sha256
@@ -125,9 +125,15 @@ bestand `RGS 3.8-def.xlsx` (sha256
 
 | Rekening | Naam in Huismus | Soort | RGS-code | Omschrijving in RGS 3.8 |
 |---|---|---|---|---|
+| 0500 | Eigen vermogen | B | BEivKapOnd | Ondernemingsvermogen exclusief fiscale reserves fiscaal |
+| 0510 | Privé-opnamen | B | BEivKapPro | Privé-opnamen |
+| 0520 | Privé-stortingen | B | BEivKapPrs | Privé-stortingen |
+| 0590 | Resultaat lopend jaar | B | BEivOreRvh | Resultaat van het boekjaar |
 | 1100 | Debiteuren | B | BVorDebHad | Handelsdebiteuren nominaal |
 | 1200 | Bank | B | BLimBanRba | Rekening-courant bank |
+| 1201 en verder | Bank en de IBAN | B | BLimBanRba | Rekening-courant bank |
 | 1290 | Beginbalans, nog in te delen | B | BVorTusTov | Tussenrekeningen overig |
+| 1291 | Bankregels nog te verwerken | B | BVorTusTbt | Tussenrekeningen betalingen |
 | 1510 | Btw 1a hoog tarief | B | BSchBepBtwOla | 1a. Omzetbelasting leveringen/diensten belast met hoog tarief |
 | 1520 | Btw 1b laag tarief | B | BSchBepBtwOlv | 1b. Omzetbelasting leveringen/diensten belast met laag tarief |
 | 1530 | Btw 2a verlegd naar jou | B | BSchBepBtwOlw | 2a. Omzetbelasting leveringen/diensten waarbij de omzetbelasting naar u is verlegd |
@@ -135,19 +141,28 @@ bestand `RGS 3.8-def.xlsx` (sha256
 | 1550 | Btw 4b uit landen binnen de EU | B | BSchBepBtwOlu | 4b. Omzetbelasting leveringen/diensten uit landen binnen EU |
 | 1560 | Voorbelasting | B | BSchBepBtwVoo | 5b. Voorbelasting |
 | 1590 | Btw, niet in een rubriek | B | BSchBepBtwOvm | Overige mutaties omzetbelasting |
+| 1600 | Crediteuren | B | BSchCreHac | Handelscrediteuren nominaal |
 | 8010 | Omzet 1a hoog tarief | P | WOmzNodOdh | 1a. Netto-omzet uit verleende diensten belast met hoog tarief |
 | 8020 | Omzet 1b laag tarief | P | WOmzNodOdl | 1b. Netto-omzet uit verleende diensten belast met laag tarief |
 | 8050 | Omzet 1e 0% of niet bij jou belast | P | WOmzNodOdg | 1e. Netto-omzet uit verleende diensten belast met 0% of niet bij u belast |
 | 8080 | Omzet 3b binnen de EU | P | WOmzNodOdi | 3b. Netto-omzet uit verleende diensten naar landen binnen de EU |
 | 8090 | Omzet, niet in een rubriek | P | WOmzNoo | Overige netto-omzet |
-| 4001 en verder | de naam van de uitgavencategorie | P | WBedAlkOal | Algemene kosten |
+| 40001 en verder | de naam van de uitgavencategorie | P | de soort kosten van de categorie | zie `docs/rgs.md`, sectie 6 |
 | 4999 | Kosten zonder categorie | P | WBedAlkOal | Algemene kosten |
 
 Soort: B = balans, P = winst en verlies (`accTp`). Elke uitgavencategorie
-krijgt een eigen rekening, in de volgorde van de lijst. Categorieën zijn
-namen die de gebruiker kiest; een RGS-code per naam zou een gok zijn, dus
-krijgen ze allemaal "Algemene kosten" en deelt de boekhouder in
-(product-owner-agent 2026-11-23).
+krijgt een eigen rekening, in de volgorde van de lijst. Het nummer komt van de
+categorie zelf (4, dan het nummer van de categorie in vier cijfers), zodat het
+over de jaren gelijk blijft (`docs/rgs.md`, sectie 3). Vóór het grootboek waren het
+4001, 4002 en verder, op volgorde van de lijst: een eerdere auditfile heeft dus
+andere nummers voor dezelfde categorie.
+Het rekeningschema is dat van het grootboek (`huismus/ledger/`, issue #397);
+eigen vermogen, privé-opnamen, privé-stortingen, resultaat lopend jaar en
+crediteuren staan erin, nog zonder boekingen (`docs/rgs.md`). De RGS-code van een
+categorie kies je zelf uit een vaste lijst ("Soort kosten"); kies je niets, dan
+stelt Huismus er een voor bij de naam (`docs/rgs.md`, sectie 6; product-owner-agent
+2026-11-29, dat verving "allemaal Algemene kosten" van 2026-11-23). "Kosten zonder
+categorie" blijft Algemene kosten.
 
 Welke omzet en btw in welke rubriek vallen, volgt het btw-aangifterapport
 (`huismus/reports/vat_return.py`, bron `docs/belastingregels.md`, "Rubrieken
@@ -159,7 +174,8 @@ en "Btw, niet in een rubriek".
 ## 4. Wat Huismus boekt
 
 Huismus slaat geen boekingen op. Bij elke export leidt hij ze af uit wat vastligt
-(product-owner-agent 2026-11-13). Bedragen komen uit de opgeslagen totalen en
+(product-owner-agent 2026-11-13), in het grootboek (`huismus/ledger/journal.py`,
+issue #397), waar ook de winst-en-verliesrekening uit leest. Bedragen komen uit de opgeslagen totalen en
 de opgeslagen btw per tarief van een uitgegeven document (harde regel 4), en
 uit de bedragen van een uitgave zoals de gebruiker ze invoerde (harde regel 7).
 
@@ -167,8 +183,18 @@ uit de bedragen van een uitgave zoals de gebruiker ze invoerde (harde regel 7).
 |---|---|---|---|
 | Verkoop (`VK`) | factuur, op de factuurdatum | Debiteuren: totaal incl. btw | Omzet en btw per rubriek |
 | Verkoop (`VK`) | creditnota | andersom | |
-| Bank (`BNK`) | betaling, op de betaaldatum | Bank | Debiteuren |
-| Inkoop (`IK`) | uitgave, op de datum van de uitgave | Kosten per categorie, voorbelasting | Bank: het bruto bedrag |
+| Bank (`BNK`) | betaling, op de betaaldatum | Bank, of "Bankregels nog te verwerken" als hij van een bankregel komt | Debiteuren |
+| Inkoop (`IK`) | uitgave, op de datum van de uitgave | Kosten per categorie, voorbelasting | Bank, of "Bankregels nog te verwerken" als hij van een bankregel komt: het bruto bedrag |
+| Bank (`BNK`) | bankregel van een afschrift, op de boekdatum | Bank van die IBAN (bij geld erin) | "Bankregels nog te verwerken" (andersom bij geld eruit) |
+| Bank (`BNK`) | beginsaldo van het eerste afschrift van een IBAN, op de begindatum | Bank van die IBAN | "Beginbalans, nog in te delen" |
+
+Zo staat elke regel van een afschrift precies één keer op de bank van zijn
+IBAN, en is die rekening het saldo van het afschrift (#397, deel 3).
+"Bankregels nog te verwerken" loopt op nul voor een regel waarvan Huismus de
+betaling of uitgave kent; wat er overblijft, is een regel die nog niemand boekte
+(overgeslagen of niet herkend, vaak privé: #160) of het verschil tussen een
+uitgave en zijn bankregel. Een betaling of uitgave zonder bankregel staat op
+"Bank" zonder IBAN.
 
 Bij een uitgave met btw verlegd (2a, 4a, 4b) boekt Huismus de btw twee keer,
 zoals het btw-aangifterapport hem telt: als voorbelasting (debet) en als af te
@@ -198,14 +224,16 @@ net als in `klanten.csv`. De omschrijving van een boeking noemt de klant zoals
 op het document (de snapshot).
 
 De openingsbalans op 1 januari: per klant wat er openstond, uit alle facturen,
-creditnota's en betalingen van vóór dat jaar, op Debiteuren, tegenover
-"Beginbalans, nog in te delen". Het totaal is het eindsaldo van Debiteuren in
-de auditfile van het jaar ervoor.
+creditnota's en betalingen van vóór dat jaar, op Debiteuren; de bank van elke
+IBAN en "Bankregels nog te verwerken" zoals ze eindigden op 31 december ervoor;
+alles tegenover "Beginbalans, nog in te delen". Het totaal van Debiteuren is
+het eindsaldo van Debiteuren in de auditfile van het jaar ervoor.
 
 ## 5. Wat er niet in staat
 
-Banksaldo, eigen vermogen, privé-opnames en -stortingen, investeringen en
-afschrijving: Huismus kent ze niet (`huismus-intern/besluiten.md`,
-2026-11-13). Huismus weet ook niet of je een uitgave privé betaalde; elke
-uitgave staat tegenover Bank. Een echte beginstand komt met #126, investeringen
+Eigen vermogen, privé-opnames en -stortingen, investeringen en afschrijving:
+Huismus kent ze nog niet (`huismus-intern/besluiten.md`, 2026-11-13). Het
+banksaldo staat er wel in voor elke rekening waarvan je afschriften inlas (#397);
+zonder afschriften niet. Huismus weet ook niet of je een uitgave privé betaalde;
+een uitgave zonder bankregel staat tegenover Bank. Een echte beginstand komt met #126, investeringen
 met #124.

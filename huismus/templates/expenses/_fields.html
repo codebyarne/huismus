@@ -17,8 +17,10 @@ their sum, computed when saving (huismus/expenses/lines.py).{% endcomment %}
     <template data-formset-empty="lines">{% include "expenses/_line_form.html" with line_form=formset.empty_form %}</template>
     <div class="row">
         <button type="submit" name="regel_toevoegen" value="1" class="btn btn-ghost btn-sm" data-formset-add="lines"><svg class="i i-sm" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Regel toevoegen" %}</button>
-        {% if expense %}<span class="spacer"></span><span>{% translate "Totaal" %} <strong class="amount">{{ expense.amount_cents|money }}</strong></span>{% endif %}
+        {% if expense and not form.is_bound %}<span class="spacer"></span><span>{% translate "Totaal" %} <strong class="amount">{{ expense.amount_cents|money }}</strong></span>{% endif %}
     </div>
 </div>
 {% comment %}Without the KOR the VAT counts (SPEC.md M21): no "ter info" then (#96).{% endcomment %}
 <div class="kor-note"><svg class="i" aria-hidden="true"><use href="#info"></use></svg><span>{% if "vat_rate" in formset.empty_form.fields %}{% translate "Vul het bruto bedrag in: wat je echt betaald hebt. Btw: zoals op het bonnetje. Staat er geen btw op, vul dan 0 in en kies 0% of geen btw." %}{% else %}{% translate "Vul het bruto bedrag in: wat je echt betaald hebt. Het btw-bedrag is alleen ter informatie en telt nergens mee." %}{% endif %}</span></div>
+{% comment %}How you paid, last before saving (#160, design ronde-160-prive-deel-2). Not there for an expense on a bank line.{% endcomment %}
+{% if form.paid_privately %}{% field form.paid_privately %}{% endif %}

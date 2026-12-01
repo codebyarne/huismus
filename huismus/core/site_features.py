@@ -63,11 +63,17 @@ FEATURES = (
                 _("Bij een factuur die te laat is, met de factuur als bijlage."),
             ),
             Feature(_("Periodieke facturen"), _("Zoals elke maand dezelfde."), "facturen"),
-            _later(_("Uren bijhouden"), _("En daar een factuur van maken.")),
-            _later(_("Artikelen"), _("Vaste regels met prijs en btw-tarief.")),
-            _later(
+            Feature(_("Uren bijhouden"), _("En daar een factuur van maken."), "uren"),
+            Feature(_("Artikelen"), _("Vaste regels met prijs en btw-tarief."), "facturen"),
+            Feature(
                 _("E-factuur als bijlage"),
                 _("Een factuur die het boekhoudpakket van je klant kan inlezen."),
+                "facturen",
+            ),
+            Feature(
+                _("Een betaallink op je factuur"),
+                _("Je klant scant de QR-code en betaalt."),
+                "facturen",
             ),
         ),
     ),
@@ -90,7 +96,7 @@ FEATURES = (
                 "bonnetjes",
             ),
             Feature(_("Categorieën"), _("Je deelt je kosten in zoals jij dat wilt.")),
-            _later(_("Kilometers"), _("Je ritten bij je administratie.")),
+            Feature(_("Kilometers"), _("Je ritten bij je administratie."), "kilometers"),
             _later(_("Investeringen en afschrijving")),
         ),
     ),
@@ -135,7 +141,7 @@ FEATURES = (
                 ),
                 "bankafschrift",
             ),
-            _later(_("Winst-en-verliesrekening"), _("Per jaar.")),
+            Feature(_("Winst-en-verliesrekening"), _("Per jaar."), "boekhouder"),
         ),
     ),
     (
@@ -163,7 +169,7 @@ FEATURES = (
                 _("Importeren uit andere pakketten en uit Excel"),
                 _(
                     "Met het sjabloon, en een handleiding voor Rompslomp, Tellow, "
-                    "e-Boekhouden.nl, Jortt en Excel."
+                    "e-Boekhouden.nl, Jortt, Exact Online, SnelStart, MoneyMonk en Excel."
                 ),
                 "overstappen",
             ),
@@ -207,19 +213,12 @@ FEATURES = (
                 ),
                 "ai-assistenten",
             ),
-            _later(
-                _("Huismus op je telefoon via je eigen wifi"),
-                _("Ook als Huismus op je Mac of pc staat."),
-            ),
         ),
     ),
 )
 
 # Nothing is decided about these (SPEC.md section 1), so they are not "Later".
-MAYBE = (
-    Feature(_("Een betaallink op je factuur")),
-    Feature(_("Een koppeling met je bank")),
-)
+MAYBE = (Feature(_("Een koppeling met je bank")),)
 
 NEVER = (
     Feature(_("Salarissen")),

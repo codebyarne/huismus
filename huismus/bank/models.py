@@ -62,6 +62,11 @@ class BankTransaction(TimestampedModel):
         PROPOSED = "proposed", _("voorstel")
         OPEN = "open", _("open")
         SKIPPED = "skipped", _("overgeslagen")
+        # The user says it is private money (#160): a private withdrawal
+        # (money out) or deposit (money in), booked in the ledger. Only from
+        # PROPOSED, OPEN or SKIPPED (reading.mark_private); undo makes it
+        # OPEN again. Booking on an invoice or expense refuses it.
+        PRIVATE = "private", _("privé")
 
     statement = models.ForeignKey(
         BankStatement,
@@ -138,8 +143,64 @@ class BankTransaction(TimestampedModel):
         return abs(self.amount_cents)
 
     @property
+    def is_private(self) -> bool:
+        return self.state == self.State.PRIVATE
+
+    @property
     def can_undo(self) -> bool:
         """Booked from this line, by Huismus or by the user: a payment that
         was there before the statement is never taken back."""
+        if self.is_private:
+            return True
         linked = self.payment_id is not None or self.expense_id is not None
         return linked and self.state in (self.State.BOOKED, self.State.CONFIRMED)
+
+
+class BankBalance(TimestampedModel):
+    """The opening and closing balance one statement states (#159), as the
+    bank gives them: Huismus never adds lines up to get a balance. The
+    same statement from another or an overlapping file is one row. What
+    Huismus does with them is in balances.py."""
+
+    account_iban = models.CharField(_("rekening"), max_length=34)
+    opening_on = models.DateField(_("datum beginsaldo"))
+    opening_cents = models.BigIntegerField(_("beginsaldo (cent)"))
+    closing_on = models.DateField(_("datum eindsaldo"))
+    closing_cents = models.BigIntegerField(_("eindsaldo (cent)"))
+
+    class Meta:
+        verbose_name = _("banksaldo")
+        verbose_name_plural = _("banksaldi")
+        ordering = ["account_iban", "closing_on", "pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=[
+                    "account_iban",
+                    "opening_on",
+                    "opening_cents",
+                    "closing_on",
+                    "closing_cents",
+                ],
+                name="bank_balance_once",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.account_iban} {self.closing_on} {self.closing_cents}"
+
+
+class PrivateAccount(TimestampedModel):
+    """A bank account the user marked private (#160, part 3): mostly private
+    money, now and then something for the business. Huismus shows only its
+    lines that fit an invoice or expense; the rest stays out of the books.
+    Everything follows from this row (bank.private_accounts): adding or
+    removing it changes no stored line."""
+
+    iban = models.CharField(_("rekening"), max_length=34, unique=True)
+
+    class Meta:
+        verbose_name = _("privérekening")
+        verbose_name_plural = _("privérekeningen")
+
+    def __str__(self):
+        return self.iban

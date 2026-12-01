@@ -26,6 +26,12 @@ its own date. All customers are always included, archived ones too.
 - **contact-persons.csv**: the contact persons at your customers.
 - **expenses.csv** and **expense-lines.csv**: your expenses, and the
   category per line.
+- **hours.csv**: your hours, with the customer, the rate and the amount.
+  Only if you have hours in that period.
+- **mileage.csv**: your trips, with from, to, purpose and kilometres. Only
+  if you have trips in that period.
+- **vat-returns.csv**: the amounts Huismus recorded when you said you filed
+  a return, per period and box. Only if you recorded a return.
 - **pdf/invoices**, **pdf/credit-notes** and **pdf/quotes**: every PDF,
   named after its number. It's the same PDF **Download** gives you. For an
   invoice from Moneybird, that's the original PDF.
@@ -58,16 +64,23 @@ It holds your customers, your invoices and credit notes, the payments and
 your expenses, booked on a fixed chart of accounts. Revenue and costs are
 the same as on the year overview. If you charge VAT, the VAT per box is the
 same as on the VAT return report. Each expense category gets an account of
-its own, with the category's name.
+its own, with the category's name, a fixed number and the type of cost you
+chose for it (see [Categories](uitgaven.en.md#categories)).
 
 What isn't in it, because Huismus doesn't keep track of it:
 
-- your bank balance, your equity and what you took out or put in privately;
-- investments and depreciation;
-- whether you paid an expense privately: every expense is set against the
-  bank.
+- your equity, and cash you took out privately or put into the business;
+- investments and depreciation.
 
-At the start of the year there's only what customers still owed you then.
+Did you import bank statements? Then each account is in it with its balance,
+as on the statement. A bank line you skipped or Huismus didn't recognise is on
+**Bank lines still to process**. A bank line you called **Private** is on
+**Private withdrawals** or **Private deposits**. An expense you paid privately
+is on **Private deposits**; a payment you received privately, on **Private
+withdrawals**.
+
+At the start of the year there's only what customers still owed you then, and
+your bank balance.
 The amount against it is on **Opening balance, to be allocated**; your
 accountant allocates it. Entering a real
 opening position comes later.

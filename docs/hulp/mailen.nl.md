@@ -1,8 +1,9 @@
 # Mailen
 
 Je mailt een factuur, creditnota of offerte rechtstreeks vanuit Huismus, met
-de pdf als bijlage. Dat kan zodra de factuur of creditnota is uitgegeven, of
-de offerte verzonden. Is een factuur te laat, dan stuur je ook een
+de pdf als bijlage. Bij een factuur of creditnota gaat ook de
+e-factuur mee. Dat kan zodra de factuur of
+creditnota is uitgegeven, of de offerte verzonden. Is een factuur te laat, dan stuur je ook een
 herinnering, met de factuur als bijlage. De mail gaat via je eigen Gmail of via de mailserver
 van je eigen domein. Er zit geen andere dienst tussen.
 
@@ -93,6 +94,7 @@ Met invulplekken zet Huismus de gegevens van het document in de tekst:
 | `{naam}` | de voornaam van de klant, of anders de naam van de klant |
 | `{bedrijf}` | de naam van je bedrijf |
 | `{vervaldatum}` | alleen bij een factuur en een herinnering: de vervaldatum |
+| `{betaallink}` | alleen bij een factuur en een herinnering: je betaallink. Zonder link valt de regel weg |
 | `{openstaand}` | alleen bij een herinnering: wat er nog openstaat |
 | `{geldig_tot}` | alleen bij een offerte: tot wanneer hij geldig is |
 

@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
+import json
 from urllib.parse import urlencode
 
 from django.contrib import messages
@@ -17,7 +18,10 @@ from huismus.business.models import Settings
 from huismus.contacts.models import Contact
 from huismus.core.sorting import chosen_sort, sort_headers, sorted_rows
 from huismus.core.templatetags.money import euros
+from huismus.reports import filing
 
+from . import ubl
+from .articles import add_article_line, line_values
 from .detail import contact_changed_since_issue, timeline_events
 from .drafts import (
     copy_document,
@@ -26,10 +30,11 @@ from .drafts import (
     delete_draft,
     document_form,
     line_formset,
+    moved_line,
     peek_number_for,
     save_draft,
 )
-from .editing import preview_totals
+from .editing import lines_in_order, preview_totals
 from .forms import (
     MailForm,
     PaymentForm,
@@ -50,11 +55,15 @@ from .listing import (
 )
 from .mailing import (
     MAILABLE_STATUSES,
+    attachment,
     default_message,
     default_recipients,
+    e_invoice_attachment,
     send_document,
 )
-from .models import Document, RecurringInvoice
+from .mailing import offers_e_invoice as offers_e_invoice_for
+from .models import Article, Document, RecurringInvoice
+from .payment_link import payment_link_for
 from .payments import record_payment
 from .pdf import render_pdf
 from .preview import render_preview_pdf
@@ -146,6 +155,7 @@ def document_list(request):
             "years": years,
             "has_any": Document.objects.filter(kind__in=["invoice", "credit_note"]).exists(),
             "has_recurring": RecurringInvoice.objects.exists(),
+            "has_articles": Article.objects.exists(),
             "sort": sort_headers(
                 sort, INVOICE_SORT_KEYS, lambda value: list_url(sorteer=value), own_order="status"
             ),
@@ -169,12 +179,24 @@ def document_delete(request, pk, kind="invoice"):
     return redirect("quotes:list" if kind == "quote" else "documents:list")
 
 
+def _chosen_prices_include_vat(form, document) -> bool:
+    """ "Prijzen inclusief btw" as the editor shows it now (#362): as ticked
+    in a posted form, as the form starts otherwise (the document's, or the
+    setting for a new one), and the document's own when the form doesn't
+    offer the choice (documents.forms.DocumentForm)."""
+    if "prices_include_vat" not in form.fields:
+        return document.prices_include_vat
+    if form.is_bound:
+        form.is_valid()
+        return bool(form.cleaned_data.get("prices_include_vat"))
+    return bool(form["prices_include_vat"].value())
+
+
 def _editor_context(document, form, formset):
     """Everything the draft editor shows besides the form itself: the live
     totals (documents.editing.preview_totals), the customer's address, and
     the issue dialog's summary with the number the document would get."""
     settings = Settings.load()
-    totals, line_totals = preview_totals(formset)
     if form.is_bound:
         # cleaned_data also holds the valid fields of a form with errors
         # elsewhere, so the address stays right while one field is wrong.
@@ -184,6 +206,8 @@ def _editor_context(document, form, formset):
     else:
         contact = document.contact if document.pk else form.initial.get("contact")
         issue_date = document.issue_date or form.initial.get("issue_date")
+    prices_include_vat = _chosen_prices_include_vat(form, document)
+    totals, line_totals = preview_totals(formset, prices_include_vat=prices_include_vat)
     # The T.a.v. line: as typed, as saved, or the new customer's own.
     if form.is_bound:
         attention = form.cleaned_data.get("attention", "")
@@ -251,8 +275,12 @@ def _editor_context(document, form, formset):
         else None,
         "form": form,
         "formset": formset,
+        "line_forms": lines_in_order(formset),
         "totals": totals,
         "line_totals": line_totals,
+        "prices_include_vat": prices_include_vat,
+        # Only for who charges VAT, or a document that has it on (forms.py).
+        "show_prices_include_vat": "prices_include_vat" in form.fields,
         "contact": contact,
         "attention": attention_context,
         "settings": settings,
@@ -265,7 +293,73 @@ def _editor_context(document, form, formset):
         "kor_crossed": kor_crossed,
         # A sent quote's history, mails included (SPEC.md M10).
         "timeline": timeline_events(document) if is_quote and document.number else None,
+        "articles": _article_choices(document, settings),
+        # A date in a period whose VAT return the user recorded (#377).
+        "filed_in": _filed_in(
+            document,
+            issue_date=issue_date,
+            delivery_date=form.cleaned_data.get("delivery_date") if form.is_bound else None,
+        ),
     }
+
+
+def _filed_in(document, **dates) -> str:
+    """The period of the recorded VAT return the document falls in, as
+    the editor and "Toch bewerken" name it, or ""."""
+    found = filing.document_filing(document, **dates)
+    return filing.filing_name(found, today=timezone.localdate()) if found else ""
+
+
+def _article_choices(document, settings):
+    """The articles the editor offers (#167), each with the line it makes
+    in this document (documents.articles), for the editor's JS to copy:
+    with prices without VAT and including VAT (#362), as the checkbox may
+    change before the pick. A credit note corrects an invoice: no articles
+    there."""
+    if document.kind == "credit_note":
+        return []
+    return [
+        {
+            "article": article,
+            "line": json.dumps(line_values(article, document, settings)),
+            "line_incl": json.dumps(
+                line_values(article, document, settings, prices_include_vat=True)
+            ),
+        }
+        for article in Article.objects.all()
+    ]
+
+
+def _with_article(request, document):
+    """ "Artikel toevoegen" without JS: the editor again, unsaved, with one
+    more line made from the chosen article. None when no article was chosen,
+    so the button then saves like the others."""
+    if request.POST.get("actie") != "artikel" or document.kind == "credit_note":
+        return None
+    chosen = request.POST.get("artikel", "")
+    article = Article.objects.filter(pk=chosen).first() if chosen.isdigit() else None
+    if article is None:
+        return None
+    prices_include_vat = _chosen_prices_include_vat(document_form(document, request.POST), document)
+    data = add_article_line(
+        request.POST, article, document, Settings.load(), prices_include_vat=prices_include_vat
+    )
+    form = document_form(document, data)
+    formset = line_formset(document, data)
+    return render(request, "documents/edit.html", _editor_context(document, form, formset))
+
+
+def _with_moved_line(request, document):
+    """An arrow next to a line without JS (issue #428): the editor again,
+    unsaved, with that line a place up or down. An arrow that names no line
+    (a tampered form) shows the editor again unchanged: nothing is lost.
+    None when no arrow was pressed, so saving goes on as usual."""
+    if "verplaats" not in request.POST:
+        return None
+    data = moved_line(request.POST, request.POST["verplaats"]) or request.POST
+    form = document_form(document, data)
+    formset = line_formset(document, data)
+    return render(request, "documents/edit.html", _editor_context(document, form, formset))
 
 
 def _edit_url(document):
@@ -300,6 +394,10 @@ def _new_document(request, kind):
     settings = Settings.load()
     document = Document(kind=kind, status="draft")
     if request.method == "POST":
+        if (response := _with_article(request, document)) is not None:
+            return response
+        if (response := _with_moved_line(request, document)) is not None:
+            return response
         form = document_form(document, request.POST)
         formset = line_formset(document, request.POST)
         if form.is_valid() and formset.is_valid():
@@ -311,6 +409,7 @@ def _new_document(request, kind):
                 "issue_date": timezone.localdate(),
                 "language": settings.default_language,
                 "footer_text": settings.default_footer_text,
+                "prices_include_vat": settings.default_prices_include_vat,
                 # ?contact=<pk>: back from "Nieuw contact" (contacts.views
                 # ._back_to_invoice) with the new customer chosen.
                 "contact": Contact.objects.filter(pk=_int_param(request, "contact", None)).first(),
@@ -383,6 +482,10 @@ def document_edit(request, pk):
 
 def _edit_document(request, document):
     if request.method == "POST":
+        if (response := _with_article(request, document)) is not None:
+            return response
+        if (response := _with_moved_line(request, document)) is not None:
+            return response
         form = document_form(document, request.POST)
         formset = line_formset(document, request.POST)
         if form.is_valid() and formset.is_valid():
@@ -493,10 +596,13 @@ def _detail_context(document):
         "original_pdf": document.attachments.filter(kind="original_pdf").first(),
         # The file the PDF button downloads, the same one Mailen sends.
         "primary_pdf": document.primary_original_pdf(),
+        # The e-invoice under the PDF (#169), or the sentence why there is none.
+        "e_invoice_problem": ubl.problem(document),
         "payment_form": None,
         "is_credit": document.kind == "credit_note",
         # documents.reopening refuses an invoice with an issued credit note;
         # the dialog says so instead of offering a button that fails.
+        "filed_in": _filed_in(document),
         "can_reopen": not Document.objects.filter(
             kind="credit_note", status="issued", related_document=document
         ).exists(),
@@ -533,6 +639,8 @@ def _detail_context(document):
             "paid_cents": invoice.paid_cents,
             "credited_cents": invoice.credited_cents,
             "outstanding_cents": outstanding,
+            # Your own payment link, as on the PDF (#375).
+            "payment_link": payment_link_for(invoice),
             "settled_percent": settled_percent,
             "payments": invoice.payments.select_related("bank_transaction"),
             "credit_notes": Document.objects.filter(
@@ -545,10 +653,11 @@ def _detail_context(document):
             .order_by("-sent_at")
             .first(),
             "payment_form": PaymentForm(
+                on_page=True,
                 initial={
                     "paid_on": timezone.localdate(),
                     "amount_cents": max(outstanding, 0),
-                }
+                },
             ),
         }
     )
@@ -583,7 +692,7 @@ def document_copy(request, pk, kind="invoice"):
 def payment_create(request, pk):
     document = get_object_or_404(Document, pk=pk, kind="invoice", status="issued")
     if request.method == "POST":
-        form = PaymentForm(request.POST)
+        form = PaymentForm(request.POST, on_page=True)
         if form.is_valid():
             record_payment(document, form)
             messages.success(request, _("Betaling geregistreerd."))
@@ -694,13 +803,18 @@ def document_reminder(request, pk):
 
 def _mail_page(request, document, *, reminder):
     business = Settings.load()
+    # The e-invoice (#169): a tick when there is one, else the sentence why
+    # (not for a reminder or a quote: documents.mailing.offers_e_invoice).
+    offers_e_invoice = offers_e_invoice_for(document, reminder=reminder)
+    e_invoice_name = ubl.filename(document) if offers_e_invoice else ""
+    e_invoice_problem = ubl.problem(document) if not reminder and ubl.applies(document) else None
     configured = smtp.is_configured(business)
     # Set up, but no password here: a backup restored on another computer
     # (#250). That one says what is missing, not "not set up".
     password_missing = smtp.password_is_missing(business)
     failed = None
     if request.method == "POST":
-        form = MailForm(request.POST)
+        form = MailForm(request.POST, e_invoice_name=e_invoice_name)
         if password_missing:
             messages.error(
                 request, _("Je mailwachtwoord ontbreekt. Vul het in bij Instellingen → Mailen.")
@@ -715,6 +829,7 @@ def _mail_page(request, document, *, reminder):
                 body=form.cleaned_data["body"],
                 bcc_self=form.cleaned_data["bcc_self"],
                 reminder=reminder,
+                e_invoice=form.cleaned_data.get("e_invoice", False),
             )
             if log.succeeded:
                 if reminder:
@@ -727,7 +842,13 @@ def _mail_page(request, document, *, reminder):
     else:
         subject, body = default_message(document, reminder=reminder)
         form = MailForm(
-            initial={"to": default_recipients(document), "subject": subject, "body": body}
+            initial={
+                "to": default_recipients(document),
+                "subject": subject,
+                "body": body,
+                "e_invoice": True,
+            },
+            e_invoice_name=e_invoice_name,
         )
     return render(
         request,
@@ -741,8 +862,23 @@ def _mail_page(request, document, *, reminder):
             "failed": failed,
             "back_url": _edit_url(document),
             "attachment_name": f"{document.number}.pdf",
+            "e_invoice_problem": e_invoice_problem,
         },
     )
+
+
+@login_required
+def document_e_invoice(request, pk):
+    """The e-invoice of an issued invoice or credit note (#169), with the
+    PDF that Mailen sends inside, as a download: the phone and the desktop
+    apps save it instead of showing XML."""
+    document = get_object_or_404(Document, pk=pk, kind__in=["invoice", "credit_note"])
+    if not offers_e_invoice_for(document):
+        raise Http404
+    name, content = e_invoice_attachment(document, attachment(document))
+    response = HttpResponse(content, content_type="application/xml")
+    response["Content-Disposition"] = f'attachment; filename="{name}"'
+    return response
 
 
 @login_required
@@ -793,6 +929,7 @@ def quote_list(request):
             "tab": tab,
             "query": query,
             "has_any": Document.objects.filter(kind="quote").exists(),
+            "has_articles": Article.objects.exists(),
             "sort": sort_headers(sort, QUOTE_SORT_KEYS, lambda value: list_url(sorteer=value)),
             "sorted_by": sort,
         },

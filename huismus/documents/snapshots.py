@@ -35,6 +35,11 @@ def business_snapshot(settings: Settings) -> dict:
         "email": settings.email,
         "phone": settings.phone,
         "website": settings.website,
+        # The link on every invoice (#375); documents.payment_link.
+        "payment_link": settings.payment_link,
+        # The QR code with IBAN and amount is on invoices issued from #375
+        # on; one issued before keeps its PDF (documents.payment_link).
+        "epc_qr": True,
         "logo_base64": None,
         "logo_content_type": None,
     }
@@ -49,6 +54,14 @@ def business_snapshot(settings: Settings) -> dict:
             snapshot["logo_base64"] = base64.b64encode(logo_file.read()).decode("ascii")
         snapshot["logo_content_type"] = CONTENT_TYPES.get(extension)
     return snapshot
+
+
+def imported_business_snapshot(settings: Settings) -> dict:
+    """The business snapshot of a document that came in through an import:
+    it was issued in another package, so without the payment link that is
+    in the settings now and without the QR code with IBAN and amount (#375,
+    invariant 5)."""
+    return {**business_snapshot(settings), "payment_link": "", "epc_qr": False}
 
 
 def contact_snapshot(contact) -> dict:

@@ -5,6 +5,50 @@ wat je er nu mee kunt. De nieuwste staat bovenaan.
 
 Na een nieuwe versie wijst een melding op het overzicht je hierheen.
 
+## 0.2.0, 30 november 2026
+
+- **Uren bijhouden.** Houd bij hoeveel uur je voor een klant werkt, en
+  tegen welk tarief. Aan het eind van de maand klik je op **Factuur
+  maken…**: je uren staan dan op een conceptfactuur. Zet Uren aan bij
+  **Instellingen › Menu**. Zie [Uren](uren.nl.md).
+- **Kilometers.** Houd je zakelijke ritten bij: van waar naar waar, waarom
+  en hoeveel kilometer. Het jaaroverzicht toont het totaal en wat je per
+  kilometer mag aftrekken. Zet Kilometers aan bij **Instellingen › Menu**.
+  Zie [Kilometers](kilometers.nl.md).
+- **Artikelen.** Gebruik je dezelfde regel vaak, zoals een uur advies?
+  Bewaar hem als artikel en kies hem in een factuur of offerte bij
+  **Artikel toevoegen**. Zie [Facturen](facturen.nl.md#artikelen).
+- **Prijzen inclusief btw.** Noem je je klant een prijs met btw erin? Zet
+  **Prijzen inclusief btw** aan: het totaal is dan precies wat je invult.
+  Zie [Facturen](facturen.nl.md#prijzen-inclusief-btw).
+- **Je klant betaalt met een QR-code.** Staat je IBAN in je instellingen,
+  dan staat er een QR-code op elke nieuwe factuur. Scant je klant hem met de
+  bankapp, dan staan bedrag, IBAN en factuurnummer al ingevuld. Heb je een
+  betaallink van je bank of betaalapp, vul die dan in bij **Instellingen →
+  Facturen en nummering**: hij komt op de factuur en in de mail. Zie
+  [Facturen](facturen.nl.md#een-betaallink-op-de-factuur).
+- **E-factuur.** Bij elke factuur en creditnota maakt Huismus ook een
+  e-factuur, die het boekhoudpakket van je klant zelf inleest. Hij gaat mee
+  als tweede bijlage in je mail. Zie [Facturen](facturen.nl.md#e-factuur).
+- **Btw-aangifte vastleggen.** Deed je aangifte, klik dan op **Ik heb
+  aangifte gedaan**. Verander je daarna iets in die periode, dan zegt Huismus
+  het voordat je opslaat, en zie je het verschil. Zie
+  [Kleineondernemersregeling (KOR) en btw](kor-en-btw.nl.md#aangifte-gedaan).
+- **Opgaaf ICP.** Factureer je diensten aan ondernemers in een ander EU-land,
+  dan staat onder **Rapporten** nu **Opgaaf ICP**: per btw-nummer het
+  totaal, klaar om over te nemen. Zie [Btw](kor-en-btw.nl.md#opgaaf-icp).
+- **Winst-en-verliesrekening.** Onder **Rapporten → Winst en verlies** zie je
+  per jaar je omzet, je kosten per categorie en je winst, als pdf of CSV
+  voor je boekhouder. Zie [Voor je boekhouder](boekhouder.nl.md).
+- **Soort kosten bij een categorie.** Bij **Bewerken** van een categorie
+  kies je de soort kosten. Huismus stelt er een voor. Je boekhouder ziet hem
+  in de auditfile. Zie [Uitgaven](uitgaven.nl.md#categorieen).
+- **Je saldo op Bank.** Bovenaan **Bank** staat het saldo van je laatste
+  afschrift, per rekening. Mist er een afschrift, dan zegt Huismus tussen
+  welke dagen. Zie [Bankafschrift inlezen](bankafschrift.nl.md#je-saldo).
+- **Overstappen uit Exact Online, SnelStart en MoneyMonk.** Voor elk staat
+  een handleiding klaar. Zie [Overstappen](overstappen.nl.md).
+
 ## 0.1.8, 25 november 2026
 
 - **Periodieke facturen.** Stuur je dezelfde factuur elke maand, elk kwartaal

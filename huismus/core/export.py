@@ -5,7 +5,9 @@ read without Huismus. A backup is for putting Huismus back; this is for the
 accountant, and for keeping invoices readable anywhere else.
 
 In the ZIP: a CSV each for invoices and credit notes, quotes, their lines,
-customers, their contact persons, expenses and expense lines (core.csv_files), the
+customers, their contact persons, expenses and expense lines, and hours and
+trips when there are any in the period (core.csv_files), the
+recorded VAT returns when there are any (#406), the
 PDF of every document and every receipt, and an auditfile per year
 (core.xaf). Never a draft, nor a document back in
 draft through "Toch bewerken". A year counts by document date, as on the
@@ -25,15 +27,22 @@ import zipfile
 from pathlib import PurePosixPath
 
 from django.db.models import Prefetch, Q
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy, pgettext
 
 from huismus.business.models import Settings
 from huismus.contacts.models import Contact, ContactPerson
 from huismus.documents.models import Document
+from huismus.documents.payment_link import payment_link_for
 from huismus.documents.pdf import render_pdf
 from huismus.documents.totals import compute_totals, revenue_by_rate
 from huismus.expenses.models import Expense
+from huismus.hours.models import TimeEntry
+from huismus.mileage.models import Trip
+from huismus.reports import filing
+from huismus.reports.models import VatFiling
+from huismus.reports.vat_return import BOX_LABELS, BOX_ORDER
 
 from . import export_format, xaf
 from .csv_files import Amount, csv_bytes
@@ -173,6 +182,8 @@ def _invoices(year):
             else:
                 row += [None, None, None, None]
             row.append(SOURCE_NAMES.get(document.source, document.source))
+            row.append(_yes_no(document.prices_include_vat))
+            row.append(payment_link_for(document))
             yield row
 
     return rows, header, table()
@@ -203,6 +214,7 @@ def _quotes(year):
             Amount(quote.tax_cents),
             Amount(quote.total_cents),
             ", ".join(invoice.number for invoice in quote.invoices),
+            _yes_no(quote.prices_include_vat),
         ]
         for quote in rows
     )
@@ -216,7 +228,9 @@ def _lines(documents):
         for document in documents:
             sign = -1 if document.kind == "credit_note" else 1
             lines = list(document.lines.all())
-            line_totals = compute_totals(lines).line_totals_cents
+            line_totals = compute_totals(
+                lines, prices_include_vat=document.prices_include_vat
+            ).line_totals_cents
             for position, (line, cents) in enumerate(zip(lines, line_totals, strict=True), 1):
                 yield [
                     document.get_kind_display(),
@@ -330,6 +344,85 @@ def _expenses(year):
     return expenses, (header, table), (line_header, line_table)
 
 
+def _hours(year):
+    """uren.csv (#80): every entry of the period, oldest first. The amount
+    is the entry's own (hours.entries), empty without a rate; the invoice
+    the number of the one it is on (#81), empty on a draft or none."""
+    entries = TimeEntry.objects.select_related("contact", "invoice").order_by("date", "pk")
+    if year:
+        entries = entries.filter(date__year=year)
+    table = [
+        [
+            entry.date,
+            entry.contact.customer_number,
+            entry.contact.display_name,
+            entry.description,
+            entry.hours,
+            None if entry.rate_cents is None else Amount(entry.rate_cents),
+            None if entry.amount_cents is None else Amount(entry.amount_cents),
+            entry.invoice.number if entry.invoice else "",
+        ]
+        for entry in entries
+    ]
+    return labels(export_format.HOURS_COLUMNS), table
+
+
+def _trips(year):
+    """kilometers.csv (#125): every trip of the period, oldest first."""
+    trips = Trip.objects.order_by("date", "pk")
+    if year:
+        trips = trips.filter(date__year=year)
+    table = [
+        [trip.date, trip.origin, trip.destination, trip.purpose, trip.distance_km] for trip in trips
+    ]
+    return labels(export_format.MILEAGE_COLUMNS), table
+
+
+def _filing_row(recorded, box, description, tax, revenue=None) -> list:
+    """One row of btw-aangiftes.csv."""
+    return [
+        recorded.period,
+        timezone.localdate(recorded.filed_at),
+        box,
+        description,
+        None if revenue is None else Amount(revenue),
+        Amount(tax),
+    ]
+
+
+def _vat_filings(year):
+    """btw-aangiftes.csv (#406): per recorded VAT return (reports.filing)
+    the amounts as Huismus recorded them, in the form of the report's own
+    CSV (reports.vat_return_csv): a row per box, 5a, 5b and "waarvan
+    verlegd" when there is some. The box titles are those of now. Nothing
+    under the KOR or without VAT, as the issue asks (CLAUDE.md, hard rule
+    7): what was recorded stays in the database and the backup, and is
+    back in the export when the user charges VAT again.
+
+    `amounts` is what reports.filing.amounts() kept: {"boxes": {code:
+    [revenue, vat]}, "owed", "input_vat", "reverse_charged"}, all integer
+    cents. It holds every box of BOX_ORDER."""
+    if not filing.charges_vat():
+        return [], []
+    filings = VatFiling.objects.order_by("first_day")
+    if year:
+        filings = filings.filter(first_day__year=year)
+    table = []
+    for recorded in filings:
+        amounts = recorded.amounts
+        for code in BOX_ORDER:
+            revenue, tax = amounts["boxes"][code]
+            table.append(_filing_row(recorded, code, BOX_LABELS[code], tax, revenue))
+        table.append(_filing_row(recorded, "5a", _("Verschuldigde btw"), amounts["owed"]))
+        table.append(_filing_row(recorded, "5b", _("Voorbelasting"), amounts["input_vat"]))
+        if amounts["reverse_charged"]:
+            # Without a box code: it is part of 5b, as in the report's CSV.
+            table.append(
+                _filing_row(recorded, "", _("waarvan verlegd"), amounts["reverse_charged"])
+            )
+    return labels(export_format.VAT_FILING_COLUMNS), table
+
+
 def pdf_folder(kind: str) -> str:
     return {
         "invoice": pgettext("export folder", "facturen"),
@@ -366,6 +459,15 @@ def write_zip(file, year: int | None) -> None:
         (pgettext("export file", "uitgaven"), *expense_csv),
         (pgettext("export file", "uitgaveregels"), *expense_line_csv),
     ]
+    hours_header, hours_table = _hours(year)
+    if hours_table:
+        tables.append((pgettext("export file", "uren"), hours_header, hours_table))
+    trips_header, trips_table = _trips(year)
+    if trips_table:
+        tables.append((pgettext("export file", "kilometers"), trips_header, trips_table))
+    filings_header, filings_table = _vat_filings(year)
+    if filings_table:
+        tables.append((pgettext("export file", "btw-aangiftes"), filings_header, filings_table))
 
     with zipfile.ZipFile(file, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for stem, header, table in tables:

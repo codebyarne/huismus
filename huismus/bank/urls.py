@@ -9,9 +9,11 @@ app_name = "bank"
 urlpatterns = [
     path("", views.statement_page, name="statement"),
     path("overgeslagen/", views.skipped_page, name="skipped"),
+    path("rekening/<str:iban>/", views.account, name="account"),
     path("<int:pk>/bevestigen/", views.confirm, name="confirm"),
     path("<int:pk>/boeken/", views.book, name="book"),
     path("<int:pk>/terugdraaien/", views.undo, name="undo"),
     path("<int:pk>/overslaan/", views.skip, name="skip"),
+    path("<int:pk>/prive/", views.private, name="private"),
     path("<int:pk>/terugzetten/", views.restore, name="restore"),
 ]

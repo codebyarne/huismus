@@ -5,7 +5,7 @@
 {% block content_class %}content-wide{% endblock %}
 
 {% block content %}
-{% comment %}Bank (#77, #257, huismus.bank.views.statement_page), direction D approved by the owner 2026-11-21: tiles with what the statement held, then three sections that fold, with money in and out together. Niet herkend starts folded: it asks nothing of you.{% endcomment %}
+{% comment %}Bank (#77, #257, huismus.bank.views.statement_page), direction D approved by the owner 2026-11-21: tiles with what the statement held and the balance per account (#159), then three sections that fold, with money in and out together. Niet herkend starts folded: it asks nothing of you.{% endcomment %}
 <div class="page-head">
     <div class="titles">
         <h1>{% translate "Bank" %}</h1>
@@ -14,10 +14,16 @@
     {% if statement %}<div class="actions"><a class="btn btn-primary" href="#inlezen"><svg class="i" aria-hidden="true"><use href="#upload"></use></svg>{% translate "Afschrift inlezen" %}</a></div>{% endif %}
 </div>
 
-{% if not statement %}{% include "bank/_read_in.html" with top=True %}{% else %}
+{% if gap_notices %}<div class="notices" id="saldo-gaten">{% for notice in gap_notices %}<div class="hint-banner is-warn"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg><span>{{ notice }}</span></div>{% endfor %}</div>{% endif %}
+{% comment %}Where the ledger's bank and the statement differ (#397, part 3): one per account, never next to a missing statement of that account.{% endcomment %}
+{% if ledger_notices %}<div class="notices" id="saldo-verschil">{% for notice in ledger_notices %}<div class="hint-banner is-warn"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg><span>{{ notice.text }}{% if notice.url %} <a href="{{ notice.url }}">{% translate "Bekijk dat afschrift" %}</a>{% endif %}</span></div>{% endfor %}</div>{% endif %}
+{% if not statement %}{% if balances %}<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--s-3);margin-bottom:var(--s-5)" id="rapport">
+    {% include "bank/_balances.html" %}
+</div>{% endif %}{% include "bank/_private_accounts.html" %}{% include "bank/_read_in.html" with top=True %}{% else %}
 
-{% if report %}
+{% if report or balances %}
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--s-3)" id="rapport">
+    {% if report %}
     <div class="card kpi">
         <span class="kpi-label">{% if report.first_day %}{% blocktranslate with first=report.first_day|date:"SHORT_DATE_FORMAT" last=report.last_day|date:"SHORT_DATE_FORMAT" %}Ingelezen · {{ first }} t/m {{ last }}{% endblocktranslate %}{% else %}{% translate "Ingelezen" %}{% endif %}</span>
         <span class="kpi-value">{% blocktranslate count count=report.total %}{{ count }} betaling{% plural %}{{ count }} betalingen{% endblocktranslate %}</span>
@@ -34,8 +40,11 @@
         <span class="kpi-value">{{ report.outgoing_cents|money }}</span>
         <span class="kpi-sub">{% blocktranslate count count=report.outgoing %}{{ count }} betaling{% plural %}{{ count }} betalingen{% endblocktranslate %}</span>
     </div>
+    {% endif %}
+    {% include "bank/_balances.html" %}
 </div>
 {% endif %}
+{% include "bank/_private_accounts.html" %}
 {% if summary %}<p class="small muted" id="samenvatting" style="margin-top:var(--s-3)">{{ summary }}</p>{% endif %}
 
 <div style="margin-top:var(--s-8)">
@@ -47,47 +56,7 @@
             {% for item in to_do %}{% with line=item.line %}
             <li style="flex-wrap:wrap" id="regel-{{ line.pk }}"{% if item.proposal %} data-voorstel{% endif %}>
                 {% include "bank/_side.html" %}
-                {% include "bank/_line.html" %}
-                {% if line.is_outgoing %}
-                {% if item.proposal %}
-                <div class="small" style="flex-basis:100%">
-                    {% blocktranslate with date=item.proposal.date|date:"SHORT_DATE_FORMAT" supplier=item.proposal.supplier|default:item.proposal.description|truncatechars:60 amount=item.proposal.gross_cents|money %}Uitgave van {{ date }} · {{ supplier }} · {{ amount }}{% endblocktranslate %}{% if item.proposal.categories %} · {{ item.proposal.categories }}{% endif %}
-                    {% if not item.proposal.has_receipt %}<br><span class="muted">{% translate "Bij deze uitgave mist het bonnetje." %}</span>{% endif %}
-                </div>
-                <div class="row" style="flex-basis:100%;gap:var(--s-2)">
-                    <form method="post" action="{% url 'bank:confirm' line.pk %}">{% csrf_token %}<input type="hidden" name="terug" value="{{ here }}"><button type="submit" class="btn btn-primary btn-sm">{% translate "Bevestigen" %}</button></form>
-                    <form method="post" action="{% url 'bank:skip' line.pk %}">{% csrf_token %}<input type="hidden" name="terug" value="{{ here }}"><button type="submit" class="btn btn-ghost btn-sm">{% translate "Overslaan" %}</button></form>
-                </div>
-                <details style="flex-basis:100%">
-                    <summary class="small" style="cursor:pointer">{% translate "Andere uitgave" %}</summary>
-                    <div class="row" style="gap:var(--s-2);margin-top:var(--s-2);flex-wrap:wrap">{% include "bank/_choose_expense.html" %}</div>
-                </details>
-                {% else %}
-                {% if item.same_amount %}<p class="small muted" style="flex-basis:100%;margin:0" data-zelfde-bedrag>{% translate "Er is al een uitgave met dit bedrag. Is het die? Kies hem dan en boek." %}</p>{% endif %}
-                <div class="row" style="flex-basis:100%;gap:var(--s-2);flex-wrap:wrap">
-                    {% include "bank/_make_expense.html" %}
-                    {% include "bank/_choose_expense.html" %}
-                    <form method="post" action="{% url 'bank:skip' line.pk %}">{% csrf_token %}<input type="hidden" name="terug" value="{{ here }}"><button type="submit" class="btn btn-ghost btn-sm">{% translate "Overslaan" %}</button></form>
-                </div>
-                {% endif %}
-                {% elif item.proposal %}
-                <div class="small" style="flex-basis:100%">
-                    {% blocktranslate with number=item.proposal.number customer=item.proposal.customer open=item.proposal.outstanding_cents|money %}Factuur {{ number }} · {{ customer }} · open {{ open }}{% endblocktranslate %}
-                    {% if item.difference_cents > 0 %}<br><span class="muted">{% blocktranslate with amount=item.difference_cents|money %}{{ amount }} meer dan er open staat.{% endblocktranslate %}</span>
-                    {% elif item.short_cents > 0 %}<br><span class="muted">{% blocktranslate with amount=item.short_cents|money %}{{ amount }} minder dan er open staat. De rest blijft open.{% endblocktranslate %}</span>{% endif %}
-                </div>
-                <div class="row" style="flex-basis:100%;gap:var(--s-2)">
-                    <form method="post" action="{% url 'bank:confirm' line.pk %}">{% csrf_token %}<input type="hidden" name="terug" value="{{ here }}"><button type="submit" class="btn btn-primary btn-sm">{% translate "Bevestigen" %}</button></form>
-                    <form method="post" action="{% url 'bank:skip' line.pk %}">{% csrf_token %}<input type="hidden" name="terug" value="{{ here }}"><button type="submit" class="btn btn-ghost btn-sm">{% translate "Overslaan" %}</button></form>
-                </div>
-                <details style="flex-basis:100%">
-                    <summary class="small" style="cursor:pointer">{% translate "Andere factuur" %}</summary>
-                    {% include "bank/_choose.html" %}
-                </details>
-                {% else %}
-                {% if item.several_numbers %}<p class="small muted" style="flex-basis:100%" data-meer-facturen>{% translate "Deze betaling noemt meer dan één factuur. Registreer hem dan zelf op elke factuur en sla hem hier over." %}</p>{% endif %}
-                <div style="flex-basis:100%">{% include "bank/_choose.html" with skip=True %}</div>
-                {% endif %}
+                {% include "bank/_handle.html" %}
             </li>
             {% endwith %}{% endfor %}
         </ul>
@@ -106,7 +75,7 @@
             <li style="flex-wrap:wrap" id="regel-{{ line.pk }}">
                 <span class="list-icon is-ok"><svg class="i i-sm" aria-hidden="true"><use href="#check"></use></svg></span>
                 <div class="grow">
-                    {% include "bank/_amount.html" %} · {% if line.expense %}<a href="{% url 'expenses:edit' line.expense.pk %}">{% blocktranslate with name=line.expense.description|default:line.expense.supplier|truncatechars:60 %}Uitgave · {{ name }}{% endblocktranslate %}</a>{% else %}<a href="{% url 'documents:edit' line.payment.document.pk %}">{% blocktranslate with number=line.payment.document.number %}Factuur {{ number }}{% endblocktranslate %}</a>{% endif %}
+                    {% include "bank/_amount.html" %} · {% if line.is_private %}<span data-prive>{% if line.is_outgoing %}{% translate "Privé-opname" %}{% else %}{% translate "Privéstorting" %}{% endif %}</span>{% elif line.expense %}<a href="{% url 'expenses:edit' line.expense.pk %}">{% blocktranslate with name=line.expense.description|default:line.expense.supplier|truncatechars:60 %}Uitgave · {{ name }}{% endblocktranslate %}</a>{% else %}<a href="{% url 'documents:edit' line.payment.document.pk %}">{% blocktranslate with number=line.payment.document.number %}Factuur {{ number }}{% endblocktranslate %}</a>{% endif %}
                     <div class="small muted" style="overflow-wrap:anywhere">{{ line.booked_on|date:"SHORT_DATE_FORMAT" }}{% if line.counterparty_name %} · {{ line.counterparty_name }}{% endif %}{% if line.state == "already_booked" %} · {% translate "stond al geboekt" %}{% endif %}</div>
                 </div>
                 {% if line.can_undo %}<form method="post" action="{% url 'bank:undo' line.pk %}">{% csrf_token %}<input type="hidden" name="terug" value="{{ here }}"><button type="submit" class="btn btn-ghost btn-sm">{% translate "Terugdraaien" %}</button></form>{% endif %}
@@ -122,7 +91,7 @@
     <summary class="section-head"><h2>{% translate "Niet herkend" %} <span class="count-badge">{{ unknown_total }}</span></h2><span class="fold-sub">{% translate "privé, of nog geen uitgave" %}</span><svg class="i chev" aria-hidden="true"><use href="#chevron-down"></use></svg></summary>
     <section class="card">
         <div class="card-pad stack" style="gap:var(--s-3);padding-bottom:0">
-            <p class="small" style="margin:0">{% translate "Privé, of geld naar je spaarrekening? Dan laat je het hier staan. Zakelijk betaald, maar nog geen uitgave in Huismus? Maak er dan een uitgave van. Is het een betaling van een klant? Kies dan de factuur." %}</p>
+            <p class="small" style="margin:0">{% translate "Hoort een regel toch bij je administratie, of is het privé? Klik op Verwerken." %}</p>
             {% if unknown_tabs %}
             <nav class="tabs" aria-label="{% translate 'Bij of af' %}" style="margin:0">
                 <a class="tab" href="{{ unknown_all_url }}"{% if not unknown_side %} aria-current="page"{% endif %}>{% blocktranslate context "bank" with count=unknown_total %}Alles ({{ count }}){% endblocktranslate %}</a>
@@ -134,19 +103,7 @@
         <ul class="list">
             {% for item in unknown %}{% with line=item.line %}
             <li style="flex-wrap:wrap" id="regel-{{ line.pk }}">
-                {% include "bank/_line.html" %}
-                {% if line.is_outgoing %}
-                <div class="row" style="flex-basis:100%;gap:var(--s-2);flex-wrap:wrap">
-                    {% include "bank/_make_expense.html" %}
-                    {% include "bank/_choose_expense.html" %}
-                    <form method="post" action="{% url 'bank:skip' line.pk %}">{% csrf_token %}<input type="hidden" name="terug" value="{{ here }}"><button type="submit" class="btn btn-ghost btn-sm">{% translate "Overslaan" %}</button></form>
-                </div>
-                {% else %}
-                <details style="flex-basis:100%">
-                    <summary class="btn btn-secondary btn-sm" style="list-style:none"><svg class="i" aria-hidden="true" style="color:var(--primary)"><use href="#file"></use></svg>{% translate "Als factuurbetaling markeren" %}</summary>
-                    {% include "bank/_choose.html" %}
-                </details>
-                {% endif %}
+                {% include "bank/_handle.html" %}
             </li>
             {% endwith %}{% endfor %}
             {% if unknown_more %}<li class="small muted" style="justify-content:center"><a href="{{ unknown_more_url }}" id="toon-meer">{% blocktranslate count count=unknown_more %}Toon meer ({{ count }} nog){% plural %}Toon meer ({{ count }} nog){% endblocktranslate %}</a></li>{% endif %}

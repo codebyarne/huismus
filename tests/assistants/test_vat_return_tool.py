@@ -150,3 +150,56 @@ def test_an_empty_period_has_the_boxes_with_zeros(tool):
     assert all(box["revenue"] == box["vat"] == "€ 0,00" for box in data["boxes"])
     assert data["to_pay"] == "€ 0,00"
     assert data["not_counted"] == []
+
+
+def _record_q3():
+    from datetime import UTC, datetime
+
+    from huismus.reports.filing import file_return
+    from huismus.reports.periods import Period
+
+    file_return(
+        Period.parse("2025-Q3", today=date(2026, 1, 10)), now=datetime(2025, 10, 14, 8, tzinfo=UTC)
+    )
+
+
+def test_a_recorded_return_and_what_changed_since(tool):
+    """Issue #377: when the user recorded the return, and what differs now."""
+    _settings(kor=False)
+    _expense(date(2025, 9, 1), (12100, 2100, VatRate.HIGH))
+    _record_q3()
+
+    data, _text, _error = tool("get_vat_return", period="2025-Q3")
+    assert data["filed_on"] == "2025-10-14"
+    assert "changed_since_filing" not in data
+
+    _expense(date(2025, 9, 2), (1210, 210, VatRate.HIGH))
+    data, _text, _error = tool("get_vat_return", period="2025-Q3")
+    assert data["changed_since_filing"] == [
+        {
+            "box": "5b",
+            "title": "Voorbelasting",
+            "part": "vat",
+            "in_return": "€ 21,00",
+            "now": "€ 23,10",
+            "difference": "€ 2,10",
+        }
+    ]
+
+
+def test_an_expense_tool_says_when_it_touches_a_recorded_return(tool):
+    _settings(kor=False)
+    expense = _expense(date(2025, 9, 1), (12100, 2100, VatRate.HIGH))
+    _record_q3()
+
+    found, _text, error = tool("update_expense", id=expense.pk, supplier="Copyshop")
+    assert not error
+    assert "filed_return" not in found
+
+    found, _text, error = tool("update_expense", id=expense.pk, date="2025-10-02")
+    assert found["filed_return"]["period"] == "2025-Q3"
+    assert "3e kwartaal 2025" in found["filed_return"]["note"]
+
+    later = _expense(date(2025, 9, 3), (1210, 210, VatRate.HIGH))
+    found, _text, _error = tool("delete_expense", id=later.pk)
+    assert found["filed_return"]["period"] == "2025-Q3"

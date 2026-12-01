@@ -10,12 +10,43 @@ Click **New invoice**. Choose a customer, or add one right there with
 **+ New customer**. Then fill in the lines: a description, the quantity, the
 unit and the price. Huismus works out the total as you type.
 
+Want a line somewhere else? Drag it by the grip on the left to another place,
+or use the up and down arrows next to the bin. That's the order on the PDF.
+**Save draft** keeps the new order, like everything else. It works the same
+in a quote.
+
 **Save draft** keeps it so you can carry on later. You can change a draft as
 often as you like, or delete it. **Preview PDF** shows what the invoice will
 look like.
 
 If you leave the due date empty, Huismus uses the customer's payment term, or
 otherwise the one from your settings.
+
+### Prices including VAT
+
+Do you give your customer a price with VAT in it? Then turn on **Prices
+include VAT** above the lines. The total is then exactly what you enter, and
+Huismus works out the VAT per rate inside it. The PDF then shows the prices
+with VAT, and below them the amount without VAT, the VAT and the total.
+
+Want this for every new invoice and quote? Turn on **Prices include VAT by
+default** under **Settings → VAT**. You can still change it per invoice. You
+only see this choice if you charge VAT.
+
+## Products
+
+Do you use the same line often, like an hour of advice or a workshop? Save it
+as a product: on **Invoices** or **Quotes**, click **Products**. You fill in a
+description, unit, price and VAT rate. The price is without VAT. If **Prices include VAT** is
+on in your invoice, the line gets the price with VAT.
+
+In an invoice or quote you then pick a product under **Add product**, and the
+line is there, with quantity 1. After that it's an ordinary line: you change
+it like any other. If you later change or delete a product, your invoices and
+quotes stay as they are.
+
+Under the small business scheme (KOR), or without VAT, Huismus doesn't ask
+for a VAT rate for a product.
 
 ## Issuing
 
@@ -30,6 +61,26 @@ the number the invoice will get. With **Issue for good**:
 Then download the PDF with **PDF**, or mail it with **Mail**. See
 [Mail](mailen.en.md).
 
+## E-invoice
+
+With every issued invoice and credit note, Huismus also makes an e-invoice: a
+file your customer's bookkeeping software reads by itself. Your customer
+doesn't have to type over the amounts. The file is named after the number,
+like `2026-0012.xml`, and the PDF is inside.
+
+- **Mailing:** the e-invoice goes along as a second attachment. Don't want
+  that? Untick **Also send the e-invoice**. A reminder never has it.
+- **Downloading:** on the invoice's page, under **Documents**, below the PDF.
+
+The e-invoice follows the Dutch standard SI-UBL 2.0. Huismus makes it on your
+own computer, and sends it nowhere but in your mail.
+
+Sometimes Huismus can't make an e-invoice, because the standard asks for
+something that was missing when you issued the invoice. Your VAT number, for
+example, or the address of a customer in the Netherlands. **Documents** then
+says why, and your mail goes with only the PDF. Fill it in, and your next
+invoices get one. An issued invoice doesn't change.
+
 ## Carrying on from another bookkeeping app
 
 Coming from another bookkeeping app? Then you want your numbers to carry on.
@@ -40,11 +91,42 @@ last invoice was 2026-0042, enter 43. Quotes work the same way.
 You can do this until your first invoice in Huismus. After that the number
 counts up by itself, so your series has no gap.
 
+## Paying with a QR code
+
+If your IBAN is in **Settings → Business**, Huismus puts a QR code on every
+new invoice. When your customer scans it with a banking app, the amount,
+your IBAN and the invoice number are filled in. Not every banking app can
+scan the code. That's why your IBAN is on the invoice as text too. If you
+have a payment link, the code for that link takes its place.
+
+## A payment link on the invoice
+
+Do you have a payment link from your bank or a payment app? Enter it under
+**Settings → Invoices and numbering**, at **Payment link**. Huismus puts it
+on every new invoice: as a link and as a QR code under the totals, instead
+of the QR code with your IBAN, and in the mail. Your customer scans the code or clicks the link and pays.
+
+A different link for one invoice, a payment request for example? Paste it in
+the invoice at **Payment link**. That one goes first. If you make a payment
+request with an amount, put the invoice's total in it.
+
+A payment link starts with `https://`. An invoice you already issued keeps
+its link, or gets none, also when you change the link later. A credit note
+or quote never has a payment link.
+
+Huismus makes no connection with your bank or payment app and doesn't see
+whether anyone paid. You mark it paid as always: by hand, or from your bank
+statement.
+
 ## Payments
 
 The invoice shows its payment status: unpaid, partly paid, paid or overdue.
 When a payment comes in, click **Record payment**. The amount is already
 filled in with what's still open. A partial payment works too.
+
+Did your customer pay into your own account, or hand the money to you?
+Choose **Received privately** under **Record payment**. Huismus books it as a
+private withdrawal.
 
 Many payments at once? Import your bank statement and Huismus records them
 itself. See [Import bank statement](bankafschrift.en.md).

@@ -10,12 +10,44 @@ Klik op **Nieuwe factuur**. Kies een klant, of maak er meteen een met
 **+ Nieuwe klant**. Vul daarna de regels in: een omschrijving, het aantal, de
 eenheid en de prijs. Huismus rekent het totaal uit terwijl je typt.
 
+Wil je een regel ergens anders? Sleep hem aan de greep links naar een andere
+plek, of gebruik de pijltjes omhoog en omlaag naast de prullenbak. Zo komen
+de regels op de pdf. De nieuwe volgorde bewaar je met **Concept opslaan**,
+net als de rest. Bij een offerte werkt het hetzelfde.
+
 Met **Concept opslaan** bewaar je hem om later verder te gaan. Een concept
 kun je zo vaak wijzigen als je wilt, of weer verwijderen. Met
 **Voorbeeld-pdf** zie je hoe de factuur eruit gaat zien.
 
 Laat je de vervaldatum leeg, dan neemt Huismus de betalingstermijn van de
 klant, en anders die uit je instellingen.
+
+### Prijzen inclusief btw
+
+Noem je je klant een prijs met btw erin? Zet dan boven de regels
+**Prijzen inclusief btw** aan. Het totaal is dan precies wat je invult, en
+Huismus rekent de btw per tarief eruit. Op de pdf staan de prijzen dan met
+btw, en daaronder het bedrag zonder btw, de btw en het totaal.
+
+Wil je dit voor elke nieuwe factuur en offerte, zet dan bij **Instellingen →
+Btw** het vinkje **Prijzen standaard inclusief btw** aan. Per factuur kun je
+het nog veranderen. Je ziet deze keuze alleen als je btw rekent.
+
+## Artikelen
+
+Gebruik je dezelfde regel vaak, zoals een uur advies of een workshop? Bewaar
+hem dan als artikel: bij **Facturen** of **Offertes** klik je op
+**Artikelen**. Je vult een omschrijving, eenheid, prijs en btw-tarief in. De prijs is zonder btw. Staat
+**Prijzen inclusief btw** aan in je factuur, dan komt de prijs met btw in de
+regel.
+
+In een factuur of offerte kies je daarna bij **Artikel toevoegen** een
+artikel, en de regel staat er, met aantal 1. Daarna is het een gewone regel:
+je past hem aan zoals elke andere. Wijzig of verwijder je later een artikel,
+dan blijven je facturen en offertes zoals ze zijn.
+
+Met de kleineondernemersregeling (KOR), of zonder btw, vraagt Huismus bij een
+artikel geen btw-tarief.
 
 ## Uitgeven
 
@@ -31,6 +63,27 @@ bedrag en het nummer dat de factuur krijgt. Met **Definitief uitgeven**:
 Daarna download je de pdf met **PDF**, of mail je hem met **Mailen**. Zie
 [Mailen](mailen.nl.md).
 
+## E-factuur
+
+Bij elke uitgegeven factuur en creditnota maakt Huismus ook een e-factuur: een
+bestand dat het boekhoudpakket van je klant zelf inleest. Je klant hoeft de
+bedragen dan niet over te typen. Het bestand heet naar het nummer, zoals
+`2026-0012.xml`, en de pdf zit erin.
+
+- **Mailen:** de e-factuur gaat mee als tweede bijlage. Wil je dat niet, haal
+  dan het vinkje **Ook de e-factuur meesturen** weg. Bij een herinnering gaat
+  hij nooit mee.
+- **Downloaden:** op de pagina van de factuur, bij **Documenten**, onder de pdf.
+
+De e-factuur volgt de Nederlandse standaard SI-UBL 2.0. Huismus maakt hem op
+je eigen computer, en stuurt hem nergens anders heen dan in je mail.
+
+Soms kan Huismus geen e-factuur maken, omdat de standaard iets vraagt wat
+ontbrak toen je de factuur uitgaf. Bijvoorbeeld je btw-nummer, of het adres
+van een klant in Nederland. Dan staat bij **Documenten** waarom, en gaat je
+mail met alleen de pdf. Vul je het aan, dan krijgen je volgende facturen er
+een. Een uitgegeven factuur verandert niet.
+
 ## Doornummeren na een ander pakket
 
 Kom je uit een ander pakket? Dan wil je dat je nummers doorlopen. Ga naar
@@ -41,11 +94,42 @@ laatste factuur 2026-0042, dan vul je 43 in. Voor offertes werkt het net zo.
 Dit kan tot je eerste factuur in Huismus. Daarna loopt het nummer vanzelf
 door, zodat er geen gat in je reeks komt.
 
+## Betalen met een QR-code
+
+Staat je IBAN in **Instellingen → Bedrijf**, dan zet Huismus een QR-code op
+elke nieuwe factuur. Scant je klant die met een bankapp, dan staan het
+bedrag, je IBAN en het factuurnummer al ingevuld. Niet elke bankapp kan de
+code scannen. Daarom staat je IBAN er ook als tekst. Heb je een betaallink,
+dan staat de code van die link er in de plaats.
+
+## Een betaallink op de factuur
+
+Heb je een betaallink van je bank of een betaalapp? Vul hem in bij
+**Instellingen → Facturen en nummering**, bij **Betaallink**. Huismus zet hem
+op elke nieuwe factuur: als link en als QR-code onder de totalen, in plaats
+van de QR-code met je IBAN, en in de mail. Je klant scant de code of klikt op de link en betaalt.
+
+Voor één factuur een andere link, bijvoorbeeld een betaalverzoek? Plak die
+in de factuur bij **Betaallink**. Die gaat dan voor. Maak je een
+betaalverzoek met een bedrag, zet daar dan het totaal van de factuur in.
+
+Een betaallink begint met `https://`. Een factuur die je al uitgaf, houdt
+zijn link, of krijgt er geen: ook als je de link later verandert. Op een
+creditnota of offerte staat nooit een betaallink.
+
+Huismus maakt geen verbinding met je bank of betaalapp en ziet niet of er
+betaald is. Betaald zet je zoals altijd: met de hand, of uit je
+bankafschrift.
+
 ## Betalingen
 
 Op de factuur zie je de betaalstatus: onbetaald, deels betaald, betaald of
 te laat. Is er betaald, klik dan op **Betaling registreren**. Het bedrag
 staat al ingevuld met wat er nog openstaat. Een deel betalen kan ook.
+
+Betaalde je klant op je eigen rekening, of gaf hij het geld aan jou? Kies dan
+bij **Betaling registreren** **Privé ontvangen**. Huismus boekt het als
+privé-opname.
 
 Veel betalingen tegelijk? Lees je bankafschrift in, dan boekt Huismus ze
 zelf. Zie [Bankafschrift inlezen](bankafschrift.nl.md).

@@ -77,6 +77,12 @@ INVOICE_COLUMNS_AFTER_RATES = (
     Column("outstanding", gettext_noop("openstaand")),
     Column("paid_on", gettext_noop("laatst betaald op")),
     Column("source", gettext_noop("bron")),
+    # The line prices include VAT (#362): "prijs per eenheid" and
+    # "regelbedrag" in the lines file are then amounts including VAT.
+    Column("prices_include_vat", gettext_noop("prijzen incl. btw")),
+    # The payment link on the invoice (#375): its own, or the standard one
+    # it was issued with. Empty on a credit note.
+    Column("payment_link", gettext_noop("betaallink")),
 )
 RATE_REVENUE = gettext_noop("omzet %(rate)s%%")
 RATE_TAX = gettext_noop("btw %(rate)s%%")
@@ -95,6 +101,7 @@ QUOTE_COLUMNS = (
     Column("tax", gettext_noop("btw"), required=True),
     Column("total", gettext_noop("totaal incl. btw"), required=True),
     Column("invoice", gettext_noop("factuur")),
+    Column("prices_include_vat", gettext_noop("prijzen incl. btw")),
 )
 
 LINE_COLUMNS = (
@@ -107,7 +114,9 @@ LINE_COLUMNS = (
     Column("unit_price", gettext_noop("prijs per eenheid"), required=True),
     Column("tax_rate", gettext_noop("btw-tarief (%)"), required=True),
     Column("reverse_charge", gettext_noop("btw verlegd")),
-    Column("line_total", gettext_noop("bedrag excl. btw")),
+    # Without VAT, or with when the document's prices include VAT (#362).
+    # Called "bedrag excl. btw" before #362; files with that name still read.
+    Column("line_total", gettext_noop("regelbedrag"), also=(gettext_noop("bedrag excl. btw"),)),
 )
 
 CONTACT_COLUMNS = (
@@ -167,6 +176,46 @@ EXPENSE_LINE_COLUMNS = (
 
 # The names of several receipts in one cell of "bonnetjes".
 RECEIPT_SEPARATOR = " | "
+
+
+# Uren (#80): only exported, not read by the import yet (product-owner
+# agent 2026-11-27: reading them back comes with the Moneybird import of
+# hours). The amount is empty for hours without a rate. The invoice (#81)
+# is the number of the invoice the hours are on, empty while that is a
+# draft or when they are on none; exports from before #81 lack it.
+HOURS_COLUMNS = (
+    Column("date", gettext_noop("datum"), required=True),
+    Column("customer_number", gettext_noop("klantnummer")),
+    Column("customer", gettext_noop("klant")),
+    Column("description", gettext_noop("omschrijving")),
+    Column("hours", gettext_noop("uren"), required=True),
+    Column("rate", gettext_noop("tarief per uur")),
+    Column("amount", gettext_noop("bedrag")),
+    Column("invoice", gettext_noop("factuur")),
+)
+
+
+# Kilometers (#125): only exported, not read by the import yet
+# (product-owner agent 2026-11-28).
+MILEAGE_COLUMNS = (
+    Column("date", gettext_noop("datum"), required=True),
+    Column("from", gettext_noop("van")),
+    Column("to", gettext_noop("naar")),
+    Column("purpose", gettext_noop("doel")),
+    Column("kilometres", gettext_noop("kilometers"), required=True),
+)
+
+
+# Recorded VAT returns (#406): only exported, not read by the import yet
+# (product-owner agent 2026-11-29). The form of the report's own CSV.
+VAT_FILING_COLUMNS = (
+    Column("period", gettext_noop("periode"), required=True),
+    Column("filed_on", gettext_noop("vastgelegd op"), required=True),
+    Column("box", gettext_noop("rubriek"), required=True),
+    Column("description", gettext_noop("omschrijving")),
+    Column("revenue", gettext_noop("omzet")),
+    Column("vat", gettext_noop("btw")),
+)
 
 
 def expense_labels(columns, *, kor_enabled: bool) -> list[str]:

@@ -16,7 +16,7 @@ from django.db import transaction
 from django.db.models import ProtectedError
 from django.utils.translation import gettext_lazy
 
-from huismus.core import form_messages
+from huismus.core import form_messages, ordering
 from huismus.core.models import TRAY_FOLDER, Attachment
 
 from .forms import ExpenseForm, ExpenseLineFormSet
@@ -209,6 +209,20 @@ CATEGORY_IN_USE = gettext_lazy(
     "Er horen nog uitgaven bij deze categorie. Geef ze eerst een andere categorie, "
     "dan kun je hem verwijderen."
 )
+
+
+def put_categories_in_order(pks: list[int]) -> None:
+    """Stores this order of every category as 0, 1, 2, ... (issue #427).
+    The caller checks that `pks` names them all (core.ordering.same_items)."""
+    with transaction.atomic():
+        for position, pk in enumerate(pks):
+            ExpenseCategory.objects.filter(pk=pk).update(sort_order=position)
+
+
+def move_category(category: ExpenseCategory, step: int) -> None:
+    """One place up (-1) or down (+1), the arrows next to the grip."""
+    pks = list(ExpenseCategory.objects.order_by("sort_order", "name").values_list("pk", flat=True))
+    put_categories_in_order(ordering.moved(pks, category.pk, step))
 
 
 def delete_category(category: ExpenseCategory) -> None:

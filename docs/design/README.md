@@ -15,7 +15,10 @@
    privé; de link staat in `huismus-intern/werkwijze.md`. Een kopie van 1, gemaakt met
    `scripts/design_system_export.py`, om in Claude nieuwe designs mee te maken.
    Het noemt zelf uit welke commit het gebouwd is (README daar, en
-   `lastChange`). Laatst bijgewerkt: 2026-11-18, uit commit `1793a7b` (tak `huisstijl`: richting Helder, logo Tegel, meldingen, geen geel).
+   `lastChange`). Laatst bijgewerkt: 2026-12-01, uit commit `ea7ccf1` (`.line-fold` voor de
+   bankpagina, #160).
+   De voorbeelden zetten `color-scheme` zelf, omdat Claude Design dat anders doet
+   naar zijn eigen thema (`THEME_STYLE` in het script).
 
 Bekijken: start vanuit de root van de repo `python3 -m http.server 8000` en open
 http://localhost:8000/docs/design/componenten.html (de pagina laadt
@@ -38,12 +41,24 @@ tekening (`scripts/make_wordmark.py`).
 
 ## Een nieuw design maken
 
-- Een HTML-bestand in een map per ronde (`docs/design/ronde-4/` enz.) dat de
-  echte CSS laadt (`<link rel="stylesheet" href="../../../core/static/core/huismus.css">`)
-  en de klassen van `componenten.html` gebruikt. Of in Claude, met het Design
-  System hierboven.
-- Fictieve data, Nederlandse teksten, screenshots op 390 en 1440 px, licht en
-  donker. De `product-owner`-agent keurt het (zie `/mijlpaal`, stap 3).
+Ziet de gebruiker iets nieuws, dan komt er eerst een design, vóór er code komt
+(`CLAUDE.md`, "Design vóór bouwen"). Hoe, staat in `/mijlpaal`, stap 3:
+
+- In **Claude Design**, op het Design System hierboven: een canvas met één artboard
+  per stand, telefoon (390 px) en desktop (1440 px), licht en donker, fictieve
+  data, Nederlandse teksten.
+- Een map per ronde (`ronde-<issue>-<onderwerp>/`) met de schermafbeeldingen van
+  de artboards en een `README.md`: de stappen, dat het canvas in Claude Design
+  staat, en de datum van de keuring. De link naar het canvas staat in
+  `huismus-intern/werkwijze.md`.
+- De `product-owner`-agent keurt het, vóór het bouwen.
+- Een nieuw adres in de app krijgt een regel in `schermen.toml`: onder
+  `[schermen]` met de map van zijn design, of onder `[geen_scherm]` met de reden.
+  `tests/core/test_design_per_scherm.py` faalt op een adres dat er niet in staat,
+  en op een map zonder schermafbeeldingen of zonder README die Claude Design noemt.
+
+Oudere rondes (tot en met `ronde-377-…`) zijn HTML op de echte CSS of
+schermafbeeldingen achteraf; die zijn naslag.
 
 ## Als je `huismus.css` of `icons.svg` wijzigt
 
@@ -52,7 +67,10 @@ tekening (`scripts/make_wordmark.py`).
 2. Werk het Design System in Claude bij:
    `uv run python scripts/design_system_export.py <map> <commit>` en publiceer de
    gewijzigde bestanden onder `project/` naar de link hierboven (met de Artifact-tool
-   van Claude Code: `url` de link, `root` de map). Nieuwe iconen eerst als asset
+   van Claude Code: `url` de link, `root` de map, `file_path` het volledige pad van een
+   van de bestanden). `project/design-system.json` maakt het script niet: lees hem uit het
+   Design System, pas alleen `lastChange` aan en stuur hem mee in de laatste publicatie.
+   Kijk daarna in de browser bij Components, in Licht en in Donker. Nieuwe iconen eerst als asset
    uploaden (`upload/Icons/<naam>.svg`) en in de index (`project/design-system.json`)
    opnemen. Pas de datum hierboven aan.
 3. Lukt stap 2 niet in je sessie, zeg dat dan in de melding aan de eigenaar.
@@ -88,3 +106,9 @@ tekening (`scripts/make_wordmark.py`).
 9. **KOR**: de hint `.kor-note` in de editor; de tekst zelf, die de gebruiker
    in Instellingen zet, onder elke factuur.
 10. **Totalen komen van de server**, elk formulier werkt zonder JavaScript.
+11. **Vinkje of schakelaar** (eigenaar 2026-12-01): een vinkje (`.check`) is een
+   eigenschap van het ene ding dat je invult en met **Opslaan** bewaart, zoals
+   "Privé betaald" op een uitgave. Een schakelaar (`.switch`, `role="switch"`)
+   zet een instelling aan of uit die voor de hele app geldt, zoals in
+   Instellingen. Een keuze uit een paar manieren (zoals Methode bij een betaling)
+   is een keuzelijst of `.seg`, geen van beide.

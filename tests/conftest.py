@@ -1,10 +1,60 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
+import faulthandler
+import os
+import signal
+import sys
+import tempfile
 from pathlib import Path
 
 import pytest
 from django.core.cache import cache
 from django.core.management import call_command
+
+
+def pytest_configure(config):
+    """A worker of pytest-xdist that dies takes its traceback with it: CI
+    only says "node down: Not properly terminated". Each worker writes to a
+    file of its own what it knows about how it ended, and the main process
+    prints the ones that aren't empty at the end of the run."""
+    if os.environ.get("PYTEST_XDIST_WORKER") is None:
+        # The main process, before it starts the workers: they inherit it.
+        os.environ["HUISMUS_CRASH_DIR"] = tempfile.mkdtemp(prefix="huismus-crash-")
+
+
+def pytest_sessionstart(session):
+    """In a worker, after pytest's own faulthandler plugin (which points it
+    at stderr, lost when the worker dies): a crash in C code (faulthandler),
+    a SIGTERM (its traceback, then the signal goes on as before) and anything
+    that stops or starts a process (an audit hook) go to the worker's file."""
+    worker = os.environ.get("PYTEST_XDIST_WORKER")
+    if worker is None or "HUISMUS_CRASH_DIR" not in os.environ:
+        return
+    report = open(Path(os.environ["HUISMUS_CRASH_DIR"]) / f"{worker}.log", "w")  # noqa: SIM115
+    session.config._huismus_crash_report = report
+    faulthandler.enable(file=report, all_threads=True)
+    faulthandler.register(signal.SIGTERM, file=report, all_threads=True, chain=True)
+
+    def audit(event, args):
+        if event in ("os.kill", "os.killpg", "os.system", "os.exec", "os.posix_spawn"):
+            report.write(f"{event} {args!r}\n")
+            report.flush()
+
+    sys.addaudithook(audit)
+
+
+def pytest_terminal_summary(terminalreporter):
+    if os.environ.get("PYTEST_XDIST_WORKER") or "HUISMUS_CRASH_DIR" not in os.environ:
+        return
+    for report in sorted(Path(os.environ["HUISMUS_CRASH_DIR"]).glob("*.log")):
+        text = report.read_text(errors="replace").strip()
+        if report.name.endswith(".lines.log"):
+            # A test that traces its lines (test_desktop_app.py) removes the
+            # file when it ends; one that's left is from a stopped worker.
+            text = "\n".join(text.splitlines()[-40:])
+        if text:
+            terminalreporter.section(f"crash in {report.stem}")
+            terminalreporter.write_line(text)
 
 
 @pytest.fixture(autouse=True)

@@ -1,0 +1,9 @@
+{% load i18n %}
+{% comment %}The arrows next to a grip (core/sortable.js, issues #427 and #428): one place up
+or down, for the keyboard and without JS. Each is a plain POST to `action` with
+richting=omhoog|omlaag. `name` says what moves, for a screen reader; `first` and
+`last` switch off the arrow that can't go anywhere.{% endcomment %}
+<div class="move-buttons" data-move-buttons>
+    <form method="post" action="{{ action }}">{% csrf_token %}<button type="submit" class="btn btn-ghost btn-sm btn-icon" name="richting" value="omhoog" data-move="-1"{% if first %} disabled{% endif %} aria-label="{% blocktranslate %}{{ name }} omhoog{% endblocktranslate %}" title="{% translate 'Omhoog' %}"><svg class="i i-sm" aria-hidden="true"><use href="#chevron-up"></use></svg></button></form>
+    <form method="post" action="{{ action }}">{% csrf_token %}<button type="submit" class="btn btn-ghost btn-sm btn-icon" name="richting" value="omlaag" data-move="1"{% if last %} disabled{% endif %} aria-label="{% blocktranslate %}{{ name }} omlaag{% endblocktranslate %}" title="{% translate 'Omlaag' %}"><svg class="i i-sm" aria-hidden="true"><use href="#chevron-down"></use></svg></button></form>
+</div>

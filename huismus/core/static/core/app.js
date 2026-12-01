@@ -135,6 +135,46 @@ document.addEventListener("click", (event) => {
   if (added) enhanceComboboxes(added);
 });
 
+// "Artikel toevoegen" in the invoice editor (#167): picking an article
+// fills the last line if it is still empty, else a new one, with the values
+// the server put in the option's data-line or data-line-incl (documents.articles). Copied as
+// they are: nothing is computed here (CLAUDE.md, rule 4). The change event
+// afterwards lets the live preview fetch the totals. Without JS the
+// <noscript> button next to the picker does this on the server.
+document.addEventListener("change", (event) => {
+  const picker = event.target.closest?.("select[data-article-picker]");
+  if (!picker || !picker.value) return;
+  // With "Prijzen inclusief btw" ticked (#362) the server's price with VAT.
+  const option = picker.selectedOptions[0];
+  const inclusive = picker.form?.querySelector("input[name=prices_include_vat]")?.checked;
+  const values = JSON.parse(inclusive ? option.dataset.lineIncl : option.dataset.line);
+  const prefix = picker.dataset.articlePicker;
+  const forms = document.querySelector(`[data-formset-forms="${prefix}"]`);
+  // The same test as documents.articles._is_empty on the server.
+  const isEmpty = (line) =>
+    !line.querySelector(`input[name$="-id"]`)?.value &&
+    [...line.querySelectorAll("textarea, input:not([type=hidden]):not([type=checkbox])")].every(
+      (field) => !field.value.trim(),
+    );
+  let line = forms.lastElementChild;
+  if (!line || !isEmpty(line)) {
+    // The click handler above adds the line at once (no request), so it is
+    // the last one right after.
+    document.querySelector(`[data-formset-add="${prefix}"]`).click();
+    line = forms.lastElementChild;
+  }
+  for (const [name, value] of Object.entries(values)) {
+    const field = line.querySelector(`[name$="-${name}"]`);
+    if (field) field.value = value;
+  }
+  picker.value = "";
+  const shown = picker.parentElement.querySelector(".combo input");
+  if (shown) shown.value = "";
+  const description = line.querySelector("textarea");
+  description?.dispatchEvent(new Event("input", { bubbles: true }));
+  description?.dispatchEvent(new Event("change", { bubbles: true }));
+});
+
 // Busy buttons: the button that sends a form shows its spinner until the
 // answer is there (huismus.css: .btn.is-loading). htmx marks the form, not
 // the button, so this does it. Only buttons that have a .spinner: the
@@ -191,7 +231,7 @@ document.addEventListener("htmx:beforeRequest", (event) => {
   if (leaving) event.preventDefault();
 });
 // A page that is slow to come (a boosted link or GET form): after half a
-// second the sparrow hops at the top (#pagina-laden, base.html). Looked up
+// second the sparrow hops in the middle of the screen (#pagina-laden, base.html). Looked up
 // each time: a boosted page swaps <body>, and the element with it. Buttons
 // that post have their own spinner, and parts that fetch themselves aren't
 // boosted, so neither shows it.
@@ -283,6 +323,16 @@ for (const type of ["dragenter", "dragover", "dragleave", "drop"]) {
     if (zone) zone.classList.toggle("is-over", type === "dragenter" || type === "dragover");
   });
 }
+
+// "Soort kosten" (Uitgaven › Categorieën): the RGS code under the list
+// follows the choice; the empty choice is Huismus's suggestion, in
+// data-rgs-suggestion. Without JS the code shows the saved choice.
+document.addEventListener("change", (event) => {
+  const select = event.target;
+  if (!select.matches?.("select[data-rgs-suggestion]")) return;
+  const code = select.closest(".field")?.querySelector("[data-rgs-code]");
+  if (code) code.textContent = select.value || select.dataset.rgsSuggestion;
+});
 
 // Multi-file inputs with data-file-summary="<id>": show which files were
 // chosen before the form is sent (the server says what it recognized).
@@ -969,3 +1019,37 @@ for (const input of document.querySelectorAll("input[type=file][data-camera]")) 
     break;
   }
 }
+
+// Uren (#80): a change of customer in the quick form fills in his last
+// rate, a value the server put in data-rates ("90,00"), never one worked
+// out here. Only while the rate is still Huismus's: once you typed in it,
+// it stays yours. Without JS the rate stays what the page came with.
+document.addEventListener("input", (event) => {
+  if (event.target.matches?.("input[data-rate-for]")) event.target.dataset.typed = "1";
+});
+document.addEventListener("change", (event) => {
+  const select = event.target;
+  if (!select.matches?.("select[data-rates]")) return;
+  const rate = document.querySelector(`input[data-rate-for="${select.id}"]`);
+  if (!rate || rate.dataset.typed) return;
+  // The server writes data-rates (hours.views._new_form).
+  const rates = JSON.parse(select.dataset.rates);
+  rate.value = rates[select.value] ?? "";
+});
+
+// "Nieuw › Uren" opens Uren at #uren-toevoegen: the focus goes to the
+// quick form's first field, so you can type at once. Also when you are on
+// Uren already and only the address's #… changes.
+function focusFirstField() {
+  const id = location.hash.slice(1);
+  const target = id ? document.getElementById(id) : null;
+  if (!target || !target.hasAttribute("data-focus-first")) return;
+  target.querySelector("input:not([type=hidden]), select, textarea")?.focus();
+}
+focusFirstField();
+window.addEventListener("hashchange", focusFirstField);
+// A boosted link (hx-boost) changes the address without a page load. A frame
+// after the swap has settled: first the "Nieuw" popover closes and gives the
+// focus back to its + button (the browser does that), then this takes it.
+// tests/e2e/test_hours.py checks the order.
+document.addEventListener("htmx:afterSettle", () => requestAnimationFrame(focusFirstField));

@@ -15,9 +15,12 @@
 <section class="card">
     <ul class="list">
         {% for line in lines %}
-        <li id="regel-{{ line.pk }}">
-            {% include "bank/_line.html" %}
+        <li id="regel-{{ line.pk }}" style="flex-wrap:wrap">
+            {% include "bank/_line.html" with min_width="16rem" %}
+            <div class="row" style="gap:var(--s-2);flex-wrap:wrap;margin-left:auto">
+            {% include "bank/_private.html" %}
             <form method="post" action="{% url 'bank:restore' line.pk %}">{% csrf_token %}<input type="hidden" name="terug" value="{{ here }}"><button type="submit" class="btn btn-ghost btn-sm">{% translate "Terugzetten" %}</button></form>
+            </div>
         </li>
         {% endfor %}
     </ul>

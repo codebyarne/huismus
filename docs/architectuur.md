@@ -6,7 +6,7 @@ elke map doet. Het *waarom* van het ontwerp staat in `SPEC.md`; de afspraken
 voor bijdragen in `CONTRIBUTING.md` en `CLAUDE.md`. Factuureisen met
 bronnen: `docs/invoice-requirements.md`.
 
-Huismus is één Django-project met zeven apps. Alle code staat in `huismus/`:
+Huismus is één Django-project met elf apps. Alle code staat in `huismus/`:
 de apps, de instellingen (`huismus/config/`), de templates en de vertalingen.
 De hoofdmap bevat alleen wat eromheen hoort: tests, docs, de desktop-app,
 Docker, uitrollen en scripts. Server-rendered templates met HTMX, SQLite, geen
@@ -29,6 +29,7 @@ flowchart TB
         RecurringInvoiceDocument --> |document| Document
         Document --> |related_document| Document
         NumberSequence
+        Article["Article<br/>(vaste regel, geen koppeling)"]
     end
     subgraph core
         Attachment
@@ -38,6 +39,12 @@ flowchart TB
         ExpenseLine --> |expense| Expense
         ExpenseLine --> |category| ExpenseCategory
     end
+    subgraph hours
+        TimeEntry["TimeEntry<br/>(uren)"]
+    end
+    subgraph mileage
+        Trip["Trip<br/>(rit)"]
+    end
     subgraph business
         Settings["Settings<br/>(één rij)"]
     end
@@ -46,12 +53,14 @@ flowchart TB
     end
     subgraph bank
         BankTransaction --> |statement| BankStatement
+        BankBalance["BankBalance<br/>(saldo per afschrift)"]
+        PrivateAccount["PrivateAccount<br/>(IBAN van een privérekening)"]
     end
     subgraph assistants
         MCP["geen modellen<br/>(MCP op /mcp)"]
     end
     subgraph reports
-        YearOverview["geen modellen<br/>(jaaroverzicht, alleen lezen)"]
+        VatFiling["VatFiling<br/>(vastgelegde btw-aangifte)"]
     end
     User(["Django User"])
 
@@ -60,6 +69,7 @@ flowchart TB
     Attachment --> |"expense (óf)"| Expense
     BankTransaction --> |"payment (1-1)"| Payment
     BankTransaction --> |proposed_document| Document
+    TimeEntry --> |contact| Contact
     UserPreferences --> |"1-1"| User
 ```
 
@@ -105,6 +115,26 @@ uit het diagram haalt:
   gewone `Payment`; de bijschrijving wijst ernaar (`payment`), zodat Huismus
   weet welke betalingen het zelf boekte en alleen die terugdraait. Wat er op
   een factuur openstaat, blijft `Document.outstanding_cents`.
+- **`BankBalance`** is het begin- en eindsaldo dat één afschrift noemt, per
+  rekening (M29). Het hangt nergens aan: hetzelfde afschrift uit een ander
+  bestand is dezelfde rij. Huismus telt nooit regels op tot een saldo;
+  `huismus/bank/balances.py` geeft het laatste saldo, het saldo op een dag en
+  waar een afschrift mist.
+- **`PrivateAccount`** is een IBAN die de gebruiker privérekening noemde (M42).
+  Het hangt nergens aan en verandert geen regel: `huismus/bank/private_accounts.py`
+  zegt welke rekeningen privé zijn, en Bank, het grootboek en de saldi leiden
+  daaruit af wat ze tonen en boeken. Ook de rekening op je facturen kan privé zijn.
+- **`TimeEntry`** is een aantal uren voor een klant op een dag (M30). Geen
+  document: wijzigen en verwijderen mag. Het bedrag wordt nooit bewaard,
+  maar is altijd `line_total_cents(uren, tarief)`, de regel van een
+  factuurregel (`huismus/hours/entries.py`).
+- **`Article`** is een regel die je vaak gebruikt (M31). Kies je hem in de
+  editor, dan kopieert `huismus/documents/articles.py` zijn waarden in een
+  gewone regel; die wijst niet terug, dus een artikel wijzigen of verwijderen
+  raakt geen document.
+- **`Trip`** is een zakelijke rit (M36): datum, van, naar, doel en
+  kilometers. Geen document en geen geld: wijzigen en verwijderen mag, en
+  Huismus rekent geen vergoeding uit.
 - `SPEC.md` noemt ook een `AuditLog`; die bestaat nog niet.
 
 ## Wat doet welke app
@@ -116,7 +146,9 @@ uit het diagram haalt:
 | `contacts` | Klanten en hun contactpersonen. | `models.py`, `numbering.py` (klantnummers) |
 | `documents` | Offertes, facturen en creditnota's: bewerken, uitgeven, pdf, betalingen, mailen. Het hart van Huismus. | `totals.py`, `issuing.py`, `numbering.py`, `reopening.py`, `snapshots.py`, `quoting.py`, `drafts.py`, `pdf.py`, `mailing.py` |
 | `expenses` | Uitgaven met regels (elk een eigen categorie, zoals in Moneybird), categorieën, bonnetjes, en de bonnetjesmap die bonnetjes van onderweg ophaalt. | `models.py`, `lines.py` (de regels en het totaal van een uitgave), `receipts.py`, `inbox.py` (de bonnetjesmap) |
-| `reports` | Rapporten, nu alleen het jaaroverzicht: omzet, kosten en winst per kwartaal en per categorie, de KOR-grens, CSV. Alleen lezen. | `year_overview.py`, `views.py` |
+| `hours` | Uren per klant, met datum, omschrijving en tarief: de lijst per week met het snelle formulier, wijzigen en verwijderen. | `entries.py` (uren lezen, het bedrag), `listing.py` (weken en totalen), `views.py` |
+| `mileage` | Zakelijke ritten: de lijst per maand met het snelle formulier, wijzigen en verwijderen, en het totaal per jaar voor het jaaroverzicht. | `trips.py` (kilometers lezen en tonen), `listing.py` (maanden en totalen), `views.py` |
+| `reports` | Rapporten: jaaroverzicht, winst en verlies, btw-aangifte en opgaaf ICP, met CSV. Ze lezen alleen, behalve "Ik heb aangifte gedaan": dat legt de bedragen van een periode vast en zegt later wat er veranderd is (#377). | `year_overview.py`, `vat_return.py`, `filing.py` (vastgelegde aangiftes), `views.py` |
 | `imports` | De Moneybird-import: herkennen, inlezen, proefdraai, doorvoeren, en bewaren wat er in de export stond. | `pipeline.py`, `detect.py`, `columns.py` (waar elke kolom heen gaat), `archive.py` (ruwe rijen en de originele export), `contacts.py`, `invoices.py`, `quotes.py`, `expenses.py` (inkomende documenten → uitgaven met bonnetjes), `commit.py`, `staging.py` |
 | `assistants` | De koppeling met AI-assistenten via MCP op `/mcp`, en de pagina Instellingen → AI-assistenten. | `protocol.py`, `tools.py`, `key.py`, `views.py` |
 
@@ -126,13 +158,15 @@ tests):
 | App | Gebruikt |
 | --- | --- |
 | `contacts` | `core`, `business`, `documents` |
-| `documents` | `core`, `business`, `contacts` |
-| `expenses` | `core`, `documents` |
-| `reports` | `core`, `business`, `documents`, `expenses` |
+| `documents` | `core`, `business`, `contacts`, `reports` (waarschuwen in een vastgelegde btw-periode) |
+| `expenses` | `core`, `documents`, `reports` (waarschuwen in een vastgelegde btw-periode) |
+| `hours` | `core`, `business`, `contacts`, `documents` |
+| `mileage` | `core`, `documents` (de afronding van een factuurregel, voor het bedrag per kilometer) |
+| `reports` | `core`, `business`, `documents`, `expenses`, `mileage` |
 | `imports` | `core`, `business`, `contacts`, `documents` |
 | `assistants` | `core`, `business`, `contacts`, `documents`, `expenses`, `reports` |
 | `business` | `core`, `documents`, `reports`, `assistants` |
-| `core` | `business`, `contacts`, `documents`, `expenses`, `reports`, `assistants` (overzicht, back-ups, export, nepdata) |
+| `core` | `business`, `contacts`, `documents`, `expenses`, `hours`, `mileage`, `reports`, `assistants` (overzicht, back-ups, export, nepdata, het profiel) |
 
 Imports binnen een functie tellen mee. Er is dus geen strikte gelaagdheid,
 en er zijn kringen: `business` haalt de MCP-sleutel en de pagina

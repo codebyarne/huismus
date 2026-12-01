@@ -14,24 +14,30 @@ action is a plain POST that comes back to the page, on the same tab.
 """
 
 from dataclasses import dataclass
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.formats import date_format
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy, ngettext
 from django.views.decorators.http import require_POST
 
+from huismus.core.templatetags.money import money
 from huismus.documents.models import Document
 from huismus.expenses.models import Expense
+from huismus.ledger import reconciliation
 
-from . import expense_matching, reading
+from . import balances, expense_matching, reading
 from .expense_matching import OpenExpense
-from .lines import StatementReadError
+from .lines import StatementReadError, clean_iban
 from .matching import OpenInvoice, match
-from .models import BankStatement, BankTransaction
+from .models import BankBalance, BankStatement, BankTransaction, PrivateAccount
+from .private_accounts import business_iban, private_ibans
 
 State = BankTransaction.State
 
@@ -124,6 +130,8 @@ class Waiting:
     # amount, in the window of expense_matching, and is chosen first in the
     # list: "Er is al een uitgave met dit bedrag."
     same_amount: bool = False
+    # From a private account (#160, part 3): no Privé, it is all private.
+    private_account: bool = False
 
     @property
     def short_cents(self) -> int:
@@ -198,12 +206,17 @@ def _waiting(open_invoices, open_expenses):
     lines = list(BankTransaction.objects.waiting())
     going_out = {line.pk: reading.as_statement_line(line) for line in lines if line.is_outgoing}
     found = {"proposed": [], "choose": [], "unknown": []}
+    private = private_ibans()
     for line in lines:
         if line.is_outgoing:
             others = [other for pk, other in going_out.items() if pk != line.pk]
             kind, item = _waiting_outgoing(line, open_expenses, expenses, others)
         else:
             kind, item = _waiting_incoming(line, open_invoices, invoices)
+        item.private_account = line.account_iban in private
+        if item.private_account and kind == "unknown":
+            # A private account shows only what fits (#160, part 3).
+            continue
         found[kind].append(item)
     return found["proposed"], found["choose"], found["unknown"]
 
@@ -216,13 +229,22 @@ def to_do_and_unknown() -> tuple[list[Waiting], list[Waiting]]:
     return to_do, unknown
 
 
+# Lines with a place in the books: an invoice, an expense, or private (#160).
+HANDLED = (State.BOOKED, State.CONFIRMED, State.ALREADY_BOOKED, State.PRIVATE)
+
+
 def booked_lines(statement) -> list[BankTransaction]:
     """Geboekt: a statement's lines that are booked, by Huismus, by the
     user, or before the statement came in."""
     if statement is None:
         return []
     lines = statement.transactions.select_related("payment__document", "expense")
-    return [t for t in lines if t.state in (State.BOOKED, State.CONFIRMED, State.ALREADY_BOOKED)]
+    private = private_ibans()
+    return [
+        t
+        for t in lines
+        if t.state in HANDLED and not (t.state == State.PRIVATE and t.account_iban in private)
+    ]
 
 
 def to_do_count() -> int:
@@ -250,17 +272,27 @@ class Report:
         return round(100 * self.fitting / self.total) if self.total else 0
 
 
+def hidden_lines(statement, to_do_pks) -> list[BankTransaction]:
+    """A statement's lines of a private account that Huismus doesn't show:
+    not under Te doen, not booked (#160, part 3). The page names them in
+    one sentence only."""
+    private = private_ibans()
+    booked = (State.BOOKED, State.CONFIRMED, State.ALREADY_BOOKED)
+    return [
+        t
+        for t in statement.transactions.filter(account_iban__in=private)
+        if t.state not in booked and t.pk not in to_do_pks
+    ]
+
+
 def _report(statement, to_do_pks) -> Report | None:
     if statement is None:
         return None
-    lines = list(statement.transactions.all())
+    hidden = {t.pk for t in hidden_lines(statement, to_do_pks)}
+    lines = [t for t in statement.transactions.all() if t.pk not in hidden]
     coming_in = [t for t in lines if not t.is_outgoing]
     going_out = [t for t in lines if t.is_outgoing]
-    fitting = sum(
-        1
-        for t in lines
-        if t.state in (State.BOOKED, State.CONFIRMED, State.ALREADY_BOOKED) or t.pk in to_do_pks
-    )
+    fitting = sum(1 for t in lines if t.state in HANDLED or t.pk in to_do_pks)
     days = [t.booked_on for t in lines]
     return Report(
         total=len(lines),
@@ -272,6 +304,66 @@ def _report(statement, to_do_pks) -> Report | None:
         first_day=min(days) if days else None,
         last_day=max(days) if days else None,
     )
+
+
+def gap_notices() -> list[str]:
+    """One warning per account where a statement is missing (#159;
+    product-owner agent 2026-11-27, point 3): the first gap, and how many
+    there are when more."""
+    notices = []
+    per_account: dict[str, list[balances.Gap]] = {}
+    for gap in balances.gaps():
+        per_account.setdefault(gap.account_iban, []).append(gap)
+    for account, found in per_account.items():
+        first = found[0]
+        values = {
+            "iban": _grouped(account),
+            "end": date_format(first.closed_on, "SHORT_DATE_FORMAT"),
+            "start": date_format(first.opened_on, "SHORT_DATE_FORMAT"),
+            "closing": money(first.closing_cents),
+            "opening": money(first.opening_cents),
+            "count": len(found),
+        }
+        if len(found) == 1:
+            text = _(
+                "Er mist een afschrift van %(iban)s tussen %(end)s en %(start)s. Het saldo "
+                "was %(closing)s en begint daarna op %(opening)s. Lees dat afschrift ook in."
+            )
+        else:
+            text = _(
+                "Er missen afschriften van %(iban)s: het saldo sluit %(count)s keer niet aan. "
+                "De eerste keer is tussen %(end)s en %(start)s. Lees de afschriften van die "
+                "periodes in."
+            )
+        notices.append(text % values)
+    return notices
+
+
+def ledger_notices() -> list[dict]:
+    """One warning per account where the ledger's bank and the statement
+    differ (#397, part 3; product-owner agent 2026-11-29, point 8), with a
+    link to the statement where it starts. Not for an account with a
+    missing statement: gap_notices says that already."""
+    notices = []
+    for difference in reconciliation.differences():
+        text = _(
+            "Je boekhouding en je afschrift van %(iban)s verschillen %(difference)s. Het "
+            "begint bij het afschrift van %(start)s t/m %(end)s: de regels daarin tellen niet "
+            "op tot het saldo. Een betaling in een andere munt of een terugboeking leest "
+            "Huismus niet als regel."
+        ) % {
+            "iban": _grouped(difference.account_iban),
+            "difference": money(abs(difference.cents)),
+            "start": date_format(difference.opening_on, "SHORT_DATE_FORMAT"),
+            "end": date_format(difference.closing_on, "SHORT_DATE_FORMAT"),
+        }
+        url = (
+            f"{reverse('bank:statement')}?afschrift={difference.statement_id}"
+            if difference.statement_id
+            else ""
+        )
+        notices.append({"text": text, "url": url})
+    return notices
 
 
 # Niet herkend: which side (?kant=), and how many lines (?toon=), 20 more
@@ -338,10 +430,16 @@ def statement_page(request):
                 error = NOT_A_STATEMENT
             else:
                 if result.statement is None:
-                    messages.info(
-                        request,
-                        _("Niets nieuws: alle betalingen in dit bestand waren al ingelezen."),
-                    )
+                    if result.balances_added:
+                        nothing_new = _(
+                            "Niets nieuws: alle betalingen in dit bestand waren al ingelezen. "
+                            "Het saldo is bijgewerkt."
+                        )
+                    else:
+                        nothing_new = _(
+                            "Niets nieuws: alle betalingen in dit bestand waren al ingelezen."
+                        )
+                    messages.info(request, nothing_new)
                     return redirect("bank:statement")
                 return redirect(f"{reverse('bank:statement')}?afschrift={result.statement.pk}")
 
@@ -359,6 +457,17 @@ def statement_page(request):
     booked = booked_lines(statement)
     to_do_pks = {item.line.pk for item in to_do}
     waiting_here = sum(1 for item in to_do if statement and item.line.statement_id == statement.pk)
+    summary = summary_text(statement.summary, waiting_here) if statement and requested else ""
+    if summary:
+        left_out = len(hidden_lines(statement, to_do_pks))
+        if left_out:
+            summary += " " + ngettext(
+                "De andere regel van je privérekening laat Huismus buiten je boekhouding.",
+                "De andere %(count)s regels van je privérekening laat Huismus buiten je "
+                "boekhouding.",
+                left_out,
+            ) % {"count": left_out}
+    private = private_ibans()
     return render(
         request,
         "bank/statement.html",
@@ -366,13 +475,28 @@ def statement_page(request):
             "nav_section": "bank",
             "error": error,
             "statement": statement,
-            "summary": summary_text(statement.summary, waiting_here)
-            if statement and requested
-            else "",
+            "summary": summary,
             "report": _report(statement, to_do_pks),
+            # The latest balance per account, whatever statement is shown
+            # (product-owner agent 2026-11-27, point 1).
+            "balances": [
+                {
+                    "balance": b,
+                    "iban": _grouped(b.account_iban),
+                    "raw_iban": b.account_iban,
+                }
+                for b in balances.latest()
+            ],
+            "private_accounts": [
+                {"iban": _grouped(iban), "raw_iban": iban} for iban in sorted(private)
+            ],
+            "gap_notices": gap_notices(),
+            "ledger_notices": ledger_notices(),
             "booked": booked,
             "to_do": to_do,
-            "skipped_count": BankTransaction.objects.filter(state=State.SKIPPED).count(),
+            "skipped_count": BankTransaction.objects.filter(state=State.SKIPPED)
+            .exclude(account_iban__in=private)
+            .count(),
             "here": request.get_full_path(),
             **_unknown_view(request, unknown),
         },
@@ -386,7 +510,9 @@ def skipped_page(request):
         "bank/skipped.html",
         {
             "nav_section": "bank",
-            "lines": BankTransaction.objects.filter(state=State.SKIPPED).order_by("-booked_on"),
+            "lines": BankTransaction.objects.filter(state=State.SKIPPED)
+            .exclude(account_iban__in=private_ibans())
+            .order_by("-booked_on"),
             "here": request.get_full_path(),
         },
     )
@@ -397,6 +523,23 @@ def _back(request):
     if url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()}):
         return redirect(target)
     return redirect("bank:statement")
+
+
+def _back_to_statement_of(request, line):
+    """Back where the user was, but on the statement the line is on: Geboekt
+    and the tiles show one statement, and a line from Niet herkend can be
+    on an older one. Otherwise a line just booked seems to vanish (#160)."""
+    target = request.POST.get("terug", "")
+    if not url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()}):
+        target = reverse("bank:statement")
+    parts = urlsplit(target)
+    shown = dict(parse_qsl(parts.query)).get("afschrift")
+    latest = BankStatement.objects.values_list("pk", flat=True).first()
+    if parts.path != reverse("bank:statement") or str(line.statement_id) == (shown or str(latest)):
+        return redirect(target)
+    query = [(k, v) for k, v in parse_qsl(parts.query) if k != "afschrift"]
+    query.append(("afschrift", str(line.statement_id)))
+    return redirect(urlunsplit(parts._replace(query=urlencode(query))))
 
 
 def _line(pk):
@@ -411,7 +554,7 @@ def confirm(request, pk):
         _link(request, line, line.proposed_expense)
     elif line.state == State.PROPOSED and line.proposed_document_id:
         _book(request, line, line.proposed_document)
-    return _back(request)
+    return _back_to_statement_of(request, line)
 
 
 @login_required
@@ -425,7 +568,7 @@ def book(request, pk):
             messages.error(request, _("Kies een uitgave."))
         else:
             _link(request, line, expense)
-        return _back(request)
+        return _back_to_statement_of(request, line)
     invoice_pk = request.POST.get("factuur", "")
     invoice = Document.objects.filter(
         pk=invoice_pk if invoice_pk.isdigit() else None, kind="invoice", status="issued"
@@ -434,7 +577,7 @@ def book(request, pk):
         messages.error(request, _("Kies een factuur."))
     else:
         _book(request, line, invoice)
-    return _back(request)
+    return _back_to_statement_of(request, line)
 
 
 def _book(request, line, invoice):
@@ -464,12 +607,16 @@ def _link(request, line, expense):
 @require_POST
 def undo(request, pk):
     line = _line(pk)
+    # Read before undo: afterwards the line waits again.
+    was_private = line.is_private
     try:
         reading.undo(line)
     except ValueError:
         messages.error(request, _("Deze betaling was al teruggedraaid."))
         return _back(request)
-    if line.is_outgoing:
+    if was_private:
+        messages.success(request, _("Teruggedraaid. De betaling wacht weer op je."))
+    elif line.is_outgoing:
         messages.success(
             request,
             _(
@@ -495,9 +642,72 @@ def skip(request, pk):
 
 @login_required
 @require_POST
+def private(request, pk):
+    line = _line(pk)
+    try:
+        reading.mark_private(line)
+    except ValueError:
+        # Booked or made private meanwhile (another tab, a double click).
+        messages.error(request, _("Deze regel was al verwerkt."))
+        return _back(request)
+    if line.is_outgoing:
+        messages.success(request, _("Afschrijving geboekt als privé-opname."))
+    else:
+        messages.success(request, _("Bijschrijving geboekt als privéstorting."))
+    return _back_to_statement_of(request, line)
+
+
+@login_required
+@require_POST
 def restore(request, pk):
     try:
         reading.unskip(_line(pk))
     except ValueError:
         pass  # already back: nothing to restore
     return _back(request)
+
+
+@login_required
+def account(request, iban):
+    """Rekening <IBAN>: is it a private account (#160, part 3)? One tick, a
+    plain POST. Also the account on the invoices can be (the owner,
+    2026-12-01): the page then says what that means for customers' payments."""
+    iban = clean_iban(iban)
+    known = (
+        BankTransaction.objects.filter(account_iban=iban).exists()
+        or BankBalance.objects.filter(account_iban=iban).exists()
+        or PrivateAccount.objects.filter(iban=iban).exists()
+    )
+    if not known:
+        raise Http404
+    private = PrivateAccount.objects.filter(iban=iban).exists()
+    if request.method == "POST":
+        wanted = request.POST.get("privaat") == "on"
+        if wanted and not private:
+            PrivateAccount.objects.get_or_create(iban=iban)
+            messages.success(
+                request,
+                _(
+                    "%(iban)s is nu je privérekening, geen rekening van je zaak. Huismus toont "
+                    "er alleen wat bij je facturen of uitgaven past."
+                )
+                % {"iban": _grouped(iban)},
+            )
+        elif not wanted and private:
+            PrivateAccount.objects.filter(iban=iban).delete()
+            messages.success(
+                request,
+                _("%(iban)s is weer een rekening van je zaak. Alle regels staan weer op Bank.")
+                % {"iban": _grouped(iban)},
+            )
+        return redirect("bank:statement")
+    return render(
+        request,
+        "bank/account.html",
+        {
+            "nav_section": "bank",
+            "iban": _grouped(iban),
+            "private": private,
+            "on_invoices": iban == business_iban(),
+        },
+    )

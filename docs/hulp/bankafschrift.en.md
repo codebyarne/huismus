@@ -29,25 +29,50 @@ them belong to your administration, what came in and what went out. Below
 that are three sections, each of which you can fold open and shut. Money in
 and money out are mixed, by date, as on your statement.
 
+A line that waits for you has one button: **Process**. Click it to see what
+you can do: choose an invoice or expense, **Private** or **Skip**. When
+Huismus proposes something, click **Confirm**. The rest is then under
+**More**.
+
 - **To do.** Does an invoice fit, but not for certain? For example the number
   is right but the amount isn't, or the amount and the name are right but
   there is no number. Then Huismus proposes that invoice. Click **Confirm**,
-  or choose an **Other invoice**. Do several invoices fit? Then pick one
-  yourself and click **Record**. Or click **Skip**.
+  or choose another invoice under **More**. Do several invoices fit? Then
+  click **Process**, pick one yourself and click **Record**. Or click
+  **Skip**.
 - **Recorded.** Is the invoice number in the description and the amount
   exactly what is open? Then Huismus records the payment itself. Had you
   recorded the payment yourself already, it says "was already booked" and
   Huismus doesn't record it again.
-- **Not recognized.** Does no invoice or expense fit at all? Then it's often
-  private, or money to or from your savings account. This section stays shut:
-  you don't need to do anything with it. Is it a customer's payment after all?
-  Open it, click **Mark as invoice payment** and choose the invoice. Did you
-  pay for something for your business, but the expense isn't in Huismus yet?
-  Click **Create expense** (see below). **All**, **In** and **Out** show one
+- **Not recognized.** Does no invoice or expense fit at all? This section
+  stays shut: you don't need to do anything with it. Want to do something
+  with it after all? Open it and click **Process** on that line. Money for
+  yourself, or from yourself? Click **Private** (see below). A customer's
+  payment? Choose the invoice. Paid for something for your business, but
+  the expense isn't in Huismus yet? Click **Create expense** (see below). **All**, **In** and **Out** show one
   side.
 
-Do you use your account privately too? Then most of it is under **Not
-recognised**. That's fine.
+**Private.** Taking money from the business account for yourself, or putting
+your own money into the business? Click **Private** on that line. Huismus
+books money out as a private withdrawal and money in as a private deposit. It
+doesn't count as revenue or costs. Your accountant sees it in the audit file.
+Made a mistake? Click **Undo** under **Recorded**. Skipped such a line before?
+**Skipped** has **Private** too.
+
+Huismus doesn't book money between two accounts of your business yet, like to
+a business savings account. Skip that line.
+
+**Private account.** Besides your business account, do you have an account of
+your own that a customer sometimes pays into, or that you pay for something
+for your business from? Read in that statement
+too, click **Private account?** at that account's balance and tick that it's
+your own account, not your business's. From then on
+Huismus only shows what fits an open invoice or expense from that account, and
+you confirm it as usual. The invoice then shows the payment as received
+privately, the expense as paid privately. Huismus leaves the other lines out of
+your records and out of your business's balance. Untick it later and all lines
+are back on Bank. The account on your invoices can be a private account too: then
+Huismus books customers' payments into it as received privately.
 
 What is under **To do** stays on the page, also when you come back later.
 On the overview it's at the top of **To do**.
@@ -64,7 +89,7 @@ that have exactly the same amount (with VAT, to the cent). Only expenses from
 - **To do, with a proposal.** Does the name fit, but did you pay the bill
   later? Or are the amount and the date right, but the bank gives another
   name, as with a card payment? Then Huismus proposes that expense. Click
-  **Confirm**, or choose an **Other expense**.
+  **Confirm**, or choose another expense under **More**.
 - **To do, pick one yourself.** Is there an expense with the same amount, but
   nothing else fits? Then it's at the top of the list. Is it that one? Click
   **Record**. That way you don't make a second expense for the same receipt.
@@ -82,11 +107,28 @@ or later. Click **Save**: you're back on **Bank** and the payment is under
 
 The expense's page then says "Paid on …", with the name from your statement.
 
-If money going out isn't an expense, like a transfer to savings or something
-private, leave it under **Not recognized**, or click **Skip**.
+If money going out isn't an expense and it's money for yourself, click
+**Private**. Otherwise leave it under **Not recognized**, or click **Skip**.
 
 Does one transfer mention more than one invoice? Then record the payment on
 each invoice yourself, with **Record payment**, and skip the line here.
+
+## Your balance
+
+Every statement says what was in your account at the start and at the end.
+Huismus takes that over. At the top of **Bank** you see the latest balance:
+**Balance on** with the date of the statement. Do you have more accounts?
+Then each account gets a tile of its own. You don't fill in anything.
+
+Does a statement start with another balance than the one before ended with?
+Then a statement is missing. Huismus says between which days. Import that
+statement too, and the warning goes away.
+
+The balance is always the amount your bank put on the statement. Huismus does
+check whether the lines of each statement add up to that balance. If they
+don't, it says at which statement it starts, with a link to it. Usually there's
+a payment in another currency or a reversal in it: Huismus doesn't read those
+as a line. Is a statement missing? Then Huismus only says that.
 
 ## Undoing
 

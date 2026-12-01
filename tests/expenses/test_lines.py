@@ -12,7 +12,14 @@ from django.db import IntegrityError, models, transaction
 from hypothesis import given
 from hypothesis import strategies as st
 
-from huismus.expenses.lines import ExpenseLineInput, expense_totals, save_lines, split_gross
+from huismus.expenses.lines import (
+    ExpenseLineInput,
+    create_expense,
+    create_expenses,
+    expense_totals,
+    save_lines,
+    split_gross,
+)
 from huismus.expenses.models import Expense, ExpenseCategory, ExpenseLine
 
 pytestmark = pytest.mark.django_db
@@ -46,6 +53,45 @@ def test_the_expense_amount_is_the_sum_of_its_lines():
         (0, "Hosting", software),
         (1, "Domein", None),
     ]
+
+
+def _stored(expense):
+    return (
+        expense.date,
+        expense.supplier,
+        expense.amount_cents,
+        expense.vat_info_cents,
+        [
+            (line.position, line.description, line.amount_cents, line.vat_info_cents, line.category)
+            for line in expense.lines.all()
+        ],
+    )
+
+
+def test_many_at_once_stores_what_one_by_one_stores(django_assert_max_num_queries):
+    # create_expenses() is for the demo data's hundreds (#395): the same
+    # expenses and lines as create_expense(), in a few queries for all.
+    software = ExpenseCategory.objects.create(name="Software")
+    expenses = [
+        (
+            [
+                ExpenseLineInput("Hosting", 1210, 210, software),
+                ExpenseLineInput("Domein", 1500, None, None),
+            ],
+            {"date": date(2026, 3, 1), "supplier": "Serverpark"},
+        ),
+        (
+            [ExpenseLineInput("Trein", 2260, None, None)],
+            {"date": date(2026, 3, 2), "supplier": "NS"},
+        ),
+    ]
+    one_by_one = [_stored(create_expense(lines, **fields)) for lines, fields in expenses]
+
+    with django_assert_max_num_queries(6):
+        create_expenses(expenses)
+
+    at_once = [_stored(expense) for expense in Expense.objects.order_by("pk")[2:]]
+    assert at_once == one_by_one
 
 
 def test_without_any_vat_the_expense_has_none():

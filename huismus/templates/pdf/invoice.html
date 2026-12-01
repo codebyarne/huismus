@@ -64,7 +64,7 @@ the document's own footer text and the KOR text, as one paragraph.{% endcomment 
 heading, as in Moneybird; empty for a line that counts once.{% endcomment %}
 <table class="lines{% if lines|has_quantities %} with-quantities{% endif %}">
     <colgroup><col class="qty"><col><col class="price"><col class="total"><col class="tax"></colgroup>
-    <thead><tr><th class="qty"></th><th class="desc">{% translate "Omschrijving" %}</th><th class="r price">{% translate "Bedrag" %}</th><th class="r total">{% translate "Totaal" %}</th><th class="r tax">{% translate "Btw" %}</th></tr></thead>
+    <thead><tr><th class="qty"></th><th class="desc">{% translate "Omschrijving" %}</th><th class="r price">{% if document.prices_include_vat %}{% translate "Bedrag incl. btw" %}{% else %}{% translate "Bedrag" %}{% endif %}</th><th class="r total">{% if document.prices_include_vat %}{% translate "Totaal incl. btw" %}{% else %}{% translate "Totaal" %}{% endif %}</th><th class="r tax">{% translate "Btw" %}</th></tr></thead>
     <tbody class="items">
         {% for line in lines %}
         <tr>
@@ -85,6 +85,13 @@ heading, as in Moneybird; empty for a line that counts once.{% endcomment %}
         <tr class="grand"><td colspan="2"></td><td class="r price">{% translate "Totaal" %}</td><td class="r total">{{ document.total_cents|money_for:document }}</td><td></td></tr>
     </tbody>
 </table>
+
+{% comment %}One QR code under the totals (#375): your own payment link with the link as text, or the code with your IBAN and the amount (EPC). The block stays on one page.{% endcomment %}
+{% if payment_qr %}<table class="payment-link"><tr>
+    <td class="qr"><img src="{{ payment_qr.svg }}" style="width:{{ payment_qr.width_mm|stringformat:'s' }}mm;height:{{ payment_qr.width_mm|stringformat:'s' }}mm" alt="{% if payment_link %}{% translate 'QR-code met de betaallink' %}{% else %}{% translate 'QR-code om te betalen' %}{% endif %}"></td>
+    {% if payment_link %}<td class="link"><p>{% translate "Betalen kan ook met de QR-code of met deze link:" %}</p><p><a href="{{ payment_link }}">{{ payment_link }}</a></p></td>
+    {% else %}<td class="link"><p>{% translate "Betalen kan ook met deze QR-code. Scan hem met je bankapp, dan staan het bedrag, het IBAN en het factuurnummer al ingevuld." %}</p></td>{% endif %}
+</tr></table>{% endif %}
 </body>
 </html>
 {% endwith %}

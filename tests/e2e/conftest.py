@@ -38,8 +38,14 @@ IGNORED = (
     "ViewTransition",
     "Transition was aborted",
     "view transition aborted",
+    # Chromium's words when a click starts the next page during one.
+    "Transition was skipped",
     # WebKit's words for the same, when a test resizes the window during one.
     "Skipping view transition",
+    # Firefox, when a click opens the next page before a font is in: the old
+    # page's download is aborted (NS_BINDING_ABORTED). A font that is really
+    # missing gives another status and still fails the test.
+    "status=2152398850",
 )
 
 PASSWORD = "e2e-wachtwoord-123"
@@ -235,7 +241,10 @@ def history(transactional_db):
     one. Use it for what only shows on long lists: filters, pagination,
     clicking through."""
     from huismus.core.demo_history import create_history
+    from huismus.core.demo_messy import add_mess
     from huismus.core.demo_receipts import add_receipts
 
     create_history()
+    # The extremes on top (huismus/core/demo_messy.py): where screens break.
+    add_mess()
     add_receipts()

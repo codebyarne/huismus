@@ -11,6 +11,9 @@ import re
 from dataclasses import dataclass
 from datetime import date
 
+from django.utils.formats import date_format
+from django.utils.translation import gettext as _
+
 QUARTER = "quarter"
 MONTH = "month"
 YEAR = "year"
@@ -93,3 +96,13 @@ class Period:
         day = min(self.last_day, self.today)
         number = {QUARTER: (day.month - 1) // 3 + 1, MONTH: day.month, YEAR: 0}[kind]
         return Period(kind, day.year, number, self.today)
+
+
+def period_name(period: Period) -> str:
+    """The period as the page names it: "3e kwartaal 2026", "juli 2026"
+    or "2026"."""
+    if period.kind == QUARTER:
+        return _("%(quarter)se kwartaal %(year)s") % {"quarter": period.number, "year": period.year}
+    if period.kind == MONTH:
+        return date_format(period.first_day, "F Y")
+    return str(period.year)

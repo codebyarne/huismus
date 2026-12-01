@@ -23,9 +23,12 @@ import pytest
 from huismus.business.models import Settings
 from huismus.contacts.models import Contact
 from huismus.core import help
+from huismus.core.demo_history import LAST_YEAR
 from huismus.core.models import Attachment
-from huismus.documents.models import Document, RecurringInvoice
+from huismus.documents.models import Article, Document, RecurringInvoice
 from huismus.expenses.models import Expense, ExpenseCategory
+from huismus.hours.models import TimeEntry
+from huismus.mileage.models import Trip
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
@@ -64,6 +67,10 @@ def _pages():
     documents = Document.objects.all()
     issued = _first(documents.filter(kind="invoice", status="issued"), "invoice")
     sent_quote = _first(documents.filter(kind="quote", status="sent"), "quote")
+    # A name of a normal length, so a squeezed name field shows (#416).
+    long_category = _first(
+        ExpenseCategory.objects.filter(name="Opleiding en vakliteratuur"), "category"
+    )
     overdue = next(
         (d for d in documents.filter(kind="invoice", status="issued") if d.is_overdue), None
     )
@@ -79,7 +86,15 @@ def _pages():
         f"/facturen/{overdue.pk}/",
         f"/facturen/{overdue.pk}/herinnering/",
         f"/facturen/{issued.pk}/pdf/bekijken/",
+        # What the demo history has besides plain invoices: a credit note,
+        # one in English with VAT reverse charged, and one changed with
+        # "Toch bewerken".
+        f"/facturen/{_first(documents.filter(kind='credit_note'), 'credit note').pk}/",
+        f"/facturen/{_first(documents.filter(language='en', kind='invoice'), 'English').pk}/",
+        f"/facturen/{_first(documents.exclude(reopened_at=None), 'reopened invoice').pk}/",
         "/facturen/periodiek/",
+        "/facturen/artikelen/",
+        f"/facturen/artikelen/?bewerk={_first(Article.objects, 'article').pk}",
         *(f"/facturen/periodiek/{series.pk}/" for series in RecurringInvoice.objects.all()),
         f"/offertes/{_first(documents.filter(kind='quote', status='sent'), 'quote').pk}/mailen/",
         f"/offertes/{sent_quote.pk}/pdf/bekijken/",
@@ -90,9 +105,15 @@ def _pages():
         "/bank/",
         f"/bank/?afschrift={statement.pk}",
         "/bank/overgeslagen/",
+        # A private account (#160, part 3), marked in the demo history.
+        "/bank/rekening/NL44TEST0009876543/",
         "/contacten/",
         "/contacten/nieuw/",
         f"/contacten/{_first(Contact.objects, 'contact').pk}/",
+        # Archived customers, a private customer and one with contact persons.
+        "/contacten/?archived=1",
+        f"/contacten/{_first(Contact.objects.filter(company_name=''), 'private customer').pk}/",
+        f"/contacten/{_first(Contact.objects.filter(persons__isnull=False), 'persons').pk}/",
         "/uitgaven/",
         "/uitgaven/nieuw/",
         # Receipts without an expense (SPEC.md M20); with receipts and
@@ -125,13 +146,44 @@ def _pages():
         # A new expense on a phone, the photo first (#188): any receipt in
         # the tray can be that photo.
         *(f"/uitgaven/nieuw/foto/{receipt.pk}/" for receipt in Attachment.objects.in_tray()[:1]),
+        # Uren (#80): this month, every month (weeks, totals, "Meer laden"),
+        # a customer, and an entry without a rate and one at its extremes
+        # (demo_messy); the flow: tests/e2e/test_hours.py.
+        "/uren/",
+        "/uren/?maand=alle",
+        f"/uren/?maand=alle&klant={_first(TimeEntry.objects, 'hours').contact_id}",
+        f"/uren/{_first(TimeEntry.objects.filter(rate_cents=None), 'hours without a rate').pk}/",
+        f"/uren/{_first(TimeEntry.objects.filter(hours=24), 'a day of hours').pk}/",
+        # An invoice from the hours (#81): the oldest month still to invoice,
+        # twenty long lines per day (demo_messy), and hours on an invoice.
+        "/uren/factuur/",
+        "/uren/factuur/?per=dag&klant="
+        + str(_first(TimeEntry.objects.filter(rate_cents=8750), "a month of hours").contact_id),
+        f"/uren/{_first(TimeEntry.objects.filter(invoice__status='issued'), 'invoiced').pk}/",
+        f"/uren/{_first(TimeEntry.objects.filter(invoice__status='draft'), 'on a draft').pk}/",
+        # Kilometers (#125): this year, every year ("Meer laden"), the year
+        # without trips, and the trips at their extremes (demo_messy); the
+        # flow: tests/e2e/test_mileage.py.
+        "/kilometers/",
+        "/kilometers/?jaar=alle",
+        f"/kilometers/?jaar={LAST_YEAR - 1}",
+        f"/kilometers/{_first(Trip.objects.filter(distance_km=2000), 'the longest trip').pk}/",
+        f"/kilometers/{_first(Trip.objects.filter(distance_km__lt=1), 'a short trip').pk}/",
         "/rapporten/jaaroverzicht/",
+        # The profit and loss statement (SPEC.md M28): this year and a full
+        # year of the history.
+        "/rapporten/winst-en-verlies/",
+        "/rapporten/winst-en-verlies/?jaar=2025",
         # The VAT return (SPEC.md M21, part 4): a year of the history, with
         # imports and lines without a rate under "Niet meegeteld".
         "/rapporten/btw-aangifte/",
         "/rapporten/btw-aangifte/?periode=2025",
+        # The summary for the ICP return (#168): the history has customers
+        # in Belgium and Ireland, reverse charged.
+        "/rapporten/opgaaf-icp/",
+        "/rapporten/opgaaf-icp/?periode=2025-03",
         "/uitgaven/categorieen/",
-        f"/uitgaven/categorieen/?bewerk={_first(ExpenseCategory.objects, 'category').pk}",
+        f"/uitgaven/categorieen/?bewerk={long_category.pk}",
         f"/uitgaven/categorieen/{_first(ExpenseCategory.objects, 'category').pk}/",
         "/importeren/",
         # Huismus's own format (SPEC.md M22); the flow: tests/e2e/test_csv_import.py.
@@ -261,6 +313,35 @@ CUT_OFF_PLACEHOLDERS = """() => [...document.querySelectorAll('input[placeholder
     .map(el => el.placeholder)"""
 
 
+# A text field squeezed by its neighbours shows a few letters of what's in it:
+# on Categorieën › Bewerken at 360 px, "Telefoon en internet" read "Telefoon ("
+# (issue #416). A field that cuts off its value is wide enough to read most of it.
+SQUEEZED_VALUES = """() => [...document.querySelectorAll(
+        'main input:is(:not([type]), [type=text], [type=search], [type=email], [type=url])'
+    )].filter(el => {
+        if (!el.value || !el.checkVisibility() || el.closest('.sr-only')) return false;
+        const style = getComputedStyle(el);
+        const text = document.createElement('span');
+        text.textContent = el.value;
+        for (const name of ['fontStyle', 'fontWeight', 'fontSize', 'fontFamily',
+                            'letterSpacing']) {
+            text.style[name] = style[name];
+        }
+        text.style.cssText += 'position:absolute;visibility:hidden;white-space:pre';
+        el.after(text);
+        const width = text.getBoundingClientRect().width;
+        text.remove();
+        const room = el.getBoundingClientRect().width
+            - parseFloat(style.borderLeftWidth) - parseFloat(style.borderRightWidth)
+            - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        // Cut off, and room for about 12 letters or fewer. A long value in a
+        // field of a normal width scrolls, as in any field (a place without
+        // spaces in Van on Kilometers, half the width of a phone).
+        return width > room + 1 && room < 110;
+    })
+    .map(el => el.name || el.outerHTML.slice(0, 60))"""
+
+
 # An empty field with no border, no background of its own and no placeholder
 # is invisible: you can't see where to click (the quantity and unit of an
 # invoice line, feedback 2026-11-06). Every field you can type in shows itself.
@@ -292,6 +373,21 @@ CUT_OFF_TABS = """() => [...document.querySelectorAll('.tab')]
         const right = Math.min(row.right, document.documentElement.clientWidth);
         // 1px slack: positions are fractions and round differently.
         return box.left < Math.max(row.left, 0) - 1 || box.right > right + 1;
+    })
+    .map(el => el.innerText.trim())"""
+
+
+# Tabs in a card with a visible edge keep room above them: an inline
+# padding:0 on the filter tabs of Facturen, Offertes and Klanten put them
+# against the card's top edge on a phone (the owner, 2026-11-30).
+TABS_AGAINST_THE_EDGE = """() => [...document.querySelectorAll('.card .tab')]
+    .filter(el => {
+        if (!el.checkVisibility()) return false;
+        const card = el.closest('.card');
+        const style = getComputedStyle(card);
+        const edge = parseFloat(style.borderTopWidth) > 0
+            && style.borderTopColor !== 'rgba(0, 0, 0, 0)';
+        return edge && el.getBoundingClientRect().top - card.getBoundingClientRect().top < 8;
     })
     .map(el => el.innerText.trim())"""
 
@@ -406,6 +502,18 @@ def _problems_on(page, path, language, dutch, data):
     )
     if clipped:
         problems.append(f"tabel rechts afgeknipt: {clipped}")
+    # A word without spaces in one cell squeezed the cell next to it to a
+    # letter per line (Kilometers, verify-e2e 2026-11-28): a cell with text
+    # is never narrower than a few letters.
+    squeezed = page.evaluate(
+        """() => [...document.querySelectorAll('.table td')].filter(cell => {
+            const box = cell.getBoundingClientRect();
+            const text = cell.textContent.trim();
+            return box.width > 0 && box.width < 40 && text.length > 20;
+        }).map(cell => cell.textContent.trim().slice(0, 40))"""
+    )
+    if squeezed:
+        problems.append(f"tabelkolom samengedrukt: {sorted(set(squeezed))[:5]}")
     # The footer promised "/ zoeken" on every page, where "/" did nothing
     # (feedback 2026-10-31): a shortcut hint only where the shortcut works.
     hints_search = page.locator(".shortcut-hint .kbd", has_text="/").count() > 0
@@ -415,6 +523,9 @@ def _problems_on(page, path, language, dutch, data):
     cut_off = page.evaluate(CUT_OFF_PLACEHOLDERS)
     if cut_off:
         problems.append(f"placeholder afgeknipt: {sorted(set(cut_off))}")
+    squeezed_values = page.evaluate(SQUEEZED_VALUES)
+    if squeezed_values:
+        problems.append(f"veld te smal voor wat erin staat: {sorted(set(squeezed_values))}")
     invisible = page.evaluate(INVISIBLE_FIELDS)
     if invisible:
         problems.append(
@@ -423,6 +534,9 @@ def _problems_on(page, path, language, dutch, data):
     cut_off_tabs = page.evaluate(CUT_OFF_TABS)
     if cut_off_tabs:
         problems.append(f"tab afgeknipt: {sorted(set(cut_off_tabs))}")
+    against_the_edge = page.evaluate(TABS_AGAINST_THE_EDGE)
+    if against_the_edge:
+        problems.append(f"tab tegen de bovenrand van zijn kaart: {sorted(set(against_the_edge))}")
     off_screen = page.evaluate(MENUS_OFF_SCREEN)
     if off_screen:
         problems.append(f"menu opent buiten beeld: {sorted(off_screen)}")
@@ -432,6 +546,9 @@ def _problems_on(page, path, language, dutch, data):
     under_feedback = page.evaluate(UNDER_THE_FEEDBACK_BUTTON)
     if under_feedback:
         problems.append(f"onder de knop Feedback: {sorted(set(under_feedback))}")
+    overlapping = page.evaluate(CELLS_OVER_EACH_OTHER)
+    if overlapping:
+        problems.append(f"tabelcellen over elkaar: {sorted(set(overlapping))}")
     return problems
 
 
@@ -465,6 +582,21 @@ def test_the_placeholder_check_reports_a_cut_off_text_and_only_that(page):
     assert page.evaluate(CUT_OFF_PLACEHOLDERS) == [f"{text} "]
 
 
+def test_the_value_check_reports_a_squeezed_field_and_only_that(page):
+    font = "font: 14px sans-serif; box-sizing: border-box; padding: 0 8px"
+    value = "Telefoon en internet"
+    page.set_content(
+        "<main>"
+        f'<input name="squeezed" style="{font}; width: 70px" value="{value}">'
+        f'<input name="wide" style="{font}; width: 300px" value="{value}">'
+        f'<input name="short" style="{font}; width: 50px" value="3">'
+        # A long value in a wide field scrolls, as in any field.
+        f'<input name="long" style="{font}; width: 300px" value="{value * 4}">'
+        "</main>"
+    )
+    assert page.evaluate(SQUEEZED_VALUES) == ["squeezed"]
+
+
 def test_the_field_check_reports_an_empty_field_you_cannot_see_and_only_that(page):
     quiet = "border: 1px solid transparent; background: transparent"
     page.set_content(
@@ -491,11 +623,64 @@ def test_the_tab_check_reports_a_row_that_cuts_tabs_off_and_not_one_that_breaks(
     assert page.evaluate(CUT_OFF_TABS) == []
 
 
+def test_the_edge_check_reports_tabs_against_a_card_s_top_and_not_with_room(page):
+    tabs = '<a class="tab">Alle</a><a class="tab">Concepten</a>'
+    card = "border: 1px solid #999"
+    page.set_content(
+        f'<section class="card" style="{card}"><nav class="tabs">{tabs}</nav></section>'
+    )
+    assert page.evaluate(TABS_AGAINST_THE_EDGE) == ["Alle", "Concepten"]
+    roomy = '<nav class="tabs" style="padding-top: 16px">'
+    page.set_content(f'<section class="card" style="{card}">{roomy}{tabs}</nav></section>')
+    assert page.evaluate(TABS_AGAINST_THE_EDGE) == []
+    # Without an edge (a list card on a wide screen) the tabs may start at the top.
+    no_edge = '<section class="card" style="border: 1px solid transparent">'
+    page.set_content(f'{no_edge}<nav class="tabs">{tabs}</nav></section>')
+    assert page.evaluate(TABS_AGAINST_THE_EDGE) == []
+
+
 # The Feedback button floats over the page. On a page shorter than the
 # window the action bar is not at the bottom of the window (the footer is
 # below it), and the button lay on "Opslaan": you couldn't click it (#280).
 # Nothing you can press in the action bar is under the button, at the top of
 # the page and at its end.
+# Two cells of one row on the same spot: stacked on a phone, the price of an
+# article lay over Bewerken, because both took the right-hand column
+# (BUGS-BY-HAND.md, 2026-11-28).
+CELLS_OVER_EACH_OTHER = """() => {
+    const problems = [];
+    for (const row of document.querySelectorAll('.table tr')) {
+        const boxes = [...row.children]
+            .map(cell => [cell, cell.getBoundingClientRect()])
+            .filter(([, box]) => box.width > 0 && box.height > 0);
+        for (let i = 0; i < boxes.length; i++) {
+            for (let j = i + 1; j < boxes.length; j++) {
+                const [a, b] = [boxes[i][1], boxes[j][1]];
+                // 1px slack: positions are fractions and round differently.
+                const across = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+                const down = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+                if (across > 1 && down > 1) {
+                    problems.push(boxes[i][0].textContent.trim().slice(0, 30));
+                }
+            }
+        }
+    }
+    return problems;
+}"""
+
+
+def test_the_cell_check_reports_two_cells_on_one_spot_and_only_that(page):
+    grid = "display: grid; grid-template-columns: 100px 100px"
+    page.set_content(
+        '<table class="table"><tbody>'
+        f'<tr style="{grid}"><td>apart</td><td>ook apart</td></tr>'
+        f'<tr style="{grid}"><td style="grid-column: 2; grid-row: 1">erover</td>'
+        '<td style="grid-column: 2; grid-row: 1">eronder</td></tr>'
+        "</tbody></table>"
+    )
+    assert page.evaluate(CELLS_OVER_EACH_OTHER) == ["erover"]
+
+
 UNDER_THE_FEEDBACK_BUTTON = """async () => {
     const button = document.getElementById('feedback-knop');
     if (!button || !button.checkVisibility()) return [];

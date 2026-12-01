@@ -286,7 +286,7 @@ def sends(monkeypatch):
 
 
 def _post(client, button, place="welkom", **answers):
-    data = {"plek": place, "wish": "", "email": "", button: ""}
+    data = {"plek": place, "wish": "", "email": "a@example.com", button: ""}
     data.update(answers)
     return client.post(reverse("feedback"), data)
 
@@ -303,11 +303,10 @@ def test_the_done_page_asks_how_you_use_huismus(logged_in):
     assert "Krijnsen" not in page
 
 
-def test_the_card_says_what_you_miss_goes_on_github_and_your_email_not(logged_in):
-    # The site turns what you miss into a public issue (plugin
-    # Huismus-formulier); the card has to say so before anyone types it.
+def test_the_card_no_longer_says_anything_goes_on_github(logged_in):
+    # Owner, 2026-11-28: ideas go to the maker only, not to a public issue.
     page = logged_in.get(reverse("onboarding_done")).content.decode()
-    assert "Komt als idee op GitHub, waar anderen het kunnen lezen. Je e-mailadres niet." in page
+    assert "GitHub" not in page
 
 
 def test_see_what_goes_shows_everything_and_sends_nothing(logged_in, sends):
@@ -365,11 +364,27 @@ def test_change_goes_back_to_the_form_with_the_answers(logged_in, sends):
     assert 'id="vertel-wat-er-gaat"' not in page
 
 
-def test_nothing_is_needed(logged_in, sends):
-    # Both fields empty: only the profile goes.
+def test_only_the_email_address_is_needed(logged_in, sends):
+    # What you miss may stay empty: the profile and the address go.
     response = _post(logged_in, "versturen")
     assert response.status_code == 302
-    assert sends == [("", "")]
+    assert sends == [("", "a@example.com")]
+
+
+def test_without_an_email_address_nothing_goes(logged_in, sends):
+    # Owner, 2026-11-28 (#368): the maker must be able to answer.
+    response = _post(logged_in, "versturen", wish="Uren", email="")
+    page = response.content.decode()
+    assert 'aria-invalid="true"' in page
+    assert 'id="vertel-wat-er-gaat"' not in page
+    assert sends == []
+
+
+def test_the_card_fills_in_the_address_of_your_business(logged_in):
+    Settings.objects.filter(pk=Settings.load().pk).update(email="info@voorbeeld.nl")
+    for url in (reverse("onboarding_done"), reverse("help:page", args=["feedback"])):
+        page = logged_in.get(url).content.decode()
+        assert re.search(r'name="email" value="info@voorbeeld.nl"[^>]*required', page)
 
 
 def test_an_email_address_must_be_one(logged_in, sends):
@@ -439,3 +454,10 @@ def test_on_hulp_the_card_skips_the_intro_the_help_text_already_gives(logged_in)
 def test_skipping_from_hulp_does_nothing(logged_in):
     logged_in.post(reverse("feedback"), {"plek": "hulp", "overslaan": ""})
     assert Settings.load().feedback_status == ""
+
+
+def test_the_address_has_no_help_text(logged_in):
+    # Owner, 2026-11-28: keep it simple, nothing under the address.
+    page = logged_in.get(reverse("onboarding_done")).content.decode()
+    assert 'id="id_email-help"' not in page
+    assert "Hierop kan de appbouwer je antwoorden" not in page

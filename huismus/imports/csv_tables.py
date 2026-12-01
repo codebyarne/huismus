@@ -21,11 +21,13 @@ from decimal import Decimal
 from enum import Enum
 from functools import cache
 
+from django.core.exceptions import ValidationError
 from django.utils.translation import gettext as _
 
 from huismus.core import export_format
 from huismus.core.export_format import Column, in_both_languages, normalised
 from huismus.core.forms import amount_with_decimal_point
+from huismus.core.validators import validate_payment_link
 
 from .sources import ImportSourceError
 
@@ -150,6 +152,21 @@ class Row:
     def required_choice(self, key: str, choices: dict[str, object], *, examples: str):
         self.required(key)
         return self.choice(key, choices, examples=examples)
+
+    def payment_link(self, key: str) -> str:
+        """A payment link (#375): "" for an empty cell, else an https://
+        link as Instellingen takes it."""
+        value = self.text(key)
+        if value:
+            try:
+                validate_payment_link(value)
+            except ValidationError:
+                self._fail(
+                    key,
+                    _("‘%(value)s’ is geen betaallink. Een betaallink begint met https://.")
+                    % {"value": value},
+                )
+        return value
 
     def date(self, key: str) -> date | None:
         value = self.text(key)
@@ -301,8 +318,55 @@ def is_complete(file_name: str, content: bytes) -> bool:
     return kind is not None and _has_required(kind, [normalised(name) for name in header])
 
 
+@cache
+def _header_names(columns) -> tuple[frozenset[str], ...]:
+    """The header row of an exported file, per language. Without uren.csv's
+    invoice column (#81), so an export from before it is still recognised."""
+    labels = [
+        export_format.in_both_languages(column.label)
+        for column in columns
+        if column.key != "invoice"
+    ]
+    return tuple(frozenset(normalised(label[i]) for label in labels) for i in range(len(labels[0])))
+
+
+def _has_header_of(columns, file_name: str, content: bytes) -> bool:
+    header = {normalised(name) for name in _header(file_name, content)}
+    return any(names <= header for names in _header_names(columns))
+
+
+def is_hours_csv(file_name: str, content: bytes) -> bool:
+    """uren.csv from Huismus's own export (#80). Not read in yet (#358):
+    the import names it and goes on, instead of taking it for another file
+    because it has a "datum" and an "omschrijving"."""
+    return _has_header_of(export_format.HOURS_COLUMNS, file_name, content)
+
+
+def is_mileage_csv(file_name: str, content: bytes) -> bool:
+    """kilometers.csv from Huismus's own export (#125). Not read in yet,
+    like uren.csv."""
+    return _has_header_of(export_format.MILEAGE_COLUMNS, file_name, content)
+
+
+def is_vat_filings_csv(file_name: str, content: bytes) -> bool:
+    """btw-aangiftes.csv from Huismus's own export (#406). Not read in yet,
+    like uren.csv: never taken for another file."""
+    return _has_header_of(export_format.VAT_FILING_COLUMNS, file_name, content)
+
+
+def is_unread_csv(file_name: str, content: bytes) -> bool:
+    """One of the export's files the import doesn't read in yet."""
+    return (
+        is_hours_csv(file_name, content)
+        or is_mileage_csv(file_name, content)
+        or is_vat_filings_csv(file_name, content)
+    )
+
+
 def kind_of(file_name: str, content: bytes) -> CsvKind | None:
     """Which of our files this CSV is, by its header row alone."""
+    if is_unread_csv(file_name, content):
+        return None
     header = _header(file_name, content)
     return recognise(header) if header else None
 
@@ -315,7 +379,7 @@ def _header(file_name: str, content: bytes) -> list[str]:
 def read_table(file_name: str, content: bytes) -> Table | None:
     """The table in a CSV file, or None when it isn't one of ours."""
     lines = _numbered_lines(file_name, content)
-    if not lines:
+    if not lines or is_unread_csv(file_name, content):
         return None
     header = [cell.strip() for cell in lines[0][1]]
     if len(header) == 1 and ("," in header[0] or "\t" in header[0]):

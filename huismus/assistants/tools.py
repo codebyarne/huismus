@@ -108,6 +108,7 @@ from huismus.documents.vat import default_rate, editor_value, rate_label
 from huismus.expenses import adding
 from huismus.expenses.forms import ExpenseCategoryForm
 from huismus.expenses.models import Expense, ExpenseCategory, VatRate
+from huismus.reports import filing
 from huismus.reports.periods import Period
 from huismus.reports.vat_return import EXEMPT_NOTE, KOR_NOTE, NOT_COUNTED_TITLES, compute_vat_return
 from huismus.reports.year_overview import compute_year_overview
@@ -243,6 +244,8 @@ def _detail(document) -> dict:
     return {
         **_summary(document),
         "contact_id": document.contact_id,
+        # The line prices include VAT (#362): the total is their sum.
+        "prices_include_vat": document.prices_include_vat,
         "attention": document.attention,
         "reference": document.reference,
         "due_date": _date(document.due_date),
@@ -479,6 +482,23 @@ def get_vat_return(arguments):
         for kind, title in NOT_COUNTED_TITLES.items()
         if items[kind]
     ]
+    # Recorded as filed (issue #377): when, and what differs since.
+    recorded = filing.filing_for(period)
+    if recorded:
+        data["filed_on"] = _date(timezone.localtime(recorded.filed_at).date())
+        changed = filing.differences(recorded, today=timezone.localdate())
+        if changed:
+            data["changed_since_filing"] = [
+                {
+                    "box": row.code,
+                    "title": row.title,
+                    "part": row.part,
+                    "in_return": _amount(row.filed_cents),
+                    "now": _amount(row.now_cents),
+                    "difference": _amount(row.difference_cents),
+                }
+                for row in changed
+            ]
     return data
 
 
@@ -599,9 +619,10 @@ def list_bank(arguments):
 
 def list_categories(arguments):
     """Uitgaven → Categorieën, with the same count per category."""
+    # order_by() by hand: a GROUP BY drops Meta.ordering (issue #427).
     categories = ExpenseCategory.objects.annotate(
         expense_count=Count("lines__expense", distinct=True)
-    )
+    ).order_by("sort_order", "name")
     return {
         "categories": [
             {"id": category.pk, "name": category.name, "expenses": category.expense_count}
@@ -863,6 +884,8 @@ def create_draft(arguments):
         "currency": settings.currency,
         "footer_text": settings.default_footer_text,
     }
+    if settings.default_prices_include_vat:
+        data["prices_include_vat"] = "on"
     data.update({name: arguments[name] for name in DOCUMENT_FIELDS if name in arguments})
     data.update(_line_data(arguments["lines"], []))
     return _save(document, data)
@@ -927,6 +950,26 @@ def _expense_lines(arguments, *, required: bool) -> list[adding.Line] | None:
     return [_expense_line(line) for line in lines]
 
 
+def _filed_return(before, after) -> dict:
+    """A change to an expense in a period whose VAT return the user
+    recorded (issue #377): the answer says so, as the expense page does
+    before saving. Not refused."""
+    found = filing.expense_warning(before, after)
+    if not found:
+        return {}
+    name = filing.filing_name(found, today=timezone.localdate())
+    return {
+        "filed_return": {
+            "period": found.period,
+            "note": _(
+                "Je deed al aangifte over %(period)s. Door deze wijziging klopt die aangifte "
+                "niet meer."
+            )
+            % {"period": name},
+        }
+    }
+
+
 def _expense_answer(expense: Expense, categories_before: set[int]) -> dict:
     lines = list(expense.lines.select_related("category"))
     new = sorted(
@@ -987,6 +1030,7 @@ def add_expense(arguments):
         raise ToolError(str(error)) from error
     return {
         **_expense_answer(saved, before),
+        **_filed_return(filing.NOTHING, filing.counted(saved)),
         "receipt": _("Het bonnetje zit eraan vast.")
         if receipt
         else _("Een bonnetje voeg je toe in Huismus, bij de uitgave."),
@@ -1005,6 +1049,7 @@ def update_expense(arguments):
     expense = _expense(arguments)
     lines = _expense_lines(arguments, required=False)
     before = _category_ids()
+    counted_before = filing.counted(expense)
     try:
         saved = adding.change_expense(
             expense,
@@ -1015,7 +1060,10 @@ def update_expense(arguments):
         )
     except adding.NotAdded as error:
         raise ToolError(str(error)) from error
-    return _expense_answer(saved, before)
+    return {
+        **_expense_answer(saved, before),
+        **_filed_return(counted_before, filing.counted(saved)),
+    }
 
 
 def attach_receipt(arguments):
@@ -1035,7 +1083,11 @@ def attach_receipt(arguments):
 def delete_expense_tool(arguments):
     expense = _expense(arguments)
     # Read before deleting: afterwards the expense has no id.
-    answer = {"id": expense.pk, "deleted": True}
+    answer = {
+        "id": expense.pk,
+        "deleted": True,
+        **_filed_return(filing.counted(expense), filing.NOTHING),
+    }
     adding.delete_expense(expense)
     return answer
 
@@ -1056,8 +1108,8 @@ def _category(arguments) -> ExpenseCategory:
 
 
 def _save_category(form) -> dict:
-    """As the row on Categorieën: ExpenseCategoryForm, an empty sort order
-    puts it at the bottom."""
+    """As the row on Categorieën: ExpenseCategoryForm, a new one goes to
+    the bottom."""
     if not form.is_valid():
         raise ToolError(form_messages.as_text(form))
     category = form.save()
@@ -1081,10 +1133,7 @@ def add_category(arguments):
 
 def rename_category(arguments):
     category = _category(arguments)
-    form = ExpenseCategoryForm(
-        {"name": arguments.get("name") or "", "sort_order": category.sort_order},
-        instance=category,
-    )
+    form = ExpenseCategoryForm({"name": arguments.get("name") or ""}, instance=category)
     return _save_category(form)
 
 
@@ -1395,7 +1444,7 @@ def preview_issue(arguments):
     document = _document(arguments, status="draft")
     settings = Settings.load()
     # As issue() will compute them, like the issue dialog in the editor.
-    totals = compute_totals(document.lines.all())
+    totals = compute_totals(document.lines.all(), prices_include_vat=document.prices_include_vat)
     issue_date = document.issue_date or timezone.localdate()
     year = issue_date.year if settings.number_reset_yearly else None
     if document.kind == "quote":
@@ -1736,7 +1785,10 @@ _LINES = {
             "unit": {"type": "string", "description": "For example uur, stuk."},
             "unit_price": {
                 "type": ["string", "number"],
-                "description": 'In euros, for example "85" or "1.250,00".',
+                "description": (
+                    'In euros, for example "85" or "1.250,00". Without VAT, unless the '
+                    "document has prices_include_vat: then including VAT."
+                ),
             },
             "vat_percent": {
                 "type": "integer",
@@ -1888,8 +1940,9 @@ TOOLS = (
         "boxes or fill in boxes Huismus doesn't give. not_counted lists what Huismus could "
         "not put in a box; always tell the user when it isn't empty (documents open with "
         "get_document, expenses are in list_expenses). Huismus files nothing: the user "
-        "copies the amounts into their return. With the KOR on there are no figures, only "
-        "note.",
+        "copies the amounts into their return. filed_on: the user recorded this return as "
+        "filed on that day; changed_since_filing then lists the amounts that differ since, "
+        "tell the user. With the KOR on there are no figures, only note.",
         {
             "period": {
                 "type": "string",
@@ -2001,7 +2054,9 @@ TOOLS = (
         "receipts the user adds in Huismus, at path. "
         "Huismus marks it 'to check' until the user says it's right there. "
         "A category name that isn't there yet makes a new category: new_categories in the "
-        "answer names them, tell the user.",
+        "answer names them, tell the user. "
+        "filed_return in the answer: the expense is in a period whose VAT return the user "
+        "recorded as filed; tell the user that return no longer matches.",
         {
             **_EXPENSE_FIELDS,
             "lines": _EXPENSE_LINES,
@@ -2019,7 +2074,9 @@ TOOLS = (
         "change",
         "Change an expense through the expense page's forms. Fields left out stay as they "
         "are; lines, when given, replace all lines (same rules as add_expense). Huismus "
-        "marks it 'to check' again, so the user sees the change.",
+        "marks it 'to check' again, so the user sees the change. "
+        "filed_return in the answer: the expense is in a period whose VAT return the user "
+        "recorded as filed; tell the user that return no longer matches.",
         {**_id_of("expense"), **_EXPENSE_FIELDS, "lines": _EXPENSE_LINES},
         ("id",),
         update_expense,
@@ -2054,7 +2111,9 @@ TOOLS = (
         "delete_expense",
         gettext_lazy("Uitgave verwijderen"),
         "confirm",
-        "Delete an expense with its receipts and other attachments. Call preview_delete first.",
+        "Delete an expense with its receipts and other attachments. Call preview_delete first. "
+        "filed_return in the answer: the expense is in a period whose VAT return the user "
+        "recorded as filed; tell the user that return no longer matches.",
         _id_of("expense"),
         ("id",),
         delete_expense_tool,

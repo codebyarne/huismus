@@ -23,6 +23,11 @@ in.
 Did you pay for things from different categories at once, like a laptop and a
 bag? Use **Add line** and give each line its own category.
 
+**Paid privately.** Paid for something for your business with your own money,
+not from the business account? Tick **Paid privately**. The expense counts in
+your costs as usual. Huismus won't look for it in your bank statement and
+books it as a private deposit. Your accountant sees it in the audit file.
+
 ## Receipts
 
 Drop a receipt on the expense, or choose a file: a photo (JPG, PNG or HEIC)
@@ -44,8 +49,15 @@ Missing a category while you fill in an expense? Type its name in the
 new line starts with the category of the line above it.
 
 Under **Categories** on the Expenses page you add, rename and order your
-categories. The order decides how they appear in drop-down lists and on the
-year overview. Click a category to see its expenses, of every year.
+categories. Drag a category by its grip to another place, or use the up and
+down arrows. Huismus saves the order right away. They're in this order in
+drop-down lists too. Click a category to see its expenses, of every year.
+
+Under **Edit** you also choose the **Type of cost**. Huismus suggests one from
+the name, such as Telefoonkosten for "Phone". Your accountant sees that code
+(from the Dutch reference chart of accounts, RGS) in the
+[audit file](exporteren.en.md#the-audit-file). If you choose nothing, the
+suggestion changes with the name.
 
 ## Searching and the year overview
 

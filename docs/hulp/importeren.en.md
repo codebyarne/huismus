@@ -69,7 +69,8 @@ required column is missing, the import stops and says which one.
   belongs to in **credited invoice**.
 - **lines.csv**: the lines of your invoices, credit notes and quotes.
   Required: **kind**, **number**, **description**, **unit price** and **VAT
-  rate (%)**. An empty **quantity** is a fixed price.
+  rate (%)**. An empty **quantity** is a fixed price. When the invoice or
+  quote has yes in **prices incl. VAT**, the unit price includes VAT.
 - **quotes.csv**: required are **number**, **date**, **customer number**,
   **status** (sent, accepted, declined or expired) and the three amounts.
 - **expenses.csv**: required are **expense number**, **date** and **amount
@@ -114,7 +115,9 @@ the result is right: every total is checked to the cent.
 
 For each app there's a guide with instructions you can copy as they are:
 [Rompslomp](rompslomp.en.md), [Tellow](tellow.en.md),
-[e-Boekhouden.nl](e-boekhouden.en.md), [Jortt](jortt.en.md) and
+[e-Boekhouden.nl](e-boekhouden.en.md), [Jortt](jortt.en.md),
+[Exact Online](exact.en.md), [SnelStart](snelstart.en.md),
+[MoneyMonk](moneymonk.en.md) and
 [Excel](excel.en.md).
 
 ## Importing an export from Huismus

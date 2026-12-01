@@ -1,23 +1,57 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.http import HttpResponse
 from django.shortcuts import redirect, render
+from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.formats import date_format
 from django.utils.translation import gettext_lazy as _
+from django.views.decorators.http import require_POST
+from weasyprint import HTML
 
 from huismus.business.kor_limit import kor_limit_status
 from huismus.business.models import Settings
 from huismus.core.csv_files import Amount, csv_response
+from huismus.core.profile import profile
 from huismus.documents.models import Document
 from huismus.expenses.models import Expense
+from huismus.mileage.listing import year_mileage
+from huismus.mileage.trips import DEDUCTION_SOURCE
 
-from .periods import MONTH, QUARTER, YEAR, Period
+from .filing import (
+    FilingError,
+    changed_filings,
+    charges_vat,
+    differences,
+    file_return,
+    filing_for,
+    overlapping_filing,
+    undo_filing,
+)
+from .icp import compute_icp
+from .icp_csv import header as icp_header
+from .icp_csv import rows as icp_rows
+from .periods import MONTH, QUARTER, YEAR, Period, period_name
+from .profit_and_loss import compute_profit_and_loss
 from .vat_return import EXEMPT_NOTE, KOR_NOTE, NOT_COUNTED_TITLES, compute_vat_return
 from .vat_return_csv import header as vat_return_header
 from .vat_return_csv import rows as vat_return_rows
 from .year_overview import CHART_STEPS, chart_step, compute_year_overview
+
+# What the ICP page says instead of figures (huismus-intern/besluiten.md,
+# 2026-11-28, "Plan Opgaaf ICP" and "Opgaaf ICP (#168)"): only what Huismus
+# does, nothing about whether a return is due; the source for that is
+# missing (docs/belastingregels.md).
+KOR_NOTE_ICP = _(
+    "De KOR staat aan. Dan telt Huismus geen btw, dus dit overzicht heeft geen bedragen. "
+    "Of je een opgaaf ICP moet doen, lees je bij de Belastingdienst."
+)
+EXEMPT_NOTE_ICP = _(
+    "Je rekent geen btw. Dan telt Huismus geen btw, dus dit overzicht heeft geen bedragen. "
+    "Of je een opgaaf ICP moet doen, lees je bij de Belastingdienst."
+)
 
 
 def _requested_year(request) -> int:
@@ -77,6 +111,11 @@ def year_overview(request):
             "invoice_count": invoices.filter(kind="invoice").count(),
             "credit_note_count": invoices.filter(kind="credit_note").count(),
             "expense_count": Expense.objects.filter(date__year=year).count(),
+            "show_icp": profile().shows_icp,
+            # Kilometers (#125): the distance, the trips, and what you may
+            # deduct as information, never in the profit.
+            "mileage": year_mileage(year),
+            "deduction_source": DEDUCTION_SOURCE,
         },
     )
 
@@ -115,12 +154,53 @@ def year_overview_csv(request):
     return csv_response(f"jaaroverzicht-{year}.csv", header, rows)
 
 
-def _period_name(period: Period) -> str:
-    if period.kind == QUARTER:
-        return _("%(quarter)se kwartaal %(year)s") % {"quarter": period.number, "year": period.year}
-    if period.kind == MONTH:
-        return date_format(period.first_day, "F Y")
-    return str(period.year)
+def _profit_and_loss_context(year: int) -> dict:
+    """What the page and its PDF both show (SPEC.md M28)."""
+    settings = Settings.load()
+    return {
+        "statement": compute_profit_and_loss(year),
+        "year": year,
+        "kor_enabled": settings.kor_enabled,
+    }
+
+
+@login_required
+def profit_and_loss(request):
+    year = _requested_year(request)
+    context = _profit_and_loss_context(year)
+    context["this_year"] = timezone.localdate().year
+    context["show_icp"] = profile().shows_icp
+    return render(request, "reports/profit_and_loss.html", context)
+
+
+@login_required
+def profit_and_loss_pdf(request):
+    """A report, not an issued document: the business name and KvK number
+    are today's settings, and the language is the user's (SPEC.md M28)."""
+    year = _requested_year(request)
+    context = _profit_and_loss_context(year)
+    context["business"] = Settings.load()
+    context["made_on"] = timezone.localdate()
+    # No base_url: the template loads no files, its CSS is inline.
+    html = render_to_string("pdf/profit_and_loss.html", context, request=request)
+    response = HttpResponse(HTML(string=html).write_pdf(), content_type="application/pdf")
+    response["Content-Disposition"] = f'attachment; filename="winst-en-verlies-{year}.pdf"'
+    return response
+
+
+@login_required
+def profit_and_loss_csv(request):
+    year = _requested_year(request)
+    statement = compute_profit_and_loss(year)
+    revenue, costs = _("Opbrengsten"), _("Bedrijfskosten")
+    rows = [[revenue, _("Omzet"), Amount(statement.revenue_cents)]]
+    rows += [[costs, line.name, Amount(line.amount_cents)] for line in statement.cost_lines]
+    # Its own heading, so adding up a heading in a spreadsheet never counts
+    # the costs twice.
+    rows.append([_("Totaal bedrijfskosten"), statement.costs_label, Amount(statement.costs_cents)])
+    rows.append([_("Winst"), "", Amount(statement.profit_cents)])
+    header = [_("rubriek"), _("regel"), _("bedrag")]
+    return csv_response(f"winst-en-verlies-{year}.csv", header, rows)
 
 
 # The quarters as the VAT return under the KOR names them.
@@ -162,16 +242,86 @@ def vat_return(request):
             "kor_year": _kor_year(today) if report.kor_on else None,
             "report": report,
             "period": period,
-            "period_name": _period_name(period),
+            "period_name": period_name(period),
             "kor_note": EXEMPT_NOTE if Settings.load().vat_exempt else KOR_NOTE,
             "titles": NOT_COUNTED_TITLES,
+            "show_icp": profile().shows_icp,
             "kinds": [
                 (period.as_kind(QUARTER), _("Kwartaal")),
                 (period.as_kind(MONTH), _("Maand")),
                 (period.as_kind(YEAR), _("Jaar")),
             ],
+            **({} if report.kor_on else _filing_context(period, today)),
         },
     )
+
+
+def _filing_context(period: Period, today) -> dict:
+    """ "Ik heb aangifte gedaan" and what follows from it (issue #377). Not
+    under the KOR: then there is no return (CLAUDE.md, hard rule 7)."""
+    filing = filing_for(period)
+    overlap = None if filing else overlapping_filing(period)
+    return {
+        "filing": filing,
+        "filing_differences": differences(filing, today=today) if filing else [],
+        "overlap": overlap,
+        "overlap_name": period_name(Period.parse(overlap.period, today=today)) if overlap else "",
+        # Whether the other recorded return holds this period, or this
+        # period holds it (a year around a quarter).
+        "overlap_holds_period": bool(
+            overlap
+            and overlap.first_day <= period.first_day
+            and overlap.last_day >= period.last_day
+        ),
+        # Only a finished period: you file once it's over.
+        "can_file": not filing and not overlap and period.last_day < today,
+        # The one notice for every way a change can come in (a form, the
+        # bank, an import, the AI connection): on every period.
+        "changed_elsewhere": [
+            (changed.period, period_name(Period.parse(changed.period, today=today)))
+            for changed in changed_filings(today=today)
+            if changed.period != str(period)
+        ],
+    }
+
+
+def _posted_period(request) -> Period | None:
+    """The period the form sent, or None for one Period.parse() would
+    replace by another: never record or undo a period nobody chose."""
+    text = request.POST.get("periode", "")
+    period = Period.parse(text, today=timezone.localdate())
+    return period if str(period) == text else None
+
+
+def _back_to_period(period: Period):
+    return redirect(f"{reverse('reports:vat_return')}?periode={period}")
+
+
+@login_required
+@require_POST
+def vat_return_file(request):
+    """ "Ik heb aangifte gedaan": keep the amounts of this period."""
+    period = _posted_period(request)
+    if period is None:
+        return redirect("reports:vat_return")
+    try:
+        file_return(period, now=timezone.now())
+    except FilingError as error:
+        messages.error(request, str(error))
+    return _back_to_period(period)
+
+
+@login_required
+@require_POST
+def vat_return_undo(request):
+    """ "Ongedaan maken", from the confirmation dialog: forget the amounts."""
+    period = _posted_period(request)
+    if period is None:
+        return redirect("reports:vat_return")
+    # Under the KOR there is no button; what was recorded stays (#377).
+    if charges_vat():
+        undo_filing(period)
+    return _back_to_period(period)
 
 
 @login_required
@@ -183,3 +333,54 @@ def vat_return_csv(request):
     if report.kor_on:
         return redirect(f"{reverse('reports:vat_return')}?periode={period}")
     return csv_response(f"btw-aangifte-{period}.csv", vat_return_header(), vat_return_rows(report))
+
+
+# The source of the ICP page: where the user checks their own case
+# (docs/belastingregels.md, "Opgaaf ICP").
+ICP_SOURCE = (
+    "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/"
+    "btw/zakendoen_met_het_buitenland/goederen_en_diensten_naar_andere_eu_landen/"
+    "opgaaf_icp/opgaaf_icp"
+)
+
+
+def _icp_period(request, today) -> Period:
+    """A quarter or a month: the services may go "per maand, per kwartaal
+    of per jaar", but a year needs a licence, so Huismus offers no year
+    (huismus-intern/product/profiel-en-functies.md, row Opgaaf ICP)."""
+    period = Period.parse(request.GET.get("periode"), today=today)
+    return period.as_kind(QUARTER) if period.kind == YEAR else period
+
+
+@login_required
+def icp(request):
+    """The summary for the ICP return (issue #168)."""
+    period = _icp_period(request, timezone.localdate())
+    report = compute_icp(period)
+    return render(
+        request,
+        "reports/icp.html",
+        {
+            "report": report,
+            "period": period,
+            "period_name": period_name(period),
+            "kor_note": EXEMPT_NOTE_ICP if Settings.load().vat_exempt else KOR_NOTE_ICP,
+            "belastingdienst_url": ICP_SOURCE,
+            "show_icp": profile().shows_icp,
+            "kinds": [
+                (period.as_kind(QUARTER), _("Kwartaal")),
+                (period.as_kind(MONTH), _("Maand")),
+            ],
+        },
+    )
+
+
+@login_required
+def icp_csv(request):
+    """The page as a CSV. With the KOR on the page has no figures and no
+    button; this address then leads back to it."""
+    period = _icp_period(request, timezone.localdate())
+    report = compute_icp(period)
+    if report.kor_on:
+        return redirect(f"{reverse('reports:icp')}?periode={period}")
+    return csv_response(f"opgaaf-icp-{period}.csv", icp_header(), icp_rows(report))

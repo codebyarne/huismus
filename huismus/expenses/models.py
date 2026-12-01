@@ -22,6 +22,13 @@ class VatRate(models.TextChoices):
     REVERSE_NON_EU = "reverse_non_eu", _("Btw verlegd: buiten de EU")
 
 
+# The rates whose VAT is in what was paid, and so is input VAT without the
+# KOR. Reverse charge isn't: the supplier charged none. A line with one of
+# these rates and no VAT amount (a foreign-currency import has none) adds
+# no input VAT: its costs stay gross.
+INPUT_VAT_RATES = (VatRate.HIGH, VatRate.LOW, VatRate.ZERO)
+
+
 class ExpenseCategory(TimestampedModel):
     """SPEC.md section 4. No `archived` flag: `category` PROTECTs any
     ExpenseLine that references it, so a category actually in use simply
@@ -29,6 +36,10 @@ class ExpenseCategory(TimestampedModel):
 
     name = models.CharField(_("naam"), max_length=100)
     sort_order = models.PositiveSmallIntegerField(_("sorteervolgorde"), default=0)
+    # The code of its account in the ledger (issue #397), chosen from
+    # huismus.ledger.rgs.COST_CODES. Empty: Huismus's suggestion for the
+    # name (rgs.code_of), which follows the name when it changes.
+    rgs_code = models.CharField(_("soort kosten"), max_length=20, blank=True)
     # The expense Huismus made this category for while reading its receipt
     # (expenses.reading): that expense says "Nieuwe categorie: …" until the
     # user has checked it. Empty for every category a person made.
@@ -75,6 +86,10 @@ class Expense(TimestampedModel):
     # Never subtracted from what is stored (invariant 7). The sum of the
     # lines' VAT, or empty when no line has any.
     vat_info_cents = models.BigIntegerField(_("btw ter info (cent)"), null=True, blank=True)
+    # Paid with the owner's own money, not from the business account (#160):
+    # the ledger books it against Privé-stortingen, and no bank line waits
+    # for it. Amounts and VAT don't change (CLAUDE.md rule 7).
+    paid_privately = models.BooleanField(_("privé betaald"), default=False)
 
     # Set only for expenses that came in through an import; blank for
     # anything entered by hand in this UI — same pattern as Contact and
@@ -114,6 +129,18 @@ class Expense(TimestampedModel):
     def __str__(self):
         label = self.supplier or self.description[:30] or str(_("Uitgave"))
         return f"{label} (€ {euros(self.amount_cents)})"
+
+    @property
+    def counts_as_paid_privately(self) -> bool:
+        """Paid privately: ticked (#160, part 2), or linked to a line of a
+        private account (part 3). The ledger reads the same."""
+        if self.paid_privately:
+            return True
+        # Here, not at the top: bank imports this module.
+        from huismus.bank.private_accounts import is_private
+
+        line = getattr(self, "bank_transaction", None)
+        return line is not None and is_private(line.account_iban)
 
 
 class ExpenseLine(TimestampedModel):

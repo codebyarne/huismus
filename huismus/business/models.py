@@ -8,7 +8,12 @@ from django.utils.translation import gettext_lazy as _
 from huismus.core import feedback
 from huismus.core.models import TimestampedModel
 from huismus.core.profile import LEGAL_ENTITY_CHOICES
-from huismus.core.validators import validate_dutch_postal_code, validate_iban, validate_kvk_number
+from huismus.core.validators import (
+    validate_dutch_postal_code,
+    validate_iban,
+    validate_kvk_number,
+    validate_payment_link,
+)
 
 
 def logo_upload_to(instance, filename):
@@ -74,6 +79,9 @@ class Settings(TimestampedModel):
     # Under every document with a "verlegd" line (SPEC.md M18). The user's
     # own words: Huismus suggests no legal text.
     reverse_charge_text = models.TextField(_("tekst bij btw verlegd"), blank=True)
+    # What a new invoice or quote starts with (Document.prices_include_vat,
+    # #362); per document it can still be changed.
+    prices_include_vat = models.BooleanField(_("prijzen standaard inclusief btw"), default=False)
 
     # The revenue at which Huismus warns (business.kor_limit). A setting, not
     # a rule this app knows: the user sets the amount that applies to them.
@@ -90,6 +98,20 @@ class Settings(TimestampedModel):
 
     default_payment_terms_days = models.PositiveSmallIntegerField(
         _("standaard betalingstermijn (dagen)"), default=14, validators=[MinValueValidator(1)]
+    )
+    # Your own payment link (#375): on every invoice as a link and a QR
+    # code, through the business snapshot (documents.snapshots).
+    payment_link = models.CharField(
+        _("betaallink"),
+        max_length=500,
+        blank=True,
+        validators=[validate_payment_link],
+        help_text=_(
+            "Een link waarmee je klant je kan betalen, bijvoorbeeld van je bank of een betaalapp. "
+            "Huismus zet hem op elke nieuwe factuur, als link en als QR-code, "
+            "in plaats van de QR-code met je IBAN. "
+            "Per factuur kun je een andere link plakken."
+        ),
     )
     invoice_number_format = models.CharField(
         _("factuurnummerformaat"), max_length=50, default="{year}-{seq:04d}"
@@ -187,6 +209,10 @@ class Settings(TimestampedModel):
     show_quotes = models.BooleanField(_("Offertes"), default=True)
     show_expenses = models.BooleanField(_("Uitgaven"), default=True)
     show_bank = models.BooleanField(_("Bank"), default=True)
+    # Off by default, unlike the three above (huismus-intern/besluiten.md,
+    # 2026-11-22, "Uren en Kilometers standaard uit").
+    show_hours = models.BooleanField(_("Uren"), default=False)
+    show_mileage = models.BooleanField(_("Kilometers"), default=False)
 
     class Meta:
         verbose_name = _("instellingen")
@@ -218,6 +244,12 @@ class Settings(TimestampedModel):
         (issue #53). What the KOR alone does (its revenue limit, its text)
         still asks kor_enabled."""
         return self.kor_enabled or self.vat_exempt
+
+    @property
+    def default_prices_include_vat(self) -> bool:
+        """Whether a new invoice or quote starts with prices including VAT
+        (#362): the setting, only for who charges VAT."""
+        return self.prices_include_vat and not self.no_vat
 
     @property
     def no_vat_text(self) -> str:

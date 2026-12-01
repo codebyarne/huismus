@@ -7,16 +7,21 @@ from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.db.models import Count, Exists, F, OuterRef, Q, Subquery, Sum
 from django.db.models.functions import Lower
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext_lazy as _
+from django.views.decorators.http import require_POST
 
 from huismus.bank import reading as bank_reading
 from huismus.bank.models import BankTransaction
+from huismus.bank.private_accounts import private_ibans
+from huismus.core import ordering
 from huismus.core.models import Attachment
 from huismus.core.sorting import chosen_sort, sort_headers
+from huismus.reports import filing
 
 from . import adding, batch, inbox, reading
 from .forms import (
@@ -98,6 +103,8 @@ def expense_list(request):
         expenses.prefetch_related("lines__category")
         .annotate(has_receipt=Exists(Attachment.objects.filter(expense=OuterRef("pk"))))
         .annotate(shown_cents=_shown_cents(category_pk))
+        # Paid from a private account counts as paid privately (#160, part 3).
+        .annotate(bank_iban=F("bank_transaction__account_iban"))
         .order_by(*_expense_order(sort))[:shown]
     )
     params = {
@@ -121,6 +128,7 @@ def expense_list(request):
         "expenses/list.html",
         {
             "expenses": rows,
+            "private_ibans": private_ibans(),
             "total": total,
             "total_cents": total_cents,
             "more_url": more_url,
@@ -156,13 +164,20 @@ def bind_forms(request, instance, *, upload: bool, bank_line=None):
     maken from a line going out (#257): date, supplier, description and
     gross amount from the bank; category and VAT left empty, the bank
     doesn't know them (product-owner agent 2026-11-21, ronde 9 point 7)."""
+    # Privé betaald, but not for an expense on a bank line or made from one
+    # (#160): that money came from the business account.
+    on_bank_line = bank_line is not None or (
+        instance.pk is not None and BankTransaction.objects.filter(expense=instance).exists()
+    )
+    show_private = not on_bank_line
     if request.method == "POST":
-        form = ExpenseForm(request.POST, instance=instance)
+        form = ExpenseForm(request.POST, instance=instance, show_private=show_private)
         formset = ExpenseLineFormSet(request.POST, instance=instance, prefix="lines")
         receipt_form = NewExpenseReceiptForm(request.POST, request.FILES) if upload else None
     elif bank_line is not None:
         form = ExpenseForm(
             instance=instance,
+            show_private=show_private,
             initial={
                 "date": bank_line.booked_on,
                 "supplier": bank_line.counterparty_name[
@@ -176,7 +191,7 @@ def bind_forms(request, instance, *, upload: bool, bank_line=None):
         )
         receipt_form = NewExpenseReceiptForm() if upload else None
     else:
-        form = ExpenseForm(instance=instance)
+        form = ExpenseForm(instance=instance, show_private=show_private)
         formset_class = (
             ExpenseLineFormSetWithEmptyLine if request.GET.get("regel") else ExpenseLineFormSet
         )
@@ -272,7 +287,18 @@ def _expense_form(request, expense):
     form, formset, new_receipt_form = bind_forms(
         request, instance, upload=expense is None, bank_line=bank_line
     )
-    if request.method == "POST" and all_valid(form, formset, new_receipt_form) and bank_line:
+    # Before saving: a change to what a recorded VAT return counted needs
+    # "Toch opslaan" (issue #377). Read before all_valid(): validating puts
+    # the new date on the expense.
+    before = filing.counted(expense)
+    valid = request.method == "POST" and all_valid(form, formset, new_receipt_form)
+    closed = valid and filing.needs_confirmation(
+        before,
+        (form.cleaned_data["date"], formset.counted()),
+        confirmed="toch_opslaan" in request.POST,
+    )
+    valid = valid and not closed
+    if valid and bank_line:
         # Saved and linked in one transaction: never an expense the line
         # then misses, nor a second expense for one line.
         try:
@@ -284,7 +310,7 @@ def _expense_form(request, expense):
             return _back_to_bank(request)
         messages.success(request, _("Uitgave bewaard. De afschrijving staat nu bij Geboekt."))
         return _back_to_bank(request)
-    if request.method == "POST" and all_valid(form, formset, new_receipt_form):
+    if valid:
         saved = save_expense(form, formset, receipt_form=new_receipt_form)
         if "klopt" in request.POST and current is not None:
             # "Klopt" in the notice saves the form too, so nothing the user
@@ -300,10 +326,18 @@ def _expense_form(request, expense):
         if "regel_toevoegen" in request.POST:
             url += "?regel=1"
         return redirect(url)
+    # Not saved: the change touches a recorded return ("Toch opslaan").
+    # Else, on an expense in a recorded period, a quiet notice at the top
+    # (by before[0]: expense.date may hold the new date by now).
+    in_filing = closed or (expense and filing.filing_covering(before[0]))
     context = {
         "form": form,
         "formset": formset,
         "expense": expense,
+        "filing_warning": bool(closed),
+        "filing_name": (
+            filing.filing_name(in_filing, today=timezone.localdate()) if in_filing else ""
+        ),
         "bank_line": bank_line,
         "bank_back_url": _bank_url(request) if bank_line else "",
         # The bank line this expense was paid with, for "Afgeschreven op".
@@ -437,9 +471,12 @@ def receipt_delete(request, pk, attachment_pk):
 def _render_categories(request, *, new_form=None, editing=None, edit_form=None):
     """The categories page. `editing` is the category shown as an inline form
     (from ?bewerk=<pk>, or after a failed save with its errors)."""
+    # order_by() by hand: Django drops Meta.ordering from a query with a
+    # GROUP BY (the count), and the list then followed the ids, not the
+    # order you set (found with issue #427).
     categories = ExpenseCategory.objects.annotate(
         expense_count=Count("lines__expense", distinct=True)
-    )
+    ).order_by("sort_order", "name")
     if editing is not None and edit_form is None:
         edit_form = ExpenseCategoryForm(instance=editing)
     return render(
@@ -482,6 +519,33 @@ def category_edit(request, pk):
         messages.success(request, _("Categorie opgeslagen."))
         return redirect("expenses:category_list")
     return _render_categories(request, editing=category, edit_form=form)
+
+
+@login_required
+@require_POST
+def category_move(request, pk):
+    """An arrow next to the grip, without JS: one place up or down. Back on
+    the list at that category, so the next press is right there."""
+    category = get_object_or_404(ExpenseCategory, pk=pk)
+    step = ordering.STEPS.get(request.POST.get("richting", ""))
+    if step is not None:
+        adding.move_category(category, step)
+    return redirect(reverse("expenses:category_list") + f"#categorie-{category.pk}")
+
+
+@login_required
+@require_POST
+def category_order(request):
+    """The new order after a drag or an arrow with JS (core/sortable.js).
+    409 when it isn't a new order of exactly the categories there are
+    (another tab added or deleted one); sortable.js then puts the rows back
+    in the stored order and says the order wasn't saved."""
+    given = request.POST.getlist("volgorde")
+    existing = [str(pk) for pk in ExpenseCategory.objects.values_list("pk", flat=True)]
+    if not ordering.same_items(given, existing):
+        return HttpResponse(status=409)
+    adding.put_categories_in_order([int(pk) for pk in given])
+    return HttpResponse(status=204)
 
 
 @login_required

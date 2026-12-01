@@ -3,12 +3,13 @@
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import OuterRef, Q, Subquery, Sum
-from django.db.models.functions import Coalesce
+from django.db.models.functions import Coalesce, Lower
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from huismus.core.models import TimestampedModel
 from huismus.core.templatetags.money import euros
+from huismus.core.validators import validate_payment_link
 
 # Credit notes share the invoice sequence/format (see huismus-intern/STATUS.md M3 plan):
 # Settings (M1) has invoice_number_format and quote_number_format only, no
@@ -170,6 +171,12 @@ class Document(TimestampedModel):
     # "Kenmerk": the customer's own reference, under the title on the PDF
     # (Moneybird's "referentie").
     reference = models.CharField(_("kenmerk"), max_length=100, blank=True)
+    # The payment link for this invoice only (#375), say a payment request
+    # with the amount in it; it wins over the one in the settings
+    # (documents.payment_link). Locked with the invoice once issued.
+    payment_link = models.CharField(
+        _("betaallink"), max_length=500, blank=True, validators=[validate_payment_link]
+    )
     # Snapshots (invariant 4): copied at issue time, never a live
     # reference — see documents.issuing.
     contact_snapshot = models.JSONField(_("contact-snapshot"), null=True, blank=True)
@@ -186,6 +193,11 @@ class Document(TimestampedModel):
     intro_text = models.TextField(_("introductietekst"), blank=True)
     footer_text = models.TextField(_("voettekst"), blank=True)
     notes = models.TextField(_("notities"), blank=True)
+
+    # The prices of the lines include VAT (#362): the total is then the
+    # sum of the lines as typed, and compute_totals() takes the VAT out
+    # per rate group. Part of the document, locked with it once issued.
+    prices_include_vat = models.BooleanField(_("prijzen inclusief btw"), default=False)
 
     # Computed by documents.totals.compute_totals() and stored only at
     # issue time (invariant 3) — 0 while still a draft.
@@ -476,6 +488,10 @@ class Payment(TimestampedModel):
     paid_on = models.DateField(_("betaald op"))
     amount_cents = models.BigIntegerField(_("bedrag (cent)"))
     method = models.CharField(_("methode"), max_length=100, blank=True)
+    # The customer paid into the owner's own account (#160): the ledger
+    # books Privé-opnamen instead of the bank. Only the user's choice sets
+    # it, never the free text in `method` an import brings (rule 6).
+    received_privately = models.BooleanField(_("privé ontvangen"), default=False)
     note = models.TextField(_("notitie"), blank=True)
 
     class Meta:
@@ -492,6 +508,18 @@ class Payment(TimestampedModel):
             raise ValidationError(
                 {"document": _("Alleen op uitgegeven facturen kan een betaling worden geboekt.")}
             )
+
+    @property
+    def counts_as_private(self) -> bool:
+        """Received privately: chosen as such (#160, part 2), or booked from a
+        line of a private account (part 3). The ledger reads the same."""
+        if self.received_privately:
+            return True
+        # Here, not at the top: bank imports this module.
+        from huismus.bank.private_accounts import is_private
+
+        line = getattr(self, "bank_transaction", None)
+        return line is not None and is_private(line.account_iban)
 
 
 class EmailLog(TimestampedModel):
@@ -514,6 +542,11 @@ class EmailLog(TimestampedModel):
     # A payment reminder for an overdue invoice (#114), not the invoice
     # itself: the same PDF, another text, and its own line on the page.
     reminder = models.BooleanField(_("herinnering"), default=False)
+    # The e-invoice (documents.ubl, #169) when it went along, empty when not.
+    e_invoice_name = models.CharField(_("e-factuur"), max_length=200, blank=True, default="")
+    e_invoice_sha256 = models.CharField(
+        _("sha256 van de e-factuur"), max_length=64, blank=True, default=""
+    )
 
     class Meta:
         verbose_name = _("verstuurde e-mail")
@@ -604,3 +637,29 @@ class RecurringInvoiceDocument(TimestampedModel):
                 fields=["series", "document"], name="documents_unique_recurring_link"
             )
         ]
+
+
+class Article(TimestampedModel):
+    """A line someone uses often (#167): picked in the editor, it becomes an
+    ordinary line with these values. A line keeps no link to its article,
+    so changing or deleting one never touches a document (invariant 1, 4).
+    The price is without VAT, like every line (huismus-intern/besluiten.md,
+    2026-11-28)."""
+
+    description = models.TextField(_("omschrijving"))
+    unit = models.CharField(_("eenheid"), max_length=20, blank=True)
+    unit_price_cents = models.BigIntegerField(_("prijs per eenheid (cent)"))
+    # 21% also for one made under the KOR, where the form has no VAT field:
+    # the rate is back when the KOR stops (product-owner agent, 2026-11-28).
+    # In a document the rate follows documents.articles.line_values.
+    tax_rate_bp = models.PositiveIntegerField(_("btw-tarief (basispunten)"), default=2100)
+    reverse_charge = models.BooleanField(_("btw verlegd"), default=False)
+
+    class Meta:
+        verbose_name = _("artikel")
+        verbose_name_plural = _("artikelen")
+        # Alphabetical, capitals or not (product-owner agent, 2026-11-28).
+        ordering = [Lower("description"), "pk"]
+
+    def __str__(self):
+        return self.description[:50]

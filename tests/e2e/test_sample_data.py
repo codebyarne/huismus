@@ -14,13 +14,26 @@ from huismus.business.models import Settings
 from huismus.core import sample_data
 from huismus.documents.models import Document
 
+# Filling makes nine years of records, with invoices from the hours issued
+# the real way (demo_history._hours_invoiced): about 6 s here, more on CI.
+# Longer than the clock of a click (conftest TIMEOUT), so the click waits
+# for the next page with this one.
+FILL_TIMEOUT = 30_000
+
+
+def fill(app):
+    """Probeer met nepdata, and wait for the overview with the records."""
+    with app.expect_navigation(timeout=FILL_TIMEOUT):
+        app.get_by_role("button", name="Probeer met nepdata").click(no_wait_after=True)
+
+
 pytestmark = pytest.mark.django_db(transaction=True)
 
 
 def test_try_the_sample_data_and_clear_it_again(app):
     app.goto(app.base + "/")
     expect(app.locator("h1")).to_have_text("Welkom bij Huismus")
-    app.get_by_role("button", name="Probeer met nepdata").click()
+    fill(app)
 
     expect(app.locator("#nepdata-melding")).to_contain_text("verzonnen gegevens")
     expect(app.locator(".kpi-hero")).to_be_visible()
@@ -71,7 +84,7 @@ def test_the_sample_data_s_pages_have_no_known_kind_of_ui_bug(app):
     check(["/"])  # the welcome card with the button
     app.context.add_cookies([{"name": "django_language", "value": "nl", "url": app.base}])
     app.goto(app.base + "/")
-    app.get_by_role("button", name="Probeer met nepdata").click()
+    fill(app)
     expect(app.locator("#nepdata-melding")).to_be_visible()
     check(["/", "/facturen/", "/nepdata/leegmaken/"])
     assert found == [], "\n".join(found)
@@ -94,7 +107,7 @@ def test_a_double_click_on_leegmaken_sends_it_once(app, monkeypatch):
     slow = sample_data.restore_backup
     monkeypatch.setattr(sample_data, "restore_backup", lambda path: (time.sleep(1), slow(path)))
     app.goto(app.base + "/")
-    app.get_by_role("button", name="Probeer met nepdata").click()
+    fill(app)
     app.locator("#nepdata-melding").click()
     expect(app.locator("h1")).to_have_text("Nepdata leegmaken?")
     app.wait_for_load_state("networkidle")
@@ -108,7 +121,7 @@ def test_a_double_click_on_leegmaken_sends_it_once(app, monkeypatch):
     assert posts == [app.base + "/nepdata/leegmaken/"]
 
     # Not stuck for the next time: a new page has a working button.
-    app.get_by_role("button", name="Probeer met nepdata").click()
+    fill(app)
     app.locator("#nepdata-melding").click()
     app.get_by_role("button", name="Leegmaken").click()
     expect(app.locator(".toast")).to_contain_text("De nepdata is weg.")

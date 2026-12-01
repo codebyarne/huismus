@@ -16,8 +16,9 @@ from huismus.business import smtp
 from huismus.business.models import Settings
 from huismus.core.templatetags.money import money
 
-from . import mail_texts
+from . import mail_texts, ubl
 from .models import EmailLog
+from .payment_link import payment_link_for
 from .pdf import render_pdf
 
 # The statuses with a PDF made from the snapshots (views.PDF_STATUSES).
@@ -58,9 +59,15 @@ def default_message(document, *, reminder=False) -> tuple[str, str]:
         "naam": customer.get("first_name") or customer.get("display_name", ""),
     }
     kind = document.kind
+    values["betaallink"] = payment_link_for(document)
     if reminder:
         kind = "reminder"
         values["openstaand"] = money(document.outstanding_cents)
+        # A link of this invoice itself likely asks for its whole amount:
+        # once part is paid or credited, it would ask too much (PO,
+        # 2026-11-29). The standard link from the settings stays.
+        if document.payment_link and document.outstanding_cents != document.total_cents:
+            values["betaallink"] = ""
     with translation.override(document.language):
         if document.due_date:
             values["vervaldatum"] = _date(document.due_date)
@@ -89,16 +96,37 @@ def attachment(document) -> tuple[str, bytes]:
     return f"{document.number}.pdf", content
 
 
+def offers_e_invoice(document, *, reminder=False) -> bool:
+    """Whether the mail can carry the e-invoice (documents.ubl, #169): an
+    issued invoice or credit note that has one. Never a reminder: the
+    customer's package would get the invoice twice."""
+    return not reminder and ubl.applies(document) and ubl.problem(document) is None
+
+
+def e_invoice_attachment(document, pdf: tuple[str, bytes]) -> tuple[str, bytes]:
+    """The e-invoice to send or download, with `pdf` (attachment()) in it."""
+    return ubl.filename(document), ubl.render_ubl(document, pdf=pdf)
+
+
 def send_document(
-    document, *, to: list[str], subject: str, body: str, bcc_self: bool, reminder=False
+    document,
+    *,
+    to: list[str],
+    subject: str,
+    body: str,
+    bcc_self: bool,
+    reminder=False,
+    e_invoice=False,
 ):
     """Mail the document and log the attempt, as a payment reminder if
-    reminder is set. Returns the EmailLog; a failure is in its `error`,
-    not raised."""
+    reminder is set; with e_invoice also its e-invoice, when it has one
+    (offers_e_invoice()). Returns the EmailLog; a failure is in its
+    `error`, not raised."""
     business = Settings.load()
     sender = smtp.sender(business)
     bcc = [sender] if bcc_self else []
     name, content = f"{document.number}.pdf", b""
+    xml_name, xml = "", b""
     error = ""
     # Reading the PDF is inside the try too: an original missing from data/
     # (an OSError, like every send error) is logged, not an error page.
@@ -113,6 +141,11 @@ def send_document(
             connection=smtp.connection(business),
         )
         message.attach(name, content, "application/pdf")
+        # The form only has the tick when there is an e-invoice; asking
+        # again keeps a reminder or a stale form from sending one.
+        if e_invoice and offers_e_invoice(document, reminder=reminder):
+            xml_name, xml = e_invoice_attachment(document, (name, content))
+            message.attach(xml_name, xml, "application/xml")
         message.send()
     except smtp.SEND_ERRORS as exc:
         error = smtp.describe_error(exc)
@@ -127,4 +160,6 @@ def send_document(
         succeeded=not error,
         error=error,
         reminder=reminder,
+        e_invoice_name=xml_name,
+        e_invoice_sha256=hashlib.sha256(xml).hexdigest() if xml else "",
     )

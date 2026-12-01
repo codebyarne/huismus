@@ -20,7 +20,7 @@
 {% if not has_any %}
 <div class="card">
     <div class="empty">
-        <div class="empty-art"><svg class="mark" width="56" height="56" aria-hidden="true"><use href="#mus-vogel"></use></svg></div>
+        {% include "core/_empty_art.html" %}
         <h2>{% translate "Nog geen klanten" %}</h2>
         <p>{% translate "Voeg je eerste klant toe, of haal al je klanten in één keer uit Moneybird." %}</p>
         <div class="row">
@@ -31,7 +31,7 @@
 </div>
 {% else %}
 <section class="card list-card">
-    <nav class="tabs" aria-label="{% translate 'Filter' %}" style="padding:0 var(--s-3)">
+    <nav class="tabs" aria-label="{% translate 'Filter' %}">
         <a class="tab" href="{% url 'contacts:list' %}"{% if not show_archived %} aria-current="page"{% endif %}>{% translate "Actief" %} <span class="count">{{ active_count }}</span></a>
         <a class="tab" href="{% url 'contacts:list' %}?archived=1"{% if show_archived %} aria-current="page"{% endif %}>{% translate "Gearchiveerd" %} <span class="count">{{ archived_count }}</span></a>
     </nav>

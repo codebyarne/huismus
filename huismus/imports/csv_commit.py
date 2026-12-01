@@ -25,7 +25,7 @@ from huismus.core.models import Attachment
 from huismus.core.templatetags.money import euros
 from huismus.documents.issuing import no_vat_text_for, reverse_charge_text_for
 from huismus.documents.models import Document, DocumentLine, Payment
-from huismus.documents.snapshots import business_snapshot
+from huismus.documents.snapshots import imported_business_snapshot
 from huismus.documents.totals import compute_totals, line_total_cents, vat_rows
 from huismus.documents.vat_snapshot import store_vat_rows
 from huismus.expenses.lines import ExpenseLineInput, create_expense
@@ -194,7 +194,12 @@ def _split_mismatches(parsed: CsvDocument, totals) -> list[str]:
     only when the row fills in at least one of them."""
     if parsed.stated_split is None:
         return []
-    rows = vat_rows(parsed.lines, subtotal_cents=totals.subtotal_cents, tax_cents=totals.tax_cents)
+    rows = vat_rows(
+        parsed.lines,
+        subtotal_cents=totals.subtotal_cents,
+        tax_cents=totals.tax_cents,
+        prices_include_vat=parsed.prices_include_vat,
+    )
     computed: dict = {}
     for row in rows or []:
         if row.reverse_charge:
@@ -256,7 +261,7 @@ def import_documents(
             report.skipped_missing_contact.append(parsed.number)
             continue
 
-        totals = compute_totals(parsed.lines)
+        totals = compute_totals(parsed.lines, prices_include_vat=parsed.prices_include_vat)
         wrong_split = _split_mismatches(parsed, totals)
         if wrong_split:
             report.refused.append(f"{_label(parsed)}: {', '.join(wrong_split)}")
@@ -337,6 +342,8 @@ def _create(parsed: CsvDocument, contact, settings, related) -> Document:
         source=SOURCE,
         external_id=parsed.external_id,
         reference=parsed.reference,
+        prices_include_vat=parsed.prices_include_vat,
+        payment_link=parsed.payment_link,
     )
     for position, line in enumerate(parsed.lines):
         DocumentLine.objects.create(
@@ -358,7 +365,7 @@ def _create(parsed: CsvDocument, contact, settings, related) -> Document:
     document.expiry_date = parsed.expiry_date
     document.accepted_on = parsed.accepted_on
     document.declined_on = parsed.declined_on
-    document.business_snapshot = business_snapshot(settings)
+    document.business_snapshot = imported_business_snapshot(settings)
     document.contact_snapshot = snapshot_as_stated(contact, parsed.customer)
     # No KOR text beside VAT or a "verlegd" line: that document was not
     # made under the KOR, whatever the settings say now.
@@ -376,6 +383,7 @@ def _create(parsed: CsvDocument, contact, settings, related) -> Document:
             lines,
             subtotal_cents=document.subtotal_cents,
             tax_cents=document.tax_cents,
+            prices_include_vat=document.prices_include_vat,
         )
     document.status = parsed.status
     document.save()

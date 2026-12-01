@@ -48,7 +48,16 @@ SWITCHING = "overstappen"
 
 # Moving from another package: a page per package with the steps of its own
 # export and instructions for an AI assistant (issue #164, docs/pakketten-export.md).
-PACKAGES = ("rompslomp", "tellow", "e-boekhouden", "jortt", "excel")
+PACKAGES = (
+    "rompslomp",
+    "tellow",
+    "e-boekhouden",
+    "jortt",
+    "exact",
+    "snelstart",
+    "moneymonk",
+    "excel",
+)
 
 # The order of the list on /hulp/. A group without topics (on the site: with
 # only Feedback geven) isn't shown, so a group can wait here for its pages.
@@ -73,9 +82,12 @@ GROUPS = (
             # Right after Facturen: it is a page of Facturen (#77).
             "bankafschrift",
             "offertes",
+            "uren",
             "mailen",
             "uitgaven",
             "bonnetjes",
+            # After Uitgaven, as in the menu (#125).
+            "kilometers",
             "kor-en-btw",
             "back-ups",
             "ai-assistenten",

@@ -757,6 +757,10 @@ def test_django_admin_works_under_the_page_policy(app):
     from django.contrib.auth import get_user_model
 
     get_user_model().objects.filter(username="freelancer").update(is_staff=True, is_superuser=True)
+    # Django's own jQuery listens for "unload", which Chromium refuses by
+    # default since about version 158 (its unload deprecation); the admin
+    # works without it. Not a policy of Huismus, so not a reason to fail.
+    app.tolerate.append("unload is not allowed")
     app.goto(app.base + "/admin/auth/user/")
     expect(app.locator("#result_list")).to_contain_text("freelancer")
 
@@ -1763,21 +1767,35 @@ def test_connecting_an_ai_assistant_and_copying_the_key(app, browser_name):
     assert key.current() == ""
 
 
-def test_on_a_phone_the_order_field_of_a_category_is_labelled_in_english(app):
-    """The label used to come from huismus.css, which gettext never sees
-    (BUGS-BY-HAND.md, 2026-10-30)."""
+def test_on_a_phone_the_whole_name_of_a_category_shows_while_you_edit_it(app):
+    """Annuleren and Opslaan took the room next to the name, which showed
+    "Telefoon (" of "Telefoon en internet" at 360 px (issue #416)."""
     from huismus.expenses.models import ExpenseCategory
 
-    category = ExpenseCategory.objects.create(name="Reiskosten", sort_order=3)
-    app.set_viewport_size({"width": 390, "height": 844})
-    app.context.add_cookies([{"name": "django_language", "value": "en", "url": app.base}])
+    category = ExpenseCategory.objects.create(name="Telefoon en internet", sort_order=3)
+    app.set_viewport_size({"width": 360, "height": 800})
     app.goto(app.base + f"/uitgaven/categorieen/?bewerk={category.pk}")
-    cell = app.locator("tr.is-editing td[data-cell=order]")
-    label = cell.get_by_text("Order", exact=True)
-    expect(label).to_be_visible()
-    # An sr-only label is 1px wide; text from ::before is not in the DOM.
-    assert label.bounding_box()["width"] > 20
-    assert cell.evaluate("td => getComputedStyle(td, '::before').content") in ("none", "normal")
+    name = app.locator(f"#cat-{category.pk}-name")
+    assert name.evaluate("el => el.scrollWidth <= el.clientWidth")
+    save = app.get_by_role("button", name="Opslaan")
+    expect(save).to_be_visible()
+    assert save.bounding_box()["y"] > name.bounding_box()["y"] + name.bounding_box()["height"]
+
+
+def test_the_rgs_code_under_soort_kosten_follows_the_choice(app):
+    """The list shows descriptions only; the code sits small under it and
+    follows the choice, back to the suggestion's (the owner, 2026-12-01)."""
+    from huismus.expenses.models import ExpenseCategory
+
+    category = ExpenseCategory.objects.create(name="Telefoon", sort_order=3)
+    app.goto(app.base + f"/uitgaven/categorieen/?bewerk={category.pk}")
+    kind = app.get_by_label("Soort kosten")
+    code = app.locator(f"#cat-{category.pk}-rgs-code")
+    expect(code).to_have_text("RGS-code: WBedKanTef")
+    kind.select_option("WBedAdlBan")
+    expect(code).to_have_text("RGS-code: WBedAdlBan")
+    kind.select_option("")
+    expect(code).to_have_text("RGS-code: WBedKanTef")
 
 
 def test_an_expense_gets_a_second_line_in_another_category(app):

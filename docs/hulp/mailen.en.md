@@ -1,7 +1,8 @@
 # Mail
 
 You mail an invoice, credit note or quote straight from Huismus, with the
-PDF attached. You can do that once the invoice or credit note is issued, or
+PDF attached. An invoice or credit note also takes its
+e-invoice along. You can do that once the invoice or credit note is issued, or
 the quote is sent. When an invoice is late, you also send a reminder, with
 the invoice attached. The mail goes through your own Gmail or the mail server
 of your own domain. No other service sits in between.
@@ -91,6 +92,7 @@ names, in the English texts too:
 | `{naam}` | the customer's first name, or else the customer's name |
 | `{bedrijf}` | your business name |
 | `{vervaldatum}` | only on an invoice and a reminder: the due date |
+| `{betaallink}` | only on an invoice and a reminder: your payment link. Without a link the line is left out |
 | `{openstaand}` | only on a reminder: what's still open |
 | `{geldig_tot}` | only on a quote: until when it's valid |
 

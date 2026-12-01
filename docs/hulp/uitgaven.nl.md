@@ -23,6 +23,11 @@ Betaalde je voor dingen uit verschillende categorieën in één keer, zoals een
 laptop en een tas? Gebruik dan **Regel toevoegen** en geef elke regel zijn
 eigen categorie.
 
+**Privé betaald.** Betaalde je iets voor de zaak met je eigen geld, niet van
+de zakelijke rekening? Vink dan **Privé betaald** aan. De uitgave telt gewoon
+mee in je kosten. Huismus zoekt er geen afschrijving bij en boekt het als
+privéstorting. Je boekhouder ziet het in de auditfile.
+
 ## Bonnetjes
 
 Sleep een bonnetje op de uitgave, of kies een bestand: een foto (JPG, PNG of
@@ -44,9 +49,15 @@ Mis je een categorie terwijl je een uitgave invult? Typ de naam in het veld
 nieuwe regel begint met de categorie van de regel erboven.
 
 Via **Categorieën** op de pagina Uitgaven maak, hernoem en sorteer je je
-categorieën. De volgorde bepaalt hoe ze in keuzelijsten en in het
-jaaroverzicht staan. Klik op een categorie om de uitgaven erin te zien, van
-alle jaren.
+categorieën. Sleep een categorie aan de greep naar een andere plek, of gebruik
+de pijltjes omhoog en omlaag. Huismus bewaart de volgorde meteen. In die
+volgorde staan ze ook in keuzelijsten. Klik op een categorie om de uitgaven
+erin te zien, van alle jaren.
+
+Bij **Bewerken** kies je ook de **Soort kosten**. Huismus stelt er een voor bij
+de naam, zoals Telefoonkosten bij "Telefoon". Je boekhouder ziet die code (uit
+het Referentie Grootboekschema, RGS) in de [auditfile](exporteren.nl.md#de-auditfile).
+Kies je niets, dan verandert het voorstel mee als je de naam verandert.
 
 ## Zoeken en het jaaroverzicht
 

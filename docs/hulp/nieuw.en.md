@@ -5,6 +5,52 @@ version, what you can do with it now. The newest is at the top.
 
 After a new version, a notice on the overview points you here.
 
+## 0.2.0, 30 November 2026
+
+- **Track your hours.** Keep track of how many hours you work for a client,
+  and at what rate. At the end of the month click **Create invoice…**: your
+  hours are then on a draft invoice. Switch Hours on at **Settings › Menu**.
+  See [Hours](uren.en.md).
+- **Mileage.** Keep track of your business trips: from where to where, why
+  and how many kilometres. The year overview shows the total and what you may
+  deduct per kilometre. Switch Mileage on at **Settings › Menu**. See
+  [Mileage](kilometers.en.md).
+- **Products.** Do you often use the same line, such as an hour of advice?
+  Save it as a product and pick it in an invoice or quote under **Add
+  product**. See [Invoices](facturen.en.md#products).
+- **Prices including VAT.** Do you quote your client a price with VAT in it?
+  Turn on **Prices include VAT**: the total is then exactly what you enter.
+  See [Invoices](facturen.en.md#prices-including-vat).
+- **Your client pays with a QR code.** With your IBAN in your settings, every
+  new invoice gets a QR code. When your client scans it with their banking
+  app, the amount, IBAN and invoice number are filled in. Have a payment link
+  from your bank or payment app? Enter it under **Settings → Invoices and
+  numbering**: it goes on the invoice and in the email. See
+  [Invoices](facturen.en.md#a-payment-link-on-the-invoice).
+- **E-invoice.** With every invoice and credit note, Huismus also makes an
+  e-invoice that your client's bookkeeping software reads by itself. It goes
+  along as a second attachment in your email. See
+  [Invoices](facturen.en.md#e-invoice).
+- **Recording your VAT return.** Filed your return? Click **I've filed this
+  return**. Change something in that period afterwards, and Huismus tells you
+  before you save, and shows you the difference. See
+  [Small business scheme (KOR) and VAT](kor-en-btw.en.md#return-filed).
+- **ICP declaration.** Do you invoice services to businesses in another EU
+  country? Under **Reports** there is now **ICP declaration**: the total per
+  VAT number, ready to copy. See [VAT](kor-en-btw.en.md#icp-declaration).
+- **Profit and loss statement.** Under **Reports → Profit and loss** you see
+  your revenue, your costs per category and your profit per year, as a PDF or
+  CSV for your accountant. See [For your accountant](boekhouder.en.md).
+- **Type of cost for a category.** When you **Edit** a category, you choose
+  its type of cost. Huismus suggests one. Your accountant sees it in the audit
+  file. See [Expenses](uitgaven.en.md#categories).
+- **Your balance on Bank.** At the top of **Bank** you see the balance of
+  your latest statement, per account. If a statement is missing, Huismus
+  tells you between which days. See
+  [Import bank statement](bankafschrift.en.md#your-balance).
+- **Switching from Exact Online, SnelStart and MoneyMonk.** There is a guide
+  for each. See [Moving to Huismus](overstappen.en.md).
+
 ## 0.1.8, 25 November 2026
 
 - **Recurring invoices.** Do you send the same invoice every month, quarter

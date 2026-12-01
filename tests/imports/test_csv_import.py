@@ -509,3 +509,67 @@ def test_the_command_reads_this_format_too(tmp_path):
     call_command("import_moneybird", str(path), "--commit")
 
     assert Document.objects.get().number == "2025-0001"
+
+
+def test_prices_including_vat_come_in_and_are_checked_to_the_cent(tmp_path):
+    # #362: "prijzen incl. btw" on the invoice, the line prices with VAT,
+    # and the old name of the lines' amount column still read.
+    header = INVOICE_HEADER.replace("gecrediteerde factuur", "prijzen incl. btw")
+    invoice = "factuur;2025-0001;2025-03-10;7;24,79;5,21;30,00;24,79;5,21;;;;ja\n"
+    line_header = LINE_HEADER + ";bedrag excl. btw"
+    line = "factuur;2025-0001;Workshop;3;10,00;21;30,00\n"
+    files = {
+        "klanten.csv": CONTACTS,
+        "facturen.csv": f"{header}\n{invoice}",
+        "regels.csv": f"{line_header}\n{line}",
+    }
+    run = _run(tmp_path, files)
+    assert run.report["sales_invoices"]["discrepancies"] == []
+    assert run.report["sales_invoices"]["refused"] == []
+    document = Document.objects.get()
+    assert document.prices_include_vat
+    assert (document.subtotal_cents, document.tax_cents, document.total_cents) == (2479, 521, 3000)
+    assert document.vat_rows.get().revenue_cents == 2479
+
+    # The same file again changes nothing.
+    again = _run(tmp_path, files)
+    assert again.report["sales_invoices"]["new"] == 0
+    assert Document.objects.count() == 1
+
+
+def test_without_the_column_prices_are_without_vat(tmp_path):
+    _run(tmp_path, _invoice_files())
+    assert not Document.objects.get().prices_include_vat
+
+
+def _with_payment_link(link):
+    header = INVOICE_HEADER.replace("gecrediteerde factuur", "betaallink")
+    invoice = f"factuur;2025-0001;2025-03-10;7;100,00;21,00;121,00;100,00;21,00;;;;{link}\n"
+    return {**_invoice_files(), "facturen.csv": f"{header}\n{invoice}"}
+
+
+def test_the_payment_link_comes_in_with_the_invoice(tmp_path):
+    # #375: "betaallink" in facturen.csv; without the column there is none.
+    _run(tmp_path, _with_payment_link("https://betaal.example/2025-0001"))
+    assert Document.objects.get().payment_link == "https://betaal.example/2025-0001"
+
+
+def test_without_the_column_there_is_no_payment_link(tmp_path):
+    _run(tmp_path, _invoice_files())
+    assert Document.objects.get().payment_link == ""
+
+
+def test_a_payment_link_without_https_stops_the_import(tmp_path):
+    with pytest.raises(ImportSourceError, match="Een betaallink begint met https://"):
+        _run(tmp_path, _with_payment_link("javascript:alert(1)"))
+    assert not Document.objects.exists()
+
+
+def test_an_imported_invoice_never_gets_the_payment_link_from_the_settings(tmp_path):
+    from huismus.documents.payment_link import payment_link_for
+
+    settings = Settings.load()
+    settings.payment_link = "https://betaal.example/huismus-demo"
+    settings.save()
+    _run(tmp_path, _invoice_files())
+    assert payment_link_for(Document.objects.get()) == ""

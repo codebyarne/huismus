@@ -6,15 +6,22 @@ the same forms and its totals are stored by the same code (CLAUDE.md rule 4: one
 """
 
 from django.db import transaction
+from django.forms.formsets import DEFAULT_MAX_NUM
 
 from huismus.business.models import Settings
 from huismus.contacts.numbering import next_customer_number
+from huismus.core import ordering
 
+from .editing import line_place, lines_in_order
 from .forms import DocumentForm, DocumentLineFormSet, QuoteForm
 from .models import Document, DocumentLine
 from .numbering import peek_next_number
 from .totals import compute_totals
 from .vat import default_rate, line_choices, vat_for_copy
+
+# The line formset's prefix: field names are lines-<n>-<field>
+# (documents.articles writes them too).
+LINES_PREFIX = "lines"
 
 
 def line_formset(document, data=None):
@@ -24,12 +31,36 @@ def line_formset(document, data=None):
     return DocumentLineFormSet(
         data,
         instance=document,
-        prefix="lines",
+        prefix=LINES_PREFIX,
         form_kwargs={
             "choices": line_choices(document, settings),
             "default_rate": default_rate(settings),
         },
     )
+
+
+def moved_line(data, prefix_and_direction):
+    """`data` (the editor's POST) with one line moved a place up or down:
+    an arrow without JS (issue #428). `prefix_and_direction` is the arrow's
+    value, "<line prefix>:<richting>" as _line_form.html writes it
+    ("lines-2:omhoog"). Only the ORDER fields change, so the editor shows the
+    same lines, unsaved, in the order of editing.lines_in_order(). None when
+    the value names no line or no direction."""
+    prefix, _, direction = prefix_and_direction.partition(":")
+    step = ordering.STEPS.get(direction)
+    try:
+        count = int(data.get(f"{LINES_PREFIX}-TOTAL_FORMS", ""))
+    except ValueError:
+        return None
+    count = min(count, DEFAULT_MAX_NUM)  # no more lines than Django reads
+    order = [line_place(data.get(f"{LINES_PREFIX}-{index}-ORDER"), index) for index in range(count)]
+    names = [f"{LINES_PREFIX}-{index}" for _, index in sorted(order)]
+    if step is None or prefix not in names:
+        return None
+    data = data.copy()
+    for place, name in enumerate(ordering.moved(names, prefix, step), start=1):
+        data[f"{name}-ORDER"] = str(place)
+    return data
 
 
 def peek_number_for(document, settings, year):
@@ -84,7 +115,7 @@ def save_lines_and_recompute_totals(formset, document):
         if deleted_form.instance.pk:
             deleted_form.instance.delete()
     position = 0
-    for line_form in formset.forms:
+    for line_form in lines_in_order(formset):
         if line_form in formset.deleted_forms:
             continue
         if not line_form.has_changed() and not line_form.instance.pk:
@@ -102,7 +133,7 @@ def recompute_stored_totals(document):
     """Stores compute_totals() of the document's saved lines on the lines
     and the document (invariant 3)."""
     lines = list(document.lines.all())
-    totals = compute_totals(lines)
+    totals = compute_totals(lines, prices_include_vat=document.prices_include_vat)
     for line, cents in zip(lines, totals.line_totals_cents, strict=True):
         if line.line_total_cents != cents:
             line.line_total_cents = cents
@@ -128,6 +159,7 @@ def create_credit_note(invoice):
         reference=invoice.reference,
         language=invoice.language,
         currency=invoice.currency,
+        prices_include_vat=invoice.prices_include_vat,
     )
     if invoice.credited_cents == 0:
         for line in invoice.lines.all():
@@ -166,6 +198,7 @@ def copy_document(document):
             footer_text=document.footer_text,
             attention=document.attention,
             reference=document.reference,
+            prices_include_vat=document.prices_include_vat,
         )
         for line in lines:
             DocumentLine.objects.create(

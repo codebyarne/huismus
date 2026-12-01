@@ -107,6 +107,12 @@ jobs:
           PYTEST_ADDOPTS: "--browser ${{ matrix.browser }}"
         run: ./scripts/verify.sh
 
+      # A test worker that dies without a crash report (tests/conftest.py) was
+      # stopped from outside: the kernel says so when it was short of memory.
+      - name: Processes the kernel stopped
+        if: failure()
+        run: sudo dmesg -T | grep -iE "killed process|out of memory|oom-kill" | tail -20 || true
+
   voorproef:
     # The preview image, ghcr.io/codebyarne/huismus:main: what is on main
     # now, for trying it on a Pi before a release (docs/hulp/docker.nl.md,

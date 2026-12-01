@@ -350,6 +350,14 @@ a:hover { color: var(--primary-hover); }
   background: var(--surface); border: 1px solid var(--field-border); border-radius: var(--r-md);
   transition: border-color .15s, box-shadow .15s, background .15s;
 }
+/* Safari on an iPhone gives a date field a minimum width of its own and ignores width: 100%:
+   the fields of the invoice editor stuck out of the paper (the owner, 2026-12-01). It also
+   centres the date whatever text-align says; this lines it up like the field's own text. */
+.input:is([type=date], [type=time], [type=datetime-local], [type=month]) { min-width: 0; }
+@supports (-webkit-touch-callout: none) {
+  .input:is([type=date], [type=time], [type=datetime-local], [type=month]) { -webkit-appearance: none; appearance: none; }
+}
+.input::-webkit-date-and-time-value { text-align: inherit; }
 /* Pseudo-elementen lossen light-dark() niet overal op. currentColor is hier de tekstkleur van het veld,
    al opgelost; 62% daarvan haalt 4,5 : 1 op het veld, in licht en donker. */
 .input::placeholder, .textarea::placeholder, .palette-search input::placeholder { color: color-mix(in oklab, currentColor 62%, transparent); opacity: 1; }
@@ -359,8 +367,10 @@ a:hover { color: var(--primary-hover); }
 .input[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px var(--danger-ring); }
 .input[readonly] { background: var(--surface-2); }
 .textarea { height: auto; min-height: 92px; padding: 10px 12px; line-height: var(--lh); resize: vertical; }
+/* overflow: hidden: Safari counts the text of the chosen option as wide as it is, also
+   where the field cuts it off; a customer name without spaces then pushes the page sideways. */
 .select {
-  appearance: none; padding-right: 36px; cursor: pointer;
+  appearance: none; padding-right: 36px; cursor: pointer; overflow: hidden; text-overflow: ellipsis;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235E7274' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 12px center;
 }
@@ -477,6 +487,10 @@ input[type="search"]::-webkit-search-cancel-button {
   .table.stackable:not(.stackable-narrow) td[data-cell="secondary"] { grid-column: 1; grid-row: 2; font-size: var(--fs-sm); color: var(--text-muted); text-align: left; }
   .table.stackable:not(.stackable-narrow) tr.is-editing { background: var(--primary-soft); }
   .table.stackable:not(.stackable-narrow) tr.is-editing td { background: none; }
+  /* Een rij die je bewerkt: het veld krijgt de hele breedte en Annuleren en Opslaan
+     komen eronder; ernaast bleef er van een naam een paar letters over (#416). */
+  .table.stackable:not(.stackable-narrow) tr.is-editing:has(> td[data-cell="primary"] .input) td[data-cell="primary"] { grid-column: 1 / -1; }
+  .table.stackable:not(.stackable-narrow) tr.is-editing:has(> td[data-cell="primary"] .input) td[data-cell="action"] { grid-column: 1 / -1; grid-row: auto; justify-self: end; }
   .table.stackable:not(.stackable-narrow) td[data-cell="order"] { grid-column: 1; grid-row: 3; text-align: left; }
   /* Het veld heeft hier geen kolomkop meer: het label (sr-only) wordt zichtbaar. */
   .table.stackable:not(.stackable-narrow) td[data-cell="order"] > label { position: static; width: auto; height: auto; overflow: visible; clip: auto; font-size: var(--fs-sm); color: var(--text-muted); margin-right: 8px; }
@@ -499,6 +513,10 @@ input[type="search"]::-webkit-search-cancel-button {
   .table.stackable-narrow td[data-cell="secondary"] { grid-column: 1; grid-row: 2; font-size: var(--fs-sm); color: var(--text-muted); text-align: left; }
   .table.stackable-narrow tr.is-editing { background: var(--primary-soft); }
   .table.stackable-narrow tr.is-editing td { background: none; }
+  /* Een rij die je bewerkt: het veld krijgt de hele breedte en Annuleren en Opslaan
+     komen eronder; ernaast bleef er van een naam een paar letters over (#416). */
+  .table.stackable-narrow tr.is-editing:has(> td[data-cell="primary"] .input) td[data-cell="primary"] { grid-column: 1 / -1; }
+  .table.stackable-narrow tr.is-editing:has(> td[data-cell="primary"] .input) td[data-cell="action"] { grid-column: 1 / -1; grid-row: auto; justify-self: end; }
   .table.stackable-narrow td[data-cell="order"] { grid-column: 1; grid-row: 3; text-align: left; }
   /* Het veld heeft hier geen kolomkop meer: het label (sr-only) wordt zichtbaar. */
   .table.stackable-narrow td[data-cell="order"] > label { position: static; width: auto; height: auto; overflow: visible; clip: auto; font-size: var(--fs-sm); color: var(--text-muted); margin-right: 8px; }
@@ -522,6 +540,8 @@ input[type="search"]::-webkit-search-cancel-button {
 /* Documenten in een smalle kaart (Overzicht), als een gestapelde tabelrij: naam en bedrag op één lijn, nummer en status eronder; bedrag en status rechts uitgelijnd */
 .list-docs > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 4px 12px; }
 .list-docs .title { overflow-wrap: break-word; }
+/* Een naam zonder spaties (een klant, een leverancier) breekt af in plaats van de tabel breder te maken dan het scherm. */
+.table td[data-cell="primary"] { overflow-wrap: anywhere; }
 .list-docs .meta { font-size: var(--fs-sm); color: var(--text-muted); }
 .list-docs .amount { justify-self: end; font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .list-docs .status { justify-self: end; align-self: center; }
@@ -543,8 +563,35 @@ input[type="search"]::-webkit-search-cancel-button {
 .tab[aria-current="page"] .count, .tab[aria-selected="true"] .count { color: inherit; opacity: .75; }
 .toolbar { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--border); }
 .toolbar .input-affix { flex: 1; min-width: 200px; max-width: 360px; }
+/* Een keuzelijst groeit mee met zijn langste optie (een lange categorienaam) en drukt dan het zoekveld zo smal dat de placeholder wegvalt. Daarom een grens; de lijst zelf toont de hele naam. */
+.toolbar .select { max-width: 10rem; text-overflow: ellipsis; }
 /* Op een telefoon krijgt het zoekveld een eigen regel, zodat de placeholder past; de keuzelijsten schuiven eronder. */
 @media (max-width: 560px) { .toolbar .input-affix { flex-basis: 100%; max-width: none; } }
+
+/* Zelf op volgorde zetten (#427, #428): een greep om te slepen en pijltjes ernaast.
+   core/sortable.js zet .is-sortable op de lijst; zonder JS doet de greep niets en
+   staat hij er niet, de pijltjes werken dan als gewone knop. */
+.grip { visibility: hidden; color: var(--text-muted); cursor: grab; display: grid; place-items: center; width: 24px; height: 32px; border-radius: 6px; touch-action: none; user-select: none; }
+.grip:hover { color: var(--text); background: var(--surface-2); }
+.is-sortable .grip { visibility: visible; }
+.move-buttons { display: inline-flex; gap: 2px; }
+.move-buttons form { display: contents; }
+.move-buttons .btn:disabled { opacity: .3; }
+[data-sortable-item].is-dragging { position: relative; z-index: 2; background: var(--surface); box-shadow: var(--sh-pop); cursor: grabbing; }
+[data-sortable-item].is-moved { animation: moved 1.2s ease-out; }
+@keyframes moved { from { background: var(--primary-soft); } }
+body.is-dragging { cursor: grabbing; user-select: none; }
+.sortable-table td[data-cell="grip"] { padding-right: 0; }
+@container (max-width: 720px) {
+  .table.sortable-table tbody tr[data-sortable-item]:not(.is-editing) { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 8px; padding-left: 8px; }
+  .table.sortable-table td[data-cell="grip"] { grid-column: 1; grid-row: 1 / span 2; align-self: center; }
+  .table.sortable-table tr[data-sortable-item]:not(.is-editing) td[data-cell="primary"],
+  .table.sortable-table tr[data-sortable-item]:not(.is-editing) td[data-cell="secondary"] { grid-column: 2; }
+  .table.sortable-table tr[data-sortable-item]:not(.is-editing) td[data-cell="action"] { grid-column: 3; }
+  /* Vier knoppen naast een naam: Bewerken wordt een icoon, zodat de naam de ruimte houdt. */
+  .table.sortable-table .btn-label-wide { width: 32px; padding: 0; }
+  .table.sortable-table .btn-label-wide > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
 
 /* ---------- 7. Statuspills ---------- */
 .pill {
@@ -678,18 +725,20 @@ input[type="search"]::-webkit-search-cancel-button {
 .doc-kind { font-size: var(--fs-3xl); font-weight: var(--fw-bold); letter-spacing: -0.03em; }
 .doc-meta { display: grid; grid-template-columns: auto 1fr; gap: 10px var(--s-4); align-items: center; align-content: start; font-size: var(--fs-sm); }
 .doc-meta dt { color: var(--text-muted); }
-.doc-meta dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.doc-meta dd { margin: 0; min-width: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .doc-meta .input { text-align: right; }
 .doc-address { font-size: var(--fs-md); line-height: 1.55; }
 .doc-address .who { font-weight: var(--fw-semibold); }
 .doc-lines { margin: var(--s-6) 0; }
-.line-head, .line { display: grid; grid-template-columns: 20px minmax(0, 1fr) 64px 72px 108px 88px 96px 32px; gap: 8px; align-items: start; }
+.line-head, .line { display: grid; grid-template-columns: 24px minmax(0, 1fr) 64px 72px 108px 88px 96px 76px; gap: 8px; align-items: start; }
 .line-head { padding: 0 0 8px; border-bottom: 1px solid var(--border-strong); font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; }
 .line-head .r, .line .r { text-align: right; }
 .line { padding: 8px 0; border-bottom: 1px solid var(--border); }
 .line .line-desc { height: auto; min-height: 34px; padding-block: 6px; line-height: 1.4; resize: none; overflow: hidden; field-sizing: content; font-family: inherit; }
-.line .grip { color: var(--text-muted); cursor: grab; height: 34px; display: grid; place-items: center; opacity: .5; }
-.line:hover .grip { opacity: 1; }
+.line .grip { height: 34px; }
+/* De pijltjes (#428) en de prullenbak, rechts naast het regeltotaal. */
+.line-actions { display: flex; justify-content: flex-end; gap: 2px; }
+.line-actions .btn-sm.btn-icon { width: 24px; }
 .line .line-total { height: 34px; display: flex; align-items: center; justify-content: flex-end; font-variant-numeric: tabular-nums; font-weight: var(--fw-semibold); }
 .line.has-error { background: color-mix(in oklab, var(--bad-bg) 40%, transparent); border-radius: 8px; padding-inline: 4px; margin-inline: -4px; }
 /* Eén rij, zoals op de factuur: de omschrijving staat op dezelfde hoogte als de
@@ -704,6 +753,8 @@ input[type="search"]::-webkit-search-cancel-button {
 .line.is-dragging { background: var(--surface); box-shadow: var(--sh-pop); border-radius: 8px; }
 .add-line { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: var(--primary-ink); font: inherit; font-weight: var(--fw-semibold); font-size: var(--fs-sm); cursor: pointer; }
 .add-line:hover { background: var(--primary-soft); }
+.article-pick { flex: 0 1 300px; min-width: 0; margin-top: 10px; }
+@media (max-width: 560px) { .article-pick { flex-basis: 100%; } }
 /* Alleen-lezen regels */
 .doc-table { width: 100%; border-collapse: collapse; font-size: var(--fs-md); }
 .doc-table th { text-align: left; padding: 0 0 8px; border-bottom: 1px solid var(--border-strong); font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; }
@@ -724,12 +775,13 @@ input[type="search"]::-webkit-search-cancel-button {
 @media (max-width: 760px) { .paper { padding: var(--s-6) var(--s-5); } .doc-stage { padding-top: var(--s-4); } }
 @container (max-width: 719px) {
   .line-head { display: none; }
-  .line { grid-template-columns: 1fr 1fr 1fr; grid-template-areas: "desc desc desc" "qty unit price" "vat total del"; row-gap: 8px; padding: 12px 0; }
-  .line .grip { display: none; }
+  /* De greep staat links over de hele hoogte van de regel: een groot vlak om te slepen. */
+  .line { grid-template-columns: 24px 1fr 1fr 1fr; grid-template-areas: "grip desc desc desc" "grip qty unit price" "grip vat total actions"; row-gap: 8px; padding: 12px 0; }
+  .line > .grip { grid-area: grip; height: auto; align-self: stretch; }
   .line > .line-desc { grid-area: desc; } .line > .line-qty { grid-area: qty; } .line > .line-unit { grid-area: unit; }
   .line > .line-price { grid-area: price; } .line > .line-vat { grid-area: vat; } .line > .line-total { grid-area: total; }
-  .line > .line-delete { grid-area: del; justify-self: end; }
-  .line > .line-error { grid-column: 1 / -1; grid-row: 4; }
+  .line > .line-actions { grid-area: actions; }
+  .line > .line-error { grid-column: 2 / -1; grid-row: 4; }
   .line .line-qty::placeholder, .line .line-unit::placeholder { color: var(--text-muted); }
 }
 @container (max-width: 520px) {
@@ -887,6 +939,18 @@ a.kpi-hero:hover { color: var(--hero-text); background: color-mix(in oklab, var(
 .fold[open] > summary .chev { rotate: 180deg; }
 .fold + .fold { margin-top: var(--s-6); }
 @media (max-width: 640px) { .fold > summary .fold-sub { order: 3; flex-basis: 100%; } }
+/* Een regel in een .list die zijn keuzes openklapt (Bank, #160): de regel zelf is de knop, met
+   rechts een knop met pijltje. Waar de tekst geen 16rem naast de knop heeft (een telefoon),
+   gaat de knop eronder. Zonder JS gewoon een <details>. */
+.line-fold { flex-basis: 100%; min-width: 0; }
+.line-fold > summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); list-style: none; cursor: pointer; }
+.line-fold > summary::-webkit-details-marker { display: none; }
+.line-fold > summary .grow { flex: 1 1 16rem; }
+.line-fold > summary > .btn { margin-left: auto; }
+.line-fold > summary .chev { transition: rotate .2s var(--ease); }
+.line-fold[open] > summary .chev { rotate: 180deg; }
+.list > li:has(> .line-fold[open]) { background: var(--surface-2); }
+.line-fold-panel { display: flex; flex-direction: column; gap: var(--s-2); margin-top: var(--s-3); }
 .todo { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .todo-item { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4); padding: 14px 16px 14px 14px; border-radius: 18px; background: var(--surface-2); }
 .todo-icon { width: 44px; height: 44px; flex: none; border-radius: 14px; display: grid; place-items: center; background: light-dark(var(--surface), var(--surface-3)); color: var(--primary); }
@@ -1192,6 +1256,60 @@ form > div > .settings-section .card-head { border-bottom: 0; padding-bottom: 0;
 /* Totaalregel onder een lijst */
 .sum-row { display: flex; align-items: center; gap: var(--s-3); padding: 12px 16px; border-top: 1.5px solid var(--border-strong); font-variant-numeric: tabular-nums; }
 .sum-row .amount { margin-left: auto; font-family: var(--font-display); font-weight: var(--fw-semibold); font-size: var(--fs-xl); letter-spacing: -0.01em; }
+
+/* Uren (#80): het snelle formulier boven de lijst, de kop van een week en het totaal.
+   Breed: alles op één regel. Smaller: drie per regel. Telefoon: Datum, Klant en
+   Omschrijving over de hele breedte, dan Uren en Tarief naast elkaar, dan de knop.
+   De volgorde in de HTML is de volgorde op het scherm, dus ook van Tab. */
+.quick-add { display: grid; grid-template-columns: 9.5rem minmax(0, 1.1fr) minmax(0, 1.6fr) 6.5rem 8.5rem auto; gap: var(--s-3); align-items: start; padding: var(--s-4); }
+.quick-add > .btn { margin-top: 26px; }
+.hours-add-card { margin-bottom: var(--s-6); }
+.hours-add-card:focus { outline: none; }
+.hours-add-card:focus-visible { box-shadow: 0 0 0 3px var(--ring); }
+.week-head th { background: var(--surface-2); color: var(--text); font-weight: var(--fw-semibold); font-size: var(--fs-sm); }
+.week-head th.r { text-align: right; font-variant-numeric: tabular-nums; }
+.no-rate { color: var(--text-muted); font-weight: 400; }
+.hours-total { display: flex; align-items: baseline; gap: var(--s-2); flex-wrap: wrap; padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--border); }
+.hours-total strong { font-variant-numeric: tabular-nums; }
+@media (max-width: 1180px) {
+  .quick-add { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .quick-add { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .quick-add > .field:nth-of-type(-n+3), .quick-add > .btn { grid-column: 1 / -1; }
+  .quick-add > .btn { margin-top: 0; }
+}
+/* Gestapeld (zelfde grens als .table.stackable): de weekkop is één grijze balk, de
+   week links en het totaal rechts, en een lange week loopt om in plaats van eroverheen. */
+@container (max-width: 720px) {
+  .table.stackable tbody tr.week-head { background: var(--surface-2); align-items: baseline; }
+  .table.stackable tr.week-head th { padding: 0; border: 0; background: none; white-space: normal; }
+  .table.stackable tr.week-head th.r { grid-column: 2; white-space: nowrap; }
+}
+/* Kilometers (#125): het snelle formulier van Uren met vijf velden. Telefoon: Van en
+   Naar naast elkaar, de rest over de hele breedte. In de lijst staat Naar op een
+   telefoon achter Van ("Utrecht → Zwolle"), op een breed scherm in een eigen kolom. */
+.quick-add.is-trip { grid-template-columns: 9.5rem minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr) 7.5rem auto; }
+.trip-to { display: none; }
+/* Een plaats of doel zonder spaties breekt af in plaats van de tabel op te rekken:
+   vaste kolommen, Datum en Km smal, de rest deelt de ruimte. */
+.table.is-trips { table-layout: fixed; }
+.table.is-trips thead th:first-child { width: 8rem; }
+.table.is-trips thead th:last-child { width: 6.5rem; }
+/* Van en Naar even zwaar: Van is de rijlink, Naar krijgt dezelfde stijl. */
+.table.is-trips .trip-place { color: var(--text); font-weight: var(--fw-semibold); }
+.table.is-trips td { overflow-wrap: anywhere; }
+@media (max-width: 1180px) {
+  .quick-add.is-trip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .quick-add.is-trip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .quick-add.is-trip > .field:nth-of-type(-n+3) { grid-column: auto; }
+  .quick-add.is-trip > .field:nth-of-type(1), .quick-add.is-trip > .field:nth-of-type(n+4) { grid-column: 1 / -1; }
+}
+@container (max-width: 720px) {
+  .table.stackable .trip-to { display: inline; }
+}
 /* Inline bewerkbare rij */
 .table tr.is-editing td { background: var(--primary-soft); }
 .table .input-sm { max-width: 320px; }
@@ -1421,6 +1539,8 @@ th.r .th-sort { flex-direction: row-reverse; }
 /* Stacked, a list has no headings: "Sorteren" in the toolbar opens the same links. The card is the
    container, as wide as its table, so the button shows exactly when the headings are gone. */
 .list-card { container: list / inline-size; }
+/* The filter tabs keep .tabs' room above them: an inline padding:0 once put them against the card's top edge on a phone. */
+.list-card > .tabs { padding-inline: var(--s-3); }
 @container list (min-width: 721px) { .sort-menu-btn { display: none; } }
 /* Without anchor positioning app.js puts the menu under its button; without JS too it sits bottom right. */
 #sorteer-menu { inset: auto 12px calc(84px + env(safe-area-inset-bottom)) auto; }
@@ -1524,13 +1644,13 @@ th.r .th-sort { flex-direction: row-reverse; }
 .toast > .bird { width: 34px; height: 32px; margin: -4px 0; }
 .flash { --bird-eye: var(--f-bg); }
 .f-meta .bird { width: 18px; height: 17px; }
-/* Een pagina die traag komt (app.js): na een halve seconde huppelt het mussje bovenaan. */
-.page-wait { position: fixed; z-index: 150; top: calc(var(--s-3) + env(safe-area-inset-top)); left: 50%; translate: -50% 0;
-  padding: 6px 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); box-shadow: var(--sh-pop);
-  animation: page-wait-in .2s var(--ease); }
+/* Een pagina die traag komt (app.js): na een halve seconde huppelt het mussje midden in beeld,
+   zonder kader, met een zachte schaduw, boven een zacht gedimde pagina (de eigenaar, 2026-11-30: niet meer als pilletje bovenaan). */
+.page-wait { position: fixed; z-index: 150; inset: 0; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--bg) 65%, transparent); animation: page-wait-in .2s var(--ease); }
 @keyframes page-wait-in { from { opacity: 0; } }
 .page-wait[hidden] { display: none; }
-.page-wait .bird { display: block; width: 32px; height: 30px; }
+.page-wait .bird { display: block; width: 84px; height: 78px; filter: drop-shadow(0 6px 14px rgb(0 0 0 / .45)); }
 .bird * { transform-box: fill-box; }
 .bird .bird-wing { fill: var(--primary-hover); }
 .bird .bird-beak { fill: var(--accent); }

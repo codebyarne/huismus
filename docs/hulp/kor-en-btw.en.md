@@ -119,8 +119,42 @@ boxes, what you pay or get back, and what isn't counted. An
 [AI assistant](ai-assistenten.en.md) can read the report too. With the KOR
 on, the report has no amounts and there is no CSV.
 
+### Return filed
+
+Did you file the return for a period that is over, click **I've filed this
+return**. Huismus then records the amounts of that period as it counts them at
+that moment. What you filled in at the Belastingdienst may differ a little, for
+example because you round to whole euros.
+
+If you change something in that period later, Huismus says so before you save.
+For an expense, you then tick **Save anyway**. A receipt, category or
+description doesn't change the return; those save as usual. For an invoice it
+shows in the editor and in **Edit anyway**.
+
+If something changed, that period shows **Changed since your return**, with
+per box the amount in your return, now, and the difference. Every other period
+then has a notice at the top with a link. So you also see it when the change
+came through Process, the bank, an import or an AI assistant.
+
+Each day is in at most one recorded return. If you recorded a quarter, you
+can't record a month in it on its own. **Undo** makes Huismus forget the
+recorded amounts; nothing changes at the Belastingdienst. With the KOR you see
+none of this.
+
 You can also download an export for your accountant. See
 [Exporting](exporteren.en.md).
+
+## ICP declaration
+
+If you invoice services, reverse charged, to a business in another EU country,
+**Reports** also has **ICP declaration**. There you see per quarter or month the
+total per VAT number of your customer, as the ICP declaration (opgaaf ICP) asks.
+The total equals box 3b of your VAT return for the same period. A service
+counts on its delivery date, if you filled one in, and a credit note counts
+negative. If an invoice has no VAT number of the customer, Huismus lists it
+apart. With **Download CSV** you get the list as a file. You fill in the declaration
+yourself at the Belastingdienst; Huismus sends nothing. What goes in it, you
+read at the [Belastingdienst](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/zakendoen_met_het_buitenland/goederen_en_diensten_naar_andere_eu_landen/opgaaf_icp/opgaaf_icp).
 
 ## A credit note and a copy
 

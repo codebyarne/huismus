@@ -52,12 +52,23 @@
 .pdf .lines .tax { padding-right: 1.4mm; }
 /* "verlegd" / "reverse charge" (M18) may wrap within the narrow VAT column. */
 .pdf .lines td.tax { white-space: normal; }
+/* A head may take two lines ("Bedrag incl. btw", #362), at the bottom. */
+.pdf .lines th { vertical-align: bottom; }
+.pdf .lines th.r { white-space: normal; }
 
 /* Totalen onder Bedrag en Totaal; een lijn boven het eindtotaal. */
 .pdf .totals td { padding-top: 1mm; padding-bottom: 1mm; }
 .pdf .totals .subtotal td { padding-top: 2mm; }
 .pdf .totals .grand td { font-weight: bold; padding-top: 1.6mm; }
 .pdf .totals .grand .price, .pdf .totals .grand .total { border-top: 0.75pt solid var(--ink); }
+
+/* Je eigen betaallink (#375): QR-code links, zwart op wit, de link ernaast;
+   het blok blijft bij elkaar op één pagina. Een lange link breekt af. */
+.pdf .payment-link { margin-top: 9mm; page-break-inside: avoid; }
+.pdf .payment-link td.qr { width: 1%; padding-right: 5mm; }
+.pdf .payment-link img { display: block; }
+.pdf .payment-link td.link { vertical-align: middle; overflow-wrap: anywhere; word-break: break-all; }
+.pdf .payment-link a { color: var(--ink); }
 
 /* Voettekst: een zwarte lijn over de hele breedte, daaronder de tekst. */
 .pdf .page-footer { position: running(page-footer); border-top: 0.75pt solid var(--ink);

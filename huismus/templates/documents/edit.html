@@ -25,6 +25,9 @@
     {% elif not is_quote and document.number %}
     <div class="flash flash-info" style="max-width:860px;margin:0 auto var(--s-4)"><svg class="i" aria-hidden="true"><use href="#info"></use></svg><div class="flash-body small">{% blocktranslate with number=document.number %}Dit concept heeft al nummer {{ number }} uit Moneybird. Bij uitgeven houdt hij dat nummer.{% endblocktranslate %}</div></div>
     {% endif %}
+    {% if filed_in %}
+    <div class="flash flash-warning" id="in-aangifte" style="max-width:860px;margin:0 auto var(--s-4)"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg><div class="flash-body small">{% blocktranslate with name=filed_in %}Je deed al aangifte over {{ name }}. Geef je dit uit, dan klopt die aangifte niet meer.{% endblocktranslate %}</div></div>
+    {% endif %}
     {% if series %}
     <div class="flash flash-info" style="max-width:860px;margin:0 auto var(--s-4)"><svg class="i" aria-hidden="true"><use href="#refresh"></use></svg><div class="flash-body small">{% if series_planned_on %}{% blocktranslate with frequency=series.get_frequency_display date=series_planned_on|date:"j F Y" %}Periodieke factuur, {{ frequency }}, gepland op {{ date }}.{% endblocktranslate %}{% else %}{% blocktranslate with frequency=series.get_frequency_display %}Periodieke factuur, {{ frequency }}.{% endblocktranslate %}{% endif %} {% translate "Wat je hier aanpast, gaat mee naar de volgende." %} <a href="{% url 'documents:recurring_detail' series.pk %}">{% translate "Beheren" %}</a></div></div>
     {% endif %}
@@ -88,6 +91,11 @@
                     {% endif %}
                     <dt><label for="{{ form.delivery_date.id_for_label }}">{% translate "Leverdatum" %}</label></dt><dd>{{ form.delivery_date|attr_class:"input input-sm" }}</dd>
                     <dt><label for="{{ form.reference.id_for_label }}">{% translate "Kenmerk" %}</label></dt><dd>{{ form.reference|attr_class:"input input-sm" }}</dd>
+                    {% if "payment_link" in form.fields %}
+                    <dt><label for="{{ form.payment_link.id_for_label }}">{% translate "Betaallink" %}</label></dt><dd>{{ form.payment_link|attr_class:"input input-sm" }}</dd>
+                    {% for error in form.payment_link.errors %}<dt></dt><dd class="error small">{{ error }}</dd>{% endfor %}
+                    {% if settings.payment_link %}<dt></dt><dd class="small muted">{% translate "leeg: je vaste betaallink" %}</dd>{% endif %}
+                    {% endif %}
                     <dt><label for="{{ form.language.id_for_label }}">{% translate "Taal" %}</label></dt><dd>{{ form.language|attr_class:"select input-sm" }}</dd>
                     <dt><label for="{{ form.currency.id_for_label }}">{% translate "Valuta" %}</label></dt><dd>{{ form.currency|attr_class:"input input-sm" }}</dd>
                 </dl>
@@ -96,15 +104,37 @@
             <label class="sr-only" for="{{ form.intro_text.id_for_label }}">{% translate "Introductietekst" %}</label>
             <textarea id="{{ form.intro_text.id_for_label }}" name="{{ form.intro_text.html_name }}" class="textarea input-quiet" rows="2" style="min-height:0;margin:0 -12px;width:calc(100% + 24px)" placeholder="{% translate 'Introductietekst (optioneel)' %}">{{ form.intro_text.value|default:'' }}</textarea>
 
+            {% if show_prices_include_vat %}
+            <div class="field" style="margin-top:var(--s-3)">
+                <label class="check small"><input type="checkbox" name="{{ form.prices_include_vat.html_name }}" id="{{ form.prices_include_vat.id_for_label }}" aria-describedby="prijzen-incl-hulp"{% if prices_include_vat %} checked{% endif %}{% if form.prices_include_vat.field.disabled %} disabled{% endif %}>{% translate "Prijzen inclusief btw" %}</label>
+                <p class="help" id="prijzen-incl-hulp">{% translate "Het totaal is dan precies wat je invult. Huismus rekent de btw eruit." %}</p>
+            </div>
+            {% endif %}
             <div class="doc-lines">
-                <div class="line-head"><span></span><span>{% translate "Omschrijving" %}</span><span class="r">{% translate "Aantal" %}</span><span>{% translate "Eenheid" %}</span><span class="r">{% translate "Prijs" %}</span><span>{% translate "Btw" %}</span><span class="r">{% translate "Totaal" %}</span><span></span></div>
+                {% include "documents/_line_head.html" %}
                 {{ formset.management_form }}
-                <div data-formset-forms="lines">
-                    {% for line_form in formset.forms %}{% with cents=line_totals|get:line_form.prefix %}{% include "documents/_line_form.html" %}{% endwith %}{% endfor %}
+                {% comment %}Issue #428: drag a line by its grip, or use its arrows (core/sortable.js
+                sets the hidden ORDER fields); without JS an arrow shows the editor again with
+                the line moved (documents.views._with_moved_line).{% endcomment %}
+                <div data-formset-forms="lines" data-sortable>
+                    {% for line_form in line_forms %}{% with cents=line_totals|get:line_form.prefix %}{% include "documents/_line_form.html" %}{% endwith %}{% endfor %}
                 </div>
                 <template data-formset-empty="lines">{% include "documents/_line_form.html" with line_form=formset.empty_form cents=None %}</template>
                 <div class="row">
                     <button type="button" class="add-line" data-formset-add="lines"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Regel toevoegen" %}</button>
+                    {% if articles %}
+                    {% comment %}Artikelen (#167): picking one fills a new line with the values the
+                    server put in data-line, or in data-line-incl with prices including VAT (#362); app.js copies them and computes nothing. Without JS
+                    the button below shows the editor again with that line added, unsaved.{% endcomment %}
+                    <div class="article-pick">
+                        <label class="sr-only" for="artikel">{% translate "Artikel toevoegen" %}</label>
+                        <select id="artikel" name="artikel" class="select input-sm" data-combobox="{% translate 'Artikel toevoegen' %}" data-article-picker="lines">
+                            <option value="">{% translate "Kies een artikel" %}</option>
+                            {% for choice in articles %}<option value="{{ choice.article.pk }}" data-line="{{ choice.line }}" data-line-incl="{{ choice.line_incl }}">{{ choice.article.description|truncatechars:60 }} · {{ choice.article.unit_price_cents|money_for:document }}</option>{% endfor %}
+                        </select>
+                        <noscript><button type="submit" class="btn btn-sm" name="actie" value="artikel" formnovalidate>{% translate "Toevoegen" %}</button></noscript>
+                    </div>
+                    {% endif %}
                 </div>
             </div>
 

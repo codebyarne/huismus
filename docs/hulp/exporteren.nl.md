@@ -25,6 +25,13 @@ op haar eigen datum. Klanten gaan altijd allemaal mee, ook gearchiveerde.
 - **contactpersonen.csv**: de contactpersonen bij je klanten.
 - **uitgaven.csv** en **uitgaveregels.csv**: je uitgaven, en per regel de
   categorie.
+- **uren.csv**: je uren, met de klant, het tarief en het bedrag. Alleen als
+  je in die periode uren hebt.
+- **kilometers.csv**: je ritten, met van, naar, doel en kilometers. Alleen
+  als je in die periode ritten hebt.
+- **btw-aangiftes.csv**: de bedragen die Huismus vastlegde toen je zei dat
+  je aangifte deed, per periode en rubriek. Alleen als je een aangifte
+  vastlegde.
 - **pdf/facturen**, **pdf/creditnotas** en **pdf/offertes**: elke pdf, met
   het nummer als naam. Het is dezelfde pdf als die je met **Downloaden**
   krijgt. Voor een factuur uit Moneybird is dat de originele pdf.
@@ -58,16 +65,23 @@ Erin staan je klanten, je facturen en creditnota's, de betalingen en je
 uitgaven, geboekt op een vast rekeningschema. De omzet en de kosten zijn
 gelijk aan het jaaroverzicht. Reken je btw, dan is de btw per rubriek gelijk
 aan het btw-aangifterapport. Elke uitgavencategorie krijgt een eigen
-rekening met de naam van de categorie.
+rekening met de naam van de categorie, een vast nummer en de soort kosten die
+je bij de categorie koos (zie [Categorieën](uitgaven.nl.md#categorieen)).
 
 Wat er niet in staat, omdat Huismus het niet bijhoudt:
 
-- je banksaldo, je eigen vermogen en wat je privé opnam of stortte;
-- investeringen en afschrijving;
-- of je een uitgave privé betaalde: elke uitgave staat tegenover de bank.
+- je eigen vermogen, en contant geld dat je privé opnam of in de zaak stopte;
+- investeringen en afschrijving.
 
-Aan het begin van het jaar staat alleen wat klanten je toen nog moesten
-betalen. Het bedrag ertegenover staat op **Beginbalans, nog in te delen**;
+Las je bankafschriften in, dan staat elke rekening er met zijn saldo in, zoals
+op het afschrift. Een bankregel die je oversloeg of die Huismus niet herkende,
+staat op **Bankregels nog te verwerken**. Een bankregel die je **Privé**
+noemde, staat op **Privé-opnamen** of **Privé-stortingen**. Een uitgave die je
+privé betaalde, staat op **Privé-stortingen**; een betaling die je privé
+ontving, op **Privé-opnamen**.
+
+Aan het begin van het jaar staan alleen wat klanten je toen nog moesten
+betalen en je banksaldo. Het bedrag ertegenover staat op **Beginbalans, nog in te delen**;
 dat deelt je boekhouder zelf in. Een echte beginstand invullen komt later.
 
 ## Openen in een spreadsheet

@@ -120,8 +120,43 @@ de rubrieken, wat je betaalt of terugkrijgt, en wat niet meegeteld is. Een
 [AI-assistent](ai-assistenten.nl.md) kan het rapport ook lezen. Staat de KOR
 aan, dan heeft het rapport geen bedragen en is er geen CSV.
 
+### Aangifte gedaan
+
+Deed je aangifte over een periode die voorbij is, klik dan op **Ik heb
+aangifte gedaan**. Huismus legt dan de bedragen van die periode vast, zoals het
+ze op dat moment telt. Wat je zelf invulde bij de Belastingdienst kan iets
+anders zijn, bijvoorbeeld omdat je afrondt op hele euro's.
+
+Verander je daarna iets in die periode, dan zegt Huismus het voordat je opslaat.
+Bij een uitgave vink je dan **Toch opslaan** aan. Een bonnetje, categorie of
+omschrijving verandert de aangifte niet; die sla je gewoon op. Bij een factuur
+staat het in de editor en bij **Toch bewerken**.
+
+Is er iets veranderd, dan zie je bij die periode **Veranderd sinds je
+aangifte**, met per rubriek het bedrag bij je aangifte, nu en het verschil. Op
+elke andere periode staat dan bovenaan een melding met een link. Zo zie je het
+ook als de wijziging via Verwerken, de bank, een import of een AI-assistent
+kwam.
+
+Elke dag valt in hooguit één vastgelegde aangifte. Legde je een kwartaal vast,
+dan kun je een maand daarin niet apart vastleggen. Met **Ongedaan maken**
+vergeet Huismus de vastgelegde bedragen; bij de Belastingdienst verandert er
+niets. Met de KOR zie je hier niets van.
+
 Voor je boekhouder kun je ook een export downloaden. Zie
 [Exporteren](exporteren.nl.md).
+
+## Opgaaf ICP
+
+Factureer je diensten met btw verlegd aan een ondernemer in een ander EU-land,
+dan staat onder **Rapporten** ook **Opgaaf ICP**. Daar zie je per kwartaal of
+maand per btw-nummer van je klant het totaal, zoals de opgaaf ICP het vraagt.
+Het totaal is gelijk aan rubriek 3b van je btw-aangifte over dezelfde periode.
+Een dienst telt op de leverdatum, als je die invulde, en een creditnota telt
+af. Staat er op een factuur geen btw-nummer van de klant, dan noemt Huismus
+die apart. Met **CSV downloaden** krijg je de lijst als bestand. Je vult de
+opgaaf zelf in bij de Belastingdienst; Huismus verstuurt niets. Wat erin hoort,
+lees je bij de [Belastingdienst](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/zakendoen_met_het_buitenland/goederen_en_diensten_naar_andere_eu_landen/opgaaf_icp/opgaaf_icp).
 
 ## Een creditnota en een kopie
 

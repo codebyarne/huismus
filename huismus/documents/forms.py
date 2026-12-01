@@ -7,11 +7,19 @@ from django.core.validators import validate_email
 from django.forms import inlineformset_factory
 from django.utils.translation import gettext_lazy as _
 
+from huismus.business.models import Settings
 from huismus.core.form_messages import NOT_AN_EMAIL_ADDRESS
 from huismus.core.forms import EuroCentsField, HTML5DateInput
 
-from .models import FREQUENCY_CHOICES, Document, DocumentLine, Payment, RecurringInvoice
-from .vat import REVERSE_CHARGE, editor_value, rate_label
+from .models import (
+    FREQUENCY_CHOICES,
+    Article,
+    Document,
+    DocumentLine,
+    Payment,
+    RecurringInvoice,
+)
+from .vat import REVERSE_CHARGE, default_rate, editor_value, line_choices, rate_label
 
 
 def default_attention(contact) -> str:
@@ -46,6 +54,7 @@ class DocumentForm(forms.ModelForm):
             "contact",
             "attention",
             "reference",
+            "payment_link",
             "issue_date",
             "due_date",
             "delivery_date",
@@ -54,6 +63,7 @@ class DocumentForm(forms.ModelForm):
             "intro_text",
             "footer_text",
             "notes",
+            "prices_include_vat",
         ]
         widgets = {
             "issue_date": HTML5DateInput(),
@@ -62,6 +72,7 @@ class DocumentForm(forms.ModelForm):
             "intro_text": forms.Textarea(attrs={"rows": 2}),
             "footer_text": forms.Textarea(attrs={"rows": 2}),
             "notes": forms.Textarea(attrs={"rows": 2}),
+            "payment_link": forms.URLInput(attrs={"inputmode": "url", "autocomplete": "off"}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -77,6 +88,17 @@ class DocumentForm(forms.ModelForm):
             or document.reopened_at is not None
         ):
             self.fields["contact"].disabled = True
+        # Your own payment link (#375) is for an invoice: a credit note or a
+        # quote has nothing to pay.
+        if document.kind != "invoice":
+            del self.fields["payment_link"]
+        # "Prijzen inclusief btw" (#362): only for who charges VAT, and
+        # always on a document that already has it on. A credit note keeps
+        # its invoice's choice, so its amounts mirror the invoice's.
+        if Settings.load().no_vat and not document.prices_include_vat:
+            del self.fields["prices_include_vat"]
+        elif document.kind == "credit_note":
+            self.fields["prices_include_vat"].disabled = True
 
     def clean(self):
         cleaned_data = super().clean()
@@ -171,9 +193,11 @@ class DocumentLineForm(forms.ModelForm):
         # initial values. A new line starts at the default rate (21% with
         # the KOR off), so an empty line posted with another rate would
         # count as filled in and fail as "required". The rate alone is no
-        # line; for a saved line, changing only the rate does count.
+        # line; for a saved line, changing only the rate does count. ORDER
+        # (issue #428) is where the line stands: the blank line at the bottom
+        # that only moved stays blank.
         if self.instance.pk is None:
-            return any(name != "tax_rate_bp" for name in self.changed_data)
+            return any(name not in ("tax_rate_bp", "ORDER") for name in self.changed_data)
         return super().has_changed()
 
 
@@ -183,14 +207,74 @@ def _choice_label(choice: str) -> str:
     return rate_label(int(choice))
 
 
+class BaseDocumentLineFormSet(forms.BaseInlineFormSet):
+    """The lines in your own order (issue #428): ORDER is a hidden field
+    per line, set by core/sortable.js after a drag; editing.lines_in_order()
+    reads it. Not required: without it the lines keep the form's order."""
+
+    @classmethod
+    def get_ordering_widget(cls):
+        return forms.HiddenInput(attrs={"data-sortable-position": ""})
+
+
 DocumentLineFormSet = inlineformset_factory(
     Document,
     DocumentLine,
     form=DocumentLineForm,
+    formset=BaseDocumentLineFormSet,
     fields=["description", "quantity", "unit", "unit_price_cents", "tax_rate_bp"],
     extra=1,
     can_delete=True,
+    can_order=True,
 )
+
+
+class ArticleForm(forms.ModelForm):
+    """An article (#167): the same fields and checks as a line of an
+    invoice, so every article is a valid line. The VAT choices are those of
+    a new invoice (documents.vat). With the KOR or no VAT there is no VAT
+    field: the stored rate stays, so it is back when the KOR stops
+    (product-owner agent, 2026-11-28)."""
+
+    unit_price_cents = EuroCentsField(label=_("prijs per eenheid"))
+    tax_rate_bp = forms.ChoiceField(label=_("btw"), choices=[])
+
+    class Meta:
+        model = Article
+        fields = ["description", "unit", "unit_price_cents", "tax_rate_bp"]
+        widgets = {"description": forms.TextInput()}
+
+    def __init__(self, *args, settings, **kwargs):
+        super().__init__(*args, **kwargs)
+        if settings.no_vat:
+            del self.fields["tax_rate_bp"]
+            return
+        # Prices are without VAT (huismus-intern/besluiten.md, 2026-11-28).
+        self.fields["unit_price_cents"].label = _("prijs per eenheid, zonder btw")
+        field = self.fields["tax_rate_bp"]
+        field.choices = [
+            (choice, _choice_label(choice))
+            for choice in line_choices(Document(kind="invoice"), settings)
+        ]
+        field.initial = str(default_rate(settings))
+        if self.instance.pk:
+            self.initial["tax_rate_bp"] = editor_value(self.instance)
+
+    def clean(self):
+        cleaned = super().clean()
+        choice = cleaned.get("tax_rate_bp")
+        if choice is not None:
+            cleaned["reverse_charge"] = choice == REVERSE_CHARGE
+            cleaned["tax_rate_bp"] = 0 if choice == REVERSE_CHARGE else int(choice)
+        return cleaned
+
+    def _post_clean(self):
+        # As DocumentLineForm: Django copies cleaned_data onto the instance
+        # here, after clean(), so tax_rate_bp is already the number clean()
+        # made of the choice; reverse_charge is no field and is set by hand.
+        super()._post_clean()
+        if "tax_rate_bp" in self.fields:
+            self.instance.reverse_charge = self.cleaned_data.get("reverse_charge", False)
 
 
 # Offered in the payment form; the field itself stays free text, so methods
@@ -198,6 +282,19 @@ DocumentLineFormSet = inlineformset_factory(
 PAYMENT_METHOD_CHOICES = [
     ("Overboeking", _("Overboeking")),
     ("Contant", _("Contant")),
+    ("Anders", _("Anders")),
+]
+
+
+# Received privately (#160): only on the page, before Anders. Choosing it
+# sets Payment.received_privately, which the ledger reads; the text in
+# `method` is only what the page showed. The AI connection keeps the
+# choices above (product-owner agent 2026-12-01: private there is later).
+RECEIVED_PRIVATELY = "Privé"
+PAGE_PAYMENT_METHOD_CHOICES = [
+    ("Overboeking", _("Overboeking")),
+    ("Contant", _("Contant")),
+    (RECEIVED_PRIVATELY, _("Privé ontvangen")),
     ("Anders", _("Anders")),
 ]
 
@@ -210,6 +307,22 @@ class PaymentForm(forms.ModelForm):
         model = Payment
         fields = ["paid_on", "amount_cents", "method", "note"]
         widgets = {"paid_on": HTML5DateInput(), "note": forms.Textarea(attrs={"rows": 3})}
+
+    def __init__(self, *args, on_page=False, **kwargs):
+        """`on_page`: Betaling registreren, which offers Privé ontvangen. The AI
+        connection builds this form too and never can (#160): there "Privé"
+        is not a valid choice."""
+        super().__init__(*args, **kwargs)
+        if on_page:
+            self.fields["method"].choices = PAGE_PAYMENT_METHOD_CHOICES
+            self.fields["method"].help_text = _(
+                "Kwam het geld op je eigen rekening, niet op die van de zaak? Kies dan Privé "
+                "ontvangen."
+            )
+
+    def _post_clean(self):
+        super()._post_clean()
+        self.instance.received_privately = self.cleaned_data.get("method") == RECEIVED_PRIVATELY
 
 
 class MailForm(forms.Form):
@@ -227,6 +340,22 @@ class MailForm(forms.Form):
         widget=forms.Textarea(attrs={"rows": 10}),
     )
     bcc_self = forms.BooleanField(label=_("Stuur mij een kopie (BCC)"), required=False)
+    # Only on the page when the document has an e-invoice (documents.ubl,
+    # #169); the view then sets the label with the file name and drops it
+    # otherwise.
+    e_invoice = forms.BooleanField(
+        required=False,
+        help_text=_("Een bestand dat het boekhoudpakket van je klant zelf inleest."),
+    )
+
+    def __init__(self, *args, e_invoice_name: str = "", **kwargs):
+        super().__init__(*args, **kwargs)
+        if e_invoice_name:
+            self.fields["e_invoice"].label = _("Ook de e-factuur meesturen (%(name)s)") % {
+                "name": e_invoice_name
+            }
+        else:
+            del self.fields["e_invoice"]
 
     def clean_to(self):
         addresses = [a.strip() for a in self.cleaned_data["to"].split(",") if a.strip()]

@@ -19,7 +19,8 @@ pytestmark = pytest.mark.django_db(transaction=True)
 
 def _download(app):
     with app.expect_download(timeout=60000) as download:
-        app.get_by_role("button", name="ZIP downloaden").click()
+        # The click waits for the response: a year of PDFs takes a while.
+        app.get_by_role("button", name="ZIP downloaden").click(timeout=60000)
     return download.value
 
 
@@ -44,8 +45,11 @@ def test_export_a_year_from_the_year_overview_and_look_inside(app, history):
     assert sorted(row["nummer"] for row in invoices) == sorted(d.number for d in issued)
     pdfs = [name for name in archive.namelist() if name.startswith("pdf/facturen/")]
     assert len(pdfs) == issued.filter(kind="invoice").count()
-    expenses = archive.read("uitgaven.csv").decode("utf-8-sig").splitlines()
-    assert len(expenses) - 1 == Expense.objects.filter(date__year=year).count()
+    # Rows, not lines: a description can have a line break in it.
+    expenses = list(
+        csv.DictReader(io.StringIO(archive.read("uitgaven.csv").decode("utf-8-sig")), delimiter=";")
+    )
+    assert len(expenses) == Expense.objects.filter(date__year=year).count()
     # The auditfile of that year (issue #123): one, with the year in it.
     assert [name for name in archive.namelist() if name.endswith(".xaf")] == [
         f"auditfile-{year}.xaf"

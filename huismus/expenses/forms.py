@@ -7,6 +7,7 @@ from django.utils.translation import gettext_lazy as _
 
 from huismus.business.models import Settings
 from huismus.core.forms import EuroCentsField, HTML5DateInput
+from huismus.ledger import rgs
 
 from .lines import ExpenseLineInput
 from .models import Expense, ExpenseCategory, ExpenseLine, VatRate
@@ -19,11 +20,26 @@ class ExpenseForm(forms.ModelForm):
 
     class Meta:
         model = Expense
-        fields = ["date", "supplier", "description"]
+        fields = ["date", "supplier", "description", "paid_privately"]
+        labels = {"paid_privately": _("Privé betaald")}
+        help_texts = {
+            "paid_privately": _(
+                "Met je eigen geld, niet van de zakelijke rekening. Huismus zoekt er dan "
+                "geen afschrijving bij."
+            )
+        }
         widgets = {
             "date": HTML5DateInput(),
             "description": forms.Textarea(attrs={"rows": 2}),
         }
+
+    def __init__(self, *args, show_private=False, **kwargs):
+        """`show_private`: the page offers Privé betaald (#160); bind_forms
+        decides. Elsewhere (a photo, the AI connection) the field isn't there,
+        so a posted value is ignored and the expense stays as it was."""
+        super().__init__(*args, **kwargs)
+        if not show_private:
+            del self.fields["paid_privately"]
 
 
 class ExpenseLineForm(forms.ModelForm):
@@ -137,6 +153,23 @@ class BaseExpenseLineFormSet(forms.BaseInlineFormSet):
             form for form in self.forms if form.cleaned_data and not form.cleaned_data.get("DELETE")
         ]
 
+    def counted(self) -> list[tuple[int, int | None, str]]:
+        """What of the lines counts in a VAT return: gross, VAT and rate per
+        line, in a fixed order (reports.filing.counted_changes)."""
+        from huismus.reports.filing import line_order
+
+        return sorted(
+            (
+                (
+                    form.cleaned_data["amount_cents"],
+                    form.cleaned_data.get("vat_info_cents"),
+                    form.rate_to_save(),
+                )
+                for form in self._filled_forms()
+            ),
+            key=line_order,
+        )
+
     def line_inputs(self) -> list[ExpenseLineInput]:
         """The lines to save. Makes a line's new category
         (ExpenseLineForm.category_to_save): call it where the expense is
@@ -173,22 +206,41 @@ class ExpenseLineFormSetWithEmptyLine(ExpenseLineFormSet):
 
 
 class ExpenseCategoryForm(forms.ModelForm):
+    # The RGS code of its account (issue #397): a closed list, the empty
+    # choice is Huismus's suggestion for the name (huismus.ledger.rgs).
+    rgs_code = forms.ChoiceField(
+        label=_("Soort kosten"),
+        required=False,
+        help_text=_(
+            "Huismus stelt er een voor bij de naam. Je boekhouder ziet de RGS-code in de auditfile."
+        ),
+    )
+
     class Meta:
         model = ExpenseCategory
-        fields = ["name", "sort_order"]
+        fields = ["name", "rgs_code"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["sort_order"].required = False
+        self.fields["rgs_code"].choices = rgs.choices(self.instance.name or "")
 
-    def clean_sort_order(self):
-        """Empty — the "Nieuwe categorie" row only asks for a name — puts
-        the category at the bottom."""
-        value = self.cleaned_data["sort_order"]
-        if value is None:
+    @property
+    def suggested_rgs_code(self) -> str:
+        """The code of the empty choice: Huismus's suggestion for the name."""
+        return rgs.suggest(self.instance.name or "")
+
+    @property
+    def current_rgs_code(self) -> str:
+        """The code of what the list shows now, shown small under it."""
+        return self["rgs_code"].value() or self.suggested_rgs_code
+
+    def save(self, commit=True):
+        """A new category goes to the bottom; its place changes by dragging
+        or with the arrows on Categorieën (issue #427), not here."""
+        if self.instance.pk is None:
             last = ExpenseCategory.objects.aggregate(Max("sort_order"))["sort_order__max"]
-            value = 0 if last is None else last + 1
-        return value
+            self.instance.sort_order = 0 if last is None else last + 1
+        return super().save(commit)
 
 
 class ReceiptUploadForm(forms.Form):

@@ -49,3 +49,47 @@ def test_a_link_to_a_csv_says_download():
             ):
                 offenders.append(f"{path.relative_to(template_dir)}: {tag[:80]}")
     assert offenders == []
+
+
+def test_no_euro_sign_before_an_amount_that_has_one():
+    # The money filters write "€ 95,00" themselves; a "€" in front made
+    # "€ € 95,00" on Artikelen (BUGS-BY-HAND.md, 2026-11-28).
+    template_dir = Path(settings.CODE_DIR) / "templates"
+    offenders = []
+    for path in template_dir.rglob("*.html"):
+        for number, line in enumerate(path.read_text().splitlines(), start=1):
+            if re.search(r"(€|&euro;)\s*\{\{[^}]*\|\s*money(_for)?\b", line):
+                offenders.append(f"{path.relative_to(template_dir)}:{number}")
+    assert offenders == []
+
+
+def test_every_nothing_yet_message_has_the_standard_empty_state():
+    # A list with nothing yet gets one empty state everywhere: the sparrow on
+    # its gutter, a title "Nog geen …" and a line under it. Artikelen,
+    # Categorieën, Periodiek, Uren and Ritten each had their own bare version,
+    # which looked like a different screen (the owner, 2026-11-30).
+    template_dir = Path(settings.CODE_DIR) / "templates"
+    offenders = []
+    for path in template_dir.rglob("*.html"):
+        text = path.read_text()
+        pattern = r'class="empty"[^>]*>(?P<before>[^<]*(?:<(?!h2|/div)[^<]*)*)<h2>[^<]*Nog geen'
+        for match in re.finditer(pattern, text):
+            if "empty-art" not in match["before"] and "_empty_art.html" not in match["before"]:
+                offenders.append(str(path.relative_to(template_dir)))
+    assert offenders == []
+
+
+def test_no_attribute_glued_to_the_end_of_a_condition():
+    # name="x"{% if a %} checked{% endif %}aria-describedby="..." gives the
+    # browser one attribute "checkedaria-describedby": the box never showed
+    # as ticked (BUGS-BY-HAND.md, 2026-12-01). Put a space after the end tag.
+    template_dir = Path(settings.CODE_DIR) / "templates"
+    offenders = []
+    for path in template_dir.rglob("*.html"):
+        text = path.read_text()
+        for tag in re.finditer(r"<[a-zA-Z][^<>]*>", text):
+            outside_values = re.sub(r'"[^"]*"', '""', tag.group())
+            if re.search(r"\{% end(?:if|for|with) %\}[A-Za-z]", outside_values):
+                number = text[: tag.start()].count("\n") + 1
+                offenders.append(f"{path.relative_to(template_dir)}:{number}")
+    assert offenders == []

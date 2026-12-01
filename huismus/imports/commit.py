@@ -27,7 +27,7 @@ from huismus.core.models import Attachment
 from huismus.core.templatetags.money import euros
 from huismus.documents.models import Document, DocumentLine, NumberSequence, Payment
 from huismus.documents.numbering import ensure_sequence_row, parse_number
-from huismus.documents.snapshots import business_snapshot, contact_snapshot
+from huismus.documents.snapshots import contact_snapshot, imported_business_snapshot
 from huismus.documents.totals import LineInput, compute_totals, line_total_cents
 from huismus.documents.vat_snapshot import store_vat_rows
 from huismus.expenses.lines import ExpenseLineInput, create_expense, split_gross
@@ -314,7 +314,7 @@ def import_sales_invoices(
             document.number = parsed.number
             document.issue_date = parsed.issue_date
             document.due_date = parsed.due_date
-            document.business_snapshot = business_snapshot(settings)
+            document.business_snapshot = imported_business_snapshot(settings)
             document.contact_snapshot = snapshot_as_stated(contact, parsed.customer)
             # No text beside VAT: that invoice was not made under the KOR or
             # without VAT, whatever the settings say now (as the CSV import).
@@ -336,6 +336,9 @@ def import_sales_invoices(
                 document.lines.order_by("position"),
                 subtotal_cents=document.subtotal_cents,
                 tax_cents=document.tax_cents,
+                # Moneybird's prices are always converted to without VAT
+                # (SPEC.md section 7).
+                prices_include_vat=False,
             )
             document.status = "issued"
             document.save()
@@ -521,7 +524,7 @@ def import_quotes(parsed_quotes, *, commit: bool) -> QuoteImportReport:
                 accepted_on=parsed.accepted_on,
                 declined_on=parsed.declined_on,
                 contact=contact,
-                business_snapshot=business_snapshot(settings),
+                business_snapshot=imported_business_snapshot(settings),
                 contact_snapshot=snapshot_as_stated(contact, parsed.customer),
                 kor_text_snapshot=(settings.no_vat_text if parsed.stated_tax_cents == 0 else ""),
                 language=settings.default_language,

@@ -147,6 +147,10 @@ class CsvDocument:
     paid_on: date | None = None
     # unpaid, partial, paid or credited as the file says, "" if it doesn't.
     payment_state: str = ""
+    # The line prices include VAT (Document.prices_include_vat, #362).
+    prices_include_vat: bool = False
+    # An invoice's payment link (#375), "" if the file has none.
+    payment_link: str = ""
     lines: tuple[CsvLine, ...] = ()
 
 
@@ -362,10 +366,24 @@ def parse_invoices(table: Table, lines: dict) -> list[CsvDocument]:
                 paid_cents=row.amount("paid") or 0,
                 paid_on=row.date("paid_on"),
                 payment_state=state or "",
+                prices_include_vat=_prices_include_vat(row),
+                payment_link=_payment_link(row, kind),
                 lines=tuple(line for _row, line in lines.get((kind, number), [])),
             )
         )
     return documents
+
+
+def _prices_include_vat(row: Row) -> bool:
+    """ "prijzen incl. btw": an empty cell, or no such column, is no."""
+    return bool(row.choice("prices_include_vat", _yes_no(), examples=_("ja, nee")))
+
+
+def _payment_link(row: Row, kind: str) -> str:
+    """ "betaallink": only an invoice has one (#375)."""
+    if kind != "invoice" and row.text("payment_link"):
+        row.fail("payment_link", _("een creditnota heeft geen betaallink."))
+    return row.payment_link("payment_link")
 
 
 def parse_quotes(table: Table, lines: dict) -> list[CsvDocument]:
@@ -395,6 +413,7 @@ def parse_quotes(table: Table, lines: dict) -> list[CsvDocument]:
                 stated_subtotal_cents=subtotal,
                 stated_tax_cents=tax,
                 stated_total_cents=total,
+                prices_include_vat=_prices_include_vat(row),
                 lines=tuple(line for _row, line in lines.get(("quote", number), [])),
             )
         )

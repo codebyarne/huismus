@@ -16,6 +16,14 @@
 
 {% form_errors form formset new_receipt_form %}
 
+{% comment %}A recorded VAT return (issue #377): before saving a change to
+what it counted, "Toch opslaan" in the same POST (form="uitgave-form").{% endcomment %}
+{% if filing_warning %}
+<div class="hint-banner is-warn" id="aangifte-waarschuwing" style="margin-bottom:var(--s-5);align-items:flex-start;padding-block:12px"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg><span class="stack" style="gap:var(--s-2)"><span>{% blocktranslate with name=filing_name %}Je deed al aangifte over {{ name }}. Sla je dit op, dan klopt die aangifte niet meer.{% endblocktranslate %}</span><label class="check"><input type="checkbox" name="toch_opslaan" value="1" form="uitgave-form">{% translate "Toch opslaan" %}</label></span></div>
+{% elif filing_name %}
+<p class="hint-banner" id="in-aangifte" style="margin-bottom:var(--s-5)"><svg class="i" aria-hidden="true"><use href="#info"></use></svg><span>{% blocktranslate with name=filing_name %}Deze uitgave valt in je aangifte over {{ name }}.{% endblocktranslate %}</span></p>
+{% endif %}
+
 {% if bank_line %}{% with line=bank_line %}
 <p class="hint-banner" id="uit-bankafschrift" style="margin-bottom:var(--s-5)"><svg class="i" aria-hidden="true"><use href="#info"></use></svg><span>{% if line.description %}{% blocktranslate with amount=line.gross_cents|money name=line.counterparty_name|default:"?" date=line.booked_on|date:"SHORT_DATE_FORMAT" text=line.description %}Uit je bankafschrift: − {{ amount }} aan {{ name }} op {{ date }}, “{{ text }}”.{% endblocktranslate %}{% else %}{% blocktranslate with amount=line.gross_cents|money name=line.counterparty_name|default:"?" date=line.booked_on|date:"SHORT_DATE_FORMAT" %}Uit je bankafschrift: − {{ amount }} aan {{ name }} op {{ date }}.{% endblocktranslate %}{% endif %} {% translate "Vul aan wat ontbreekt en bewaar: dan staat de afschrijving bij deze uitgave." %}</span></p>
 {% endwith %}{% endif %}
@@ -139,6 +147,7 @@ expense.pk.{% endcomment %}
             <div class="dialog-icon is-danger"><svg class="i" aria-hidden="true"><use href="#trash"></use></svg></div>
             <h2 id="verwijder-uitgave-titel">{% translate "Deze uitgave verwijderen?" %}</h2>
             <p class="muted">{% translate "Huismus verwijdert de uitgave met de bonnetjes. Dat kun je niet ongedaan maken." %}</p>
+            {% if filing_name %}<p class="muted">{% blocktranslate with name=filing_name %}Je deed al aangifte over {{ name }}. Verwijder je dit, dan klopt die aangifte niet meer.{% endblocktranslate %}</p>{% endif %}
         </div>
         <div class="dialog-foot">
             <button type="button" class="btn" command="close" commandfor="verwijder-uitgave">{% translate "Annuleren" %}</button>

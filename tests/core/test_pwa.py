@@ -75,7 +75,19 @@ def test_pages_link_the_manifest_and_the_home_screen_icon(client):
 
 # Addresses outside Huismus: in the installed app iOS opens those in a sheet
 # with "Gereed", so a new tab there is fine.
-_ELSEWHERE = ("{{ whats_new_url }}", "{{ authorize_url }}", "{{ release.page_url }}")
+_ELSEWHERE = (
+    "{{ whats_new_url }}",
+    "{{ authorize_url }}",
+    "{{ release.page_url }}",
+    "{{ belastingdienst_url }}",
+    # The Belastingdienst's pages under the profit and loss statement (M28).
+    "{{ source_profit }}",
+    "{{ source_figures }}",
+    "{{ source_costs }}",
+    "{{ source_kor }}",
+    # The Belastingdienst's page under the mileage card (#125).
+    "{{ deduction_source }}",
+)
 
 
 def test_every_new_tab_inside_huismus_has_a_way_back_in_the_installed_app():

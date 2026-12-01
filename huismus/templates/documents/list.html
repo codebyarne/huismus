@@ -13,16 +13,18 @@
         <h1>{% translate "Facturen" %}</h1>
         <p class="lede">{% translate "Facturen en creditnota's. Een uitgegeven factuur staat vast. Corrigeren doe je met een creditnota." %}</p>
     </div>
-    {% if has_any %}<div class="actions">
+    {% comment %}Artikelen (#167): once there are invoices or articles, not in the empty state (product-owner agent, 2026-11-28).{% endcomment %}
+    {% if has_any or has_articles %}<div class="actions">
+        <a class="btn btn-ghost" href="{% url 'documents:article_list' %}">{% translate "Artikelen" %}</a>
         {% if has_recurring %}<a class="btn btn-secondary" href="{% url 'documents:recurring_list' %}"><svg class="i" aria-hidden="true"><use href="#refresh"></use></svg>{% translate "Periodiek" %}</a>{% endif %}
-        <a class="btn btn-primary" href="{% url 'documents:create' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Nieuwe factuur" %}</a>
+        {% if has_any %}<a class="btn btn-primary" href="{% url 'documents:create' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Nieuwe factuur" %}</a>{% endif %}
     </div>{% endif %}
 </div>
 
 {% if not has_any %}
 <div class="card">
     <div class="empty">
-        <div class="empty-art"><svg class="mark" width="56" height="56" aria-hidden="true"><use href="#mus-vogel"></use></svg></div>
+        {% include "core/_empty_art.html" %}
         <h2>{% translate "Nog geen facturen" %}</h2>
         <p>{% translate "Maak je eerste factuur. Hij blijft een concept tot je hem uitgeeft." %}</p>
         <div class="row">
@@ -33,7 +35,7 @@
 </div>
 {% else %}
 <section class="card list-card">
-    <nav class="tabs" id="facturen-tabs" aria-label="{% translate 'Filter' %}" style="padding:0 var(--s-3)">
+    <nav class="tabs" id="facturen-tabs" aria-label="{% translate 'Filter' %}">
         {% for t in tabs %}
         <a class="tab" href="{{ t.url }}"{% if t.slug == tab %} aria-current="page"{% endif %}>{{ t.label }} <span class="count">{{ t.count }}</span></a>
         {% endfor %}

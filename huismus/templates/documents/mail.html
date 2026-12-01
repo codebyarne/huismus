@@ -51,6 +51,12 @@
             {% field form.bcc_self %}
         </div>
         <p class="small muted" style="margin-top:var(--s-4)"><svg class="i i-sm" aria-hidden="true"><use href="#file"></use></svg> {% blocktranslate with name=attachment_name %}Bijlage: {{ name }}{% endblocktranslate %}</p>
+        {% comment %}The e-invoice (#169): a tick when there is one, else why not.{% endcomment %}
+        {% if form.e_invoice %}
+        <div class="fieldset" style="margin-top:var(--s-3)">{% field form.e_invoice %}</div>
+        {% elif e_invoice_problem %}
+        <p class="small muted" id="geen-e-factuur">{{ e_invoice_problem }}</p>
+        {% endif %}
     </form>
 </div>
 {% endblock %}
