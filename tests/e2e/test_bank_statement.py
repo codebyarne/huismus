@@ -37,21 +37,21 @@ def test_read_confirm_pick_undo_skip_and_read_again(app, history, tmp_path):
     _read(app, statement)
 
     expect(app.locator("#samenvatting")).to_contain_text(
-        "14 betalingen gelezen van rekening NL91 ABNA 0417 1643 00: 6 erbij, 8 eraf."
+        "15 betalingen gelezen van rekening NL91 ABNA 0417 1643 00: 7 erbij, 8 eraf."
     )
     expect(app.locator("#rapport")).to_contain_text("Bij")
-    # Geboekt: the one Huismus booked, the one that was already there, and
-    # the expense Huismus linked.
-    expect(app.locator("#geboekt li")).to_have_count(3)
+    # Geboekt: the one Huismus booked, the transfer for two invoices (#255),
+    # the one that was already there, and the expense Huismus linked.
+    expect(app.locator("#geboekt li")).to_have_count(4)
     expect(app.locator("#te-doen li[data-voorstel]")).to_have_count(4)
     expect(app.locator("[data-meer-facturen]")).to_have_count(1)
     # Niet herkend starts folded: it asks nothing.
     expect(app.locator("#niet-herkend")).not_to_have_attribute("open", "")
-    assert Payment.objects.count() == payments + 1
+    assert Payment.objects.count() == payments + 3
 
     # Confirm the first proposal: it moves to Geboekt.
     app.locator("#te-doen li[data-voorstel]").first.get_by_role("button", name="Bevestigen").click()
-    expect(app.locator("#geboekt li")).to_have_count(4)
+    expect(app.locator("#geboekt li")).to_have_count(5)
     expect(app.locator("#te-doen li[data-voorstel]")).to_have_count(3)
 
     # The line Huismus couldn't place is under Niet herkend: open it and
@@ -61,7 +61,7 @@ def test_read_confirm_pick_undo_skip_and_read_again(app, history, tmp_path):
     # One button per line (owner 2026-12-01, #160): its choices fold out.
     unknown.get_by_text("Verwerken").click()
     unknown.locator("select").select_option(index=1)
-    unknown.get_by_role("button", name="Boeken").click()
+    unknown.get_by_role("button", name="Boeken", exact=True).click()
     # Wait for the line under Geboekt, not for a message: the one from
     # Bevestigen above says the same and can still be on screen (WebKit).
     expect(app.locator("#geboekt li", has_text="Verhuur Opslag Noord")).to_have_count(1)
@@ -152,7 +152,7 @@ def test_money_going_out_make_an_expense_undo_and_confirm(app, history, tmp_path
     back = app.locator(f"#te-doen #regel-{line.pk}")
     expect(back.get_by_text("Er is al een uitgave met dit bedrag.")).to_be_visible()
     back.get_by_text("Verwerken").click()
-    back.get_by_role("button", name="Boeken").click()
+    back.get_by_role("button", name="Boeken", exact=True).click()
     expect(app.get_by_text("Afschrijving geboekt bij de uitgave.")).to_be_visible()
 
     # Hosting Noord, paid later: a proposal for its expense.

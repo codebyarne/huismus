@@ -591,9 +591,16 @@ def _waiting_line(item) -> dict:
 
 def _booked_line(line) -> dict:
     found = {**_bank_line(line), "state": str(line.get_state_display())}
-    if line.payment_id:
-        document = line.payment.document
+    payments = line.invoice_payments
+    if len(payments) == 1:
+        document = payments[0].document
         found["invoice"] = {"id": document.pk, "number": document.number}
+    elif payments:
+        # One transfer for several invoices (#255).
+        found["invoices"] = [
+            {"id": p.document.pk, "number": p.document.number, "paid": _amount(p.amount_cents)}
+            for p in payments
+        ]
     elif line.expense_id:
         found["expense_id"] = line.expense_id
     return found
@@ -1285,6 +1292,16 @@ def _proposal(line):
     return line.proposed_expense if line.is_outgoing else line.proposed_document
 
 
+def _undone(payment) -> dict:
+    """What undoing a bank booking does to one invoice."""
+    invoice = Document.objects.with_payment_totals().get(pk=payment.document_id)
+    return {
+        "invoice": {"id": invoice.pk, "number": invoice.number},
+        "payment_removed": _amount(payment.amount_cents),
+        "outstanding_after": _amount(invoice.outstanding_cents + payment.amount_cents),
+    }
+
+
 def preview_bank_booking(arguments):
     """What confirm_bank_match, book_bank_line or undo_bank_booking will do
     with this line, decided in this order: a booked line can only be
@@ -1303,13 +1320,25 @@ def preview_bank_booking(arguments):
                     "afschrijving staat weer bij Te doen."
                 ),
             }
-        invoice = Document.objects.with_payment_totals().get(pk=line.payment.document_id)
+        payments = line.invoice_payments
+        if len(payments) > 1:
+            # One transfer for several invoices (#255): every payment goes.
+            return {
+                **found,
+                "action": "undo_bank_booking",
+                "invoices": [_undone(payment) for payment in payments],
+                "after": _(
+                    "De betalingen gaan van alle facturen van deze overboeking af. "
+                    "De regel staat weer bij Te doen."
+                ),
+            }
+        undone = _undone(payments[0])
         return {
             **found,
             "action": "undo_bank_booking",
-            "invoice": {"id": invoice.pk, "number": invoice.number},
-            "payment_removed": _amount(line.payment.amount_cents),
-            "outstanding_after": _amount(invoice.outstanding_cents + line.payment.amount_cents),
+            "invoice": undone["invoice"],
+            "payment_removed": undone["payment_removed"],
+            "outstanding_after": undone["outstanding_after"],
             "after": _("De betaling gaat van de factuur af. De regel staat weer bij Te doen."),
         }
     if not BankTransaction.objects.waiting().filter(pk=line.pk).exists():

@@ -39,7 +39,7 @@ def test_an_expense_paid_privately_and_a_payment_received_privately(app, history
     app.goto(app.base + f"/facturen/{invoice.pk}/")
     app.get_by_role("button", name="Betaling registreren").first.click()
     app.locator("#id_method").select_option(label="Privé ontvangen")
-    expect(app.get_by_text("Kwam het geld op je eigen rekening")).to_be_visible()
+    expect(app.get_by_text("Kreeg je het geld contant en hield je het zelf")).to_be_visible()
     app.get_by_role("button", name="Betaling opslaan").click()
 
     expect(app.locator("[data-prive]", has_text="Privé ontvangen")).to_be_visible()

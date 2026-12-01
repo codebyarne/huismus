@@ -42,9 +42,9 @@ Download de desktop-app bij de
 [releases](https://github.com/codebyarne/huismus/releases):
 `Huismus-<versie>-macos.dmg` of `Huismus-<versie>-windows.exe`. Je hebt geen
 Docker of server nodig. De app werkt op macOS 15 (Sequoia) of nieuwer
-met een Apple-chip, en op Windows 10 of nieuwer. De app is nog niet ondertekend, dus de eerste keer
-waarschuwt je computer. Hoe je hem dan toch opent:
-[de desktop-app](docs/hulp/desktop-app.nl.md).
+met een Apple-chip, en op Windows 10 of nieuwer. De Mac-app is ondertekend; de
+Windows-installer nog niet, dus daar waarschuwt Windows de eerste keer. Hoe je
+hem dan toch opent: [de desktop-app](docs/hulp/desktop-app.nl.md).
 
 ### Met Docker
 
@@ -240,9 +240,9 @@ Download the desktop app from the
 [releases](https://github.com/codebyarne/huismus/releases):
 `Huismus-<version>-macos.dmg` or `Huismus-<version>-windows.exe`. You don't
 need Docker or a server. The app works on macOS 15 (Sequoia) or newer with an
-Apple chip, and on Windows 10 or newer. The app isn't signed yet, so your computer warns
-you the first time. How to open it anyway:
-[the desktop app](docs/hulp/desktop-app.en.md).
+Apple chip, and on Windows 10 or newer. The Mac app is signed; the Windows
+installer isn't yet, so Windows warns you the first time. How to open it
+anyway: [the desktop app](docs/hulp/desktop-app.en.md).
 
 #### With Docker
 

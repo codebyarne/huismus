@@ -122,8 +122,8 @@ def test_amount_without_name_is_for_the_user_with_the_amount_first():
     assert result.candidates == (NOORD, ZUID)
 
 
-def test_two_invoices_with_the_number_are_for_the_user():
-    result = match(_line(181500, "Facturen 2026-015 en 2026-016"), OPEN)
+def test_two_invoices_with_the_number_and_another_amount_are_for_the_user():
+    result = match(_line(180000, "Facturen 2026-015 en 2026-016"), OPEN)
     assert result.kind == CHOOSE
     assert set(result.candidates) == {KORST, NOORD}
 
@@ -146,3 +146,41 @@ def test_no_open_invoices():
 def test_a_short_name_never_matches_by_accident():
     tiny = OpenInvoice(pk=9, number="2026-099", outstanding_cents=500, names=("AB",), ibans=())
     assert match(_line(500, name="ABN AMRO Bank"), [tiny]).kind == CHOOSE
+
+
+# One transfer for several invoices (#255; product-owner agent 2026-12-01).
+
+
+def test_several_numbers_and_exactly_what_is_open_together_is_sure():
+    result = match(_line(181500, "Facturen 2026-015 en 2026-016"), OPEN)
+    assert (result.kind, result.invoices) == (SURE, (KORST, NOORD))
+    assert result.several_numbers
+
+
+def test_several_numbers_with_another_amount_is_for_the_user():
+    result = match(_line(150000, "Facturen 2026-015 en 2026-016"), OPEN)
+    assert (result.kind, result.invoices) == (CHOOSE, ())
+    assert result.several_numbers
+    assert result.candidates[:2] == (KORST, NOORD)
+
+
+def test_a_short_number_among_them_makes_it_a_proposal_when_the_sum_fits():
+    short = OpenInvoice(pk=8, number="15", outstanding_cents=500, names=(), ibans=())
+    result = match(_line(121500, "Facturen 2026-015 en 15"), [KORST, short])
+    assert (result.kind, result.invoices) == (LIKELY, (KORST, short))
+
+
+def test_one_invoice_found_has_it_in_invoices_too():
+    result = match(_line(121000, "Factuur 2026-015"), OPEN)
+    assert result.invoices == (KORST,)
+
+
+def test_a_real_number_and_a_short_one_whose_sum_does_not_fit_stay_as_before():
+    # The short number may be a date ("15 nov"): no hint about several
+    # invoices, never sure, the named invoices first to choose from, as
+    # before #255. Only when the sum of all named fits is it a proposal.
+    short = OpenInvoice(pk=8, number="15", outstanding_cents=500, names=(), ibans=())
+    for amount in (121000, 90000):
+        result = match(_line(amount, "Factuur 2026-015 van 15 nov"), [KORST, short])
+        assert (result.kind, result.several, result.several_numbers) == (CHOOSE, (), False)
+        assert set(result.candidates[:2]) == {KORST, short}

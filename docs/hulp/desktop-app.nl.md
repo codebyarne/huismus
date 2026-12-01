@@ -7,9 +7,8 @@ nieuwer.
 
 ## De eerste keer openen
 
-**Mac.** Apple heeft de app niet ondertekend. Daarom weigert macOS hem de
-eerste keer te openen. Ga dan naar Systeeminstellingen → Privacy en
-beveiliging en kies **Toch openen**.
+**Mac.** De app is ondertekend en door Apple gecontroleerd. De eerste keer
+vraagt je Mac of je een app van internet wilt openen. Kies **Open**.
 
 **Windows.** Installeer Huismus uit de [Microsoft Store](https://apps.microsoft.com/detail/9NKWHBHSFMHN). Windows
 waarschuwt dan niet, en de Store houdt de app bij. Vind je Huismus niet in de
@@ -22,7 +21,7 @@ installeren.
 ### Geen knop "Toch uitvoeren", of fout 4551
 
 Dit geldt alleen voor de installer, niet voor de Store. Dan blokkeert Smart App Control van Windows 11 de installer. Dat blokkeert
-apps die niet ondertekend zijn, en Huismus is nog niet ondertekend. Een knop om één
+apps die niet ondertekend zijn, en de installer is nog niet ondertekend. Een knop om één
 app toch toe te laten heeft het niet. Je kunt Huismus dan alleen gebruiken
 als je Smart App Control uitzet:
 

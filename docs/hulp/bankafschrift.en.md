@@ -110,8 +110,21 @@ The expense's page then says "Paid on …", with the name from your statement.
 If money going out isn't an expense and it's money for yourself, click
 **Private**. Otherwise leave it under **Not recognized**, or click **Skip**.
 
-Does one transfer mention more than one invoice? Then record the payment on
-each invoice yourself, with **Record payment**, and skip the line here.
+## One transfer for several invoices
+
+Does a customer pay two or more invoices at once? If the description names
+those invoices and the amount is exactly what is open on them together,
+Huismus records it itself: each invoice gets its own payment.
+
+If the amount doesn't match, or the customer didn't name the numbers, you pick
+them. Click **Process** at the line, then **Several invoices at once**. Tick the
+invoices and click **Record on these invoices**. Each invoice first gets what is
+open on it, oldest first. If the amount is too small, the rest stays open on the
+last one. If it is too large, the extra goes to the newest.
+
+**Undo** removes the payments from every invoice of that transfer, also when you
+do it on one invoice's page. There you see which invoices the payment came in
+with.
 
 ## Your balance
 
@@ -142,8 +155,11 @@ line, that line is back on **Bank**.
 A line you skipped is under **Skipped**. **Restore** puts it back on the
 page.
 
-Paid in cash? That's not on your statement. Mark the invoice as paid
-yourself. An expense with a receipt counts as usual, without a bank line too.
+**Cash.** Cash isn't on your statement. Did a customer pay in cash and did you
+keep the money yourself? Choose **Received privately** under **Record
+payment**. Paid for something for your business in cash? Add an expense with
+the receipt and tick **Paid privately**. Took cash from the business account,
+or paid cash into it? Click **Private** on that line.
 
 Did you import a statement before Huismus knew about money going out? Import
 the same file again. Huismus only adds the payments going out.

@@ -70,7 +70,7 @@ je bij de categorie koos (zie [Categorieën](uitgaven.nl.md#categorieen)).
 
 Wat er niet in staat, omdat Huismus het niet bijhoudt:
 
-- je eigen vermogen, en contant geld dat je privé opnam of in de zaak stopte;
+- je eigen vermogen;
 - investeringen en afschrijving.
 
 Las je bankafschriften in, dan staat elke rekening er met zijn saldo in, zoals

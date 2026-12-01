@@ -37,7 +37,8 @@ from huismus.expenses.models import Expense
 from . import camt, expense_matching, mt940
 from .lines import Statement, StatementLine, StatementReadError, clean_iban
 from .matching import LIKELY, SURE, OpenInvoice, fits_without_amount, match
-from .models import BankBalance, BankStatement, BankTransaction
+from .models import BankBalance, BankStatement, BankTransaction, SplitPayment
+from .splitting import split
 
 State = BankTransaction.State
 
@@ -209,6 +210,7 @@ def _payment_already_there(line: StatementLine) -> Payment | None:
             line.booked_on + timedelta(days=ALREADY_BOOKED_DAYS),
         ),
         bank_transaction__isnull=True,
+        bank_split__isnull=True,
         document__kind="invoice",
         document__status="issued",
     ).select_related("document", "document__contact")
@@ -358,14 +360,23 @@ def _store(stored, line: StatementLine, line_print: str, result: ReadResult):
     # Asked anew for every line, not once per file: a payment booked from
     # the line before changes what is open.
     found = match(line, open_invoices())
+    if found.kind == SURE and found.several:
+        # One transfer for several invoices, each paid in full (#255).
+        transaction_.state = State.BOOKED
+        transaction_.save()
+        _book_split(transaction_, found.several)
+        result.booked.append(transaction_)
+        return
     if found.kind == SURE:
         invoice = Document.objects.get(pk=found.invoice.pk)
         transaction_.state = State.BOOKED
         transaction_.payment = _book_payment(invoice, line.booked_on, line.amount_cents)
         result.booked.append(transaction_)
     elif found.kind == LIKELY:
+        # For several invoices (#255) no invoice is stored: the page and
+        # Bevestigen ask matching again which ones (views._waiting_incoming).
         transaction_.state = State.PROPOSED
-        transaction_.proposed_document_id = found.invoice.pk
+        transaction_.proposed_document_id = found.invoice.pk if found.invoice else None
         result.proposed.append(transaction_)
     else:
         transaction_.state = State.OPEN
@@ -465,6 +476,60 @@ def book(line: BankTransaction, invoice: Document):
 
 
 @transaction.atomic
+def book_several(line: BankTransaction, invoices: list[Document]):
+    """One transfer for several invoices (#255): the user chose them, or
+    confirmed Huismus's proposal. Each gets its own payment of what is open
+    on it, oldest first; the last one the money reaches gets what is left
+    (splitting.split). Only invoices with something open."""
+    line = BankTransaction.objects.select_for_update().get(pk=line.pk)
+    if line.payment_id is not None or line.state not in (State.PROPOSED, State.OPEN):
+        raise ValueError("already booked")
+    if line.is_outgoing:
+        raise ValueError("money going out is not an invoice payment")
+    booked = _book_split(line, invoices)
+    line.proposed_document = None
+    line.state = State.CONFIRMED
+    line.save()
+    return booked
+
+
+@dataclass(frozen=True)
+class Split:
+    """What book_several did, for the message: each invoice with what it
+    got, oldest first, and the invoices chosen as they were open before."""
+
+    parts: list[tuple[OpenInvoice, int]]
+    chosen: list[OpenInvoice]
+
+    @property
+    def difference_cents(self) -> int:
+        """More (positive) or less (negative) than was open together."""
+        return sum(cents for _, cents in self.parts) - sum(i.outstanding_cents for i in self.chosen)
+
+    @property
+    def not_reached(self) -> list[OpenInvoice]:
+        """Chosen, but the money ran out before them: they got nothing."""
+        return self.chosen[len(self.parts) :]
+
+
+def _book_split(line: BankTransaction, invoices) -> Split:
+    """The payments of a line for several invoices, in what reading and
+    the user's choice share. `invoices` are Documents or OpenInvoices; only
+    their pk is read. What is open, and the order oldest first that split()
+    relies on, come from open_invoices() (sorted on issue date)."""
+    chosen = {invoice.pk for invoice in invoices}
+    open_now = [invoice for invoice in open_invoices() if invoice.pk in chosen]
+    if not chosen or len(open_now) != len(chosen):
+        # A draft, a quote, or an invoice with nothing open (any more).
+        raise ValueError("not an open invoice")
+    parts = split(line.amount_cents, open_now)
+    for invoice, cents in parts:
+        payment = _book_payment(Document.objects.get(pk=invoice.pk), line.booked_on, cents)
+        SplitPayment.objects.create(line=line, payment=payment)
+    return Split(parts, open_now)
+
+
+@transaction.atomic
 def link_expense(line: BankTransaction, expense: Expense):
     """The user confirms the proposal, chose this expense, or made it from
     the line (Uitgave maken: called in the transaction that saves it). The
@@ -510,13 +575,18 @@ def undo(line: BankTransaction):
         line.state = State.OPEN
         line.save()
         return line
-    # Money in: the payment booked from this line goes.
-    payment = line.payment
+    # Money in: the payments booked from this line go, one or several
+    # (#255; the oldest invoice comes first again).
+    payments = line.invoice_payments
     line.payment = None
-    line.proposed_document = payment.document
+    # The (oldest) invoice is the first choice again, so the line waits
+    # under Te doen, not under Niet herkend. Deleting a payment of a transfer
+    # for several also deletes its SplitPayment row (CASCADE).
+    line.proposed_document = payments[0].document
     line.state = State.OPEN
     line.save()
-    payment.delete()
+    for payment in payments:
+        payment.delete()
     return line
 
 

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 15:36+0100\n"
+"POT-Creation-Date: 2026-12-01 15:57+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -120,6 +120,11 @@ msgstr ""
 msgid ""
 "Alleen de koppeling gaat weg. De uitgave blijft staan en de afschrijving "
 "staat weer bij Te doen."
+msgstr ""
+
+msgid ""
+"De betalingen gaan van alle facturen van deze overboeking af. De regel staat "
+"weer bij Te doen."
 msgstr ""
 
 msgid "De betaling gaat van de factuur af. De regel staat weer bij Te doen."
@@ -482,6 +487,12 @@ msgstr ""
 msgid "bankregels"
 msgstr ""
 
+msgid "deel van een overboeking"
+msgstr ""
+
+msgid "delen van een overboeking"
+msgstr ""
+
 msgid "datum beginsaldo"
 msgstr ""
 
@@ -564,6 +575,9 @@ msgid_plural "%(count)s waren al ingelezen."
 msgstr[0] "%(count)s was al ingelezen."
 msgstr[1] "%(count)s waren al ingelezen."
 
+msgid "en"
+msgstr ""
+
 #, python-format
 msgid ""
 "Er mist een afschrift van %(iban)s tussen %(end)s en %(start)s. Het saldo "
@@ -610,6 +624,30 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
+msgid ""
+"Dit kan niet meer: de bijschrijving of een van de facturen is al geboekt."
+msgstr ""
+
+#, python-format
+msgid "Geboekt op %(count)s factuur."
+msgid_plural "Geboekt op %(count)s facturen."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(amount)s meer dan er samen open staat."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(amount)s minder dan er samen open staat. De rest blijft open op factuur "
+"%(number)s."
+msgstr ""
+
+#, python-format
+msgid "Het bedrag was op voor factuur %(numbers)s; die blijft open."
+msgstr ""
+
 #, python-format
 msgid "Betaling geboekt op factuur %(number)s."
 msgstr "Betaling geboekt op factuur %(number)s."
@@ -622,6 +660,12 @@ msgstr ""
 
 msgid ""
 "Koppeling teruggedraaid. De uitgave blijft staan en de afschrijving staat "
+"weer bij Te doen."
+msgstr ""
+
+#, python-format
+msgid ""
+"Betalingen teruggedraaid, ook op factuur %(numbers)s. De bijschrijving staat "
 "weer bij Te doen."
 msgstr ""
 
@@ -2725,8 +2769,8 @@ msgid "methode"
 msgstr ""
 
 msgid ""
-"Kwam het geld op je eigen rekening, niet op die van de zaak? Kies dan Privé "
-"ontvangen."
+"Kreeg je het geld contant en hield je het zelf, of kwam het op je eigen "
+"rekening? Kies dan Privé ontvangen."
 msgstr ""
 
 msgid "Aan"
@@ -4340,9 +4384,6 @@ msgstr ""
 msgid "prijs"
 msgstr ""
 
-msgid "en"
-msgstr ""
-
 #, python-format
 msgid ""
 "Bij %(count)s factuur stonden de prijzen in Moneybird inclusief btw. Huismus "
@@ -4764,15 +4805,18 @@ msgstr "Boeken"
 msgid "Kies een uitgave…"
 msgstr ""
 
+msgid "Meer facturen tegelijk"
+msgstr ""
+
+msgid "Boeken op deze facturen"
+msgstr ""
+
 msgid "Meer"
 msgstr ""
 
 msgid ""
-"Deze betaling noemt meer dan één factuur. Registreer hem dan zelf op elke "
-"factuur en sla hem hier over."
+"Deze betaling noemt meer dan één factuur. Kies ze bij Meer facturen tegelijk."
 msgstr ""
-"Deze betaling noemt meer dan één factuur. Registreer hem dan zelf op elke "
-"factuur en sla hem hier over."
 
 msgid "Er is al een uitgave met dit bedrag. Is het die? Kies hem dan en boek."
 msgstr ""
@@ -4807,6 +4851,10 @@ msgid "Uitgave van %(date)s · %(supplier)s · %(amount)s"
 msgstr ""
 
 msgid "Bij deze uitgave mist het bonnetje."
+msgstr ""
+
+#, python-format
+msgid "Facturen %(numbers)s · %(client)s · samen open %(amount)s"
 msgstr ""
 
 #, python-format
@@ -6689,6 +6737,9 @@ msgstr ""
 #, python-format
 msgid "uit bankafschrift: %(name)s"
 msgstr "uit bankafschrift: %(name)s"
+
+msgid "samen met factuur"
+msgstr ""
 
 msgid "Nog geen betalingen geregistreerd."
 msgstr ""
@@ -8685,18 +8736,8 @@ msgid "Open het gedownloade bestand en sleep Huismus naar Apps."
 msgstr ""
 
 msgid ""
-"Open Huismus. Je Mac zegt dat hij het niet kan controleren: klik op "
-"<strong>Gereed</strong>."
-msgstr ""
-
-#, python-format
-msgid ""
-"Ga naar <a href=\"%(url)s\"><strong>Systeeminstellingen › Privacy en "
-"beveiliging</strong></a> en scrol naar beneden. Klik bij Huismus op "
-"<strong>Toch openen</strong>."
-msgstr ""
-
-msgid "Bevestig met <strong>Toch openen</strong> en je wachtwoord."
+"Open Huismus. Je Mac vraagt of je een app van internet wilt openen: klik op "
+"<strong>Open</strong>."
 msgstr ""
 
 msgid "Op Windows"
@@ -8749,15 +8790,17 @@ msgstr ""
 msgid "Meer over de desktop-app"
 msgstr ""
 
-msgid "Waarom vraagt je computer of je de app vertrouwt?"
+msgid "Waarom vraagt Windows of je de app vertrouwt?"
 msgstr ""
 
 msgid ""
-"Dat vraagt hij alleen de eerste keer. Hieronder staat hoe je Huismus dan "
-"toch opent."
+"Alleen de installer, en alleen de eerste keer. Hieronder staat hoe je "
+"Huismus dan toch opent."
 msgstr ""
 
-msgid "Huismus heeft geen betaalde handtekening van Apple of Microsoft."
+msgid ""
+"De installer heeft nog geen handtekening van Microsoft. Uit de Microsoft "
+"Store krijg je die vraag niet."
 msgstr ""
 
 msgid ""

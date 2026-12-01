@@ -53,6 +53,7 @@ flowchart TB
     end
     subgraph bank
         BankTransaction --> |statement| BankStatement
+        SplitPayment --> |line| BankTransaction
         BankBalance["BankBalance<br/>(saldo per afschrift)"]
         PrivateAccount["PrivateAccount<br/>(IBAN van een privérekening)"]
     end
@@ -69,6 +70,7 @@ flowchart TB
     Attachment --> |"expense (óf)"| Expense
     BankTransaction --> |"payment (1-1)"| Payment
     BankTransaction --> |proposed_document| Document
+    SplitPayment --> |"payment (1-1)"| Payment
     TimeEntry --> |contact| Contact
     UserPreferences --> |"1-1"| User
 ```
@@ -115,6 +117,10 @@ uit het diagram haalt:
   gewone `Payment`; de bijschrijving wijst ernaar (`payment`), zodat Huismus
   weet welke betalingen het zelf boekte en alleen die terugdraait. Wat er op
   een factuur openstaat, blijft `Document.outstanding_cents`.
+- **`SplitPayment`** is één betaling van een overboeking voor meer facturen
+  (#255): per factuur een rij met de bijschrijving en zijn `Payment`. Zo'n
+  bijschrijving heeft zelf geen `payment`. `Payment.bank_line` vindt de
+  bijschrijving bij allebei; `huismus/bank/splitting.py` verdeelt het bedrag.
 - **`BankBalance`** is het begin- en eindsaldo dat één afschrift noemt, per
   rekening (M29). Het hangt nergens aan: hetzelfde afschrift uit een ander
   bestand is dezelfde rij. Huismus telt nooit regels op tot een saldo;
