@@ -20,7 +20,7 @@ import os
 import re
 import sys
 from pathlib import Path
-from xml.sax.saxutils import escape, quoteattr
+from xml.sax.saxutils import escape, quoteattr  # nosec B406: writes XML, parses none
 
 IDENTITY_VARIABLES = ("MSIX_IDENTITY_NAME", "MSIX_PUBLISHER", "MSIX_PUBLISHER_DISPLAY_NAME")
 ICON = Path(__file__).resolve().parent.parent / "huismus/core/static/core/icons/icon-512.png"

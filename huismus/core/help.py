@@ -16,7 +16,7 @@ the link works on GitHub too; here it becomes the help page's address.
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
-from xml.etree.ElementTree import Element
+from xml.etree.ElementTree import Element  # nosec B405: builds Markdown output, parses no XML
 
 import markdown
 from django.conf import settings

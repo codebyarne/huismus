@@ -121,7 +121,7 @@ def open_in_claude(path: Path) -> bool:
         # As a double-click would: Windows has no "open with this app" by
         # name, and only the Claude app claims .mcpb.
         try:
-            os.startfile(path)
+            os.startfile(path)  # nosec B606: the .mcpb file Huismus just wrote
         except OSError:
             return False
         return True
