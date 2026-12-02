@@ -8,7 +8,6 @@ from django.utils.translation import gettext as _
 from huismus.business.models import Settings
 from huismus.contacts.models import Contact
 from huismus.core import form_messages
-from huismus.core.profile import QUOTES, profile
 from huismus.core.templatetags.money import euros
 from huismus.documents.drafts import (
     create_credit_note,
@@ -18,6 +17,7 @@ from huismus.documents.drafts import (
 )
 from huismus.documents.models import Document
 from huismus.documents.vat import default_rate, editor_value
+from huismus.overview.profile import QUOTES, profile
 
 from .base import ToolError, document_detail, document_from, plain_decimal
 

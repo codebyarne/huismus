@@ -453,7 +453,7 @@ def safety_backup() -> Path:
     SafetyBackupError when it can't be made.
 
     While the sample data is in use, none: the way back is the state from
-    before it (core.sample_data), and made-up records never go into an
+    before it (overview.sample_data), and made-up records never go into an
     archive (huismus-intern/besluiten.md, 2026-10-30)."""
     if sample_data_in_use():
         return Path(settings.DATA_DIR) / BEFORE_SAMPLE_DATA_FILE_NAME
@@ -484,7 +484,7 @@ def restore(archive_path: Path) -> Path:
 
     Restoring during "Probeer met nepdata" ends the sample data: the
     administration is the restored one now, and clearing would throw it
-    away again (core.sample_data)."""
+    away again (overview.sample_data)."""
     try:
         with maintenance.gate.exclusive():
             try:
@@ -524,7 +524,7 @@ def restore(archive_path: Path) -> Path:
                     )
                 )
             # A real administration replaced the sample data: the way back
-            # from it (core.sample_data) is no longer the way back.
+            # from it (overview.sample_data) is no longer the way back.
             (Path(settings.DATA_DIR) / BEFORE_SAMPLE_DATA_FILE_NAME).unlink(missing_ok=True)
     except maintenance.Busy as error:
         raise RestoreError(

@@ -34,9 +34,9 @@ from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
 
 from huismus.business.choices import LEGAL_ENTITY_CHOICES
+from huismus.core.updates import current_version
 
 from .profile import KOR, NO_VAT, VAT, profile
-from .updates import current_version
 
 logger = logging.getLogger("huismus.feedback")
 

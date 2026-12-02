@@ -28,11 +28,15 @@ from django.db import connections, transaction
 from django.utils import timezone
 
 from huismus.contacts.models import Contact
+from huismus.core import maintenance
+from huismus.core.backup import (
+    BEFORE_SAMPLE_DATA_FILE_NAME,
+    create_backup,
+    restore_backup,
+    sample_data_in_use,
+)
 from huismus.demo.history import create_history
 from huismus.documents.models import Document
-
-from . import maintenance
-from .backup import BEFORE_SAMPLE_DATA_FILE_NAME, create_backup, restore_backup, sample_data_in_use
 
 
 class NotEmpty(Exception):
@@ -48,7 +52,7 @@ in_use = sample_data_in_use
 
 def is_empty() -> bool:
     """When the overview shows its welcome, and the only time filling is
-    offered (core.views.home)."""
+    offered (overview.views.home)."""
     return not (Contact.objects.exists() or Document.objects.exists())
 
 

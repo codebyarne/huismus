@@ -240,7 +240,7 @@ CATEGORIES = [
 
 def create_history(seed: int = 1, last_day: date = LAST_DAY) -> None:
     """Nine years up to and including last_day; nothing happens after it.
-    "Probeer met nepdata" (huismus/core/sample_data.py) passes today."""
+    "Probeer met nepdata" (huismus/overview/sample_data.py) passes today."""
     with transaction.atomic():
         _create(random.Random(seed), last_day)  # nosec B311: seeded fake data, not security
 

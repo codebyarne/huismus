@@ -5,7 +5,7 @@ from django.apps import AppConfig
 
 class DemoConfig(AppConfig):
     """Made-up administrations: `demo_data`, "Probeer met nepdata"
-    (core.sample_data) and the tests. Uses every other app, and no other
+    (overview.sample_data) and the tests. Uses every other app, and no other
     app uses it, so it has no models of its own."""
 
     name = "huismus.demo"

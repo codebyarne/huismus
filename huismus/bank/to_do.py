@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """What waits on the bank page and what is booked: Te doen (lines that fit
 an invoice or an expense), Niet herkend, Geboekt, and the count for the
-overview (core.todo). The page (bank.views) and the AI connection
+overview (overview.todo). The page (bank.views) and the AI connection
 (assistants.tools) both read these; no request, no messages."""
 
 from dataclasses import dataclass, field
@@ -198,7 +198,7 @@ def booked_lines(statement) -> list[BankTransaction]:
 
 
 def to_do_count() -> int:
-    """The lines under Te doen, for the overview (core.todo): a line that
+    """The lines under Te doen, for the overview (overview.todo): a line that
     fits nothing doesn't ask for anything."""
     proposed, to_choose, _unknown = _waiting(reading.open_invoices(), reading.open_expenses())
     return len(proposed) + len(to_choose)

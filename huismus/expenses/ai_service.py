@@ -31,11 +31,11 @@ from django.utils.translation import gettext_lazy
 from PIL import Image, ImageDraw
 
 from huismus.core import no_redirects
-from huismus.core.private_files import write_owner_only
+from huismus.core.private_files import AI_SERVICE_FILE_PREFIX, write_owner_only
 
 logger = logging.getLogger("huismus.receipts")
 
-FILE_PREFIX = "ai-service"
+FILE_PREFIX = AI_SERVICE_FILE_PREFIX
 CONFIG_FILE_NAME = f"{FILE_PREFIX}.json"
 
 # Seconds to wait for an answer: reading a photo takes a model a while

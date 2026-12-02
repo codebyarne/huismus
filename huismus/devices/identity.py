@@ -18,11 +18,11 @@ from pathlib import Path
 
 from django.conf import settings
 
-from huismus.core.private_files import write_owner_only
+from huismus.core.private_files import THIS_DEVICE_FILE, write_owner_only
 
 from .models import MAIN_LETTER
 
-FILE_NAME = "this-device.json"
+FILE_NAME = THIS_DEVICE_FILE
 
 
 class DeviceIdentityError(Exception):

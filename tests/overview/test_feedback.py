@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Hoe gebruik je Huismus? (huismus/core/feedback.py and feedback_views.py):
+"""Hoe gebruik je Huismus? (huismus/overview/feedback.py and feedback_views.py):
 what goes, how it is sent, and the card on the done page and on Hulp."""
 
 import email
@@ -18,8 +18,8 @@ from django.utils import translation
 
 from huismus.business import choices
 from huismus.business.models import Settings
-from huismus.core import feedback
 from huismus.core.updates import current_version
+from huismus.overview import feedback
 
 ISSUE_FORMS = Path(__file__).resolve().parents[2] / ".github" / "ISSUE_TEMPLATE"
 ISSUE_FORM = ISSUE_FORMS / "idee.yml"
@@ -31,7 +31,7 @@ def _issue_options(field, form=ISSUE_FORM):
     return [option.split(" / ")[0] for option in re.findall(r'^\s+- "(.+)"$', block, re.M)]
 
 
-# What goes and how (huismus/core/feedback.py).
+# What goes and how (huismus/overview/feedback.py).
 
 
 @pytest.mark.parametrize(
@@ -269,7 +269,7 @@ def test_send_fails_on_an_answer_that_is_not_json(monkeypatch, db):
         feedback.send("", "", "nl")
 
 
-# The card on the done page and on Hulp (huismus/core/feedback_views.py).
+# The card on the done page and on Hulp (huismus/overview/feedback_views.py).
 
 
 @pytest.fixture

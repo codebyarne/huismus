@@ -7,6 +7,14 @@ Huismus: the mail password (business.smtp) and the AI connection's key
 import os
 from pathlib import Path
 
+# The names in DATA_DIR of the apps' own files that stay out of every
+# backup, here so that core.backup can leave them out without importing
+# those apps.
+AI_CONNECTION_KEY_FILE = "mcp-key"  # assistants.key
+AI_SERVICE_FILE_PREFIX = "ai-service"  # expenses.ai_service: its settings and key
+THIS_DEVICE_FILE = "this-device.json"  # devices.identity: which device this is
+DEVICES_STATE_FILE_PREFIX = "devices"  # devices.state: the key and link code of the copy
+
 
 def write_owner_only(path: Path, value: str | bytes) -> None:
     """Written to a temporary file first and then renamed, so a half-written

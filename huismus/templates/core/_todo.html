@@ -1,4 +1,4 @@
-{% load i18n %}{% comment %}Wants `todo` (core.todo.build_todo): what waits for the user, the most urgent first (#189). A row is its icon, two lines of text and one button. Only an overdue invoice is raspberry, and only its title goes somewhere else than its button: to the invoice itself.{% endcomment %}
+{% load i18n %}{% comment %}Wants `todo` (overview.todo.build_todo): what waits for the user, the most urgent first (#189). A row is its icon, two lines of text and one button. Only an overdue invoice is raspberry, and only its title goes somewhere else than its button: to the invoice itself.{% endcomment %}
 <section class="section" aria-labelledby="te-doen">
     <div class="section-head"><h2 id="te-doen">{% translate "Te doen" %}{% if todo.count %} <span class="count-badge" id="te-doen-teller">{{ todo.count }}</span>{% endif %}</h2></div>
     {% if todo.items %}

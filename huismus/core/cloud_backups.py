@@ -40,6 +40,7 @@ from pathlib import Path
 
 from defusedxml import ElementTree
 from django.conf import settings
+from django.dispatch import Signal
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -191,6 +192,11 @@ def _link(**fields) -> None:
         _save(config)
 
 
+# Sent once a service is unlinked: what else used that Dropbox or WebDAV
+# follows (expenses.inbox turns the receipts folder off there).
+unlinked = Signal()
+
+
 def unlink() -> None:
     """Forgets the service; what is in the cloud stays there. The code
     stays too (huismus-intern/besluiten.md, 2026-10-31)."""
@@ -204,6 +210,7 @@ def unlink() -> None:
             pass
     with _lock:
         _save(Config(code_confirmed=config.code_confirmed))
+    unlinked.send(sender=unlink)
 
 
 def is_linked() -> bool:

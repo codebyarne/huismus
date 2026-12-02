@@ -64,7 +64,7 @@ deze verschillen:
   gebeurt. Een platform overslaan kan alleen met een besluit van
   `product-owner`, met de reden in het plan.
 - **Plaats in het profiel.** Elke nieuwe functie krijgt in het plan een plek in
-  het profiel (`profile()`, `huismus/core/profile.py`), zodat het menu
+  het profiel (`profile()`, `huismus/overview/profile.py`), zodat het menu
   overzichtelijk blijft terwijl er functies bijkomen. Of iets in beeld is, hangt
   af van drie lagen, in deze volgorde: **situatie** (past het niet bij de
   btw-keuze, dan nergens in beeld), **gegevens** (staat er iets in, dan blijft

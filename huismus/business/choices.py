@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The closed lists that Settings stores a value of: the legal form, and
 what the feedback card last sent. Here, beside the model, so the model
-needs nothing from the modules that use them (core.profile and
-core.feedback, which sends over the internet). Never rename a stored value."""
+needs nothing from the modules that use them (overview.profile and
+overview.feedback, which sends over the internet). Never rename a stored value."""
 
 from django.utils.translation import gettext_lazy as _
 

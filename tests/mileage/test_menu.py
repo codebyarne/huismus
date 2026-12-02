@@ -15,8 +15,8 @@ from django.urls import reverse
 
 from huismus.business.models import Settings
 from huismus.business.topics import cards
-from huismus.core.profile import MILEAGE, profile
 from huismus.mileage.models import Trip
+from huismus.overview.profile import MILEAGE, profile
 from tests.business.test_parts import MENU_PAGE, _html, _meer, _plus, _sidebar, _tabbar, client_in
 
 pytestmark = pytest.mark.django_db
