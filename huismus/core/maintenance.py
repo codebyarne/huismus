@@ -51,16 +51,17 @@ class Gate:
                     self._condition.notify_all()
 
     @contextmanager
-    def exclusive(self, timeout: float = 60):
+    def exclusive(self, timeout: float = 60, own_requests: int = CALLER):
         """Closes the gate and waits until only the caller's own request
-        is still running. Busy when the gate is already closed (a second
+        is still running (own_requests=0 for a background thread, which is
+        no request: then until none is running). Busy when the gate is already closed (a second
         click on "Terugzetten"), or when the other requests haven't
         finished within the timeout; the gate is open again then."""
         with self._condition:
             if self._closed:
                 raise Busy()
             self._closed = True
-            if not self._condition.wait_for(lambda: self._running <= CALLER, timeout=timeout):
+            if not self._condition.wait_for(lambda: self._running <= own_requests, timeout=timeout):
                 self._closed = False
                 raise Busy()
         try:

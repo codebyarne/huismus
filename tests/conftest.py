@@ -136,6 +136,23 @@ def _no_cloud_link():
 
 
 @pytest.fixture(autouse=True)
+def _main_device_without_copy():
+    """Which device this is and how its copy goes are files in DATA_DIR too
+    (devices.identity, devices.state): every test starts as a main device
+    with Apparaten off."""
+    from django.conf import settings
+
+    def forget():
+        data = Path(settings.DATA_DIR)
+        for name in ("this-device.json", "devices.json", "devices-seen.json"):
+            (data / name).unlink(missing_ok=True)
+
+    forget()
+    yield
+    forget()
+
+
+@pytest.fixture(autouse=True)
 def _no_uploaded_files():
     """Receipts and other attachments are files in DATA_DIR too
     (core.models.attachment_upload_to), and the database that names them is

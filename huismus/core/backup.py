@@ -24,6 +24,7 @@ from huismus.assistants import key as assistant_key
 from huismus.business import smtp
 from huismus.config import secret_key
 from huismus.devices import identity as device_identity
+from huismus.devices import state as device_state
 from huismus.expenses import ai_service
 
 DB_NAME_IN_ARCHIVE = "db.sqlite3"
@@ -106,6 +107,32 @@ def _write_archive(archive_path: Path, output_dir: Path, data_dir: Path, db_name
             tar.add(item, arcname=item.name)
 
 
+def administration_files() -> dict[str, Path]:
+    """Every file of the administration in DATA_DIR next to the database, by
+    its path below DATA_DIR ("attachments/2026/11/bon.jpg"): what a backup
+    takes along, for the copy of the other devices (devices.copy)."""
+    data_dir = Path(settings.DATA_DIR)
+    db_name = Path(connections["default"].settings_dict["NAME"]).name
+    found = {}
+    for item in sorted(data_dir.iterdir()):
+        if item.name == db_name or item.name.startswith(db_name + "-"):
+            continue
+        if item.name == FALLBACK_DIR_NAME or _belongs_to_this_installation(item.name):
+            continue
+        # The test database's own file (settings_test) is a database too.
+        if item.suffix in (".sqlite3", ".sqlite3-wal", ".sqlite3-shm"):
+            continue
+        if item.is_symlink():
+            continue
+        if item.is_file():
+            found[item.name] = item
+        elif item.is_dir():
+            for path in sorted(item.rglob("*")):
+                if path.is_file() and not path.is_symlink():
+                    found[path.relative_to(data_dir).as_posix()] = path
+    return found
+
+
 def _belongs_to_this_installation(name: str) -> bool:
     """Files in DATA_DIR that are this installation's own, not the
     administration's: a backup leaves them out, and a restore never takes
@@ -151,6 +178,10 @@ def _belongs_to_this_installation(name: str) -> bool:
     # Which device this is (devices.identity): a backup restored elsewhere
     # makes that installation the main device, never a copy of this one.
     if name.startswith(device_identity.FILE_NAME):
+        return True
+    # And how the copy for the other devices goes (devices.state): its key
+    # and its link code are this installation's.
+    if name.startswith(device_state.FILE_PREFIX):
         return True
     # The way back from the sample data is not part of any administration
     # (core.sample_data).

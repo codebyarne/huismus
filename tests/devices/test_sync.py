@@ -1,0 +1,339 @@
+# SPDX-FileCopyrightText: 2026 Huismus contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""The copy going round (issue #74, step 4; huismus/devices/sync.py and
+pairing.py): the main device writes after a change, a viewer links with a
+code and puts the newest copy in place."""
+
+import sqlite3
+from datetime import timedelta
+
+import pytest
+from django.utils import timezone
+
+from huismus.contacts.models import Contact
+from huismus.core import cloud_backups
+from huismus.devices import copy, identity, pairing, sync
+from huismus.devices import state as device_state
+from huismus.devices.apply import database_path
+from huismus.devices.models import Device
+from huismus.devices.store import FOLDER, FolderStore
+from tests.devices.conftest import OTHER_CODE, RECOVERY_CODE
+
+pytestmark = pytest.mark.django_db
+
+
+@pytest.fixture
+def cloud(tmp_path):
+    (tmp_path / "Dropbox").mkdir()
+    return tmp_path / "Dropbox" / "Apparaten"
+
+
+@pytest.fixture
+def main(data_dir, cloud, with_code, quick_code):
+    """Apparaten on, the copy in a folder."""
+    sync.turn_on(FOLDER, str(cloud))
+    return FolderStore(cloud)
+
+
+# -- The main device -------------------------------------------------------------
+
+
+@pytest.mark.django_db(transaction=True)
+def test_a_copy_after_a_change_and_none_without_one(main):
+    assert sync.main_round() is True
+    assert sync.main_round() is False  # nothing changed
+
+    Contact.objects.create(company_name="Nieuw BV")
+
+    assert sync.main_round() is True
+    assert copy.copies(main) == [1, 2]
+    state = device_state.load()
+    assert state.seq == 2 and state.first_done and not state.failed
+
+
+def test_off_means_no_copy_and_no_requests(data_dir, with_code, cloud):
+    assert sync.main_round() is False
+    assert not cloud.exists()
+
+
+def test_the_sample_data_never_leaves_this_computer(main, data_dir):
+    from huismus.core.backup import BEFORE_SAMPLE_DATA_FILE_NAME
+
+    (data_dir / BEFORE_SAMPLE_DATA_FILE_NAME).write_bytes(b"")
+
+    assert sync.main_round() is False
+    assert copy.copies(main) == []
+
+
+def test_turning_on_names_the_main_device(main):
+    assert Device.objects.get(letter="A").name == "Huismus thuis"
+
+
+def test_a_folder_that_is_gone_fails_with_the_sentence_of_back_ups(main, cloud):
+    cloud.parent.rmdir()
+
+    assert sync.main_round() is False
+
+    state = device_state.load()
+    assert state.failed and state.failure_reason == cloud_backups.UNREACHABLE
+    assert str(cloud) in sync.failure_sentence(state)
+
+
+def test_the_overview_says_it_after_a_day_without_a_copy(main, cloud):
+    sync.main_round()
+    cloud.parent.rename(cloud.parent.with_name("weg"))
+    Contact.objects.create(company_name="Nieuw BV")
+    device_state.update(fingerprint="anders")
+    sync.main_round()
+
+    assert sync.warning() is None  # red on Apparaten only, the first day
+    later = timezone.now() + timedelta(hours=25)
+    assert "niet bereikbaar" in sync.warning(later)["sentence"]
+
+
+@pytest.mark.django_db(transaction=True)
+def test_a_newer_copy_of_another_installation_stops_this_one(main):
+    sync.main_round()
+    # A backup restored on a new laptop, which writes copies now.
+    copy.write(
+        main,
+        seq=2,
+        recovery_code=RECOVERY_CODE,
+        identity=copy.new_identity(),
+        installation="nieuwe-laptop",
+        main_name="Nieuwe laptop",
+        unlinked=[],
+    )
+    Contact.objects.create(company_name="Nieuw BV")
+
+    assert sync.main_round() is False
+
+    assert sync.stopped()
+    assert copy.copies(main) == [1, 2]
+    assert device_state.load().moved["installation"] == "nieuwe-laptop"
+
+
+@pytest.mark.django_db(transaction=True)
+def test_copies_from_before_this_device_started_dont_stop_it(
+    data_dir, cloud, with_code, quick_code
+):
+    store = FolderStore(cloud)
+    copy.write(
+        store,
+        seq=4,
+        recovery_code=RECOVERY_CODE,
+        identity=copy.new_identity(),
+        installation="oude-laptop",
+        main_name="Oude laptop",
+        unlinked=[],
+    )
+    # This is the restored backup: turned on after the old laptop wrote.
+    sync.turn_on(FOLDER, str(cloud))
+
+    assert sync.main_round() is True
+
+    assert not sync.stopped()
+    assert copy.copies(store)[-1] == 5
+
+
+def test_issuing_stops_on_a_main_device_that_was_replaced(main):
+    from huismus.documents.numbering import NumberingError, check_may_issue
+
+    device_state.update(moved={"installation": "nieuwe-laptop", "at": "2026-11-28T14:32:00"})
+
+    with pytest.raises(NumberingError):
+        check_may_issue()
+
+
+@pytest.mark.django_db(transaction=True)
+def test_turning_off_unlinks_everyone_says_so_in_a_last_copy_and_stops(main):
+    sync.main_round()
+    Device.objects.create(letter="B", name="iPad")
+
+    sync.turn_off()
+
+    assert Device.objects.get(letter="B").unlinked_at is not None
+    assert copy.newest(main, RECOVERY_CODE).unlinked == ["B"]
+    assert not device_state.load().is_on
+    assert sync.main_round() is False
+
+
+# -- Linking ------------------------------------------------------------------------
+
+
+@pytest.fixture
+def written(main):
+    sync.main_round(force=True)
+    return main
+
+
+def _pending_code(store) -> str:
+    return pairing.new_code(store, "Huismus thuis").code
+
+
+def test_a_viewer_claims_the_letter_with_both_codes(written):
+    code = _pending_code(written)
+
+    linked = pairing.claim(written, pairing.grouped(code).lower(), RECOVERY_CODE, "iPad")
+
+    assert linked.letter == "B"
+    device = pairing.accept_claim(written)
+    assert (device.letter, device.name) == ("B", "iPad")
+    assert pairing.pending() is None
+
+
+def test_a_code_works_once(written):
+    code = _pending_code(written)
+    pairing.claim(written, code, RECOVERY_CODE, "iPad")
+
+    with pytest.raises(pairing.LinkError) as caught:
+        pairing.claim(written, code, RECOVERY_CODE, "iPhone")
+
+    assert caught.value.kind == pairing.WRONG_LINK_CODE
+
+
+def test_an_expired_code_is_refused(written, monkeypatch):
+    code = _pending_code(written)
+    later = timezone.now() + pairing.LIFETIME + timedelta(seconds=1)
+    monkeypatch.setattr(timezone, "now", lambda: later)
+
+    with pytest.raises(pairing.LinkError) as caught:
+        pairing.claim(written, code, RECOVERY_CODE, "iPad")
+
+    assert caught.value.kind == pairing.WRONG_LINK_CODE
+    assert pairing.pending().expired
+
+
+def test_a_wrong_code_is_refused(written):
+    _pending_code(written)
+
+    for typed in ("7KQ-M4P-29X", "", "1234"):
+        with pytest.raises(pairing.LinkError) as caught:
+            pairing.claim(written, typed, RECOVERY_CODE, "iPad")
+        assert caught.value.kind == pairing.WRONG_LINK_CODE
+
+
+def test_another_recovery_code_is_refused(written):
+    code = _pending_code(written)
+
+    with pytest.raises(pairing.LinkError) as caught:
+        pairing.claim(written, code, OTHER_CODE, "iPad")
+
+    assert caught.value.kind == pairing.WRONG_RECOVERY_CODE
+
+
+def test_a_cloud_without_a_copy_says_so(data_dir, cloud, quick_code):
+    with pytest.raises(pairing.LinkError) as caught:
+        pairing.claim(FolderStore(cloud), "7KQM4P29X", RECOVERY_CODE, "iPad")
+
+    assert caught.value.kind == pairing.NO_COPY
+
+
+def test_a_new_code_offers_the_unused_letter_again_the_old_code_stops(written):
+    first = _pending_code(written)
+    second = _pending_code(written)
+
+    assert pairing.pending().letter == "B"
+    with pytest.raises(pairing.LinkError):
+        pairing.claim(written, first, RECOVERY_CODE, "iPad")
+    assert pairing.claim(written, second, RECOVERY_CODE, "iPad").letter == "B"
+
+
+def test_a_letter_that_was_claimed_is_never_offered_again(written):
+    pairing.claim(written, _pending_code(written), RECOVERY_CODE, "iPad")
+
+    code = _pending_code(written)  # takes the claim in first
+
+    assert Device.objects.filter(letter="B").exists()
+    assert pairing.pending().letter == "C"
+    assert pairing.claim(written, code, RECOVERY_CODE, "iPhone").letter == "C"
+
+
+def test_the_main_device_sees_when_a_viewer_was_last_seen_and_left(written):
+    state = device_state.load()
+    Device.objects.create(letter="B", name="iPad")
+
+    pairing.say_seen(written, "B", state.identity)
+    sync.main_round(force=True)
+    assert sync.last_seen("B") is not None
+
+    pairing.say_left(written, "B", state.identity)
+    sync.main_round(force=True)
+    assert Device.objects.get(letter="B").unlinked_at is not None
+
+
+# -- A viewer ----------------------------------------------------------------------
+
+
+@pytest.fixture
+def viewer(written, data_dir, cloud):
+    """This installation linked as B, reading the copy in the same folder."""
+    linked = pairing.claim(written, _pending_code(written), RECOVERY_CODE, "iPad")
+    identity.become_viewer(linked.letter)
+    device_state.save(device_state.State(place=FOLDER, folder=str(cloud), installation="ipad"))
+    return written
+
+
+def _contacts_in_place() -> list:
+    connection = sqlite3.connect(database_path())
+    try:
+        return connection.execute("SELECT company_name FROM contacts_contact").fetchall()
+    finally:
+        connection.close()
+
+
+@pytest.mark.django_db(transaction=True)
+def test_a_viewer_puts_the_newest_copy_in_place(data_dir, cloud, with_code, quick_code):
+    store = FolderStore(cloud)
+    sync.turn_on(FOLDER, str(cloud))
+    Contact.objects.create(company_name="Café De Zwaluw")
+    sync.main_round()
+    code = pairing.new_code(store, "Huismus thuis").code
+    pairing.claim(store, code, RECOVERY_CODE, "iPad")
+    identity.become_viewer("B")
+    device_state.save(device_state.State(place=FOLDER, folder=str(cloud), installation="ipad"))
+
+    assert sync.viewer_round() is True
+
+    assert _contacts_in_place() == [("Café De Zwaluw",)]
+    state = device_state.load()
+    assert state.seq == 1 and state.first_done and state.main_name == "Huismus thuis"
+    assert sync.viewer_round() is False  # nothing newer
+
+
+def test_a_copy_from_a_newer_huismus_waits_for_an_update(viewer, monkeypatch):
+    monkeypatch.setattr(sync, "unknown_migrations", lambda migrations: True)
+
+    assert sync.viewer_round() is False
+
+    assert device_state.load().newer_version
+    assert not database_path().exists()
+
+
+def test_an_unlinked_viewer_gets_no_new_copy(viewer):
+    identity.set_this_device_letter("A")  # the main device for a moment
+    Device.objects.filter(letter="B").update(unlinked_at=timezone.now())
+    main_state = device_state.load()
+    device_state.save(device_state.State(**{**main_state.__dict__}))
+    identity.become_viewer("B")
+    copy.write(
+        viewer,
+        seq=copy.highest_number(viewer) + 1,
+        recovery_code=RECOVERY_CODE,
+        identity=copy.new_identity(),
+        installation="laptop",
+        main_name="Huismus thuis",
+        unlinked=["B"],
+    )
+
+    assert sync.viewer_round() is False
+
+    assert device_state.load().unlinked
+
+
+def test_offline_keeps_the_copy_there_is(viewer, cloud):
+    cloud.parent.rename(cloud.parent.with_name("weg"))
+
+    assert sync.viewer_round() is False
+
+    assert device_state.load().offline

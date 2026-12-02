@@ -109,6 +109,7 @@ def number_for(kind: str, template: str, *, year: int | None, contact) -> str:
     Inside the caller's transaction, like allocate_number(): raising here
     rolls the allocation back with everything else, so a refused document
     leaves no gap (invariant 3)."""
+    check_may_issue()
     # A contact without a customer number gets the next one here, inside the
     # caller's transaction: if this document is refused, the contact is not
     # left with a number it never used.
@@ -134,6 +135,21 @@ def number_for(kind: str, template: str, *, year: int | None, contact) -> str:
 
 class NumberingError(Exception):
     pass
+
+
+def check_may_issue() -> None:
+    """A main device whose administration moved to another device gives no
+    number any more: the other one numbers in the same series now (issue
+    #74, design H13; invariant 2)."""
+    from huismus.devices.sync import stopped
+
+    if stopped():
+        raise NumberingError(
+            _(
+                "Je administratie staat nu op een ander apparaat."
+                " Geef daar uit; hier geeft Huismus niets meer uit."
+            )
+        )
 
 
 def peek_next_number(
