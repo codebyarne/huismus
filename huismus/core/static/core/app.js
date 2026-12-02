@@ -638,7 +638,10 @@ document.addEventListener("click", async (event) => {
   if (!folder) return;
   const form = button.form;
   form.elements.other_path.value = folder;
-  const other = form.querySelector('input[name="folder"][value="other"]');
+  // Back-ups: "Andere map…"; Apparaten (#74): the place "Map".
+  const other = form.querySelector(
+    'input[name="folder"][value="other"], input[name="place"][value="folder"]',
+  );
   if (other) other.checked = true;
 });
 

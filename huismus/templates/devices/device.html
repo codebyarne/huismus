@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load i18n backups %}
+
+{% block title %}{{ viewer.name }} — {% translate "Apparaten" %} — Huismus{% endblock %}
+{% block content_class %}content-narrow{% endblock %}
+
+{% block content %}
+{% comment %}The page of a viewer (design H15): the letter is fixed, the name can change, and Ontkoppelen opens the dialog of H14. "Deze week overgenomen" and "Bestand inlezen" come with step 5 of issue #74: in step 4 a viewer adds nothing yet.{% endcomment %}
+<div class="page-head">
+    <div class="titles">
+        <a class="back" href="{% url 'devices:index' %}"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{% translate "Apparaten" %}</a>
+        <h1>{{ viewer.name }}</h1>
+        <p class="lede">{% blocktranslate with letter=viewer.letter %}Meekijker {{ letter }}{% endblocktranslate %}{% if viewer.unlinked_at %} · {% translate "ontkoppeld" %}{% elif seen %} · {% blocktranslate with moment=seen|moment %}laatst gezien {{ moment }}{% endblocktranslate %}{% endif %}</p>
+    </div>
+</div>
+
+<form method="post" class="card settings-section">
+    {% csrf_token %}
+    <div class="card-pad">
+        <div class="row" style="align-items:flex-start;gap:var(--s-3)">
+            <span class="device-letter" aria-hidden="true" style="margin-top:28px">{{ viewer.letter }}</span>
+            <div class="field grow">
+                <label class="label" for="naam">{% translate "Naam" %}</label>
+                <input class="input" type="text" id="naam" name="name" value="{{ viewer.name }}" maxlength="100" required{% if error %} aria-invalid="true" aria-describedby="naam-fout"{% endif %}>
+                {% if error %}<p class="error" id="naam-fout"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg>{{ error }}</p>{% endif %}
+            </div>
+        </div>
+        <p class="small muted">{% blocktranslate with letter=viewer.letter %}Nummers van dit apparaat beginnen met {{ letter }}-, ook als je de naam wijzigt.{% endblocktranslate %}</p>
+        <div class="row"><span class="spacer"></span><button type="submit" class="btn btn-secondary"><span class="spinner" aria-hidden="true"></span>{% translate "Opslaan" %}</button></div>
+    </div>
+</form>
+
+{% if not viewer.unlinked_at %}
+<section class="card settings-section">
+    <div class="card-pad">
+        <div class="row" style="flex-wrap:wrap;gap:var(--s-3)">
+            <p class="small muted" style="flex:1 1 260px">{% blocktranslate with name=viewer.name %}Kwijt of weg? Ontkoppel {{ name }}. Wat hij al deed, komt nog binnen zodra hij online is.{% endblocktranslate %}</p>
+            <button type="button" class="btn btn-danger" command="show-modal" commandfor="ontkoppelen">{% blocktranslate with name=viewer.name %}{{ name }} ontkoppelen{% endblocktranslate %}</button>
+        </div>
+    </div>
+</section>
+
+<dialog class="dialog" id="ontkoppelen" aria-labelledby="ontkoppelen-titel">
+    <form method="post" action="{% url 'devices:unlink' viewer.letter %}">
+        {% csrf_token %}
+        <div class="dialog-body">
+            <span class="dialog-icon is-danger"><svg class="i i-lg" aria-hidden="true"><use href="#x"></use></svg></span>
+            <h2 id="ontkoppelen-titel">{% blocktranslate with name=viewer.name %}{{ name }} ontkoppelen?{% endblocktranslate %}</h2>
+            <p>{% blocktranslate with name=viewer.name %}De {{ name }} krijgt geen nieuwe kopie meer en kan daarna niets meer toevoegen. Wat hij al deed, komt nog binnen zodra hij online is.{% endblocktranslate %}</p>
+            <p class="small muted">{% blocktranslate with letter=viewer.letter name=viewer.name %}Letter {{ letter }} wordt niet opnieuw uitgedeeld. Koppel je de {{ name }} later opnieuw, dan krijgt hij een nieuwe letter.{% endblocktranslate %}</p>
+        </div>
+        <div class="dialog-foot">
+            <button type="button" class="btn btn-secondary" command="close" commandfor="ontkoppelen">{% translate "Annuleren" %}</button>
+            <button type="submit" class="btn btn-danger"><span class="spinner" aria-hidden="true"></span>{% blocktranslate with name=viewer.name %}{{ name }} ontkoppelen{% endblocktranslate %}</button>
+        </div>
+    </form>
+</dialog>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,231 @@
+# SPDX-FileCopyrightText: 2026 Huismus contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Linking as a viewer, and what a viewer has of its own (issue #74, step
+4; design docs/design/ronde-74-onderweg/, K00 to K10).
+
+Linking only starts on an empty installation (K00): an administration is
+never replaced without asking (product-owner agent 2026-12-01). Until the
+first copy is in, the viewer shows only K04 (devices.middleware)."""
+
+import socket
+
+from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.http import HttpResponse
+from django.shortcuts import redirect, render
+from django.urls import reverse
+from django.utils.translation import gettext as _
+from django.views.decorators.http import require_POST
+
+from huismus.core import cloud_backups, sample_data
+
+from . import apply, identity, pairing, sync
+from . import state as device_state
+from .store import CloudError, store_for
+from .views import PLACE, _choose_place, _chosen_place, place_label
+
+
+def _may_link() -> bool:
+    return not identity.is_viewer() and sample_data.is_empty() and not device_state.load().is_on
+
+
+def default_name() -> str:
+    """This device's name for the main device's list: the computer's name
+    in the desktop app; in Docker "Huismus in Docker" (a container's own
+    name is a number). The main device can change it (H15)."""
+    if settings.DESKTOP:
+        name = socket.gethostname().removesuffix(".local").strip()
+        if name:
+            return name[:100]
+    return _("Huismus in Docker")
+
+
+@login_required
+def pair(request):
+    """Koppelen met je hoofdapparaat, step 1: where the copy is (K01)."""
+    if not _may_link():
+        return redirect("home")
+    return _choose_place(request, next_step="devices:pair_code", template="devices/pair_place.html")
+
+
+# Under which field each refusal shows (K03, K03b, K03c).
+LINK_ERROR_FIELDS = {
+    pairing.WRONG_LINK_CODE: "link_code",
+    pairing.WRONG_RECOVERY_CODE: "recovery_code",
+    pairing.NO_COPY: "place",
+}
+
+
+def _link_error(kind: str) -> tuple[str, str]:
+    texts = {
+        pairing.WRONG_LINK_CODE: _(
+            "Deze code klopt niet of is verlopen. Maak op je hoofdapparaat een nieuwe en"
+            " probeer het opnieuw."
+        ),
+        pairing.WRONG_RECOVERY_CODE: _(
+            "Deze herstelcode past niet bij de kopie in je cloud. Gebruik dezelfde als voor"
+            " je back-ups."
+        ),
+        pairing.NO_COPY: _(
+            "In deze cloud staat geen kopie van Huismus. Kies dezelfde cloud als op je"
+            " hoofdapparaat."
+        ),
+    }
+    return LINK_ERROR_FIELDS[kind], texts[kind]
+
+
+@login_required
+def pair_code(request):
+    """Step 2: the link code and the recovery code (K02), with what was
+    wrong under its field (K03, K03b, K03c); everything stays filled in."""
+    if not _may_link():
+        return redirect("home")
+    chosen = _chosen_place(request)
+    if chosen is None:
+        return redirect("devices:pair")
+    errors = {}
+    link_code = request.POST.get("link_code", "")
+    recovery_code = request.POST.get("recovery_code", "")
+    if request.method == "POST":
+        try:
+            recovery = cloud_backups.normalise_code(recovery_code)
+        except cloud_backups.CodeError as problem:
+            errors["recovery_code"] = str(problem)
+        if not pairing.normalise(link_code):
+            errors["link_code"] = _("Vul de koppelcode in.")
+        store = store_for(chosen["place"], chosen.get("folder", ""))
+        if store is None:
+            errors["place"] = _("Kies je cloud opnieuw.")
+        if not errors:
+            try:
+                linked = pairing.claim(store, link_code, recovery, default_name())
+            except pairing.LinkError as problem:
+                field, text = _link_error(problem.kind)
+                errors[field] = text
+            except CloudError as problem:
+                errors["place"] = _place_error(chosen, problem)
+            else:
+                _become_viewer(request, chosen, recovery, linked)
+                return redirect("devices:pair_fetch")
+    return render(
+        request,
+        "devices/pair_code.html",
+        {
+            "errors": errors,
+            "link_code": link_code,
+            "recovery_code": recovery_code,
+            "place_label": place_label(chosen["place"]),
+        },
+    )
+
+
+def _place_error(chosen, problem) -> str:
+    probe = device_state.State(
+        place=chosen["place"], folder=chosen.get("folder", ""), failure_reason=problem.reason
+    )
+    return sync.failure_sentence(probe) or _("Dat lukte niet. Probeer het later nog eens.")
+
+
+def _become_viewer(request, chosen, recovery: str, linked) -> None:
+    cloud_backups.use_code(recovery)
+    identity.become_viewer(linked.letter)
+    device_state.installation()
+    device_state.update(
+        place=chosen["place"],
+        folder=chosen.get("folder", ""),
+        identity=linked.manifest.identity,
+        main_name=linked.manifest.main_name,
+        seq=0,
+        first_done=False,
+        unlinked=False,
+        newer_version=False,
+        offline=False,
+    )
+    request.session.pop(PLACE, None)
+    _fetch_in_background()
+
+
+def _fetch_in_background() -> None:
+    if not sync.busy():
+        sync.run_in_background(sync.viewer_round)
+
+
+@login_required
+def pair_fetch(request):
+    """Step 3: "Kopie ophalen…" with the files done (K04). A fetch that broke
+    off goes on: what is in already isn't fetched again."""
+    if not identity.is_viewer():
+        return redirect("home")
+    state = device_state.load()
+    if state.first_done:
+        messages.success(request, _("De kopie is binnen. Je kijkt nu mee met je hoofdapparaat."))
+        if request.headers.get("HX-Request"):
+            response = HttpResponse(status=204)
+            response["HX-Redirect"] = reverse("home")
+            return response
+        return redirect("home")
+    if not sync.busy():
+        _fetch_in_background()
+    done, total = (state.progress + [0, 0])[:2]
+    return render(
+        request,
+        "devices/pair_fetch.html",
+        {
+            "state": state,
+            "letter": identity.this_device_letter(),
+            "name": default_name(),
+            "done": done,
+            "total": total,
+            "percent": int(done * 100 / total) if total else 0,
+            "main_name": state.main_name,
+            "newer_version": state.newer_version,
+            "offline": state.offline,
+        },
+    )
+
+
+@login_required
+def unlinked(request):
+    """Dit apparaat is ontkoppeld (K08): the main device removed it, turned
+    Apparaten off, or this device unlinked itself."""
+    state = device_state.load()
+    if not identity.is_viewer() or not state.unlinked:
+        return redirect("home")
+    return render(
+        request,
+        "devices/unlinked.html",
+        {"main_name": state.main_name, "name": default_name(), "place": place_label(state.place)},
+    )
+
+
+@login_required
+@require_POST
+def relink(request):
+    """Opnieuw koppelen (K08): this installation is empty again, and starts
+    at K00. The copy was the main device's, nothing of this device's own
+    goes (in step 4 a viewer adds nothing yet)."""
+    if not identity.is_viewer() or not device_state.load().unlinked:
+        return redirect("home")
+    apply.put_in_place(None, own_requests=1)
+    identity.become_unlinked()
+    device_state.forget()
+    return redirect("devices:pair")
+
+
+@login_required
+@require_POST
+def unlink_self(request):
+    """Dit apparaat ontkoppelen (K10, the dialog of H14): the main device
+    hears it, and this device gets no new copy."""
+    if not identity.is_viewer():
+        return redirect("home")
+    state = device_state.load()
+    store = store_for(state.place, state.folder)
+    if store is not None and state.identity:
+        try:
+            pairing.say_left(store, identity.this_device_letter(), state.identity)
+        except CloudError:
+            pass  # the main device unlinks it there itself
+    device_state.update(unlinked=True)
+    return redirect("devices:unlinked")

@@ -13,9 +13,25 @@
 
 [schermen]
 "bank:account" = "ronde-160-prive-deel-3"
+"devices:index" = "ronde-74-onderweg"
+"devices:add" = "ronde-74-onderweg"
+"devices:add_code" = "ronde-74-onderweg"
+"devices:first_copy" = "ronde-74-onderweg"
+"devices:link_code" = "ronde-74-onderweg"
+"devices:this" = "ronde-74-onderweg"
+"devices:device" = "ronde-74-onderweg"
+"devices:pair" = "ronde-74-onderweg"
+"devices:pair_code" = "ronde-74-onderweg"
+"devices:pair_fetch" = "ronde-74-onderweg"
+"devices:unlinked" = "ronde-74-onderweg"
 "expenses:category_list" = "ronde-427-slepen"
 
 [geen_scherm]
+"devices:link_status" = "Kijk of hij gekoppeld is (H06): een vraag aan de cloud; gaat naar Apparaten of terug naar de koppelcode, met htmx alleen het blokje eronder"
+"devices:turn_off" = "actie (POST) uit de dialoog van H17 op Dit apparaat; gaat terug naar Apparaten"
+"devices:unlink" = "actie (POST) uit de dialoog van H14 op de pagina van een meekijker; gaat terug naar Apparaten"
+"devices:relink" = "actie (POST): Opnieuw koppelen op K08; gaat naar K01"
+"devices:unlink_self" = "actie (POST) uit de dialoog op K10 (zoals H14); gaat naar K08"
 "bank:private" = "Een actie (POST) op de pagina Bank: een bankregel privé maken. Het design van de knop staat in docs/design/ronde-160-prive/ (#160)."
 "expenses:category_move" = "actie: een pijltje zonder JS verplaatst een categorie en gaat terug naar Categorieën"
 "expenses:category_order" = "actie: core/sortable.js bewaart de volgorde na slepen; antwoordt zonder pagina"

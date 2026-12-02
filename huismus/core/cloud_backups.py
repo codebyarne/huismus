@@ -767,9 +767,19 @@ def remote(config: Config | None = None) -> WebDAV | Dropbox | None:
 # -- Uploading ---------------------------------------------------------------
 
 
+def _on_viewer() -> bool:
+    """A viewer (issue #74) holds the main device's copy, not an
+    administration of its own: it makes no backups, and never into the
+    main device's folder in the same cloud, whose old backups the clean-up
+    there would remove."""
+    from huismus.devices.identity import is_viewer
+
+    return is_viewer()
+
+
 def is_due(now: datetime | None = None) -> bool:
     """Ready, and today has no upload that worked yet."""
-    if not is_ready():
+    if not is_ready() or _on_viewer():
         return False
     now = now or timezone.localtime()
     last = load().last_success_at
@@ -788,7 +798,7 @@ def upload_backup(now: datetime | None = None) -> RemoteFile | None:
 
     Not behind core.maintenance's gate itself: its caller is, the hourly
     run_if_due, and upload_in_background for a page."""
-    if not is_ready() or sample_data_in_use():
+    if not is_ready() or sample_data_in_use() or _on_viewer():
         return None
     if not _upload_lock.acquire(blocking=False):
         return None
@@ -826,7 +836,7 @@ def upload_in_background() -> bool:
     The lock is taken here, not in the thread, so that the page that
     follows already sees uploading(). A restore waits for it, as for the
     hourly one (core.auto_backups.run_if_due)."""
-    if not is_ready() or sample_data_in_use():
+    if not is_ready() or sample_data_in_use() or _on_viewer():
         return False
     if not _upload_lock.acquire(blocking=False):
         return True

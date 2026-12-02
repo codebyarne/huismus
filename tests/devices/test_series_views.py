@@ -16,6 +16,7 @@ from huismus.business.models import Settings
 from huismus.devices.identity import set_this_device_letter
 from huismus.devices.letters import add_device
 from huismus.devices.models import Device
+from huismus.devices.series import series_rows
 from huismus.documents.models import Document
 from tests.business.test_next_number_field import _facturen as facturen_form
 from tests.business.test_views import _login
@@ -169,7 +170,9 @@ def test_on_a_linked_device_the_card_shows_its_own_next_numbers(client_in):
     add_device("iPad")
     _two_series()
     set_this_device_letter("B")
-    rows = client_in.get(SETTINGS_PAGE).context["series_rows"]
+    # A viewer has no Instellingen › Facturen of its own any more (step 4,
+    # devices.viewer_routes): the rows themselves.
+    rows = series_rows(Settings.load())
     assert [(row.letter, row.is_this) for row in rows] == [("A", False), ("B", True)]
     assert rows[0].line == f"Laatste factuur {YEAR}-014 · offerte OFF-{YEAR}-005"
     # Nothing issued by B itself in its sequence row yet.

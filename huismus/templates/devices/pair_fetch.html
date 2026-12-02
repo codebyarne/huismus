@@ -1,0 +1,30 @@
+{% extends "devices/standalone.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Kopie ophalen…" %} — Huismus{% endblock %}
+
+{% block content %}
+{% comment %}Linking as a viewer, step 3 (design K04): fetches itself again every few seconds with htmx and goes to the overview when the copy is in; without JS reload the page. A fetch that broke off goes on where it was.{% endcomment %}
+<section id="ophalen"{% if not newer_version %} hx-get="{% url 'devices:pair_fetch' %}" hx-select="#ophalen" hx-target="this" hx-swap="outerHTML" hx-trigger="every 3s"{% endif %}>
+<div class="page-head">
+    <div class="titles">
+        <h1>{% translate "Kopie ophalen…" %}</h1>
+        <p class="lede">{% blocktranslate with letter=letter name=name main=main_name %}Gekoppeld als {{ letter }} · {{ name }}. Je hoofdapparaat is {{ main }}.{% endblocktranslate %}</p>
+    </div>
+</div>
+<div class="card settings-section">
+    <div class="card-pad">
+        {% if newer_version %}
+        <div class="hint-banner is-warn"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg><span>{% translate "Werk Huismus bij om de nieuwste stand te zien." %}</span></div>
+        {% elif offline %}
+        <div class="hint-banner"><svg class="i" aria-hidden="true"><use href="#wifi-off"></use></svg><span>{% translate "Je bent offline. Het ophalen gaat verder zodra je internet hebt." %}</span></div>
+        {% else %}
+        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="{{ total }}" aria-valuenow="{{ done }}"><span style="width:{{ percent }}%"></span></div>
+        {% if total %}<p class="small muted">{% blocktranslate count total=total %}{{ done }} van {{ total }} bonnetje of pdf{% plural %}{{ done }} van {{ total }} bonnetjes en pdf's{% endblocktranslate %}</p>{% endif %}
+        {% endif %}
+        <p>{% translate "Houd Huismus open. Sluit je hem, dan gaat het de volgende keer verder." %}</p>
+        <p class="small muted">{% translate "Tot de kopie binnen is, kun je hier nog niets toevoegen." %}</p>
+    </div>
+</div>
+</section>
+{% endblock %}

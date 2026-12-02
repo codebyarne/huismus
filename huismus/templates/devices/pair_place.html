@@ -1,0 +1,22 @@
+{% extends "devices/standalone.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Koppelen met je hoofdapparaat" %} — Huismus{% endblock %}
+
+{% block content %}
+{% comment %}Linking as a viewer, step 1 (design K01): the same choice as on the main device (H03), Map too in the desktop app and Docker.{% endcomment %}
+<div class="page-head">
+    <div class="titles">
+        <a class="back" href="{% url 'home' %}"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{% translate "Welkom" %}</a>
+        <h1>{% translate "Koppelen met je hoofdapparaat" %}</h1>
+        <p class="lede">{% translate "Kijk mee met je administratie en voeg onderweg dingen toe." %}</p>
+    </div>
+</div>
+<form method="post" class="card settings-section">
+    {% csrf_token %}
+    <div class="card-pad">
+        {% translate "Waar staat de kopie?" as legend %}{% include "devices/_place_choice.html" with legend=legend %}
+        <div class="row"><span class="spacer"></span><button type="submit" class="btn btn-primary"><span class="spinner" aria-hidden="true"></span>{% translate "Volgende" %}</button></div>
+    </div>
+</form>
+{% endblock %}

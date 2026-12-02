@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 01:22+0100\n"
+"POT-Creation-Date: 2026-12-02 02:21+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1302,6 +1302,30 @@ msgstr "Backups"
 msgid "Elke dag een kopie van je administratie in een map die jij kiest."
 msgstr "A copy of your records every day, in a folder you choose."
 
+msgid "Je administratie ook op je iPad of telefoon"
+msgstr "Your administration on your iPad or phone too"
+
+msgid "Je administratie staat nu op een ander apparaat."
+msgstr "Your administration is on another device now."
+
+msgid "Gestopt"
+msgstr "Stopped"
+
+#, python-format
+msgid "%(count)s meekijker"
+msgid_plural "%(count)s meekijkers"
+msgstr[0] "%(count)s viewer"
+msgstr[1] "%(count)s viewers"
+
+msgid "Bezig"
+msgstr "Busy"
+
+msgid "Apparaten"
+msgstr "Devices"
+
+msgid "Je administratie op je iPad, telefoon of een tweede computer."
+msgstr "Your administration on your iPad, phone or a second computer."
+
 msgid "Ophalen is mislukt"
 msgstr "Picking up failed"
 
@@ -1393,8 +1417,8 @@ msgstr "Business and invoices"
 msgid "Bonnetjes"
 msgstr "Receipts"
 
-msgid "Back-ups en export"
-msgstr "Backups and export"
+msgid "Back-ups en apparaten"
+msgstr "Backups and devices"
 
 msgid "Huismus"
 msgstr "Huismus"
@@ -3179,6 +3203,99 @@ msgstr "No letter"
 msgid "Nog geen nummers"
 msgstr "No numbers yet"
 
+msgid "Huismus in Docker"
+msgstr "Huismus in Docker"
+
+msgid ""
+"Deze code klopt niet of is verlopen. Maak op je hoofdapparaat een nieuwe en "
+"probeer het opnieuw."
+msgstr ""
+"This code is wrong or has expired. Make a new one on your main device and "
+"try again."
+
+msgid ""
+"Deze herstelcode past niet bij de kopie in je cloud. Gebruik dezelfde als "
+"voor je back-ups."
+msgstr ""
+"This recovery code doesn't fit the copy in your cloud. Use the same one as "
+"for your backups."
+
+msgid ""
+"In deze cloud staat geen kopie van Huismus. Kies dezelfde cloud als op je "
+"hoofdapparaat."
+msgstr ""
+"There is no copy of Huismus in this cloud. Choose the same cloud as on your "
+"main device."
+
+msgid "Vul de koppelcode in."
+msgstr "Fill in the link code."
+
+msgid "Kies je cloud opnieuw."
+msgstr "Choose your cloud again."
+
+msgid "De kopie is binnen. Je kijkt nu mee met je hoofdapparaat."
+msgstr "The copy is in. You now view along with your main device."
+
+msgid "Map"
+msgstr "Folder"
+
+msgid ""
+"Deze map staat niet op een gekoppelde schijf. Kies een map onder /backups, "
+"dan blijft de kopie bewaard als je Huismus bijwerkt."
+msgstr ""
+"This folder isn't on a linked disk. Choose a folder under /backups, so the "
+"copy stays when you update Huismus."
+
+msgid "Kopie wordt bijgewerkt…"
+msgstr "Updating the copy…"
+
+#, python-format
+msgid "Laatste kopie %(moment)s"
+msgstr "Last copy %(moment)s"
+
+msgid "Nog geen kopie"
+msgstr "No copy yet"
+
+#, python-format
+msgid "Kopie bijgewerkt om %(time)s"
+msgstr "Copy updated at %(time)s"
+
+#, python-format
+msgid "Kopie bijgewerkt %(moment)s"
+msgstr "Copy updated %(moment)s"
+
+msgid "Dropbox opnieuw koppelen"
+msgstr "Link Dropbox again"
+
+msgid "WebDAV opnieuw instellen"
+msgstr "Set up WebDAV again"
+
+msgid "Kies waar de kopie staat."
+msgstr "Choose where the copy goes."
+
+msgid ""
+"Alle letters van B tot en met Z zijn uitgedeeld. Er kan geen apparaat meer "
+"bij."
+msgstr ""
+"All letters from B to Z have been given out. No more devices can be added."
+
+#, python-format
+msgid "%(name)s is gekoppeld als meekijker %(letter)s."
+msgstr "%(name)s is linked as viewer %(letter)s."
+
+msgid "Vul een naam in."
+msgstr "Fill in a name."
+
+msgid "Naam opgeslagen."
+msgstr "Name saved."
+
+msgid "Apparaten staat uit. Je administratie hier is niet veranderd."
+msgstr "Devices is off. Your administration here hasn't changed."
+
+#, python-format
+msgid "%(name)s is ontkoppeld."
+msgstr "%(name)s is unlinked."
+
 msgid "Artikel toegevoegd."
 msgstr "Product added."
 
@@ -3622,6 +3739,13 @@ msgstr "products"
 
 msgid "[klantnummer]"
 msgstr "[customer number]"
+
+msgid ""
+"Je administratie staat nu op een ander apparaat. Geef daar uit; hier geeft "
+"Huismus niets meer uit."
+msgstr ""
+"Your administration is on another device now. Issue there; Huismus issues "
+"nothing here any more."
 
 msgid "Het volgnummer is minstens 1."
 msgstr "The sequence number is at least 1."
@@ -5968,9 +6092,6 @@ msgstr ""
 "Huismus makes a backup every day in each place that is on. Backups to the "
 "cloud are encrypted."
 
-msgid "Map"
-msgstr "Folder"
-
 #, python-format
 msgid "De map %(folder)s is nu niet bereikbaar. Is de schijf aangesloten?"
 msgstr ""
@@ -6553,6 +6674,10 @@ msgstr "Archive"
 msgid "Opslaan en terug naar factuur"
 msgstr "Save and back to invoice"
 
+#, python-format
+msgid "Wijzigen doe je op je hoofdapparaat, %(name)s."
+msgstr "You change this on your main device, %(name)s."
+
 msgid "Na opslaan ga je terug naar je factuur, met deze klant al gekozen."
 msgstr ""
 "After saving you go back to your invoice, with this customer already chosen."
@@ -6853,6 +6978,19 @@ msgid "Stap voor stap beginnen"
 msgstr "Start step by step"
 
 msgid ""
+"Staat je administratie al ergens anders? Zet een back-up terug, of kijk mee "
+"met je hoofdapparaat."
+msgstr ""
+"Is your administration somewhere else already? Restore a backup, or view "
+"along with your main device."
+
+msgid "Een back-up terugzetten"
+msgstr "Restore a backup"
+
+msgid "Koppelen met je hoofdapparaat"
+msgstr "Link with your main device"
+
+msgid ""
 "Eerst rondkijken? Vul Huismus met een verzonnen administratie van negen "
 "jaar. Met één knop maak je alles weer leeg."
 msgstr ""
@@ -6871,6 +7009,17 @@ msgstr "%(done)s of %(total)s done"
 
 msgid "Doen"
 msgstr "Start"
+
+#, python-format
+msgid "%(name)s zet geen kopie meer weg en geeft niets meer uit."
+msgstr "%(name)s puts no copy away and issues nothing any more."
+
+#, python-format
+msgid "Je ziet hier de stand van %(day)s."
+msgstr "Here you see the state of %(day)s."
+
+msgid "Je andere apparaten krijgen al een dag geen nieuwe kopie."
+msgstr "Your other devices haven't had a new copy for a day."
 
 #, python-format
 msgid ""
@@ -7053,6 +7202,451 @@ msgstr ""
 
 msgid "Leegmaken"
 msgstr "Clear"
+
+msgid "Deze code is verlopen."
+msgstr "This code has expired."
+
+msgid "Wacht op je andere apparaat…"
+msgstr "Waiting for your other device…"
+
+msgid "Kijk of hij gekoppeld is"
+msgstr "See whether it is linked"
+
+#, python-format
+msgid ""
+"Bewerken, een creditnota of een betaling doe je op je hoofdapparaat, "
+"%(name)s."
+msgstr ""
+"Editing, a credit note or a payment you do on your main device, %(name)s."
+
+msgid "Al gekoppeld voor je back-ups · map Apps › Huismus › Apparaten"
+msgstr "Already linked for your backups · folder Apps › Huismus › Apparaten"
+
+msgid "Map Apps › Huismus › Apparaten"
+msgstr "Folder Apps › Huismus › Apparaten"
+
+msgid "Al gekoppeld voor je back-ups"
+msgstr "Already linked for your backups"
+
+msgid "Een map die een ander programma met je cloud synchroniseert"
+msgstr "A folder that another program syncs with your cloud"
+
+msgid ""
+"Alleen bij Map: een map die je cloud-programma synchroniseert, zoals iCloud "
+"Drive, OneDrive of Google Drive."
+msgstr ""
+"Only with Folder: a folder your cloud program syncs, such as iCloud Drive, "
+"OneDrive or Google Drive."
+
+#, python-format
+msgid ""
+"Huismus in Docker ziet alleen mappen die je eraan koppelt. Gebruik een map "
+"op dezelfde schijf als je back-ups, bijvoorbeeld %(folder)s."
+msgstr ""
+"Huismus in Docker only sees folders you link into it. Use a folder on the "
+"same disk as your backups, for example %(folder)s."
+
+#, python-format
+msgid "Stand van %(stand)s."
+msgstr "As of %(stand)s."
+
+msgid "Je bent offline; wat je toevoegt, gaat later mee."
+msgstr "You're offline; what you add goes along later."
+
+msgid "Werk Huismus bij om de nieuwste stand te zien."
+msgstr "Update Huismus to see the latest state."
+
+msgid "Je kijkt mee met je hoofdapparaat."
+msgstr "You're viewing along with your main device."
+
+msgid "Apparaat toevoegen"
+msgstr "Add device"
+
+msgid "Stap 2 van 3 · Je herstelcode"
+msgstr "Step 2 of 3 · Your recovery code"
+
+msgid ""
+"Huismus versleutelt de kopie voordat hij in de map komt. Daar is een "
+"herstelcode voor nodig."
+msgstr ""
+"Huismus encrypts the copy before it goes into the folder. That needs a "
+"recovery code."
+
+#, python-format
+msgid ""
+"Huismus versleutelt de kopie voordat hij naar %(place)s gaat. Daar is een "
+"herstelcode voor nodig."
+msgstr ""
+"Huismus encrypts the copy before it goes to %(place)s. That needs a recovery "
+"code."
+
+msgid ""
+"Bewaar deze code in je wachtwoordmanager of print hem. Zonder deze code kun "
+"je een kopie uit de cloud niet terugzetten, en koppel je geen nieuw apparaat."
+msgstr ""
+"Keep this code in your password manager or print it. Without it you can't "
+"restore a copy from the cloud, and you can't link a new device."
+
+msgid ""
+"Dezelfde code geldt voor je back-ups in de cloud. Je kunt hem later weer "
+"bekijken bij Back-ups."
+msgstr ""
+"The same code is used for your backups in the cloud. You can see it again "
+"later under Backups."
+
+msgid "Stap 1 van 3 · Waar komt de kopie?"
+msgstr "Step 1 of 3 · Where does the copy go?"
+
+msgid ""
+"Huismus zet de kopie versleuteld neer. Je andere apparaat haalt hem daar op."
+msgstr ""
+"Huismus puts the copy there encrypted. Your other device fetches it from "
+"there."
+
+msgid "Waar komt de kopie?"
+msgstr "Where does the copy go?"
+
+msgid "Volgende"
+msgstr "Next"
+
+#, python-format
+msgid "Meekijker %(letter)s"
+msgstr "Viewer %(letter)s"
+
+msgid "ontkoppeld"
+msgstr "unlinked"
+
+#, python-format
+msgid "laatst gezien %(moment)s"
+msgstr "last seen %(moment)s"
+
+#, python-format
+msgid ""
+"Nummers van dit apparaat beginnen met %(letter)s-, ook als je de naam "
+"wijzigt."
+msgstr ""
+"Numbers from this device start with %(letter)s-, also when you change the "
+"name."
+
+#, python-format
+msgid ""
+"Kwijt of weg? Ontkoppel %(name)s. Wat hij al deed, komt nog binnen zodra hij "
+"online is."
+msgstr ""
+"Lost or gone? Unlink %(name)s. What it already did still comes in as soon as "
+"it is online."
+
+#, python-format
+msgid "%(name)s ontkoppelen"
+msgstr "Unlink %(name)s"
+
+#, python-format
+msgid "%(name)s ontkoppelen?"
+msgstr "Unlink %(name)s?"
+
+#, python-format
+msgid ""
+"De %(name)s krijgt geen nieuwe kopie meer en kan daarna niets meer "
+"toevoegen. Wat hij al deed, komt nog binnen zodra hij online is."
+msgstr ""
+"%(name)s gets no new copy any more and can't add anything after that. What "
+"it already did still comes in as soon as it is online."
+
+#, python-format
+msgid ""
+"Letter %(letter)s wordt niet opnieuw uitgedeeld. Koppel je de %(name)s later "
+"opnieuw, dan krijgt hij een nieuwe letter."
+msgstr ""
+"Letter %(letter)s is not given out again. If you link %(name)s again later, "
+"it gets a new letter."
+
+msgid "Stap 3 van 3 · De eerste kopie"
+msgstr "Step 3 of 3 · The first copy"
+
+msgid ""
+"Tijdens het voorbeeld met nepdata zet Huismus geen kopie weg. Maak de "
+"nepdata eerst leeg."
+msgstr ""
+"While the sample data is in use, Huismus puts no copy away. Clear the sample "
+"data first."
+
+msgid "Eerste kopie wegzetten…"
+msgstr "Putting the first copy away…"
+
+#, python-format
+msgid "%(done)s van %(total)s bonnetje of pdf"
+msgid_plural "%(done)s van %(total)s bonnetjes en pdf's"
+msgstr[0] "%(done)s of %(total)s receipt or PDF"
+msgstr[1] "%(done)s of %(total)s receipts and PDFs"
+
+msgid ""
+"Je kunt Huismus gewoon gebruiken. De koppelcode komt als de kopie klaar is."
+msgstr ""
+"You can go on using Huismus. The link code comes when the copy is ready."
+
+msgid ""
+"Zet je administratie op je iPad, telefoon of een tweede computer. Daar kijk "
+"je mee en voeg je onderweg dingen toe."
+msgstr ""
+"Put your administration on your iPad, phone or a second computer. There you "
+"view along and add things on the road."
+
+msgid "Nog geen apparaten gekoppeld"
+msgstr "No devices linked yet"
+
+msgid ""
+"Huismus zet een versleutelde kopie van je administratie in je eigen cloud. "
+"Een ander apparaat haalt die op met een koppelcode."
+msgstr ""
+"Huismus puts an encrypted copy of your administration in your own cloud. "
+"Another device fetches it with a link code."
+
+#, python-format
+msgid "De kopie van %(moment)s is mislukt."
+msgstr "The copy of %(moment)s failed."
+
+msgid "Bezig met de kopie voor je andere apparaten."
+msgstr "Working on the copy for your other devices."
+
+msgid "Dit apparaat"
+msgstr "This device"
+
+#, python-format
+msgid "Hoofdapparaat · kopie naar %(place)s mislukt"
+msgstr "Main device · copy to %(place)s failed"
+
+#, python-format
+msgid "Hoofdapparaat · zet na elke wijziging een kopie in %(place)s"
+msgstr "Main device · puts a copy in %(place)s after every change"
+
+msgid "Meekijkers"
+msgstr "Viewers"
+
+#, python-format
+msgid "Laatst gezien %(moment)s"
+msgstr "Last seen %(moment)s"
+
+msgid "Nog niet gezien"
+msgstr "Not seen yet"
+
+msgid ""
+"Nog geen meekijkers. Kies Apparaat toevoegen en koppel je iPad, telefoon of "
+"tweede computer."
+msgstr ""
+"No viewers yet. Choose Add device and link your iPad, phone or second "
+"computer."
+
+msgid "Hoe het werkt"
+msgstr "How it works"
+
+msgid "Dit apparaat is je hoofdapparaat."
+msgstr "This device is your main device."
+
+msgid "Hier staat je hele administratie, zoals nu."
+msgstr "It holds your whole administration, as now."
+
+msgid "Een meekijker"
+msgstr "A viewer"
+
+msgid ""
+"ziet alles van de laatste stand. Onderweg voegt hij uitgaven, uren, klanten, "
+"offertes en facturen toe."
+msgstr ""
+"sees everything as of the latest state. On the road it adds expenses, hours, "
+"customers, quotes and invoices."
+
+msgid "Bewerken, creditnota's, betalingen en de btw"
+msgstr "Editing, credit notes, payments and VAT"
+
+msgid "doe je hier, op je hoofdapparaat."
+msgstr "you do here, on your main device."
+
+msgid "Open Huismus op je andere apparaat en kies \"Koppelen met een code\"."
+msgstr "Open Huismus on your other device and choose \"Link with a code\"."
+
+msgid "QR-code van een verlopen koppelcode"
+msgstr "QR code of an expired link code"
+
+msgid "QR-code met de koppelcode"
+msgstr "QR code with the link code"
+
+msgid "Koppelcode"
+msgstr "Link code"
+
+msgid "Scan de QR-code of typ de code over. Hij werkt 10 minuten en één keer."
+msgstr "Scan the QR code or type the code. It works for 10 minutes, once."
+
+msgid ""
+"Op het andere apparaat vul je daarna je herstelcode in. Die staat niet in de "
+"koppelcode."
+msgstr ""
+"Then fill in your recovery code on the other device. It isn't in the link "
+"code."
+
+msgid "Nieuwe code"
+msgstr "New code"
+
+msgid "Koppelen met een code"
+msgstr "Link with a code"
+
+msgid "Op je hoofdapparaat: Instellingen › Apparaten › Apparaat toevoegen."
+msgstr "On your main device: Settings › Devices › Add device."
+
+msgid "Andere cloud kiezen"
+msgstr "Choose another cloud"
+
+msgid "Uit je wachtwoordmanager. Dezelfde als voor je back-ups."
+msgstr "From your password manager. The same as for your backups."
+
+msgid "Kopie ophalen…"
+msgstr "Fetching the copy…"
+
+#, python-format
+msgid "Gekoppeld als %(letter)s · %(name)s. Je hoofdapparaat is %(main)s."
+msgstr "Linked as %(letter)s · %(name)s. Your main device is %(main)s."
+
+msgid "Je bent offline. Het ophalen gaat verder zodra je internet hebt."
+msgstr "You're offline. Fetching goes on as soon as you have internet."
+
+msgid "Houd Huismus open. Sluit je hem, dan gaat het de volgende keer verder."
+msgstr "Keep Huismus open. If you close it, it goes on next time."
+
+msgid "Tot de kopie binnen is, kun je hier nog niets toevoegen."
+msgstr "Until the copy is in, you can't add anything here."
+
+msgid "Welkom"
+msgstr "Welcome"
+
+msgid "Kijk mee met je administratie en voeg onderweg dingen toe."
+msgstr "View your administration and add things on the road."
+
+msgid "Waar staat de kopie?"
+msgstr "Where is the copy?"
+
+msgid "Dit doe je op je hoofdapparaat"
+msgstr "Do this on your main device"
+
+#, python-format
+msgid ""
+"Dit apparaat kijkt mee met je hoofdapparaat, %(name)s. Wijzigen doe je daar."
+msgstr ""
+"This device views along with your main device, %(name)s. You make changes "
+"there."
+
+msgid "Hoofdapparaat"
+msgstr "Main device"
+
+#, python-format
+msgid ""
+"Zo noemen je meekijkers dit apparaat: \"Dit doe je op je hoofdapparaat, "
+"%(name)s.\""
+msgstr ""
+"This is what your viewers call this device: \"Do this on your main device, "
+"%(name)s.\""
+
+msgid "Waar de kopie staat"
+msgstr "Where the copy is"
+
+msgid "versleuteld"
+msgstr "encrypted"
+
+msgid "Kies je een andere plek, dan koppel je je meekijkers daarna opnieuw."
+msgstr "If you choose another place, link your viewers again afterwards."
+
+msgid ""
+"Uitzetten: geen kopie meer, en al je meekijkers worden ontkoppeld. Je "
+"administratie hier blijft zoals hij is."
+msgstr ""
+"Turn off: no more copy, and all your viewers are unlinked. Your "
+"administration here stays as it is."
+
+msgid "Uitzetten…"
+msgstr "Turn off…"
+
+msgid "Apparaten uitzetten?"
+msgstr "Turn Devices off?"
+
+#, python-format
+msgid ""
+"Huismus neemt eerst over wat %(names)s al in %(place)s zetten. Daarna zet "
+"hij geen kopie meer weg en worden ze ontkoppeld. Hebben ze daarna nog iets, "
+"dan bewaren ze het als bestand; dat lees je hier in bij Apparaten."
+msgstr ""
+"Huismus first takes over what %(names)s already put in %(place)s. After that "
+"it puts no copy away and they are unlinked. If they have anything after "
+"that, they keep it as a file; you read that in here under Devices."
+
+#, python-format
+msgid "Huismus zet geen kopie meer in %(place)s."
+msgstr "Huismus puts no more copies in %(place)s."
+
+msgid ""
+"Je administratie hier verandert niet. De kaart Apparaten staat daarna weer "
+"op Uit."
+msgstr ""
+"Your administration here doesn't change. The Devices card is Off again after "
+"that."
+
+msgid "Dit apparaat is ontkoppeld."
+msgstr "This device is unlinked."
+
+#, python-format
+msgid ""
+"Je hoofdapparaat, %(main)s, heeft %(name)s weggehaald. Hij krijgt geen "
+"nieuwe kopie meer."
+msgstr ""
+"Your main device, %(main)s, removed %(name)s. It gets no new copy any more."
+
+msgid ""
+"Wat je hier deed, staat in je cloud. Je hoofdapparaat neemt het nog over."
+msgstr ""
+"What you did here is in your cloud. Your main device still takes it over."
+
+msgid "Opnieuw koppelen"
+msgstr "Link again"
+
+msgid "Naam wijzig je op je hoofdapparaat"
+msgstr "You change the name on your main device"
+
+msgid "Meekijker van"
+msgstr "Viewer of"
+
+msgid "Kopie in"
+msgstr "Copy in"
+
+msgid "Reeks"
+msgstr "Series"
+
+#, python-format
+msgid "Nummers van dit apparaat beginnen met %(letter)s-"
+msgstr "Numbers from this device start with %(letter)s-"
+
+msgid "Ontkoppelen zet eerst alles wat je hier deed in je cloud."
+msgstr "Unlinking first puts everything you did here in your cloud."
+
+msgid "Dit apparaat ontkoppelen…"
+msgstr "Unlink this device…"
+
+msgid "Taal van Huismus"
+msgstr "Language of Huismus"
+
+#, python-format
+msgid "Je andere instellingen wijzig je op je hoofdapparaat, %(name)s."
+msgstr "You change your other settings on your main device, %(name)s."
+
+msgid "Dit apparaat ontkoppelen?"
+msgstr "Unlink this device?"
+
+msgid ""
+"Huismus zet eerst alles wat je hier deed in je cloud. Daarna krijgt dit "
+"apparaat geen nieuwe kopie meer."
+msgstr ""
+"Huismus first puts everything you did here in your cloud. After that this "
+"device gets no new copy any more."
+
+msgctxt "apparaat"
+msgid "Ontkoppelen"
+msgstr "Unlink"
 
 msgid "Eenheid"
 msgstr "Unit"
@@ -7335,9 +7929,6 @@ msgstr "How often"
 
 msgid "Gestopt op"
 msgstr "Stopped on"
-
-msgid "Volgende"
-msgstr "Next"
 
 msgid "Nog geen klant"
 msgstr "No customer yet"
@@ -7858,9 +8449,6 @@ msgstr "Search by number or customer"
 msgid "Alle jaren"
 msgstr "All years"
 
-msgid "Reeks"
-msgstr "Series"
-
 #, python-format
 msgid "%(shown)s van %(total)s factuur"
 msgid_plural "%(shown)s van %(total)s facturen"
@@ -7959,9 +8547,6 @@ msgstr "Recurring invoice"
 #, python-format
 msgid "Periodieke factuur voor %(name)s"
 msgstr "Recurring invoice for %(name)s"
-
-msgid "Gestopt"
-msgstr "Stopped"
 
 msgid "Planning"
 msgstr "Schedule"
@@ -11945,9 +12530,6 @@ msgstr ""
 #~ msgid "De app voor Mac en Windows"
 #~ msgstr "The app for Mac and Windows"
 
-#~ msgid "Je administratie staat op je eigen computer."
-#~ msgstr "Your records live on your own computer."
-
 #~ msgid "Voor techneuten"
 #~ msgstr "For technical people"
 
@@ -12063,9 +12645,6 @@ msgstr ""
 #~ msgstr ""
 #~ "Free code signing provided by SignPath.io, certificate by SignPath "
 #~ "Foundation."
-
-#~ msgid "Huismus in Docker"
-#~ msgstr "Huismus in Docker"
 
 #~ msgid ""
 #~ "Huismus is een hobbyproject zonder betaalde handtekening van Apple of "
@@ -12370,9 +12949,6 @@ msgstr ""
 #~ msgid "De mailserver weigerde het wachtwoord of de gebruikersnaam."
 #~ msgstr "The mail server refused the password or the username."
 
-#~ msgid "Nog een keer"
-#~ msgstr "Once more"
-
 #, python-brace-format
 #~ msgid "Graag betaald vóór {vervaldatum}."
 #~ msgstr "Kindly pay before {vervaldatum}."
@@ -12661,9 +13237,6 @@ msgstr ""
 #~ "mijlpalen."
 #~ msgstr ""
 #~ "There's nothing to show yet. This page will grow with upcoming milestones."
-
-#~ msgid "Kies het bestand opnieuw."
-#~ msgstr "Choose the file again."
 
 #~ msgid "Import doorgevoerd."
 #~ msgstr "Import committed."

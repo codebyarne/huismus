@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Dit apparaat" %} — {% translate "Apparaten" %} — Huismus{% endblock %}
+{% block content_class %}content-narrow{% endblock %}
+
+{% block content %}
+{% comment %}Dit apparaat on the main device (design H16): its name, where the copy is, and the way back: Uitzetten, with the dialog of H17 (text: product-owner agent 2026-12-01, eis 8).{% endcomment %}
+<div class="page-head">
+    <div class="titles">
+        <a class="back" href="{% url 'devices:index' %}"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{% translate "Apparaten" %}</a>
+        <h1>{% translate "Dit apparaat" %}</h1>
+        <p class="lede">{% translate "Hoofdapparaat" %}{% if status_line %} · {{ status_line|lower }}{% endif %}</p>
+    </div>
+</div>
+
+<form method="post" class="card settings-section">
+    {% csrf_token %}
+    <div class="card-pad">
+        <div class="row" style="align-items:flex-start;gap:var(--s-3)">
+            <span class="device-letter is-main" aria-hidden="true" style="margin-top:28px">–</span>
+            <div class="field grow">
+                <label class="label" for="naam">{% translate "Naam" %}</label>
+                <input class="input" type="text" id="naam" name="name" value="{{ main.name }}" maxlength="100" required aria-describedby="naam-uitleg{% if error %} naam-fout{% endif %}"{% if error %} aria-invalid="true"{% endif %}>
+                {% if error %}<p class="error" id="naam-fout"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg>{{ error }}</p>{% endif %}
+                <p class="help" id="naam-uitleg">{% blocktranslate with name=main.name %}Zo noemen je meekijkers dit apparaat: "Dit doe je op je hoofdapparaat, {{ name }}."{% endblocktranslate %}</p>
+            </div>
+        </div>
+        <div class="row"><span class="spacer"></span><button type="submit" class="btn btn-secondary"><span class="spinner" aria-hidden="true"></span>{% translate "Opslaan" %}</button></div>
+    </div>
+</form>
+
+<section class="card settings-section">
+    <div class="card-head"><h2>{% translate "Waar de kopie staat" %}</h2></div>
+    <div class="card-pad">
+        <div class="file-item">
+            <span class="f-icon"><svg class="i" aria-hidden="true"><use href="#{% if state.place == 'folder' %}folder{% else %}upload{% endif %}"></use></svg></span>
+            <span><span class="f-name">{{ place_label }}</span><span class="f-meta" style="overflow-wrap:anywhere">{{ place_path }} · {% translate "versleuteld" %}</span></span>
+            <a class="btn btn-secondary btn-sm" href="{% url 'devices:add' %}?plek">{% translate "Wijzigen" %}</a>
+        </div>
+        <p class="small muted">{% translate "Kies je een andere plek, dan koppel je je meekijkers daarna opnieuw." %}</p>
+    </div>
+</section>
+
+<section class="card settings-section">
+    <div class="card-pad">
+        <div class="row" style="flex-wrap:wrap;gap:var(--s-3)">
+            <p class="small muted grow" style="flex:1 1 260px">{% translate "Uitzetten: geen kopie meer, en al je meekijkers worden ontkoppeld. Je administratie hier blijft zoals hij is." %}</p>
+            <button type="button" class="btn btn-secondary" command="show-modal" commandfor="uitzetten">{% translate "Uitzetten…" %}</button>
+        </div>
+    </div>
+</section>
+
+<dialog class="dialog" id="uitzetten" aria-labelledby="uitzetten-titel">
+    <form method="post" action="{% url 'devices:turn_off' %}">
+        {% csrf_token %}
+        <div class="dialog-body">
+            <span class="dialog-icon is-danger"><svg class="i i-lg" aria-hidden="true"><use href="#x"></use></svg></span>
+            <h2 id="uitzetten-titel">{% translate "Apparaten uitzetten?" %}</h2>
+            <p>{% if viewer_names %}{% blocktranslate with names=viewer_names|join:", " place=place_label %}Huismus neemt eerst over wat {{ names }} al in {{ place }} zetten. Daarna zet hij geen kopie meer weg en worden ze ontkoppeld. Hebben ze daarna nog iets, dan bewaren ze het als bestand; dat lees je hier in bij Apparaten.{% endblocktranslate %}{% else %}{% blocktranslate with place=place_label %}Huismus zet geen kopie meer in {{ place }}.{% endblocktranslate %}{% endif %}</p>
+            <p class="small muted">{% translate "Je administratie hier verandert niet. De kaart Apparaten staat daarna weer op Uit." %}</p>
+        </div>
+        <div class="dialog-foot">
+            <button type="button" class="btn btn-secondary" command="close" commandfor="uitzetten">{% translate "Annuleren" %}</button>
+            <button type="submit" class="btn btn-danger"><span class="spinner" aria-hidden="true"></span>{% translate "Uitzetten" %}</button>
+        </div>
+    </form>
+</dialog>
+{% endblock %}

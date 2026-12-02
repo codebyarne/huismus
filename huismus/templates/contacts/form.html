@@ -15,6 +15,7 @@
             <span class="small muted">{% if contact.customer_number %}{% translate "Klantnummer" %} {{ contact.customer_number }} · {% endif %}{% blocktranslate with since=contact.created_at|date:"F Y" %}sinds {{ since }}{% endblocktranslate %}{% if contact.archived %} · {% translate "gearchiveerd" %}{% endif %}</span>
             {% endif %}
         </div>
+        {% if not viewer %}
         <div class="actions">
             {% if contact %}
             <button class="btn btn-ghost" type="submit" formaction="{% url 'contacts:archive_toggle' contact.pk %}">
@@ -24,7 +25,10 @@
             {% endif %}
             <button class="btn btn-primary" type="submit">{% if back_to %}{% translate "Opslaan en terug naar factuur" %}{% else %}{% translate "Opslaan" %}{% endif %}<span class="spinner"></span></button>
         </div>
+        {% endif %}
     </div>
+    {% comment %}A viewer reads a customer, never changes one (issue #74).{% endcomment %}
+    {% if viewer %}{% blocktranslate with name=main_device_name asvar on_main %}Wijzigen doe je op je hoofdapparaat, {{ name }}.{% endblocktranslate %}{% include "devices/_on_main_device.html" with text=on_main %}<fieldset disabled style="display:contents">{% endif %}
 
     {% form_errors form formset %}
     {% if back_to %}
@@ -118,5 +122,6 @@
         </aside>
         {% endif %}
     </div>
+{% if viewer %}</fieldset>{% endif %}
 </form>
 {% endblock %}

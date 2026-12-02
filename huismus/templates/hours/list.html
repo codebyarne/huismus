@@ -10,7 +10,9 @@
     </div>
 </div>
 
-{% if has_customers %}
+{% if viewer %}
+{% comment %}Adding hours on a viewer comes with step 5 of issue #74.{% endcomment %}
+{% elif has_customers %}
 {% comment %}The quick form (design: richting A, huismus-intern/besluiten.md,
 2026-11-27). A plain POST to this page, with the filters in its address.
 "Nieuw › Uren" links to #uren-toevoegen, which puts the focus on it.{% endcomment %}
@@ -34,7 +36,7 @@ stay in view below.{% endcomment %}
         {% include "core/_empty_art.html" %}
         <h2>{% translate "Voeg eerst een klant toe." %}</h2>
         <p>{% translate "Uren schrijf je altijd op een klant." %}</p>
-        <div class="row"><a class="btn btn-primary" href="{% url 'contacts:create' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Klant toevoegen" %}</a></div>
+        <div class="row">{% if not viewer %}<a class="btn btn-primary" href="{% url 'contacts:create' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Klant toevoegen" %}</a>{% endif %}</div>
     </div>
 </section>
 {% endif %}

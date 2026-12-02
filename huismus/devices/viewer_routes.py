@@ -1,0 +1,226 @@
+# SPDX-FileCopyrightText: 2026 Huismus contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""What a viewer may do, per address (issue #74, step 4; product-owner
+agent 2026-12-01: "op de meekijker staat geen knop die iets bestaands
+verandert").
+
+Every address of the app is in exactly one of these three sets, by its
+name as in docs/design/schermen.toml. tests/devices/test_viewer.py fails on
+an address that is in none: a new part of Huismus is put here on purpose,
+never left open by accident (as issue #143 showed).
+
+- OWN: this installation's own: signing in, the language, linking and
+  unlinking, updates and the password. GET and POST.
+- READ: reading the copy: GET only; a POST is refused.
+- MAIN_ONLY: changes the administration, or makes no sense on a copy:
+  refused, also as GET, with "Dit doe je op je hoofdapparaat".
+
+Step 5 moves what a viewer adds on the road (an expense, hours, a
+customer, a quote, an invoice) from MAIN_ONLY to its own list.
+"""
+
+OWN = frozenset(
+    {
+        "login",
+        "logout",
+        "set_language",
+        "/favicon.ico",
+        "media",
+        "pwa_manifest",
+        "pwa_service_worker",
+        "pwa_offline",
+        "help:index",
+        "help:page",
+        "feedback",
+        "feedback_quick",
+        "updated_seen",
+        "business:updates",
+        "business:updates_check",
+        "business:updates_install",
+        "business:password",
+        "business:appearance",
+        # Linking again after Dropbox or WebDAV refused (as H11, on a viewer).
+        "business:backups_dropbox",
+        "business:backups_webdav",
+        "devices:pair",
+        "devices:pair_code",
+        "devices:pair_fetch",
+        "devices:unlinked",
+        "devices:relink",
+        "devices:unlink_self",
+    }
+)
+
+READ = frozenset(
+    {
+        "home",
+        "business:overview",
+        "contacts:list",
+        "contacts:edit",
+        "documents:list",
+        "documents:edit",
+        "documents:pdf",
+        "documents:pdf_embed",
+        "documents:pdf_page",
+        "documents:pdf_preview",
+        "documents:preview",
+        "documents:e_invoice",
+        "documents:original_pdf",
+        "documents:original_pdf_embed",
+        "documents:article_list",
+        "documents:recurring_list",
+        "documents:recurring_detail",
+        "quotes:list",
+        "quotes:edit",
+        "quotes:pdf_page",
+        "quotes:pdf_preview",
+        "quotes:preview",
+        "expenses:list",
+        "expenses:edit",
+        "expenses:tray",
+        "expenses:category_list",
+        "/uitgaven/jaaroverzicht/",
+        "/uitgaven/jaaroverzicht/csv/",
+        "hours:list",
+        "hours:edit",
+        "mileage:list",
+        "mileage:edit",
+        "reports:index",
+        "reports:icp",
+        "reports:icp_csv",
+        "reports:profit_and_loss",
+        "reports:profit_and_loss_csv",
+        "reports:profit_and_loss_pdf",
+        "reports:vat_return",
+        "reports:vat_return_csv",
+        "reports:year_overview",
+        "reports:year_overview_csv",
+    }
+)
+
+MAIN_ONLY = frozenset(
+    {
+        "mcp",
+        "onboarding",
+        "onboarding_done",
+        "onboarding_start",
+        "sample_data_clear",
+        "sample_data_fill",
+        "bank:account",
+        "bank:book",
+        "bank:confirm",
+        "bank:private",
+        "bank:restore",
+        "bank:skip",
+        "bank:skipped",
+        "bank:statement",
+        "bank:undo",
+        "imports:cancel",
+        "imports:commit",
+        "imports:template",
+        "imports:upload",
+        "imports:upload_other",
+        "business:assistants",
+        "business:backups",
+        "business:backups_code",
+        "business:backups_folder",
+        "business:backups_restore",
+        "business:backups_unlink",
+        "business:export",
+        "business:export_zip",
+        "business:receipt_reading",
+        "business:receipts_folder",
+        "business:test_mail",
+        "business:topic",
+        "contacts:archive_toggle",
+        "contacts:create",
+        "documents:article_delete",
+        "documents:article_edit",
+        "documents:copy",
+        "documents:create",
+        "documents:credit_note_create",
+        "documents:delete",
+        "documents:issue",
+        "documents:mail",
+        "documents:payment_create",
+        "documents:pdf_preview_new",
+        "documents:preview_new",
+        "documents:recurring_start",
+        "documents:recurring_stop",
+        "documents:reminder",
+        "documents:reopen",
+        "documents:reopen_undo",
+        "quotes:accept",
+        "quotes:convert",
+        "quotes:copy",
+        "quotes:create",
+        "quotes:decline",
+        "quotes:delete",
+        "quotes:expire",
+        "quotes:mail",
+        "quotes:pdf_preview_new",
+        "quotes:preview_new",
+        "quotes:send",
+        "expenses:category_delete",
+        "expenses:category_edit",
+        "expenses:category_move",
+        "expenses:category_order",
+        "expenses:create",
+        "expenses:delete",
+        "expenses:new_receipts_notice",
+        "expenses:photo",
+        "expenses:photo_upload",
+        "expenses:process",
+        "expenses:process_item",
+        "expenses:receipt_delete",
+        "expenses:receipt_upload",
+        "expenses:tray_attach",
+        "expenses:tray_attach_undo",
+        "expenses:tray_delete",
+        "hours:delete",
+        "hours:invoice",
+        "mileage:delete",
+        "reports:vat_return_file",
+        "reports:vat_return_undo",
+        "devices:index",
+        "devices:add",
+        "devices:add_code",
+        "devices:first_copy",
+        "devices:link_code",
+        "devices:link_status",
+        "devices:this",
+        "devices:turn_off",
+        "devices:device",
+        "devices:unlink",
+    }
+)
+
+# Before the first copy is in (K04), and once unlinked (K08): only these.
+WHILE_LINKING = frozenset(
+    {
+        "login",
+        "logout",
+        "set_language",
+        "/favicon.ico",
+        "media",
+        "pwa_manifest",
+        "pwa_service_worker",
+        "pwa_offline",
+        "help:index",
+        "help:page",
+        "business:updates",
+        "business:updates_check",
+        "business:updates_install",
+        "devices:pair_fetch",
+        "devices:unlinked",
+        "devices:relink",
+    }
+)
+
+
+def route_name(match) -> str:
+    """A route's name as schermen.toml has it: "namespace:name", or its
+    path for an address without a name."""
+    if match.url_name:
+        return match.view_name
+    return "/" + match.route

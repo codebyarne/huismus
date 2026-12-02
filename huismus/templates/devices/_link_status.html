@@ -1,0 +1,8 @@
+{% load i18n %}
+{% comment %}Under the link code (design H06): with JS htmx asks every few seconds whether the device claimed it, and goes to Apparaten when it did (HX-Redirect); without JS the link asks once.{% endcomment %}
+<div class="hint-banner is-info" id="koppel-stand"{% if not expired %} hx-get="{% url 'devices:link_status' %}" hx-target="this" hx-swap="outerHTML" hx-trigger="every 4s"{% endif %}>
+    <svg class="i" aria-hidden="true"><use href="#clock"></use></svg>
+    <span>{% if expired %}{% translate "Deze code is verlopen." %}{% else %}{% translate "Wacht op je andere apparaat…" %}{% endif %}</span>
+    <span class="spacer"></span>
+    {% if not expired %}<a href="{% url 'devices:link_status' %}" hx-boost="false">{% translate "Kijk of hij gekoppeld is" %} →</a>{% endif %}
+</div>

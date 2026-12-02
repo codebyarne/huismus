@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% comment %}Linking as a viewer and "ontkoppeld" (design K01, K02, K04, K08): one page without the menu, as there is nothing else to do there yet.{% endcomment %}
+{% block body %}
+<body hx-boost="true" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+{% include "icons.svg" %}
+<div class="standalone">
+    <main class="content content-narrow main-content">
+        {% block content %}{% endblock %}
+    </main>
+</div>
+{% include "core/_toasts.html" %}
+</body>
+{% endblock %}

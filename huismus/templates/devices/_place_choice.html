@@ -1,0 +1,19 @@
+{% load i18n %}
+{% comment %}Where the copy is: Dropbox, WebDAV or a folder, as equal rows (design H03, K01). The path only counts with Map; without JS it is always there. In Docker the folder below /backups, without "Kiezen…" (that button only shows in the app's own window, core/app.js).{% endcomment %}
+<fieldset style="border:0;padding:0;margin:0" id="plek"{% if error %} aria-describedby="plek-fout"{% endif %}>
+    <legend class="label" style="padding:0;margin-bottom:var(--s-2)">{{ legend }}</legend>
+    <div class="stack folder-choices" style="gap:var(--s-2)">
+        <label class="file-item"><span class="f-icon"><input type="radio" name="place" value="dropbox"{% if chosen == "dropbox" %} checked{% endif %}></span><span><span class="f-name">Dropbox</span><span class="f-meta">{% if cloud.service == "dropbox" %}{% translate "Al gekoppeld voor je back-ups · map Apps › Huismus › Apparaten" %}{% else %}{% translate "Map Apps › Huismus › Apparaten" %}{% endif %}</span></span></label>
+        <label class="file-item"><span class="f-icon"><input type="radio" name="place" value="webdav"{% if chosen == "webdav" %} checked{% endif %}></span><span><span class="f-name">WebDAV</span><span class="f-meta">{% if cloud.service == "webdav" %}{% translate "Al gekoppeld voor je back-ups" %}{% else %}Nextcloud, kDrive, Koofr, Hetzner Storage Box, pCloud …{% endif %}</span></span></label>
+        <label class="file-item"><span class="f-icon"><input type="radio" name="place" value="folder"{% if chosen == "folder" %} checked{% endif %}></span><span><span class="f-name">{% translate "Map" %}</span><span class="f-meta">{% translate "Een map die een ander programma met je cloud synchroniseert" %}</span></span></label>
+    </div>
+</fieldset>
+<div class="field">
+    <label class="label" for="other_path">{% translate "Pad naar de map" %}</label>
+    <div class="row" style="gap:var(--s-2)">
+        <input class="input mono" type="text" id="other_path" name="other_path" value="{{ other_path }}" autocomplete="off" spellcheck="false"{% if error %} aria-invalid="true" aria-describedby="plek-fout"{% endif %}>
+        <button type="button" class="btn btn-secondary" data-choose-folder hidden>{% translate "Kiezen…" %}</button>
+    </div>
+    {% if error %}<p class="error" id="plek-fout"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg>{{ error }}</p>{% endif %}
+    <p class="help">{% if desktop %}{% translate "Alleen bij Map: een map die je cloud-programma synchroniseert, zoals iCloud Drive, OneDrive of Google Drive." %}{% else %}{% blocktranslate with folder=docker_folder %}Huismus in Docker ziet alleen mappen die je eraan koppelt. Gebruik een map op dezelfde schijf als je back-ups, bijvoorbeeld {{ folder }}.{% endblocktranslate %}{% endif %} <a href="{{ help_url }}">{% translate "Zo werkt het" %} →</a></p>
+</div>

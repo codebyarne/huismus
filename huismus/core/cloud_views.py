@@ -48,7 +48,11 @@ def webdav_error(reason: str) -> str:
 
 def _after_linking(request):
     """The recovery code first, the first time; otherwise the first upload
-    now, as when choosing a folder."""
+    now, as when choosing a folder. Linked for Apparaten (issue #74): back
+    to that step, which asks for the code itself (devices.views)."""
+    next_step = request.session.pop("after_cloud_link", None)
+    if next_step in ("devices:add_code", "devices:pair_code"):
+        return redirect(next_step)
     if not cloud_backups.is_ready():
         return redirect("business:backups_code")
     _upload_now(request)
