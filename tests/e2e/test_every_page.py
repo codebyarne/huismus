@@ -282,6 +282,9 @@ def _data_texts():
 
     texts += BankTransaction.objects.values_list("description", flat=True)
     texts += BankTransaction.objects.values_list("counterparty_name", flat=True)
+    # The folder of the copy for other devices has one name in every
+    # language (issue #74, huismus/devices/store.py): a path, not UI text.
+    texts += ["Apps › Huismus › Apparaten", "/backups/Apparaten"]
     # Never a snippet the page must not show: a description "None" would
     # otherwise hide a leaked None everywhere.
     return [text for text in texts if text and text not in NEVER_VISIBLE]

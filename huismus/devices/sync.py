@@ -128,6 +128,8 @@ def turn_on(place: str, folder: str = "") -> None:
         identity=state.identity or copy.new_identity(),
         first_done=False,
         fingerprint="",
+        db_sha256="",
+        files={},
         progress=[],
         last_failure="",
         failure_reason="",
@@ -183,7 +185,8 @@ def _main_round(store, state, recovery_code: str, *, force: bool) -> bool:
         .exclude(unlinked_at=None)
         .values_list("letter", flat=True)
     )
-    previous = _previous(store, state, recovery_code)
+    # Our last copy gone from the store (removed by hand): write it again.
+    complete = state.seq in copy.copies(store) if state.seq else False
     try:
         written = copy.write(
             store,
@@ -194,8 +197,8 @@ def _main_round(store, state, recovery_code: str, *, force: bool) -> bool:
             main_name=main_name(),
             unlinked=unlinked,
             progress=progress,
-            previous_db_sha256=previous.db_sha256 if previous else "",
-            previous_files=previous.files if previous else None,
+            previous_db_sha256=state.db_sha256 if complete else "",
+            previous_files=state.files if complete else None,
         )
     except copy.Taken:
         # Another device wrote this number first: the next round sees whose.
@@ -208,6 +211,8 @@ def _main_round(store, state, recovery_code: str, *, force: bool) -> bool:
     device_state.update(
         seq=seq,
         copy_at=written.manifest.written_at,
+        db_sha256=written.db_sha256,
+        files=written.manifest.files,
         fingerprint=now_print,
         last_success=now,
         first_done=True,
@@ -219,17 +224,6 @@ def _main_round(store, state, recovery_code: str, *, force: bool) -> bool:
         # The copy is there; an old one more is no reason for red.
         logger.warning("Oude kopieën opruimen mislukt: %s", error)
     return True
-
-
-def _previous(store, state, recovery_code):
-    """The manifest of our own last copy, to see whether anything changed."""
-    if not state.seq:
-        return None
-    try:
-        manifest = copy.read_manifest(store, state.seq, recovery_code)
-    except (copy.Missing, copy.CopyError):
-        return None
-    return manifest if manifest.installation == state.installation else None
 
 
 def _moved(store, state, recovery_code: str) -> bool:
