@@ -236,11 +236,11 @@ def commit(request):
     return render(
         request,
         "imports/committed.html",
-        {"run": run, **_report_context(run), **_new_counts_text(run.report)},
+        {"run": run, **_report_context(run), **new_counts_text(run.report)},
     )
 
 
-def _new_counts_text(report):
+def new_counts_text(report):
     """The four parts of the sentence on the done page, as text: each
     count needs its own singular and plural ("1 factuur", "80 facturen"),
     which one blocktranslate around the whole sentence can't do."""

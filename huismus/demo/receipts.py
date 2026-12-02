@@ -37,13 +37,16 @@ def _page(lines: list[str], width: int = 600, height: int = 900) -> Image.Image:
     return page
 
 
-def _photo(lines: list[str], fmt: str) -> bytes:
+def receipt_photo(lines: list[str], fmt: str) -> bytes:
+    """A made-up receipt as a photo in fmt (JPEG, PNG, ...): the lines of
+    text on a white page. For the demo and for tests."""
     buffer = io.BytesIO()
     _page(lines).save(buffer, format=fmt)
     return buffer.getvalue()
 
 
-def _pdf(pages: list[list[str]]) -> bytes:
+def receipt_pdf(pages: list[list[str]]) -> bytes:
+    """A made-up receipt as a PDF, a page per list of lines."""
     images = [_page(lines) for lines in pages]
     buffer = io.BytesIO()
     images[0].save(buffer, format="PDF", save_all=True, append_images=images[1:])
@@ -67,7 +70,7 @@ def add_receipts() -> None:
     if "Bouwmarkt Noord" in to_check:
         _attach(
             "IMG_2041.png",
-            _photo(
+            receipt_photo(
                 [
                     "BOUWMARKT NOORD",
                     "Voorbeeldweg 3, Amsterdam",
@@ -87,7 +90,7 @@ def add_receipts() -> None:
     if "NS" in to_check:
         _attach(
             "ns-reisoverzicht.pdf",
-            _pdf(
+            receipt_pdf(
                 [
                     [
                         "NS reisoverzicht",
@@ -111,14 +114,14 @@ def add_receipts() -> None:
     now = timezone.now()
     tray = _attach(
         "IMG_2050.jpg",
-        _photo(
+        receipt_photo(
             ["KANTOORWINKEL", "", "Printpapier A4        7,49", "", "TOTAAL                7,49"],
             "JPEG",
         ),
     )
     left = _attach(
         "bon-zonder-totaal.pdf",
-        _pdf([["CAFE DE HOEK", "", "Koffie 2x             6,40"]]),
+        receipt_pdf([["CAFE DE HOEK", "", "Koffie 2x             6,40"]]),
         read_at=now,
         read_by="Mistral",
         read_reason=reading.NO_TOTAL,
