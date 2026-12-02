@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 00:31+0100\n"
+"POT-Creation-Date: 2026-12-02 01:22+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -2984,34 +2984,26 @@ msgid ""
 msgstr ""
 
 #, python-format
-msgid "Zonder letter · volgende factuur %(invoice)s · offerte %(quote)s"
+msgid "volgende factuur %(number)s"
 msgstr ""
 
 #, python-format
-msgid "Zonder letter · volgende factuur %(invoice)s"
+msgid "volgende offerte %(number)s"
+msgstr ""
+
+#, python-format
+msgid "laatste factuur %(number)s"
+msgstr ""
+
+#, python-format
+msgid "laatste offerte %(number)s"
+msgstr ""
+
+#, python-format
+msgid "offerte %(number)s"
 msgstr ""
 
 msgid "Zonder letter"
-msgstr ""
-
-#, python-format
-msgid "Volgende factuur %(invoice)s · offerte %(quote)s"
-msgstr ""
-
-#, python-format
-msgid "Volgende factuur %(invoice)s"
-msgstr ""
-
-#, python-format
-msgid "Laatste factuur %(invoice)s · offerte %(quote)s"
-msgstr ""
-
-#, python-format
-msgid "Laatste factuur %(invoice)s"
-msgstr ""
-
-#, python-format
-msgid "Laatste offerte %(quote)s"
 msgstr ""
 
 msgid "Nog geen nummers"
@@ -4700,6 +4692,9 @@ msgstr ""
 msgid ""
 "%(label)s regel %(line)s wijkt af in %(fields)s. Huismus neemt hier de "
 "regels uit de UBL."
+msgstr ""
+
+msgid "Importeren doe je op je hoofdapparaat."
 msgstr ""
 
 msgid "Kies eerst een of meer bestanden."

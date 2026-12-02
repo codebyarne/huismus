@@ -25,6 +25,8 @@ from huismus.business.models import Settings
 from huismus.contacts.models import Contact, ContactPerson
 from huismus.core.models import Attachment
 from huismus.core.templatetags.money import euros
+from huismus.devices.identity import this_device_letter
+from huismus.devices.models import MAIN_LETTER
 from huismus.documents.models import Document, DocumentLine, NumberSequence, Payment
 from huismus.documents.numbering import MAIN_SERIES, ensure_sequence_row, parse_number
 from huismus.documents.snapshots import contact_snapshot, imported_business_snapshot
@@ -564,6 +566,20 @@ def import_quotes(parsed_quotes, *, commit: bool) -> QuoteImportReport:
     return report
 
 
+class ImportOnLinkedDevice(Exception):
+    """An import on a device other than the main device (issue #74)."""
+
+
+def ensure_main_device() -> None:
+    """Importing is the main device's (issue #74): imported numbers have no
+    device letter and continue the main device's series, which only the
+    main device draws from (hard rule 3). The import page refuses it on a
+    linked device (imports.views); this is the hard check under it, for
+    every way in (the page, the command, a dry run from before)."""
+    if this_device_letter() != MAIN_LETTER:
+        raise ImportOnLinkedDevice("Importing is done on the main device.")
+
+
 def continue_numbering(
     kind: str, number_format: str, imported_numbers, settings: Settings, *, label: str
 ) -> str:
@@ -577,6 +593,7 @@ def continue_numbering(
     Shared by import_sales_invoices() and import_quotes(); `kind`
     matches documents.models.SEQUENCE_KIND_CHOICES ("invoice"/"quote").
     """
+    ensure_main_device()
     if not imported_numbers:
         return ""
 
@@ -597,8 +614,8 @@ def continue_numbering(
         # otherwise race get_or_create()'s own SELECT-then-INSERT into a
         # SQLite "database table is locked" error that DATABASES.OPTIONS
         # .timeout never retries. See huismus/documents/numbering.py's docstring.
-        # The main device's series: importing is something the main device
-        # does (issue #74), and imported numbers have no device letter.
+        # The main device's series: ensure_main_device() above made sure
+        # this is the main device, and imported numbers have no letter.
         ensure_sequence_row(kind, year, series=MAIN_SERIES)
         NumberSequence.objects.filter(
             series=MAIN_SERIES, kind=kind, year=year, last_value__lt=seq

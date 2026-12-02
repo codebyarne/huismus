@@ -21,7 +21,13 @@ from huismus.business.models import Settings
 from . import csv_pipeline
 from .archive import keep_originals, keep_rows
 from .columns import COLUMNS, check_columns
-from .commit import import_contacts, import_expenses, import_quotes, import_sales_invoices
+from .commit import (
+    ensure_main_device,
+    import_contacts,
+    import_expenses,
+    import_quotes,
+    import_sales_invoices,
+)
 from .contacts import parse_contacts
 from .counting import COUNTED_SECTIONS, check_count, section
 from .csv_tables import is_complete
@@ -379,6 +385,7 @@ def _run_import(exports: list[Export], *, commit: bool, settings_values=None) ->
     same transaction — so numbering continues in the format they set, and
     a dry run rolls them back like everything else. PROPOSED for the
     export's own proposal, None to leave Settings alone (the CLI)."""
+    ensure_main_device()
     parsed = parse_exports(exports)
     proposal = propose_settings(exports, parsed.invoices, parsed.quotes)
     notes = parsed.notes

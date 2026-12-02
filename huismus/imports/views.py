@@ -13,6 +13,8 @@ from django.utils.translation import gettext_lazy as _
 from huismus.business.models import Settings
 from huismus.core import help
 from huismus.core.export_format import LANGUAGES
+from huismus.devices.identity import this_device_letter
+from huismus.devices.models import MAIN_LETTER
 
 from . import csv_template, staging
 from .csv_parse import SOURCE as CSV
@@ -80,6 +82,16 @@ def _report_context(run):
     }
 
 
+def _on_a_linked_device(request):
+    """Importing is the main device's (issue #74; imports.commit.
+    ensure_main_device() is the hard check under this). A redirect to the
+    overview with the reason, or None on the main device."""
+    if this_device_letter() == MAIN_LETTER:
+        return None
+    messages.error(request, _("Importeren doe je op je hoofdapparaat."))
+    return redirect("home")
+
+
 def _upload_page(request, tab):
     return render(
         request,
@@ -120,6 +132,9 @@ def upload(request, tab=MONEYBIRD_TAB):
     2. Commit (see commit() below): imports exactly those staged files, so
        the user doesn't choose them again.
     """
+    refused = _on_a_linked_device(request)
+    if refused:
+        return refused
     if request.method != "POST":
         return _upload_page(request, tab)
     uploads = request.FILES.getlist("files")
@@ -196,6 +211,9 @@ def commit(request):
     them. An unknown or expired token imports nothing."""
     if request.method != "POST":
         return redirect("imports:upload")
+    refused = _on_a_linked_device(request)
+    if refused:
+        return refused
     token = request.POST.get("token")
     directory = staging.staged_path(token)
     if directory is None:
