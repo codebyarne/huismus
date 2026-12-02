@@ -144,6 +144,14 @@ def test_the_rate_of_the_road_is_right_to_the_cent_with_and_without_the_kor(data
     assert (entry.rate_cents, entry.amount_cents) == (8751, 2888)
 
 
+def test_a_rate_that_is_no_number_waits_instead_of_failing(data_dir):
+    customer = Contact.objects.create(company_name="Café De Zwaluw")
+
+    row = intake.take_in(_hours_item({"id": customer.pk, "name": "x"}, rate_cents="veel"))
+
+    assert (row.state, row.reason) == (RoadItem.WAITING, intake.FORM)
+
+
 def test_an_archived_customer_still_takes_the_hours(data_dir):
     customer = Contact.objects.create(company_name="Café De Zwaluw", archived=True)
 
