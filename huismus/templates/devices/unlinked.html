@@ -28,8 +28,7 @@
 <p class="hint-banner" id="in-cloud" style="margin-bottom:var(--s-4)"><svg class="i" aria-hidden="true"><use href="#info"></use></svg><span>{% translate "Wat je hier deed, staat in je cloud. Je hoofdapparaat neemt het nog over." %}</span></p>
 {% endif %}
 {% comment %}Always a way on (product-owner agent 2026-12-02, 10): link again, or restore a backup and be an installation of its own.{% endcomment %}
-<div class="row" style="flex-wrap:wrap;gap:var(--s-2)">
-    <span class="spacer"></span>
+<div class="row" style="flex-wrap:wrap;gap:var(--s-2);justify-content:flex-end">
     {% if may_empty %}<a class="btn btn-secondary" href="{% url 'business:backups_restore' %}">{% translate "Een back-up terugzetten" %}</a>{% endif %}
     {% if may_empty %}<button type="button" class="btn btn-secondary" command="show-modal" commandfor="opnieuw">{% translate "Opnieuw koppelen" %}</button>{% endif %}
 </div>
