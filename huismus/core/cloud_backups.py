@@ -40,12 +40,12 @@ from pathlib import Path
 
 from defusedxml import ElementTree
 from django.conf import settings
-from django.db import connections
+from django.dispatch import Signal
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from pyrage import DecryptError, passphrase
 
-from . import maintenance, no_redirects
+from . import background, maintenance, no_redirects, status_files
 from .backup import CLOUD_FILE_PREFIX, BackupError, create_backup, sample_data_in_use
 from .private_files import write_owner_only
 
@@ -99,30 +99,14 @@ class CodeError(ValueError):
 
 
 @dataclass
-class Config:
+class Config(status_files.Attempts):
     service: str = ""  # DROPBOX or WEBDAV; "" when nothing is linked
     code_confirmed: bool = False  # the user saw and saved the code
     dropbox_refresh_token: str = ""
     webdav_url: str = ""
     webdav_username: str = ""
     webdav_password: str = ""
-    last_success: str = ""  # ISO timestamps, as in core.auto_backups
-    last_failure: str = ""
-    failure_reason: str = ""
     last_size: int = 0
-
-    @property
-    def last_success_at(self) -> datetime | None:
-        return datetime.fromisoformat(self.last_success) if self.last_success else None
-
-    @property
-    def last_failure_at(self) -> datetime | None:
-        return datetime.fromisoformat(self.last_failure) if self.last_failure else None
-
-    @property
-    def failed(self) -> bool:
-        failure, success = self.last_failure_at, self.last_success_at
-        return failure is not None and (success is None or failure > success)
 
     @property
     def service_label(self) -> str:
@@ -199,6 +183,11 @@ def _link(**fields) -> None:
         _save(config)
 
 
+# Sent once a service is unlinked: what else used that Dropbox or WebDAV
+# follows (expenses.inbox turns the receipts folder off there).
+unlinked = Signal()
+
+
 def unlink() -> None:
     """Forgets the service; what is in the cloud stays there. The code
     stays too (huismus-intern/besluiten.md, 2026-10-31)."""
@@ -212,6 +201,7 @@ def unlink() -> None:
             pass
     with _lock:
         _save(Config(code_confirmed=config.code_confirmed))
+    unlinked.send(sender=unlink)
 
 
 def is_linked() -> bool:
@@ -760,33 +750,25 @@ def upload_backup(now: datetime | None = None) -> RemoteFile | None:
         _upload_lock.release()
 
 
-def uploading() -> bool:
+def is_uploading() -> bool:
     """An upload is running: the nightly one, or the first after linking."""
     return _upload_lock.locked()
 
 
 def _start(work) -> None:
     """Runs work in its own thread; tests replace this to run it at once."""
-
-    def run():
-        try:
-            work()
-        finally:
-            # A thread's own database connections stay open otherwise.
-            connections.close_all()
-
-    threading.Thread(target=run, name="huismus-cloud-upload", daemon=True).start()
+    background.start(work, name="huismus-cloud-upload", logger=logger, failure="Upload mislukt")
 
 
 def upload_in_background() -> bool:
     """upload_backup, without making the page wait for it: after linking,
     a backup with receipts can take minutes to encrypt and send (besluit
     2026-11-01: "Ik heb de code bewaard" seemed to hang). True when an
-    upload is now running, this one or one that already was; uploading()
+    upload is now running, this one or one that already was; is_uploading()
     says when it is done, and load() how it went.
 
     The lock is taken here, not in the thread, so that the page that
-    follows already sees uploading(). A restore waits for it, as for the
+    follows already sees is_uploading(). A restore waits for it, as for the
     hourly one (core.auto_backups.run_if_due)."""
     if not is_ready() or sample_data_in_use():
         return False
@@ -889,7 +871,9 @@ def fetch(name: str, destination: Path) -> Path:
 
 
 def failure_sentence(config: Config) -> str:
-    """Why the last upload failed, for the overview and Back-ups."""
+    """Why the last upload failed, for the overview and Back-ups; "" when
+    there is nothing more to say than that it failed. The caller checks
+    config.failed first."""
     service = config.service_label
     if config.failure_reason == REFUSED:
         if config.service == WEBDAV:

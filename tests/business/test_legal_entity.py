@@ -11,7 +11,7 @@ from django.urls import reverse
 
 from huismus.business.legal_entity import suggestion
 from huismus.business.models import Settings
-from huismus.core.profile import profile
+from huismus.overview.profile import profile
 
 
 @pytest.mark.parametrize(

@@ -191,7 +191,7 @@ def test_every_reason_has_a_sentence():
         ai_service.TIMEOUT_REASON,
         ai_service.ANSWER,
     ):
-        sentence = ai_service.failure_sentence(reason, Config("mistral", "u", "m-1", "k"))
+        sentence = ai_service.reason_sentence(reason, Config("mistral", "u", "m-1", "k"))
         assert sentence and "%(" not in sentence
 
 

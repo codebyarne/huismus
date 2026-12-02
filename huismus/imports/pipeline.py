@@ -1,15 +1,15 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Ties detect/parse/commit together into one Moneybird import run — the
-shared logic behind `manage.py import_moneybird` and, later (M5 step 7),
-the web upload page. SPEC.md section 7's pipeline: parse, link, validate,
+shared logic behind `manage.py import_moneybird` and the import page
+(imports.views). SPEC.md section 7's pipeline: parse, link, validate,
 dry-run report by default, commit.
 """
 
-import hashlib
 from dataclasses import dataclass, field
 from io import BytesIO
 from pathlib import Path, PurePosixPath
+from typing import Literal
 
 import openpyxl
 from django.db import transaction
@@ -17,9 +17,9 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_noop, ngettext
 
 from huismus.business.models import Settings
+from huismus.imports.own_format import pipeline as own_format
+from huismus.imports.own_format.tables import is_complete
 
-from . import csv_pipeline
-from .archive import keep_originals, keep_rows
 from .columns import COLUMNS, check_columns
 from .commit import (
     ensure_main_device,
@@ -29,16 +29,16 @@ from .commit import (
     import_sales_invoices,
 )
 from .contacts import parse_contacts
-from .counting import COUNTED_SECTIONS, check_count, section
-from .csv_tables import is_complete
+from .counting import section
 from .detect import FileKind, detect_workbook, unknown_sheets
 from .expenses import parse_expenses, receipts_by_external_id
 from .invoices import parse_sales_invoices, pdfs_by_external_id
 from .models import ImportRun
 from .quotes import parse_quotes
 from .report_check import check_reports
+from .runs import finish_run
 from .settings_proposal import propose_settings
-from .sources import Export, ImportSourceError, read_exports, read_uploaded_exports
+from .sources import Export, ImportSourceError, read_exports
 from .ubl import UblCheck, apply_ubl
 from .xlsx_utils import to_str
 
@@ -87,25 +87,24 @@ def _in_archive(name: str) -> bool:
 # itself (imports.settings_proposal) — for the dry run, whose rollback
 # undoes it, so its report shows what the import does with them.
 PROPOSED = "proposed"
+# What _run_import() saves in Settings first: None (nothing, the CLI),
+# PROPOSED, or the fields the user chose on the page.
+SettingsValues = dict[str, object] | Literal["proposed"] | None
 
 
-def run_moneybird_import(source: Path, *, commit: bool, settings_values=None) -> ImportRun:
-    """`source`: a path on disk, per manage.py import_moneybird's CLI
-    contract. `settings_values`: see _run_import()."""
-    return _run_import(read_exports(source), commit=commit, settings_values=settings_values)
-
-
-def run_import(source: Path, *, commit: bool, settings_values=None) -> ImportRun:
+def run_import(source: Path, *, commit: bool, settings_values: SettingsValues = None) -> ImportRun:
     """An import of whatever `source` holds: a Moneybird export, or files in
-    Huismus's own format (imports.csv_pipeline), told apart by what is in
-    them. `settings_values` only counts for Moneybird."""
+    Huismus's own format (imports.own_format.pipeline), told apart by what is in
+    them. `settings_values` only counts for Moneybird: see _run_import()."""
     return run_import_of(read_exports(source), commit=commit, settings_values=settings_values)
 
 
-def run_import_of(exports: list[Export], *, commit: bool, settings_values=None) -> ImportRun:
+def run_import_of(
+    exports: list[Export], *, commit: bool, settings_values: SettingsValues = None
+) -> ImportRun:
     """run_import() for exports that were read already."""
-    if source_of(exports) == csv_pipeline.SOURCE:
-        return csv_pipeline.run_csv_import(exports, commit=commit)
+    if source_of(exports) == own_format.SOURCE:
+        return own_format.run_csv_import(exports, commit=commit)
     return _run_import(exports, commit=commit, settings_values=settings_values)
 
 
@@ -127,7 +126,7 @@ def source_of(exports: list[Export]) -> str:
     )
     if not moneybird:
         # No sheet of Moneybird among the files, but CSV files: our format.
-        return csv_pipeline.SOURCE if csvs else SOURCE
+        return own_format.SOURCE if csvs else SOURCE
     if any(is_complete(name, content) for name, content in csvs):
         raise ImportSourceError(
             _(
@@ -136,13 +135,6 @@ def source_of(exports: list[Export]) -> str:
             )
         )
     return SOURCE
-
-
-def run_moneybird_import_from_uploads(uploads, *, commit: bool) -> ImportRun:
-    """`uploads`: files already in memory (the web upload page's
-    request.FILES.getlist(...)) rather than a path on disk — see
-    imports.sources.read_uploaded_exports()."""
-    return _run_import(read_uploaded_exports(uploads), commit=commit)
 
 
 @dataclass
@@ -380,7 +372,9 @@ def _combine(tagged_items, label: str, notes: list, *, key) -> list:
     return [item for _export_name, item in chosen.values()]
 
 
-def _run_import(exports: list[Export], *, commit: bool, settings_values=None) -> ImportRun:
+def _run_import(
+    exports: list[Export], *, commit: bool, settings_values: SettingsValues = None
+) -> ImportRun:
     """`settings_values`: Settings fields to save before importing, in the
     same transaction — so numbering continues in the format they set, and
     a dry run rolls them back like everything else. PROPOSED for the
@@ -390,22 +384,19 @@ def _run_import(exports: list[Export], *, commit: bool, settings_values=None) ->
     proposal = propose_settings(exports, parsed.invoices, parsed.quotes)
     notes = parsed.notes
 
-    # One shared transaction for the whole run, not one per sub-importer:
-    # import_contacts() and import_sales_invoices() each manage their own
-    # nested transaction.atomic(), but always called here with commit=True
-    # so neither one rolls back on its own — the contacts a dry run
-    # "imports" must still be visible (uncommitted, same transaction) to
-    # the invoice import's contact lookup right after, exactly as they
-    # would be on a real commit. Only this outer block's own rollback
-    # decision, made once at the end from the real `commit` flag, differs
-    # between a dry run and a commit.
+    # One shared transaction for the whole run: the contacts a dry run
+    # "imports" must be visible (uncommitted, same transaction) to the
+    # invoice import's contact lookup right after, exactly as they would
+    # be on a real commit. Only this block's rollback, decided once at the
+    # end from `commit`, differs between a dry run and a commit; files,
+    # which a rollback can't take back, are written only when committing.
     with transaction.atomic():
         if settings_values is not None:
             _save_settings(proposal.values if settings_values == PROPOSED else settings_values)
 
         contacts_report = None
         if parsed.has_contacts_file:
-            contacts_report = import_contacts(parsed.contacts, commit=True)
+            contacts_report = import_contacts(parsed.contacts)
         else:
             notes.append(
                 _("Er zat geen klantenbestand bij, dus Huismus importeert geen klanten.")
@@ -415,17 +406,9 @@ def _run_import(exports: list[Export], *, commit: bool, settings_values=None) ->
 
         invoices_report = None
         if parsed.has_invoices_file:
-            # commit=True (never self-rollback, see the block comment
-            # above) but write_attachments=commit (the *real* intent):
-            # unlike a DB write, a PDF Attachment's file is written to
-            # storage immediately, outside this transaction, and this
-            # outer block's rollback below can't undo that — found by
-            # review after the commit=True-everywhere change above made
-            # every dry run silently write real files to disk.
             invoices_report = import_sales_invoices(
                 parsed.invoices,
                 parsed.pdfs,
-                commit=True,
                 write_attachments=commit,
                 ubl_check=parsed.ubl,
             )
@@ -438,13 +421,12 @@ def _run_import(exports: list[Export], *, commit: bool, settings_values=None) ->
 
         quotes_report = None
         if parsed.quotes:
-            quotes_report = import_quotes(parsed.quotes, commit=True)
+            quotes_report = import_quotes(parsed.quotes)
 
         expenses_report = None
         if parsed.has_expenses_file:
-            # write_attachments=commit: same reason as the invoice PDFs.
             expenses_report = import_expenses(
-                parsed.expenses, parsed.receipts, commit=True, write_attachments=commit
+                parsed.expenses, parsed.receipts, write_attachments=commit
             )
         if parsed.has_recurring:
             # SPEC.md section 7: "Not exportable: periodic (recurring)
@@ -477,38 +459,7 @@ def _run_import(exports: list[Export], *, commit: bool, settings_values=None) ->
             report["sales_invoices"]["moneybird_reports"] = moneybird_reports
             report["sales_invoices"]["ubl"] = parsed.ubl.as_report()
 
-        for kind, name in COUNTED_SECTIONS:
-            check_count(report[name], _(kind))
-        # Keyed by export too: two exports can hold a file of the same name.
-        file_hashes = {
-            f"{export.name}/{name}": hashlib.sha256(content).hexdigest()
-            for export in exports
-            for name, content in export.files.items()
-        }
-
-        # Written unconditionally here, inside the same block: SPEC.md
-        # section 7 is explicit that a dry-run "leaves the database
-        # byte-identical" and writes "nothing" — that includes this audit
-        # row too, not just the imported Contact/Document rows, so the
-        # rollback below (when not committing) must undo it the same way.
-        run = ImportRun.objects.create(
-            source=SOURCE,
-            dry_run=not commit,
-            file_hashes=file_hashes,
-            report=report,
-            committed=commit,
-        )
-
-        if commit:
-            keep_rows(run, exports)
-            # Files, inside the transaction on purpose: if writing them
-            # fails, the import stops and nothing is saved, so the done
-            # page never says the export is kept when it isn't. Each file
-            # is named after its content, so one left behind by a later
-            # failure is the same file the next import keeps.
-            keep_originals(exports)
-        else:
-            transaction.set_rollback(True)
+        run = finish_run(exports, report, source=SOURCE, commit=commit, keep_sheet_rows=True)
 
     return run
 

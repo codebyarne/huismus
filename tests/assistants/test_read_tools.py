@@ -13,15 +13,15 @@ from django.utils import timezone
 
 from huismus.assistants.tools import BY_NAME
 from huismus.bank import reading
-from huismus.bank import views as bank_views
+from huismus.bank import to_do as bank_to_do
 from huismus.business import smtp
-from huismus.core.dashboard import outstanding_invoices
 from huismus.core.models import Attachment
-from huismus.core.todo import current_todo
 from huismus.documents.drafts import create_credit_note
 from huismus.documents.issuing import issue
 from huismus.documents.models import Document, DocumentLine
 from huismus.expenses.models import ExpenseCategory
+from huismus.overview.dashboard import outstanding_invoices
+from huismus.overview.todo import current_todo
 from huismus.reports.year_overview import compute_year_overview
 
 from ..bank.test_reading import _camt
@@ -152,7 +152,7 @@ def test_the_bank_as_its_page_shows_it(tool, business, customer):
     )
     data, _text, is_error = tool("list_bank")
     assert not is_error
-    to_do, unknown = bank_views.to_do_and_unknown()
+    to_do, unknown = bank_to_do.to_do_and_unknown()
     assert [line["id"] for line in data["to_do"]] == [item.line.pk for item in to_do]
     [waiting] = data["to_do"]
     assert waiting["proposal"]["number"] == likely.number
@@ -242,7 +242,7 @@ def test_a_draft_gives_a_preview(full, business, customer, monkeypatch):
         made.append(kwargs)
         return b"%PDF-1.7 voorbeeld"
 
-    monkeypatch.setattr("huismus.assistants.tools.render_pdf", render)
+    monkeypatch.setattr("huismus.assistants.tools.read.render_pdf", render)
     result, content = full("get_document_pdf", id=draft.pk)
     assert _pdf(content) == b"%PDF-1.7 voorbeeld"
     assert made == [{"preview": True}]

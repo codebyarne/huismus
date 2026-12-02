@@ -11,8 +11,8 @@ import pytest
 from django.core.files.base import ContentFile
 from playwright.sync_api import expect
 
-from huismus.core.demo_receipts import _photo
 from huismus.core.models import Attachment
+from huismus.demo.receipts import receipt_photo
 from huismus.expenses import inbox
 from huismus.expenses.lines import ExpenseLineInput, create_expense
 
@@ -28,7 +28,7 @@ def _expense(supplier, day, cents):
 
 
 def _in_tray(name):
-    content = _photo([name.upper(), "TOTAAL 7,49"], "JPEG")
+    content = receipt_photo([name.upper(), "TOTAAL 7,49"], "JPEG")
     return Attachment.objects.create(
         file=ContentFile(content, name=name),
         kind="receipt",

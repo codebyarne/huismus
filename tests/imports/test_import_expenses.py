@@ -10,19 +10,29 @@ from datetime import date
 from pathlib import Path
 
 import pytest
+from django.db import transaction
 
 from huismus.core.models import Attachment
 from huismus.expenses.models import Expense, ExpenseCategory
 from huismus.imports.commit import import_expenses
 from huismus.imports.expenses import ParsedExpense, ParsedExpenseLine, parse_expenses
 from huismus.imports.models import ImportRun
-from huismus.imports.pipeline import run_moneybird_import
+from huismus.imports.pipeline import run_import
 from huismus.imports.sources import ImportSourceError, read_files
 from huismus.ledger import rgs
 
 pytestmark = pytest.mark.django_db
 
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures" / "moneybird-example-data"
+
+
+def _rolled_back(importer, *args, **kwargs):
+    """A dry run as imports.pipeline does one: the importer in a
+    transaction that is rolled back, so only its report is left."""
+    with transaction.atomic():
+        report = importer(*args, **kwargs)
+        transaction.set_rollback(True)
+    return report
 
 
 @pytest.fixture(autouse=True)
@@ -47,7 +57,7 @@ def _expense(**overrides) -> ParsedExpense:
 
 
 def test_a_document_becomes_one_gross_expense_with_its_lines():
-    import_expenses([_expense()], {}, commit=True)
+    import_expenses([_expense()], {}, write_attachments=True)
 
     expense = Expense.objects.get()
     assert expense.date == date(2014, 5, 1)
@@ -74,7 +84,7 @@ def test_each_line_keeps_its_vat_rate_and_an_unknown_one_is_named():
         ]
     )
 
-    report = import_expenses([parsed], {}, commit=True)
+    report = import_expenses([parsed], {}, write_attachments=True)
 
     assert [line.vat_rate for line in Expense.objects.get().lines.all()] == ["21", ""]
     assert report.unknown_vat_rates == ["F-42 (Drukkerij Voorbeeld): 6% btw"]
@@ -85,7 +95,7 @@ def test_a_rate_without_a_name_is_named_too_and_no_rate_columns_is_no_message():
     without = ParsedExpenseLine("Geen kolommen", 500, "")
     parsed = _expense(lines=[with_number, without], stated_tax_cents=0, stated_total_cents=1000)
 
-    report = import_expenses([parsed], {}, commit=True)
+    report = import_expenses([parsed], {}, write_attachments=True)
 
     assert report.unknown_vat_rates == ["F-42 (Drukkerij Voorbeeld): 6%"]
 
@@ -97,7 +107,7 @@ def test_each_line_keeps_its_own_category_and_the_lines_add_up_to_what_was_paid(
         ParsedExpenseLine("Hosting", 400, "Software"),
     ]
 
-    import_expenses([_expense(lines=lines)], {}, commit=True)
+    import_expenses([_expense(lines=lines)], {}, write_attachments=True)
 
     expense = Expense.objects.get()
     assert [
@@ -112,7 +122,7 @@ def test_a_category_is_found_by_name_or_made_once():
     lines = [ParsedExpenseLine("a", 500, "Drukwerk"), ParsedExpenseLine("b", 500, "Software")]
 
     import_expenses(
-        [_expense(lines=lines), _expense(external_id="2", lines=lines)], {}, commit=True
+        [_expense(lines=lines), _expense(external_id="2", lines=lines)], {}, write_attachments=True
     )
 
     assert sorted(ExpenseCategory.objects.values_list("name", "sort_order")) == [
@@ -126,7 +136,9 @@ def test_a_category_is_found_by_name_or_made_once():
 
 
 def test_a_line_without_a_category_stays_without():
-    import_expenses([_expense(lines=[ParsedExpenseLine("a", 1000, "")])], {}, commit=True)
+    import_expenses(
+        [_expense(lines=[ParsedExpenseLine("a", 1000, "")])], {}, write_attachments=True
+    )
 
     assert Expense.objects.get().lines.get().category is None
 
@@ -134,27 +146,29 @@ def test_a_line_without_a_category_stays_without():
 def test_the_description_is_the_suppliers_reference():
     # The lines have their own descriptions now; the reference makes the
     # expense findable by the supplier's invoice number.
-    import_expenses([_expense()], {}, commit=True)
+    import_expenses([_expense()], {}, write_attachments=True)
 
     assert Expense.objects.get().description == "F-42"
 
 
 def test_a_document_without_lines_gets_one_line_with_the_total():
-    import_expenses([_expense(lines=[])], {}, commit=True)
+    import_expenses([_expense(lines=[])], {}, write_attachments=True)
 
     line = Expense.objects.get().lines.get()
     assert (line.description, line.amount_cents, line.category) == ("", 1210, None)
 
 
 def test_a_foreign_currency_gets_no_vat_info():
-    import_expenses([_expense(currency="GBP", stated_tax_cents=None)], {}, commit=True)
+    import_expenses([_expense(currency="GBP", stated_tax_cents=None)], {}, write_attachments=True)
 
     assert Expense.objects.get().vat_info_cents is None
 
 
 def test_every_status_becomes_an_expense():
     import_expenses(
-        [_expense(status="open"), _expense(external_id="2", status="late")], {}, commit=True
+        [_expense(status="open"), _expense(external_id="2", status="late")],
+        {},
+        write_attachments=True,
     )
 
     assert Expense.objects.count() == 2
@@ -163,7 +177,7 @@ def test_every_status_becomes_an_expense():
 def test_lines_that_dont_add_up_to_the_subtotal_are_reported_and_imported_as_stated():
     lines = [ParsedExpenseLine("Visitekaartjes", 999, "")]
 
-    report = import_expenses([_expense(lines=lines)], {}, commit=True)
+    report = import_expenses([_expense(lines=lines)], {}, write_attachments=True)
 
     assert report.discrepancies == [
         "Uitgave F-42 (Drukkerij Voorbeeld): subtotaal Moneybird € 10,00, Huismus € 9,99"
@@ -172,7 +186,7 @@ def test_lines_that_dont_add_up_to_the_subtotal_are_reported_and_imported_as_sta
 
 
 def test_subtotal_plus_vat_not_being_the_total_is_reported():
-    report = import_expenses([_expense(stated_total_cents=1211)], {}, commit=True)
+    report = import_expenses([_expense(stated_total_cents=1211)], {}, write_attachments=True)
 
     assert report.discrepancies == [
         "Uitgave F-42 (Drukkerij Voorbeeld): totaal Moneybird € 12,11, Huismus € 12,10"
@@ -186,7 +200,7 @@ def test_vat_is_not_recomputed_from_the_lines():
     # information only under the KOR, so recomputing it would only add
     # false discrepancies (huismus-intern/besluiten.md).
     report = import_expenses(
-        [_expense(stated_tax_cents=211, stated_total_cents=1211)], {}, commit=True
+        [_expense(stated_tax_cents=211, stated_total_cents=1211)], {}, write_attachments=True
     )
 
     assert report.discrepancies == []
@@ -195,7 +209,7 @@ def test_vat_is_not_recomputed_from_the_lines():
 def test_receipts_are_attached_on_a_commit():
     receipts = {"1": [("factuur.pdf", b"%PDF-1.4 bon"), ("foto.jpg", b"jpeg")]}
 
-    import_expenses([_expense()], receipts, commit=True)
+    import_expenses([_expense()], receipts, write_attachments=True)
 
     attachments = Attachment.objects.filter(expense=Expense.objects.get()).order_by("pk")
     assert [(a.filename, a.kind, a.source) for a in attachments] == [
@@ -207,7 +221,7 @@ def test_receipts_are_attached_on_a_commit():
 
 
 def test_a_document_without_a_receipt_is_reported_and_imported():
-    report = import_expenses([_expense()], {}, commit=True)
+    report = import_expenses([_expense()], {}, write_attachments=True)
 
     assert report.missing_receipts == ["F-42 (Drukkerij Voorbeeld)"]
     assert Expense.objects.count() == 1
@@ -215,9 +229,9 @@ def test_a_document_without_a_receipt_is_reported_and_imported():
 
 def test_importing_again_changes_nothing():
     receipts = {"1": [("factuur.pdf", b"%PDF-1.4 bon")]}
-    import_expenses([_expense()], receipts, commit=True)
+    import_expenses([_expense()], receipts, write_attachments=True)
 
-    report = import_expenses([_expense(stated_total_cents=9999)], receipts, commit=True)
+    report = import_expenses([_expense(stated_total_cents=9999)], receipts, write_attachments=True)
 
     assert (report.new, report.unchanged) == (0, 1)
     assert Expense.objects.get().amount_cents == 1210
@@ -227,7 +241,7 @@ def test_importing_again_changes_nothing():
 def test_receipts_are_not_written_without_write_attachments(tmp_path, settings):
     receipts = {"1": [("factuur.pdf", b"%PDF-1.4 bon")]}
 
-    import_expenses([_expense()], receipts, commit=True, write_attachments=False)
+    import_expenses([_expense()], receipts, write_attachments=False)
 
     assert Attachment.objects.count() == 0
     assert not (tmp_path / "media").exists()
@@ -241,7 +255,7 @@ def test_a_year_export_imports_every_expense_with_its_receipt_to_the_cent(year, 
     files = read_files(FIXTURES / f"lindeboom_communicatie_{year}")
     parsed = parse_expenses(files["documents/inkoop.xlsx"], files["documents_details/inkoop.xlsx"])
 
-    run = run_moneybird_import(FIXTURES / f"lindeboom_communicatie_{year}.zip", commit=True)
+    run = run_import(FIXTURES / f"lindeboom_communicatie_{year}.zip", commit=True)
 
     report = run.report["expenses"]
     assert (report["new"], report["discrepancies"], report["missing_receipts"]) == (count, [], [])
@@ -253,7 +267,7 @@ def test_a_year_export_imports_every_expense_with_its_receipt_to_the_cent(year, 
 
 
 def test_a_known_expense_from_the_2014_export():
-    run_moneybird_import(FIXTURES / "lindeboom_communicatie_2014.zip", commit=True)
+    run_import(FIXTURES / "lindeboom_communicatie_2014.zip", commit=True)
 
     expense = Expense.objects.get(external_id="145604905446409463")
     assert expense.date == date(2014, 12, 16)
@@ -275,10 +289,10 @@ def test_both_years_together_and_again_change_nothing_the_second_time(tmp_path):
         (tmp_path / f"lindeboom_communicatie_{year}.zip").write_bytes(
             (FIXTURES / f"lindeboom_communicatie_{year}.zip").read_bytes()
         )
-    run_moneybird_import(tmp_path, commit=True)
+    run_import(tmp_path, commit=True)
     attachments = Attachment.objects.count()
 
-    second = run_moneybird_import(tmp_path, commit=True)
+    second = run_import(tmp_path, commit=True)
 
     assert Expense.objects.count() == 54
     assert (second.report["expenses"]["new"], second.report["expenses"]["unchanged"]) == (0, 54)
@@ -288,7 +302,7 @@ def test_both_years_together_and_again_change_nothing_the_second_time(tmp_path):
 def test_a_dry_run_writes_no_expense_and_no_receipt_file(settings, tmp_path):
     settings.MEDIA_ROOT = tmp_path
 
-    run = run_moneybird_import(FIXTURES / "lindeboom_communicatie_2014.zip", commit=False)
+    run = run_import(FIXTURES / "lindeboom_communicatie_2014.zip", commit=False)
 
     assert run.report["expenses"]["new"] == 32
     assert Expense.objects.count() == 0
@@ -297,7 +311,7 @@ def test_a_dry_run_writes_no_expense_and_no_receipt_file(settings, tmp_path):
 
 
 def test_an_export_without_incoming_documents_has_no_expenses_section():
-    run = run_moneybird_import(FIXTURES / "lindeboom_communicatie_2019.zip", commit=False)
+    run = run_import(FIXTURES / "lindeboom_communicatie_2019.zip", commit=False)
 
     assert run.report["expenses"] is None
 
@@ -322,7 +336,7 @@ def test_another_kind_of_incoming_document_is_named_in_the_report(tmp_path):
         zout.writestr("lindeboom_communicatie_2014/documents/memoriaal.xlsx", buffer.getvalue())
     (tmp_path / "lindeboom_communicatie_2014.zip").write_bytes(target.getvalue())
 
-    run = run_moneybird_import(tmp_path / "lindeboom_communicatie_2014.zip", commit=False)
+    run = run_import(tmp_path / "lindeboom_communicatie_2014.zip", commit=False)
 
     assert (
         "In memoriaal.xlsx staat een tabblad dat Huismus niet kent: memoriaal. "
@@ -343,13 +357,13 @@ def test_expenses_without_their_lines_fail_clearly(tmp_path):
     shutil.rmtree(tmp_path / "2014" / "documents_details")
 
     with pytest.raises(ImportSourceError, match="uitgaveregels"):
-        run_moneybird_import(tmp_path / "2014", commit=False)
+        run_import(tmp_path / "2014", commit=False)
 
 
 def test_the_vat_stays_exactly_moneybirds_even_when_its_totals_dont_add_up():
     lines = [ParsedExpenseLine("a", 600, ""), ParsedExpenseLine("b", 400, "")]
 
-    import_expenses([_expense(lines=lines, stated_total_cents=1215)], {}, commit=True)
+    import_expenses([_expense(lines=lines, stated_total_cents=1215)], {}, write_attachments=True)
 
     expense = Expense.objects.get()
     assert (expense.amount_cents, expense.vat_info_cents) == (1215, 210)
@@ -359,8 +373,11 @@ def test_the_report_names_the_categories_the_import_makes():
     ExpenseCategory.objects.create(name="Drukwerk")
     lines = [ParsedExpenseLine("a", 500, "Drukwerk"), ParsedExpenseLine("b", 500, "Software")]
 
-    report = import_expenses(
-        [_expense(lines=lines), _expense(external_id="2", lines=lines)], {}, commit=False
+    report = _rolled_back(
+        import_expenses,
+        [_expense(lines=lines), _expense(external_id="2", lines=lines)],
+        {},
+        write_attachments=False,
     )
 
     assert report.new_categories == ["Software"]

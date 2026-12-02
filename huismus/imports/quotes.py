@@ -23,6 +23,8 @@ from io import BytesIO
 import openpyxl
 from django.utils.translation import gettext as _
 
+from huismus.documents.models import QuoteStatus
+
 from .sources import ImportSourceError
 from .xlsx_utils import (
     VatRateParseError,
@@ -89,7 +91,7 @@ class ParsedQuote:
     external_id: str
     number: str
     customer_number: str
-    status: str  # already mapped to a Huismus quote status
+    status: QuoteStatus  # already mapped from Moneybird's
     issue_date: date
     expiry_date: date | None
     stated_subtotal_cents: int

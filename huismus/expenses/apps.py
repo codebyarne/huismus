@@ -8,3 +8,10 @@ class ExpensesConfig(AppConfig):
     name = "huismus.expenses"
     # The short label keeps table names, migrations and backups as they were.
     label = "expenses"
+
+    def ready(self):
+        from huismus.core import cloud_backups
+
+        from . import inbox
+
+        cloud_backups.unlinked.connect(inbox.cloud_unlinked, dispatch_uid="inbox.cloud_unlinked")

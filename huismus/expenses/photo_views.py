@@ -24,12 +24,12 @@ from django.utils.translation import gettext as _
 
 from huismus.core.models import Attachment
 
-from . import batch, einvoice, einvoice_expense, reading
+from . import einvoice, einvoice_expense, reading, stack
 from .adding import RECEIPT_GONE
+from .editing import TrayReceiptGone, all_valid, save_expense
 from .forms import ExpenseForm, ExpenseLineFormSet, ReceiptUploadForm
 from .models import Expense
 from .receipts import sha256_of
-from .views import TrayReceiptGone, all_valid, save_expense
 
 # Attachment.source of a photo taken here.
 SOURCE = "telefoon"
@@ -125,7 +125,7 @@ def photo_expense(request, pk):
             "formset": formset,
             "line_form": formset.forms[0],
             # More lines or a description: the whole form, in Verwerken.
-            "full_form_url": batch.Item(batch.RECEIPT, receipt.pk).url(),
+            "full_form_url": stack.Item(stack.RECEIPT, receipt.pk).url(),
             "upload_url": reverse("expenses:photo_upload"),
         },
     )

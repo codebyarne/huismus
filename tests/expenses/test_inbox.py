@@ -398,7 +398,6 @@ def test_unlinking_dropbox_turns_the_receipts_folder_off(dropbox):
 
 def test_linking_dropbox_again_leaves_it_off(dropbox):
     cloud_backups.unlink()
-    inbox.cloud_unlinked()
     cloud_backups.link_dropbox("refresh-1")
 
     assert not inbox.is_on()
@@ -470,14 +469,14 @@ def test_fetching_now_runs_in_the_background(folder, monkeypatch):
     (folder / "bon.pdf").write_bytes(PDF)
 
     assert inbox.fetch_in_background()
-    assert inbox.fetching()
+    assert inbox.is_fetching()
     # A second click starts nothing new.
     assert inbox.fetch_in_background()
     assert len(started) == 1
 
     started[0]()
 
-    assert not inbox.fetching()
+    assert not inbox.is_fetching()
     assert Attachment.objects.in_tray().count() == 1
 
 
@@ -637,7 +636,6 @@ def test_webdav_is_no_choice_without_it_set_up(data_dir):
 
 def test_unlinking_webdav_turns_the_receipts_folder_off(webdav):
     cloud_backups.unlink()
-    inbox.cloud_unlinked()
     cloud_backups.link_webdav(ADDRESS, USERNAME, PASSWORD)
 
     assert not inbox.is_on()
@@ -690,7 +688,7 @@ def test_status_file_is_in_the_data_dir(folder, data_dir):
 
 
 def test_an_einvoice_becomes_an_expense_to_check(folder):
-    from huismus.core.demo_einvoice import invoice
+    from huismus.demo.einvoice import invoice
     from huismus.expenses import einvoice_expense
     from huismus.expenses.models import Expense
 
@@ -715,7 +713,7 @@ def test_an_xml_huismus_cant_fill_waits_in_the_tray_and_no_ai_gets_it(folder):
     assert inbox.fetch().fetched == 1
     receipt = Attachment.objects.in_tray().get()
     assert reading.reason_sentence(receipt).startswith("Huismus kan deze e-factuur")
-    assert not reading.waiting().exists()
+    assert not reading.receipts_to_read().exists()
 
 
 def test_a_broken_xml_stays_in_the_folder(folder):

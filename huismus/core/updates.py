@@ -40,9 +40,9 @@ import platform
 import re
 import sys
 import threading
-import time
 import tomllib
 import urllib.request
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -50,9 +50,44 @@ from pathlib import Path
 from django.conf import settings
 from django.utils import timezone
 
+from . import background, status_files
 from .backup import UPDATE_STATUS_FILE_NAME
 
 logger = logging.getLogger("huismus.updates")
+
+
+@dataclass
+class DesktopHooks:
+    """What the desktop shell lends this module once its server runs
+    (desktop/app.py, App.boot, through connect_desktop()). All None outside
+    the packaged app (Docker, tests, the demo server): then install() says
+    updating only works in the app, and nothing is held back for macOS."""
+
+    # Takes the checked file, starts replacing the app and closes it, or
+    # raises UpdateError.
+    installer: Callable[[Path, str], None] | None = None
+    # Raises UpdateError when the app can't replace itself where it is, so
+    # no download or backup is spent on it.
+    precheck: Callable[[], None] | None = None
+    # The macOS a downloaded .dmg needs (LSMinimumSystemVersion), "" when it
+    # names none; only on a Mac. Set before the hourly thread's first
+    # prepare(); install() reads the package again anyway, so a minimum
+    # missed then is found before anything changes.
+    minimum_os: Callable[[Path], str] | None = None
+
+
+hooks = DesktopHooks()
+
+
+def connect_desktop(
+    *,
+    installer: Callable[[Path, str], None],
+    precheck: Callable[[], None],
+    minimum_os: Callable[[Path], str] | None = None,
+) -> None:
+    """The desktop shell's one call to make updating work in the app."""
+    hooks.installer, hooks.precheck, hooks.minimum_os = installer, precheck, minimum_os
+
 
 RELEASES_URL = "https://api.github.com/repos/codebyarne/huismus/releases"
 # The file a release carries for each platform (built by release.yml).
@@ -152,28 +187,12 @@ def _status_path() -> Path:
 
 
 def load_status() -> Status:
-    try:
-        data = json.loads(_status_path().read_text(encoding="utf-8"))
-    except FileNotFoundError:
-        return Status()
-    except ValueError:
-        # Damaged: don't look for updates rather than assume it was on.
-        logger.warning("%s is beschadigd; zoeken naar updates staat uit", _status_path())
-        return Status(enabled=False)
-    known = {key: data[key] for key in Status.__dataclass_fields__ if key in data}
-    return Status(**known)
+    # Damaged: don't look for updates rather than assume it was on.
+    return status_files.read(_status_path(), Status, damaged=Status(enabled=False))
 
 
 def update_status(**changes) -> Status:
-    with _status_lock:
-        status = load_status()
-        for key, value in changes.items():
-            setattr(status, key, value)
-        path = _status_path()
-        temporary = path.with_name(path.name + ".tmp")
-        temporary.write_text(json.dumps(asdict(status), indent=2), encoding="utf-8")
-        temporary.replace(path)
-        return status
+    return status_files.update(_status_lock, load_status, _status_path(), changes)
 
 
 # -- Looking for a new version ------------------------------------------------
@@ -193,7 +212,8 @@ def releases_url() -> str:
 
 def _fetch(url: str) -> bytes:
     request = urllib.request.Request(url, headers={"User-Agent": "Huismus"})
-    with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+    # The fixed https:// RELEASES_URL, or a test list outside the packaged app.
+    with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:  # nosec B310
         return response.read(MAX_LIST_BYTES)
 
 
@@ -293,7 +313,7 @@ def updated_to() -> str:
     updated itself, in Docker after `docker compose pull`. Without a seen
     version an administration from before this notice gets it once; a new
     one never does, as the overview marks the version seen first
-    (core.views._updated_to). "" when there is nothing to say."""
+    (overview.views._updated_to). "" when there is nothing to say."""
     seen_version = load_status().seen_version
     current = current_version()
     if not seen_version or is_newer(current, seen_version):
@@ -301,11 +321,11 @@ def updated_to() -> str:
     if seen_version != current:
         # An older version put back by hand: nothing new about it, and the
         # next newer one gets the notice again.
-        seen()
+        mark_seen()
     return ""
 
 
-def seen() -> None:
+def mark_seen() -> None:
     """The notice was closed, or "Wat is er nieuw" opened."""
     if load_status().seen_version != current_version():
         update_status(seen_version=current_version())
@@ -376,7 +396,7 @@ def _waiting_file(status: Status) -> Path | None:
     return path if status.downloaded and path.is_file() else None
 
 
-def waiting() -> Release | None:
+def ready_to_install() -> Release | None:
     """The new version that is downloaded and will be installed at the
     next start: what the overview and Updates say "staat klaar" about.
     Not while it needs a newer macOS (needs_macos)."""
@@ -389,7 +409,7 @@ def waiting() -> Release | None:
     return release
 
 
-def downloading() -> Release | None:
+def being_downloaded() -> Release | None:
     """A newer version found and not downloaded yet: what the overview
     says "wordt gedownload" about. Not after a failed download (no
     internet; tried again a day later) or a failed automatic install: then
@@ -400,18 +420,10 @@ def downloading() -> Release | None:
         return None
     if not settings.DESKTOP or needs_macos():
         return None
-    return None if waiting() is not None else release
+    return None if ready_to_install() is not None else release
 
 
 # -- A newer macOS ------------------------------------------------------------
-
-# Set by the desktop shell on a Mac (desktop/app.py, App.boot): a function
-# that reads the oldest macOS a downloaded package opens on
-# (LSMinimumSystemVersion), "" when it names none. None on Windows, in
-# Docker and in tests: then nothing is held back. App.boot sets it before
-# the hourly thread's first prepare(); install() reads the package again
-# anyway, so a minimum missed then is found before anything changes.
-minimum_os = None
 
 
 def _read_minimum_os(package: Path) -> str:
@@ -420,10 +432,10 @@ def _read_minimum_os(package: Path) -> str:
     the log (huismus-intern/besluiten.md, 2026-11-13): a .dmg that can't be
     mounted here can't be installed by desktop/updater.py either, and that
     script then opens the old app again."""
-    if minimum_os is None:
+    if hooks.minimum_os is None:
         return ""
     try:
-        return minimum_os(package) or ""
+        return hooks.minimum_os(package) or ""
     except Exception:
         logger.exception("Huismus kon niet lezen welke macOS %s nodig heeft", package)
         return ""
@@ -488,21 +500,21 @@ def needs_macos_label() -> str:
 
 
 def start_hourly_thread() -> threading.Thread:
-    """On Docker: a look for a new version when the server starts and then
-    once a day, if it's on. gunicorn calls this once in its one worker
-    (gunicorn.conf.py), next to the backups' thread."""
-    thread = threading.Thread(target=look_every_hour, name="huismus-updates", daemon=True)
-    thread.start()
-    return thread
+    """A look for a new version when Huismus starts and then once a day,
+    if it's on; in the desktop app also downloaded ahead for the next start
+    (prepare()). Started once, next to the backups (huismus.config.background)."""
 
+    def look_if_due() -> None:
+        check_if_due()
+        prepare()
 
-def look_every_hour() -> None:
-    while True:
-        try:
-            check_if_due()
-        except Exception:
-            logger.exception("Zoeken naar een nieuwe versie mislukt")
-        time.sleep(60 * 60)
+    return background.repeat(
+        look_if_due,
+        seconds=60 * 60,
+        name="huismus-updates",
+        logger=logger,
+        failure="Zoeken naar een nieuwe versie mislukt",
+    )
 
 
 def turn_off() -> None:
@@ -511,16 +523,6 @@ def turn_off() -> None:
 
 
 # -- Installing ---------------------------------------------------------------
-
-# Set by the desktop shell once its server runs (desktop/app.py, App.boot):
-# a function that takes the checked file, starts replacing the app and
-# closes it, or raises UpdateError. None outside the packaged app (on
-# Docker, in tests, on the demo server): then install() says updating only
-# works in the app.
-installer = None
-# Also set by the desktop shell: raises UpdateError when the app can't
-# replace itself where it is, so no download or backup is spent on it.
-precheck = None
 
 
 # One download at a time, with its macOS check: prepare() runs in the
@@ -545,7 +547,8 @@ def download(release: Release, folder: Path) -> Path:
     size = 0
     try:
         request = urllib.request.Request(release.asset_url, headers={"User-Agent": "Huismus"})
-        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+        # Checked above: https://, or a test list outside the packaged app.
+        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:  # nosec B310
             if https and not response.geturl().startswith("https://"):
                 raise UpdateError("not-https")
             with target.open("wb") as file:
@@ -597,10 +600,10 @@ def install(release: Release) -> None:
     nothing has changed."""
     from . import auto_backups
 
-    if installer is None:
+    if hooks.installer is None:
         raise UpdateError("no-installer")
-    if precheck is not None:
-        precheck()
+    if hooks.precheck is not None:
+        hooks.precheck()
     # After a download prepare() is busy with: that one, not a second
     # into the same file (BUGS-BY-HAND.md).
     with _one_download:
@@ -627,7 +630,7 @@ def install(release: Release) -> None:
         }
     )
     try:
-        installer(package, release.sha256)
+        hooks.installer(package, release.sha256)
     except Exception as error:
         # Nothing replaced: no update to look for at the next start.
         update_status(pending={})
@@ -646,14 +649,14 @@ def install_at_start() -> bool:
     A failed backup is the exception: nothing was tried, so the next start
     tries again, and the overview's backup warning says what's wrong with
     the folder (huismus-intern/besluiten.md, 2026-11-04)."""
-    release = waiting()
-    if release is None or installer is None or by_store():
+    release = ready_to_install()
+    if release is None or hooks.installer is None or by_store():
         return False
     try:
         install(release)
     except NeedsNewerMacOS:
         # Not tried: Updates says so, and it's installed once macOS is
-        # updated. waiting() already leaves it out; this is a macOS updated
+        # updated. ready_to_install() already leaves it out; this is a macOS updated
         # backwards or a minimum read only now.
         return False
     except UpdateError as error:

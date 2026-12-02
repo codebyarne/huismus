@@ -4,12 +4,15 @@
 (source, external_id) (SPEC.md section 7), dry-run by default.
 
 Dry-run and commit share one code path: every import function here always
-performs the actual writes inside transaction.atomic(), and only rolls
-back at the very end when commit=False. A dry-run that instead computed
-its report by reading the database without writing would risk silently
-diverging from what a real commit does — SPEC.md's "a dry-run leaves the
-database byte-identical" is much more trustworthy when the two share
-every line of logic and differ only in whether the transaction commits.
+performs the actual writes, and the caller (imports.pipeline) decides once
+at the end whether its transaction commits. A dry-run that instead
+computed its report by reading the database without writing would risk
+silently diverging from what a real commit does — SPEC.md's "a dry-run
+leaves the database byte-identical" is much more trustworthy when the two
+share every line of logic and differ only in whether the transaction
+commits. Only files are different: a FileField writes to storage at once,
+which no rollback undoes, so the importers that keep files take
+`write_attachments`, the caller's real choice.
 """
 
 import hashlib
@@ -30,7 +33,7 @@ from huismus.devices.models import MAIN_LETTER
 from huismus.documents.models import Document, DocumentLine, NumberSequence, Payment
 from huismus.documents.numbering import MAIN_SERIES, ensure_sequence_row, parse_number
 from huismus.documents.snapshots import contact_snapshot, imported_business_snapshot
-from huismus.documents.totals import LineInput, compute_totals, line_total_cents
+from huismus.documents.totals import LineInput, Totals, compute_totals, line_total_cents
 from huismus.documents.vat_snapshot import store_vat_rows
 from huismus.expenses.lines import ExpenseLineInput, create_expense, split_gross
 from huismus.expenses.models import Expense, ExpenseCategory
@@ -101,6 +104,58 @@ def _mismatch_text(document_label, number, mismatches) -> str:
     return f"{document_label % {'number': number}}: {details}"
 
 
+def total_differences(parsed, totals: Totals) -> list[tuple[str, int, int]]:
+    """(label, stated, computed) for each of subtotal, VAT and total that
+    the export states otherwise than its lines add up to: every total is
+    checked to the cent (CLAUDE.md rule 6). Shared with imports.own_format.commit."""
+    return [
+        (label, stated, computed)
+        for label, stated, computed in (
+            (_("subtotaal"), parsed.stated_subtotal_cents, totals.subtotal_cents),
+            (_("btw"), parsed.stated_tax_cents, totals.tax_cents),
+            (_("totaal"), parsed.stated_total_cents, totals.total_cents),
+        )
+        if stated != computed
+    ]
+
+
+def _check_stated_totals(report, parsed, label) -> Totals:
+    """Moneybird's own totals against what the lines add up to; returns the
+    latter. A document with a discount goes under "Korting", not also as a
+    discrepancy, but with the difference to the cent (CLAUDE.md rule 6).
+    `label` is e.g. "Factuur %(number)s"."""
+    recomputed = compute_totals(parsed.lines)
+    mismatches = total_differences(parsed, recomputed)
+    if parsed.has_discount:
+        report.discounts.append(
+            _mismatch_text(label, parsed.number, mismatches)
+            if mismatches
+            else label % {"number": parsed.number}
+        )
+    elif mismatches:
+        report.discrepancies.append(_mismatch_text(label, parsed.number, mismatches))
+    return recomputed
+
+
+def create_lines(document: Document, lines) -> None:
+    """The lines as the export has them, in its order, each with its line
+    total from documents.totals (invariant 3). A line of Huismus's own
+    format may be reverse charged; Moneybird's never says so. Shared with
+    imports.own_format.commit."""
+    for position, line in enumerate(lines):
+        DocumentLine.objects.create(
+            document=document,
+            position=position,
+            description=line.description,
+            quantity=line.quantity,
+            unit=line.unit,
+            unit_price_cents=line.unit_price_cents,
+            tax_rate_bp=line.tax_rate_bp,
+            reverse_charge=getattr(line, "reverse_charge", False),
+            line_total_cents=line_total_cents(line.quantity, line.unit_price_cents),
+        )
+
+
 def _contact_fields(parsed) -> dict:
     return {
         "customer_number": parsed.customer_number,
@@ -158,7 +213,7 @@ def snapshot_as_stated(contact: Contact, stated: dict[str, str]) -> dict:
     return snapshot
 
 
-def import_contacts(parsed_contacts, *, commit: bool) -> ImportReport:
+def import_contacts(parsed_contacts) -> ImportReport:
     report = ImportReport()
     with transaction.atomic():
         for parsed in parsed_contacts:
@@ -181,8 +236,6 @@ def import_contacts(parsed_contacts, *, commit: bool) -> ImportReport:
                     report.unchanged += 1
                 _sync_persons(existing, parsed.persons)
 
-        if not commit:
-            transaction.set_rollback(True)
     return report
 
 
@@ -190,25 +243,12 @@ def import_sales_invoices(
     parsed_invoices,
     pdfs_by_external_id: dict[str, bytes],
     *,
-    commit: bool,
-    write_attachments: bool | None = None,
+    write_attachments: bool,
     ubl_check: UblCheck | None = None,
 ) -> InvoiceImportReport:
-    # write_attachments defaults to `commit` for a standalone call (every
-    # existing caller before huismus/imports/pipeline.py existed), but the
-    # pipeline needs to tell these apart: it always passes commit=True so
-    # this function's own nested transaction never self-rollbacks before
-    # import_quotes() can see the same contacts (huismus/imports/pipeline.py's
-    # module docstring) — but a real PDF file write happens immediately,
-    # outside any transaction (FileField.pre_save()), so *that* decision
-    # must still reflect the caller's real dry-run/commit intent, not the
-    # transaction-nesting workaround. Found by review: before this fix,
-    # every dry run through the pipeline (CLI or web) silently wrote
-    # every original invoice PDF to disk and never cleaned it up, because
-    # `commit` was always True by the time it reached the file-write
-    # check below.
-    if write_attachments is None:
-        write_attachments = commit
+    # write_attachments: False on a dry run. A PDF is written to storage
+    # at once (FileField.pre_save()), outside any transaction, so the
+    # caller's rollback can't take it back (see the module docstring).
     # `ubl_check` (imports.ubl) hears of an invoice already in Huismus with
     # other lines than its UBL: a point of the UBL check, which the pipeline
     # collects for the whole import.
@@ -253,29 +293,7 @@ def import_sales_invoices(
                 report.skipped_missing_contact.append(parsed.number)
                 continue
 
-            recomputed = compute_totals(parsed.lines)
-            mismatches = [
-                (label, stated, recomputed_value)
-                for label, stated, recomputed_value in (
-                    (_("subtotaal"), parsed.stated_subtotal_cents, recomputed.subtotal_cents),
-                    (_("btw"), parsed.stated_tax_cents, recomputed.tax_cents),
-                    (_("totaal"), parsed.stated_total_cents, recomputed.total_cents),
-                )
-                if stated != recomputed_value
-            ]
-            if parsed.has_discount:
-                # Under "Korting", not also as a discrepancy, but with the
-                # difference to the cent (CLAUDE.md rule 6).
-                label = _("Factuur %(number)s")
-                report.discounts.append(
-                    _mismatch_text(label, parsed.number, mismatches)
-                    if mismatches
-                    else label % {"number": parsed.number}
-                )
-            elif mismatches:
-                report.discrepancies.append(
-                    _mismatch_text(_("Factuur %(number)s"), parsed.number, mismatches)
-                )
+            recomputed = _check_stated_totals(report, parsed, _("Factuur %(number)s"))
 
             report.new += 1
             if parsed.number:
@@ -286,114 +304,11 @@ def import_sales_invoices(
                 report.drafts.append(parsed.number or parsed.external_id)
                 continue
 
-            # Created as "draft" and only flipped to "issued" at the very
-            # end, mirroring documents.issuing.issue(): DocumentLine.save()
-            # refuses to write once its Document is already "issued"
-            # (invariant 1), so the lines below would be rejected if the
-            # document already carried its final status.
-            document = Document.objects.create(
-                kind="invoice",
-                status="draft",
-                contact=contact,
-                language=settings.default_language,
-                currency="EUR",
-                source=SOURCE,
-                external_id=parsed.external_id,
-                reference=parsed.reference,
+            document = _create_issued_invoice(parsed, contact, settings)
+            _import_payment(parsed, document, report)
+            _keep_original_pdf(
+                parsed, document, pdfs_by_external_id, report, write_attachments=write_attachments
             )
-            for position, line in enumerate(parsed.lines):
-                DocumentLine.objects.create(
-                    document=document,
-                    position=position,
-                    description=line.description,
-                    quantity=line.quantity,
-                    unit=line.unit,
-                    unit_price_cents=line.unit_price_cents,
-                    tax_rate_bp=line.tax_rate_bp,
-                    line_total_cents=line_total_cents(line.quantity, line.unit_price_cents),
-                )
-
-            document.number = parsed.number
-            document.issue_date = parsed.issue_date
-            document.due_date = parsed.due_date
-            document.business_snapshot = imported_business_snapshot(settings)
-            document.contact_snapshot = snapshot_as_stated(contact, parsed.customer)
-            # No text beside VAT: that invoice was not made under the KOR or
-            # without VAT, whatever the settings say now (as the CSV import).
-            document.kor_text_snapshot = (
-                settings.no_vat_text if parsed.stated_tax_cents == 0 else ""
-            )
-            # Faithful (SPEC.md section 7): Moneybird's own stated totals,
-            # never the recomputed ones — see the discrepancy check
-            # above, and huismus-intern/STATUS.md's M5 notes on why the two can
-            # legitimately differ by a cent even when nothing is wrong.
-            document.subtotal_cents = parsed.stated_subtotal_cents
-            document.tax_cents = parsed.stated_tax_cents
-            document.total_cents = parsed.stated_total_cents
-            # Its VAT per rate, only when Moneybird's totals are those of
-            # its lines (huismus-intern/besluiten.md, 2026-11-06). Before
-            # the status below: once issued, the triggers refuse new rows.
-            store_vat_rows(
-                document,
-                document.lines.order_by("position"),
-                subtotal_cents=document.subtotal_cents,
-                tax_cents=document.tax_cents,
-                # Moneybird's prices are always converted to without VAT
-                # (SPEC.md section 7).
-                prices_include_vat=False,
-            )
-            document.status = "issued"
-            document.save()
-
-            # One Payment per invoice, dated on Moneybird's own "betaald
-            # op" — Moneybird's export has no per-installment payment
-            # history to reconstruct, so a partially paid invoice still
-            # becomes exactly one Payment for the amount paid so far.
-            paid_cents = parsed.stated_total_cents - parsed.stated_unpaid_cents
-            if paid_cents > 0 and parsed.paid_on:
-                Payment.objects.create(
-                    document=document, paid_on=parsed.paid_on, amount_cents=paid_cents
-                )
-            elif paid_cents > 0:
-                # Moneybird says money came in ("totaal onbetaald" <
-                # total) but gives no date for it — recorded as a review
-                # item instead of silently dropping the payment.
-                report.payment_issues.append(
-                    _(
-                        "Factuur %(number)s: € %(paid)s is betaald volgens Moneybird, "
-                        "maar zonder datum. Voeg de betaling zelf toe."
-                    )
-                    % {"number": parsed.number, "paid": euros(paid_cents)}
-                )
-            elif paid_cents < 0:
-                report.payment_issues.append(
-                    _(
-                        "Factuur %(number)s: volgens Moneybird staat er € %(unpaid)s open, "
-                        "meer dan het totaal van € %(total)s. Kijk de betalingen na in Moneybird."
-                    )
-                    % {
-                        "number": parsed.number,
-                        "unpaid": euros(parsed.stated_unpaid_cents),
-                        "total": euros(parsed.stated_total_cents),
-                    }
-                )
-
-            # By external_id, not number: see invoices.pdfs_by_external_id().
-            pdf_content = pdfs_by_external_id.get(parsed.external_id)
-            if pdf_content is None:
-                report.missing_pdfs.append(parsed.number)
-            elif write_attachments:
-                # Only on a real commit: FileField writes to storage
-                # immediately on save (Django's FileField.pre_save()),
-                # outside the DB transaction — a dry-run's rollback below
-                # would not undo a file already written to disk.
-                Attachment.objects.create(
-                    document=document,
-                    file=ContentFile(pdf_content, name=f"{parsed.number}.pdf"),
-                    kind="original_pdf",
-                    sha256=hashlib.sha256(pdf_content).hexdigest(),
-                    source=SOURCE,
-                )
 
         report.numbering_note = continue_numbering(
             "invoice",
@@ -403,9 +318,110 @@ def import_sales_invoices(
             label=_("factuurnummers"),
         )
 
-        if not commit:
-            transaction.set_rollback(True)
     return report
+
+
+def _create_issued_invoice(parsed, contact, settings) -> Document:
+    """The invoice as Moneybird has it, with Moneybird's own totals and
+    snapshots. Created as "draft" and only flipped to "issued" at the very
+    end, mirroring documents.issuing.issue(): DocumentLine.save() refuses
+    to write once its Document is already "issued" (invariant 1), so the
+    lines would be rejected if the document already carried its final
+    status."""
+    document = Document.objects.create(
+        kind="invoice",
+        status="draft",
+        contact=contact,
+        language=settings.default_language,
+        currency="EUR",
+        source=SOURCE,
+        external_id=parsed.external_id,
+        reference=parsed.reference,
+    )
+    create_lines(document, parsed.lines)
+
+    document.number = parsed.number
+    document.issue_date = parsed.issue_date
+    document.due_date = parsed.due_date
+    document.business_snapshot = imported_business_snapshot(settings)
+    document.contact_snapshot = snapshot_as_stated(contact, parsed.customer)
+    # No text beside VAT: that invoice was not made under the KOR or
+    # without VAT, whatever the settings say now (as the CSV import).
+    document.kor_text_snapshot = settings.no_vat_text if parsed.stated_tax_cents == 0 else ""
+    # Faithful (SPEC.md section 7): Moneybird's own stated totals,
+    # never the recomputed ones — see _check_stated_totals(), and
+    # huismus-intern/STATUS.md's M5 notes on why the two can
+    # legitimately differ by a cent even when nothing is wrong.
+    document.subtotal_cents = parsed.stated_subtotal_cents
+    document.tax_cents = parsed.stated_tax_cents
+    document.total_cents = parsed.stated_total_cents
+    # Its VAT per rate, only when Moneybird's totals are those of
+    # its lines (huismus-intern/besluiten.md, 2026-11-06). Before
+    # the status below: once issued, the triggers refuse new rows.
+    store_vat_rows(
+        document,
+        document.lines.order_by("position"),
+        subtotal_cents=document.subtotal_cents,
+        tax_cents=document.tax_cents,
+        # Moneybird's prices are always converted to without VAT
+        # (SPEC.md section 7).
+        prices_include_vat=False,
+    )
+    document.status = "issued"
+    document.save()
+    return document
+
+
+def _import_payment(parsed, document, report) -> None:
+    # One Payment per invoice, dated on Moneybird's own "betaald
+    # op" — Moneybird's export has no per-installment payment
+    # history to reconstruct, so a partially paid invoice still
+    # becomes exactly one Payment for the amount paid so far.
+    paid_cents = parsed.stated_total_cents - parsed.stated_unpaid_cents
+    if paid_cents > 0 and parsed.paid_on:
+        Payment.objects.create(document=document, paid_on=parsed.paid_on, amount_cents=paid_cents)
+    elif paid_cents > 0:
+        # Moneybird says money came in ("totaal onbetaald" <
+        # total) but gives no date for it — recorded as a review
+        # item instead of silently dropping the payment.
+        report.payment_issues.append(
+            _(
+                "Factuur %(number)s: € %(paid)s is betaald volgens Moneybird, "
+                "maar zonder datum. Voeg de betaling zelf toe."
+            )
+            % {"number": parsed.number, "paid": euros(paid_cents)}
+        )
+    elif paid_cents < 0:
+        report.payment_issues.append(
+            _(
+                "Factuur %(number)s: volgens Moneybird staat er € %(unpaid)s open, "
+                "meer dan het totaal van € %(total)s. Kijk de betalingen na in Moneybird."
+            )
+            % {
+                "number": parsed.number,
+                "unpaid": euros(parsed.stated_unpaid_cents),
+                "total": euros(parsed.stated_total_cents),
+            }
+        )
+
+
+def _keep_original_pdf(parsed, document, pdfs_by_external_id, report, *, write_attachments) -> None:
+    # By external_id, not number: see invoices.pdfs_by_external_id().
+    pdf_content = pdfs_by_external_id.get(parsed.external_id)
+    if pdf_content is None:
+        report.missing_pdfs.append(parsed.number)
+    elif write_attachments:
+        # Only on a real commit: FileField writes to storage
+        # immediately on save (Django's FileField.pre_save()),
+        # outside the DB transaction — a dry run's rollback (the
+        # pipeline's) would not undo a file already written to disk.
+        Attachment.objects.create(
+            document=document,
+            file=ContentFile(pdf_content, name=f"{parsed.number}.pdf"),
+            kind="original_pdf",
+            sha256=hashlib.sha256(pdf_content).hexdigest(),
+            source=SOURCE,
+        )
 
 
 def _differs_from_ubl(document: Document, ubl_lines) -> bool:
@@ -441,24 +457,14 @@ def _import_draft_invoice(parsed, contact, settings, totals) -> None:
         external_id=parsed.external_id,
         reference=parsed.reference,
     )
-    for position, line in enumerate(parsed.lines):
-        DocumentLine.objects.create(
-            document=document,
-            position=position,
-            description=line.description,
-            quantity=line.quantity,
-            unit=line.unit,
-            unit_price_cents=line.unit_price_cents,
-            tax_rate_bp=line.tax_rate_bp,
-            line_total_cents=line_total_cents(line.quantity, line.unit_price_cents),
-        )
+    create_lines(document, parsed.lines)
     document.subtotal_cents = totals.subtotal_cents
     document.tax_cents = totals.tax_cents
     document.total_cents = totals.total_cents
     document.save()
 
 
-def import_quotes(parsed_quotes, *, commit: bool) -> QuoteImportReport:
+def import_quotes(parsed_quotes) -> QuoteImportReport:
     report = QuoteImportReport()
     settings = Settings.load()
     imported_numbers: list[tuple] = []  # (issue_date, number, customer number): numbering
@@ -485,29 +491,7 @@ def import_quotes(parsed_quotes, *, commit: bool) -> QuoteImportReport:
                 report.skipped_missing_contact.append(parsed.number)
                 continue
 
-            recomputed = compute_totals(parsed.lines)
-            mismatches = [
-                (label, stated, recomputed_value)
-                for label, stated, recomputed_value in (
-                    (_("subtotaal"), parsed.stated_subtotal_cents, recomputed.subtotal_cents),
-                    (_("btw"), parsed.stated_tax_cents, recomputed.tax_cents),
-                    (_("totaal"), parsed.stated_total_cents, recomputed.total_cents),
-                )
-                if stated != recomputed_value
-            ]
-            if parsed.has_discount:
-                # Under "Korting", not also as a discrepancy, but with the
-                # difference to the cent (CLAUDE.md rule 6).
-                label = _("Offerte %(number)s")
-                report.discounts.append(
-                    _mismatch_text(label, parsed.number, mismatches)
-                    if mismatches
-                    else label % {"number": parsed.number}
-                )
-            elif mismatches:
-                report.discrepancies.append(
-                    _mismatch_text(_("Offerte %(number)s"), parsed.number, mismatches)
-                )
+            _check_stated_totals(report, parsed, _("Offerte %(number)s"))
 
             report.new += 1
             imported_numbers.append((parsed.issue_date, parsed.number, parsed.customer_number))
@@ -541,17 +525,7 @@ def import_quotes(parsed_quotes, *, commit: bool) -> QuoteImportReport:
                 external_id=parsed.external_id,
                 reference=parsed.reference,
             )
-            for position, line in enumerate(parsed.lines):
-                DocumentLine.objects.create(
-                    document=document,
-                    position=position,
-                    description=line.description,
-                    quantity=line.quantity,
-                    unit=line.unit,
-                    unit_price_cents=line.unit_price_cents,
-                    tax_rate_bp=line.tax_rate_bp,
-                    line_total_cents=line_total_cents(line.quantity, line.unit_price_cents),
-                )
+            create_lines(document, parsed.lines)
 
         report.numbering_note = continue_numbering(
             "quote",
@@ -561,8 +535,6 @@ def import_quotes(parsed_quotes, *, commit: bool) -> QuoteImportReport:
             label=_("offertenummers"),
         )
 
-        if not commit:
-            transaction.set_rollback(True)
     return report
 
 
@@ -634,17 +606,13 @@ def import_expenses(
     parsed_expenses,
     receipts_by_external_id: dict[str, list[tuple[str, bytes]]],
     *,
-    commit: bool,
-    write_attachments: bool | None = None,
+    write_attachments: bool,
 ) -> ExpenseImportReport:
     """Moneybird's incoming documents as Expense rows, one per document,
     with their files as receipts (SPEC.md section 7). `write_attachments`:
-    as in import_sales_invoices(), the pipeline's real dry-run/commit
-    intent for files, which a rollback can't undo. Decisions on category,
+    as in import_sales_invoices(), False on a dry run. Decisions on category,
     status and description: huismus-intern/besluiten.md, 2026-11-01,
     "Uitgaven uit de Moneybird-import"."""
-    if write_attachments is None:
-        write_attachments = commit
     report = ExpenseImportReport()
     categories: dict[str, ExpenseCategory] = {}
 
@@ -700,8 +668,6 @@ def import_expenses(
                         source=SOURCE,
                     )
 
-        if not commit:
-            transaction.set_rollback(True)
     return report
 
 

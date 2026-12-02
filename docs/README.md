@@ -32,7 +32,7 @@ toont deze pagina's niet.
 
 [`site/`](site/): de schermafbeeldingen en animaties van de app op de site,
 per taal en voor licht en donker. Ze komen van een verzonnen administratie
-(`huismus/core/site_data.py`), één keer met de KOR en één keer met btw. Ziet een scherm op de site er anders uit dan in
+(`huismus/website/data.py`), één keer met de KOR en één keer met btw. Ziet een scherm op de site er anders uit dan in
 de app, maak ze dan opnieuw en commit ze:
 
 ```
@@ -43,9 +43,9 @@ de app, maak ze dan opnieuw en commit ze:
 downloaden (een factuur met en zonder btw, een offerte en een urenstaat, elk als
 Word, Excel en pdf, in het Nederlands en Engels) en een plaatje van elke eerste
 pagina. Alles is verzonnen. De facturen en de offerte maakt Huismus zelf, in een
-tijdelijke administratie; de namen staan in `huismus/core/site_examples.py`.
+tijdelijke administratie; de namen staan in `huismus/website/examples.py`.
 Verandert de pdf van Huismus of een voorbeeld, maak ze dan opnieuw en commit ze
-(`tests/core/test_site_examples.py` zegt het als ze niet meer kloppen):
+(`tests/website/test_examples.py` zegt het als ze niet meer kloppen):
 
 ```
 ./scripts/site-voorbeelden.sh
@@ -99,7 +99,7 @@ speelt niets vanzelf.
   ```
 
 Een film krijgt op de site pas geluid als de eigenaar het gehoord heeft
-(`FILMS_WITH_VOICE` in `huismus/core/site.py`).
+(`FILMS_WITH_VOICE` in `huismus/website/pages.py`).
 
 De oudere film van een factuur maken, met een camera boven de browser en een
 klik- of toetsgeluid bij elke klik en toets, bestaat nog. Muziek eronder is
@@ -125,7 +125,7 @@ Actions → Variables) met de code van het account, het deel vóór
 per bestand staat ook bij elke release op GitHub.
 
 Bij elke release zet `.github/workflows/pages.yml` hem online, en met de hand
-(workflow_dispatch) vanaf `main`. Hoe hij gemaakt wordt: `huismus/core/site.py`.
+(workflow_dispatch) vanaf `main`. Hoe hij gemaakt wordt: `huismus/website/pages.py`.
 
 ## Voor beheerders
 

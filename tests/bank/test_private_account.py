@@ -14,7 +14,7 @@ from huismus.bank import reading
 from huismus.bank.models import BankBalance, BankTransaction, PrivateAccount
 from huismus.bank.private_accounts import private_ibans
 from huismus.business.models import Settings
-from huismus.core import xaf
+from huismus.export import xaf
 from huismus.ledger import accounts
 from huismus.ledger.journal import balances, journal
 from huismus.ledger.reconciliation import differences

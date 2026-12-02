@@ -514,7 +514,7 @@ def test_while_restoring_every_page_says_to_wait(desktop):
 
 def test_a_failed_backup_goes_above_the_kor_banner_the_others_below(desktop, drive):
     kor = {"level": "near", "percent": 90, "bar_percent": 90, "revenue_cents": 1, "limit_cents": 1}
-    with patch("huismus.core.views.kor_limit_status", return_value=kor):
+    with patch("huismus.overview.views.kor_limit_status", return_value=kor):
         page = _overview(desktop)
         assert page.index('id="kor-melding"') < page.index('id="back-upmelding"')
 

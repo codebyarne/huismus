@@ -7,7 +7,8 @@ import pytest
 from django.core.files.base import ContentFile
 
 from huismus.assistants import receipts
-from huismus.assistants.tools import ToolError, list_receipts, read_receipt
+from huismus.assistants.tools.base import ToolError
+from huismus.assistants.tools.expenses import list_receipts, read_receipt
 from huismus.core.models import Attachment
 from huismus.expenses import reading
 
@@ -29,6 +30,6 @@ def test_the_assistant_neither_lists_nor_reads_an_xml():
 
 def test_reading_never_sends_an_xml():
     receipt = _xml_in_tray()
-    assert not reading.waiting().exists()
+    assert not reading.receipts_to_read().exists()
     with pytest.raises(receipts.Unreadable):
         receipts.read(receipt)

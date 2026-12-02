@@ -18,15 +18,13 @@ gunicorn starts (gunicorn.conf.py, start_hourly_thread).
 """
 
 import errno
-import json
 import logging
 import re
 import sqlite3
 import sys
 import tarfile
 import threading
-import time
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -36,7 +34,7 @@ from django.db import connections
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from . import cloud_backups, maintenance
+from . import background, cloud_backups, maintenance, status_files
 from .backup import (
     BEFORE_SAMPLE_DATA_FILE_NAME,
     FALLBACK_DIR_NAME,
@@ -84,25 +82,10 @@ class RestoreError(Exception):
 
 
 @dataclass
-class Status:
+class Status(status_files.Attempts):
+    """failure_reason: UNREACHABLE, FULL or OTHER."""
+
     folder: str = ""
-    last_success: str = ""  # ISO timestamps, so the file stays readable
-    last_failure: str = ""
-    failure_reason: str = ""  # UNREACHABLE, FULL or OTHER
-
-    @property
-    def last_success_at(self) -> datetime | None:
-        return datetime.fromisoformat(self.last_success) if self.last_success else None
-
-    @property
-    def last_failure_at(self) -> datetime | None:
-        return datetime.fromisoformat(self.last_failure) if self.last_failure else None
-
-    @property
-    def failed(self) -> bool:
-        """The last attempt failed (after the last one that worked)."""
-        failure, success = self.last_failure_at, self.last_success_at
-        return failure is not None and (success is None or failure > success)
 
 
 @dataclass(frozen=True)
@@ -117,29 +100,22 @@ def _status_path() -> Path:
 
 
 def load_status() -> Status:
-    try:
-        data = json.loads(_status_path().read_text(encoding="utf-8"))
-    except (FileNotFoundError, ValueError):
-        return Status()
-    return Status(**{key: data.get(key, "") for key in Status.__dataclass_fields__})
-
-
-def _save_status(status: Status) -> None:
-    path = _status_path()
-    # The temporary name starts with STATUS_FILE_NAME too, so a backup
-    # written at this moment leaves it out as well.
-    temporary = path.with_name(path.name + ".tmp")
-    temporary.write_text(json.dumps(asdict(status), indent=2), encoding="utf-8")
-    temporary.replace(path)
+    return status_files.read(_status_path(), Status)
 
 
 def _update_status(**changes) -> Status:
-    with _status_lock:
-        status = load_status()
-        for key, value in changes.items():
-            setattr(status, key, value)
-        _save_status(status)
-        return status
+    return status_files.update(_status_lock, load_status, _status_path(), changes)
+
+
+def failure_sentence(status: Status) -> str:
+    """Why the last backup to the folder failed, for Back-ups and its
+    message. The caller checks status.failed first, as for the other
+    failure_sentence()s (core.cloud_backups, expenses.inbox)."""
+    if status.failure_reason == UNREACHABLE:
+        return _("De map %(folder)s is niet bereikbaar.") % {"folder": folder_label(status.folder)}
+    if status.failure_reason == FULL:
+        return _("De map %(folder)s is vol.") % {"folder": folder_label(status.folder)}
+    return _("De back-up is mislukt.")
 
 
 def chosen_folder() -> Path | None:
@@ -394,17 +370,16 @@ def start_hourly_thread() -> threading.Thread:
     2026-10-30). gunicorn calls this once in its one worker
     (gunicorn.conf.py); with more workers, each would make its own."""
 
-    def every_hour():
-        while True:
-            try:
-                run_if_due()
-            except Exception:
-                logger.exception("Back-up mislukt")
-            time.sleep(60 * 60)
+    def back_up_if_due() -> None:
+        run_if_due()
 
-    thread = threading.Thread(target=every_hour, name="huismus-backups", daemon=True)
-    thread.start()
-    return thread
+    return background.repeat(
+        back_up_if_due,
+        seconds=60 * 60,
+        name="huismus-backups",
+        logger=logger,
+        failure="Back-up mislukt",
+    )
 
 
 def prune(folder: Path, now: datetime) -> list[Path]:
@@ -478,7 +453,7 @@ def safety_backup() -> Path:
     SafetyBackupError when it can't be made.
 
     While the sample data is in use, none: the way back is the state from
-    before it (core.sample_data), and made-up records never go into an
+    before it (overview.sample_data), and made-up records never go into an
     archive (huismus-intern/besluiten.md, 2026-10-30)."""
     if sample_data_in_use():
         return Path(settings.DATA_DIR) / BEFORE_SAMPLE_DATA_FILE_NAME
@@ -509,7 +484,7 @@ def restore(archive_path: Path) -> Path:
 
     Restoring during "Probeer met nepdata" ends the sample data: the
     administration is the restored one now, and clearing would throw it
-    away again (core.sample_data)."""
+    away again (overview.sample_data)."""
     try:
         with maintenance.gate.exclusive():
             try:
@@ -549,7 +524,7 @@ def restore(archive_path: Path) -> Path:
                     )
                 )
             # A real administration replaced the sample data: the way back
-            # from it (core.sample_data) is no longer the way back.
+            # from it (overview.sample_data) is no longer the way back.
             (Path(settings.DATA_DIR) / BEFORE_SAMPLE_DATA_FILE_NAME).unlink(missing_ok=True)
     except maintenance.Busy as error:
         raise RestoreError(

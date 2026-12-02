@@ -1,5 +1,5 @@
 {% load i18n forms %}
-{% comment %}What is in the feedback panel: fb_state "form", "preview" or "sent" (huismus/core/feedback_views.py). In the popover the steps swap with HTMX; as a page (fb_in_page) the same forms post plainly.{% endcomment %}
+{% comment %}What is in the feedback panel: fb_state "form", "preview" or "sent" (huismus/overview/feedback_views.py). In the popover the steps swap with HTMX; as a page (fb_in_page) the same forms post plainly.{% endcomment %}
 {% url 'feedback_quick' as fb_url %}
 <div class="fb-kop">
     <h2 id="fb-titel">{% if fb_state == "preview" %}{% translate "Dit gaat naar de appbouwer" %}{% elif fb_state == "sent" %}{% translate "Verstuurd. Dank je wel!" %}{% else %}{% translate "Wat wil je kwijt?" %}{% endif %}</h2>

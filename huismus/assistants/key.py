@@ -15,9 +15,9 @@ from pathlib import Path
 
 from django.conf import settings
 
-from huismus.core.private_files import write_owner_only
+from huismus.core.private_files import AI_CONNECTION_KEY_FILE, write_owner_only
 
-FILE_NAME = "mcp-key"
+FILE_NAME = AI_CONNECTION_KEY_FILE
 # So a key can be recognised in a config file; the rest is random.
 PREFIX = "hm_"
 

@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-""" "Probeer met nepdata" in a real browser (huismus/core/sample_data.py): from the
+""" "Probeer met nepdata" in a real browser (huismus/overview/sample_data.py): from the
 empty overview to nine years of made-up records and back. The pages in
 both languages and at every width: test_every_page.py."""
 
@@ -11,11 +11,11 @@ from django.db import connection
 from playwright.sync_api import expect
 
 from huismus.business.models import Settings
-from huismus.core import sample_data
 from huismus.documents.models import Document
+from huismus.overview import sample_data
 
 # Filling makes nine years of records, with invoices from the hours issued
-# the real way (demo_history._hours_invoiced): about 6 s here, more on CI.
+# the real way (demo.history._hours_invoiced): about 6 s here, more on CI.
 # Longer than the clock of a click (conftest TIMEOUT), so the click waits
 # for the next page with this one.
 FILL_TIMEOUT = 30_000
@@ -27,7 +27,7 @@ def fill(app):
         app.get_by_role("button", name="Probeer met nepdata").click(no_wait_after=True)
 
 
-pytestmark = pytest.mark.django_db(transaction=True)
+pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.worker_data_dir]
 
 
 def test_try_the_sample_data_and_clear_it_again(app):

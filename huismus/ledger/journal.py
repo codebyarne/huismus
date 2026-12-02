@@ -14,7 +14,7 @@ an invoice back to draft: bookings stored next to them could drift apart.
 
 Amounts come from a document's stored totals and the VAT per rate stored
 when it was issued (invariant 3, CLAUDE.md hard rule 4), the same rows the
-VAT return reads, in the same boxes (reports.vat_return.sales_box). An
+VAT return reads, in the same boxes (ledger.vat_boxes.sales_box). An
 expense's amounts are the user's own: under the KOR, or without VAT for
 another reason, its VAT counts nowhere and the costs are gross (hard rule
 7), as on the year overview. So the accounts add up to the cent to both
@@ -34,7 +34,6 @@ from huismus.bank.private_accounts import private_ibans
 from huismus.business.models import Settings
 from huismus.documents.models import Document, Payment
 from huismus.expenses.models import INPUT_VAT_RATES, Expense, ExpenseCategory, VatRate
-from huismus.reports.vat_return import PURCHASE_BOX_BY_RATE, customer_country, sales_box
 
 from .accounts import (
     BANK,
@@ -52,6 +51,7 @@ from .accounts import (
     bank_accounts,
     category_account,
 )
+from .vat_boxes import PURCHASE_BOX_BY_RATE, customer_country, sales_box
 
 SALES, BANK_JOURNAL, PURCHASES = "VK", "BNK", "IK"
 

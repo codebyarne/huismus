@@ -20,11 +20,9 @@ from django.conf import settings
 from django.db import connections
 from django.utils import timezone
 
-from huismus.assistants import key as assistant_key
 from huismus.business import smtp
 from huismus.config import secret_key
-from huismus.devices import identity as device_identity
-from huismus.expenses import ai_service
+from huismus.core import private_files
 
 DB_NAME_IN_ARCHIVE = "db.sqlite3"
 # Kept by core.auto_backups; here so this module needs nothing from it.
@@ -34,7 +32,7 @@ CLOUD_FILE_PREFIX = "cloud-backup"
 UPDATE_STATUS_FILE_NAME = "update-status.json"
 # Kept by expenses.inbox: which receipts folder, and how the last look went.
 RECEIPTS_FOLDER_FILE_NAME = "receipts-folder.json"
-# The state from before "Probeer met nepdata" (core.sample_data).
+# The state from before "Probeer met nepdata" (overview.sample_data).
 BEFORE_SAMPLE_DATA_FILE_NAME = "voor-nepdata.tar.gz"
 # data/backups: on Docker where the backup before a restore goes when no
 # folder was chosen (core.auto_backups.fallback_folder).
@@ -51,7 +49,7 @@ class BackupError(Exception):
 
 def sample_data_in_use() -> bool:
     """The state from before "Probeer met nepdata" is kept until it is
-    cleared again (core.sample_data); here, so core.auto_backups can ask
+    cleared again (overview.sample_data); here, so core.auto_backups can ask
     without importing the models."""
     return (Path(settings.DATA_DIR) / BEFORE_SAMPLE_DATA_FILE_NAME).exists()
 
@@ -129,10 +127,10 @@ def _belongs_to_this_installation(name: str) -> bool:
         return True
     # And the AI connection's key (assistants.key): a restored backup should
     # not let an old key in.
-    if name.startswith(assistant_key.FILE_NAME):
+    if name.startswith(private_files.AI_CONNECTION_KEY_FILE):
         return True
     # The AI service that reads receipts (expenses.ai_service): its key.
-    if name.startswith(ai_service.FILE_PREFIX):
+    if name.startswith(private_files.AI_SERVICE_FILE_PREFIX):
         return True
     # The link to a cloud service and the recovery code (core.cloud_backups):
     # secrets of this installation, and a backup encrypted with a code must
@@ -150,10 +148,10 @@ def _belongs_to_this_installation(name: str) -> bool:
         return True
     # Which device this is (devices.identity): a backup restored elsewhere
     # makes that installation the main device, never a copy of this one.
-    if name.startswith(device_identity.FILE_NAME):
+    if name.startswith(private_files.THIS_DEVICE_FILE):
         return True
     # The way back from the sample data is not part of any administration
-    # (core.sample_data).
+    # (overview.sample_data).
     return name == BEFORE_SAMPLE_DATA_FILE_NAME
 
 

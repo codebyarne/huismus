@@ -8,7 +8,7 @@ import datetime
 
 import pytest
 
-from huismus.core.demo_einvoice import PDF, invoice, line, subtotal
+from huismus.demo.einvoice import PDF, invoice, line, subtotal
 from huismus.expenses import einvoice
 from huismus.expenses.models import VatRate
 

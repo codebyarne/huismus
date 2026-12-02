@@ -13,7 +13,7 @@ data (CLAUDE.md).
 """
 
 from datetime import date
-from xml.sax.saxutils import escape
+from xml.sax.saxutils import escape  # nosec B406: writes made-up XML, parses none
 
 from huismus.documents.models import Payment
 
@@ -22,7 +22,7 @@ from .reading import open_invoices
 
 ACCOUNT = "NL91ABNA0417164300"
 # A private account that now and then gets a customer's payment (#160,
-# part 3); demo_history marks it private.
+# part 3); demo.history marks it private.
 PRIVATE_ACCOUNT = "NL44TEST0009876543"
 # What was on the account before the statement's day (#159): made up.
 OPENING_CENTS = 834_250
@@ -83,7 +83,7 @@ def demo_statement(booked_on: date) -> bytes:
             iban="NL20TEST0001234567",
         ),
     ]
-    # Going out, for the expenses of huismus/core/demo_history.py.
+    # Going out, for the expenses of huismus/demo/history.py.
     entries += [
         _entry(4235, booked_on, "Bouwmarkt Noord B.V.", "Bestelling 88123", credit=False),
         _entry(1890, booked_on, "NS GROEP IZ ZAANDAM", "Pinbetaling", credit=False),

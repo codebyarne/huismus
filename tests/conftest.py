@@ -17,6 +17,12 @@ def pytest_configure(config):
     only says "node down: Not properly terminated". Each worker writes to a
     file of its own what it knows about how it ended, and the main process
     prints the ones that aren't empty at the end of the run."""
+    config.addinivalue_line(
+        "markers",
+        "worker_data_dir: the test works on the database file itself (a backup, "
+        "restoring one, the sample data), so it keeps the worker's DATA_DIR, "
+        "where that file is, instead of an empty one of its own",
+    )
     if os.environ.get("PYTEST_XDIST_WORKER") is None:
         # The main process, before it starts the workers: they inherit it.
         os.environ["HUISMUS_CRASH_DIR"] = tempfile.mkdtemp(prefix="huismus-crash-")
@@ -88,25 +94,20 @@ def _default_language():
 
 
 @pytest.fixture(autouse=True)
-def _no_smtp_password():
-    """The mail password is a file in DATA_DIR (business.smtp), which every
-    test of one worker shares; without this one test's password would let
-    the next one mail."""
-    from huismus.business import smtp
-
-    smtp.set_password("")
-    yield
-    smtp.set_password("")
-
-
-@pytest.fixture(autouse=True)
-def _no_assistant_key():
-    """The AI connection's key is a file in DATA_DIR too (assistants.key)."""
-    from huismus.assistants import key
-
-    key.remove()
-    yield
-    key.remove()
+def _own_data_dir(request, settings, tmp_path_factory):
+    """Every test its own empty DATA_DIR, which is MEDIA_ROOT too: the mail
+    password, the AI keys, a cloud link, the status files, uploaded
+    receipts and kept bank statements of one test never reach the next,
+    nor any file Huismus starts to keep there later. The test database
+    stays in the worker's folder (config.settings_test); its rows are
+    emptied after every test as usual; a test that works on that file
+    itself is marked worker_data_dir and keeps the worker's folder."""
+    if request.node.get_closest_marker("worker_data_dir"):
+        return Path(settings.DATA_DIR)
+    folder = tmp_path_factory.mktemp("data")
+    settings.DATA_DIR = folder
+    settings.MEDIA_ROOT = folder
+    return folder
 
 
 @pytest.fixture(autouse=True)
@@ -116,69 +117,6 @@ def _empty_home(tmp_path_factory, monkeypatch):
     Mac with iCloud Drive the browser tests otherwise chose it, wrote their
     backups into it and restored the newest one found there."""
     monkeypatch.setenv("HOME", str(tmp_path_factory.mktemp("home")))
-
-
-@pytest.fixture(autouse=True)
-def _no_cloud_link():
-    """The link to a cloud service and the recovery code are files in
-    DATA_DIR too (core.cloud_backups): no test may upload for the next."""
-    from django.conf import settings
-
-    from huismus.core import cloud_backups
-
-    def forget():
-        for name in (cloud_backups.CONFIG_FILE_NAME, cloud_backups.CODE_FILE_NAME):
-            (Path(settings.DATA_DIR) / name).unlink(missing_ok=True)
-
-    forget()
-    yield
-    forget()
-
-
-@pytest.fixture(autouse=True)
-def _no_uploaded_files():
-    """Receipts and other attachments are files in DATA_DIR too
-    (core.models.attachment_upload_to), and the database that names them is
-    emptied after every test. A file left behind made the next test with
-    the same receipt store its own under another name
-    ("bouwmarkt_8zJBnCA.png"): seen with two browser engines in one run."""
-    import shutil
-
-    from django.conf import settings
-
-    yield
-    shutil.rmtree(Path(settings.DATA_DIR) / "attachments", ignore_errors=True)
-    # Bank statements read in are kept there as well (bank.reading).
-    shutil.rmtree(Path(settings.DATA_DIR) / "bankafschriften", ignore_errors=True)
-
-
-@pytest.fixture(autouse=True)
-def _no_receipts_folder():
-    """Which receipts folder Huismus looks in is a file in DATA_DIR too
-    (expenses.inbox)."""
-    from django.conf import settings
-
-    status = Path(settings.DATA_DIR) / "receipts-folder.json"
-    status.unlink(missing_ok=True)
-    yield
-    status.unlink(missing_ok=True)
-
-
-@pytest.fixture(autouse=True)
-def _no_ai_service():
-    """The AI service that reads receipts, with its key, is a file in
-    DATA_DIR too (expenses.ai_service): no test may read for the next."""
-    from django.conf import settings
-
-    from huismus.expenses import ai_service
-
-    def forget():
-        for path in Path(settings.DATA_DIR).glob(ai_service.FILE_PREFIX + "*"):
-            path.unlink(missing_ok=True)
-
-    forget()
-    yield
-    forget()
 
 
 @pytest.fixture

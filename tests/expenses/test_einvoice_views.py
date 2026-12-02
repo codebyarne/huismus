@@ -11,9 +11,9 @@ from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 
-from huismus.core.demo_einvoice import invoice, line, subtotal
 from huismus.core.models import Attachment
-from huismus.expenses import batch
+from huismus.demo.einvoice import invoice, line, subtotal
+from huismus.expenses import stack
 from huismus.expenses.lines import ExpenseLineInput, create_expense
 from huismus.expenses.models import Expense, VatRate
 
@@ -50,7 +50,7 @@ def _new(client, xml=None, **typed):
 def test_an_einvoice_on_a_new_expense_opens_it_in_verwerken(logged_in):
     response = _new(logged_in)
     expense = Expense.objects.get()
-    assert response.redirect_chain[0][0] == batch.Item(batch.EXPENSE, expense.pk).url()
+    assert response.redirect_chain[0][0] == stack.Item(stack.EXPENSE, expense.pk).url()
     assert expense.needs_review
     assert expense.amount_cents == 14520
     assert "Wat je zelf invulde" not in response.content.decode()
@@ -66,7 +66,7 @@ def test_what_was_typed_is_not_kept_and_the_page_says_so(logged_in):
 def test_an_xml_huismus_cant_fill_opens_at_the_receipt_with_the_reason(logged_in):
     response = _new(logged_in, xml=b"<iets>anders</iets>")
     receipt = Attachment.objects.in_tray().get()
-    assert response.redirect_chain[0][0] == batch.Item(batch.RECEIPT, receipt.pk).url()
+    assert response.redirect_chain[0][0] == stack.Item(stack.RECEIPT, receipt.pk).url()
     assert "Huismus kan deze e-factuur niet invullen." in response.content.decode()
     assert not Expense.objects.exists()
 
@@ -105,7 +105,7 @@ def test_reverse_charge_without_kor_asks_for_the_vat_on_klopt(logged_in):
     expense = Expense.objects.get()
     only = expense.lines.get()
     response = logged_in.post(
-        batch.Item(batch.EXPENSE, expense.pk).url(),
+        stack.Item(stack.EXPENSE, expense.pk).url(),
         {
             "date": "2026-11-20",
             "supplier": expense.supplier,
@@ -135,13 +135,13 @@ def test_an_einvoice_chosen_on_the_phone_opens_in_verwerken(logged_in):
         {"file": SimpleUploadedFile("factuur-wolk.xml", invoice())},
     )
     expense = Expense.objects.get()
-    assert response.url == batch.Item(batch.EXPENSE, expense.pk).url()
+    assert response.url == stack.Item(stack.EXPENSE, expense.pk).url()
 
 
 def test_verwerken_shows_the_pdf_large_and_the_xml_below_it(logged_in):
     _new(logged_in)
     expense = Expense.objects.get()
-    page = logged_in.get(batch.Item(batch.EXPENSE, expense.pk).url()).content.decode()
+    page = logged_in.get(stack.Item(stack.EXPENSE, expense.pk).url()).content.decode()
     assert "factuur-wolk.pdf" in page
     assert "E-factuur (xml) · factuur-wolk.xml" in page
     assert "Huismus vulde deze uitgave in uit de e-factuur van Hosting De Wolk B.V." in page
@@ -159,7 +159,7 @@ def test_verwerken_says_reverse_charge_vat_is_yours_and_links_the_help(logged_in
     )
     _new(logged_in, xml=xml)
     expense = Expense.objects.get()
-    page = logged_in.get(batch.Item(batch.EXPENSE, expense.pk).url()).content.decode()
+    page = logged_in.get(stack.Item(stack.EXPENSE, expense.pk).url()).content.decode()
     assert "Btw verlegd: op de e-factuur staat geen btw." in page
     assert 'aria-describedby="verlegd-hint"' in page
     assert "#btw-verlegd" in page
@@ -190,7 +190,7 @@ def test_with_the_kor_no_reverse_charge_hint(logged_in):
     )
     _new(logged_in, xml=xml)
     expense = Expense.objects.get()
-    page = logged_in.get(batch.Item(batch.EXPENSE, expense.pk).url()).content.decode()
+    page = logged_in.get(stack.Item(stack.EXPENSE, expense.pk).url()).content.decode()
     assert "Btw verlegd: op de e-factuur staat geen btw." not in page
 
 

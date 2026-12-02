@@ -87,7 +87,7 @@ def _manage(request):
             "cloud_ready": ready,
             "cloud_place": cloud_backups.place(config),
             "cloud_code": cloud_backups.grouped(cloud_backups.code()) if ready else "",
-            "uploading": cloud_backups.uploading(),
+            "uploading": cloud_backups.is_uploading(),
             "cloud_failure": cloud_backups.failure_sentence(config) if config.failed else None,
         },
     )
@@ -258,11 +258,9 @@ def recovery_code(request):
 @require_POST
 def unlink(request):
     service = cloud_backups.load().service_label
+    # The receipts folder in that Dropbox or WebDAV goes off too (SPEC.md
+    # M20), through cloud_backups.unlinked.
     cloud_backups.unlink()
-    # The receipts folder in that Dropbox or WebDAV goes off too (SPEC.md M20).
-    from huismus.expenses import inbox
-
-    inbox.cloud_unlinked()
     if service:
         messages.success(
             request,

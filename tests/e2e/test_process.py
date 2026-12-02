@@ -13,8 +13,8 @@ import pytest
 from django.core.files.base import ContentFile
 from playwright.sync_api import expect
 
-from huismus.core.demo_receipts import _pdf, _photo
 from huismus.core.models import Attachment
+from huismus.demo.receipts import receipt_pdf, receipt_photo
 from huismus.expenses import inbox
 from huismus.expenses.lines import ExpenseLineInput, create_expense
 from huismus.expenses.models import Expense
@@ -43,9 +43,9 @@ def _in_tray(name, content):
 
 
 def _stack():
-    _to_check("Bouwmarkt", 5, "kassabon.png", _photo(["BOUWMARKT", "TOTAAL 12,10"], "PNG"))
-    _to_check("NS", 4, "reis.pdf", _pdf([["NS", "blad 1"], ["NS", "blad 2"]]))
-    return _in_tray("IMG_2050.jpg", _photo(["KANTOORWINKEL", "TOTAAL 7,49"], "JPEG"))
+    _to_check("Bouwmarkt", 5, "kassabon.png", receipt_photo(["BOUWMARKT", "TOTAAL 12,10"], "PNG"))
+    _to_check("NS", 4, "reis.pdf", receipt_pdf([["NS", "blad 1"], ["NS", "blad 2"]]))
+    return _in_tray("IMG_2050.jpg", receipt_photo(["KANTOORWINKEL", "TOTAAL 7,49"], "JPEG"))
 
 
 def test_process_a_stack_on_a_wide_screen(app):
@@ -177,10 +177,10 @@ def test_in_the_installed_app_a_receipt_opens_over_verwerken(app):
 @pytest.mark.parametrize("where", ["tray", "expense"])
 def test_in_the_installed_app_a_receipt_thumbnail_opens_over_the_page(app, where):
     if where == "tray":
-        receipt = _in_tray("reis.pdf", _pdf([["NS", "blad 1"]]))
+        receipt = _in_tray("reis.pdf", receipt_pdf([["NS", "blad 1"]]))
         path = "/uitgaven/bonnetjes/"
     else:
-        expense = _to_check("NS", 4, "reis.pdf", _pdf([["NS", "blad 1"]]))
+        expense = _to_check("NS", 4, "reis.pdf", receipt_pdf([["NS", "blad 1"]]))
         receipt = expense.attachments.get()
         path = f"/uitgaven/{expense.pk}/"
     app.add_init_script(_INSTALLED_APP)

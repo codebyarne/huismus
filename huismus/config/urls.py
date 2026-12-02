@@ -7,6 +7,7 @@ from django.urls import include, path
 from huismus.assistants import views as assistant_views
 from huismus.core import pwa
 from huismus.core import views as core_views
+from huismus.core.desktop import MCP_PATH
 from huismus.documents.urls import quote_app_name, quote_patterns
 
 urlpatterns = [
@@ -25,7 +26,7 @@ urlpatterns = [
     path("data/<path:path>", core_views.media, name="media"),
     # The AI connection (SPEC.md M16): no trailing slash, the address
     # assistants are given.
-    path("mcp", assistant_views.endpoint, name="mcp"),
+    path(MCP_PATH.removeprefix("/"), assistant_views.endpoint, name="mcp"),
     path("instellingen/", include("huismus.business.urls")),
     path("contacten/", include("huismus.contacts.urls")),
     # Bank (#77): reading bank statements, its own menu item.
@@ -39,8 +40,8 @@ urlpatterns = [
     path("uren/", include("huismus.hours.urls")),
     path("kilometers/", include("huismus.mileage.urls")),
     path("rapporten/", include("huismus.reports.urls")),
-    path("hulp/", include("huismus.core.help_urls")),
-    path("", include("huismus.core.urls")),
+    path("hulp/", include("huismus.overview.help_urls")),
+    path("", include("huismus.overview.urls")),
 ]
 
 # Error pages in the house style (huismus/core/views.py).

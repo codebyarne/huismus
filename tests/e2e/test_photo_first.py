@@ -13,8 +13,8 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from PIL import Image
 from playwright.sync_api import expect
 
-from huismus.core.demo_receipts import _pdf, _photo
 from huismus.core.models import Attachment
+from huismus.demo.receipts import receipt_pdf, receipt_photo
 from huismus.expenses.models import Expense, ExpenseCategory
 from huismus.expenses.photo_views import SOURCE
 from huismus.expenses.receipts import sha256_of
@@ -25,7 +25,7 @@ pytestmark = pytest.mark.django_db(transaction=True)
 PHOTO = {
     "name": "IMG_3001.jpg",
     "mimeType": "image/jpeg",
-    "buffer": _photo(["KANTOORCENTRUM", "TOTAAL 48,95"], "JPEG"),
+    "buffer": receipt_photo(["KANTOORCENTRUM", "TOTAAL 48,95"], "JPEG"),
 }
 
 
@@ -233,7 +233,8 @@ def test_a_file_the_phone_has_goes_the_same_way(phone):
         choice.get_by_text("Foto of bestand kiezen").tap()
     # The phone's own chooser, not the camera, and a PDF too.
     assert chooser.value.element.get_attribute("capture") is None
-    pdf = {"name": "factuur.pdf", "mimeType": "application/pdf", "buffer": _pdf([["TOTAAL 12,00"]])}
+    content = receipt_pdf([["TOTAAL 12,00"]])
+    pdf = {"name": "factuur.pdf", "mimeType": "application/pdf", "buffer": content}
     chooser.value.set_files(pdf)
 
     expect(phone.locator("h1")).to_have_text("Nieuwe uitgave")

@@ -16,6 +16,7 @@ from huismus.business import smtp
 from huismus.business.kor_limit import kor_limit_crossed_by
 from huismus.business.models import Settings
 from huismus.contacts.models import Contact
+from huismus.core.query_params import LIST_PAGE_SIZE, int_param, shown_rows
 from huismus.core.sorting import chosen_sort, sort_headers, sorted_rows
 from huismus.core.templatetags.money import euros
 from huismus.devices.series import ALL_SERIES, other_devices_sentence, series_filter
@@ -82,17 +83,6 @@ from .recurring_views import make_drafts_and_say_so
 from .reopening import ReopenError, reopen, undo_reopen
 from .totals import tax_rows
 
-# How many rows the invoice list shows at first, and how many more each
-# "Meer laden" adds.
-LIST_PAGE_SIZE = 50
-
-
-def _int_param(request, name, default):
-    try:
-        return int(request.GET[name])
-    except (KeyError, ValueError):
-        return default
-
 
 @login_required
 def document_list(request):
@@ -107,11 +97,11 @@ def document_list(request):
     make_drafts_and_say_so(request)
     this_year = timezone.localdate().year
     year_param = request.GET.get("jaar", "alle")
-    year = None if year_param == "alle" else _int_param(request, "jaar", this_year)
+    year = None if year_param == "alle" else int_param(request.GET, "jaar", this_year)
     tab_slugs = [slug for slug, _label in INVOICE_TABS]
     tab = request.GET.get("tab") if request.GET.get("tab") in tab_slugs else tab_slugs[0]
     query = request.GET.get("q", "").strip()
-    shown = max(_int_param(request, "toon", LIST_PAGE_SIZE), LIST_PAGE_SIZE)
+    shown = shown_rows(request.GET, LIST_PAGE_SIZE)
 
     invoices = Document.objects.filter(kind__in=["invoice", "credit_note"])
     years_with_invoices = {d.year for d in invoices.dates("issue_date", "year")}
@@ -210,76 +200,22 @@ def _editor_context(document, form, formset):
     totals (documents.editing.preview_totals), the customer's address, and
     the issue dialog's summary with the number the document would get."""
     settings = Settings.load()
-    if form.is_bound:
-        # cleaned_data also holds the valid fields of a form with errors
-        # elsewhere, so the address stays right while one field is wrong.
-        form.is_valid()
-        contact = form.cleaned_data.get("contact")
-        issue_date = form.cleaned_data.get("issue_date")
-    else:
-        contact = document.contact if document.pk else form.initial.get("contact")
-        issue_date = document.issue_date or form.initial.get("issue_date")
+    contact, issue_date = _chosen_contact_and_date(document, form)
     prices_include_vat = _chosen_prices_include_vat(form, document)
     totals, line_totals = preview_totals(formset, prices_include_vat=prices_include_vat)
-    # The T.a.v. line: as typed, as saved, or the new customer's own.
-    if form.is_bound:
-        attention = form.cleaned_data.get("attention", "")
-    elif document.pk:
-        attention = document.attention
-    else:
-        attention = default_attention(contact)
-    options = attention_options(contact)
-    if attention and attention not in options:
-        options.insert(0, attention)
-    attention_context = {"attention": attention, "options": options, "contact": contact}
-    if document.reopened_at is not None and document.contact_snapshot:
-        # A reopened document keeps the customer as it was on the invoice
-        # (documents.issuing): show that, not the contact as it is now.
-        contact = document.contact_snapshot
+    customer = _customer_shown(document, contact)
     issue_date = issue_date or timezone.localdate()
     year = issue_date.year if settings.number_reset_yearly else None
     counted_lines = sum(1 for cents in line_totals.values() if cents is not None)
-
-    # A credit note may take the invoice down to zero, not below (SPEC.md
-    # invariant 5; issue() enforces it). The editor shows the room left and
-    # refuses to offer "Uitgeven" above it.
-    credited_invoice = credit_remaining = None
-    credit_over = False
-    if document.kind == "credit_note" and document.related_document_id:
-        credited_invoice = Document.objects.with_payment_totals().get(
-            pk=document.related_document_id
-        )
-        credit_remaining = credited_invoice.total_cents - credited_invoice.credited_cents
-        credit_over = totals.total_cents > credit_remaining
+    credited_invoice, credit_remaining, credit_over = _credit_room(document, totals)
     is_quote = document.kind == "quote"
-    prefix = "quotes" if is_quote else "documents"
-    if document.pk:
-        form_action = _edit_url(document)
-        preview_url = reverse(f"{prefix}:preview", args=[document.pk])
-        pdf_preview_url = reverse(f"{prefix}:pdf_preview", args=[document.pk])
-    else:
-        form_action = reverse(f"{prefix}:create")
-        preview_url = reverse(f"{prefix}:preview_new")
-        pdf_preview_url = reverse(f"{prefix}:pdf_preview_new")
-    # Whether issuing this invoice, on the issue date shown, takes that
-    # year's revenue past the KOR warning or the limit (business.kor_limit).
-    # Informs, never blocks.
-    kor_crossed = None
-    if document.kind == "invoice":
-        kor_crossed = kor_limit_crossed_by(issue_date.year, totals.subtotal_cents)
-    # A draft a recurring series made (#82): which series, and its period.
-    series = series_of(document) if document.pk and document.kind == "invoice" else None
-    if series is not None and series.stopped_on is not None:
-        series = None  # nothing goes on to a next one
+    series = _running_series(document)
     return {
         "document": document,
         "series": series,
         "series_planned_on": planned_on(document) if series else None,
         "is_quote": is_quote,
-        "form_action": form_action,
-        "preview_url": preview_url,
-        "pdf_preview_url": pdf_preview_url,
-        "list_url": reverse(f"{prefix}:list"),
+        **_editor_urls(document),
         # A quote that was converted: the invoice made from it.
         "converted_invoice": Document.objects.filter(kind="invoice", related_document=document)
         .order_by("pk")
@@ -294,16 +230,21 @@ def _editor_context(document, form, formset):
         "prices_include_vat": prices_include_vat,
         # Only for who charges VAT, or a document that has it on (forms.py).
         "show_prices_include_vat": "prices_include_vat" in form.fields,
-        "contact": contact,
-        "attention": attention_context,
+        "contact": customer,
+        "attention": _attention_context(document, form, contact),
         "settings": settings,
         "has_contacts": Contact.objects.filter(archived=False).exists(),
-        "can_issue": contact is not None and counted_lines > 0 and not credit_over,
+        "can_issue": customer is not None and counted_lines > 0 and not credit_over,
         "credited_invoice": credited_invoice,
         "credit_remaining_cents": credit_remaining,
         "credit_over": credit_over,
         "next_number": peek_number_for(document, settings, year),
-        "kor_crossed": kor_crossed,
+        # Whether issuing this invoice, on the issue date shown, takes that
+        # year's revenue past the KOR warning or the limit
+        # (business.kor_limit). Informs, never blocks.
+        "kor_crossed": kor_limit_crossed_by(issue_date.year, totals.subtotal_cents)
+        if document.kind == "invoice"
+        else None,
         # A sent quote's history, mails included (SPEC.md M10).
         "timeline": timeline_events(document) if is_quote and document.number else None,
         "articles": _article_choices(document, settings),
@@ -314,6 +255,79 @@ def _editor_context(document, form, formset):
             delivery_date=form.cleaned_data.get("delivery_date") if form.is_bound else None,
         ),
     }
+
+
+def _chosen_contact_and_date(document, form):
+    """The customer and issue date as typed, as saved, or as the new
+    document starts with."""
+    if form.is_bound:
+        # cleaned_data also holds the valid fields of a form with errors
+        # elsewhere, so the address stays right while one field is wrong.
+        form.is_valid()
+        return form.cleaned_data.get("contact"), form.cleaned_data.get("issue_date")
+    contact = document.contact if document.pk else form.initial.get("contact")
+    return contact, document.issue_date or form.initial.get("issue_date")
+
+
+def _attention_context(document, form, contact) -> dict:
+    """The T.a.v. line: as typed, as saved, or the new customer's own, and
+    the names to choose from."""
+    if form.is_bound:
+        attention = form.cleaned_data.get("attention", "")
+    elif document.pk:
+        attention = document.attention
+    else:
+        attention = default_attention(contact)
+    options = attention_options(contact)
+    if attention and attention not in options:
+        options.insert(0, attention)
+    return {"attention": attention, "options": options, "contact": contact}
+
+
+def _customer_shown(document, contact):
+    """The customer the editor shows: the chosen Contact, or for a reopened
+    document the snapshot dict it was issued with (documents.issuing), not
+    the contact as it is now."""
+    if document.reopened_at is not None and document.contact_snapshot:
+        return document.contact_snapshot
+    return contact
+
+
+def _credit_room(document, totals):
+    """(credited invoice, cents left to credit, over it) for a credit note.
+    A credit note may take the invoice down to zero, not below (SPEC.md
+    invariant 5; issue() enforces it): the editor shows the room left and
+    offers no "Uitgeven" above it."""
+    if document.kind != "credit_note" or not document.related_document_id:
+        return None, None, False
+    invoice = Document.objects.with_payment_totals().get(pk=document.related_document_id)
+    remaining = invoice.total_cents - invoice.credited_cents
+    return invoice, remaining, totals.total_cents > remaining
+
+
+def _editor_urls(document) -> dict:
+    prefix = "quotes" if document.kind == "quote" else "documents"
+    if document.pk:
+        urls = {
+            "form_action": _edit_url(document),
+            "preview_url": reverse(f"{prefix}:preview", args=[document.pk]),
+            "pdf_preview_url": reverse(f"{prefix}:pdf_preview", args=[document.pk]),
+        }
+    else:
+        urls = {
+            "form_action": reverse(f"{prefix}:create"),
+            "preview_url": reverse(f"{prefix}:preview_new"),
+            "pdf_preview_url": reverse(f"{prefix}:pdf_preview_new"),
+        }
+    return {**urls, "list_url": reverse(f"{prefix}:list")}
+
+
+def _running_series(document):
+    """The recurring series that made this draft (#82), while it goes on."""
+    if not document.pk or document.kind != "invoice":
+        return None
+    series = series_of(document)
+    return series if series is not None and series.stopped_on is None else None
 
 
 def _filed_in(document, **dates) -> str:
@@ -425,7 +439,7 @@ def _new_document(request, kind):
                 "prices_include_vat": settings.default_prices_include_vat,
                 # ?contact=<pk>: back from "Nieuw contact" (contacts.views
                 # ._back_to_invoice) with the new customer chosen.
-                "contact": Contact.objects.filter(pk=_int_param(request, "contact", None)).first(),
+                "contact": Contact.objects.filter(pk=int_param(request.GET, "contact")).first(),
             },
         )
         formset = line_formset(document)

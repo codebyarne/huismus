@@ -16,7 +16,7 @@ from django.urls import reverse
 from django.utils import translation
 
 from huismus.documents.models import Document
-from huismus.imports.pipeline import run_moneybird_import
+from huismus.imports.pipeline import run_import
 from huismus.imports.ubl import UblReadError, read_ubl
 
 from . import ubl_variants as variants
@@ -80,7 +80,7 @@ def test_what_is_not_a_readable_ubl_invoice_is_refused(content):
 
 
 def test_prices_including_vat_come_from_the_ubl(tmp_path):
-    run_moneybird_import(FIXTURES / "lindeboom_communicatie_2013", commit=True)
+    run_import(FIXTURES / "lindeboom_communicatie_2013", commit=True)
 
     # Moneybird's Excel line export has € 61,03 with VAT; the UBL € 50,43.
     assert [price for _d, _q, price, _r in _lines("2013-0003")] == [5043, 5043]
@@ -88,7 +88,7 @@ def test_prices_including_vat_come_from_the_ubl(tmp_path):
 
 
 def test_the_excel_carriage_return_is_not_kept(tmp_path):
-    run_moneybird_import(FIXTURES / "lindeboom_communicatie_2013", commit=True)
+    run_import(FIXTURES / "lindeboom_communicatie_2013", commit=True)
 
     description = _lines("2013-0003")[1][0]
     assert "_x000D_" not in description
@@ -96,7 +96,7 @@ def test_the_excel_carriage_return_is_not_kept(tmp_path):
 
 
 def test_the_dry_run_names_how_many_invoices_had_prices_including_vat():
-    ubl = run_moneybird_import(FIXTURES / "lindeboom_communicatie_2013", commit=False).report[
+    ubl = run_import(FIXTURES / "lindeboom_communicatie_2013", commit=False).report[
         "sales_invoices"
     ]["ubl"]
 
@@ -110,7 +110,7 @@ def test_the_dry_run_names_how_many_invoices_had_prices_including_vat():
 
 
 def test_the_euros_off_become_a_cent_off_for_prices_including_vat():
-    report = run_moneybird_import(FIXTURES / "lindeboom_communicatie_2014", commit=False).report
+    report = run_import(FIXTURES / "lindeboom_communicatie_2014", commit=False).report
     discrepancies = report["sales_invoices"]["discrepancies"]
 
     (line,) = [d for d in discrepancies if "2014-0001" in d]
@@ -122,7 +122,7 @@ def test_the_euros_off_become_a_cent_off_for_prices_including_vat():
 
 @pytest.mark.parametrize("year", [2013, 2014, 2019, 2021])
 def test_the_sample_exports_have_no_ubl_messages(year):
-    report = run_moneybird_import(FIXTURES / f"lindeboom_communicatie_{year}", commit=False).report
+    report = run_import(FIXTURES / f"lindeboom_communicatie_{year}", commit=False).report
 
     assert report["sales_invoices"]["ubl"]["messages"] == []
     assert not [note for note in report["notes"] if ".xml" in note]
@@ -132,7 +132,7 @@ def test_without_ubl_files_the_report_says_nothing_about_them(tmp_path):
     export = variants.copy_2013(tmp_path)
     shutil.rmtree(export / variants.UBL_FOLDER)
 
-    report = run_moneybird_import(export, commit=False).report
+    report = run_import(export, commit=False).report
 
     assert report["sales_invoices"]["ubl"] is None
     assert [d for d in report["sales_invoices"]["discrepancies"] if "2013-0003" in d]
@@ -144,7 +144,7 @@ def test_without_ubl_files_the_report_says_nothing_about_them(tmp_path):
 def test_a_discount_in_the_ubl_is_named_under_discount_not_as_a_discrepancy(tmp_path):
     export = _variant(tmp_path, variants.discount_on_invoice)
 
-    report = run_moneybird_import(export, commit=True).report["sales_invoices"]
+    report = run_import(export, commit=True).report["sales_invoices"]
 
     (discount,) = report["discounts"]
     assert discount.startswith("Factuur 2013-0002: subtotaal Moneybird € 370,85, Huismus € 412,06")
@@ -158,7 +158,7 @@ def test_a_discount_in_the_ubl_is_named_under_discount_not_as_a_discrepancy(tmp_
 def test_a_discount_per_line_does_not_fit(tmp_path):
     export = _variant(tmp_path, variants.discount_per_line)
 
-    report = run_moneybird_import(export, commit=False).report["sales_invoices"]
+    report = run_import(export, commit=False).report["sales_invoices"]
 
     assert report["ubl"]["messages"] == [
         "Factuur 2013-0007: de UBL wijkt af in korting per regel. Huismus neemt hier de "
@@ -170,7 +170,7 @@ def test_a_discount_per_line_does_not_fit(tmp_path):
 def test_a_ubl_that_does_not_fit_leaves_the_excel_lines(tmp_path):
     export = _variant(tmp_path, variants.ubl_that_does_not_fit)
 
-    run = run_moneybird_import(export, commit=True)
+    run = run_import(export, commit=True)
 
     assert run.report["sales_invoices"]["ubl"]["messages"] == [
         "Factuur 2013-0005: de UBL wijkt af in datum en totaal. Huismus neemt hier de "
@@ -183,7 +183,7 @@ def test_the_messages_are_in_english_too(tmp_path):
     export = _variant(tmp_path, variants.ubl_that_does_not_fit, variants.other_description)
 
     with translation.override("en"):
-        report = run_moneybird_import(export, commit=False).report
+        report = run_import(export, commit=False).report
 
     assert report["sales_invoices"]["ubl"]["messages"] == [
         "Invoice 2013-0008: line 2 differs in description. Huismus uses the lines from the "
@@ -196,7 +196,7 @@ def test_the_messages_are_in_english_too(tmp_path):
 def test_a_line_that_differs_is_named_and_taken_from_the_ubl(tmp_path):
     export = _variant(tmp_path, variants.other_description)
 
-    report = run_moneybird_import(export, commit=True).report["sales_invoices"]
+    report = run_import(export, commit=True).report["sales_invoices"]
 
     assert report["ubl"]["messages"] == [
         "Factuur 2013-0008: regel 2 wijkt af in omschrijving. Huismus neemt hier de "
@@ -208,7 +208,7 @@ def test_a_line_that_differs_is_named_and_taken_from_the_ubl(tmp_path):
 def test_a_ubl_that_cannot_be_read_is_a_note_and_the_import_goes_on(tmp_path):
     export = _variant(tmp_path, variants.broken_ubl)
 
-    report = run_moneybird_import(export, commit=True).report
+    report = run_import(export, commit=True).report
 
     assert (
         "Huismus kan sales_invoices_ubl_archive/2013-0004.xml niet lezen en vergelijkt die "
@@ -221,7 +221,7 @@ def test_a_ubl_that_cannot_be_read_is_a_note_and_the_import_goes_on(tmp_path):
 def test_a_ubl_without_invoice_is_a_note(tmp_path):
     export = _variant(tmp_path, variants.ubl_without_invoice)
 
-    report = run_moneybird_import(export, commit=False).report
+    report = run_import(export, commit=False).report
 
     assert (
         "sales_invoices_ubl_archive/2013-9999.xml hoort bij geen enkele factuur in de export. "
@@ -234,10 +234,10 @@ def test_an_invoice_already_in_huismus_with_other_lines_is_named_not_changed(tmp
     # Imported before Huismus read the UBL: the Excel prices, with VAT.
     without_ubl = variants.copy_2013(tmp_path / "before")
     shutil.rmtree(without_ubl / variants.UBL_FOLDER)
-    run_moneybird_import(without_ubl, commit=True)
+    run_import(without_ubl, commit=True)
     before = _lines("2013-0003")
 
-    report = run_moneybird_import(FIXTURES / "lindeboom_communicatie_2013", commit=True).report
+    report = run_import(FIXTURES / "lindeboom_communicatie_2013", commit=True).report
 
     assert report["sales_invoices"]["ubl"]["messages"] == [
         f"Factuur {number}: deze factuur staat al in Huismus, met andere regels dan de UBL. "
@@ -249,9 +249,9 @@ def test_an_invoice_already_in_huismus_with_other_lines_is_named_not_changed(tmp
 
 
 def test_a_re_import_of_invoices_with_their_ubl_lines_says_nothing(tmp_path):
-    run_moneybird_import(FIXTURES / "lindeboom_communicatie_2013", commit=True)
+    run_import(FIXTURES / "lindeboom_communicatie_2013", commit=True)
 
-    report = run_moneybird_import(FIXTURES / "lindeboom_communicatie_2013", commit=False).report
+    report = run_import(FIXTURES / "lindeboom_communicatie_2013", commit=False).report
 
     assert report["sales_invoices"]["unchanged"] == 8
     assert report["sales_invoices"]["ubl"]["messages"] == []
@@ -262,10 +262,10 @@ def test_an_invoice_already_there_whose_lines_match_its_ubl_is_not_named(tmp_pat
     # the description: the same lines as their UBL, so nothing to say.
     without_ubl = variants.copy_2013(tmp_path / "before")
     shutil.rmtree(without_ubl / variants.UBL_FOLDER)
-    run_moneybird_import(without_ubl, commit=True)
+    run_import(without_ubl, commit=True)
     assert "_x000D_" in _lines("2013-0002")[0][0]
 
-    report = run_moneybird_import(FIXTURES / "lindeboom_communicatie_2013", commit=False).report
+    report = run_import(FIXTURES / "lindeboom_communicatie_2013", commit=False).report
 
     assert not [m for m in report["sales_invoices"]["ubl"]["messages"] if "2013-0002" in m]
 
@@ -286,7 +286,7 @@ def test_a_credit_note_instead_of_an_invoice_is_a_ubl_that_cannot_be_read(tmp_pa
         b"<ID>2013-0004</ID></CreditNote>"
     )
 
-    report = run_moneybird_import(export, commit=False).report
+    report = run_import(export, commit=False).report
 
     assert any("2013-0004.xml" in note and "niet lezen" in note for note in report["notes"])
 
@@ -308,7 +308,7 @@ def test_a_credit_note_instead_of_an_invoice_is_a_ubl_that_cannot_be_read(tmp_pa
 )
 def test_one_invoice_with_prices_including_vat(language, text):
     with translation.override(language):
-        report = run_moneybird_import(FIXTURES / "lindeboom_communicatie_2014", commit=False)
+        report = run_import(FIXTURES / "lindeboom_communicatie_2014", commit=False)
 
     assert report.report["sales_invoices"]["ubl"]["vat_included_text"] == text
 

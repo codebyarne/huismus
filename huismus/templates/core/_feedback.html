@@ -1,5 +1,5 @@
 {% load i18n forms %}
-{% comment %}Hoe gebruik je Huismus? (huismus/core/feedback_views.py). place: "welkom" (the done page of the step-by-step start) or "hulp" (the help page Feedback geven). On the done page the question goes once it is sent or skipped; on Hulp it stays, to send again. "Eerste klant toevoegen" stays the only primary button on the done page (huismus-intern/besluiten.md, 2026-11-02).{% endcomment %}
+{% comment %}Hoe gebruik je Huismus? (huismus/overview/feedback_views.py). place: "welkom" (the done page of the step-by-step start) or "hulp" (the help page Feedback geven). On the done page the question goes once it is sent or skipped; on Hulp it stays, to send again. "Eerste klant toevoegen" stays the only primary button on the done page (huismus-intern/besluiten.md, 2026-11-02).{% endcomment %}
 <section class="card card-pad" id="vertel" style="margin-top:var(--s-6)">
     <h2 style="margin-bottom:var(--s-2)">{% translate "Hoe gebruik je Huismus?" %}</h2>
     {% if feedback_just_sent %}

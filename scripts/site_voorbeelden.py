@@ -1,17 +1,17 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Makes the examples for the Huismus site (huismus/core/site_examples.py,
+"""Makes the examples for the Huismus site (huismus/website/examples.py,
 issue #309), run by scripts/site-voorbeelden.sh:
 
     site_voorbeelden.py <folder> [nl|en]
 
 Per language: an invoice with VAT, one without (under the KOR), a quote and a
 timesheet, each as Word, Excel and PDF, plus a picture of the PDF's first
-page. tests/core/test_site_examples.py checks that the files in
+page. tests/website/test_examples.py checks that the files in
 docs/site/voorbeelden/ are what this script makes.
 
 Everything is made up (CLAUDE.md, "Privacy and safety"): the business of
-huismus/core/site_data.py, a customer at Voorbeeldstraat, the example IBAN.
+huismus/website/data.py, a customer at Voorbeeldstraat, the example IBAN.
 
 The invoices and the quote are real Huismus documents, made in a temporary
 administration through issue() and send_quote(): the number, the snapshots
@@ -25,7 +25,7 @@ Huismus has no timesheet, so that one is only made here.
 
 import io
 import os
-import subprocess
+import subprocess  # nosec B404: this script again, never a shell
 import sys
 import tempfile
 from dataclasses import dataclass
@@ -162,8 +162,8 @@ def make(out: Path, language: str) -> None:
     Huismus database, so the first invoice gets the first number."""
     from django.utils import translation
 
-    from huismus.core import site_examples as names
     from huismus.documents.pdf import render_pdf
+    from huismus.website import examples as names
 
     out.mkdir(parents=True, exist_ok=True)
     with translation.override(language):
@@ -182,7 +182,7 @@ def make(out: Path, language: str) -> None:
 
 
 def _write(out: Path, example: str, language: str, format: str, content: bytes) -> None:
-    from huismus.core import site_examples as names
+    from huismus.website import examples as names
 
     (out / names.file_name(example, language, format)).write_bytes(content)
 
@@ -193,9 +193,9 @@ def _write(out: Path, example: str, language: str, format: str, content: bytes) 
 def _documents(language: str) -> dict:
     """{example: its issued or sent document} for one language."""
     from huismus.contacts.models import Contact
-    from huismus.core import site_examples as names
     from huismus.documents.issuing import issue
     from huismus.documents.quoting import send_quote
+    from huismus.website import examples as names
 
     customer = Contact.objects.create(**CUSTOMER)
     _business(kor_text="")
@@ -787,7 +787,7 @@ def _preview(pdf: bytes) -> bytes:
     sharp screen."""
     import pypdfium2
 
-    from huismus.core import site_examples as names
+    from huismus.website import examples as names
 
     page = pypdfium2.PdfDocument(pdf)[0]
     width = 2 * names.PREVIEW_WIDTH
@@ -820,4 +820,4 @@ if __name__ == "__main__":
     else:
         # A fresh administration per language: one process each.
         for language in ("nl", "en"):
-            subprocess.run([sys.executable, __file__, str(folder), language], check=True)
+            subprocess.run([sys.executable, __file__, str(folder), language], check=True)  # nosec B603

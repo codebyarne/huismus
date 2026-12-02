@@ -13,7 +13,7 @@ from django.utils import translation
 
 from huismus.contacts.models import Contact
 from huismus.hours.models import TimeEntry
-from tests.core.test_export import _zip
+from tests.export.test_bundle import _zip
 
 pytestmark = pytest.mark.django_db
 
@@ -68,7 +68,7 @@ def test_in_english_the_file_and_columns_are_english():
 def test_the_import_of_its_own_export_names_the_hours_and_goes_on():
     """uren.csv isn't read in yet (#358): never taken for another file
     because it has a "datum" and an "omschrijving"."""
-    from huismus.imports.csv_tables import is_hours_csv, kind_of
+    from huismus.imports.own_format.tables import is_hours_csv, kind_of
 
     studio = Contact.objects.create(company_name="Studio Noordlicht")
     TimeEntry.objects.create(date=date(2026, 3, 2), contact=studio, hours=Decimal("1"))
@@ -100,7 +100,7 @@ def test_the_invoice_the_hours_are_on_once_it_has_a_number():
 
 
 def test_an_export_from_before_the_invoice_column_is_still_hours():
-    from huismus.imports.csv_tables import is_hours_csv
+    from huismus.imports.own_format.tables import is_hours_csv
 
     old = "datum;klantnummer;klant;omschrijving;uren;tarief per uur;bedrag\n"
     assert is_hours_csv("uren.csv", old.encode())

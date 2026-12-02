@@ -26,10 +26,10 @@ from django.views.decorators.csrf import csrf_exempt
 
 from huismus.business.models import Settings
 from huismus.core import help
+from huismus.core.desktop import MCP_PATH
 
 from . import claude, key, protocol
 
-ENDPOINT_PATH = "/mcp"
 # The heading on the help page with the steps, per language
 # (docs/hulp/ai-assistenten.*.md).
 STEPS_ANCHOR = {"nl": "#koppelen", "en": "#connecting"}
@@ -94,7 +94,7 @@ def page(request):
                 ("nieuwe-sleutel", "renew", _("Nieuwe sleutel maken?"), _("Nieuwe sleutel")),
                 ("ontkoppelen", "disconnect", _("Ontkoppelen?"), _("Ontkoppelen")),
             ],
-            "address": request.build_absolute_uri(ENDPOINT_PATH),
+            "address": request.build_absolute_uri(MCP_PATH),
             "claude_missing": request.GET.get("claude") == CLAUDE_MISSING,
             "claude_download_url": claude.DOWNLOAD_URL,
             "help_url": help.url("ai-assistenten"),
@@ -111,7 +111,7 @@ def _connect_claude(request):
     none yet, goes into Huismus.mcpb, which the Claude app opens to ask
     whether to install it."""
     secret = key.current() or key.create()
-    path = claude.save(claude.bundle(request.build_absolute_uri(ENDPOINT_PATH), secret))
+    path = claude.save(claude.bundle(request.build_absolute_uri(MCP_PATH), secret))
     if not claude.open_in_claude(path):
         return redirect(reverse("business:assistants") + f"?claude={CLAUDE_MISSING}")
     messages.success(

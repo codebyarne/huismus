@@ -17,9 +17,10 @@ from dataclasses import dataclass, field
 
 from huismus.business.models import Settings
 from huismus.documents.models import Document
+from huismus.ledger.vat_boxes import customer_country
 
 from .periods import Period
-from .vat_return import customer_country, rows_in_3b
+from .vat_return import rows_in_3b
 
 
 def normalised_vat_number(text: str) -> str:

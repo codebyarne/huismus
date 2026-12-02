@@ -23,10 +23,13 @@ import os
 import plistlib
 import re
 import shlex
-import subprocess
+import subprocess  # nosec B404: fixed argument lists only, never a shell
 import sys
 import tempfile
 from pathlib import Path
+
+# By full path: the macOS tool, not whatever "hdiutil" comes first on PATH.
+HDIUTIL = "/usr/bin/hdiutil"
 
 # Every failure ends with the old app opened again, unchanged; its next
 # start sees the update didn't happen and says so (desktop/app.py).
@@ -100,8 +103,8 @@ def minimum_macos(package: Path) -> str:
     sight, as the install script does; an error when that fails
     (core.updates then holds nothing back)."""
     with tempfile.TemporaryDirectory(prefix="huismus-dmg-") as mount:
-        subprocess.run(
-            ["hdiutil", "attach", "-nobrowse", "-readonly", "-mountpoint", mount, str(package)],
+        subprocess.run(  # nosec B603: macOS hdiutil by full path, our own download
+            [HDIUTIL, "attach", "-nobrowse", "-readonly", "-mountpoint", mount, str(package)],
             check=True,
             capture_output=True,
             timeout=120,
@@ -109,7 +112,8 @@ def minimum_macos(package: Path) -> str:
         try:
             return minimum_macos_of(Path(mount) / "Huismus.app")
         finally:
-            subprocess.run(["hdiutil", "detach", mount, "-quiet"], capture_output=True, timeout=60)
+            detach = [HDIUTIL, "detach", mount, "-quiet"]
+            subprocess.run(detach, capture_output=True, timeout=60)  # nosec B603
 
 
 def minimum_macos_of(app: Path) -> str:
@@ -163,7 +167,14 @@ def start(package: Path, sha256: str, app: Path) -> None:
         "w", prefix="huismus-update-", suffix=".sh", delete=False
     ) as file:
         file.write(script(package, sha256, app, os.getpid()))
-    subprocess.Popen(["/bin/sh", file.name], start_new_session=True)
+    subprocess.Popen(["/bin/sh", file.name], start_new_session=True)  # nosec B603: our own script
+
+
+def _powershell() -> str:
+    """Windows PowerShell by its full path, not whatever "powershell.exe"
+    comes first on PATH."""
+    root = os.environ.get("SystemRoot", r"C:\Windows")
+    return os.path.join(root, "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
 
 
 def _start_on_windows(package: Path, sha256: str, app: Path) -> None:
@@ -173,9 +184,9 @@ def _start_on_windows(package: Path, sha256: str, app: Path) -> None:
         "w", prefix="huismus-update-", suffix=".ps1", delete=False, encoding="utf-8-sig"
     ) as file:
         file.write(windows_script(package, sha256, app, os.getpid()))
-    subprocess.Popen(
+    subprocess.Popen(  # nosec B603: our own script, by full path
         [
-            "powershell.exe",
+            _powershell(),
             "-NoProfile",
             "-NonInteractive",
             "-ExecutionPolicy",

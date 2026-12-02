@@ -20,14 +20,12 @@ from django.views.decorators.http import require_POST
 
 from huismus.business.models import Settings
 from huismus.contacts.models import Contact
+from huismus.core.query_params import LIST_PAGE_SIZE, int_param, shown_rows
 
 from . import invoicing, listing
 from .forms import TimeEntryForm, last_rates
 from .models import TimeEntry
 
-# How many entries the list shows at first, and how many more each "Meer
-# laden" adds.
-LIST_PAGE_SIZE = 50
 ALL_MONTHS = "alle"
 
 
@@ -45,13 +43,6 @@ def _month(value: str | None, this_month: date) -> date | None:
 
 def _month_param(month: date | None) -> str:
     return ALL_MONTHS if month is None else f"{month:%Y-%m}"
-
-
-def _int(value) -> int | None:
-    try:
-        return int(value)
-    except (TypeError, ValueError):
-        return None
 
 
 def _new_form(data=None) -> TimeEntryForm:
@@ -99,8 +90,8 @@ def _back_to_list(entry: TimeEntry, this_month: date, contact_pk: int | None = N
 def hours_list(request):
     this_month = timezone.localdate().replace(day=1)
     month = _month(request.GET.get("maand"), this_month)
-    contact_pk = _int(request.GET.get("klant"))
-    shown = max(_int(request.GET.get("toon")) or LIST_PAGE_SIZE, LIST_PAGE_SIZE)
+    contact_pk = int_param(request.GET, "klant")
+    shown = shown_rows(request.GET, LIST_PAGE_SIZE)
 
     if request.method == "POST":
         form = _new_form(request.POST)
@@ -197,7 +188,7 @@ def _invoice_choice(request) -> tuple[Contact | None, date | None, str]:
     to invoice. A customer and month asked that have none stay, so the page
     can say so."""
     params = request.POST if request.method == "POST" else request.GET
-    contact = Contact.objects.filter(pk=_int(params.get("klant"))).first()
+    contact = Contact.objects.filter(pk=int_param(params, "klant")).first()
     value = params.get("maand")
     month = None if value in (None, "", ALL_MONTHS) else _month(value, None)
     per = params.get("per")

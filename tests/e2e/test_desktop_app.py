@@ -66,6 +66,7 @@ def desktop(app, settings):
     return app
 
 
+@pytest.mark.worker_data_dir
 def test_choose_a_folder_back_up_and_restore(_last_line_to_crash_report, desktop, tmp_path):
     app = desktop
     (tmp_path / "USB").mkdir()
@@ -187,7 +188,7 @@ def test_a_new_version_is_installed_after_one_click(desktop, tmp_path, monkeypat
     monkeypatch.setenv("HUISMUS_RELEASES_URL", listing.as_uri())
     monkeypatch.setattr(updates, "current_version", lambda: "1.3.0")
     handed = []
-    monkeypatch.setattr(updates, "installer", lambda package, sha256: handed.append(package))
+    monkeypatch.setattr(updates.hooks, "installer", lambda package, sha256: handed.append(package))
     updates.check()
 
     app.goto(app.base + "/")
@@ -286,7 +287,7 @@ def test_a_version_for_a_newer_macos_says_to_update_macos_first(
     app = desktop
     app.set_viewport_size({"width": width, "height": 800})
     _fake_release(tmp_path, monkeypatch)
-    monkeypatch.setattr(updates, "minimum_os", lambda package: "15.0")
+    monkeypatch.setattr(updates.hooks, "minimum_os", lambda package: "15.0")
     monkeypatch.setattr(updates, "this_macos", lambda: "14.6")
     updates.check()
 

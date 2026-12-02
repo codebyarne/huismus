@@ -1,5 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from typing import Literal
+
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import OuterRef, Q, Subquery, Sum
@@ -76,6 +78,12 @@ STATUS_CHOICES = [
     ("expired", _("verlopen")),
     ("issued", _("uitgegeven")),
 ]
+
+# The same vocabularies as types, for code that carries a kind or status
+# without a Document (the imports' dataclasses).
+DocumentKind = Literal["quote", "invoice", "credit_note"]
+QuoteStatus = Literal["draft", "sent", "accepted", "declined", "expired"]
+IssuableStatus = Literal["draft", "issued"]
 
 # Quotes and issuable documents (invoice/credit_note) use disjoint status
 # vocabularies (SPEC.md section 4); STATUS_CHOICES is their union for the
@@ -255,7 +263,7 @@ class Document(TimestampedModel):
     def __str__(self):
         return self.number or f"{self.get_kind_display()} (concept)"
 
-    def _paid_and_credited_cents(self):
+    def _paid_and_credited_cents(self) -> tuple[int, int]:
         """(paid, credited) as with_payment_totals() computes them: from this
         instance if it was loaded through it, otherwise in one query."""
         if hasattr(self, "paid_cents"):
@@ -264,7 +272,7 @@ class Document(TimestampedModel):
         return loaded.paid_cents, loaded.credited_cents
 
     @property
-    def payment_state(self):
+    def payment_state(self) -> str | None:
         """unpaid/partial/paid/credited, derived — never stored (SPEC.md
         section 4).
 
@@ -288,7 +296,7 @@ class Document(TimestampedModel):
         return "partial"
 
     @property
-    def outstanding_cents(self):
+    def outstanding_cents(self) -> int | None:
         """What the customer still owes: invoice total minus issued credit
         notes minus payments. None for anything but an issued invoice."""
         if self.kind != "invoice" or self.status != "issued":
@@ -297,7 +305,7 @@ class Document(TimestampedModel):
         return self.total_cents - credited_cents - paid_cents
 
     @property
-    def overpaid_cents(self):
+    def overpaid_cents(self) -> int:
         """How much more than the invoice was paid (a bank statement can book
         that, #77), else 0: the screens say "Te veel betaald" with this
         instead of a negative open amount."""
@@ -305,7 +313,7 @@ class Document(TimestampedModel):
         return -outstanding if outstanding is not None and outstanding < 0 else 0
 
     @property
-    def shown_status(self):
+    def shown_status(self) -> str:
         """The status as every screen, the export and the assistant show it.
         A sent quote reads as expired from the day after its expiry date,
         while the stored status stays "sent" until the user records an
@@ -315,11 +323,11 @@ class Document(TimestampedModel):
         past = self.expiry_date is not None and self.expiry_date < timezone.localdate()
         return "expired" if self.status == "sent" and past else self.status
 
-    def get_shown_status_display(self):
+    def get_shown_status_display(self) -> str:
         return dict(STATUS_CHOICES)[self.shown_status]
 
     @property
-    def is_overdue(self):
+    def is_overdue(self) -> bool:
         """An issued invoice whose due date has passed and that isn't fully
         paid yet. Derived like payment_state, never stored (SPEC.md M8)."""
         return (
@@ -329,7 +337,7 @@ class Document(TimestampedModel):
         )
 
     @property
-    def days_overdue(self):
+    def days_overdue(self) -> int | None:
         """How many days past its due date an overdue issued invoice is
         ("12 dagen te laat"), or None when it isn't one: no reminder (#114)
         for anything else."""

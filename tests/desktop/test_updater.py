@@ -23,9 +23,9 @@ pytestmark = pytest.mark.django_db
 def _shell_hooks(monkeypatch):
     # App.boot registers the shell's installer and precheck in core.updates;
     # never left behind for other tests.
-    monkeypatch.setattr(updates, "installer", None)
-    monkeypatch.setattr(updates, "precheck", None)
-    monkeypatch.setattr(updates, "minimum_os", None)
+    monkeypatch.setattr(updates.hooks, "installer", None)
+    monkeypatch.setattr(updates.hooks, "precheck", None)
+    monkeypatch.setattr(updates.hooks, "minimum_os", None)
 
 
 def test_the_install_script_is_valid_shell_and_quotes_its_paths(tmp_path):
@@ -80,7 +80,7 @@ def test_the_dmg_is_mounted_read_only_and_always_detached(tmp_path):
 
     attach, detach = calls
     assert "-readonly" in attach and "-nobrowse" in attach
-    assert detach[:2] == ["hdiutil", "detach"]
+    assert detach[:2] == [updater.HDIUTIL, "detach"]
 
 
 def test_outside_a_packaged_app_there_is_nothing_to_replace():
@@ -256,19 +256,19 @@ def _booted(data_dir, installs):
         patch("huismus.core.updates.install_at_start", return_value=installs) as at_start,
         patch("huismus.assistants.claude.write_address"),
         patch("huismus.assistants.claude.remove_saved"),
-        patch("desktop.app.threading.Thread") as thread,
+        patch("huismus.config.background.start") as background,
     ):
         shell.boot()
-    return shell, at_start, thread
+    return shell, at_start, background
 
 
 def test_at_start_a_waiting_version_is_installed_before_the_window_opens(data_dir, monkeypatch):
     monkeypatch.setenv("HUISMUS_WINDOW_TOKEN", "t")
-    shell, at_start, thread = _booted(data_dir, installs=True)
+    shell, at_start, background = _booted(data_dir, installs=True)
 
     at_start.assert_called_once()
     shell.window.load_url.assert_not_called()
-    thread.assert_not_called()  # no backup or check in a closing app
+    background.assert_not_called()  # no backup or check in a closing app
 
 
 @pytest.mark.parametrize("platform, reader", [("darwin", updater.minimum_macos), ("win32", None)])
@@ -277,7 +277,7 @@ def test_only_the_mac_app_reads_which_macos_a_version_needs(
 ):
     monkeypatch.setattr("sys.platform", platform)
     _booted(data_dir, installs=True)
-    assert updates.minimum_os is reader
+    assert updates.hooks.minimum_os is reader
 
 
 def test_without_a_waiting_version_the_window_opens_as_always(data_dir, monkeypatch):

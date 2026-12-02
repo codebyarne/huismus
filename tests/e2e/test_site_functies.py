@@ -14,7 +14,7 @@ import pytest
 from django.core.management import call_command
 from playwright.sync_api import expect
 
-from huismus.core import site_compare
+from huismus.website import compare
 
 
 @pytest.fixture(scope="module")
@@ -35,38 +35,38 @@ def site_base(site_dir):
 
 
 def _same_rows():
-    return [row for _section, rows in site_compare.SECTIONS for row in rows if row.same]
+    return [row for _section, rows in compare.SECTIONS for row in rows if row.same]
 
 
 def test_only_the_differences_hides_what_every_package_does(page, site_base):
     page.set_viewport_size({"width": 1280, "height": 900})
     page.goto(site_base + "/functies/")
-    compare = page.locator("#vergelijken")
-    same = compare.locator("tr.is-same")
+    table = page.locator("#vergelijken")
+    same = table.locator("tr.is-same")
     expect(same).to_have_count(len(_same_rows()))
     expect(same.first).to_be_visible()
-    expect(compare.locator(".fx-same")).to_be_hidden()
+    expect(table.locator(".fx-same")).to_be_hidden()
 
-    compare.get_by_text("Alleen de verschillen", exact=True).click()
+    table.get_by_text("Alleen de verschillen", exact=True).click()
     for index in range(same.count()):
         expect(same.nth(index)).to_be_hidden()
-    expect(compare.locator(".fx-same")).to_be_visible()
-    expect(compare.locator(".fx-row-tag").first).to_be_visible()
+    expect(table.locator(".fx-same")).to_be_visible()
+    expect(table.locator(".fx-row-tag").first).to_be_visible()
 
-    compare.get_by_text("Alles", exact=True).click()
+    table.get_by_text("Alles", exact=True).click()
     expect(same.first).to_be_visible()
 
 
 def test_on_a_phone_you_pick_one_package_next_to_huismus(page, site_base):
     page.set_viewport_size({"width": 390, "height": 844})
     page.goto(site_base + "/functies/")
-    compare = page.locator("#vergelijken")
-    head = compare.locator("thead")
+    table = page.locator("#vergelijken")
+    head = table.locator("thead")
     expect(head.get_by_text("Huismus", exact=True)).to_be_visible()
     expect(head.get_by_text("Moneybird", exact=True)).to_be_visible()
     expect(head.get_by_text("Jortt", exact=True)).to_be_hidden()
 
-    compare.locator("label[for=pakket-3]").click()
+    table.locator("label[for=pakket-3]").click()
     expect(head.get_by_text("Jortt", exact=True)).to_be_visible()
     expect(head.get_by_text("Moneybird", exact=True)).to_be_hidden()
     width = page.evaluate("document.documentElement.scrollWidth")

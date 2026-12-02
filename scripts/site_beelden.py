@@ -1,13 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Takes the pictures for the Huismus site (huismus/core/site.py), run by
+"""Takes the pictures for the Huismus site (huismus/website/pages.py), run by
 scripts/site-beelden.sh:
 
     site_beelden.py <folder>
 
 Writes <name>.<nl|en>.<light|dark>.webp for every name in site.MEDIA: a
 screenshot, or a short animation (an animated WebP plays like a GIF, without
-JS, and is far smaller). tests/core/test_site.py checks that all are there.
+JS, and is far smaller). tests/website/test.py checks that all are there.
 
 It also makes the picture a shared link shows (delen.<nl|en>.png: the logo,
 the headline and the overview on white, one designed plate) and, through
@@ -15,7 +15,7 @@ scripts/site_fotos.py, the photos with the app on the laptop's screen.
 
 Huismus runs as the desktop app does (HUISMUS_DESKTOP=true), in a temporary
 folder away from data/, on a small made-up administration
-(huismus/core/site_data.py), and on the same one without the KOR for the
+(huismus/website/data.py), and on the same one without the KOR for the
 VAT return and Verwerken. The animations issue invoices, so every round
 starts its own server on a fresh copy of that administration. The Moneybird
 import is filmed on an empty installation with the anonymised example export
@@ -26,7 +26,7 @@ import io
 import os
 import shutil
 import socket
-import subprocess
+import subprocess  # nosec B404: this repo's own manage.py, never a shell
 import sys
 import tempfile
 import time
@@ -93,7 +93,7 @@ def _env(data: Path, releases: Path) -> dict:
 
 
 def _manage(env: dict, *args: str) -> None:
-    subprocess.run([sys.executable, "manage.py", *args], cwd=ROOT, env=env, check=True)
+    subprocess.run([sys.executable, "manage.py", *args], cwd=ROOT, env=env, check=True)  # nosec B603
 
 
 def _prepare(work: Path) -> tuple[Path, Path, Path, Path]:
@@ -111,7 +111,7 @@ def _prepare(work: Path) -> tuple[Path, Path, Path, Path]:
     env = _env(administration, releases)
     _manage(env, "demo_data", "--yes", "--site")
     # No "Huismus is bijgewerkt naar …" on the overview: it dates the picture.
-    _manage(env, "shell", "-c", "from huismus.core import updates; updates.seen()")
+    _manage(env, "shell", "-c", "from huismus.core import updates; updates.mark_seen()")
     # A backup folder with a backup in it, as after the first day.
     _manage(
         env,
@@ -136,7 +136,7 @@ def server(pristine: Path, releases: Path):
         data = Path(copy) / "data"
         shutil.copytree(pristine, data)
         port = _free_port()
-        process = subprocess.Popen(
+        process = subprocess.Popen(  # nosec B603: our own runserver
             [sys.executable, "manage.py", "runserver", f"127.0.0.1:{port}", "--noreload"],
             cwd=ROOT,
             env=_env(data, releases),
@@ -147,7 +147,7 @@ def server(pristine: Path, releases: Path):
         try:
             for _ in range(100):
                 try:
-                    urllib.request.urlopen(url + "/offline/", timeout=1)
+                    urllib.request.urlopen(url + "/offline/", timeout=1)  # nosec B310: localhost
                     break
                 except urllib.error.HTTPError:
                     break  # It answers (the desktop app refuses a browser without its token).

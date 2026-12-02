@@ -15,7 +15,8 @@ from django.utils import translation
 from huismus.business.models import Settings
 from huismus.contacts.models import Contact
 from huismus.documents.models import Document
-from huismus.imports import csv_template, staging
+from huismus.imports import staging
+from huismus.imports.own_format import template as own_template
 from huismus.imports.pipeline import run_import
 
 pytestmark = pytest.mark.django_db
@@ -32,7 +33,7 @@ def _filled_template() -> bytes:
     """The Dutch template with the examples replaced by own data."""
     buffer = io.BytesIO()
     with (
-        zipfile.ZipFile(io.BytesIO(csv_template.template_zip())) as template,
+        zipfile.ZipFile(io.BytesIO(own_template.template_zip())) as template,
         zipfile.ZipFile(buffer, "w") as filled,
     ):
         for name in template.namelist():
@@ -130,7 +131,7 @@ def test_the_template_itself_passes_the_dry_run(tmp_path):
     for language in ("nl", "en"):
         with translation.override(language):
             path = tmp_path / f"{language}.zip"
-            path.write_bytes(csv_template.template_zip())
+            path.write_bytes(own_template.template_zip())
         run = run_import(path, commit=False)
         assert all("voorbeeld" in note.lower() for note in run.report["notes"]), language
 

@@ -11,8 +11,8 @@ import pytest
 from django.core.files.base import ContentFile
 
 from huismus.business.models import Settings
-from huismus.core.demo_einvoice import PDF, invoice, line, subtotal
 from huismus.core.models import Attachment
+from huismus.demo.einvoice import PDF, invoice, line, subtotal
 from huismus.expenses import einvoice_expense, inbox, reading
 from huismus.expenses.lines import ExpenseLineInput, create_expense
 from huismus.expenses.models import Expense, VatRate
@@ -105,7 +105,7 @@ def test_an_unreadable_xml_stays_in_the_tray_with_its_reason():
     assert receipt.read_reason == einvoice_expense.NOT_FILLED
     # Read: never sent to an AI service.
     assert receipt.read_at is not None
-    assert not reading.waiting().exists()
+    assert not reading.receipts_to_read().exists()
     assert reading.reason_sentence(receipt) == (
         "Huismus kan deze e-factuur niet invullen. Maak de uitgave zelf."
     )

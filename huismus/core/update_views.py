@@ -21,7 +21,7 @@ from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
-from . import help, site, updates
+from . import help, site_urls, updates
 
 # The heading "Bijwerken" / "Updating" on the help page "Huismus in Docker".
 DOCKER_UPDATING_ANCHOR = {"nl": "#bijwerken", "en": "#updating"}
@@ -94,8 +94,8 @@ def page(request):
             "version": updates.current_version(),
             "release": release,
             "whats_new_url": _whats_new_url(),
-            "waiting": updates.waiting() is not None,
-            "downloading": updates.downloading() is not None,
+            "waiting": updates.ready_to_install() is not None,
+            "downloading": updates.being_downloaded() is not None,
             # A newer macOS needed (issue #155): then no button.
             "needs_macos": updates.needs_macos_label(),
             "this_macos": updates.this_macos(),
@@ -138,7 +138,7 @@ def check(request):
 def _whats_new_url() -> str:
     """On the site, not in this Huismus: the new version brings its own text
     for Hulp → Wat is er nieuw, so only the site has it before updating."""
-    return site.whats_new_url(help._language(get_language()))
+    return site_urls.whats_new_url(help._language(get_language()))
 
 
 def _docker(release) -> dict:

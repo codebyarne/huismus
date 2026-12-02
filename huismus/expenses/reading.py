@@ -35,18 +35,18 @@ import json
 import logging
 import re
 import threading
-from dataclasses import asdict, dataclass, replace
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from django.conf import settings
-from django.db import connections, transaction
+from django.db import transaction
 from django.template.defaultfilters import date as date_filter
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from huismus.assistants import receipts
 from huismus.business.models import Settings
-from huismus.core import maintenance
+from huismus.core import background, maintenance, status_files
 from huismus.core.backup import sample_data_in_use
 from huismus.core.models import Attachment
 from huismus.core.templatetags.money import money
@@ -87,18 +87,12 @@ logger = logging.getLogger("huismus.receipts")
 
 
 @dataclass
-class Status:
-    last_success: str = ""  # ISO timestamps
-    last_failure: str = ""
-    failure_reason: str = ""  # an ai_service reason
+class Status(status_files.Attempts):
+    """failure_reason: an ai_service reason."""
+
     # Expenses made since this moment are "n nieuwe uitgaven om na te
     # kijken" on the overview; set when the Nakijken list is opened.
     seen_until: str = ""
-
-    @property
-    def failed(self) -> bool:
-        """The last request failed (after the last one that worked)."""
-        return bool(self.last_failure) and self.last_failure > self.last_success
 
 
 def _status_path() -> Path:
@@ -106,23 +100,11 @@ def _status_path() -> Path:
 
 
 def load() -> Status:
-    try:
-        data = json.loads(_status_path().read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return Status()
-    return Status(**{key: str(data.get(key, "")) for key in Status.__dataclass_fields__})
+    return status_files.read(_status_path(), Status)
 
 
 def _update(**changes) -> Status:
-    with _status_lock:
-        status = load()
-        for key, value in changes.items():
-            setattr(status, key, value)
-        path = _status_path()
-        temporary = path.with_name(path.name + ".tmp")
-        temporary.write_text(json.dumps(asdict(status), indent=2), encoding="utf-8")
-        temporary.replace(path)
-        return status
+    return status_files.update(_status_lock, load, _status_path(), changes)
 
 
 def forget_failure() -> None:
@@ -130,20 +112,20 @@ def forget_failure() -> None:
     _update(last_failure="", failure_reason="")
 
 
-def failure_sentence() -> str:
+def failure_to_show() -> str:
     """Why the last request failed, or "" when it didn't (or it's off)."""
     status = load()
     config = ai_service.load()
     if not ai_service.is_on(config) or not status.failed:
         return ""
-    return ai_service.failure_sentence(status.failure_reason, config)
+    return ai_service.reason_sentence(status.failure_reason, config)
 
 
 def is_on() -> bool:
     return ai_service.is_on() and not sample_data_in_use()
 
 
-def waiting():
+def receipts_to_read():
     """The receipts Huismus will still read: in the tray, not read yet. Never
     an e-invoice (.xml): Huismus reads that itself (einvoice_expense)."""
     return Attachment.objects.in_tray().filter(read_at__isnull=True).exclude(file__iendswith=".xml")
@@ -181,7 +163,7 @@ def new_expenses() -> int:
     return expenses.count()
 
 
-def seen() -> None:
+def mark_seen() -> None:
     """The Nakijken list was opened. Written only when something was new."""
     if new_expenses():
         _update(seen_until=timezone.now().isoformat())
@@ -447,9 +429,10 @@ def read_waiting() -> int:
     try:
         config = ai_service.load()
         count = 0
-        for pk in list(waiting().order_by("created_at", "pk").values_list("pk", flat=True)):
+        to_read = receipts_to_read().order_by("created_at", "pk").values_list("pk", flat=True)
+        for pk in list(to_read):
             # Taken meanwhile (made by hand, deleted): the next one.
-            receipt = waiting().filter(pk=pk).first()
+            receipt = receipts_to_read().filter(pk=pk).first()
             if receipt is None:
                 continue
             if read_one(receipt, config) is None:
@@ -468,22 +451,13 @@ def read_when_open() -> int:
 
 def _start(work) -> None:
     """Runs work in its own thread; tests replace this to run it at once."""
-
-    def run():
-        try:
-            work()
-        except Exception:
-            logger.exception("Bonnetjes lezen mislukt")
-        finally:
-            connections.close_all()
-
-    threading.Thread(target=run, name="huismus-reading", daemon=True).start()
+    background.start(work, name="huismus-reading", logger=logger, failure="Bonnetjes lezen mislukt")
 
 
 def read_in_background() -> None:
     """After the service is saved: the receipts that wait, without making
     the page wait for the service."""
-    if is_on() and waiting().exists():
+    if is_on() and receipts_to_read().exists():
         _start(read_when_open)
 
 

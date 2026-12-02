@@ -149,7 +149,7 @@ def window(store, client):
 @pytest.mark.django_db
 def test_the_store_version_never_looks_downloads_or_installs(store):
     updates.update_status(available=RELEASE)
-    updates.installer = lambda package, sha256: pytest.fail("installed")
+    updates.hooks.installer = lambda package, sha256: pytest.fail("installed")
     try:
         with patch("huismus.core.updates._fetch") as fetch:
             updates.check_if_due()
@@ -157,10 +157,10 @@ def test_the_store_version_never_looks_downloads_or_installs(store):
             updates.prepare()
         fetch.assert_not_called()
         assert updates.available() is None
-        assert updates.waiting() is None and updates.downloading() is None
+        assert updates.ready_to_install() is None and updates.being_downloaded() is None
         assert not updates.install_at_start()
     finally:
-        updates.installer = None
+        updates.hooks.installer = None
 
 
 @pytest.mark.django_db

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The sections of an import report and their count, for both imports
-(imports.pipeline for Moneybird, imports.csv_pipeline for Huismus's own
+(imports.pipeline for Moneybird, imports.own_format.pipeline for Huismus's own
 format): every document of the files is new, already there, or left out
 with a reason."""
 

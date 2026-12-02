@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The help pages: the user documentation in docs/hulp/, shown in the app.
 
-The same Markdown files are read on GitHub and on the Huismus site (core.site,
+The same Markdown files are read on GitHub and on the Huismus site (website.pages,
 huismus-intern/besluiten.md, 2026-10-30), so the explanation always belongs to the
 version someone runs. One file per topic per language:
 docs/hulp/<slug>.<nl|en>.md: a "# " title on the first line, an empty
@@ -16,7 +16,7 @@ the link works on GitHub too; here it becomes the help page's address.
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
-from xml.etree.ElementTree import Element
+from xml.etree.ElementTree import Element  # nosec B405: builds Markdown output, parses no XML
 
 import markdown
 from django.conf import settings
@@ -26,10 +26,10 @@ from django.utils.translation import gettext_lazy as _
 
 HELP_DIR = settings.BASE_DIR / "docs" / "hulp"
 LANGUAGES = ("nl", "en")
-# "Feedback geven" also shows the card Hoe gebruik je Huismus? (core.feedback_views).
+# "Feedback geven" also shows the card Hoe gebruik je Huismus? (overview.feedback_views).
 FEEDBACK = "feedback"
 # Opening it counts as having seen the overview's "Huismus is bijgewerkt"
-# (core.help_views.page).
+# (overview.help_views.page).
 WHATS_NEW = "nieuw"
 
 
@@ -112,7 +112,7 @@ TOPICS = tuple(slug for group in GROUPS for slug in group.topics)
 
 def groups(shown: tuple[str, ...] = TOPICS) -> list[Group]:
     """The groups with only the `shown` topics; a group left without any is
-    dropped. The app shows every topic; the site passes core.site.TOPICS,
+    dropped. The app shows every topic; the site passes website.pages.TOPICS,
     which leaves out Feedback geven."""
     kept = (Group(g.title, tuple(s for s in g.topics if s in shown)) for g in GROUPS)
     return [group for group in kept if group.topics]
@@ -200,7 +200,7 @@ def render(
     slug: str, language: str | None = None, link: Callable[[str, str], str] = url
 ) -> HelpPage:
     """The help page as HTML. `link` turns a link to another help file into
-    an address: the app's by default, the Huismus site's (core.site) there."""
+    an address: the app's by default, the Huismus site's (website.pages) there."""
     heading, body = _split(slug, language)
 
     def rewrite(href: str) -> str | None:

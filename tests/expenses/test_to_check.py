@@ -70,7 +70,7 @@ def test_the_list_shows_the_pill_and_the_button_with_the_count_of_every_year(log
 
     page = logged_in.get(reverse("expenses:list")).content.decode()
 
-    # The whole stack of Verwerken (huismus/expenses/batch.py).
+    # The whole stack of Verwerken (huismus/expenses/stack.py).
     assert "Verwerken (2)" in page
     assert page.count('class="pill pill-check"') == 1  # 2019 isn't shown
 

@@ -9,9 +9,7 @@ from django.db import transaction
 from django.utils.text import format_lazy
 from django.utils.translation import gettext_lazy as _
 
-from huismus.core import profile as profile_axes
 from huismus.core.forms import EuroCentsField
-from huismus.core.profile import LEGAL_ENTITY_CHOICES
 from huismus.devices.letters import device_for_format, prefix
 from huismus.documents import mail_texts
 from huismus.documents.numbering import (
@@ -23,8 +21,10 @@ from huismus.documents.numbering import (
     set_next_sequence_number,
     year_if_issued_today,
 )
+from huismus.overview import profile as profile_axes
 
 from . import smtp
+from .choices import LEGAL_ENTITY_CHOICES
 from .legal_entity import suggestion
 from .logo import validate_and_sanitize_logo
 from .models import Settings
@@ -360,7 +360,7 @@ class SettingsForm(forms.ModelForm):
 
 class SettingsPartForm(SettingsForm):
     """A few fields of the settings page, with its validation: a step of
-    the step-by-step start (core.onboarding) or the import's settings block
+    the step-by-step start (overview.onboarding) or the import's settings block
     (imports.forms). Only the fields named; the ones SettingsForm declares
     itself (mail password, KOR limit) too. The rest keep their saved values."""
 

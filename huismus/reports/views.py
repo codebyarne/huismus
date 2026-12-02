@@ -14,11 +14,12 @@ from weasyprint import HTML
 from huismus.business.kor_limit import kor_limit_status
 from huismus.business.models import Settings
 from huismus.core.csv_files import Amount, csv_response
-from huismus.core.profile import profile
+from huismus.core.query_params import int_param
 from huismus.documents.models import Document
 from huismus.expenses.models import Expense
 from huismus.mileage.listing import year_mileage
 from huismus.mileage.trips import DEDUCTION_SOURCE
+from huismus.overview.profile import profile
 
 from .filing import (
     FilingError,
@@ -55,10 +56,7 @@ EXEMPT_NOTE_ICP = _(
 
 
 def _requested_year(request) -> int:
-    try:
-        return int(request.GET.get("jaar", timezone.localdate().year))
-    except ValueError:
-        return timezone.localdate().year
+    return int_param(request.GET, "jaar", timezone.localdate().year)
 
 
 @login_required

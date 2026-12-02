@@ -501,6 +501,17 @@ def test_money_out_is_linked_to_an_expense(tool, business):
     assert "uitgave blijft staan" in preview["after"]
 
 
+def test_an_expense_paid_privately_is_refused_with_its_own_reason(tool, business):
+    expense = _expense()
+    Expense.objects.filter(pk=expense.pk).update(paid_privately=True)
+    line = _bank_line(-6050)
+    _found, text, error = tool("book_bank_line", id=line.pk, expense_id=expense.pk)
+    assert error and "privé betaald" in text
+    assert "al geboekt" not in text
+    line.refresh_from_db()
+    assert line.expense is None
+
+
 def test_without_a_proposal_nothing_is_confirmed(tool, business):
     line = _bank_line(1234)
     _found, text, error = tool("confirm_bank_match", id=line.pk)

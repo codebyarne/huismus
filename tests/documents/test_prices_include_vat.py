@@ -186,14 +186,14 @@ def test_the_export_says_which_documents_have_prices_including_vat(monkeypatch):
     import io
     import zipfile
 
-    from huismus.core import export
+    from huismus.export import bundle
 
-    monkeypatch.setattr(export, "_pdf", lambda document: b"%PDF-")
+    monkeypatch.setattr(bundle, "_pdf", lambda document: b"%PDF-")
     _settings()
     with_vat = issue(_draft())
     without = issue(_draft(prices_include_vat=False))
     buffer = io.BytesIO()
-    export.write_zip(buffer, None)
+    bundle.write_zip(buffer, None)
     with zipfile.ZipFile(buffer) as archive:
 
         def rows(name):
@@ -256,11 +256,11 @@ def test_a_recurring_invoice_takes_the_choice_of_the_last_one():
 
 
 def test_the_ai_connection_starts_a_draft_with_the_setting():
-    from huismus.assistants import tools
+    from huismus.assistants.tools import drafts
 
     _settings(prices_include_vat=True)
     contact = Contact.objects.create(company_name="Klant BV")
-    detail = tools.create_draft(
+    detail = drafts.create_draft(
         {
             "kind": "invoice",
             "contact_id": contact.pk,

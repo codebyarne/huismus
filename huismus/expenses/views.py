@@ -20,32 +20,18 @@ from huismus.bank.models import BankTransaction
 from huismus.bank.private_accounts import private_ibans
 from huismus.core import ordering
 from huismus.core.models import Attachment
+from huismus.core.query_params import LIST_PAGE_SIZE, int_param, shown_rows
 from huismus.core.sorting import chosen_sort, sort_headers
 from huismus.reports import filing
 
-from . import adding, batch, einvoice, einvoice_expense, inbox, reading
+from . import adding, einvoice, einvoice_expense, inbox, reading, stack
+from .editing import all_valid, bind_forms, save_expense
 from .forms import (
     ExpenseCategoryForm,
-    ExpenseForm,
-    ExpenseLineFormSet,
-    ExpenseLineFormSetWithEmptyLine,
-    NewExpenseReceiptForm,
     ReceiptUploadForm,
 )
-from .lines import save_lines
 from .models import Expense, ExpenseCategory, ExpenseLine
 from .receipts import sha256_of
-
-# How many expenses the list shows at first, and how many more each "Meer
-# laden" adds.
-LIST_PAGE_SIZE = 50
-
-
-def _int_param(request, name, default=None):
-    try:
-        return int(request.GET[name])
-    except (KeyError, ValueError):
-        return default
 
 
 @login_required
@@ -59,10 +45,10 @@ def expense_list(request):
     if request.GET.get("jaar") == "alle" or (to_check and "jaar" not in request.GET):
         year = None
     else:
-        year = _int_param(request, "jaar", this_year)
-    category_pk = _int_param(request, "categorie")
+        year = int_param(request.GET, "jaar", this_year)
+    category_pk = int_param(request.GET, "categorie")
     query = request.GET.get("q", "").strip()
-    shown = max(_int_param(request, "toon", LIST_PAGE_SIZE), LIST_PAGE_SIZE)
+    shown = shown_rows(request.GET, LIST_PAGE_SIZE)
 
     years_with_expenses = {d.year for d in Expense.objects.dates("date", "year")}
     years = sorted(years_with_expenses | {this_year}, reverse=True)
@@ -71,7 +57,7 @@ def expense_list(request):
     if to_check:
         expenses = expenses.filter(needs_review=True)
         # What the overview called new to check is seen now.
-        reading.seen()
+        reading.mark_seen()
     if year is not None:
         expenses = expenses.filter(date__year=year)
     if category_pk is not None:
@@ -146,99 +132,14 @@ def expense_list(request):
             "receipts_folder_on": inbox.is_on(),
             "to_check": to_check,
             # "Verwerken (24)": the whole stack, whatever the filters
-            # (huismus/expenses/batch.py).
-            "process_count": batch.count(),
+            # (huismus/expenses/stack.py).
+            "process_count": stack.count(),
         },
     )
 
 
 # Attachment.source of an e-invoice chosen on Nieuwe uitgave.
 EINVOICE_UPLOAD = "e-factuur-gekozen"
-
-
-class TrayReceiptGone(Exception):
-    """The receipt from the tray no longer waits for an expense: made into
-    an expense or removed meanwhile, in another tab."""
-
-
-def bind_forms(request, instance, *, upload: bool, bank_line=None):
-    """The expense form, its lines and (for a new expense without a receipt
-    from the tray) the upload field, bound to the POST or fresh. Shared by
-    the expense page and Verwerken (process_views). `bank_line`: Uitgave
-    maken from a line going out (#257): date, supplier, description and
-    gross amount from the bank; category and VAT left empty, the bank
-    doesn't know them (product-owner agent 2026-11-21, ronde 9 point 7)."""
-    # Privé betaald, but not for an expense on a bank line or made from one
-    # (#160): that money came from the business account.
-    on_bank_line = bank_line is not None or (
-        instance.pk is not None and BankTransaction.objects.filter(expense=instance).exists()
-    )
-    show_private = not on_bank_line
-    if request.method == "POST":
-        form = ExpenseForm(request.POST, instance=instance, show_private=show_private)
-        formset = ExpenseLineFormSet(request.POST, instance=instance, prefix="lines")
-        receipt_form = NewExpenseReceiptForm(request.POST, request.FILES) if upload else None
-    elif bank_line is not None:
-        form = ExpenseForm(
-            instance=instance,
-            show_private=show_private,
-            initial={
-                "date": bank_line.booked_on,
-                "supplier": bank_line.counterparty_name[
-                    : Expense._meta.get_field("supplier").max_length
-                ],
-                "description": bank_line.description,
-            },
-        )
-        formset = ExpenseLineFormSet(
-            instance=instance, prefix="lines", initial=[{"amount_cents": bank_line.gross_cents}]
-        )
-        receipt_form = NewExpenseReceiptForm() if upload else None
-    else:
-        form = ExpenseForm(instance=instance, show_private=show_private)
-        formset_class = (
-            ExpenseLineFormSetWithEmptyLine if request.GET.get("regel") else ExpenseLineFormSet
-        )
-        # The empty line starts with the category of the last line.
-        last = instance.lines.last() if instance.pk else None
-        formset = formset_class(
-            instance=instance, prefix="lines", initial=[{"category": last and last.category_id}]
-        )
-        receipt_form = NewExpenseReceiptForm() if upload else None
-    return form, formset, receipt_form
-
-
-def all_valid(*forms) -> bool:
-    """Every form checked, so each shows its own errors."""
-    return all([form.is_valid() for form in forms if form is not None])
-
-
-def save_expense(form, formset, *, receipt_form=None, tray_receipt=None) -> Expense:
-    """Saves a valid expense form with its lines, through save_lines(), the
-    one place that sets the expense's amount, and with its receipt: an
-    uploaded one, or one from the tray. Saving is checking it: "Nakijken"
-    goes. TrayReceiptGone, and nothing saved, when the receipt from the
-    tray no longer waits."""
-    # Not a form field: form.save() saves this same instance.
-    form.instance.needs_review = False
-    with transaction.atomic():
-        saved = form.save()
-        save_lines(saved, formset.line_inputs())
-        uploaded = receipt_form and receipt_form.cleaned_data["file"]
-        if uploaded:
-            Attachment.objects.create(
-                expense=saved, file=uploaded, kind="receipt", sha256=sha256_of(uploaded)
-            )
-        if tray_receipt is not None:
-            # Out of the tray, onto the expense. Only if it still waits:
-            # two tabs never put it on two expenses. If not, the exception
-            # undoes the new expense too.
-            taken = Attachment.objects.in_tray().filter(pk=tray_receipt.pk)
-            if not taken.update(expense=saved):
-                raise TrayReceiptGone()
-            # An e-invoice takes its PDFs along (#378).
-            einvoice_expense.add_pdfs(saved, tray_receipt)
-    return saved
 
 
 def _chose_einvoice(receipt_form) -> bool:
@@ -305,7 +206,7 @@ def _expense_form(request, expense):
     # "Uitgave maken" from the tray used to open this page with
     # ?bonnetje=<pk>; it is Verwerken now (huismus/expenses/process_views.py).
     if expense is None and request.GET.get("bonnetje", "").isdigit():
-        return redirect(batch.Item(batch.RECEIPT, int(request.GET["bonnetje"])).url())
+        return redirect(stack.Item(stack.RECEIPT, int(request.GET["bonnetje"])).url())
     try:
         bank_line = _bank_line(request) if expense is None else None
     except BankLineGone:
@@ -315,8 +216,8 @@ def _expense_form(request, expense):
     # transaction, sets the sum of its lines.
     instance = expense or Expense(amount_cents=0)
     # The stack as it was, before saving takes this one out of it.
-    stack = batch.items()
-    current = batch.Item(batch.EXPENSE, expense.pk) if expense else None
+    waiting = stack.items()
+    current = stack.Item(stack.EXPENSE, expense.pk) if expense else None
     # A new expense takes its receipt along in the same form. An existing
     # one has the Bonnetjes section with its own upload (receipt_upload).
     form, formset, new_receipt_form = bind_forms(
@@ -342,7 +243,7 @@ def _expense_form(request, expense):
             with transaction.atomic():
                 saved = save_expense(form, formset, receipt_form=new_receipt_form)
                 bank_reading.link_expense(bank_line, saved)
-        except ValueError:
+        except bank_reading.BookingRefused:
             messages.error(request, _("Deze afschrijving is al geboekt."))
             return _back_to_bank(request)
         messages.success(request, _("Uitgave bewaard. De afschrijving staat nu bij Geboekt."))
@@ -353,7 +254,7 @@ def _expense_form(request, expense):
             # "Klopt" in the notice saves the form too, so nothing the user
             # just changed is lost; then on to the next one in Verwerken.
             messages.success(request, _("Uitgave nagekeken."))
-            return redirect(_next_in_stack(current, stack))
+            return redirect(_next_in_stack(current, waiting))
         messages.success(request, _("Uitgave opgeslagen."))
         url = reverse("expenses:edit", kwargs={"pk": saved.pk})
         # "Regel toevoegen" (form.html) is a submit button named
@@ -400,16 +301,16 @@ def _expense_form(request, expense):
         context["attachments"] = sorted(expense.attachments.all(), key=lambda a: a.is_xml)
     # "Hierna nog 2." and "Overslaan": the next in Verwerken, without saving.
     if expense and expense.needs_review:
-        skip_to = batch.next_item(current, stack)
+        skip_to = stack.next_item(current, waiting)
         context["skip_to"] = skip_to.url() if skip_to else None
-        context["left_after"] = len(stack) - 1
+        context["left_after"] = len(waiting) - 1
     return render(request, "expenses/form.html", context)
 
 
-def _next_in_stack(current, stack, done: int = 1) -> str:
+def _next_in_stack(current, waiting, done: int = 1) -> str:
     """Where "Klopt" goes: the next one in Verwerken, or after the last one
     Verwerken's "Niets meer te verwerken."."""
-    following = batch.next_item(current, stack)
+    following = stack.next_item(current, waiting)
     return following.url(done) if following else reverse("expenses:process")
 
 
@@ -486,16 +387,9 @@ def receipt_upload(request, pk):
             messages.error(request, form.errors["file"][0])
     if request.POST.get("verwerken") and expense.needs_review:
         # From Verwerken ("Geen bonnetje bij deze uitgave."): back there.
-        done = _int_param_post(request, "klaar")
-        return redirect(batch.Item(batch.EXPENSE, expense.pk).url(done))
+        done = max(int_param(request.POST, "klaar", 0), 0)
+        return redirect(stack.Item(stack.EXPENSE, expense.pk).url(done))
     return redirect("expenses:edit", pk=expense.pk)
-
-
-def _int_param_post(request, name) -> int:
-    try:
-        return max(int(request.POST.get(name, 0)), 0)
-    except ValueError:
-        return 0
 
 
 @login_required
@@ -549,7 +443,7 @@ def category_list(request):
         return _render_categories(request, new_form=form)
     editing = None
     if "bewerk" in request.GET:
-        editing = ExpenseCategory.objects.filter(pk=_int_param(request, "bewerk")).first()
+        editing = ExpenseCategory.objects.filter(pk=int_param(request.GET, "bewerk")).first()
     return _render_categories(request, editing=editing)
 
 

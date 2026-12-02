@@ -11,7 +11,8 @@ from pathlib import Path
 
 from django.utils.translation import gettext_lazy as _
 
-from .csv_tables import CsvKind, kind_of
+from huismus.imports.own_format.tables import CsvKind, kind_of
+
 from .detect import FileKind, detect_workbook
 from .sources import files_in_upload, is_archive
 
@@ -25,7 +26,7 @@ KIND_LABELS = {
     FileKind.RECURRING_INVOICES: _("Periodieke facturen"),
     FileKind.EXPENSES: _("Uitgaven"),
     FileKind.EXPENSE_LINES: _("Uitgaveregels"),
-    # Huismus's own format (imports.csv_tables).
+    # Huismus's own format (imports.own_format.tables).
     CsvKind.CONTACTS: _("Klanten"),
     CsvKind.CONTACT_PERSONS: _("Contactpersonen"),
     CsvKind.INVOICES: _("Facturen"),

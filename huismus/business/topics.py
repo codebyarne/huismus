@@ -14,13 +14,13 @@ from django.utils.translation import gettext_lazy as _
 
 from huismus.assistants import key as assistant_key
 from huismus.core import auto_backups, cloud_backups, desktop, updates
-from huismus.core import profile as profile_axes
 from huismus.core.appearance import language_name
 from huismus.core.models import THEME_CHOICES
 from huismus.core.templatetags.backups import moment
 from huismus.core.templatetags.money import money
 from huismus.documents.numbering import next_numbers_if_issued_today
 from huismus.expenses import ai_service, inbox, reading
+from huismus.overview import profile as profile_axes
 
 from . import smtp
 from .forms import MAIL_TEXT_FIELDS
@@ -282,7 +282,7 @@ def _receipt_reading_card(ok, off) -> dict:
         # own API key (BUGS-BY-HAND.md, 2026-11-07).
         line = _("Nog geen AI-dienst met API-sleutel")
         pill = (pgettext_lazy("setting", "Uit"), off)
-    elif reading.failure_sentence():
+    elif reading.failure_to_show():
         line, pill = _("Lezen is mislukt"), (_("Mislukt"), "state-attention")
     else:
         line = _("Met %(service)s") % {"service": ai_service.name()}
@@ -301,7 +301,7 @@ def _receipt_reading_card(ok, off) -> dict:
 
 
 def _export_card() -> dict:
-    """Exporteren (SPEC.md M19, core.export_views), next to Back-ups. No
+    """Exporteren (SPEC.md M19, export.views), next to Back-ups. No
     pill: nothing to switch on."""
     return {
         "title": _("Exporteren"),

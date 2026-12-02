@@ -24,13 +24,10 @@ failure while waiting is silent: the look every ten minutes says it.
 
 import logging
 import threading
-import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from django.db import connections
-
-from huismus.core import cloud_backups
+from huismus.core import background, cloud_backups
 from huismus.core.backup import sample_data_in_use
 
 from . import inbox
@@ -95,7 +92,7 @@ def _glance(watch: Watch, status: inbox.Status) -> float:
         watch.known = now
         return FOLDER_SECONDS
     new = now - watch.known
-    if new and inbox.fetching():
+    if new and inbox.is_fetching():
         # A look is running; whether it saw the new file is unknown, so
         # known stays as it was and the next glance tries again.
         return FOLDER_SECONDS
@@ -156,18 +153,11 @@ def start_thread() -> threading.Thread:
     """Started next to inbox.start_thread, by the desktop app and gunicorn's
     one worker."""
 
-    def run():
-        watch = Watch()
-        while True:
-            try:
-                pause = round_(watch)
-            except Exception:
-                logger.exception("Bonnetjes in de gaten houden mislukt")
-                pause = RETRY_SECONDS
-            finally:
-                connections.close_all()
-            time.sleep(pause)
-
-    thread = threading.Thread(target=run, name="huismus-receipts-watch", daemon=True)
-    thread.start()
-    return thread
+    watch = Watch()
+    return background.repeat(
+        lambda: round_(watch),
+        seconds=RETRY_SECONDS,
+        name="huismus-receipts-watch",
+        logger=logger,
+        failure="Bonnetjes in de gaten houden mislukt",
+    )

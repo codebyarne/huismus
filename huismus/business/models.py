@@ -5,15 +5,15 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
-from huismus.core import feedback
 from huismus.core.models import TimestampedModel
-from huismus.core.profile import LEGAL_ENTITY_CHOICES
 from huismus.core.validators import (
     validate_dutch_postal_code,
     validate_iban,
     validate_kvk_number,
     validate_payment_link,
 )
+
+from .choices import LEGAL_ENTITY_CHOICES, ORGANISATION_CHOICES, STATUS_CHOICES
 
 
 def logo_upload_to(instance, filename):
@@ -40,11 +40,11 @@ class Settings(TimestampedModel):
     """
 
     business_name = models.CharField(_("bedrijfsnaam"), max_length=200)
-    # The free text from before #302: kept as it is and in every snapshot,
-    # but no document shows it. Only Instellingen › Bedrijf still has the
-    # field, and only while it holds text.
+    # Free text that older versions asked for: kept as it is and in every
+    # snapshot, but no document shows it. Instellingen › Bedrijf shows the
+    # field only while it holds text; legal_entity is the choice (#302).
     legal_form = models.CharField(_("rechtsvorm"), max_length=100, blank=True)
-    # The choice, for the profile (core.profile, #302). Never in a snapshot.
+    # The choice, for the profile (overview.profile, #302). Never in a snapshot.
     legal_entity = models.CharField(
         _("rechtsvorm"), max_length=20, choices=LEGAL_ENTITY_CHOICES, blank=True
     )
@@ -193,19 +193,19 @@ class Settings(TimestampedModel):
     )
     mail_reminder_body_en = models.TextField(_("tekst herinnering (engels)"), blank=True)
 
-    # Hoe gebruik je Huismus? (huismus.core.feedback): the organisation the
-    # card sent until #302. Nothing writes it any more; it is only read for
-    # the legal form suggestion (business.legal_entity). And whether the
-    # done page still asks.
+    # Hoe gebruik je Huismus? (huismus.overview.feedback): the organisation an
+    # older card sent, read only for the legal form suggestion
+    # (business.legal_entity); nothing writes it. And whether the done page
+    # still asks.
     feedback_organisation = models.CharField(
-        _("organisatie"), max_length=20, choices=feedback.ORGANISATION_CHOICES, blank=True
+        _("organisatie"), max_length=20, choices=ORGANISATION_CHOICES, blank=True
     )
-    feedback_status = models.CharField(max_length=10, choices=feedback.STATUS_CHOICES, blank=True)
+    feedback_status = models.CharField(max_length=10, choices=STATUS_CHOICES, blank=True)
 
     # Instellingen › Menu (#260, SPEC.md principle 7): whether a whole
     # part is in the menu and under "Nieuw". A choice of the user, not a
     # feature flag. A part with data in it shows whatever this says
-    # (core.profile.Profile.parts_shown); the data itself is never hidden.
+    # (overview.profile.Profile.parts_shown); the data itself is never hidden.
     show_quotes = models.BooleanField(_("Offertes"), default=True)
     show_expenses = models.BooleanField(_("Uitgaven"), default=True)
     show_bank = models.BooleanField(_("Bank"), default=True)

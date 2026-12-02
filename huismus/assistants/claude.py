@@ -18,7 +18,7 @@ and the program reads that first.
 import io
 import json
 import os
-import subprocess
+import subprocess  # nosec B404: one fixed command, never a shell
 import sys
 import tempfile
 import zipfile
@@ -28,6 +28,7 @@ from django.conf import settings
 from django.contrib.staticfiles import finders
 from django.utils.translation import gettext as _
 
+from huismus.core.desktop import MCP_PATH
 from huismus.core.private_files import write_owner_only
 from huismus.core.updates import current_version
 
@@ -47,7 +48,7 @@ def address_file() -> Path:
 def write_address(url: str) -> None:
     """desktop/app.py, once the server runs: the address the program uses.
     No key in it."""
-    address_file().write_text(url + "/mcp", encoding="utf-8")
+    address_file().write_text(url + MCP_PATH, encoding="utf-8")
 
 
 def manifest(address: str, secret: str) -> dict:
@@ -120,9 +121,10 @@ def open_in_claude(path: Path) -> bool:
         # As a double-click would: Windows has no "open with this app" by
         # name, and only the Claude app claims .mcpb.
         try:
-            os.startfile(path)
+            os.startfile(path)  # nosec B606: the .mcpb file Huismus just wrote
         except OSError:
             return False
         return True
     # By name, so not another app that claims .mcpb.
-    return subprocess.run(["open", "-a", "Claude", str(path)], capture_output=True).returncode == 0
+    command = ["/usr/bin/open", "-a", "Claude", str(path)]
+    return subprocess.run(command, capture_output=True).returncode == 0  # nosec B603

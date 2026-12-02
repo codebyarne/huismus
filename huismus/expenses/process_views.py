@@ -2,12 +2,12 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Verwerken (`/uitgaven/verwerken/`; huismus-intern/besluiten.md, 2026-11-06,
 "Verwerken: één stapel, het bonnetje groot naast de velden"): the stack of
-huismus/expenses/batch.py one at a time, the receipt large beside the
+huismus/expenses/stack.py one at a time, the receipt large beside the
 expense's fields and "3 van 24" at the top.
 
 An expense to check has its own fields and "Klopt"; a receipt from the tray
 the empty fields of a new expense and "Opslaan", which puts the receipt on
-it. Both save through the expense page's own forms (views.save_expense) and
+it. Both save through the expense page's own forms (editing.save_expense) and
 go on to the next one; "Overslaan" goes there without saving. Every form is
 a plain POST: `klaar`, the number done in this round, is a hidden field."""
 
@@ -22,11 +22,11 @@ from django.utils.translation import gettext as _
 from huismus.core import help
 from huismus.core.models import Attachment
 
-from . import batch, einvoice_expense, reading
+from . import einvoice_expense, reading, stack
 from .attach_views import attached_notice
+from .editing import TrayReceiptGone, all_valid, bind_forms, save_expense
 from .forms import ExpenseLineFormSet, ReceiptUploadForm
 from .models import Expense
-from .views import TrayReceiptGone, all_valid, bind_forms, save_expense
 
 
 def _done(request) -> int:
@@ -46,11 +46,11 @@ def _start(done: int = 0) -> str:
 @login_required
 def process(request):
     """The top of the stack, or "Niets meer te verwerken." when it is empty."""
-    stack = batch.items()
-    if stack:
-        return redirect(stack[0].url(_done(request)))
+    waiting = stack.items()
+    if waiting:
+        return redirect(waiting[0].url(_done(request)))
     # Opening Verwerken makes the overview's "nieuwe uitgaven" seen.
-    reading.seen()
+    reading.mark_seen()
     return render(request, "expenses/process.html", {"empty": True, **attached_notice(request)})
 
 
@@ -80,14 +80,14 @@ def _einvoice_context(expense, tray_receipt) -> dict:
 
 @login_required
 def process_item(request, kind, pk):
-    if kind not in (batch.EXPENSE, batch.RECEIPT):
+    if kind not in (stack.EXPENSE, stack.RECEIPT):
         raise Http404
-    reading.seen()
+    reading.mark_seen()
     done = _done(request)
-    stack = batch.items()
-    current = batch.Item(kind, pk)
+    waiting = stack.items()
+    current = stack.Item(kind, pk)
     receipt_state = {}
-    if kind == batch.EXPENSE:
+    if kind == stack.EXPENSE:
         expense = Expense.objects.filter(pk=pk, needs_review=True).first()
         if expense is None:
             # Checked meanwhile, in another tab or on its own page.
@@ -126,13 +126,13 @@ def process_item(request, kind, pk):
             messages.success(
                 request, _("Uitgave nagekeken.") if expense else _("Uitgave opgeslagen.")
             )
-            following = batch.next_item(current, stack)
+            following = stack.next_item(current, waiting)
             # After the last one: "Niets meer te verwerken.".
             return redirect(following.url(done + 1) if following else reverse("expenses:process"))
         # An error: the same item, the same count, with the errors.
 
-    position, total = batch.position(current, stack, done)
-    skip_to = batch.next_item(current, stack)
+    position, total = stack.position(current, waiting, done)
+    skip_to = stack.next_item(current, waiting)
     return render(
         request,
         "expenses/process.html",

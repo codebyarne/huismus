@@ -90,7 +90,7 @@ above is therefore optional.
 - Import tests use fixtures in `tests/fixtures/moneybird/`, including dry-run and re-import (zero changes) cases.
 - PDF smoke test: renders, contains number and total.
 - Browser tests (`tests/e2e`, pytest-playwright) for what server-side tests can't see: HTMX, JS, language switching. Add one for every new interactive path.
-- UI-bugs zitten vaak pas op een echte administratie. `tests/e2e/test_walkthrough.py` loopt de hele app door op `huismus/core/demo_history.py` (9 jaar nepdata) in drie schermbreedtes; gebruik de `history` fixture voor alles met lijsten, filters of doorklikken. Die fixture legt er `huismus/core/demo_messy.py` overheen: de uitersten (naam zonder spaties, HTML in een naam, 40 regels, miljoenen en centen). Bewaart Huismus iets nieuws, zet het dan in de nepdata en in `tests/core/test_demo_history.py`.
+- UI-bugs zitten vaak pas op een echte administratie. `tests/e2e/test_walkthrough.py` loopt de hele app door op `huismus/demo/history.py` (9 jaar nepdata) in drie schermbreedtes; gebruik de `history` fixture voor alles met lijsten, filters of doorklikken. Die fixture legt er `huismus/demo/messy.py` overheen: de uitersten (naam zonder spaties, HTML in een naam, 40 regels, miljoenen en centen). Bewaart Huismus iets nieuws, zet het dan in de nepdata en in `tests/demo/test_history.py`.
 - `tests/e2e/test_every_page.py` bezoekt elke pagina in beide talen en drie breedtes en vangt hele soorten UI-bugs (templatesyntax, onvertaalde tekst, opzij scrollen, dubbele menu-items). Nieuwe pagina → toevoegen aan `_pages()`.
 - Een bug die iemand met de hand vond: test die faalt, fix, en een check die de hele *soort* vangt. Bijhouden in `BUGS-BY-HAND.md`.
 - Een test die één keer faalt, bij herhaling groen is en niet binnen een uur na te doen valt, krijgt géén issue (besluit eigenaar 2026-11-05). Noem hem in je melding en ga door. Pas oppakken als hij terugkomt (een falende browsertest toont dan "Wat de pagina deed", `tests/e2e/page_log.js`) of als een gebruiker het merkt. Een fout die je wél kunt nadoen, los je gewoon op.
@@ -135,8 +135,8 @@ De release-PR (versie in `pyproject.toml`) zet bovenaan `docs/hulp/nieuw.nl.md` 
 `nieuw.en.md` wat de gebruiker er nu mee kan, volgens `docs/schrijfwijzer.md`:
 wat je ziet of doet, niet hoe het gebouwd is; interne wijzigingen (tests, CI) laat
 je weg. Die pagina staat onder Hulp in elke installatie. Dezelfde PR werkt het
-functieoverzicht van de site bij (`huismus/core/site_features.py`): wat af is,
-gaat van `COMING` naar `FEATURES`, en de vergelijking (`huismus/core/site_compare.py`)
+functieoverzicht van de site bij (`huismus/website/features.py`): wat af is,
+gaat van `COMING` naar `FEATURES`, en de vergelijking (`huismus/website/compare.py`)
 krijgt een nieuwe datum als je hem opnieuw nakijkt.
 Kwam er sinds de vorige release alleen documentatie bij, dan is er geen release.
 

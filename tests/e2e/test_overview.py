@@ -10,8 +10,8 @@ import pytest
 from playwright.sync_api import expect
 
 from huismus.contacts.models import Contact
-from huismus.core.dashboard import outstanding_invoices
 from huismus.documents.models import Document
+from huismus.overview.dashboard import outstanding_invoices
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
@@ -27,7 +27,7 @@ def _open_overview(app, width):
 @pytest.mark.parametrize("width", WIDTHS)
 def test_te_doen_lists_what_waits_and_each_row_goes_where_you_solve_it(app, history, width):
     overdue = outstanding_invoices()["overdue"]
-    assert len(overdue) > 3, "huismus/core/demo_history.py has too few overdue invoices"
+    assert len(overdue) > 3, "huismus/demo/history.py has too few overdue invoices"
     _open_overview(app, width)
 
     todo = app.locator(".todo")
