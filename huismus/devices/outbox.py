@@ -123,6 +123,9 @@ def add_expense(expense) -> dict:
         )
         folder().mkdir(exist_ok=True)
         write_owner_only(_item_path(seq, item_id), items.encode(item).decode())
+    # The id goes on the expense after the file is written. Cut off in
+    # between, the expense only lacks its state until the next copy, which
+    # replaces it with the item put back (after_copy): never one twice.
     expense.onderweg_id = uuid.UUID(item_id)
     expense.save(update_fields=["onderweg_id", "updated_at"])
     _remember_local([a.file.name for a in expense.attachments.all()])
@@ -175,7 +178,8 @@ def states() -> dict[str, str]:
 
 def after_copy() -> None:
     """A new copy is in place: forget what the main device took over, put
-    the rest back in the database (devices.apply calls this)."""
+    the rest back in the database. sync._viewer_round calls this right
+    after apply.put_in_place."""
     from huismus.expenses.models import ExpenseCategory
 
     from .models import RoadItem
@@ -204,6 +208,8 @@ def after_copy() -> None:
         try:
             replay(load(entry))
         except Exception:
+            # Only what the lists show: the item stays in the outbox, goes
+            # to the cloud and counts on K08b; the next copy tries again.
             logger.exception("Item %s terugzetten mislukt", entry["id"])
     if gone:
         _write_json(folder() / "weg.json", gone)

@@ -112,7 +112,12 @@ you did there in your cloud.
 
 If an unlinked viewer can't reach your cloud, it says how many things aren't
 in it yet. Choose **Keep as a file** and read that file in on your main
-device: **Devices**, choose the viewer, **Read in a file**.
+device: **Devices**, choose the viewer, **Read in a file**. If Devices is
+already off there, you find the viewer under **Earlier viewers**. **Link
+again** or **Restore a backup** on the viewer only works once nothing would
+be lost: everything is in your cloud or in that file.
+
+You read in an e-invoice (xml) on your main device, not on a viewer.
 
 With **This device → Turn off…** you turn Devices off altogether: no more
 copy, and all your viewers are unlinked. Huismus first takes over what they

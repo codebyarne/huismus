@@ -13,11 +13,12 @@ On the main device it does nothing: one small file read per request
 
 from django.shortcuts import redirect, render
 
-from . import identity
+from . import identity, outbox
 from . import state as device_state
 from .viewer_routes import OWN, READ, ROAD, WHEN_UNLINKED, WHILE_LINKING, route_name
 
 SAFE_METHODS = ("GET", "HEAD", "OPTIONS")
+RESTORE = "business:backups_restore"
 
 
 class ViewerMiddleware:
@@ -37,6 +38,10 @@ class ViewerMiddleware:
             # Unreadable: read nothing, change nothing (logged there).
             return None if name in WHILE_LINKING else refused(request, device_state.State())
         if state.unlinked:
+            if name == RESTORE and not outbox.may_empty():
+                # A backup back would lose what this device added and isn't
+                # in the cloud (product-owner agent 2026-12-02, 8): K08b first.
+                return redirect("devices:unlinked")
             return None if name in WHEN_UNLINKED else redirect("devices:unlinked")
         if not state.first_done and name not in WHILE_LINKING:
             return redirect("devices:pair_fetch")

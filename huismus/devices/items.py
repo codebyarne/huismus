@@ -60,6 +60,10 @@ class ItemError(CopyError):
     """Not an item of Huismus, or not readable with this key."""
 
 
+class WrongDevice(ItemError):
+    """A kept file (K08b) of another device than the page it is read in on."""
+
+
 @dataclass(frozen=True)
 class Name:
     seq: int

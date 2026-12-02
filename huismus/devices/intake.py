@@ -266,10 +266,12 @@ def _retry_newer() -> None:
         item["files"] = [
             {"name": name, "data": base64.b64encode(data).decode()} for name, data in files
         ]
-        if row.file:
+        with transaction.atomic():
+            # One step: the item never ends up neither waiting nor taken.
+            row.delete()
+            taken = take_in(item)
+        if taken is not None and row.file:
             row.file.delete(save=False)
-        row.delete()
-        take_in(item)
 
 
 def take_in_store(store, identity: str) -> int:
@@ -305,7 +307,7 @@ def take_in_bundle(identity: str, data: bytes, letter: str) -> int:
     when it isn't one, or of another device. Returns how many were new."""
     found_letter, found = items.open_bundle(identity, data)
     if found_letter != letter:
-        raise items.ItemError(f"bestand van {found_letter}, niet van {letter}")
+        raise items.WrongDevice(f"bestand van {found_letter}, niet van {letter}")
     count = 0
     for item in sorted(found, key=lambda entry: entry["seq"]):
         if item["letter"] != letter:

@@ -610,3 +610,75 @@ def test_before_a_copy_said_which_categories_there_are_none_counts_as_new(on_vie
     item = outbox.add_expense(_expense_here(made_here))
 
     assert item[items.EXPENSE]["lines"][0]["new_category"] is False
+
+
+def test_unlinked_a_backup_back_waits_until_nothing_is_lost(client, on_viewer, key):
+    _login(client)
+    outbox.add_expense(_expense_here())
+    device_state.update(unlinked=True, folder="/nergens/Apparaten")
+
+    response = client.get(reverse("business:backups_restore"))
+
+    assert response.url == reverse("devices:unlinked")
+    outbox.mark_kept()
+    assert client.get(reverse("business:backups_restore")).status_code == 200
+
+
+def test_an_unlinked_viewer_still_sends_what_it_added(on_viewer, key, with_code, quick_code):
+    item = outbox.add_expense(_expense_here())
+    device_state.update(unlinked=True)
+
+    sync.viewer_round()
+
+    assert on_viewer.names("B/uit") == [items.Name(1, item["id"]).path("B").split("/")[-1]]
+
+
+def test_unlinking_itself_sends_first(client, on_viewer, key):
+    _login(client)
+    item = outbox.add_expense(_expense_here())
+
+    client.post(reverse("devices:unlink_self"))
+
+    assert on_viewer.names("B/uit") == [items.Name(1, item["id"]).path("B").split("/")[-1]]
+    assert device_state.load().unlinked
+
+
+def test_an_e_invoice_is_refused_on_a_viewer(client, on_viewer):
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    _login(client)
+    xml = SimpleUploadedFile("factuur.xml", b"<Invoice/>", content_type="application/xml")
+
+    response = client.post(
+        reverse("expenses:create"),
+        {
+            "date": "2026-12-01",
+            "lines-TOTAL_FORMS": "1",
+            "lines-INITIAL_FORMS": "0",
+            "lines-MIN_NUM_FORMS": "1",
+            "lines-MAX_NUM_FORMS": "1000",
+            "receipt-file": xml,
+        },
+    )
+
+    assert "Een e-factuur lees je in op je hoofdapparaat." in response.content.decode()
+    assert not Expense.objects.exists() and not Attachment.objects.exists()
+
+
+@pytest.mark.django_db(transaction=True)
+def test_turning_off_takes_over_what_is_in_the_cloud_first(
+    data_dir, tmp_path, with_code, quick_code, categories
+):
+    cloud = tmp_path / "Dropbox" / "Apparaten"
+    cloud.parent.mkdir()
+    store = FolderStore(cloud)
+    sync.turn_on(FOLDER, str(cloud))
+    sync.main_round()
+    Device.objects.create(letter="B", name="iPad")
+    item = _item()
+    store.put(items.Name(1, item["id"]).path("B"), items.seal(device_state.load().identity, item))
+
+    sync.turn_off()
+
+    assert Expense.objects.get().onderweg_id == uuid.UUID(item["id"])
+    assert not device_state.load().is_on

@@ -64,7 +64,11 @@ def test_adding_a_device_until_it_is_linked(app, cloud):
     expect(page.get_by_text("Meekijker B")).to_be_visible()
     page.get_by_role("button", name="iPad ontkoppelen").click()
     dialog = page.get_by_role("dialog")
-    expect(dialog.get_by_text("iPad krijgt geen nieuwe kopie meer.")).to_be_visible()
+    expect(
+        dialog.get_by_text(
+            "iPad krijgt geen nieuwe kopie meer en kan daarna niets meer toevoegen.", exact=False
+        )
+    ).to_be_visible()
     dialog.get_by_role("button", name="iPad ontkoppelen").click()
     # What lasts, not the toast (which goes away by itself on a busy machine).
     expect(page.get_by_text("Nog geen meekijkers.")).to_be_visible(timeout=15000)
@@ -370,7 +374,7 @@ def test_on_the_road_an_expense_reaches_the_main_device_or_waits_there(app, clou
         page.locator("[name=lines-0-amount_cents]").fill("23,40")
         page.locator("[name=lines-0-vat_info_cents]").fill("1,93")
         page.locator("[name=lines-0-vat_rate]").select_option("9")
-        page.get_by_role("combobox", name="Categorie").first.fill("reis")
+        page.locator("input[role=combobox]").first.fill("reis")
         page.get_by_role("option", name="Reiskosten").click()
         page.set_input_files("input[name=receipt-file]", str(receipt))
         page.get_by_role("button", name="Opslaan").click()
@@ -409,7 +413,7 @@ def test_on_the_road_an_expense_reaches_the_main_device_or_waits_there(app, clou
     expect(waiting).to_contain_text("De categorie Brandstof bestaat hier niet meer.")
     waiting.get_by_role("link").first.click()
     expect(page.get_by_text("bon-ns.png gaat mee.")).to_be_visible()
-    page.get_by_role("combobox", name="Categorie").first.fill("reis")
+    page.locator("input[role=combobox]").first.fill("reis")
     page.get_by_role("option", name="Reiskosten").click()
     page.get_by_role("button", name="Opslaan").click()
     expect(page.get_by_text("Uitgave overgenomen.")).to_be_visible()
