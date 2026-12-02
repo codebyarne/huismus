@@ -66,7 +66,8 @@ def test_adding_a_device_until_it_is_linked(app, cloud):
     dialog = page.get_by_role("dialog")
     expect(dialog.get_by_text("iPad krijgt geen nieuwe kopie meer.")).to_be_visible()
     dialog.get_by_role("button", name="iPad ontkoppelen").click()
-    expect(page.get_by_text("iPad is ontkoppeld.")).to_be_visible()
+    # What lasts, not the toast (which goes away by itself on a busy machine).
+    expect(page.get_by_text("Nog geen meekijkers.")).to_be_visible(timeout=15000)
 
 
 def _main_copy_with_a_code(cloud) -> str:
