@@ -28,11 +28,16 @@ class Busy(Exception):
     """Another restore is running, or the requests didn't finish in time."""
 
 
+# Why the gate is closed, for the page that says to wait.
+RESTORE, COPY = "restore", "copy"
+
+
 class Gate:
     def __init__(self):
         self._condition = threading.Condition()
         self._running = 0
         self._closed = False
+        self.reason = RESTORE
 
     @contextmanager
     def request(self):
@@ -52,7 +57,7 @@ class Gate:
                     self._condition.notify_all()
 
     @contextmanager
-    def exclusive(self, timeout: float = 60, own_requests: int = CALLER):
+    def exclusive(self, timeout: float = 60, own_requests: int = CALLER, reason: str = RESTORE):
         """Closes the gate and waits until only the caller's own request
         is still running (own_requests=0 for a background thread, which is
         no request: then until none is running). Busy when the gate is already closed (a second
@@ -62,6 +67,7 @@ class Gate:
             if self._closed:
                 raise Busy()
             self._closed = True
+            self.reason = reason
             if not self._condition.wait_for(lambda: self._running <= own_requests, timeout=timeout):
                 self._closed = False
                 raise Busy()
@@ -92,19 +98,32 @@ class MaintenanceMiddleware:
         with gate.request() as open_:
             if open_:
                 return self.get_response(request)
-        return _wait_page()
+        return _wait_page(gate.reason)
 
 
-def _wait_page():
+def _wait_page(reason: str = RESTORE):
     # No template, no database, no session: none of it is safe right now.
     # The language is the default one, since the session can't be read.
-    text = escape(gettext("Huismus zet een back-up terug. Even geduld…"))
+    # Huismus's own CSS passes the gate (above), so the page has its look.
+    if reason == COPY:
+        # A viewer puts the main device's copy in place (issue #74, K04).
+        title = escape(gettext("Kopie ophalen…"))
+        text = escape(gettext("Huismus zet de nieuwe kopie neer. Even geduld…"))
+    else:
+        title = escape(gettext("Back-up terugzetten"))
+        text = escape(gettext("Huismus zet een back-up terug. Even geduld…"))
+    css = escape(STATIC_PREFIX + "core/huismus.css")
     html = (
         '<!doctype html><html lang="nl"><head><meta charset="utf-8">'
         '<meta http-equiv="refresh" content="2">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
-        f'<title>Huismus</title></head><body style="font-family:system-ui,sans-serif;'
-        f'display:grid;place-items:center;min-height:90vh;margin:0"><p>{text}</p></body></html>'
+        f'<link rel="stylesheet" href="{css}">'
+        f"<title>Huismus</title></head><body>"
+        '<div class="standalone"><div class="main"><main class="content content-narrow">'
+        f'<div class="page-head"><div class="titles"><h1>{title}</h1>'
+        f'<p class="lede">{text}</p></div></div>'
+        '<div class="progress"><span style="width:100%"></span></div>'
+        "</main></div></div></body></html>"
     )
     response = HttpResponse(html, status=503)
     response["Retry-After"] = "2"

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 11:20+0100\n"
+"POT-Creation-Date: 2026-12-02 16:32+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -2201,6 +2201,15 @@ msgstr "For your accountant"
 
 msgid "Installeren en bijwerken"
 msgstr "Installing and updating"
+
+msgid "Kopie ophalen…"
+msgstr "Fetching the copy…"
+
+msgid "Huismus zet de nieuwe kopie neer. Even geduld…"
+msgstr "Huismus is putting the new copy in place. Please wait…"
+
+msgid "Back-up terugzetten"
+msgstr "Restore a backup"
 
 msgid "Huismus zet een back-up terug. Even geduld…"
 msgstr "Huismus is restoring a backup. One moment…"
@@ -6362,9 +6371,6 @@ msgstr "Password is on"
 msgid "Uitzetten"
 msgstr "Turn off"
 
-msgid "Back-up terugzetten"
-msgstr "Restore a backup"
-
 msgid ""
 "Kies welke back-up je wilt terugzetten. Alles wat je daarna hebt gedaan, "
 "gaat verloren."
@@ -7522,9 +7528,6 @@ msgstr "Choose another cloud"
 
 msgid "Uit je wachtwoordmanager. Dezelfde als voor je back-ups."
 msgstr "From your password manager. The same as for your backups."
-
-msgid "Kopie ophalen…"
-msgstr "Fetching the copy…"
 
 #, python-format
 msgid "Gekoppeld als %(letter)s · %(name)s. Je hoofdapparaat is %(main)s."

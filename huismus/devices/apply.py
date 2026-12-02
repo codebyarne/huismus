@@ -111,7 +111,7 @@ def _replace(new_database: Path | None, files: dict, mail_password: str, own_req
     """files: path below DATA_DIR -> the new file, or None to remove it."""
     data_dir = Path(settings.DATA_DIR)
     database = database_path()
-    with maintenance.gate.exclusive(own_requests=own_requests):
+    with maintenance.gate.exclusive(own_requests=own_requests, reason=maintenance.COPY):
         triggers = _triggers()
         kept = _rows(database)
         mail_before = smtp.password()

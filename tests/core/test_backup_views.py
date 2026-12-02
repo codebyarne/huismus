@@ -512,6 +512,14 @@ def test_while_restoring_every_page_says_to_wait(desktop):
     assert desktop.get("/").status_code != 503
 
 
+def test_while_a_copy_goes_in_the_page_says_so_with_its_look(desktop):
+    from huismus.core import maintenance
+
+    with maintenance.gate.exclusive(timeout=0, reason=maintenance.COPY):
+        page = desktop.get("/").content.decode()
+    assert "Kopie ophalen" in page and "huismus.css" in page
+
+
 def test_while_restoring_huismus_s_own_css_and_js_still_load(desktop):
     """A page that shows while a copy goes in (issue #74, K04) keeps its look
     and its htmx: the static files touch no database (verify-e2e, step 4)."""

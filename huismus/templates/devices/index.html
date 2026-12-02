@@ -61,7 +61,7 @@
             <span class="device-letter is-main" aria-hidden="true">–</span>
             <span class="settings-text">
                 <span class="settings-title">{{ main_name }}</span>
-                <span class="settings-line wraps">{% if failure %}{% blocktranslate with place=place_in %}Hoofdapparaat · kopie naar {{ place }} mislukt{% endblocktranslate %}{% else %}{% blocktranslate with place=place_in %}Hoofdapparaat · zet na elke wijziging een kopie in {{ place }}{% endblocktranslate %}{% endif %}</span>
+                <span class="settings-line">{% if failure %}{% blocktranslate with place=place_in %}Hoofdapparaat · kopie naar {{ place }} mislukt{% endblocktranslate %}{% else %}{% blocktranslate with place=place_in %}Hoofdapparaat · zet na elke wijziging een kopie in {{ place }}{% endblocktranslate %}{% endif %}</span>
             </span>
             {% if failure %}<span class="state state-attention"><svg class="i i-sm" aria-hidden="true"><use href="#alert"></use></svg>{% translate "Mislukt" %}</span>{% endif %}
             <svg class="i i-sm settings-chevron" aria-hidden="true"><use href="#chevron-right"></use></svg>

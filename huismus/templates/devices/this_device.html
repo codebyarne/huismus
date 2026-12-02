@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n devices_tags %}
 
 {% block title %}{% translate "Dit apparaat" %} — {% translate "Apparaten" %} — Huismus{% endblock %}
 {% block content_class %}content-narrow{% endblock %}
@@ -35,7 +35,7 @@
     <div class="card-pad">
         <div class="file-item">
             <span class="f-icon"><svg class="i" aria-hidden="true"><use href="#{% if state.place == 'folder' %}folder{% else %}upload{% endif %}"></use></svg></span>
-            <span><span class="f-name">{{ place_label }}</span><span class="f-meta" style="overflow-wrap:anywhere">{{ place_path }} · {% translate "versleuteld" %}</span></span>
+            <span class="f-text"><span class="f-name">{{ place_label }}</span><span class="f-meta">{{ place_path|path_breaks }} · {% translate "versleuteld" %}</span></span>
             <a class="btn btn-secondary btn-sm" href="{% url 'devices:add' %}?plek">{% translate "Wijzigen" %}</a>
         </div>
         <p class="small muted">{% translate "Kies je een andere plek, dan koppel je je meekijkers daarna opnieuw." %}</p>
