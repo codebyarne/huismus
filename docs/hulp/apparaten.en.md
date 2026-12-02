@@ -15,8 +15,9 @@ latest state, through an encrypted copy in your own cloud.
 - You change things on your main device: editing, credit notes, payments,
   the VAT return, Bank, Import and the settings. A viewer doesn't show those
   buttons, and refuses them too.
-- On the go you add an **expense** on a viewer, also without internet.
-  Hours, customers, quotes and invoices come in a later version of Huismus.
+- On the go you add an **expense**, a **customer**, **hours** and a **trip**
+  on a viewer, also without internet. Quotes and invoices come in a later
+  version of Huismus.
 
 ## Adding an expense on the go
 
@@ -41,6 +42,20 @@ there or because it falls in a VAT period you already filed, it shows on your
 main device under **Devices → Not taken over**, with the reason. Choose
 **Take over**: you get the ordinary form, with the receipt already attached.
 The viewer then says **Your main device couldn't take this over.**
+
+## Adding a customer, hours or a trip on the go
+
+On the viewer it works as at home: **Customers → New customer**, and at the
+top of **Hours** and **Mileage** the form with **Add**. After that they are
+in the list with the same states as an expense.
+
+- A new customer gets their **customer number on your main device**. Leave
+  the field empty, or type a number yourself.
+- You can also write hours on a customer you just made on the go. Your main
+  device always takes the customer over first, and then their hours.
+- If a customer doesn't fit, it shows under **Not taken over**. The hours for
+  that customer wait for it: choose **Take over** at the customer, and the
+  hours follow by themselves.
 
 ## Linking a device
 

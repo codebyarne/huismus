@@ -15,9 +15,9 @@ laatste stand, via een versleutelde kopie in je eigen cloud.
 - Wijzigen doe je op je hoofdapparaat: bewerken, creditnota's, betalingen,
   de btw-aangifte, Bank, Importeren en de instellingen. Een meekijker toont
   die knoppen niet, en weigert ze ook.
-- Onderweg voeg je op een meekijker een **uitgave** toe, ook zonder
-  internet. Uren, klanten, offertes en facturen komen in een volgende versie
-  van Huismus.
+- Onderweg voeg je op een meekijker een **uitgave**, een **klant**, **uren**
+  en een **rit** toe, ook zonder internet. Offertes en facturen komen in een
+  volgende versie van Huismus.
 
 ## Onderweg een uitgave toevoegen
 
@@ -42,6 +42,20 @@ bestaat of omdat hij in een btw-periode valt die je al aangaf, dan staat hij op
 je hoofdapparaat bij **Apparaten → Niet overgenomen**, met de reden. Kies
 **Overnemen**: je krijgt het gewone formulier, met het bonnetje er al aan.
 Op de meekijker staat dan **Je hoofdapparaat kon dit niet overnemen.**
+
+## Onderweg een klant, uren of een rit toevoegen
+
+Op de meekijker werkt het zoals thuis: **Klanten → Nieuwe klant**, en bovenaan
+**Uren** en **Kilometers** het formulier met **Toevoegen**. Daarna staan ze in
+de lijst met dezelfde standen als een uitgave.
+
+- Een nieuwe klant krijgt zijn **klantnummer op je hoofdapparaat**. Laat het
+  veld leeg, of typ zelf een nummer.
+- Uren schrijf je ook op een klant die je net onderweg maakte. Je
+  hoofdapparaat neemt de klant altijd eerst over, en daarna zijn uren.
+- Past een klant niet, dan staat hij bij **Niet overgenomen**. De uren voor
+  die klant wachten op hem: kies **Overnemen** bij de klant, dan volgen de
+  uren vanzelf.
 
 ## Een apparaat koppelen
 
