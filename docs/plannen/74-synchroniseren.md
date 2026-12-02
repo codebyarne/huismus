@@ -204,3 +204,94 @@ een factuur van onderweg pas als je hoofdapparaat hem gemaakt heeft. Je kiest Ma
 de iPad; het hoofdapparaat maakt de pdf en verstuurt de mail. De teksten per stand staan
 in `huismus-intern/besluiten.md` (2026-12-01) en komen in het design van stap 6. Stap 5
 verandert niet: daar is de meekijker een computer of Docker, die de pdf zelf maakt.
+
+## Stap 5: onderweg toevoegen (plan, 2026-12-02)
+
+Design: ja — al gekeurd (`docs/design/ronde-74-onderweg/`, O01 tot en met O08, H15 en
+K08b; PO-agent 2026-12-01). Er komt geen nieuw scherm bij buiten die artboards.
+
+### In drie delen, elk los te mergen
+
+Stap 5 is te groot voor één PR. Elk deel werkt op zichzelf en laat `main` uit te brengen:
+
+- **5a: het uitbakje, met uitgaven.** Alles wat elk soort item nodig heeft (het
+  uitbakje op de meekijker, het item in de cloud, het overnemen op het hoofdapparaat,
+  de standen in de lijst, Niet overgenomen, Deze week overgenomen, Bestand inlezen,
+  Bewaren als bestand), met de uitgave met bonnetje als eerste soort.
+- **5b: klant, uren en kilometers.** Een nieuwe klant gaat vóór wat hem gebruikt.
+- **5c: offerte en factuur.** Concepten "Alleen op dit apparaat", uitgeven met het
+  nummer van de meekijker (`B-2026-003`), de pdf zoals de klant hem kreeg, en mailen.
+  Pas hier geeft een meekijker nummers uit (`sync.viewer_may_issue`).
+
+### Wat de gebruiker merkt (5a)
+
+Op de meekijker staat bij Uitgaven weer "Nieuwe uitgave": het bestaande formulier, met
+btw per regel zonder KOR en zonder btw-velden met KOR (O01). Na Opslaan staat de uitgave
+in de lijst met "Nog niet in je cloud" en daarna "Nog niet op je hoofdapparaat" (O04).
+Offline: "Uitgave bewaard. Hij gaat mee zodra je online bent." (O01b). Zodra de kopie
+van het hoofdapparaat de uitgave heeft, is de stand weg. Een eigen uitgave van onderweg
+is daarna, net als de rest, alleen te lezen; wijzigen doe je op het hoofdapparaat.
+
+Op het hoofdapparaat komt de uitgave vanzelf in Uitgaven, met zijn bonnetje, zonder
+melding. Past hij niet (de categorie bestaat niet meer, hij valt in een btw-periode
+die je al aangaf, de KOR staat intussen anders), dan staat hij bij Apparaten onder
+"Niet overgenomen" met de reden en "Overnemen" (O08), en op het overzicht "1 ding van je
+iPad is niet overgenomen. Bekijken" (O07). "Overnemen" opent het gewone formulier met
+de gegevens van onderweg en het bonnetje er al aan. Op de meekijker staat zo'n uitgave
+met "Je hoofdapparaat kon dit niet overnemen. Bekijk het daar." (O05).
+
+De pagina van een meekijker (H15) krijgt "Deze week overgenomen" en "Bestand inlezen".
+Een ontkoppelde meekijker die zijn cloud niet bereikt, toont K08b met "Bewaren als
+bestand"; dat bestand lees je op het hoofdapparaat in bij die meekijker (of op
+Apparaten, ook als het uit staat, zolang er ooit een letter is uitgedeeld).
+
+### Hoe (5a)
+
+- **Een item** is één versleuteld bestand in `Apparaten/<letter>/uit/<volgnummer>-<id>.age`,
+  versleuteld met de sleutel van de kopie, met het bewijsstuk erin (de uitgave met
+  zijn bonnetje). Het verandert nooit. Het volgnummer houdt de volgorde per apparaat.
+- **Op de meekijker** bewaart Huismus elk item ook in een eigen map in `data/` (van deze
+  installatie, nooit in een kopie of back-up). Na elke nieuwe kopie zet hij de items
+  die nog niet zijn overgenomen er opnieuw in, zodat je ze blijft zien; een item dat de
+  kopie als overgenomen noemt, gaat weg, ook uit de cloud.
+- **Op het hoofdapparaat** neemt elke ronde (eens per minuut) eerst de nieuwe items over,
+  daarna schrijft hij de kopie. Overnemen gaat door dezelfde formulieren en controles als
+  Opslaan op de pagina Uitgave (`ExpenseForm`, de regels, `save_lines`, de btw-periode
+  van #377). De uitgave krijgt de id van het item; een tweede keer overnemen kan dus niet,
+  ook niet na het terugzetten van een back-up. Wat overgenomen is of wacht, staat in een
+  nieuwe tabel in de administratie; zo leest de meekijker het uit de kopie.
+- **Uitzetten** (H17) neemt eerst over wat er in de cloud staat. **Ontkoppelen** op de
+  meekijker zet eerst alles in de cloud. **Opnieuw koppelen** kan niet zolang er iets nog
+  niet in de cloud staat (PO-agent 2026-12-02, punt 8): eerst "Bewaren als bestand".
+
+### Tijdlijn (loopt zonder klik)
+
+Meekijker: Opslaan → meteen een poging om het item in de cloud te zetten; lukt dat niet
+(offline), dan elke minuut opnieuw. Stand in de lijst: "Nog niet in je cloud" → "Nog niet
+op je hoofdapparaat" → weg (overgenomen) of "Je hoofdapparaat kon dit niet overnemen.
+Bekijk het daar.". Hoofdapparaat: elke minuut, en bij openen van de app: overnemen,
+zonder melding; wat niet past, oranje op het overzicht (O07).
+
+### Elk platform
+
+Overal hetzelfde: Docker, de Mac-app en de Windows-app kunnen hoofdapparaat en meekijker
+zijn. Een Mac- of Windows-app als hoofdapparaat neemt alleen over terwijl hij open is.
+
+### Plaats in het profiel
+
+Geen nieuw onderdeel. Op de meekijker een deel van Uitgaven (alleen als Uitgaven in beeld
+is), op het hoofdapparaat een deel van Apparaten en het overzicht. Elke btw-situatie,
+met de velden van die situatie. Geen nieuwe as, geen keuze, niets in de feedback.
+
+### Besluit PO-agent (2026-12-02, `huismus-intern/besluiten.md`)
+
+Goedgekeurd. Drie delen, eerst 5a; de flow van elk deel gaat vóór `main` naar de eigenaar.
+Een eigen uitgave van onderweg is meteen alleen te lezen, met zijn stand erboven. Een
+uitgave wacht bij: een categorie die er niet meer is, een btw-periode die je al aangaf
+("Toch opslaan" bij Overnemen), elke weigering van het formulier (met zijn eigen
+foutmelding), en een item van een nieuwere Huismus (knop Bijwerken). Een item dat nog
+niet te lezen is, wacht niet: dat is de volgende ronde. Overgenomen zonder "Nakijken".
+Geen Weggooien (later). Erbij in de tijdlijn: een desktop-app als hoofdapparaat haalt
+bij openen in ("Bezig…" op Apparaten); een desktop-app als meekijker die dicht is, zet
+niets in de cloud; K08b voor een ontkoppelde meekijker zonder cloud. Tests met en zonder
+KOR: zonder KOR komt de btw van onderweg in de aangifte, met de KOR telt hij nergens.
