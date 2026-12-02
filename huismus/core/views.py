@@ -86,7 +86,12 @@ def _road_waiting() -> list[dict]:
         .order_by("letter")
     )
     return [
-        {"name": names.get(row["letter"], row["letter"]), "count": row["count"]} for row in counted
+        {
+            "letter": row["letter"],
+            "name": names.get(row["letter"], row["letter"]),
+            "count": row["count"],
+        }
+        for row in counted
     ]
 
 

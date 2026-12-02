@@ -149,7 +149,7 @@
             {% block content %}{% endblock %}
         </main>
         {% block actionbar %}{% endblock %}
-        <footer class="app-footer"><span>{% translate "Lokale boekhouding voor zzp'ers" %}</span><span class="spacer"></span>{% if not viewer %}<span class="shortcut-hint">{% translate "Sneltoetsen:" %} <span class="kbd">N</span> {% translate "nieuw" %}{% block shortcut_search %}{% endblock %}</span>{% endif %}</footer>
+        <footer class="app-footer"><span>{% translate "Lokale boekhouding voor zzp'ers" %}</span><span class="spacer"></span><span class="shortcut-hint">{% if not viewer %}{% translate "Sneltoetsen:" %} <span class="kbd">N</span> {% translate "nieuw" %}{% endif %}{% block shortcut_search %}{% endblock %}</span></footer>
     </div>
 </div>
 {% if user.is_authenticated and not desktop %}

@@ -1,1 +1,1 @@
-{% load i18n %} · <span class="kbd">/</span> {% translate "zoeken" %}
+{% load i18n %}{% comment %}A viewer has no N (it adds nothing from the + menu), but searches as well (issue #74).{% endcomment %}{% if viewer %}{% translate "Sneltoetsen:" %} {% else %} · {% endif %}<span class="kbd">/</span> {% translate "zoeken" %}

@@ -601,3 +601,12 @@ def test_unlinked_with_the_cloud_says_it_is_there(client, on_viewer, key):
 def test_made_at_is_kept(data_dir, categories):
     row = intake.take_in(_item())
     assert row.made_at == datetime.fromisoformat("2026-11-30T14:05:00+00:00")
+
+
+def test_before_a_copy_said_which_categories_there_are_none_counts_as_new(on_viewer):
+    """Safer to wait on the main device than to make a category there."""
+    made_here = ExpenseCategory.objects.create(name="Parkeren")
+
+    item = outbox.add_expense(_expense_here(made_here))
+
+    assert item[items.EXPENSE]["lines"][0]["new_category"] is False

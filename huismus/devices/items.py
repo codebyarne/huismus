@@ -93,11 +93,12 @@ def _migrations() -> dict:
 
 
 def expense_item(
-    expense, *, letter: str, seq: int, item_id: str, files, known_categories: set[str]
+    expense, *, letter: str, seq: int, item_id: str, files, known_categories: set[str] | None
 ) -> dict:
     """The item of an expense just saved on a viewer. files: (name, bytes).
     known_categories: the names in the main device's copy; any other was
-    made here, and the main device makes it too."""
+    made here, and the main device makes it too. None: not known, so none
+    counts as new (the main device then waits rather than make one)."""
     return {
         "format": FORMAT,
         "id": item_id,
@@ -119,6 +120,7 @@ def expense_item(
                     "vat_rate": line.vat_rate,
                     "category": line.category.name if line.category else "",
                     "new_category": bool(line.category)
+                    and known_categories is not None
                     and line.category.name.lower() not in known_categories,
                 }
                 for line in expense.lines.select_related("category")
