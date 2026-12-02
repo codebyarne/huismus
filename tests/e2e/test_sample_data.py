@@ -27,7 +27,7 @@ def fill(app):
         app.get_by_role("button", name="Probeer met nepdata").click(no_wait_after=True)
 
 
-pytestmark = pytest.mark.django_db(transaction=True)
+pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.worker_data_dir]
 
 
 def test_try_the_sample_data_and_clear_it_again(app):
