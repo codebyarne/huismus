@@ -26,10 +26,10 @@ from django.utils.translation import gettext_lazy as _
 
 HELP_DIR = settings.BASE_DIR / "docs" / "hulp"
 LANGUAGES = ("nl", "en")
-# "Feedback geven" also shows the card Hoe gebruik je Huismus? (core.feedback_views).
+# "Feedback geven" also shows the card Hoe gebruik je Huismus? (overview.feedback_views).
 FEEDBACK = "feedback"
 # Opening it counts as having seen the overview's "Huismus is bijgewerkt"
-# (core.help_views.page).
+# (overview.help_views.page).
 WHATS_NEW = "nieuw"
 
 

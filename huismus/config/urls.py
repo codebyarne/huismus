@@ -40,8 +40,8 @@ urlpatterns = [
     path("uren/", include("huismus.hours.urls")),
     path("kilometers/", include("huismus.mileage.urls")),
     path("rapporten/", include("huismus.reports.urls")),
-    path("hulp/", include("huismus.core.help_urls")),
-    path("", include("huismus.core.urls")),
+    path("hulp/", include("huismus.overview.help_urls")),
+    path("", include("huismus.overview.urls")),
 ]
 
 # Error pages in the house style (huismus/core/views.py).

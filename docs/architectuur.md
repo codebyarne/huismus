@@ -66,6 +66,9 @@ flowchart TB
     subgraph demo
         Nepdata["geen modellen<br/>(nepdata)"]
     end
+    subgraph overview
+        Shell["geen modellen<br/>(overzicht, menu, hulp)"]
+    end
     subgraph export
         Zip["geen modellen<br/>(ZIP en auditfile)"]
     end
@@ -156,7 +159,8 @@ uit het diagram haalt:
 
 | App | Wat | Belangrijkste bestanden |
 | --- | --- | --- |
-| `core` | Alles wat niet bij één domein hoort: inloggen, het overzicht, back-ups (lokaal en in de cloud), updates en de koppeling met de desktop-app, onboarding, hulp, "Probeer met nepdata", PWA. | `models.py` (`TimestampedModel`, `Attachment`), `dashboard.py`, `backup.py`, `auto_backups.py`, `cloud_backups.py`, `status_files.py` (de statusbestanden van taken op de achtergrond), `csv_files.py` (de ene CSV-vorm), `maintenance.py`, `onboarding.py`, `help.py`, `sample_data.py`, `templatetags/money.py` |
+| `core` | De basis onder alle apps: inloggen, back-ups (lokaal en in de cloud), updates en de koppeling met de desktop-app, de hulpteksten lezen, PWA, foutpagina's, en wat elke app gebruikt (modellen, formulieren, template-tags). Gebruikt geen andere app, behalve `business` (de instellingen). | `models.py` (`TimestampedModel`, `Attachment`), `backup.py`, `auto_backups.py`, `cloud_backups.py`, `status_files.py`, `background.py`, `csv_files.py` (de ene CSV-vorm), `maintenance.py`, `help.py`, `query_params.py`, `templatetags/money.py` |
+| `overview` | De app rond de domeinen: het overzicht met Te doen, het menu en het profiel waar het op let, de eerste stappen, "Probeer met nepdata", Hulp, en de feedback (kaart en knop). | `views.py`, `dashboard.py`, `todo.py`, `profile.py`, `onboarding.py`, `sample_data.py`, `context_processors.py`, `feedback.py` |
 | `business` | Instellingen: bedrijfsgegevens, de KOR-instellingen van de gebruiker (aan/uit, de tekst op de factuur), nummerformaten, logo, mailserver. | `models.py` (`Settings`), `topics.py`, `kor_limit.py`, `smtp.py`, `svg_sanitize.py` |
 | `contacts` | Klanten en hun contactpersonen. | `models.py`, `numbering.py` (klantnummers) |
 | `documents` | Offertes, facturen en creditnota's: bewerken, uitgeven, pdf, betalingen, mailen. Het hart van Huismus. | `totals.py`, `issuing.py`, `numbering.py`, `reopening.py`, `snapshots.py`, `quoting.py`, `drafts.py`, `pdf.py`, `mailing.py` |
@@ -169,7 +173,7 @@ uit het diagram haalt:
 | `bank` | Bankafschriften inlezen (CAMT, MT940, CSV), betalingen herkennen en boeken op facturen en uitgaven, saldi en privérekeningen. | `reading.py` (inlezen, boeken, terugdraaien), `matching.py`, `expense_matching.py`, `splitting.py`, `balances.py` |
 | `export` | Exporteren: alles of één jaar als één ZIP met CSV's, pdf's en bonnetjes, en een auditfile per jaar. De kolommen van die CSV's leest ook de import van Huismus' eigen formaat. | `bundle.py` (de ZIP), `csv_format.py` (de kolommen), `xaf.py` (de auditfile), `views.py` |
 | `website` | De site mijnhuismus.nl als statische bestanden (`build_site`): de pagina's, Functies, de voorbeelden om te downloaden en het vragenformulier. Geen modellen; de app zelf gebruikt hem niet, alleen de adressen in `core/site_urls.py`. | `pages.py`, `features.py`, `compare.py`, `examples.py`, `data.py`, `question.py` |
-| `demo` | Nepdata: `demo_data`, de negen jaar van "Probeer met nepdata" en de browsertests, en de uitersten erbovenop. Geen modellen; geen andere app gebruikt hem, behalve `core.sample_data`. | `history.py`, `messy.py`, `receipts.py`, `einvoice.py`, `basic.py` |
+| `demo` | Nepdata: `demo_data`, de negen jaar van "Probeer met nepdata" en de browsertests, en de uitersten erbovenop. Geen modellen; geen andere app gebruikt hem, behalve `overview.sample_data`. | `history.py`, `messy.py`, `receipts.py`, `einvoice.py`, `basic.py` |
 
 `huismus/ledger` is geen app maar een pakket zonder modellen: het
 grootboek dat `reports` en `bank` uit facturen, uitgaven en bankregels
@@ -185,16 +189,17 @@ tests):
 | `expenses` | `core`, `business`, `documents`, `reports` (waarschuwen in een vastgelegde btw-periode), `bank`, `ledger`, `imports`, `assistants` (bonnetjes lezen) |
 | `hours` | `core`, `business`, `contacts`, `documents` |
 | `mileage` | `core`, `documents` (de afronding van een factuurregel, voor het bedrag per kilometer) |
-| `reports` | `core`, `business`, `documents`, `expenses`, `mileage`, `ledger` |
+| `reports` | `core`, `business`, `documents`, `expenses`, `mileage`, `ledger`, `overview` (het profiel: welke rapporten er zijn) |
 | `imports` | `core`, `business`, `contacts`, `documents`, `expenses`, `export` (het CSV-formaat) |
 | `bank` | `core`, `business`, `documents`, `expenses`, `ledger` |
 | `ledger` | `business`, `documents`, `expenses`, `bank`, `reports` |
-| `assistants` | `core`, `business`, `contacts`, `documents`, `expenses`, `bank`, `reports` |
-| `business` | `core`, `documents`, `expenses`, `reports`, `assistants`, `export` (de pagina Exporteren hangt onder Instellingen) |
+| `assistants` | `core`, `business`, `contacts`, `documents`, `expenses`, `bank`, `reports`, `overview` (het profiel en Te doen) |
+| `business` | `core`, `documents`, `expenses`, `reports`, `assistants`, `export` (de pagina Exporteren hangt onder Instellingen), `overview` (het profiel, voor Instellingen › Menu) |
 | `demo` | `core`, `business`, `contacts`, `documents`, `expenses`, `hours`, `mileage`, `bank`, `reports`, `website` (`demo_data --site`) |
 | `export` | `core`, `business`, `contacts`, `documents`, `expenses`, `hours`, `mileage`, `reports`, `ledger` |
 | `website` | `core`, `business`, `contacts`, `documents`, `expenses` |
-| `core` | `business`, `contacts`, `documents`, `expenses`, `hours`, `mileage`, `reports`, `imports`, `bank`, `ledger`, `assistants` (overzicht, back-ups, export, het profiel), `demo` (alleen `sample_data`) |
+| `overview` | `core`, `business`, `contacts`, `documents`, `expenses`, `hours`, `mileage`, `reports`, `imports`, `bank`, `demo` (alleen `sample_data`) |
+| `core` | `business` (de instellingen) |
 
 Imports binnen een functie tellen mee. Er is dus geen strikte gelaagdheid,
 en er zijn kringen: `business` haalt de MCP-sleutel en de pagina

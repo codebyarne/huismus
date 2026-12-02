@@ -7,7 +7,9 @@ from django.http import Http404
 from django.shortcuts import render
 from django.utils.translation import get_language
 
-from . import feedback_views, help, site_urls, updates
+from huismus.core import help, site_urls, updates
+
+from . import feedback_views
 
 
 @login_required

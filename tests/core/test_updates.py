@@ -642,7 +642,7 @@ def test_the_running_version_is_new_until_it_is_seen(data_dir):
 
 def test_without_a_seen_version_the_running_one_is_new(data_dir):
     # An administration from before the notice; a new one is marked seen by
-    # the overview's welcome (core.views.home).
+    # the overview's welcome (overview.views.home).
     with patch("huismus.core.updates.current_version", return_value="1.4.0"):
         assert updates.updated_to() == "1.4.0"
 

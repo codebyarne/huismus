@@ -32,7 +32,7 @@ UPLOAD = "upload"
 
 
 def sign_in_again(request, username: str) -> None:
-    """After Terugzetten or Leegmaken (core.views.sample_data_clear): the
+    """After Terugzetten or Leegmaken (overview.views.sample_data_clear): the
     sessions went back with the database, so a login from after that
     backup is gone. Signs this browser in again as the user with the same
     name in the restored administration, if there is one and it is active;

@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Hoe gebruik je Huismus? (huismus.core.feedback): the card on the done
+"""Hoe gebruik je Huismus? (huismus.overview.feedback): the card on the done
 page of the step-by-step start and on the help page "Feedback geven"
 (huismus-intern/besluiten.md, 2026-11-02).
 
@@ -21,8 +21,9 @@ from django.views.decorators.http import require_POST
 
 from huismus.business import choices
 from huismus.business.models import Settings
+from huismus.core import help
 
-from . import feedback, help
+from . import feedback
 from .onboarding import Round
 
 # Where the card is, as the form's hidden "plek".

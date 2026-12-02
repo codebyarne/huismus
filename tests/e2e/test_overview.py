@@ -10,8 +10,8 @@ import pytest
 from playwright.sync_api import expect
 
 from huismus.contacts.models import Contact
-from huismus.core.dashboard import outstanding_invoices
 from huismus.documents.models import Document
+from huismus.overview.dashboard import outstanding_invoices
 
 pytestmark = pytest.mark.django_db(transaction=True)
 

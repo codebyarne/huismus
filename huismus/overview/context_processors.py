@@ -8,8 +8,8 @@ from django.conf import settings
 from huismus.core import auto_backups
 from huismus.core.appearance import theme_of
 from huismus.core.desktop import has_no_password
-from huismus.core.feedback_views import QuickFeedbackForm, initial_email
-from huismus.core.profile import BANK, EXPENSES, HOURS, MILEAGE, QUOTES, profile
+from huismus.overview.feedback_views import QuickFeedbackForm, initial_email
+from huismus.overview.profile import BANK, EXPENSES, HOURS, MILEAGE, QUOTES, profile
 
 # Routes that have their own item in the sidebar's sub-navigation, per
 # section. Every other route of the section (list, form, receipts, delete)
@@ -56,7 +56,7 @@ def stored_settings(request):
 def parts(request):
     """show_quotes, show_hours, show_expenses, show_mileage, show_bank: whether a
     part is in the
-    sidebar and under "Nieuw" (#260, core.profile.parts_shown).
+    sidebar and under "Nieuw" (#260, overview.profile.parts_shown).
     menu_tab: what the tab bar's fourth place holds, "expenses", else "quotes",
     else "contacts" (huismus-intern/besluiten.md, 2026-11-22); the values
     are URL namespaces, like nav_section. menu_more: the sections behind "Meer",
@@ -111,7 +111,7 @@ def desktop(request):
 
 def sample_data(request):
     """sample_data_in_use: the banner with "Weer leegmaken" on every page
-    (huismus/core/sample_data.py)."""
+    (huismus/overview/sample_data.py)."""
     return {"sample_data_in_use": auto_backups.sample_data_in_use()}
 
 
@@ -127,7 +127,7 @@ def theme(request):
 
 def feedback_panel(request):
     """The empty form of the feedback button, for base.html, with the page
-    it is on and the address of the business (huismus/core/feedback_views.py)."""
+    it is on and the address of the business (huismus/overview/feedback_views.py)."""
     if not getattr(request, "user", None) or not request.user.is_authenticated:
         return {}
     initial = {"page": request.path, **initial_email(stored_settings(request))}

@@ -5,7 +5,7 @@ user, the most urgent first. Overdue invoices, quotes without an answer,
 draft invoices, then receipts and expenses to check.
 
 Nothing is stored and nothing is counted anew: current_todo() gathers what
-the overview already has (core.dashboard.outstanding_invoices, the sent
+the overview already has (overview.dashboard.outstanding_invoices, the sent
 quotes, the drafts, expenses.stack.counts). Here they only become rows with
 a text and a place to go. The Overzicht and the AI connection's
 get_overview (#273) both read current_todo(), so they say the same."""
@@ -193,7 +193,7 @@ def build_todo(
     *, overdue, waiting_quotes, drafts, tray_count, to_check_count, today, bank_count=0
 ) -> Todo:
     """`overdue`: overdue invoices, the one that fell due last first: the
-    order of core.dashboard.outstanding_invoices, so years-old open
+    order of overview.dashboard.outstanding_invoices, so years-old open
     invoices don't hide last week's (huismus-intern/besluiten.md, 2026-11-18).
     `waiting_quotes`: (quote, expiry hint) pairs. `drafts`: draft invoices.
     `bank_count`: bank lines to confirm or choose for (#77), first of all:
@@ -289,7 +289,7 @@ def build_todo(
 
 
 def current_todo(today, outstanding) -> Todo:
-    """Te doen as it stands: `outstanding` is core.dashboard.outstanding_invoices(),
+    """Te doen as it stands: `outstanding` is overview.dashboard.outstanding_invoices(),
     which the overview needs for its cards too."""
     to_check_count, tray_count = stack.counts()
     sent_quotes = Document.objects.filter(kind="quote", status="sent").select_related("contact")

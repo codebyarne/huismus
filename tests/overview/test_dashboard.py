@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The Overzicht page (M8): core.dashboard and the home view."""
+"""The Overzicht page (M8): overview.dashboard and the home view."""
 
 from datetime import timedelta
 
@@ -11,9 +11,9 @@ from django.utils import timezone, translation
 
 from huismus.business.models import Settings
 from huismus.contacts.models import Contact
-from huismus.core.dashboard import month_bars, onboarding_steps, outstanding_invoices
 from huismus.documents.issuing import issue
 from huismus.documents.models import Document, DocumentLine, Payment
+from huismus.overview.dashboard import month_bars, onboarding_steps, outstanding_invoices
 
 pytestmark = pytest.mark.django_db
 

@@ -39,7 +39,7 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         # The sample data is made up: no backup of it, and its way back is
-        # the state from before it (core.sample_data).
+        # the state from before it (overview.sample_data).
         if pending_migrations() and has_administration() and not sample_data_in_use():
             self.stdout.write(
                 f"Huismus wordt bijgewerkt naar {updates.current_version()}. Eerst een back-up…"

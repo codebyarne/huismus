@@ -43,7 +43,7 @@
                 <a href="{% url 'documents:article_list' %}"{% if nav_subsection == "articles" %} aria-current="page"{% endif %}>{% translate "Artikelen" %}</a>
             </div>
             {% endif %}
-            {% comment %}Offertes, Uitgaven and Bank only when shown (#260, Instellingen › Menu; core.context_processors.parts).{% endcomment %}
+            {% comment %}Offertes, Uitgaven and Bank only when shown (#260, Instellingen › Menu; overview.context_processors.parts).{% endcomment %}
             {% if show_quotes %}<a href="{% url 'quotes:list' %}"{% if nav_section == "quotes" %} aria-current="page"{% endif %}><svg class="i" aria-hidden="true"><use href="#tag"></use></svg>{% translate "Offertes" %}</a>{% endif %}
             {% if show_hours %}<a href="{% url 'hours:list' %}"{% if nav_section == "hours" %} aria-current="page"{% endif %}><svg class="i" aria-hidden="true"><use href="#clock"></use></svg>{% translate "Uren" %}</a>{% endif %}
             {% if show_expenses %}<a href="{% url 'expenses:list' %}"{% if nav_section == "expenses" and not nav_subsection %} aria-current="page"{% endif %}><svg class="i" aria-hidden="true"><use href="#wallet"></use></svg>{% translate "Uitgaven" %}</a>
@@ -78,7 +78,7 @@
         <a href="{% url 'home' %}"{% if nav_section == "home" %} aria-current="page"{% endif %}><svg class="i i-lg" aria-hidden="true"><use href="#home"></use></svg>{% translate "Overzicht" %}</a>
         <a href="{% url 'documents:list' %}"{% if nav_section == "documents" %} aria-current="page"{% endif %}><svg class="i i-lg" aria-hidden="true"><use href="#file"></use></svg>{% translate "Facturen" %}</a>
         <button class="fab {% block tab_plus_class %}fab-quiet{% endblock %}" type="button" popovertarget="plus-menu" aria-label="{% translate 'Nieuw' %}"><svg class="i i-lg" aria-hidden="true"><use href="#plus"></use></svg></button>
-        {% comment %}The fourth place: Uitgaven, else Offertes, else Klanten (menu_tab, core.context_processors.parts). Always five places.{% endcomment %}
+        {% comment %}The fourth place: Uitgaven, else Offertes, else Klanten (menu_tab, overview.context_processors.parts). Always five places.{% endcomment %}
         {% if menu_tab == "expenses" %}
         <a href="{% url 'expenses:list' %}"{% if nav_section == "expenses" %} aria-current="page"{% endif %}><svg class="i i-lg" aria-hidden="true"><use href="#wallet"></use></svg>{% translate "Uitgaven" %}</a>
         {% elif menu_tab == "quotes" %}
@@ -122,7 +122,7 @@
     <div class="main">
         <main class="content main-content {% block content_class %}{% endblock %}"{% block main_attrs %}{% endblock %}>
             {% if sample_data_in_use and user.is_authenticated and request.resolver_match.url_name != 'sample_data_clear' %}
-            {% comment %}On every page while the sample data is in use, except the one it leads to (huismus/core/sample_data.py).{% endcomment %}
+            {% comment %}On every page while the sample data is in use, except the one it leads to (huismus/overview/sample_data.py).{% endcomment %}
             <a class="hint-banner" id="nepdata-melding" href="{% url 'sample_data_clear' %}" style="margin-bottom:var(--s-4)">
                 <svg class="i" aria-hidden="true"><use href="#info"></use></svg>
                 <span>{% translate "Dit is een voorbeeld met verzonnen gegevens. Wat je hier maakt, verdwijnt bij leegmaken." %}</span>
