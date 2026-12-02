@@ -17,6 +17,12 @@ def pytest_configure(config):
     only says "node down: Not properly terminated". Each worker writes to a
     file of its own what it knows about how it ended, and the main process
     prints the ones that aren't empty at the end of the run."""
+    config.addinivalue_line(
+        "markers",
+        "worker_data_dir: the test works on the database file itself (a backup, "
+        "restoring one, the sample data), so it keeps the worker's DATA_DIR, "
+        "where that file is, instead of an empty one of its own",
+    )
     if os.environ.get("PYTEST_XDIST_WORKER") is None:
         # The main process, before it starts the workers: they inherit it.
         os.environ["HUISMUS_CRASH_DIR"] = tempfile.mkdtemp(prefix="huismus-crash-")
@@ -88,13 +94,16 @@ def _default_language():
 
 
 @pytest.fixture(autouse=True)
-def _own_data_dir(settings, tmp_path_factory):
+def _own_data_dir(request, settings, tmp_path_factory):
     """Every test its own empty DATA_DIR, which is MEDIA_ROOT too: the mail
     password, the AI keys, a cloud link, the status files, uploaded
     receipts and kept bank statements of one test never reach the next,
     nor any file Huismus starts to keep there later. The test database
     stays in the worker's folder (config.settings_test); its rows are
-    emptied after every test as usual."""
+    emptied after every test as usual; a test that works on that file
+    itself is marked worker_data_dir and keeps the worker's folder."""
+    if request.node.get_closest_marker("worker_data_dir"):
+        return Path(settings.DATA_DIR)
     folder = tmp_path_factory.mktemp("data")
     settings.DATA_DIR = folder
     settings.MEDIA_ROOT = folder
