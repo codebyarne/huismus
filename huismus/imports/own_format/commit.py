@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Saves what imports.csv_parse read from Huismus's own CSV format
+"""Saves what imports.own_format.parse read from Huismus's own CSV format
 (SPEC.md M22), in the way of the Moneybird import (imports.commit): always
-writing, inside the transaction of imports.csv_pipeline, whose rollback
+writing, inside the transaction of imports.own_format.pipeline, whose rollback
 makes it a dry run. Files (PDFs, receipts) are only written on a real
 import: a rollback can't take a file back.
 
@@ -30,15 +30,15 @@ from huismus.documents.vat_snapshot import store_vat_rows
 from huismus.expenses.lines import ExpenseLineInput, create_expense
 from huismus.expenses.models import Expense
 from huismus.export.bundle import percent
-
-from .commit import (
+from huismus.imports.commit import (
     category_named,
     continue_numbering,
     create_lines,
     snapshot_as_stated,
     total_differences,
 )
-from .csv_parse import SOURCE, CsvDocument, CsvExpense
+
+from .parse import SOURCE, CsvDocument, CsvExpense
 
 
 @dataclass

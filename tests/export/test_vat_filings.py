@@ -123,7 +123,7 @@ def test_the_import_of_its_own_export_names_the_returns_and_goes_on(tmp_path):
     import io
 
     from huismus.export import bundle
-    from huismus.imports.csv_tables import is_vat_filings_csv, kind_of
+    from huismus.imports.own_format.tables import is_vat_filings_csv, kind_of
     from huismus.imports.pipeline import run_import
     from huismus.reports.models import VatFiling
 

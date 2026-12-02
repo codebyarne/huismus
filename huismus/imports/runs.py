@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The end of every import run, Moneybird's (imports.pipeline) and that of
-Huismus's own format (imports.csv_pipeline): the counts checked, the run
+Huismus's own format (imports.own_format.pipeline): the counts checked, the run
 recorded, and on a real import what came in kept."""
 
 import hashlib

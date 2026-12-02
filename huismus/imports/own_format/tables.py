@@ -29,8 +29,7 @@ from huismus.core.forms import amount_with_decimal_point
 from huismus.core.validators import validate_payment_link
 from huismus.export import csv_format
 from huismus.export.csv_format import Column, in_both_languages, normalised
-
-from .sources import ImportSourceError
+from huismus.imports.sources import ImportSourceError
 
 
 class CsvKind(Enum):
