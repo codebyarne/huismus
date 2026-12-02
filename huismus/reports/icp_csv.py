@@ -8,9 +8,9 @@ those of compute_icp(), nothing is added up here."""
 from django.utils.translation import gettext as _
 
 from huismus.core.csv_files import Amount
+from huismus.ledger.vat_boxes import customer_country
 
 from .icp import IcpReport, customer_name
-from .vat_return import customer_country
 
 
 def header() -> list[str]:

@@ -177,7 +177,8 @@ uit het diagram haalt:
 
 `huismus/ledger` is geen app maar een pakket zonder modellen: het
 grootboek dat `reports` en `bank` uit facturen, uitgaven en bankregels
-afleiden (`journal.py`, `accounts.py`, `rgs.py`, `reconciliation.py`).
+afleiden (`journal.py`, `accounts.py`, `rgs.py`, `reconciliation.py`), en de
+btw-rubrieken die het grootboek en de btw-aangifte allebei gebruiken (`vat_boxes.py`).
 
 Welke app welke andere gebruikt (imports in de code, zonder migraties en
 tests):
@@ -192,7 +193,7 @@ tests):
 | `reports` | `core`, `business`, `documents`, `expenses`, `mileage`, `ledger`, `overview` (het profiel: welke rapporten er zijn) |
 | `imports` | `core`, `business`, `contacts`, `documents`, `expenses`, `export` (het CSV-formaat) |
 | `bank` | `core`, `business`, `documents`, `expenses`, `ledger` |
-| `ledger` | `business`, `documents`, `expenses`, `bank`, `reports` |
+| `ledger` | `core`, `business`, `documents`, `expenses`, `bank` |
 | `assistants` | `core`, `business`, `contacts`, `documents`, `expenses`, `bank`, `reports`, `overview` (het profiel en Te doen) |
 | `business` | `core`, `documents`, `expenses`, `reports`, `assistants`, `export` (de pagina Exporteren hangt onder Instellingen), `overview` (het profiel, voor Instellingen › Menu) |
 | `demo` | `core`, `business`, `contacts`, `documents`, `expenses`, `hours`, `mileage`, `bank`, `reports`, `website` (`demo_data --site`) |

@@ -24,7 +24,7 @@ from django.utils.translation import gettext as _
 from lxml import etree
 from lxml.builder import ElementMaker
 
-from huismus.reports.vat_return import EU_COUNTRIES
+from huismus.core.countries import EU_COUNTRIES
 
 from .totals import net_line_totals_cents, vat_rows
 
@@ -148,7 +148,7 @@ def problem(document) -> str | None:
         )
     if any(row.reverse_charge for row in rows):
         # No category we can choose with a source (the VAT return leaves it
-        # out too, reports.vat_return.sales_box).
+        # out too, ledger.vat_boxes.sales_box).
         if country not in EU_COUNTRIES:
             return _(
                 "Geen e-factuur: bij btw verlegd naar een klant buiten de EU maakt Huismus er "
@@ -360,7 +360,7 @@ def render_ubl(document, *, pdf: tuple[str, bytes]) -> bytes:
     ]
     if document.delivery_date:
         # Delivered in the customer's country, as the VAT return counts it
-        # (3b, reports.vat_return.sales_box); asked for "K" (BR-IC-12).
+        # (3b, ledger.vat_boxes.sales_box); asked for "K" (BR-IC-12).
         children.append(
             cac.Delivery(
                 cbc.ActualDeliveryDate(document.delivery_date.isoformat()),

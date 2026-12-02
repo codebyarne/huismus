@@ -40,10 +40,10 @@ from huismus.documents.pdf import render_pdf
 from huismus.documents.totals import compute_totals, revenue_by_rate
 from huismus.expenses.models import Expense
 from huismus.hours.models import TimeEntry
+from huismus.ledger.vat_boxes import BOX_LABELS, BOX_ORDER
 from huismus.mileage.models import Trip
 from huismus.reports import filing
 from huismus.reports.models import VatFiling
-from huismus.reports.vat_return import BOX_LABELS, BOX_ORDER
 
 from . import csv_format, xaf
 from .csv_format import expense_labels, labels

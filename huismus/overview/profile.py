@@ -86,8 +86,8 @@ class Profile:
         (a draft has no country of its own yet). A customer without a
         country, or no customers at all: nl."""
         from huismus.contacts.models import Contact
+        from huismus.core.countries import EU_COUNTRIES
         from huismus.documents.models import DocumentLine
-        from huismus.reports.vat_return import EU_COUNTRIES
 
         # The country on the invoice too: a customer who moved since was
         # invoiced, reverse charged, where the invoice says.
