@@ -98,7 +98,9 @@ def form_data(item: dict) -> tuple[dict, Contact | None, tuple[str, str] | None]
         "contact": str(customer.pk) if customer else "",
         "description": _text(fields, "description"),
         "hours": _text(fields, "hours"),
-        "rate_cents": "" if rate is None else euros(int(rate)),
+        # Always an int from Huismus; anything else goes to the form as
+        # typed, which refuses it, so the hours wait instead of the round failing.
+        "rate_cents": "" if rate is None else euros(rate) if type(rate) is int else str(rate),
     }
     return data, customer, wait
 
