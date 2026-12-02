@@ -45,6 +45,10 @@ class State:
     last_failure: str = ""
     failure_reason: str = ""  # core.cloud_backups' reasons
     fingerprint: str = ""  # main: what the administration looked like then
+    # Main: the content of its last copy, to see without opening the
+    # manifest (a second or two of scrypt) whether anything changed.
+    db_sha256: str = ""
+    files: dict = field(default_factory=dict)
     first_done: bool = False  # the first copy is written (main) or in (viewer)
     progress: list = field(default_factory=list)  # [done, total] files, while busy
     # Main: a copy of another installation was seen (H13): {"installation", "at"}.

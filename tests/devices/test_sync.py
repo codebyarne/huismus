@@ -51,6 +51,24 @@ def test_a_copy_after_a_change_and_none_without_one(main):
     assert state.seq == 2 and state.first_done and not state.failed
 
 
+@pytest.mark.django_db(transaction=True)
+def test_a_session_alone_is_no_change_and_a_copy_removed_by_hand_comes_back(main, monkeypatch):
+    sync.main_round()
+    # Something touched the database (a sign-in), not the administration;
+    # the manifest isn't even opened to see that.
+    device_state.update(fingerprint="anders")
+    monkeypatch.setattr(copy, "read_manifest", None)
+
+    assert sync.main_round() is False
+    monkeypatch.undo()
+
+    for name in main.names("kopie"):
+        main.remove(f"kopie/{name}")
+    device_state.update(fingerprint="anders")
+    assert sync.main_round() is True
+    assert copy.copies(main) == [2]
+
+
 def test_off_means_no_copy_and_no_requests(data_dir, with_code, cloud):
     assert sync.main_round() is False
     assert not cloud.exists()
