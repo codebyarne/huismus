@@ -54,6 +54,11 @@ def place_label(place: str) -> str:
     return {DROPBOX: "Dropbox", WEBDAV: "WebDAV", FOLDER: _("Map")}.get(place, "")
 
 
+def place_in(place: str) -> str:
+    """Where the copies go, after "een kopie in": Dropbox, WebDAV, je map."""
+    return {DROPBOX: "Dropbox", WEBDAV: "WebDAV", FOLDER: _("je map")}.get(place, "")
+
+
 def place_path(state) -> str:
     """Where the copy is, for Dit apparaat (H16): Apps › Huismus › Apparaten."""
     if state.place == FOLDER:
@@ -142,6 +147,7 @@ def index(request):
         "failure": _failure(state),
         "moved": state.moved,
         "place_label": place_label(state.place),
+        "place_in": place_in(state.place),
         "help_url": help.url("apparaten"),
     }
     return render(request, "devices/index.html", context)
@@ -280,7 +286,9 @@ def first_copy(request):
 def _qr_svg(text: str) -> str:
     """The QR code, made here as SVG: no online service, works without JS
     (product-owner agent 2026-12-01)."""
-    return segno.make(text, error="m").svg_inline(scale=5, border=0, dark="#0b2b2b", light="#fff")
+    return segno.make(text, error="m").svg_inline(
+        scale=5, border=0, omitsize=True, dark="#0b2b2b", light="#fff"
+    )
 
 
 @_main_only
@@ -377,6 +385,7 @@ def this_device(request):
             "error": error,
             "status_line": _status_line(state),
             "place_label": place_label(state.place),
+            "place_in": place_in(state.place),
             "place_path": place_path(state),
             "viewer_names": [row["device"].name for row in _viewers()],
         },

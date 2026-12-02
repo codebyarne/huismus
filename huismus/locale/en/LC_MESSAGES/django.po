@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 02:21+0100\n"
+"POT-Creation-Date: 2026-12-02 02:32+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -3238,6 +3238,9 @@ msgstr "The copy is in. You now view along with your main device."
 
 msgid "Map"
 msgstr "Folder"
+
+msgid "je map"
+msgstr "your folder"
 
 msgid ""
 "Deze map staat niet op een gekoppelde schijf. Kies een map onder /backups, "

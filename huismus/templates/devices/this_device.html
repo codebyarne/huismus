@@ -57,7 +57,7 @@
         <div class="dialog-body">
             <span class="dialog-icon is-danger"><svg class="i i-lg" aria-hidden="true"><use href="#x"></use></svg></span>
             <h2 id="uitzetten-titel">{% translate "Apparaten uitzetten?" %}</h2>
-            <p>{% if viewer_names %}{% blocktranslate with names=viewer_names|join:", " place=place_label %}Huismus neemt eerst over wat {{ names }} al in {{ place }} zetten. Daarna zet hij geen kopie meer weg en worden ze ontkoppeld. Hebben ze daarna nog iets, dan bewaren ze het als bestand; dat lees je hier in bij Apparaten.{% endblocktranslate %}{% else %}{% blocktranslate with place=place_label %}Huismus zet geen kopie meer in {{ place }}.{% endblocktranslate %}{% endif %}</p>
+            <p>{% if viewer_names %}{% blocktranslate with names=viewer_names|join:", " place=place_in %}Huismus neemt eerst over wat {{ names }} al in {{ place }} zetten. Daarna zet hij geen kopie meer weg en worden ze ontkoppeld. Hebben ze daarna nog iets, dan bewaren ze het als bestand; dat lees je hier in bij Apparaten.{% endblocktranslate %}{% else %}{% blocktranslate with place=place_in %}Huismus zet geen kopie meer in {{ place }}.{% endblocktranslate %}{% endif %}</p>
             <p class="small muted">{% translate "Je administratie hier verandert niet. De kaart Apparaten staat daarna weer op Uit." %}</p>
         </div>
         <div class="dialog-foot">
