@@ -39,7 +39,6 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from huismus.contacts.models import Contact
 from huismus.core.models import Attachment
 from huismus.core.templatetags.money import euros
 from huismus.expenses.forms import ExpenseForm, ExpenseLineFormSet
@@ -226,12 +225,12 @@ def take_in(item: dict) -> RoadItem | None:
 def _take_in_other(common: dict, item: dict) -> RoadItem | None:
     """A customer, hours or a trip (step 5b), through its own form."""
     try:
-        data, customer, wait = road_forms.form_data(item)
+        prepared = road_forms.form_data(item)
     except road_forms.Defer:
         return None
-    if wait:
-        return _waiting(common, item, [], *wait)
-    form = road_forms.bound_form(item["kind"], data, customer)
+    if prepared.wait:
+        return _waiting(common, item, [], *prepared.wait)
+    form = road_forms.bound_form(item["kind"], prepared.data, prepared.customer)
     if not form.is_valid():
         from huismus.core import form_messages
 
@@ -293,7 +292,7 @@ def take_over(row: RoadItem, made) -> None:
     customer, hours or trip); the row says so and lets go of its file."""
     row.state = RoadItem.TAKEN
     row.taken_at = timezone.now()
-    setattr(row, road_forms.LINK.get(row.kind, "expense"), made)
+    setattr(row, road_forms.LINK[row.kind], made)
     row.reason = ""
     row.detail = ""
     row.data = {}
@@ -303,10 +302,13 @@ def take_over(row: RoadItem, made) -> None:
 
 
 def _ready(row: RoadItem) -> bool:
+    """Whether a row retry_waiting() looks at can go now."""
     if row.reason == NEWER:
         return not _newer(row.data)
-    ref = items.body(row.data).get("customer") or {}
-    return Contact.objects.filter(onderweg_id=road_forms._uuid(ref.get("item"))).exists()
+    if row.reason == CUSTOMER_WAITING:
+        ref = items.body(row.data).get("customer") or {}
+        return road_forms.customer_of_the_road(ref) is not None
+    return False
 
 
 def retry_waiting() -> None:

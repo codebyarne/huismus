@@ -107,7 +107,7 @@ def contact_create(request):
         if form.is_valid() and on_road:
             # Issue #74, step 5b: an item for the main device, which gives
             # the customer number.
-            if outbox.saved(form.save(), outbox.add_contact):
+            if outbox.add_and_send(form.save(), outbox.add_contact):
                 messages.success(request, _("Klant bewaard. Hij gaat mee zodra je online bent."))
             else:
                 messages.success(request, _("Klant toegevoegd."))

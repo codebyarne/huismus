@@ -109,7 +109,7 @@ def hours_list(request):
         if form.is_valid():
             entry = form.save()
             # On a viewer (issue #74, step 5b): an item for the main device.
-            if device_identity.is_viewer() and outbox.saved(entry, outbox.add_hours):
+            if device_identity.is_viewer() and outbox.add_and_send(entry, outbox.add_hours):
                 messages.success(request, _("Uren bewaard. Ze gaan mee zodra je online bent."))
             else:
                 messages.success(request, _("Uren toegevoegd."))

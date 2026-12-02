@@ -139,8 +139,12 @@ def _take_over_other(request, row):
     page with what was typed on the road; saving takes it over, and hours
     that waited for this customer follow."""
     template, name, done_url, done = _OTHER_PAGES[row.kind]
-    data, customer, _wait = _form_data_or_empty(row)
-    form = road_forms.bound_form(row.kind, request.POST or data, customer)
+    try:
+        prepared = road_forms.form_data(row.data)
+    except road_forms.Defer:
+        prepared = road_forms.Prepared({})
+    data = request.POST if request.method == "POST" else prepared.data
+    form = road_forms.bound_form(row.kind, data, prepared.customer)
     if request.method == "POST" and form.is_valid():
         made = road_forms.save(form, str(row.item_id))
         intake.take_over(row, made)
@@ -153,8 +157,11 @@ def _take_over_other(request, row):
         template,
         {
             "form": form,
-            "formset": None,
+            # The page's own object (contact, entry, trip): none yet, so it
+            # shows the form for a new one; Nieuwe klant has no contact
+            # persons (formset).
             name: None,
+            "formset": None,
             "road_item": row,
             "road_device": names.get(row.letter, row.letter),
             "road_sentence": intake.reason_sentence(row),
@@ -162,13 +169,6 @@ def _take_over_other(request, row):
             "default_terms": Settings.load().default_payment_terms_days,
         },
     )
-
-
-def _form_data_or_empty(row):
-    try:
-        return road_forms.form_data(row.data)
-    except road_forms.Defer:
-        return {}, None, None
 
 
 def waiting_rows() -> list[dict]:

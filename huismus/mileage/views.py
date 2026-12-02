@@ -85,7 +85,7 @@ def trip_list(request):
         if form.is_valid():
             trip = form.save()
             # On a viewer (issue #74, step 5b): an item for the main device.
-            if device_identity.is_viewer() and outbox.saved(trip, outbox.add_trip):
+            if device_identity.is_viewer() and outbox.add_and_send(trip, outbox.add_trip):
                 messages.success(request, _("Rit bewaard. Hij gaat mee zodra je online bent."))
             else:
                 messages.success(request, _("Rit toegevoegd."))

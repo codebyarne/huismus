@@ -437,7 +437,7 @@ def _saved_on_the_road(request, saved):
     an item for the main device, sent at once in the background."""
     from huismus.devices import outbox
 
-    if outbox.saved(saved, outbox.add_expense):
+    if outbox.add_and_send(saved, outbox.add_expense):
         messages.success(request, _("Uitgave bewaard. Hij gaat mee zodra je online bent."))
     else:
         messages.success(request, _("Uitgave opgeslagen."))
