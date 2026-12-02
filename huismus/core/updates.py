@@ -313,7 +313,7 @@ def updated_to() -> str:
     updated itself, in Docker after `docker compose pull`. Without a seen
     version an administration from before this notice gets it once; a new
     one never does, as the overview marks the version seen first
-    (core.views._updated_to). "" when there is nothing to say."""
+    (overview.views._updated_to). "" when there is nothing to say."""
     seen_version = load_status().seen_version
     current = current_version()
     if not seen_version or is_newer(current, seen_version):

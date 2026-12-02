@@ -131,7 +131,7 @@ def test_navigation_marks_one_section_and_at_most_one_subsection(
 ):
     from django.urls import resolve
 
-    from huismus.core.context_processors import navigation
+    from huismus.overview.context_processors import navigation
 
     request = rf.get(reverse(url_name, kwargs=kwargs))
     request.resolver_match = resolve(request.path)

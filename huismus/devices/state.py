@@ -20,9 +20,9 @@ from pathlib import Path
 
 from django.conf import settings
 
-from huismus.core.private_files import write_owner_only
+from huismus.core.private_files import DEVICES_STATE_FILE_PREFIX, write_owner_only
 
-FILE_PREFIX = "devices"
+FILE_PREFIX = DEVICES_STATE_FILE_PREFIX
 FILE_NAME = f"{FILE_PREFIX}.json"
 
 _lock = threading.Lock()

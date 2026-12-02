@@ -1,4 +1,4 @@
-{% load i18n money %}{% comment %}Wants `month_bars` (core.dashboard.month_bars) and `year`: the year's revenue per month in the petrol block (#215). The bars are a picture; a screen reader gets the amounts as a list. No sums here: heights and amounts come from the view.{% endcomment %}
+{% load i18n money %}{% comment %}Wants `month_bars` (overview.dashboard.month_bars) and `year`: the year's revenue per month in the petrol block (#215). The bars are a picture; a screen reader gets the amounts as a list. No sums here: heights and amounts come from the view.{% endcomment %}
 <div class="months" id="omzet-per-maand">
     <ul class="sr-only" aria-label="{% blocktranslate %}Omzet per maand in {{ year }}{% endblocktranslate %}">
         {% for bar in month_bars %}{% if not bar.is_ahead %}<li>{{ bar.name }}: {{ bar.revenue_cents|money }}</li>{% endif %}{% endfor %}

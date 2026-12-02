@@ -12,7 +12,7 @@ from django.urls import reverse
 from PIL import Image
 
 from huismus.business.models import Settings
-from huismus.core.onboarding import STEPS
+from huismus.overview.onboarding import STEPS
 
 pytestmark = pytest.mark.django_db
 

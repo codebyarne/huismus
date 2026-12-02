@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Huismus contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// "Wijs aan op het scherm" in the feedback panel (huismus/core/feedback_views.py,
+// "Wijs aan op het scherm" in the feedback panel (huismus/overview/feedback_views.py,
 // huismus-intern/besluiten.md 2026-11-21). Progressive enhancement: without
 // this file the panel still sends, only without a picture.
 //

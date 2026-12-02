@@ -16,8 +16,8 @@ from django.urls import reverse
 from huismus.business.models import Settings
 from huismus.business.topics import cards
 from huismus.contacts.models import Contact
-from huismus.core.profile import HOURS, profile
 from huismus.hours.models import TimeEntry
+from huismus.overview.profile import HOURS, profile
 from tests.business.test_parts import MENU_PAGE, _html, _meer, _plus, _sidebar, _tabbar, client_in
 
 pytestmark = pytest.mark.django_db

@@ -347,7 +347,7 @@ def test_a_new_installation_gets_no_notice(docker):
 
 
 def test_the_sample_data_gets_no_notice(docker):
-    with patch("huismus.core.sample_data.in_use", return_value=True):
+    with patch("huismus.overview.sample_data.in_use", return_value=True):
         assert UPDATED not in _overview(docker)
     assert UPDATED not in _overview(docker)
 

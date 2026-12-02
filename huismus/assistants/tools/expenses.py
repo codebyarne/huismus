@@ -10,10 +10,10 @@ from huismus.assistants import receipts
 from huismus.business.models import Settings
 from huismus.core import form_messages
 from huismus.core.models import Attachment
-from huismus.core.profile import EXPENSES
 from huismus.expenses import adding
 from huismus.expenses.forms import ExpenseCategoryForm
 from huismus.expenses.models import Expense, ExpenseCategory
+from huismus.overview.profile import EXPENSES
 from huismus.reports import filing
 
 from .base import ToolError, WithContent, euros_text, iso_date

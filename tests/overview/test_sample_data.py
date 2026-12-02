@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-""" "Probeer met nepdata" (huismus/core/sample_data.py, huismus-intern/besluiten.md 2026-10-30)."""
+""" "Probeer met nepdata" (huismus/overview/sample_data.py,
+huismus-intern/besluiten.md 2026-10-30)."""
 
 import sqlite3
 import tarfile
@@ -15,10 +16,11 @@ from django.urls import reverse
 
 from huismus.business.models import Settings
 from huismus.contacts.models import Contact
-from huismus.core import auto_backups, maintenance, sample_data
+from huismus.core import auto_backups, maintenance
 from huismus.core.backup import BEFORE_SAMPLE_DATA_FILE_NAME, create_backup
 from huismus.documents.models import Document, Payment
 from huismus.expenses.models import Expense
+from huismus.overview import sample_data
 from tests.support import clean_up_issued_documents_for_flush
 
 pytestmark = pytest.mark.django_db
@@ -83,7 +85,7 @@ def test_filling_backs_up_the_state_before_and_adds_the_history_up_to_today(data
     settings.business_name = "Mijn Eigen Bedrijf"
     settings.save()
 
-    with patch("huismus.core.sample_data.timezone.localdate", return_value=date(2027, 5, 1)):
+    with patch("huismus.overview.sample_data.timezone.localdate", return_value=date(2027, 5, 1)):
         sample_data.fill()
 
     assert sample_data.in_use()
@@ -106,7 +108,7 @@ def test_filling_is_refused_when_there_is_already_something(data_dir):
 
 @pytest.mark.django_db(transaction=True)
 def test_filling_that_stops_halfway_leaves_nothing_behind(data_dir):
-    with patch("huismus.core.sample_data.create_history", side_effect=RuntimeError("kapot")):
+    with patch("huismus.overview.sample_data.create_history", side_effect=RuntimeError("kapot")):
         with pytest.raises(RuntimeError):
             sample_data.fill()
 
@@ -246,7 +248,7 @@ def test_clearing_without_sample_data_goes_to_the_overview(signed_in):
 def test_clearing_says_it_is_done(signed_in, data_dir):
     (data_dir / BEFORE_SAMPLE_DATA_FILE_NAME).write_bytes(b"")
 
-    with patch("huismus.core.sample_data.clear") as clear:
+    with patch("huismus.overview.sample_data.clear") as clear:
         response = signed_in.post(reverse("sample_data_clear"), follow=True)
 
     clear.assert_called_once()
@@ -261,7 +263,7 @@ def test_after_clearing_you_stay_signed_in(signed_in, data_dir):
     (data_dir / BEFORE_SAMPLE_DATA_FILE_NAME).write_bytes(b"")
 
     with patch(
-        "huismus.core.sample_data.clear", side_effect=lambda: Session.objects.all().delete()
+        "huismus.overview.sample_data.clear", side_effect=lambda: Session.objects.all().delete()
     ):
         response = signed_in.post(reverse("sample_data_clear"), follow=True)
 
@@ -273,7 +275,7 @@ def test_after_clearing_you_stay_signed_in(signed_in, data_dir):
 def test_a_second_clear_after_the_first_still_says_it_is_done(signed_in):
     # A double click without JavaScript: the browser drops the first
     # request's answer, and the second arrives when the sample data is gone.
-    with patch("huismus.core.sample_data.clear") as clear:
+    with patch("huismus.overview.sample_data.clear") as clear:
         response = signed_in.post(reverse("sample_data_clear"), follow=True)
 
     clear.assert_not_called()
@@ -319,8 +321,8 @@ def test_clearing_after_an_update_brings_the_state_before_up_to_date(data_dir, f
     sample_data.fill()
     steps = Mock()
     with (
-        patch("huismus.core.sample_data.restore_backup", steps.restore_backup),
-        patch("huismus.core.sample_data.call_command", steps.call_command),
+        patch("huismus.overview.sample_data.restore_backup", steps.restore_backup),
+        patch("huismus.overview.sample_data.call_command", steps.call_command),
     ):
         sample_data.clear()
 

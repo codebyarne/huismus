@@ -200,10 +200,10 @@ def turn_off() -> None:
     _start_over(source="")
 
 
-def cloud_unlinked() -> None:
-    """Unlinking Dropbox or WebDAV at Back-ups (core.cloud_views.unlink)
-    turns the receipts folder off when it was there: linking again later
-    doesn't quietly turn it back on."""
+def cloud_unlinked(**_signal) -> None:
+    """Unlinking Dropbox or WebDAV (core.cloud_backups.unlinked) turns the
+    receipts folder off when it was there: linking again later doesn't
+    quietly turn it back on."""
     if load().source in (DROPBOX, WEBDAV):
         turn_off()
 

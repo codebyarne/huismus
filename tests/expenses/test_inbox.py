@@ -398,7 +398,6 @@ def test_unlinking_dropbox_turns_the_receipts_folder_off(dropbox):
 
 def test_linking_dropbox_again_leaves_it_off(dropbox):
     cloud_backups.unlink()
-    inbox.cloud_unlinked()
     cloud_backups.link_dropbox("refresh-1")
 
     assert not inbox.is_on()
@@ -637,7 +636,6 @@ def test_webdav_is_no_choice_without_it_set_up(data_dir):
 
 def test_unlinking_webdav_turns_the_receipts_folder_off(webdav):
     cloud_backups.unlink()
-    inbox.cloud_unlinked()
     cloud_backups.link_webdav(ADDRESS, USERNAME, PASSWORD)
 
     assert not inbox.is_on()

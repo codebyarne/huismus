@@ -26,7 +26,7 @@
                 <a class="btn btn-secondary" href="{% url 'devices:pair' %}"><svg class="i" aria-hidden="true"><use href="#devices"></use></svg>{% translate "Koppelen met je hoofdapparaat" %}</a>
             </div>
         </div>
-        {% comment %}Smaller than the two ways to start for real (huismus/core/sample_data.py, huismus-intern/besluiten.md 2026-10-30).{% endcomment %}
+        {% comment %}Smaller than the two ways to start for real (huismus/overview/sample_data.py, huismus-intern/besluiten.md 2026-10-30).{% endcomment %}
         <form method="post" action="{% url 'sample_data_fill' %}" id="nepdata" style="justify-self:stretch;margin-top:var(--s-6);padding-top:var(--s-5);border-top:1px solid var(--border)">
             {% csrf_token %}
             <p class="small muted" style="margin:0 auto var(--s-3)">{% translate "Eerst rondkijken? Vul Huismus met een verzonnen administratie van negen jaar. Met één knop maak je alles weer leeg." %}</p>

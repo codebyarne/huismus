@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The list "Te doen" on the overview (#189): huismus/core/todo.py."""
+"""The list "Te doen" on the overview (#189): huismus/overview/todo.py."""
 
 from datetime import timedelta
 
@@ -9,11 +9,11 @@ from django.urls import reverse
 from django.utils import timezone
 
 from huismus.contacts.models import Contact
-from huismus.core.dashboard import outstanding_invoices
-from huismus.core.todo import MAX_PER_KIND, build_todo
 from huismus.documents.issuing import issue
 from huismus.documents.listing import expiry_hint
 from huismus.documents.models import Document, DocumentLine, EmailLog
+from huismus.overview.dashboard import outstanding_invoices
+from huismus.overview.todo import MAX_PER_KIND, build_todo
 
 pytestmark = pytest.mark.django_db
 

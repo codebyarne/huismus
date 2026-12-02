@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-""" "Probeer met nepdata" in a real browser (huismus/core/sample_data.py): from the
+""" "Probeer met nepdata" in a real browser (huismus/overview/sample_data.py): from the
 empty overview to nine years of made-up records and back. The pages in
 both languages and at every width: test_every_page.py."""
 
@@ -11,8 +11,8 @@ from django.db import connection
 from playwright.sync_api import expect
 
 from huismus.business.models import Settings
-from huismus.core import sample_data
 from huismus.documents.models import Document
+from huismus.overview import sample_data
 
 # Filling makes nine years of records, with invoices from the hours issued
 # the real way (demo.history._hours_invoiced): about 6 s here, more on CI.

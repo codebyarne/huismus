@@ -30,7 +30,7 @@ als archief in `docs/design/archief/2026-09-claude-design/`; wijzig de app, niet
 | Wat | Waar | Waarvoor |
 |---|---|---|
 | App-shell | `huismus/templates/base.html` | Zijbalk, mobiele onder- en bovenbalk, toasts; `data-theme` uit Instellingen → Weergave (`huismus/core/appearance_views.py`). Blocks: `content`, `content_class`, `actionbar`, `main_attrs`. |
-| Actieve navigatie | `huismus/core/context_processors.py` | Bepaalt één keer welk menu-item actief is, voor zijbalk en onderbalk. |
+| Actieve navigatie | `huismus/overview/context_processors.py` | Bepaalt één keer welk menu-item actief is, voor zijbalk en onderbalk. |
 | Formuliervelden | `{% field form.x %}` in `huismus/core/templatetags/forms.py` | Label, widget met de juiste klasse, helptekst en fouten (met `aria-invalid`/`aria-describedby`). Opties: `span`, `money`, `suffix`, `optional`, `label`, `help`. |
 | Foutsamenvatting | `{% form_errors form formset %}` | "Nog niet opgeslagen", met links naar de velden met een fout. |
 | Bedragen | `money`, `whole_euros` (core), `money_for` (documents) | `€ 1.815,00`; `money_for` zet een minteken voor creditnota's. |

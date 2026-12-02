@@ -10,10 +10,10 @@ from huismus.bank.models import BankStatement
 from huismus.business.models import Settings
 from huismus.contacts.models import Contact
 from huismus.core.models import Attachment
-from huismus.core.profile import profile
 from huismus.documents.models import Document, DocumentLine
 from huismus.expenses.models import Expense
 from huismus.imports.models import ImportRun
+from huismus.overview.profile import profile
 
 # ---------- Btw ----------
 

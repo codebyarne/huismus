@@ -44,7 +44,7 @@ class Settings(TimestampedModel):
     # snapshot, but no document shows it. Instellingen › Bedrijf shows the
     # field only while it holds text; legal_entity is the choice (#302).
     legal_form = models.CharField(_("rechtsvorm"), max_length=100, blank=True)
-    # The choice, for the profile (core.profile, #302). Never in a snapshot.
+    # The choice, for the profile (overview.profile, #302). Never in a snapshot.
     legal_entity = models.CharField(
         _("rechtsvorm"), max_length=20, choices=LEGAL_ENTITY_CHOICES, blank=True
     )
@@ -193,7 +193,7 @@ class Settings(TimestampedModel):
     )
     mail_reminder_body_en = models.TextField(_("tekst herinnering (engels)"), blank=True)
 
-    # Hoe gebruik je Huismus? (huismus.core.feedback): the organisation an
+    # Hoe gebruik je Huismus? (huismus.overview.feedback): the organisation an
     # older card sent, read only for the legal form suggestion
     # (business.legal_entity); nothing writes it. And whether the done page
     # still asks.
@@ -205,7 +205,7 @@ class Settings(TimestampedModel):
     # Instellingen › Menu (#260, SPEC.md principle 7): whether a whole
     # part is in the menu and under "Nieuw". A choice of the user, not a
     # feature flag. A part with data in it shows whatever this says
-    # (core.profile.Profile.parts_shown); the data itself is never hidden.
+    # (overview.profile.Profile.parts_shown); the data itself is never hidden.
     show_quotes = models.BooleanField(_("Offertes"), default=True)
     show_expenses = models.BooleanField(_("Uitgaven"), default=True)
     show_bank = models.BooleanField(_("Bank"), default=True)

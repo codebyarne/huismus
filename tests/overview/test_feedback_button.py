@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The feedback button on every page (huismus/core/feedback_views.py, quick;
+"""The feedback button on every page (huismus/overview/feedback_views.py, quick;
 huismus-intern/besluiten.md, 2026-11-21): what goes, how you work, the
 picture of the screen, and the three steps with and without HTMX. The site
 is never reached."""
@@ -19,8 +19,8 @@ from django.urls import reverse
 from django.utils import translation
 
 from huismus.business.models import Settings
-from huismus.core import feedback
 from huismus.core.updates import current_version
+from huismus.overview import feedback
 
 
 def _png(size=1):

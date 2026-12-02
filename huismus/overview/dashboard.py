@@ -22,7 +22,7 @@ def outstanding_invoices():
     total still open, how many of them are overdue and how much of the
     total that is. has_issued: whether there is any issued invoice at all.
     overdue: the overdue invoices themselves, the one that fell due last
-    first, for "Te doen" on the overview (core.todo): after an import
+    first, for "Te doen" on the overview (overview.todo): after an import
     there can be open invoices of years ago, and those must not push last
     week's out of sight (huismus-intern/besluiten.md, 2026-11-18).
 

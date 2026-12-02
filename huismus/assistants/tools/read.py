@@ -16,8 +16,6 @@ from huismus.business import smtp
 from huismus.business.kor_limit import kor_limit_status
 from huismus.business.models import Settings
 from huismus.contacts.models import Contact
-from huismus.core.dashboard import outstanding_invoices
-from huismus.core.todo import current_todo
 from huismus.documents.listing import contact_name
 from huismus.documents.mailing import (
     attachment,
@@ -27,6 +25,8 @@ from huismus.documents.numbering import NumberingError, next_numbers_if_issued_t
 from huismus.documents.pdf import render_pdf
 from huismus.documents.vat import rate_label
 from huismus.expenses.models import Expense, ExpenseCategory
+from huismus.overview.dashboard import outstanding_invoices
+from huismus.overview.todo import current_todo
 from huismus.reports import filing
 from huismus.reports.periods import Period
 from huismus.reports.vat_return import EXEMPT_NOTE, KOR_NOTE, NOT_COUNTED_TITLES, compute_vat_return
@@ -54,7 +54,7 @@ def get_overview(arguments):
         "open_invoices": outstanding["count"],
         "outstanding": euros_text(outstanding["total_cents"]),
         "overdue_invoices": outstanding["overdue_count"],
-        # Te doen on the Overzicht, the same rows (core.todo).
+        # Te doen on the Overzicht, the same rows (overview.todo).
         "to_do": [
             {
                 "kind": item.kind,

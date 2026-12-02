@@ -15,13 +15,13 @@ from huismus.assistants.tools import BY_NAME
 from huismus.bank import reading
 from huismus.bank import to_do as bank_to_do
 from huismus.business import smtp
-from huismus.core.dashboard import outstanding_invoices
 from huismus.core.models import Attachment
-from huismus.core.todo import current_todo
 from huismus.documents.drafts import create_credit_note
 from huismus.documents.issuing import issue
 from huismus.documents.models import Document, DocumentLine
 from huismus.expenses.models import ExpenseCategory
+from huismus.overview.dashboard import outstanding_invoices
+from huismus.overview.todo import current_todo
 from huismus.reports.year_overview import compute_year_overview
 
 from ..bank.test_reading import _camt
