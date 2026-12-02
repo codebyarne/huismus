@@ -1,5 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from typing import Literal
+
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import OuterRef, Q, Subquery, Sum
@@ -76,6 +78,12 @@ STATUS_CHOICES = [
     ("expired", _("verlopen")),
     ("issued", _("uitgegeven")),
 ]
+
+# The same vocabularies as types, for code that carries a kind or status
+# without a Document (the imports' dataclasses).
+DocumentKind = Literal["quote", "invoice", "credit_note"]
+QuoteStatus = Literal["draft", "sent", "accepted", "declined", "expired"]
+IssuableStatus = Literal["draft", "issued"]
 
 # Quotes and issuable documents (invoice/credit_note) use disjoint status
 # vocabularies (SPEC.md section 4); STATUS_CHOICES is their union for the
