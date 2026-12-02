@@ -117,6 +117,12 @@ zet eerst alles wat je er deed in je cloud.
 Kan een ontkoppelde meekijker je cloud niet bereiken, dan zegt hij hoeveel
 dingen er nog niet in staan. Kies **Bewaren als bestand** en lees dat bestand
 op je hoofdapparaat in: **Apparaten**, kies de meekijker, **Bestand inlezen**.
+Staat Apparaten daar al uit, dan vind je de meekijker onder **Eerdere
+meekijkers**. **Opnieuw koppelen** of **Een back-up terugzetten** kan op de
+meekijker pas als niets meer verloren gaat: alles staat in je cloud of in dat
+bestand.
+
+Een e-factuur (xml) lees je in op je hoofdapparaat, niet op een meekijker.
 
 Met **Dit apparaat → Uitzetten…** zet je Apparaten helemaal uit: geen kopie
 meer, en al je meekijkers worden ontkoppeld. Huismus neemt eerst over wat

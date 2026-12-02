@@ -354,8 +354,11 @@ def _expense_form(request, expense):
         messages.success(request, _("Uitgave bewaard. De afschrijving staat nu bij Geboekt."))
         return _back_to_bank(request)
     if valid and on_road and "regel_toevoegen" in request.POST:
-        # Without JS "Regel toevoegen" saves; on a viewer the item would go
-        # with one line (step 5). The page comes back with an empty line.
+        # Without JS "Regel toevoegen" saves and reopens the expense with an
+        # empty line (?regel=1). On a viewer saving makes the item, which
+        # never changes and opens read-only (step 5): it would go with the
+        # lines so far. So here the page comes back with an empty line
+        # added, and nothing is saved yet.
         form, formset, new_receipt_form = _with_empty_line(request, instance)
         valid = False
     if valid and on_road:

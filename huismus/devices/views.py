@@ -13,6 +13,7 @@ import functools
 import segno
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import IntegrityError, transaction
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -385,11 +386,11 @@ def read_file(request, letter):
         return back
     try:
         count = intake.take_in_bundle(key, upload.read(), viewer.letter)
-    except items.ItemError as error:
-        if "niet van" in str(error):
-            messages.error(request, _("Dit bestand is van een ander apparaat."))
-        else:
-            messages.error(request, unreadable)
+    except items.WrongDevice:
+        messages.error(request, _("Dit bestand is van een ander apparaat."))
+        return back
+    except items.ItemError:
+        messages.error(request, unreadable)
         return back
     if count:
         messages.success(
@@ -427,8 +428,14 @@ def take_over(request, item_id):
         if row.file:
             with row.file.open("rb") as file:
                 files = [(row.file.name.rsplit("/", 1)[-1], file.read())]
-        expense = intake.save(form, formset, str(row.item_id), files)
-        intake.take_over(row, expense)
+        try:
+            with transaction.atomic():
+                expense = intake.save(form, formset, str(row.item_id), files)
+                intake.take_over(row, expense)
+        except IntegrityError:
+            # Taken over at the same moment, in another tab or by the round.
+            messages.info(request, _("Deze uitgave is al overgenomen."))
+            return redirect("devices:index")
         messages.success(request, _("Uitgave overgenomen."))
         return redirect("expenses:edit", pk=expense.pk)
     names = dict(Device.objects.values_list("letter", "name"))
