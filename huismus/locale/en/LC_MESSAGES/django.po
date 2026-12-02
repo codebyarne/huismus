@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 00:31+0100\n"
+"POT-Creation-Date: 2026-12-02 01:22+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -893,7 +893,9 @@ msgstr ""
 msgid ""
 "Een nummer dat met %(prefix)s begint, is van je %(name)s. Laat het formaat "
 "anders beginnen."
-msgstr "A number that starts with %(prefix)s belongs to your %(name)s. Start the format differently."
+msgstr ""
+"A number that starts with %(prefix)s belongs to your %(name)s. Start the "
+"format differently."
 
 #, python-brace-format
 msgid ""
@@ -3152,35 +3154,27 @@ msgid ""
 msgstr "Numbers with a letter in front come from another device: %(devices)s."
 
 #, python-format
-msgid "Zonder letter · volgende factuur %(invoice)s · offerte %(quote)s"
-msgstr "No letter · next invoice %(invoice)s · quote %(quote)s"
+msgid "volgende factuur %(number)s"
+msgstr "next invoice %(number)s"
 
 #, python-format
-msgid "Zonder letter · volgende factuur %(invoice)s"
-msgstr "No letter · next invoice %(invoice)s"
+msgid "volgende offerte %(number)s"
+msgstr "next quote %(number)s"
+
+#, python-format
+msgid "laatste factuur %(number)s"
+msgstr "last invoice %(number)s"
+
+#, python-format
+msgid "laatste offerte %(number)s"
+msgstr "last quote %(number)s"
+
+#, python-format
+msgid "offerte %(number)s"
+msgstr "quote %(number)s"
 
 msgid "Zonder letter"
 msgstr "No letter"
-
-#, python-format
-msgid "Volgende factuur %(invoice)s · offerte %(quote)s"
-msgstr "Next invoice %(invoice)s · quote %(quote)s"
-
-#, python-format
-msgid "Volgende factuur %(invoice)s"
-msgstr "Next invoice %(invoice)s"
-
-#, python-format
-msgid "Laatste factuur %(invoice)s · offerte %(quote)s"
-msgstr "Last invoice %(invoice)s · quote %(quote)s"
-
-#, python-format
-msgid "Laatste factuur %(invoice)s"
-msgstr "Last invoice %(invoice)s"
-
-#, python-format
-msgid "Laatste offerte %(quote)s"
-msgstr "Last quote %(quote)s"
 
 msgid "Nog geen nummers"
 msgstr "No numbers yet"
@@ -5035,6 +5029,9 @@ msgstr ""
 "%(label)s line %(line)s differs in %(fields)s. Huismus uses the lines from "
 "the UBL here."
 
+msgid "Importeren doe je op je hoofdapparaat."
+msgstr "Import on your main device."
+
 msgid "Kies eerst een of meer bestanden."
 msgstr "Choose one or more files first."
 
@@ -6412,7 +6409,10 @@ msgid ""
 "Elk apparaat geeft zijn eigen nummers uit, zonder gaten. Een gekoppeld "
 "apparaat zet zijn letter vooraan, met hetzelfde formaat. Zo krijgt geen "
 "nummer ooit twee facturen."
-msgstr "Each device gives out its own numbers, without gaps. A linked device puts its letter in front, with the same format. So no number ever goes on two invoices."
+msgstr ""
+"Each device gives out its own numbers, without gaps. A linked device puts "
+"its letter in front, with the same format. So no number ever goes on two "
+"invoices."
 
 msgid "(dit apparaat)"
 msgstr "(this device)"
@@ -11450,6 +11450,30 @@ msgstr ""
 "Huismus is made in the Netherlands by Arne Krijnsen. You can read about him "
 "and his other work on <a href=\"https://www.arnekrijnsen.com\">arnekrijnsen."
 "com</a>."
+
+#, python-format
+#~ msgid "Zonder letter · volgende factuur %(invoice)s · offerte %(quote)s"
+#~ msgstr "No letter · next invoice %(invoice)s · quote %(quote)s"
+
+#, python-format
+#~ msgid "Zonder letter · volgende factuur %(invoice)s"
+#~ msgstr "No letter · next invoice %(invoice)s"
+
+#, python-format
+#~ msgid "Volgende factuur %(invoice)s · offerte %(quote)s"
+#~ msgstr "Next invoice %(invoice)s · quote %(quote)s"
+
+#, python-format
+#~ msgid "Volgende factuur %(invoice)s"
+#~ msgstr "Next invoice %(invoice)s"
+
+#, python-format
+#~ msgid "Laatste factuur %(invoice)s · offerte %(quote)s"
+#~ msgstr "Last invoice %(invoice)s · quote %(quote)s"
+
+#, python-format
+#~ msgid "Laatste factuur %(invoice)s"
+#~ msgstr "Last invoice %(invoice)s"
 
 #~ msgid ""
 #~ "Back-ups rechtstreeks naar Google Drive en OneDrive, ook zonder hun app "

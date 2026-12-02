@@ -27,6 +27,7 @@ from huismus.core.export_format import LANGUAGES, normalised
 
 from . import csv_template
 from .archive import keep_originals
+from .commit import ensure_main_device
 from .counting import COUNTED_SECTIONS, check_count, section
 from .csv_commit import (
     ContactReport,
@@ -375,6 +376,7 @@ def _note_files_without_a_place(parsed: ParsedCsv, receipts: dict) -> None:
 
 
 def run_csv_import(exports: list[Export], *, commit: bool) -> ImportRun:
+    ensure_main_device()
     parsed = parse_exports(exports)
     receipts = _receipts(parsed)
     _note_files_without_a_place(parsed, receipts)
