@@ -40,7 +40,7 @@ On the other device, with an empty Huismus:
 4. Huismus fetches the copy. If you close Huismus halfway, it goes on next
    time.
 
-Every device gets a letter: the first viewer B, the next C. That letter
+Every device gets a letter: the first viewer B, the next C. A link code only works while it is the newest and hasn't expired; otherwise your main device refuses it. That letter
 later goes in front of that device's numbers (`B-2026-001`) and is never
 given out again.
 
@@ -69,6 +69,9 @@ open it, and then every minute while it is open. In Docker it always does.
 - **A viewer is offline**: it shows the last state it had, with the date.
 - **Your main device runs a newer version of Huismus**: the viewer says
   **Update Huismus to see the latest state.**
+- **You restore a backup** while your cloud holds a newer copy: Huismus
+  says so, and restores the copy instead of the backup. That way no
+  invoice number is used twice.
 - **Your administration is on another device now**: if you restore a backup
   on a new computer and turn Devices on there, that one takes over. The old
   main device then puts no copy away and issues nothing any more, so there
@@ -86,9 +89,12 @@ device doesn't change.
 
 ## Lost a device?
 
-Unlinking tells that device it gets no more copies. It doesn't take away
-its access to your cloud: whoever has it, with your recovery code, can
-still read the copy there. So revoke the access there too:
+Unlinking is a flag in the copy: the device reads it and stops by itself.
+It doesn't take away its access to your cloud: whoever has it, with your
+recovery code, can still read the copy there. Your mail password is in it
+too. So revoke the access in your cloud as well, and change your mail
+password at your mail provider (and then in Huismus under Settings →
+Mail):
 
 - **Dropbox:** sign in at dropbox.com, go to **Settings → Connected apps**
   and remove Huismus. Then link Dropbox again under Backups on your main

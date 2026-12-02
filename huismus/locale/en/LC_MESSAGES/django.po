@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 02:32+0100\n"
+"POT-Creation-Date: 2026-12-02 11:20+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1624,6 +1624,9 @@ msgstr "Huismus couldn't fetch this backup from %(service)s."
 msgid "Huismus kon de back-ups in %(service)s nu niet ophalen."
 msgstr "Huismus couldn't fetch the backups in %(service)s just now."
 
+msgid "De kopie in je cloud is nu niet op te halen. Probeer het zo nog eens."
+msgstr "The copy in your cloud can't be fetched now. Try again in a moment."
+
 msgid ""
 "Deze back-up komt van een nieuwere versie van Huismus. Werk Huismus eerst "
 "bij."
@@ -1701,6 +1704,9 @@ msgstr "The storage at this address is full."
 
 msgid "Dat lukte niet. Probeer het later nog eens."
 msgstr "That didn't work. Please try again later."
+
+msgid "Gekoppeld. Huismus haalt de kopie weer op."
+msgstr "Linked. Huismus fetches the copy again."
 
 #, python-format
 msgid ""
@@ -3162,6 +3168,30 @@ msgstr "device"
 msgid "apparaten"
 msgstr "devices"
 
+msgid "Map"
+msgstr "Folder"
+
+msgid "je map"
+msgstr "your folder"
+
+msgid ""
+"Deze map staat niet op een gekoppelde schijf. Kies een map onder /backups, "
+"dan blijft de kopie bewaard als je Huismus bijwerkt."
+msgstr ""
+"This folder isn't on a linked disk. Choose a folder under /backups, so the "
+"copy stays when you update Huismus."
+
+#, python-format
+msgid "Kopie bijgewerkt om %(time)s"
+msgstr "Copy updated at %(time)s"
+
+#, python-format
+msgid "Kopie bijgewerkt %(moment)s"
+msgstr "Copy updated %(moment)s"
+
+msgid "Kies waar de kopie staat."
+msgstr "Choose where the copy goes."
+
 msgid "Huismus thuis"
 msgstr "Huismus at home"
 
@@ -3227,6 +3257,9 @@ msgstr ""
 "There is no copy of Huismus in this cloud. Choose the same cloud as on your "
 "main device."
 
+msgid "Vul de herstelcode in."
+msgstr "Fill in the recovery code."
+
 msgid "Vul de koppelcode in."
 msgstr "Fill in the link code."
 
@@ -3235,19 +3268,6 @@ msgstr "Choose your cloud again."
 
 msgid "De kopie is binnen. Je kijkt nu mee met je hoofdapparaat."
 msgstr "The copy is in. You now view along with your main device."
-
-msgid "Map"
-msgstr "Folder"
-
-msgid "je map"
-msgstr "your folder"
-
-msgid ""
-"Deze map staat niet op een gekoppelde schijf. Kies een map onder /backups, "
-"dan blijft de kopie bewaard als je Huismus bijwerkt."
-msgstr ""
-"This folder isn't on a linked disk. Choose a folder under /backups, so the "
-"copy stays when you update Huismus."
 
 msgid "Kopie wordt bijgewerkt…"
 msgstr "Updating the copy…"
@@ -3259,22 +3279,11 @@ msgstr "Last copy %(moment)s"
 msgid "Nog geen kopie"
 msgstr "No copy yet"
 
-#, python-format
-msgid "Kopie bijgewerkt om %(time)s"
-msgstr "Copy updated at %(time)s"
-
-#, python-format
-msgid "Kopie bijgewerkt %(moment)s"
-msgstr "Copy updated %(moment)s"
-
 msgid "Dropbox opnieuw koppelen"
 msgstr "Link Dropbox again"
 
 msgid "WebDAV opnieuw instellen"
 msgstr "Set up WebDAV again"
-
-msgid "Kies waar de kopie staat."
-msgstr "Choose where the copy goes."
 
 msgid ""
 "Alle letters van B tot en met Z zijn uitgedeeld. Er kan geen apparaat meer "
@@ -3291,6 +3300,10 @@ msgstr "Fill in a name."
 
 msgid "Naam opgeslagen."
 msgstr "Name saved."
+
+#, python-format
+msgid "Apparaten staat nog aan: de laatste kopie lukte niet. %(reason)s"
+msgstr "Devices is still on: the last copy didn't work. %(reason)s"
 
 msgid "Apparaten staat uit. Je administratie hier is niet veranderd."
 msgstr "Devices is off. Your administration here hasn't changed."
@@ -3742,6 +3755,12 @@ msgstr "products"
 
 msgid "[klantnummer]"
 msgstr "[customer number]"
+
+msgid "Uitgeven doe je op je hoofdapparaat."
+msgstr "You issue on your main device."
+
+msgid "Huismus kan niet lezen welk apparaat dit is. Uitgeven kan nu niet."
+msgstr "Huismus can't read which device this is. Issuing isn't possible now."
 
 msgid ""
 "Je administratie staat nu op een ander apparaat. Geef daar uit; hier geeft "
@@ -6368,6 +6387,16 @@ msgstr "Continue"
 msgid "Terugzetten naar %(moment)s?"
 msgstr "Restore to %(moment)s?"
 
+#, python-format
+msgid ""
+"In je cloud staat een kopie van %(moment)s, nieuwer dan deze back-up van "
+"%(backup)s. Huismus zet die kopie terug in plaats van de back-up, zodat geen "
+"nummer twee keer wordt uitgegeven."
+msgstr ""
+"Your cloud holds a copy of %(moment)s, newer than this backup of %(backup)s. "
+"Huismus restores that copy instead of the backup, so no number is issued "
+"twice."
+
 msgid "De nepdata is daarna weg."
 msgstr "The sample data will be gone after that."
 
@@ -7253,14 +7282,17 @@ msgstr ""
 msgid "Stand van %(stand)s."
 msgstr "As of %(stand)s."
 
-msgid "Je bent offline; wat je toevoegt, gaat later mee."
-msgstr "You're offline; what you add goes along later."
+msgid "Je bent offline."
+msgstr "You're offline."
 
 msgid "Werk Huismus bij om de nieuwste stand te zien."
 msgstr "Update Huismus to see the latest state."
 
 msgid "Je kijkt mee met je hoofdapparaat."
 msgstr "You're viewing along with your main device."
+
+msgid "Opnieuw koppelen"
+msgstr "Link again"
 
 msgid "Apparaat toevoegen"
 msgstr "Add device"
@@ -7332,12 +7364,8 @@ msgstr ""
 "name."
 
 #, python-format
-msgid ""
-"Kwijt of weg? Ontkoppel %(name)s. Wat hij al deed, komt nog binnen zodra hij "
-"online is."
-msgstr ""
-"Lost or gone? Unlink %(name)s. What it already did still comes in as soon as "
-"it is online."
+msgid "Kwijt of weg? Ontkoppel %(name)s."
+msgstr "Lost or gone? Unlink %(name)s."
 
 #, python-format
 msgid "%(name)s ontkoppelen"
@@ -7348,16 +7376,12 @@ msgid "%(name)s ontkoppelen?"
 msgstr "Unlink %(name)s?"
 
 #, python-format
-msgid ""
-"De %(name)s krijgt geen nieuwe kopie meer en kan daarna niets meer "
-"toevoegen. Wat hij al deed, komt nog binnen zodra hij online is."
-msgstr ""
-"%(name)s gets no new copy any more and can't add anything after that. What "
-"it already did still comes in as soon as it is online."
+msgid "%(name)s krijgt geen nieuwe kopie meer."
+msgstr "%(name)s gets no new copy any more."
 
 #, python-format
 msgid ""
-"Letter %(letter)s wordt niet opnieuw uitgedeeld. Koppel je de %(name)s later "
+"Letter %(letter)s wordt niet opnieuw uitgedeeld. Koppel je %(name)s later "
 "opnieuw, dan krijgt hij een nieuwe letter."
 msgstr ""
 "Letter %(letter)s is not given out again. If you link %(name)s again later, "
@@ -7389,10 +7413,10 @@ msgstr ""
 
 msgid ""
 "Zet je administratie op je iPad, telefoon of een tweede computer. Daar kijk "
-"je mee en voeg je onderweg dingen toe."
+"je mee."
 msgstr ""
 "Put your administration on your iPad, phone or a second computer. There you "
-"view along and add things on the road."
+"view along."
 
 msgid "Nog geen apparaten gekoppeld"
 msgstr "No devices linked yet"
@@ -7451,12 +7475,8 @@ msgstr "It holds your whole administration, as now."
 msgid "Een meekijker"
 msgstr "A viewer"
 
-msgid ""
-"ziet alles van de laatste stand. Onderweg voegt hij uitgaven, uren, klanten, "
-"offertes en facturen toe."
-msgstr ""
-"sees everything as of the latest state. On the road it adds expenses, hours, "
-"customers, quotes and invoices."
+msgid "ziet alles van de laatste stand."
+msgstr "sees everything as of the latest state."
 
 msgid "Bewerken, creditnota's, betalingen en de btw"
 msgstr "Editing, credit notes, payments and VAT"
@@ -7464,8 +7484,10 @@ msgstr "Editing, credit notes, payments and VAT"
 msgid "doe je hier, op je hoofdapparaat."
 msgstr "you do here, on your main device."
 
-msgid "Open Huismus op je andere apparaat en kies \"Koppelen met een code\"."
-msgstr "Open Huismus on your other device and choose \"Link with a code\"."
+msgid ""
+"Open Huismus op je andere apparaat en kies \"Koppelen met je hoofdapparaat\"."
+msgstr ""
+"Open Huismus on your other device and choose \"Link with your main device\"."
 
 msgid "QR-code van een verlopen koppelcode"
 msgstr "QR code of an expired link code"
@@ -7514,14 +7536,11 @@ msgstr "You're offline. Fetching goes on as soon as you have internet."
 msgid "Houd Huismus open. Sluit je hem, dan gaat het de volgende keer verder."
 msgstr "Keep Huismus open. If you close it, it goes on next time."
 
-msgid "Tot de kopie binnen is, kun je hier nog niets toevoegen."
-msgstr "Until the copy is in, you can't add anything here."
-
 msgid "Welkom"
 msgstr "Welcome"
 
-msgid "Kijk mee met je administratie en voeg onderweg dingen toe."
-msgstr "View your administration and add things on the road."
+msgid "Kijk mee met je administratie."
+msgstr "View your administration."
 
 msgid "Waar staat de kopie?"
 msgstr "Where is the copy?"
@@ -7571,13 +7590,8 @@ msgstr "Turn Devices off?"
 
 #, python-format
 msgid ""
-"Huismus neemt eerst over wat %(names)s al in %(place)s zetten. Daarna zet "
-"hij geen kopie meer weg en worden ze ontkoppeld. Hebben ze daarna nog iets, "
-"dan bewaren ze het als bestand; dat lees je hier in bij Apparaten."
-msgstr ""
-"Huismus first takes over what %(names)s already put in %(place)s. After that "
-"it puts no copy away and they are unlinked. If they have anything after "
-"that, they keep it as a file; you read that in here under Devices."
+"Huismus zet geen kopie meer in %(place)s, en %(names)s worden ontkoppeld."
+msgstr "Huismus puts no more copies in %(place)s, and %(names)s are unlinked."
 
 #, python-format
 msgid "Huismus zet geen kopie meer in %(place)s."
@@ -7600,13 +7614,14 @@ msgid ""
 msgstr ""
 "Your main device, %(main)s, removed %(name)s. It gets no new copy any more."
 
-msgid ""
-"Wat je hier deed, staat in je cloud. Je hoofdapparaat neemt het nog over."
-msgstr ""
-"What you did here is in your cloud. Your main device still takes it over."
+msgid "Dit apparaat opnieuw koppelen?"
+msgstr "Link this device again?"
 
-msgid "Opnieuw koppelen"
-msgstr "Link again"
+msgid "Huismus haalt de oude kopie hier weg en haalt een nieuwe op."
+msgstr "Huismus removes the old copy here and fetches a new one."
+
+msgid "Dit apparaat krijgt dan een nieuwe letter."
+msgstr "This device then gets a new letter."
 
 msgid "Naam wijzig je op je hoofdapparaat"
 msgstr "You change the name on your main device"
@@ -7624,9 +7639,6 @@ msgstr "Series"
 msgid "Nummers van dit apparaat beginnen met %(letter)s-"
 msgstr "Numbers from this device start with %(letter)s-"
 
-msgid "Ontkoppelen zet eerst alles wat je hier deed in je cloud."
-msgstr "Unlinking first puts everything you did here in your cloud."
-
 msgid "Dit apparaat ontkoppelen…"
 msgstr "Unlink this device…"
 
@@ -7640,12 +7652,8 @@ msgstr "You change your other settings on your main device, %(name)s."
 msgid "Dit apparaat ontkoppelen?"
 msgstr "Unlink this device?"
 
-msgid ""
-"Huismus zet eerst alles wat je hier deed in je cloud. Daarna krijgt dit "
-"apparaat geen nieuwe kopie meer."
-msgstr ""
-"Huismus first puts everything you did here in your cloud. After that this "
-"device gets no new copy any more."
+msgid "Dit apparaat krijgt daarna geen nieuwe kopie meer."
+msgstr "After that this device gets no new copy any more."
 
 msgctxt "apparaat"
 msgid "Ontkoppelen"
@@ -12038,6 +12046,63 @@ msgstr ""
 "Huismus is made in the Netherlands by Arne Krijnsen. You can read about him "
 "and his other work on <a href=\"https://www.arnekrijnsen.com\">arnekrijnsen."
 "com</a>."
+
+#~ msgid "Je bent offline; wat je toevoegt, gaat later mee."
+#~ msgstr "You're offline; what you add goes along later."
+
+#, python-format
+#~ msgid ""
+#~ "Kwijt of weg? Ontkoppel %(name)s. Wat hij al deed, komt nog binnen zodra "
+#~ "hij online is."
+#~ msgstr ""
+#~ "Lost or gone? Unlink %(name)s. What it already did still comes in as soon "
+#~ "as it is online."
+
+#, python-format
+#~ msgid ""
+#~ "De %(name)s krijgt geen nieuwe kopie meer en kan daarna niets meer "
+#~ "toevoegen. Wat hij al deed, komt nog binnen zodra hij online is."
+#~ msgstr ""
+#~ "%(name)s gets no new copy any more and can't add anything after that. "
+#~ "What it already did still comes in as soon as it is online."
+
+#~ msgid ""
+#~ "ziet alles van de laatste stand. Onderweg voegt hij uitgaven, uren, "
+#~ "klanten, offertes en facturen toe."
+#~ msgstr ""
+#~ "sees everything as of the latest state. On the road it adds expenses, "
+#~ "hours, customers, quotes and invoices."
+
+#~ msgid "Tot de kopie binnen is, kun je hier nog niets toevoegen."
+#~ msgstr "Until the copy is in, you can't add anything here."
+
+#~ msgid "Kijk mee met je administratie en voeg onderweg dingen toe."
+#~ msgstr "View your administration and add things on the road."
+
+#, python-format
+#~ msgid ""
+#~ "Huismus neemt eerst over wat %(names)s al in %(place)s zetten. Daarna zet "
+#~ "hij geen kopie meer weg en worden ze ontkoppeld. Hebben ze daarna nog "
+#~ "iets, dan bewaren ze het als bestand; dat lees je hier in bij Apparaten."
+#~ msgstr ""
+#~ "Huismus first takes over what %(names)s already put in %(place)s. After "
+#~ "that it puts no copy away and they are unlinked. If they have anything "
+#~ "after that, they keep it as a file; you read that in here under Devices."
+
+#~ msgid ""
+#~ "Wat je hier deed, staat in je cloud. Je hoofdapparaat neemt het nog over."
+#~ msgstr ""
+#~ "What you did here is in your cloud. Your main device still takes it over."
+
+#~ msgid "Ontkoppelen zet eerst alles wat je hier deed in je cloud."
+#~ msgstr "Unlinking first puts everything you did here in your cloud."
+
+#~ msgid ""
+#~ "Huismus zet eerst alles wat je hier deed in je cloud. Daarna krijgt dit "
+#~ "apparaat geen nieuwe kopie meer."
+#~ msgstr ""
+#~ "Huismus first puts everything you did here in your cloud. After that this "
+#~ "device gets no new copy any more."
 
 #, python-format
 #~ msgid "Zonder letter · volgende factuur %(invoice)s · offerte %(quote)s"

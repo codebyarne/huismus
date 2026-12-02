@@ -5,7 +5,7 @@
 {% block content_class %}content-wide{% endblock %}
 
 {% block content %}
-<form method="post" id="contact-form"{% if back_to %} action="?terug={{ back_to|urlencode }}"{% endif %}>
+<{% if viewer %}div{% else %}form method="post"{% endif %} id="contact-form"{% if back_to %} action="?terug={{ back_to|urlencode }}"{% endif %}>
     {% csrf_token %}
     <div class="page-head">
         <div class="titles">
@@ -123,5 +123,5 @@
         {% endif %}
     </div>
 {% if viewer %}</fieldset>{% endif %}
-</form>
+</{% if viewer %}div{% else %}form{% endif %}>
 {% endblock %}

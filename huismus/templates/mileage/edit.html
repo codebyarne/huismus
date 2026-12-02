@@ -14,8 +14,10 @@
 
 {% form_errors form %}
 
-<form class="card card-pad stack" method="post" style="gap:var(--s-6)">
+{% if viewer %}{% comment %}A viewer reads a trip, never changes it (issue #74).{% endcomment %}{% blocktranslate with name=main_device_name asvar on_main %}Wijzigen doe je op je hoofdapparaat, {{ name }}.{% endblocktranslate %}{% include "devices/_on_main_device.html" with text=on_main %}{% endif %}
+<{% if viewer %}div{% else %}form method="post"{% endif %} class="card card-pad stack" style="gap:var(--s-6)">
     {% csrf_token %}
+    {% if viewer %}<fieldset disabled style="display:contents">{% endif %}
     <div class="fieldset">
         {% field form.date span=2 %}
         {% field form.origin span=2 %}
@@ -24,14 +26,17 @@
         {% field form.distance_km span=3 %}
     </div>
     {% include "mileage/_places.html" %}
+    {% if viewer %}</fieldset>{% else %}
     <div class="row" style="flex-wrap:wrap">
         <button type="submit" class="btn btn-primary">{% translate "Opslaan" %}<span class="spinner"></span></button>
         <a class="btn btn-ghost" href="{% url 'mileage:list' %}">{% translate "Annuleren" %}</a>
         <span class="spacer"></span>
         <button class="btn btn-danger-quiet" type="button" command="show-modal" commandfor="verwijder-rit"><svg class="i" aria-hidden="true"><use href="#trash"></use></svg>{% translate "Verwijderen…" %}</button>
     </div>
-</form>
+    {% endif %}
+</{% if viewer %}div{% else %}form{% endif %}>
 
+{% if not viewer %}
 <dialog class="dialog" id="verwijder-rit" aria-labelledby="verwijder-rit-titel">
     <form method="post" action="{% url 'mileage:delete' trip.pk %}">
         {% csrf_token %}
@@ -46,4 +51,5 @@
         </div>
     </form>
 </dialog>
+{% endif %}
 {% endblock %}

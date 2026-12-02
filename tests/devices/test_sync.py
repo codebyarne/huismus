@@ -355,3 +355,118 @@ def test_offline_keeps_the_copy_there_is(viewer, cloud):
     assert sync.viewer_round() is False
 
     assert device_state.load().offline
+
+
+# -- The review of step 4 ------------------------------------------------------------
+
+
+def test_a_claim_with_an_old_code_is_refused_and_the_viewer_hears_it(written):
+    old = _pending_code(written)
+    # The other device read the offer of the old code just before it ended.
+    offer = pairing._read(written, pairing.offer_path(old), device_state.load().identity)
+    pairing.new_code(written, "Huismus thuis")
+    claim = {"name": "iPad", "at": timezone.now().isoformat(), "code": pairing.code_hash(old)}
+    identity_key = device_state.load().identity
+    written.put(pairing.claim_path(offer["letter"]), pairing._json(claim, identity_key))
+
+    assert pairing.settle_claim(written) is None
+
+    assert not Device.objects.filter(letter=offer["letter"]).exists()
+    assert pairing.refused(written, offer["letter"], identity_key)
+    # That letter is never offered again: its folder holds files.
+    assert pairing.new_code(written, "Huismus thuis").letter != offer["letter"]
+
+
+def test_a_claim_made_after_the_code_expired_is_refused(written, monkeypatch):
+    code = _pending_code(written)
+    waiting = pairing.pending()
+    late = (waiting.expires + timedelta(seconds=1)).isoformat()
+    claim = {"name": "iPad", "at": late, "code": pairing.code_hash(code)}
+    written.put(pairing.claim_path("B"), pairing._json(claim, device_state.load().identity))
+
+    assert pairing.settle_claim(written) is None
+    assert not Device.objects.filter(letter="B").exists()
+
+
+def test_two_devices_with_one_code_the_first_wins(written):
+    code = _pending_code(written)
+    pairing.claim(written, code, RECOVERY_CODE, "iPad")
+
+    with pytest.raises(pairing.LinkError):
+        pairing.claim(written, code, RECOVERY_CODE, "iPhone")
+    assert pairing.settle_claim(written).name == "iPad"
+
+
+@pytest.mark.django_db(transaction=True)
+def test_two_main_devices_writing_at_once_the_second_stops(main):
+    sync.main_round()
+    # Another installation took number 2 a moment before this one.
+    copy.write(
+        main,
+        seq=2,
+        recovery_code=RECOVERY_CODE,
+        identity=copy.new_identity(),
+        installation="tweede",
+        main_name="Tweede",
+        unlinked=[],
+    )
+    Contact.objects.create(company_name="Nieuw BV")
+
+    assert sync.main_round() is False  # number 3 is free, but 2 is someone else's
+    assert sync.stopped()
+
+
+def test_an_unreadable_devices_json_stops_instead_of_starting_over(main, data_dir):
+    (data_dir / device_state.FILE_NAME).write_text("{kapot")
+
+    with pytest.raises(device_state.DeviceStateError):
+        device_state.load()
+    sync.round_()  # logs, writes nothing, raises nothing
+    assert (data_dir / device_state.FILE_NAME).read_text() == "{kapot"
+
+
+def test_turning_off_waits_for_its_last_copy(main, cloud):
+    sync.main_round(force=True)
+    Device.objects.create(letter="B", name="iPad")
+    cloud.parent.rename(cloud.parent.with_name("weg"))
+
+    with pytest.raises(sync.TurnOffError):
+        sync.turn_off()
+
+    assert device_state.load().is_on
+    assert Device.objects.get(letter="B").unlinked_at is None
+
+
+def test_a_viewer_never_issues_also_outside_a_request(data_dir):
+    from huismus.documents.numbering import NumberingError, check_may_issue
+
+    identity.become_viewer("B")
+
+    with pytest.raises(NumberingError):
+        check_may_issue()
+
+
+def test_a_reopened_document_is_not_issued_again_on_a_stopped_main_device(main):
+    from huismus.documents.issuing import IssueError, issue
+    from huismus.documents.models import Document, DocumentLine
+
+    contact = Contact.objects.create(company_name="Klant BV")
+    document = Document.objects.create(kind="invoice", contact=contact, number="2026-0007")
+    DocumentLine.objects.create(document=document, description="Werk", unit_price_cents=1000)
+    device_state.update(moved={"installation": "ander", "at": "2026-11-28T14:32:00+01:00"})
+
+    with pytest.raises(IssueError):
+        issue(document)
+    document.refresh_from_db()
+    assert document.status == "draft"
+
+
+def test_a_viewer_makes_no_recurring_drafts(data_dir, rf):
+    from unittest.mock import patch
+
+    from huismus.documents.recurring_views import make_drafts_and_say_so
+
+    identity.become_viewer("B")
+    with patch("huismus.documents.recurring_views.make_due_drafts") as make:
+        make_drafts_and_say_so(rf.get("/"))
+    make.assert_not_called()

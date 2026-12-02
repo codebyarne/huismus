@@ -6,7 +6,7 @@
 
 {% block content %}
 {% if viewer %}{% blocktranslate with name=main_device_name asvar on_main %}Wijzigen doe je op je hoofdapparaat, {{ name }}.{% endblocktranslate %}<div style="max-width:860px;margin:0 auto">{% include "devices/_on_main_device.html" with text=on_main %}</div>{% endif %}
-<form id="factuur" method="post" action="{{ form_action }}">
+<{% if viewer %}div{% else %}form method="post" action="{{ form_action }}"{% endif %} id="factuur">
     {% csrf_token %}
     {% comment %}A viewer reads a draft of the main device, never changes it (issue #74).{% endcomment %}
     {% if viewer %}<fieldset disabled style="display:contents">{% endif %}
@@ -48,10 +48,10 @@
     let only the change events after leaving a field through.
     hx-disinherit: a link inside ("Tekst aanpassen" under the KOR text) would
     otherwise send the invoice along and show nothing (hx-swap none).{% endcomment %}
-    <div class="doc-stage"
+    <div class="doc-stage"{% if not viewer %}
          hx-post="{{ preview_url }}"
          hx-trigger="input delay:400ms, change"
-         hx-include="#factuur" hx-swap="none transition:false" hx-indicator="#totalen" hx-sync="this:queue last"
+         hx-include="#factuur" hx-swap="none transition:false" hx-indicator="#totalen" hx-sync="this:queue last"{% endif %}
          hx-disinherit="*">
         <article class="paper" aria-label="{% if is_quote %}{% translate 'Offerte' %}{% elif document.kind == 'credit_note' %}{% translate 'Creditnota (concept)' %}{% else %}{% translate 'Factuur (concept)' %}{% endif %}">
             <div class="row small muted" style="justify-content:space-between;margin-bottom:var(--s-8)">
@@ -168,17 +168,17 @@
         {% if timeline %}<div style="max-width:860px;margin:var(--s-5) auto 0">{% include "documents/_timeline.html" %}</div>{% endif %}
     </div>
     {% if viewer %}</fieldset>{% endif %}
-</form>
+</{% if viewer %}div{% else %}form{% endif %}>
 
-{% if document.pk and document.kind != "credit_note" %}
+{% if document.pk and document.kind != "credit_note" and not viewer %}
 {% comment %}Its own form, outside the editor's: copying takes the saved document, not what is typed.{% endcomment %}
 <form id="kopieren" method="post" action="{% if is_quote %}{% url 'quotes:copy' document.pk %}{% else %}{% url 'documents:copy' document.pk %}{% endif %}" hidden>{% csrf_token %}</form>
 {% endif %}
-{% if document.before_reopening %}
+{% if document.before_reopening and not viewer %}
 {% comment %}"Annuleren" after "Toch bewerken": back to exactly how it was issued (documents.reopening.undo_reopen). Reopened before there was a copy (migration 0011): Annuleren is just the way back to the list.{% endcomment %}
 <form id="heropenen-ongedaan" method="post" action="{% url 'documents:reopen_undo' document.pk %}" hidden>{% csrf_token %}</form>
 {% endif %}
-{% include "documents/_editor_dialogs.html" %}
+{% if not viewer %}{% include "documents/_editor_dialogs.html" %}{% endif %}
 {% endblock %}
 
 {% block actionbar %}

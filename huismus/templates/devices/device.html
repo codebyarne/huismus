@@ -46,8 +46,8 @@
         <div class="dialog-body">
             <span class="dialog-icon is-danger"><svg class="i i-lg" aria-hidden="true"><use href="#x"></use></svg></span>
             <h2 id="ontkoppelen-titel">{% blocktranslate with name=viewer.name %}{{ name }} ontkoppelen?{% endblocktranslate %}</h2>
-            <p>{% comment %}Step 5 puts back the text of H14: "De iPad krijgt geen nieuwe kopie meer en kan daarna niets meer toevoegen. Wat hij al deed, komt nog binnen zodra hij online is."{% endcomment %}{% blocktranslate with name=viewer.name %}De {{ name }} krijgt geen nieuwe kopie meer.{% endblocktranslate %}</p>
-            <p class="small muted">{% blocktranslate with letter=viewer.letter name=viewer.name %}Letter {{ letter }} wordt niet opnieuw uitgedeeld. Koppel je de {{ name }} later opnieuw, dan krijgt hij een nieuwe letter.{% endblocktranslate %}</p>
+            <p>{% comment %}Step 5 puts back the text of H14: "De iPad krijgt geen nieuwe kopie meer en kan daarna niets meer toevoegen. Wat hij al deed, komt nog binnen zodra hij online is."{% endcomment %}{% blocktranslate with name=viewer.name %}{{ name }} krijgt geen nieuwe kopie meer.{% endblocktranslate %}</p>
+            <p class="small muted">{% blocktranslate with letter=viewer.letter name=viewer.name %}Letter {{ letter }} wordt niet opnieuw uitgedeeld. Koppel je {{ name }} later opnieuw, dan krijgt hij een nieuwe letter.{% endblocktranslate %}</p>
         </div>
         <div class="dialog-foot">
             <button type="button" class="btn btn-secondary" command="close" commandfor="ontkoppelen">{% translate "Annuleren" %}</button>

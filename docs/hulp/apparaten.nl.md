@@ -41,7 +41,7 @@ Op het andere apparaat, met een lege Huismus:
 4. Huismus haalt de kopie op. Sluit je Huismus halverwege, dan gaat het de
    volgende keer verder.
 
-Elk apparaat krijgt een letter: de eerste meekijker B, de volgende C. Die
+Elk apparaat krijgt een letter: de eerste meekijker B, de volgende C. Een koppelcode werkt alleen zolang hij de nieuwste is en niet verlopen; anders weigert je hoofdapparaat hem. Die
 letter komt later vooraan in de nummers van dat apparaat (`B-2026-001`) en
 wordt nooit opnieuw uitgedeeld.
 
@@ -72,6 +72,9 @@ dat altijd.
   met de datum erbij.
 - **Je hoofdapparaat heeft een nieuwere versie van Huismus**: de meekijker
   zegt **Werk Huismus bij om de nieuwste stand te zien.**
+- **Je zet een back-up terug** terwijl er in je cloud een nieuwere kopie
+  staat: dan zegt Huismus dat, en zet hij de kopie terug in plaats van de
+  back-up. Zo krijgt geen factuurnummer twee keer een factuur.
 - **Je administratie staat nu op een ander apparaat**: zet je een back-up
   terug op een nieuwe computer en zet je daar Apparaten aan, dan neemt die
   het over. Het oude hoofdapparaat zet dan geen kopie meer weg en geeft
@@ -89,10 +92,12 @@ hoofdapparaat verandert niet.
 
 ## Een apparaat kwijt?
 
-Ontkoppelen zegt tegen dat apparaat dat het geen kopie meer krijgt. Het
-neemt het apparaat niet de toegang tot je cloud af: wie het in handen
-heeft, met je herstelcode, kan de kopie die daar staat nog lezen. Trek dus
-ook daar de toegang in:
+Ontkoppelen is een seintje in de kopie: het apparaat leest het en stopt
+zelf. Het neemt het apparaat niet de toegang tot je cloud af: wie het in
+handen heeft, met je herstelcode, kan de kopie die daar staat nog lezen.
+Daar staat ook je mailwachtwoord in. Trek dus ook in je cloud de toegang
+in, en verander je mailwachtwoord bij je mailprovider (en daarna in
+Huismus bij Instellingen → Mailen):
 
 - **Dropbox:** log in op dropbox.com, ga naar **Instellingen →
   Verbonden apps** en verwijder Huismus. Koppel Dropbox daarna opnieuw bij

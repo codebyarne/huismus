@@ -5,6 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Huismus{% endblock %}</title>
+    {% block extra_head %}{% endblock %}
     <link rel="icon" href="{% static 'core/favicon.svg' %}" type="image/svg+xml">
     <!-- Installing as an app (huismus/core/pwa.py). The theme colours are --bg
          in huismus.css, light and dark. -->
@@ -44,7 +45,7 @@
         <nav class="nav" aria-label="{% translate 'Hoofdmenu' %}">
             <a href="{% url 'home' %}"{% if nav_section == "home" %} aria-current="page"{% endif %}><svg class="i" aria-hidden="true"><use href="#home"></use></svg>{% translate "Overzicht" %}</a>
             <a href="{% url 'documents:list' %}"{% if nav_section == "documents" and not nav_subsection %} aria-current="page"{% endif %}><svg class="i" aria-hidden="true"><use href="#file"></use></svg>{% translate "Facturen" %}</a>
-            {% if nav_section == "documents" %}
+            {% if nav_section == "documents" and not viewer %}
             <div class="sub">
                 <a href="{% url 'documents:article_list' %}"{% if nav_subsection == "articles" %} aria-current="page"{% endif %}>{% translate "Artikelen" %}</a>
             </div>
@@ -53,7 +54,7 @@
             {% if show_quotes %}<a href="{% url 'quotes:list' %}"{% if nav_section == "quotes" %} aria-current="page"{% endif %}><svg class="i" aria-hidden="true"><use href="#tag"></use></svg>{% translate "Offertes" %}</a>{% endif %}
             {% if show_hours %}<a href="{% url 'hours:list' %}"{% if nav_section == "hours" %} aria-current="page"{% endif %}><svg class="i" aria-hidden="true"><use href="#clock"></use></svg>{% translate "Uren" %}</a>{% endif %}
             {% if show_expenses %}<a href="{% url 'expenses:list' %}"{% if nav_section == "expenses" and not nav_subsection %} aria-current="page"{% endif %}><svg class="i" aria-hidden="true"><use href="#wallet"></use></svg>{% translate "Uitgaven" %}</a>
-            {% if nav_section == "expenses" %}
+            {% if nav_section == "expenses" and not viewer %}
             <div class="sub">
                 <a href="{% url 'expenses:category_list' %}"{% if nav_subsection == "categories" %} aria-current="page"{% endif %}>{% translate "Categorieën" %}</a>
             </div>
@@ -115,8 +116,8 @@
     <div id="meer-menu" class="menu" popover="auto">
         {% if "quotes" in menu_more %}<a href="{% url 'quotes:list' %}"><svg class="i" aria-hidden="true"><use href="#tag"></use></svg>{% translate "Offertes" %}</a>{% endif %}
         {% if "hours" in menu_more %}<a href="{% url 'hours:list' %}"><svg class="i" aria-hidden="true"><use href="#clock"></use></svg>{% translate "Uren" %}</a>{% endif %}
-        {% if "articles" in menu_more %}<a href="{% url 'documents:article_list' %}"><svg class="i" aria-hidden="true"><use href="#table"></use></svg>{% translate "Artikelen" %}</a>{% endif %}
-        {% if "categories" in menu_more %}<a href="{% url 'expenses:category_list' %}"><svg class="i" aria-hidden="true"><use href="#archive"></use></svg>{% translate "Categorieën" %}</a>{% endif %}
+        {% if "articles" in menu_more and not viewer %}<a href="{% url 'documents:article_list' %}"><svg class="i" aria-hidden="true"><use href="#table"></use></svg>{% translate "Artikelen" %}</a>{% endif %}
+        {% if "categories" in menu_more and not viewer %}<a href="{% url 'expenses:category_list' %}"><svg class="i" aria-hidden="true"><use href="#archive"></use></svg>{% translate "Categorieën" %}</a>{% endif %}
         {% if "mileage" in menu_more %}<a href="{% url 'mileage:list' %}"><svg class="i" aria-hidden="true"><use href="#car"></use></svg>{% translate "Kilometers" %}</a>{% endif %}
         {% if "bank" in menu_more and not viewer %}<a href="{% url 'bank:statement' %}"><svg class="i" aria-hidden="true"><use href="#euro"></use></svg>{% translate "Bank" %}</a>{% endif %}
         {% if "contacts" in menu_more %}<a href="{% url 'contacts:list' %}"><svg class="i" aria-hidden="true"><use href="#users"></use></svg>{% translate "Klanten" %}</a>{% endif %}
@@ -152,7 +153,7 @@
     </div>
 </div>
 {% if user.is_authenticated and not desktop %}
-{% if show_expenses %}
+{% if show_expenses and not viewer %}
 {% comment %}Not while Uitgaven is out of the menu (#260): nothing leads to it then.
 On a phone every "Uitgave" opens this choice first (owner,
 2026-11-20; before that the camera at once, #188): a photo with the camera,

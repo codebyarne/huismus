@@ -91,7 +91,10 @@ def pair_code(request):
         try:
             recovery = cloud_backups.normalise_code(recovery_code)
         except cloud_backups.CodeError as problem:
-            errors["recovery_code"] = str(problem)
+            if recovery_code.strip():
+                errors["recovery_code"] = str(problem)
+            else:
+                errors["recovery_code"] = _("Vul de herstelcode in.")
         if not pairing.normalise(link_code):
             errors["link_code"] = _("Vul de koppelcode in.")
         store = store_for(chosen["place"], chosen.get("folder", ""))

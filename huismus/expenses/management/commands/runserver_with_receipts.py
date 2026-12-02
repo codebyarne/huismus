@@ -1,7 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """manage.py runserver_with_receipts: runserver plus the receipts folder's
-threads (SPEC.md M20), for scripts/demo-server.sh.
+threads (SPEC.md M20) and the copy for other devices (issue #74, M45), for
+scripts/demo-server.sh.
 
 runserver starts none of Huismus's background threads; gunicorn.conf.py
 and the desktop app do. Without these two, nothing is ever fetched from
@@ -11,6 +12,7 @@ off: the demo uploads nothing and asks GitHub nothing on its own.
 
 from django.core.management.commands.runserver import Command as RunserverCommand
 
+from huismus.devices import sync
 from huismus.expenses import inbox, watch
 
 
@@ -22,4 +24,6 @@ class Command(RunserverCommand):
         # child, so the threads start once per start, not twice).
         inbox.start_thread()
         watch.start_thread()
+        # Apparaten: off until turned on, then as gunicorn does (M45).
+        sync.start_thread()
         super().inner_run(*args, **options)
