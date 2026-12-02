@@ -25,8 +25,8 @@ document.addEventListener("click", (event) => {
 // positioning (huismus.css). Where that is missing (the Mac app on macOS 15,
 // older Safari and Firefox) the menu would sit in a corner of the window,
 // so its place is set here from the button's: right edges in line, or the
-// left ones when the menu would leave the screen. Without JS it sits bottom
-// right, above the tab bar.
+// left ones when the menu would leave the screen; above it without room
+// below. Without JS it sits bottom right, above the tab bar.
 if (!CSS.supports("position-area: bottom")) {
   const place = () => {
     const menu = document.querySelector("#sorteer-menu:popover-open");
@@ -40,7 +40,11 @@ if (!CSS.supports("position-area: bottom")) {
     // transition of 1 ms, and WebKit then showed the menu for a moment where
     // it was the time before.
     menu.style.transition = "none";
-    menu.style.inset = `${box.bottom + 6}px auto auto ${left < 0 ? box.left : left}px`;
+    // Above the button where there is no room below, as huismus.css's
+    // flip-block does.
+    const below = box.bottom + 6 + menu.offsetHeight <= window.innerHeight;
+    const top = below ? box.bottom + 6 : Math.max(box.top - 6 - menu.offsetHeight, 0);
+    menu.style.inset = `${top}px auto auto ${left < 0 ? box.left : left}px`;
   };
   // Neither event bubbles: capture. The menu's width is only known once it
   // is open, so it stays out of sight for the moment in between instead of
