@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 02:32+0100\n"
+"POT-Creation-Date: 2026-12-02 11:20+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1522,6 +1522,9 @@ msgstr ""
 msgid "Huismus kon de back-ups in %(service)s nu niet ophalen."
 msgstr ""
 
+msgid "De kopie in je cloud is nu niet op te halen. Probeer het zo nog eens."
+msgstr ""
+
 msgid ""
 "Deze back-up komt van een nieuwere versie van Huismus. Werk Huismus eerst "
 "bij."
@@ -1594,6 +1597,9 @@ msgid "De opslag op dit adres is vol."
 msgstr ""
 
 msgid "Dat lukte niet. Probeer het later nog eens."
+msgstr ""
+
+msgid "Gekoppeld. Huismus haalt de kopie weer op."
 msgstr ""
 
 #, python-format
@@ -2992,6 +2998,28 @@ msgstr ""
 msgid "apparaten"
 msgstr ""
 
+msgid "Map"
+msgstr ""
+
+msgid "je map"
+msgstr ""
+
+msgid ""
+"Deze map staat niet op een gekoppelde schijf. Kies een map onder /backups, "
+"dan blijft de kopie bewaard als je Huismus bijwerkt."
+msgstr ""
+
+#, python-format
+msgid "Kopie bijgewerkt om %(time)s"
+msgstr ""
+
+#, python-format
+msgid "Kopie bijgewerkt %(moment)s"
+msgstr ""
+
+msgid "Kies waar de kopie staat."
+msgstr ""
+
 msgid "Huismus thuis"
 msgstr ""
 
@@ -3051,6 +3079,9 @@ msgid ""
 "hoofdapparaat."
 msgstr ""
 
+msgid "Vul de herstelcode in."
+msgstr ""
+
 msgid "Vul de koppelcode in."
 msgstr ""
 
@@ -3058,17 +3089,6 @@ msgid "Kies je cloud opnieuw."
 msgstr ""
 
 msgid "De kopie is binnen. Je kijkt nu mee met je hoofdapparaat."
-msgstr ""
-
-msgid "Map"
-msgstr ""
-
-msgid "je map"
-msgstr ""
-
-msgid ""
-"Deze map staat niet op een gekoppelde schijf. Kies een map onder /backups, "
-"dan blijft de kopie bewaard als je Huismus bijwerkt."
 msgstr ""
 
 msgid "Kopie wordt bijgewerkt…"
@@ -3081,21 +3101,10 @@ msgstr ""
 msgid "Nog geen kopie"
 msgstr ""
 
-#, python-format
-msgid "Kopie bijgewerkt om %(time)s"
-msgstr ""
-
-#, python-format
-msgid "Kopie bijgewerkt %(moment)s"
-msgstr ""
-
 msgid "Dropbox opnieuw koppelen"
 msgstr ""
 
 msgid "WebDAV opnieuw instellen"
-msgstr ""
-
-msgid "Kies waar de kopie staat."
 msgstr ""
 
 msgid ""
@@ -3111,6 +3120,10 @@ msgid "Vul een naam in."
 msgstr ""
 
 msgid "Naam opgeslagen."
+msgstr ""
+
+#, python-format
+msgid "Apparaten staat nog aan: de laatste kopie lukte niet. %(reason)s"
 msgstr ""
 
 msgid "Apparaten staat uit. Je administratie hier is niet veranderd."
@@ -3552,6 +3565,12 @@ msgid "artikelen"
 msgstr ""
 
 msgid "[klantnummer]"
+msgstr ""
+
+msgid "Uitgeven doe je op je hoofdapparaat."
+msgstr ""
+
+msgid "Huismus kan niet lezen welk apparaat dit is. Uitgeven kan nu niet."
 msgstr ""
 
 msgid ""
@@ -5942,6 +5961,13 @@ msgstr ""
 msgid "Terugzetten naar %(moment)s?"
 msgstr ""
 
+#, python-format
+msgid ""
+"In je cloud staat een kopie van %(moment)s, nieuwer dan deze back-up van "
+"%(backup)s. Huismus zet die kopie terug in plaats van de back-up, zodat geen "
+"nummer twee keer wordt uitgegeven."
+msgstr ""
+
 msgid "De nepdata is daarna weg."
 msgstr ""
 
@@ -6751,13 +6777,16 @@ msgstr ""
 msgid "Stand van %(stand)s."
 msgstr ""
 
-msgid "Je bent offline; wat je toevoegt, gaat later mee."
+msgid "Je bent offline."
 msgstr ""
 
 msgid "Werk Huismus bij om de nieuwste stand te zien."
 msgstr ""
 
 msgid "Je kijkt mee met je hoofdapparaat."
+msgstr ""
+
+msgid "Opnieuw koppelen"
 msgstr ""
 
 msgid "Apparaat toevoegen"
@@ -6818,9 +6847,7 @@ msgid ""
 msgstr ""
 
 #, python-format
-msgid ""
-"Kwijt of weg? Ontkoppel %(name)s. Wat hij al deed, komt nog binnen zodra hij "
-"online is."
+msgid "Kwijt of weg? Ontkoppel %(name)s."
 msgstr ""
 
 #, python-format
@@ -6832,14 +6859,12 @@ msgid "%(name)s ontkoppelen?"
 msgstr ""
 
 #, python-format
-msgid ""
-"De %(name)s krijgt geen nieuwe kopie meer en kan daarna niets meer "
-"toevoegen. Wat hij al deed, komt nog binnen zodra hij online is."
+msgid "%(name)s krijgt geen nieuwe kopie meer."
 msgstr ""
 
 #, python-format
 msgid ""
-"Letter %(letter)s wordt niet opnieuw uitgedeeld. Koppel je de %(name)s later "
+"Letter %(letter)s wordt niet opnieuw uitgedeeld. Koppel je %(name)s later "
 "opnieuw, dan krijgt hij een nieuwe letter."
 msgstr ""
 
@@ -6866,7 +6891,7 @@ msgstr ""
 
 msgid ""
 "Zet je administratie op je iPad, telefoon of een tweede computer. Daar kijk "
-"je mee en voeg je onderweg dingen toe."
+"je mee."
 msgstr ""
 
 msgid "Nog geen apparaten gekoppeld"
@@ -6922,9 +6947,7 @@ msgstr ""
 msgid "Een meekijker"
 msgstr ""
 
-msgid ""
-"ziet alles van de laatste stand. Onderweg voegt hij uitgaven, uren, klanten, "
-"offertes en facturen toe."
+msgid "ziet alles van de laatste stand."
 msgstr ""
 
 msgid "Bewerken, creditnota's, betalingen en de btw"
@@ -6933,7 +6956,8 @@ msgstr ""
 msgid "doe je hier, op je hoofdapparaat."
 msgstr ""
 
-msgid "Open Huismus op je andere apparaat en kies \"Koppelen met een code\"."
+msgid ""
+"Open Huismus op je andere apparaat en kies \"Koppelen met je hoofdapparaat\"."
 msgstr ""
 
 msgid "QR-code van een verlopen koppelcode"
@@ -6981,13 +7005,10 @@ msgstr ""
 msgid "Houd Huismus open. Sluit je hem, dan gaat het de volgende keer verder."
 msgstr ""
 
-msgid "Tot de kopie binnen is, kun je hier nog niets toevoegen."
-msgstr ""
-
 msgid "Welkom"
 msgstr ""
 
-msgid "Kijk mee met je administratie en voeg onderweg dingen toe."
+msgid "Kijk mee met je administratie."
 msgstr ""
 
 msgid "Waar staat de kopie?"
@@ -7032,9 +7053,7 @@ msgstr ""
 
 #, python-format
 msgid ""
-"Huismus neemt eerst over wat %(names)s al in %(place)s zetten. Daarna zet "
-"hij geen kopie meer weg en worden ze ontkoppeld. Hebben ze daarna nog iets, "
-"dan bewaren ze het als bestand; dat lees je hier in bij Apparaten."
+"Huismus zet geen kopie meer in %(place)s, en %(names)s worden ontkoppeld."
 msgstr ""
 
 #, python-format
@@ -7055,11 +7074,13 @@ msgid ""
 "nieuwe kopie meer."
 msgstr ""
 
-msgid ""
-"Wat je hier deed, staat in je cloud. Je hoofdapparaat neemt het nog over."
+msgid "Dit apparaat opnieuw koppelen?"
 msgstr ""
 
-msgid "Opnieuw koppelen"
+msgid "Huismus haalt de oude kopie hier weg en haalt een nieuwe op."
+msgstr ""
+
+msgid "Dit apparaat krijgt dan een nieuwe letter."
 msgstr ""
 
 msgid "Naam wijzig je op je hoofdapparaat"
@@ -7078,9 +7099,6 @@ msgstr ""
 msgid "Nummers van dit apparaat beginnen met %(letter)s-"
 msgstr ""
 
-msgid "Ontkoppelen zet eerst alles wat je hier deed in je cloud."
-msgstr ""
-
 msgid "Dit apparaat ontkoppelen…"
 msgstr ""
 
@@ -7094,9 +7112,7 @@ msgstr ""
 msgid "Dit apparaat ontkoppelen?"
 msgstr ""
 
-msgid ""
-"Huismus zet eerst alles wat je hier deed in je cloud. Daarna krijgt dit "
-"apparaat geen nieuwe kopie meer."
+msgid "Dit apparaat krijgt daarna geen nieuwe kopie meer."
 msgstr ""
 
 msgctxt "apparaat"

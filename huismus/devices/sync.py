@@ -47,8 +47,9 @@ from .store import CloudError, store_for
 SECONDS = 60
 # The overview says it after a day without a copy that worked (design H12).
 WARN_AFTER = timedelta(hours=24)
-# How often a viewer says it was seen (design H07, "Laatst gezien").
-SEEN_EVERY = timedelta(minutes=10)
+# A viewer says it was seen every round, so at opening and then each
+# minute (design H07, "Laatst gezien"); not twice within one round.
+SEEN_EVERY = timedelta(seconds=SECONDS - 10)
 
 _round_lock = threading.Lock()
 logger = logging.getLogger("huismus.devices")

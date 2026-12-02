@@ -107,6 +107,8 @@ def index(request):
         "place_label": place_label(state.place),
         "place_in": place_in(state.place),
         "help_url": help.url("apparaten"),
+        # The sample data never leaves this computer: no copy then.
+        "sample_data": sample_data_in_use(),
     }
     return render(request, "devices/index.html", context)
 

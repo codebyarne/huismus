@@ -27,18 +27,21 @@ newest invoice listed here.{% endcomment %}
             <p class="small muted">{% translate "Wil je weer periodiek factureren? Open de laatste uitgegeven factuur en kies Periodiek maken." %}</p>
         </div>
         {% else %}
-        <form method="post" class="card-pad stack">
+        <{% if viewer %}div{% else %}form method="post"{% endif %} class="card-pad stack">
             {% csrf_token %}
+            {% if viewer %}{% blocktranslate with name=main_device_name asvar on_main %}Wijzigen doe je op je hoofdapparaat, {{ name }}.{% endblocktranslate %}{% include "devices/_on_main_device.html" with text=on_main %}<fieldset disabled style="display:contents">{% endif %}
             {% field form.frequency %}
             {% translate "Het concept verschijnt als je Huismus op of na die dag opent." as next_help %}
             {% field form.next_date help=next_help %}
             <p class="small muted">{% translate "Elk nieuw concept is een kopie van de nieuwste factuur hieronder. Pas je in een concept iets aan, dan gaat dat mee naar de volgende." %}</p>
+            {% if viewer %}</fieldset>{% else %}
             <div class="row">
                 <button type="submit" class="btn btn-primary">{% translate "Opslaan" %}<span class="spinner"></span></button>
                 <span class="spacer"></span>
                 <button type="button" class="btn btn-ghost" command="show-modal" commandfor="stoppen">{% translate "Stoppen…" %}</button>
             </div>
-        </form>
+            {% endif %}
+        </{% if viewer %}div{% else %}form{% endif %}>
         {% endif %}
     </section>
 
@@ -63,7 +66,7 @@ newest invoice listed here.{% endcomment %}
     </section>
 </div>
 
-{% if not series.stopped_on %}
+{% if not series.stopped_on and not viewer %}
 <dialog id="stoppen" class="dialog" aria-labelledby="stoppen-titel">
     <form method="post" action="{% url 'documents:recurring_stop' series.pk %}">
         {% csrf_token %}

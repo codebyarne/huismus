@@ -64,7 +64,7 @@ def test_adding_a_device_until_it_is_linked(app, cloud):
     expect(page.get_by_text("Meekijker B")).to_be_visible()
     page.get_by_role("button", name="iPad ontkoppelen").click()
     dialog = page.get_by_role("dialog")
-    expect(dialog.get_by_text("De iPad krijgt geen nieuwe kopie meer")).to_be_visible()
+    expect(dialog.get_by_text("iPad krijgt geen nieuwe kopie meer.")).to_be_visible()
     dialog.get_by_role("button", name="iPad ontkoppelen").click()
     expect(page.get_by_text("iPad is ontkoppeld.")).to_be_visible()
 
@@ -220,3 +220,60 @@ def test_the_device_pages_have_no_known_kind_of_ui_bug(app, history, width, clou
     finally:
         identity.become_unlinked()
     assert found == [], "\n".join(found)
+
+
+def test_a_change_on_the_main_device_reaches_the_viewer_and_unlinking_gives_k08(
+    app, cloud, monkeypatch
+):
+    """verify-e2e, step 4: the copy goes round. The main device's rounds
+    are run here by hand, with this database as the main device's; putting
+    the copy in place (which swaps the database file) is left out, it has
+    its own tests (tests/devices/test_sync.py)."""
+    from huismus.contacts.models import Contact
+    from huismus.devices import apply, copy
+
+    page = app
+    code = _main_copy_with_a_code(cloud)
+    store = FolderStore(cloud)
+    linked = pairing.claim(store, code, RECOVERY_CODE, "Tweede computer")
+    cloud_backups.use_code(RECOVERY_CODE)
+    identity.become_viewer(linked.letter)
+    device_state.save(
+        device_state.State(place=FOLDER, folder=str(cloud), identity=linked.manifest.identity)
+    )
+    monkeypatch.setattr(apply, "put_in_place", lambda fetched, **_: None)
+    try:
+        assert sync.viewer_round() is True
+        page.goto(page.base + "/")
+        expect(page.locator("#stand")).to_contain_text("Je kijkt mee met je hoofdapparaat.")
+
+        # A change on the main device: a newer copy.
+        Contact.objects.create(company_name="Nieuw op de laptop BV")
+        main = linked.manifest
+        copy.write(
+            store,
+            seq=copy.highest_number(store) + 1,
+            recovery_code=RECOVERY_CODE,
+            identity=main.identity,
+            installation=main.installation,
+            main_name="Huismus thuis",
+            unlinked=[],
+        )
+        assert sync.viewer_round() is True
+        assert device_state.load().seq == 2
+
+        # The main device unlinks it: the next copy says so.
+        copy.write(
+            store,
+            seq=3,
+            recovery_code=RECOVERY_CODE,
+            identity=main.identity,
+            installation=main.installation,
+            main_name="Huismus thuis",
+            unlinked=[linked.letter],
+        )
+        sync.viewer_round()
+        page.goto(page.base + "/facturen/")
+        expect(page.get_by_role("heading", name="Dit apparaat is ontkoppeld.")).to_be_visible()
+    finally:
+        identity.become_unlinked()

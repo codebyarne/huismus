@@ -38,6 +38,9 @@ def navigation(request):
     if match is None:
         return {"nav_section": None, "nav_subsection": None}
     section = match.namespace or match.url_name
+    # Apparaten is a page of Instellingen (issue #74).
+    if section == "devices":
+        section = "business"
     subsection = SUBSECTIONS.get(section, {}).get(match.url_name)
     return {"nav_section": section, "nav_subsection": subsection}
 

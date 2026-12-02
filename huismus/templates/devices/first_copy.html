@@ -4,6 +4,9 @@
 {% block title %}{% translate "Apparaat toevoegen" %} — {% translate "Apparaten" %} — Huismus{% endblock %}
 {% block content_class %}content-narrow{% endblock %}
 
+{% comment %}Without JS the page looks again by itself; with JS htmx does (below).{% endcomment %}
+{% block extra_head %}<noscript><meta http-equiv="refresh" content="5"></noscript>{% endblock %}
+
 {% block content %}
 {% comment %}Step 3 of 3, the first copy (design H05): counts files, not megabytes. Fetches itself again every few seconds with htmx and goes on to the link code when done; without JS reload the page.{% endcomment %}
 <div class="page-head">

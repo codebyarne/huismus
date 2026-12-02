@@ -12,10 +12,10 @@
     </div>
 </div>
 
-{% if entry.locked %}
+{% if entry.locked or viewer %}
 {% comment %}On an invoice (#81): shown, not changed, and no Verwijderen
 (product-owner agent 2026-11-28). Deleting the draft frees them.{% endcomment %}
-<p class="hint-banner is-info" style="margin-bottom:var(--s-4)"><svg class="i" aria-hidden="true"><use href="#lock"></use></svg><span>{% if entry.invoice.number %}{% blocktranslate with number=entry.invoice.number %}Deze uren staan op factuur {{ number }}.{% endblocktranslate %} <a href="{% url 'documents:edit' entry.invoice.pk %}">{% translate "Open de factuur" %} →</a>{% else %}{% translate "Deze uren staan op een conceptfactuur. Verwijder het concept om ze te wijzigen." %} <a href="{% url 'documents:edit' entry.invoice.pk %}">{% translate "Open het concept" %} →</a>{% endif %}</span></p>
+{% if viewer %}{% blocktranslate with name=main_device_name asvar on_main %}Wijzigen doe je op je hoofdapparaat, {{ name }}.{% endblocktranslate %}{% include "devices/_on_main_device.html" with text=on_main %}{% else %}<p class="hint-banner is-info" style="margin-bottom:var(--s-4)"><svg class="i" aria-hidden="true"><use href="#lock"></use></svg><span>{% if entry.invoice.number %}{% blocktranslate with number=entry.invoice.number %}Deze uren staan op factuur {{ number }}.{% endblocktranslate %} <a href="{% url 'documents:edit' entry.invoice.pk %}">{% translate "Open de factuur" %} →</a>{% else %}{% translate "Deze uren staan op een conceptfactuur. Verwijder het concept om ze te wijzigen." %} <a href="{% url 'documents:edit' entry.invoice.pk %}">{% translate "Open het concept" %} →</a>{% endif %}</span></p>{% endif %}
 <section class="card card-pad">
     <dl class="doc-meta">
         <dt>{% translate "Datum" %}</dt><dd>{{ entry.date|date:"j F Y" }}</dd>

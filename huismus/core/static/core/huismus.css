@@ -1717,3 +1717,5 @@ th.r .th-sort { flex-direction: row-reverse; }
 .how-list .dot { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary-ink); font-size: var(--fs-xs); font-weight: var(--fw-semibold); }
 /* Koppelen als meekijker en "ontkoppeld" (K01, K02, K04, K08): één pagina zonder menu. */
 .standalone { min-height: 100dvh; padding: var(--s-6) var(--s-4); background: var(--bg); }
+/* Een regel onder een apparaat breekt af in plaats van af te kappen (390 px, verify-e2e #74). */
+.settings-line.wraps { white-space: normal; overflow: visible; text-overflow: clip; }

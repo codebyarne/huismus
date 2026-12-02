@@ -512,6 +512,18 @@ def test_while_restoring_every_page_says_to_wait(desktop):
     assert desktop.get("/").status_code != 503
 
 
+def test_while_restoring_huismus_s_own_css_and_js_still_load(desktop):
+    """A page that shows while a copy goes in (issue #74, K04) keeps its look
+    and its htmx: the static files touch no database (verify-e2e, step 4)."""
+    from django.conf import settings
+
+    from huismus.core import maintenance
+
+    with maintenance.gate.exclusive(timeout=0):
+        response = desktop.get(f"/{settings.STATIC_URL.lstrip('/')}core/huismus.css")
+    assert response.status_code != 503
+
+
 def test_a_failed_backup_goes_above_the_kor_banner_the_others_below(desktop, drive):
     kor = {"level": "near", "percent": 90, "bar_percent": 90, "revenue_cents": 1, "limit_cents": 1}
     with patch("huismus.core.views.kor_limit_status", return_value=kor):

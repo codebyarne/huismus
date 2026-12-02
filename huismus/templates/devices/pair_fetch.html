@@ -3,6 +3,9 @@
 
 {% block title %}{% translate "Kopie ophalen…" %} — Huismus{% endblock %}
 
+{% comment %}Without JS the page looks again by itself; with JS htmx does (below).{% endcomment %}
+{% block extra_head %}<noscript><meta http-equiv="refresh" content="5"></noscript>{% endblock %}
+
 {% block content %}
 {% comment %}Linking as a viewer, step 3 (design K04): fetches itself again every few seconds with htmx and goes to the overview when the copy is in; without JS reload the page. A fetch that broke off goes on where it was.{% endcomment %}
 <section id="ophalen"{% if not newer_version %} hx-get="{% url 'devices:pair_fetch' %}" hx-select="#ophalen" hx-target="this" hx-swap="outerHTML" hx-trigger="every 3s"{% endif %}>

@@ -14,6 +14,7 @@ or on Docker gunicorn's one worker (Dockerfile).
 import threading
 from contextlib import contextmanager
 
+from django.conf import settings
 from django.http import HttpResponse
 from django.utils.html import escape
 from django.utils.translation import gettext
@@ -72,6 +73,7 @@ class Gate:
 
 
 gate = Gate()
+STATIC_PREFIX = "/" + settings.STATIC_URL.lstrip("/")
 
 
 class MaintenanceMiddleware:
@@ -82,6 +84,11 @@ class MaintenanceMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
+        # Huismus's own CSS and JS touch no database: a page that shows
+        # while a copy or backup is put back keeps its look and its htmx
+        # (issue #74, K04).
+        if request.path.startswith(STATIC_PREFIX):
+            return self.get_response(request)
         with gate.request() as open_:
             if open_:
                 return self.get_response(request)

@@ -98,7 +98,7 @@
     </form>
 </div>
 {% endif %}
-{% include "expenses/_new_receipts.html" %}
+{% if not viewer %}{% include "expenses/_new_receipts.html" %}{% endif %}
 {% if new_release %}
 {% comment %}The desktop app only (SPEC.md M11): below red and amber, not dismissable.{% endcomment %}
 {% comment %}While the version downloads in the background (core.updates.prepare), the banner fetches itself again every few seconds until it says "staat klaar". Without JS: reload the page.{% endcomment %}
@@ -148,7 +148,8 @@
         {% endif %}
     </div>
 </section>
-{% include "core/_todo.html" %}
+{% comment %}A viewer has nothing to do here: every item is a change (issue #74).{% endcomment %}
+{% if not viewer %}{% include "core/_todo.html" %}{% endif %}
 <section class="section" aria-labelledby="laatste-facturen">
     <div class="section-head"><h2 id="laatste-facturen">{% translate "Laatste facturen" %}</h2><a href="{% url 'documents:list' %}">{% translate "Alle facturen" %}</a></div>
     {% if latest_invoices %}
@@ -191,7 +192,7 @@
     </a>
 </div>{% endif %}
 {% comment %}Without invoices there can still be a quote, a draft or a receipt waiting.{% endcomment %}
-{% if todo.items %}{% include "core/_todo.html" %}{% endif %}
+{% if todo.items and not viewer %}{% include "core/_todo.html" %}{% endif %}
 {% endif %}
 {% if last_backup %}
 <p class="small muted" id="laatste-back-up" style="margin-top:var(--s-4)">{% blocktranslate with moment=last_backup|moment %}Laatste back-up: {{ moment }}{% endblocktranslate %}</p>
