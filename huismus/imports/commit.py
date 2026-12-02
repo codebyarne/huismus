@@ -304,104 +304,11 @@ def import_sales_invoices(
                 report.drafts.append(parsed.number or parsed.external_id)
                 continue
 
-            # Created as "draft" and only flipped to "issued" at the very
-            # end, mirroring documents.issuing.issue(): DocumentLine.save()
-            # refuses to write once its Document is already "issued"
-            # (invariant 1), so the lines below would be rejected if the
-            # document already carried its final status.
-            document = Document.objects.create(
-                kind="invoice",
-                status="draft",
-                contact=contact,
-                language=settings.default_language,
-                currency="EUR",
-                source=SOURCE,
-                external_id=parsed.external_id,
-                reference=parsed.reference,
+            document = _create_issued_invoice(parsed, contact, settings)
+            _import_payment(parsed, document, report)
+            _keep_original_pdf(
+                parsed, document, pdfs_by_external_id, report, write_attachments=write_attachments
             )
-            create_lines(document, parsed.lines)
-
-            document.number = parsed.number
-            document.issue_date = parsed.issue_date
-            document.due_date = parsed.due_date
-            document.business_snapshot = imported_business_snapshot(settings)
-            document.contact_snapshot = snapshot_as_stated(contact, parsed.customer)
-            # No text beside VAT: that invoice was not made under the KOR or
-            # without VAT, whatever the settings say now (as the CSV import).
-            document.kor_text_snapshot = (
-                settings.no_vat_text if parsed.stated_tax_cents == 0 else ""
-            )
-            # Faithful (SPEC.md section 7): Moneybird's own stated totals,
-            # never the recomputed ones — see the discrepancy check
-            # above, and huismus-intern/STATUS.md's M5 notes on why the two can
-            # legitimately differ by a cent even when nothing is wrong.
-            document.subtotal_cents = parsed.stated_subtotal_cents
-            document.tax_cents = parsed.stated_tax_cents
-            document.total_cents = parsed.stated_total_cents
-            # Its VAT per rate, only when Moneybird's totals are those of
-            # its lines (huismus-intern/besluiten.md, 2026-11-06). Before
-            # the status below: once issued, the triggers refuse new rows.
-            store_vat_rows(
-                document,
-                document.lines.order_by("position"),
-                subtotal_cents=document.subtotal_cents,
-                tax_cents=document.tax_cents,
-                # Moneybird's prices are always converted to without VAT
-                # (SPEC.md section 7).
-                prices_include_vat=False,
-            )
-            document.status = "issued"
-            document.save()
-
-            # One Payment per invoice, dated on Moneybird's own "betaald
-            # op" — Moneybird's export has no per-installment payment
-            # history to reconstruct, so a partially paid invoice still
-            # becomes exactly one Payment for the amount paid so far.
-            paid_cents = parsed.stated_total_cents - parsed.stated_unpaid_cents
-            if paid_cents > 0 and parsed.paid_on:
-                Payment.objects.create(
-                    document=document, paid_on=parsed.paid_on, amount_cents=paid_cents
-                )
-            elif paid_cents > 0:
-                # Moneybird says money came in ("totaal onbetaald" <
-                # total) but gives no date for it — recorded as a review
-                # item instead of silently dropping the payment.
-                report.payment_issues.append(
-                    _(
-                        "Factuur %(number)s: € %(paid)s is betaald volgens Moneybird, "
-                        "maar zonder datum. Voeg de betaling zelf toe."
-                    )
-                    % {"number": parsed.number, "paid": euros(paid_cents)}
-                )
-            elif paid_cents < 0:
-                report.payment_issues.append(
-                    _(
-                        "Factuur %(number)s: volgens Moneybird staat er € %(unpaid)s open, "
-                        "meer dan het totaal van € %(total)s. Kijk de betalingen na in Moneybird."
-                    )
-                    % {
-                        "number": parsed.number,
-                        "unpaid": euros(parsed.stated_unpaid_cents),
-                        "total": euros(parsed.stated_total_cents),
-                    }
-                )
-
-            # By external_id, not number: see invoices.pdfs_by_external_id().
-            pdf_content = pdfs_by_external_id.get(parsed.external_id)
-            if pdf_content is None:
-                report.missing_pdfs.append(parsed.number)
-            elif write_attachments:
-                # Only on a real commit: FileField writes to storage
-                # immediately on save (Django's FileField.pre_save()),
-                # outside the DB transaction — a dry-run's rollback below
-                # would not undo a file already written to disk.
-                Attachment.objects.create(
-                    document=document,
-                    file=ContentFile(pdf_content, name=f"{parsed.number}.pdf"),
-                    kind="original_pdf",
-                    sha256=hashlib.sha256(pdf_content).hexdigest(),
-                    source=SOURCE,
-                )
 
         report.numbering_note = continue_numbering(
             "invoice",
@@ -412,6 +319,109 @@ def import_sales_invoices(
         )
 
     return report
+
+
+def _create_issued_invoice(parsed, contact, settings) -> Document:
+    """The invoice as Moneybird has it, with Moneybird's own totals and
+    snapshots. Created as "draft" and only flipped to "issued" at the very
+    end, mirroring documents.issuing.issue(): DocumentLine.save() refuses
+    to write once its Document is already "issued" (invariant 1), so the
+    lines would be rejected if the document already carried its final
+    status."""
+    document = Document.objects.create(
+        kind="invoice",
+        status="draft",
+        contact=contact,
+        language=settings.default_language,
+        currency="EUR",
+        source=SOURCE,
+        external_id=parsed.external_id,
+        reference=parsed.reference,
+    )
+    create_lines(document, parsed.lines)
+
+    document.number = parsed.number
+    document.issue_date = parsed.issue_date
+    document.due_date = parsed.due_date
+    document.business_snapshot = imported_business_snapshot(settings)
+    document.contact_snapshot = snapshot_as_stated(contact, parsed.customer)
+    # No text beside VAT: that invoice was not made under the KOR or
+    # without VAT, whatever the settings say now (as the CSV import).
+    document.kor_text_snapshot = settings.no_vat_text if parsed.stated_tax_cents == 0 else ""
+    # Faithful (SPEC.md section 7): Moneybird's own stated totals,
+    # never the recomputed ones — see _check_stated_totals(), and
+    # huismus-intern/STATUS.md's M5 notes on why the two can
+    # legitimately differ by a cent even when nothing is wrong.
+    document.subtotal_cents = parsed.stated_subtotal_cents
+    document.tax_cents = parsed.stated_tax_cents
+    document.total_cents = parsed.stated_total_cents
+    # Its VAT per rate, only when Moneybird's totals are those of
+    # its lines (huismus-intern/besluiten.md, 2026-11-06). Before
+    # the status below: once issued, the triggers refuse new rows.
+    store_vat_rows(
+        document,
+        document.lines.order_by("position"),
+        subtotal_cents=document.subtotal_cents,
+        tax_cents=document.tax_cents,
+        # Moneybird's prices are always converted to without VAT
+        # (SPEC.md section 7).
+        prices_include_vat=False,
+    )
+    document.status = "issued"
+    document.save()
+    return document
+
+
+def _import_payment(parsed, document, report) -> None:
+    # One Payment per invoice, dated on Moneybird's own "betaald
+    # op" — Moneybird's export has no per-installment payment
+    # history to reconstruct, so a partially paid invoice still
+    # becomes exactly one Payment for the amount paid so far.
+    paid_cents = parsed.stated_total_cents - parsed.stated_unpaid_cents
+    if paid_cents > 0 and parsed.paid_on:
+        Payment.objects.create(document=document, paid_on=parsed.paid_on, amount_cents=paid_cents)
+    elif paid_cents > 0:
+        # Moneybird says money came in ("totaal onbetaald" <
+        # total) but gives no date for it — recorded as a review
+        # item instead of silently dropping the payment.
+        report.payment_issues.append(
+            _(
+                "Factuur %(number)s: € %(paid)s is betaald volgens Moneybird, "
+                "maar zonder datum. Voeg de betaling zelf toe."
+            )
+            % {"number": parsed.number, "paid": euros(paid_cents)}
+        )
+    elif paid_cents < 0:
+        report.payment_issues.append(
+            _(
+                "Factuur %(number)s: volgens Moneybird staat er € %(unpaid)s open, "
+                "meer dan het totaal van € %(total)s. Kijk de betalingen na in Moneybird."
+            )
+            % {
+                "number": parsed.number,
+                "unpaid": euros(parsed.stated_unpaid_cents),
+                "total": euros(parsed.stated_total_cents),
+            }
+        )
+
+
+def _keep_original_pdf(parsed, document, pdfs_by_external_id, report, *, write_attachments) -> None:
+    # By external_id, not number: see invoices.pdfs_by_external_id().
+    pdf_content = pdfs_by_external_id.get(parsed.external_id)
+    if pdf_content is None:
+        report.missing_pdfs.append(parsed.number)
+    elif write_attachments:
+        # Only on a real commit: FileField writes to storage
+        # immediately on save (Django's FileField.pre_save()),
+        # outside the DB transaction — a dry run's rollback (the
+        # pipeline's) would not undo a file already written to disk.
+        Attachment.objects.create(
+            document=document,
+            file=ContentFile(pdf_content, name=f"{parsed.number}.pdf"),
+            kind="original_pdf",
+            sha256=hashlib.sha256(pdf_content).hexdigest(),
+            source=SOURCE,
+        )
 
 
 def _differs_from_ubl(document: Document, ubl_lines) -> bool:
