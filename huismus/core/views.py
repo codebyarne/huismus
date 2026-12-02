@@ -72,6 +72,24 @@ class LoginView(auth_views.LoginView):
         return response
 
 
+def _road_waiting() -> list[dict]:
+    """Per viewer, how many of its items wait (design O07)."""
+    from django.db.models import Count
+
+    from huismus.devices.models import Device, RoadItem
+
+    names = dict(Device.objects.values_list("letter", "name"))
+    counted = (
+        RoadItem.objects.filter(state=RoadItem.WAITING)
+        .values("letter")
+        .annotate(count=Count("pk"))
+        .order_by("letter")
+    )
+    return [
+        {"name": names.get(row["letter"], row["letter"]), "count": row["count"]} for row in counted
+    ]
+
+
 @login_required
 def home(request):
     """Overzicht: this year's revenue per month, what's outstanding, the
@@ -127,6 +145,8 @@ def home(request):
             # Apparaten (issue #74): a day without a copy (H12), or the
             # administration moved to another device (H13).
             "devices_warning": None if viewer else device_sync.warning(),
+            # Something of the road that waits (O07, step 5).
+            "road_waiting": [] if viewer else _road_waiting(),
             "updated_to": updated_to,
             **new_receipts_context(),
         },

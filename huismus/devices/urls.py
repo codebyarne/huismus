@@ -21,11 +21,14 @@ urlpatterns = [
     path("instellingen/apparaten/uitzetten/", views.turn_off, name="turn_off"),
     path("instellingen/apparaten/<str:letter>/", views.device, name="device"),
     path("instellingen/apparaten/<str:letter>/ontkoppelen/", views.unlink, name="unlink"),
+    path("instellingen/apparaten/<str:letter>/inlezen/", views.read_file, name="read_file"),
+    path("instellingen/apparaten/onderweg/<uuid:item_id>/", views.take_over, name="take_over"),
     # A viewer: linking on an empty installation (K00 to K04), and after.
     path("koppelen/", viewer_views.pair, name="pair"),
     path("koppelen/code/", viewer_views.pair_code, name="pair_code"),
     path("koppelen/ophalen/", viewer_views.pair_fetch, name="pair_fetch"),
     path("ontkoppeld/", viewer_views.unlinked, name="unlinked"),
     path("ontkoppeld/opnieuw/", viewer_views.relink, name="relink"),
+    path("ontkoppeld/bewaren/", viewer_views.keep_file, name="keep_file"),
     path("dit-apparaat/ontkoppelen/", viewer_views.unlink_self, name="unlink_self"),
 ]

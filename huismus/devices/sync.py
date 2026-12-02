@@ -39,7 +39,7 @@ from huismus.core import cloud_backups, maintenance
 from huismus.core.backup import administration_files, sample_data_in_use
 from huismus.core.private_files import write_owner_only
 
-from . import apply, copy, identity, pairing
+from . import apply, copy, identity, intake, outbox, pairing
 from . import state as device_state
 from .models import MAIN_LETTER, Device
 from .store import CloudError, store_for
@@ -178,6 +178,9 @@ def _main_round(store, state, recovery_code: str, *, force: bool) -> bool:
     if highest > state.seq and _moved(store, state, recovery_code):
         return False
     _devices_news(store, state)
+    # What the viewers added on the road, before the copy: the copy then
+    # tells them it was taken over (step 5).
+    intake.take_in_store(store, state.identity)
     now_print = fingerprint()
     if state.first_done and not force and now_print == state.fingerprint:
         return False
@@ -389,8 +392,9 @@ def _t(text):
 
 
 def viewer_may_issue() -> bool:
-    """A viewer issues from step 5 of issue #74 on, never in step 4. The
-    tests of the series per device (step 3) issue as a viewer through this."""
+    """A viewer issues from step 5c of issue #74 on (quotes and invoices on
+    the road); never before. The tests of the series per device (step 3)
+    issue as a viewer through this."""
     return False
 
 
@@ -406,7 +410,7 @@ def stopped() -> bool:
 def viewer_round(*, progress=None) -> bool:
     """One round on a viewer. True when a newer copy was put in place."""
     state = device_state.load()
-    if not state.is_on or not identity.is_viewer() or state.unlinked:
+    if not state.is_on or not identity.is_viewer():
         return False
     store = store_for(state.place, state.folder)
     recovery_code = cloud_backups.code()
@@ -434,6 +438,13 @@ def viewer_round(*, progress=None) -> bool:
 
 def _viewer_round(store, state, recovery_code: str, progress) -> bool:
     letter = identity.this_device_letter()
+    if state.identity:
+        # What was added here goes first; also once unlinked (design K08):
+        # the main device still takes it over.
+        outbox.upload(store, state.identity, letter)
+    if state.unlinked:
+        device_state.update(offline=False)
+        return False
     found = copy.copies(store)
     device_state.update(offline=False)
     if not state.first_done and state.identity and pairing.refused(store, letter, state.identity):
@@ -463,6 +474,8 @@ def _viewer_round(store, state, recovery_code: str, progress) -> bool:
         apply.put_in_place(fetched)
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
+    # What was added here and isn't in this copy yet, back in the database.
+    outbox.after_copy()
     device_state.update(
         seq=manifest.seq,
         copy_at=manifest.written_at,

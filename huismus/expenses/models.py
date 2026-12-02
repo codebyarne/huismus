@@ -101,6 +101,12 @@ class Expense(TimestampedModel):
     # it off (huismus-intern/besluiten.md, 2026-11-05, "Bonnetjes onderweg,
     # deel 2").
     needs_review = models.BooleanField(_("nakijken"), default=False)
+    # Added on a viewer on the road (issue #74, step 5): the id of its item
+    # (devices.items). Unique, so the main device takes an item over once,
+    # also after a backup was restored. Empty for everything else.
+    onderweg_id = models.UUIDField(
+        _("id van onderweg"), null=True, blank=True, unique=True, editable=False
+    )
 
     class Meta:
         verbose_name = _("uitgave")

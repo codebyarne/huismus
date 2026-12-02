@@ -17,7 +17,7 @@
         {% if tray_count or receipts_folder_on %}{% if not viewer %}<a class="btn btn-secondary" id="naar-bonnetjes" href="{% url 'expenses:tray' %}">{% translate "Bonnetjes" %}{% if tray_count %} ({{ tray_count }}){% endif %}</a>{% endif %}{% endif %}
         {% comment %}Everything that waits: the expenses to check and the receipts without an expense (Verwerken, huismus/expenses/batch.py).{% endcomment %}
         {% if process_count and not viewer %}<a class="btn btn-secondary" id="naar-verwerken" href="{% url 'expenses:process' %}">{% blocktranslate with count=process_count %}Verwerken ({{ count }}){% endblocktranslate %}</a>{% endif %}
-        {% if not viewer %}<a class="btn btn-primary" href="{% url 'expenses:create' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Nieuwe uitgave" %}</a>{% endif %}
+        <a class="btn btn-primary" href="{% url 'expenses:create' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Nieuwe uitgave" %}</a>
     </div>
 </div>
 
@@ -28,7 +28,7 @@
         <h2>{% translate "Nog geen uitgaven" %}</h2>
         <p>{% translate "Leg een uitgave vast met het bonnetje erbij, of haal ze uit je Moneybird-export." %}</p>
         <div class="row">
-            {% if not viewer %}<a class="btn btn-primary" href="{% url 'expenses:create' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Nieuwe uitgave" %}</a>{% endif %}
+            <a class="btn btn-primary" href="{% url 'expenses:create' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Nieuwe uitgave" %}</a>
             {% if not viewer %}<a class="btn" href="{% url 'imports:upload' %}"><svg class="i" aria-hidden="true"><use href="#upload"></use></svg>{% translate "Importeren" %}</a>{% endif %}
         </div>
     </div>
@@ -84,6 +84,7 @@
                             {% if expense.has_receipt %}<svg class="i i-sm muted" role="img" aria-label="{% translate 'Met bonnetje' %}"><use href="#paperclip"></use></svg>{% endif %}
                             {% if expense.needs_review %}<span class="pill pill-check">{% translate "Nakijken" %}</span>{% endif %}
                             {% if expense.paid_privately or expense.bank_iban in private_ibans %}<span class="pill no-dot">{% translate "Privé betaald" %}</span>{% endif %}
+                            {% if viewer and expense.onderweg_id %}<span class="onderweg-line">{% include "devices/_road_state.html" with item_id=expense.onderweg_id %}</span>{% endif %}
                         </td>
                         <td data-cell="hide">{{ expense.category_names }}</td>
                         <td data-cell="amount" class="r amount">{{ expense.shown_cents|money }}</td>

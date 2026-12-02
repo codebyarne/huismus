@@ -1379,6 +1379,10 @@ form > div > .settings-section .card-head { border-bottom: 0; padding-bottom: 0;
 .state { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--text); white-space: nowrap; }
 .state-on, .state-attention { color: var(--text); }
 .state-off, .state-wait { color: var(--text-muted); }
+/* De stand van iets van onderweg onder een naam (#74, O04, O05): breekt af, nooit afgekapt. */
+.state.onderweg { white-space: normal; align-items: flex-start; font-weight: var(--fw-regular); }
+.state.onderweg .i { flex: none; margin-top: 2px; }
+.onderweg-line { display: block; margin-top: 2px; }
 @media (max-width: 980px) { .settings-groups { grid-template-columns: minmax(0, 1fr); } .settings-group:first-child { grid-row: auto; } }
 @media (max-width: 760px) { .settings-list a { padding: 12px var(--s-4); } }
 /* Een smalle telefoon: de status onder de regel, de titel wordt nooit afgekapt. */

@@ -15,8 +15,9 @@ never left open by accident (as issue #143 showed).
 - MAIN_ONLY: changes the administration, or makes no sense on a copy:
   refused, also as GET, with "Dit doe je op je hoofdapparaat".
 
-Step 5 moves what a viewer adds on the road (an expense, hours, a
-customer, a quote, an invoice) from MAIN_ONLY to its own list.
+- ROAD: what a viewer adds on the road (step 5): GET and POST. Each
+  becomes an item for the main device (devices.outbox). Step 5a: an
+  expense; 5b and 5c add hours, mileage, a customer, quotes and invoices.
 """
 
 OWN = frozenset(
@@ -48,8 +49,11 @@ OWN = frozenset(
         "devices:unlinked",
         "devices:relink",
         "devices:unlink_self",
+        "devices:keep_file",
     }
 )
+
+ROAD = frozenset({"expenses:create"})
 
 READ = frozenset(
     {
@@ -164,7 +168,6 @@ MAIN_ONLY = frozenset(
         "expenses:category_edit",
         "expenses:category_move",
         "expenses:category_order",
-        "expenses:create",
         "expenses:delete",
         "expenses:new_receipts_notice",
         "expenses:photo",
@@ -192,6 +195,8 @@ MAIN_ONLY = frozenset(
         "devices:turn_off",
         "devices:device",
         "devices:unlink",
+        "devices:read_file",
+        "devices:take_over",
     }
 )
 

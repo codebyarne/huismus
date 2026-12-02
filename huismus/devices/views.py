@@ -18,14 +18,15 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 from django.views.decorators.http import require_POST
 
 from huismus.core import cloud_backups, help
 from huismus.core.backup import sample_data_in_use
 
-from . import identity, letters, pairing, sync
+from . import identity, intake, items, letters, pairing, sync
 from . import state as device_state
-from .models import MAIN_LETTER, Device
+from .models import MAIN_LETTER, Device, RoadItem
 from .places import (
     PLACE,
     choose_place,
@@ -109,8 +110,26 @@ def index(request):
         "help_url": help.url("apparaten"),
         # The sample data never leaves this computer: no copy then.
         "sample_data": sample_data_in_use(),
+        "waiting": waiting_rows(),
+        # Off, but a letter was ever given out: its page still reads in a
+        # file it kept (product-owner agent 2026-12-01, eis 8).
+        "former": [] if state.is_on else Device.objects.exclude(letter=MAIN_LETTER),
     }
     return render(request, "devices/index.html", context)
+
+
+def waiting_rows() -> list[dict]:
+    """Niet overgenomen (O08): what waits, with its device and reason."""
+    names = dict(Device.objects.values_list("letter", "name"))
+    return [
+        {
+            "row": row,
+            "device": names.get(row.letter, row.letter),
+            "sentence": intake.reason_sentence(row),
+            "newer": row.reason == intake.NEWER,
+        }
+        for row in intake.waiting()
+    ]
 
 
 @_main_only
@@ -337,7 +356,99 @@ def device(request, letter):
     return render(
         request,
         "devices/device.html",
-        {"viewer": viewer, "seen": sync.last_seen(viewer.letter), "error": error},
+        {
+            "viewer": viewer,
+            "seen": sync.last_seen(viewer.letter),
+            "error": error,
+            "taken": intake.taken_this_week(viewer.letter),
+        },
+    )
+
+
+@_main_only
+@require_POST
+def read_file(request, letter):
+    """Bestand inlezen (H15): the file a viewer kept when it couldn't reach
+    the cloud (K08b), taken over like everything from the road."""
+    viewer = get_object_or_404(Device.objects.exclude(letter=MAIN_LETTER), letter=letter)
+    back = redirect("devices:device", letter=viewer.letter)
+    upload = request.FILES.get("bestand")
+    if upload is None:
+        messages.error(request, _("Kies eerst het bestand van je meekijker."))
+        return back
+    key = device_state.load().identity
+    unreadable = _(
+        "Huismus kan dit bestand niet lezen. Kies het bestand dat je meekijker bewaarde."
+    )
+    if upload.size > items.MAX_BUNDLE or not key:
+        messages.error(request, unreadable)
+        return back
+    try:
+        count = intake.take_in_bundle(key, upload.read(), viewer.letter)
+    except items.ItemError as error:
+        if "niet van" in str(error):
+            messages.error(request, _("Dit bestand is van een ander apparaat."))
+        else:
+            messages.error(request, unreadable)
+        return back
+    if count:
+        messages.success(
+            request,
+            ngettext("%(n)s ding ingelezen.", "%(n)s dingen ingelezen.", count) % {"n": count},
+        )
+    else:
+        messages.info(request, _("Alles uit dit bestand had Huismus al."))
+    return back
+
+
+@_main_only
+def take_over(request, item_id):
+    """Overnemen (O08): the ordinary expense form with what was typed on the
+    road, its receipt already attached. Saving takes it over."""
+    from huismus.expenses import views as expense_views
+    from huismus.reports import filing
+
+    row = get_object_or_404(RoadItem, item_id=item_id, state=RoadItem.WAITING)
+    if row.reason == intake.NEWER:
+        return redirect("devices:index")
+    if request.method == "POST":
+        form, formset = intake.bound_forms(request.POST)
+    else:
+        data, _gone = intake.form_data(row.data)
+        form, formset = intake.bound_forms(data)
+    valid = request.method == "POST" and expense_views.all_valid(form, formset)
+    closed = valid and filing.needs_confirmation(
+        filing.NOTHING,
+        (form.cleaned_data["date"], formset.counted()),
+        confirmed="toch_opslaan" in request.POST,
+    )
+    if valid and not closed:
+        files = []
+        if row.file:
+            with row.file.open("rb") as file:
+                files = [(row.file.name.rsplit("/", 1)[-1], file.read())]
+        expense = intake.save(form, formset, str(row.item_id), files)
+        intake.take_over(row, expense)
+        messages.success(request, _("Uitgave overgenomen."))
+        return redirect("expenses:edit", pk=expense.pk)
+    names = dict(Device.objects.values_list("letter", "name"))
+    return render(
+        request,
+        "expenses/form.html",
+        {
+            "form": form,
+            "formset": formset,
+            "expense": None,
+            "new_receipt_form": None,
+            "filing_warning": bool(closed),
+            "filing_name": (
+                filing.filing_name(closed, today=timezone.localdate()) if closed else ""
+            ),
+            "road_item": row,
+            "road_device": names.get(row.letter, row.letter),
+            "road_sentence": intake.reason_sentence(row),
+            "road_receipt": row.file.name.rsplit("/", 1)[-1] if row.file else "",
+        },
     )
 
 

@@ -1,0 +1,301 @@
+# SPDX-FileCopyrightText: 2026 Huismus contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""The outbox of a viewer (issue #74, step 5; design O01 to O05, K08b).
+
+What you add on a viewer is saved here as usual, and kept as an item
+(devices.items) in DATA_DIR/devices-onderweg/: this installation's own,
+never in a copy or a backup (core.backup leaves out names starting with
+"devices"). From there it goes to the store, one file per item, as soon
+as the cloud can be reached.
+
+The viewer's database is replaced by every copy of the main device
+(devices.apply). After that, after_copy() looks in the copy what became of
+each item (devices.models.RoadItem): taken over, and it goes, also from
+the store; or not yet, and it is put back in the database, so the lists
+keep showing it, with its state:
+
+- NOT_IN_CLOUD: "Nog niet in je cloud" (only on this device: lost with it)
+- NOT_ON_MAIN:  "Nog niet op je hoofdapparaat" (safe in the cloud)
+- WAITING:      "Je hoofdapparaat kon dit niet overnemen. Bekijk het daar."
+"""
+
+import json
+import logging
+import threading
+import uuid
+from pathlib import Path
+
+from django.conf import settings
+from django.db import transaction
+
+from huismus.core.private_files import write_owner_only
+
+from . import identity, items
+from .store import Taken
+
+logger = logging.getLogger("huismus.devices")
+
+FOLDER_NAME = "devices-onderweg"
+UPLOADED = ".in-cloud"
+NOT_IN_CLOUD, NOT_ON_MAIN, WAITING = "not_in_cloud", "not_on_main", "waiting"
+
+_lock = threading.Lock()
+
+
+def folder() -> Path:
+    return Path(settings.DATA_DIR) / FOLDER_NAME
+
+
+def _item_path(seq: int, item_id: str) -> Path:
+    return folder() / f"{seq:06d}-{item_id}.json"
+
+
+def _read_json(path: Path, default):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (FileNotFoundError, ValueError):
+        return default
+
+
+def _write_json(path: Path, value) -> None:
+    folder().mkdir(exist_ok=True)
+    write_owner_only(path, json.dumps(value))
+
+
+def _next_seq() -> int:
+    """Counts up for good: a number is never used twice, also not after
+    its item went."""
+    counter = folder() / "volgnummer"
+    last = _read_json(counter, 0)
+    seq = (last if isinstance(last, int) else 0) + 1
+    _write_json(counter, seq)
+    return seq
+
+
+def entries() -> list[dict]:
+    """The items on this device, oldest first: {seq, id, path, in_cloud}."""
+    found = []
+    if not folder().is_dir():
+        return found
+    for path in sorted(folder().glob("*.json")):
+        name = items.parse_name(path.stem + ".age")
+        if name is None:
+            continue
+        found.append(
+            {
+                "seq": name.seq,
+                "id": name.item_id,
+                "path": path,
+                "in_cloud": path.with_suffix(UPLOADED).exists(),
+            }
+        )
+    return found
+
+
+def load(entry: dict) -> dict:
+    return items.decode(entry["path"].read_bytes())
+
+
+def known_categories() -> set[str]:
+    """The category names in the last copy, lowercase (devices.items)."""
+    return set(_read_json(folder() / "categorieen.json", []))
+
+
+def add_expense(expense) -> dict:
+    """An expense just saved on this viewer becomes an item. Its id goes on
+    the expense, so the lists show its state."""
+    files = []
+    for attachment in expense.attachments.all():
+        with attachment.file.open("rb") as file:
+            files.append((attachment.filename, file.read()))
+    with _lock:
+        seq = _next_seq()
+        item_id = str(uuid.uuid4())
+        item = items.expense_item(
+            expense,
+            letter=identity.this_device_letter(),
+            seq=seq,
+            item_id=item_id,
+            files=files,
+            known_categories=known_categories(),
+        )
+        folder().mkdir(exist_ok=True)
+        write_owner_only(_item_path(seq, item_id), items.encode(item).decode())
+    expense.onderweg_id = uuid.UUID(item_id)
+    expense.save(update_fields=["onderweg_id", "updated_at"])
+    _remember_local([a.file.name for a in expense.attachments.all()])
+    return item
+
+
+def not_in_cloud() -> int:
+    return sum(1 for entry in entries() if not entry["in_cloud"])
+
+
+def upload(store, key: str, letter: str) -> int:
+    """Every item not yet in the store, in order, and the ones taken over
+    out of it. CloudError when the store can't be reached: the rest waits
+    for the next time. Returns how many went up."""
+    gone_file = folder() / "weg.json"
+    for path in _read_json(gone_file, []):
+        store.remove(path)
+    if folder().is_dir():
+        gone_file.unlink(missing_ok=True)
+    sent = 0
+    for entry in entries():
+        if entry["in_cloud"]:
+            continue
+        item = load(entry)
+        name = items.Name(entry["seq"], entry["id"])
+        try:
+            store.put(name.path(letter), items.seal(key, item))
+        except Taken:
+            pass  # sent before, the marker got lost
+        entry["path"].with_suffix(UPLOADED).touch()
+        sent += 1
+    return sent
+
+
+def states() -> dict[str, str]:
+    """Item id -> its state, for the lists (O04, O05)."""
+    from .models import RoadItem
+
+    found = {
+        entry["id"]: (NOT_ON_MAIN if entry["in_cloud"] else NOT_IN_CLOUD) for entry in entries()
+    }
+    if found:
+        letter = identity.this_device_letter()
+        for item_id in RoadItem.objects.filter(
+            letter=letter, state=RoadItem.WAITING, item_id__in=list(found)
+        ).values_list("item_id", flat=True):
+            found[str(item_id)] = WAITING
+    return found
+
+
+def after_copy() -> None:
+    """A new copy is in place: forget what the main device took over, put
+    the rest back in the database (devices.apply calls this)."""
+    from huismus.expenses.models import ExpenseCategory
+
+    from .models import RoadItem
+
+    folder().mkdir(exist_ok=True)
+    _write_json(
+        folder() / "categorieen.json",
+        [name.lower() for name in ExpenseCategory.objects.values_list("name", flat=True)],
+    )
+    letter = identity.this_device_letter()
+    current = entries()
+    taken = {
+        str(item_id)
+        for item_id in RoadItem.objects.filter(
+            letter=letter, state=RoadItem.TAKEN, item_id__in=[entry["id"] for entry in current]
+        ).values_list("item_id", flat=True)
+    }
+    gone = _read_json(folder() / "weg.json", [])
+    _forget_local_files()
+    for entry in current:
+        if entry["id"] in taken:
+            gone.append(items.Name(entry["seq"], entry["id"]).path(letter))
+            entry["path"].unlink(missing_ok=True)
+            entry["path"].with_suffix(UPLOADED).unlink(missing_ok=True)
+            continue
+        try:
+            replay(load(entry))
+        except Exception:
+            logger.exception("Item %s terugzetten mislukt", entry["id"])
+    if gone:
+        _write_json(folder() / "weg.json", gone)
+
+
+def replay(item: dict) -> None:
+    """An item back in the database of this viewer, to be seen. Not through
+    the form: it was checked when it was saved here, and only the main
+    device decides whether it fits."""
+    from huismus.expenses.lines import ExpenseLineInput, create_expense
+    from huismus.expenses.models import Expense, ExpenseCategory
+
+    from .intake import attach
+
+    if Expense.objects.filter(onderweg_id=item["id"]).exists():
+        return
+    expense = item.get(items.EXPENSE) or {}
+    lines = []
+    for line in expense.get("lines") or []:
+        name = str(line.get("category") or "")
+        category = None
+        if name:
+            category = ExpenseCategory.objects.filter(name__iexact=name).first()
+            if category is None and line.get("new_category"):
+                category = ExpenseCategory.at_the_bottom(name)
+        lines.append(
+            ExpenseLineInput(
+                description=str(line.get("description", "")),
+                amount_cents=int(line.get("amount_cents") or 0),
+                vat_info_cents=line.get("vat_info_cents"),
+                category=category,
+                vat_rate=str(line.get("vat_rate") or ""),
+            )
+        )
+    with transaction.atomic():
+        saved = create_expense(
+            lines,
+            date=expense.get("date"),
+            supplier=str(expense.get("supplier", "")),
+            description=str(expense.get("description", "")),
+            paid_privately=bool(expense.get("paid_privately")),
+            onderweg_id=uuid.UUID(item["id"]),
+        )
+        attach(saved, items.files_of(item))
+    _remember_local([a.file.name for a in saved.attachments.all()])
+
+
+# The receipts of items put back in the database: the next copy has no
+# row for them, so after_copy() removes them before putting the items back
+# again. Never a file a row of the copy uses (the main device may have
+# taken the item over with the same name and content).
+LOCAL_FILES = "lokaal.json"
+
+
+def _remember_local(names: list[str]) -> None:
+    known = _read_json(folder() / LOCAL_FILES, [])
+    _write_json(folder() / LOCAL_FILES, sorted(set(known) | set(names)))
+
+
+def _forget_local_files() -> None:
+    from huismus.core.models import Attachment
+
+    data_dir = Path(settings.DATA_DIR).resolve()
+    for name in _read_json(folder() / LOCAL_FILES, []):
+        if Attachment.objects.filter(file=name).exists():
+            continue
+        path = (data_dir / name).resolve()
+        if data_dir in path.parents:
+            path.unlink(missing_ok=True)
+    _write_json(folder() / LOCAL_FILES, [])
+
+
+def bundle(key: str) -> bytes:
+    """K08b: every item not in the cloud, as one file."""
+    pending = [load(entry) for entry in entries() if not entry["in_cloud"]]
+    return items.bundle(key, identity.this_device_letter(), pending)
+
+
+def mark_kept() -> None:
+    """After Bewaren als bestand (K08b): these items are in the file the user
+    takes to the main device. Opnieuw koppelen may empty this device then
+    (product-owner agent 2026-12-02, 8)."""
+    ids = [entry["id"] for entry in entries() if not entry["in_cloud"]]
+    _write_json(folder() / "bewaard.json", ids)
+
+
+def may_empty() -> bool:
+    """Nothing would be lost: every item is in the cloud or in a kept file."""
+    kept = set(_read_json(folder() / "bewaard.json", []))
+    return all(entry["in_cloud"] or entry["id"] in kept for entry in entries())
+
+
+def clear() -> None:
+    """Opnieuw koppelen: only once nothing waits to go to the cloud."""
+    import shutil
+
+    shutil.rmtree(folder(), ignore_errors=True)
