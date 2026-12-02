@@ -1375,7 +1375,7 @@ form > div > .settings-section .card-head { border-bottom: 0; padding-bottom: 0;
 .settings-icon, .settings-chevron { color: var(--text-muted); flex: none; }
 .settings-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .settings-title { font-weight: var(--fw-semibold); }
-.settings-line { font-size: var(--fs-sm); color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.settings-line { font-size: var(--fs-sm); color: var(--text-muted); overflow-wrap: break-word; }  /* breekt af, nooit afgekapt (verify-e2e #74, 390 px) */
 .state { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--text); white-space: nowrap; }
 .state-on, .state-attention { color: var(--text); }
 .state-off, .state-wait { color: var(--text-muted); }
@@ -1716,6 +1716,6 @@ th.r .th-sort { flex-direction: row-reverse; }
 .how-list li { display: flex; gap: var(--s-3); align-items: flex-start; }
 .how-list .dot { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary-ink); font-size: var(--fs-xs); font-weight: var(--fw-semibold); }
 /* Koppelen als meekijker en "ontkoppeld" (K01, K02, K04, K08): één pagina zonder menu. */
-.standalone { min-height: 100dvh; padding: var(--s-6) var(--s-4); background: var(--bg); }
-/* Een regel onder een apparaat breekt af in plaats van af te kappen (390 px, verify-e2e #74). */
-.settings-line.wraps { white-space: normal; overflow: visible; text-overflow: clip; }
+.standalone { min-height: 100dvh; padding: var(--s-3); background: var(--bg); }
+.standalone > .main { margin: 0; min-height: calc(100dvh - 2 * var(--s-3)); }
+@media (max-width: 760px) { .standalone { padding: 0; } .standalone > .main { padding-top: 0; } }

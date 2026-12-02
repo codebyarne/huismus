@@ -367,6 +367,14 @@ INVISIBLE_FIELDS = """() => [...document.querySelectorAll(
     .map(el => el.name || el.outerHTML.slice(0, 60))"""
 
 
+# The line under a row of Instellingen or Apparaten breaks onto a next line,
+# never ends in "…": "1 meekijker · kopie bijgewerkt o…" at 390 px
+# (verify-e2e, issue #74). Any such line whose text is wider than its box.
+CUT_OFF_LINES = """() => [...document.querySelectorAll('.settings-line, .settings-title')]
+    .filter(el => el.checkVisibility() && el.scrollWidth > el.clientWidth + 1)
+    .map(el => el.innerText.trim().slice(0, 40))"""
+
+
 # A tab row that scrolls sideways with a hidden scrollbar cuts the last tab
 # off ("Cr…" on Facturen at a medium width) without anything showing that
 # there is more: nothing scrolls the page, so the check on that sees nothing
@@ -538,6 +546,9 @@ def _problems_on(page, path, language, dutch, data):
         problems.append(
             f"leeg veld zonder rand, achtergrond of placeholder: {sorted(set(invisible))}"
         )
+    cut_off_lines = page.evaluate(CUT_OFF_LINES)
+    if cut_off_lines:
+        problems.append(f"regel afgekapt: {sorted(set(cut_off_lines))[:5]}")
     cut_off_tabs = page.evaluate(CUT_OFF_TABS)
     if cut_off_tabs:
         problems.append(f"tab afgeknipt: {sorted(set(cut_off_tabs))}")

@@ -5,9 +5,11 @@
 <body hx-boost="true" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
 {% include "icons.svg" %}
 <div class="standalone">
-    <main class="content content-narrow main-content">
-        {% block content %}{% endblock %}
-    </main>
+    <div class="main">
+        <main class="content content-narrow main-content">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
 </div>
 {% include "core/_toasts.html" %}
 </body>
