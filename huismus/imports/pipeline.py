@@ -17,8 +17,9 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_noop, ngettext
 
 from huismus.business.models import Settings
+from huismus.imports.own_format import pipeline as own_format
+from huismus.imports.own_format.tables import is_complete
 
-from . import csv_pipeline
 from .columns import COLUMNS, check_columns
 from .commit import (
     ensure_main_device,
@@ -29,7 +30,6 @@ from .commit import (
 )
 from .contacts import parse_contacts
 from .counting import section
-from .csv_tables import is_complete
 from .detect import FileKind, detect_workbook, unknown_sheets
 from .expenses import parse_expenses, receipts_by_external_id
 from .invoices import parse_sales_invoices, pdfs_by_external_id
@@ -94,7 +94,7 @@ SettingsValues = dict[str, object] | Literal["proposed"] | None
 
 def run_import(source: Path, *, commit: bool, settings_values: SettingsValues = None) -> ImportRun:
     """An import of whatever `source` holds: a Moneybird export, or files in
-    Huismus's own format (imports.csv_pipeline), told apart by what is in
+    Huismus's own format (imports.own_format.pipeline), told apart by what is in
     them. `settings_values` only counts for Moneybird: see _run_import()."""
     return run_import_of(read_exports(source), commit=commit, settings_values=settings_values)
 
@@ -103,8 +103,8 @@ def run_import_of(
     exports: list[Export], *, commit: bool, settings_values: SettingsValues = None
 ) -> ImportRun:
     """run_import() for exports that were read already."""
-    if source_of(exports) == csv_pipeline.SOURCE:
-        return csv_pipeline.run_csv_import(exports, commit=commit)
+    if source_of(exports) == own_format.SOURCE:
+        return own_format.run_csv_import(exports, commit=commit)
     return _run_import(exports, commit=commit, settings_values=settings_values)
 
 
@@ -126,7 +126,7 @@ def source_of(exports: list[Export]) -> str:
     )
     if not moneybird:
         # No sheet of Moneybird among the files, but CSV files: our format.
-        return csv_pipeline.SOURCE if csvs else SOURCE
+        return own_format.SOURCE if csvs else SOURCE
     if any(is_complete(name, content) for name, content in csvs):
         raise ImportSourceError(
             _(

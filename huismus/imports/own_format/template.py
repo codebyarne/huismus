@@ -7,7 +7,7 @@ export. The columns come from export.csv_format and the cells are written
 by core.csv_files, so the template is always what the import reads.
 
 The import never takes an example that is still exactly as it is here
-(imports.csv_pipeline): an issued example invoice could not be removed.
+(imports.own_format.pipeline): an issued example invoice could not be removed.
 """
 
 import io

@@ -16,7 +16,7 @@ from huismus.contacts.models import Contact, ContactPerson
 from huismus.documents.models import Document, Payment
 from huismus.expenses.lines import ExpenseLineInput, create_expense
 from huismus.expenses.models import Expense
-from huismus.imports import csv_template
+from huismus.imports.own_format import template
 from huismus.imports.pipeline import run_import
 from huismus.imports.sources import ImportSourceError
 
@@ -66,7 +66,7 @@ def _invoice_files(invoice=INVOICE, line=LINE, **more) -> dict:
 def test_the_template_as_it_is_brings_nothing_in(tmp_path):
     for language in ("nl", "en"):
         with translation.override(language):
-            content = csv_template.template_zip()
+            content = template.template_zip()
         path = tmp_path / f"{language}.zip"
         path.write_bytes(content)
 
@@ -81,7 +81,7 @@ def test_the_template_as_it_is_brings_nothing_in(tmp_path):
 
 def test_the_template_with_your_own_data_comes_in(tmp_path):
     with translation.override("en"):
-        content = csv_template.template_zip()
+        content = template.template_zip()
     files = {}
     with zipfile.ZipFile(io.BytesIO(content)) as archive:
         for name in archive.namelist():

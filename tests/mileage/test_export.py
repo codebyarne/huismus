@@ -13,7 +13,7 @@ import pytest
 from django.utils import translation
 
 from huismus.export import bundle
-from huismus.imports.csv_tables import is_mileage_csv, kind_of
+from huismus.imports.own_format.tables import is_mileage_csv, kind_of
 from huismus.imports.pipeline import run_import
 from huismus.mileage.models import Trip
 from tests.export.test_bundle import _zip

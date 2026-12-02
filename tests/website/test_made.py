@@ -168,7 +168,7 @@ def test_the_import_checks_each_total_and_a_second_import_changes_nothing():
     """ "Huismus rekent van elke factuur het totaal opnieuw uit en
     vergelijkt het […] tot op de cent" and "Lees je dezelfde export twee
     keer in, dan verandert er de tweede keer niets. Ook dat kijkt een test na." """
-    for path in ("huismus/imports/commit.py", "huismus/imports/csv_commit.py"):
+    for path in ("huismus/imports/commit.py", "huismus/imports/own_format/commit.py"):
         assert "parsed.stated_total_cents" in _text(path), path
     assert "recomputed = compute_totals(parsed.lines)" in _text("huismus/imports/commit.py")
     assert "def test_importing_several_exports_twice_changes_nothing(" in _text(

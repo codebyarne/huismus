@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Turns the tables of Huismus's own CSV format (imports.csv_tables) into
+"""Turns the tables of Huismus's own CSV format (imports.own_format.tables) into
 plain dataclasses: customers, documents with their lines, and expenses
-with theirs (SPEC.md M22). Nothing is saved here (imports.csv_commit).
+with theirs (SPEC.md M22). Nothing is saved here (imports.own_format.commit).
 
 A credit note is negative in the files (SPEC.md M19) and positive here, as
 Huismus stores it. Words such as "factuur", "ja" and "verzonden" are read
@@ -35,7 +35,7 @@ from huismus.export.csv_format import (
     normalised,
 )
 
-from .csv_tables import Row, Table
+from .tables import Row, Table
 
 SOURCE = "csv"
 

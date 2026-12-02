@@ -110,11 +110,11 @@ def test_the_instructions_name_the_files_of_the_template(language):
     doesn't have would be a file Huismus never reads."""
     from django.utils import translation
 
-    from huismus.imports import csv_template
+    from huismus.imports.own_format import template
 
     with translation.override(language):
-        template_files = {name + ".csv" for name, _header, _rows in csv_template._files()}
-        readme = csv_template.readme_name()
+        template_files = {name + ".csv" for name, _header, _rows in template._files()}
+        readme = template.readme_name()
     for slug in help.PACKAGES:
         instructions = _instructions(slug, language)
         named = set(re.findall(r"[\w-]+\.csv", instructions))
