@@ -15,9 +15,10 @@ from huismus.core import help
 from huismus.devices.identity import this_device_letter
 from huismus.devices.models import MAIN_LETTER
 from huismus.export.csv_format import LANGUAGES
+from huismus.imports.own_format import template as own_template
+from huismus.imports.own_format.parse import SOURCE as CSV
 
-from . import csv_template, staging
-from .csv_parse import SOURCE as CSV
+from . import staging
 from .forms import (
     PROPOSABLE_FIELDS,
     ImportSettingsForm,
@@ -107,7 +108,7 @@ def _upload_page(request, tab):
 
 @login_required
 def template(request):
-    """The template of Huismus's own format (imports.csv_template). Small
+    """The template of Huismus's own format (imports.own_format.template). Small
     and made at once: a plain download. In the language of the page it was
     asked from, which the link carries (?taal=): Safari fetches a download
     apart from the page, and then the request's own language can be
@@ -116,8 +117,8 @@ def template(request):
     if language not in LANGUAGES:
         language = get_language()
     with translation.override(language):
-        response = HttpResponse(csv_template.template_zip(), content_type="application/zip")
-        response["Content-Disposition"] = f'attachment; filename="{csv_template.filename()}"'
+        response = HttpResponse(own_template.template_zip(), content_type="application/zip")
+        response["Content-Disposition"] = f'attachment; filename="{own_template.filename()}"'
     return response
 
 

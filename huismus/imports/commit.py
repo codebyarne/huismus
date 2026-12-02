@@ -107,7 +107,7 @@ def _mismatch_text(document_label, number, mismatches) -> str:
 def total_differences(parsed, totals: Totals) -> list[tuple[str, int, int]]:
     """(label, stated, computed) for each of subtotal, VAT and total that
     the export states otherwise than its lines add up to: every total is
-    checked to the cent (CLAUDE.md rule 6). Shared with imports.csv_commit."""
+    checked to the cent (CLAUDE.md rule 6). Shared with imports.own_format.commit."""
     return [
         (label, stated, computed)
         for label, stated, computed in (
@@ -141,7 +141,7 @@ def create_lines(document: Document, lines) -> None:
     """The lines as the export has them, in its order, each with its line
     total from documents.totals (invariant 3). A line of Huismus's own
     format may be reverse charged; Moneybird's never says so. Shared with
-    imports.csv_commit."""
+    imports.own_format.commit."""
     for position, line in enumerate(lines):
         DocumentLine.objects.create(
             document=document,

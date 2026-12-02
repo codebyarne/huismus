@@ -39,7 +39,7 @@ _THOUSANDS_AMOUNT = re.compile(r"-?[1-9]\d{0,2}(\.\d{3})+")
 
 def amount_with_decimal_point(text: str) -> str | None:
     """`text` as "1234.56", or None when it is none of the amounts above.
-    Also for the import of Huismus's own CSV format (imports.csv_tables),
+    Also for the import of Huismus's own CSV format (imports.own_format.tables),
     so a file takes the same amounts as a field."""
     if _DUTCH_AMOUNT.fullmatch(text):
         return text.replace(".", "").replace(",", ".")

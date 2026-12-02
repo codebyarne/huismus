@@ -23,11 +23,15 @@ from django.utils.translation import ngettext
 from huismus.business.models import Settings
 from huismus.export.bundle import pdf_folder
 from huismus.export.csv_format import LANGUAGES, normalised
+from huismus.imports.commit import ensure_main_device
+from huismus.imports.counting import section
+from huismus.imports.expenses import RECEIPT_SUFFIXES
+from huismus.imports.models import ImportRun
+from huismus.imports.runs import finish_run
+from huismus.imports.sources import Export, ImportSourceError, files_in_upload
 
-from . import csv_template
-from .commit import ensure_main_device
-from .counting import section
-from .csv_commit import (
+from . import template
+from .commit import (
     ContactReport,
     import_contact_persons,
     import_contacts,
@@ -35,7 +39,7 @@ from .csv_commit import (
     import_expenses,
     pdf_key,
 )
-from .csv_parse import (
+from .parse import (
     SOURCE,
     lines_by_document,
     orphan_lines,
@@ -45,7 +49,7 @@ from .csv_parse import (
     parse_invoices,
     parse_quotes,
 )
-from .csv_tables import (
+from .tables import (
     CsvKind,
     Table,
     is_hours_csv,
@@ -54,10 +58,6 @@ from .csv_tables import (
     is_vat_filings_csv,
     read_table,
 )
-from .expenses import RECEIPT_SUFFIXES
-from .models import ImportRun
-from .runs import finish_run
-from .sources import Export, ImportSourceError, files_in_upload
 
 # How many file names one note lists before it says how many more there are.
 MAX_NAMED_FILES = 10
@@ -106,7 +106,7 @@ def _readme_names() -> set[str]:
     names = set()
     for language in LANGUAGES:
         with translation.override(language):
-            names.add(normalised(csv_template.readme_name()))
+            names.add(normalised(template.readme_name()))
     return names
 
 
@@ -238,7 +238,7 @@ def _examples() -> ParsedCsv:
     examples = ParsedCsv()
     for language in LANGUAGES:
         with translation.override(language):
-            content = csv_template.template_zip()
+            content = template.template_zip()
         _parse_export(_archive(content), examples)
     return examples
 
