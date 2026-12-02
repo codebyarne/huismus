@@ -195,7 +195,7 @@ def test_a_viewer_claims_the_letter_with_both_codes(written):
     linked = pairing.claim(written, pairing.grouped(code).lower(), RECOVERY_CODE, "iPad")
 
     assert linked.letter == "B"
-    device = pairing.accept_claim(written)
+    device = pairing.settle_claim(written)
     assert (device.letter, device.name) == ("B", "iPad")
     assert pairing.pending() is None
 

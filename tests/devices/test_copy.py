@@ -3,6 +3,7 @@
 """The copy for the other devices (issue #74, step 4; huismus/devices/copy.py):
 written by the main device, read by a viewer, never changed in the store."""
 
+import dataclasses
 import gzip
 import json
 import sqlite3
@@ -103,7 +104,7 @@ def test_the_mail_password_goes_along_in_the_manifest_only(store, quick_code):
     manifest = _write(store).manifest
 
     assert manifest.mail_password == "mail-wachtwoord-123"
-    database = store.get(copy.copy_name(1, "db"))
+    database = store.get(copy.copy_name(1, "db"), 1 << 30)
     assert b"mail-wachtwoord-123" not in database
 
 
@@ -128,7 +129,7 @@ def test_everything_in_the_store_is_encrypted_with_age(store, receipt):
 
     for folder in ("kopie", "bestanden"):
         for name in store.names(folder):
-            data = store.get(f"{folder}/{name}")
+            data = store.get(f"{folder}/{name}", 1 << 30)
             assert data.startswith(b"age-encryption.org/v1")  # the open format
             assert b"Zwaluw" not in data and b"een bonnetje" not in data
     # The manifest opens with the recovery code, and with no other.
@@ -173,11 +174,11 @@ def test_a_folder_never_replaces_a_file_unasked(store):
 
     with pytest.raises(Taken):
         store.put("kopie/x.age", b"twee")
-    assert store.get("kopie/x.age") == b"een"
+    assert store.get("kopie/x.age", 1 << 30) == b"een"
     store.put("kopie/x.age", b"twee", replace=True)
-    assert store.get("kopie/x.age") == b"twee"
+    assert store.get("kopie/x.age", 1 << 30) == b"twee"
     with pytest.raises(Missing):
-        store.get("kopie/y.age")
+        store.get("kopie/y.age", 1 << 30)
 
 
 def test_a_new_copy_only_sends_new_files(store, receipt, quick_code):
@@ -254,7 +255,7 @@ def test_the_copy_goes_through_the_link_of_back_ups(service, request, data_dir, 
     with pytest.raises(Taken):
         store.put("kopie/000001.db.age", b"anders")
     with pytest.raises(Missing):
-        store.get("kopie/000009.db.age")
+        store.get("kopie/000009.db.age", 1 << 30)
     assert store.names("bestaat-niet") == []
 
 
@@ -289,3 +290,66 @@ def test_a_path_outside_the_administration_is_refused(store, quick_code, tmp_pat
     with pytest.raises(copy.CopyError):
         copy.fetch(store, manifest, tmp_path / "binnen", have={})
     assert not (Path(tmp_path) / "buiten.txt").exists()
+
+
+# -- The copy is a whole backup (besluit 3b; product-owner agent 2026-12-02, 1a) --
+
+
+@pytest.mark.django_db(transaction=True)
+def test_the_copy_restores_through_the_ordinary_restore_with_only_the_recovery_code(
+    store, receipt, quick_code, tmp_path, data_dir
+):
+    from huismus.core import auto_backups
+    from huismus.devices.apply import database_path
+
+    get_user_model().objects.create_user("sanne", password="geheim-wachtwoord-1")
+    Contact.objects.create(company_name="Café De Zwaluw")
+    smtp.set_password("mail-wachtwoord-123")
+    _write(store)
+    receipt.unlink()
+    smtp.set_password("")
+
+    manifest = copy.newest(store, RECOVERY_CODE)
+    archive = copy.to_backup(store, manifest, tmp_path / "kopie.tar.gz")
+    auto_backups.restore(archive)
+
+    connection = sqlite3.connect(database_path())
+    names = connection.execute("SELECT company_name FROM contacts_contact").fetchall()
+    users = connection.execute("SELECT username FROM auth_user").fetchall()
+    connection.close()
+    assert names == [("Café De Zwaluw",)]
+    assert users == [("sanne",)]  # this computer's own account, to sign in
+    assert receipt.exists()
+
+
+def test_a_path_of_this_installation_in_the_manifest_is_refused(store, quick_code):
+    from django.db import connections
+
+    database = Path(connections["default"].settings_dict["NAME"]).name
+    manifest = _write(store).manifest
+    for path in ("mcp-key", "secret-key", "cloud-backup-code", database, "devices.json"):
+        manifest.files = {path: "0" * 64}
+        text = json.dumps(dataclasses.asdict(manifest)).encode()
+        sealed = cloud_backups.encrypt(text, RECOVERY_CODE)
+        store.put(copy.copy_name(1, "manifest"), sealed, replace=True)
+        with pytest.raises(copy.CopyError):
+            copy.newest(store, RECOVERY_CODE)
+
+
+def test_a_recovery_code_file_asking_too_much_work_is_refused_before_scrypt():
+    data = b"age-encryption.org/v1\n-> scrypt c2FsdHNhbHRzYWx0c2FsdA 30\nabc\n--- x\n"
+
+    with pytest.raises(cloud_backups.CodeError):
+        cloud_backups.decrypt(data, RECOVERY_CODE)
+
+
+def test_nothing_is_read_in_whole_without_a_bound(store, quick_code, tmp_path):
+    manifest = _write(store).manifest
+    (store.root / "kopie" / "000001.manifest.age").write_bytes(b"x" * (copy.MAX_MANIFEST + 1))
+
+    with pytest.raises(copy.TooBig):
+        copy.newest(store, RECOVERY_CODE)
+
+    manifest.db_size = 10  # a database that unpacks to more than it says
+    with pytest.raises(copy.CopyError):
+        copy.fetch(store, manifest, tmp_path / "binnen", have={})

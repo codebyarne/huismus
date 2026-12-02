@@ -19,7 +19,7 @@ from django.utils.translation import gettext_lazy as _
 from huismus.business.models import Settings
 
 from .models import Document
-from .numbering import NumberingError, number_for
+from .numbering import NumberingError, check_may_issue, number_for
 from .snapshots import business_snapshot, contact_snapshot
 from .totals import compute_totals
 from .vat import allowed_rates, lines_have_reverse_charge, reverse_charge_allowed
@@ -107,6 +107,12 @@ def issue(document: Document) -> Document:
         # sequence/format (see huismus/documents/models.py's SEQUENCE_KIND_CHOICES
         # comment). Quote numbering is M4's concern (quotes use "sent",
         # never "issued", so they never reach this function at all).
+        # Also for a reopened document that keeps its number: a main device
+        # that stopped, or a viewer, issues nothing (issue #74).
+        try:
+            check_may_issue()
+        except NumberingError as exc:
+            raise IssueError(str(exc)) from exc
         if not document.number:
             try:
                 document.number = number_for(

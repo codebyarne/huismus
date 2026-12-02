@@ -15,7 +15,7 @@ from django.shortcuts import redirect, render
 
 from . import identity
 from . import state as device_state
-from .viewer_routes import OWN, READ, WHILE_LINKING, route_name
+from .viewer_routes import OWN, READ, WHEN_UNLINKED, WHILE_LINKING, route_name
 
 SAFE_METHODS = ("GET", "HEAD", "OPTIONS")
 
@@ -31,10 +31,14 @@ class ViewerMiddleware:
         if not identity.is_viewer():
             return None
         name = route_name(request.resolver_match)
-        state = device_state.load()
-        if state.unlinked and name not in WHILE_LINKING:
-            return redirect("devices:unlinked")
-        if not state.first_done and not state.unlinked and name not in WHILE_LINKING:
+        try:
+            state = device_state.load()
+        except device_state.DeviceStateError:
+            # Unreadable: read nothing, change nothing (logged there).
+            return None if name in WHILE_LINKING else refused(request, device_state.State())
+        if state.unlinked:
+            return None if name in WHEN_UNLINKED else redirect("devices:unlinked")
+        if not state.first_done and name not in WHILE_LINKING:
             return redirect("devices:pair_fetch")
         if name in OWN:
             return None

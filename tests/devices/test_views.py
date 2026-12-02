@@ -253,3 +253,37 @@ def test_a_viewers_page_renames_and_unlinks(on, client_in):
 
 def test_the_main_device_has_no_page_for_itself_as_a_viewer(on, client_in):
     assert client_in.get(reverse("devices:device", args=["A"])).status_code == 404
+
+
+# -- Terugzetten with a newer copy in the cloud (besluit 3b) ----------------------
+
+
+@pytest.mark.django_db(transaction=True)
+def test_restoring_an_older_backup_restores_the_newer_copy_instead(client_in, cloud, with_code):
+    import sqlite3
+
+    from huismus.contacts.models import Contact
+    from huismus.core import auto_backups
+    from huismus.devices.apply import database_path
+
+    folder = cloud.parent / "back-ups"
+    folder.mkdir()
+    auto_backups.choose_folder(folder)
+    old = auto_backups.make_backup()
+    Contact.objects.create(company_name="Na de back-up BV")
+    sync.turn_on(FOLDER, str(cloud))
+    sync.main_round(force=True)
+
+    page = client_in.post(reverse("business:backups_restore"), {"archive": old.name})
+    text = page.content.decode()
+    assert "nieuwer dan deze back-up" in text and 'name="kopie" value="1"' in text
+
+    client_in.post(
+        reverse("business:backups_restore"),
+        {"archive": old.name, "step": "confirm", "kopie": "1"},
+    )
+
+    connection = sqlite3.connect(database_path())
+    names = connection.execute("SELECT company_name FROM contacts_contact").fetchall()
+    connection.close()
+    assert names == [("Na de back-up BV",)]

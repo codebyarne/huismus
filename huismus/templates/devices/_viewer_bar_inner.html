@@ -1,6 +1,6 @@
 {% load i18n %}
-<div class="hint-banner{% if viewer_bar.kind == 'newer' %} is-warn{% endif %}" id="stand" role="status" style="margin-bottom:var(--s-4)">
+<div class="hint-banner{% if viewer_bar.kind == 'newer' %} is-warn{% elif viewer_bar.kind == 'refused' %} is-bad{% endif %}" style="flex-wrap:wrap" id="stand" role="status" style="margin-bottom:var(--s-4)">
     <svg class="i" aria-hidden="true"><use href="#{% if viewer_bar.kind == 'offline' %}wifi-off{% elif viewer_bar.kind == 'newer' %}alert{% else %}refresh{% endif %}"></use></svg>
-    <span>{% if viewer_bar.at %}<strong>{% blocktranslate %}Stand van {{ stand }}.{% endblocktranslate %}</strong> {% endif %}{% if viewer_bar.kind == "offline" %}{% translate "Je bent offline; wat je toevoegt, gaat later mee." %}{% elif viewer_bar.kind == "newer" %}{% translate "Werk Huismus bij om de nieuwste stand te zien." %}{% else %}{% translate "Je kijkt mee met je hoofdapparaat." %}{% endif %}</span>
-    {% if viewer_bar.kind == "newer" %}<span class="spacer"></span><a href="{% url 'business:updates' %}">{% translate "Bijwerken" %} →</a>{% endif %}
+    <span>{% if viewer_bar.at %}<strong>{% blocktranslate %}Stand van {{ stand }}.{% endblocktranslate %}</strong> {% endif %}{% if viewer_bar.kind == "offline" %}{% comment %}Step 5 (adding on the road) puts back: "Je bent offline; wat je toevoegt, gaat later mee."{% endcomment %}{% translate "Je bent offline." %}{% elif viewer_bar.kind == "newer" %}{% translate "Werk Huismus bij om de nieuwste stand te zien." %}{% elif viewer_bar.kind == "refused" %}{{ viewer_bar.sentence }}{% else %}{% translate "Je kijkt mee met je hoofdapparaat." %}{% endif %}</span>
+    {% if viewer_bar.kind == "newer" %}<span class="spacer"></span><a href="{% url 'business:updates' %}">{% translate "Bijwerken" %} →</a>{% elif viewer_bar.relink %}<span class="spacer"></span><a href="{{ viewer_bar.relink }}">{% translate "Opnieuw koppelen" %} →</a>{% endif %}
 </div>

@@ -7,7 +7,7 @@
 {% block content %}
 <div class="page-head">
     <div class="titles">
-        <a class="small" href="{% url 'business:backups' %}">← {% translate "Back-ups" %}</a>
+        {% if viewer %}{% comment %}A viewer links its cloud again from Instellingen (K10); it has no Back-ups (issue #74).{% endcomment %}<a class="small" href="{% url 'business:overview' %}">← {% translate "Instellingen" %}</a>{% else %}<a class="small" href="{% url 'business:backups' %}">← {% translate "Back-ups" %}</a>{% endif %}
         <h1>{% translate "WebDAV instellen" %}</h1>
         <p class="lede">{% translate "Voor Nextcloud, kDrive, Koofr, Hetzner Storage Box, pCloud en andere opslag met WebDAV. Huismus zet de back-ups in een map Huismus op dit adres." %}</p>
     </div>
@@ -33,7 +33,7 @@
             {% if errors.password %}<p class="error" id="password-fout"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg>{{ errors.password }}</p>{% endif %}
             <span class="help" id="password-uitleg">{% translate "Maak bij je opslagdienst een apart wachtwoord voor Huismus." %}</span>
         </div>
-        <div class="row"><a class="btn btn-ghost" href="{% url 'business:backups' %}">{% translate "Annuleren" %}</a><span class="spacer"></span><button type="submit" class="btn btn-primary"><span class="spinner" aria-hidden="true"></span>{% translate "Opslaan" %}</button></div>
+        <div class="row"><a class="btn btn-ghost" href="{% if viewer %}{% url 'business:overview' %}{% else %}{% url 'business:backups' %}{% endif %}">{% translate "Annuleren" %}</a><span class="spacer"></span><button type="submit" class="btn btn-primary"><span class="spinner" aria-hidden="true"></span>{% translate "Opslaan" %}</button></div>
     </div>
 </form>
 {% endblock %}

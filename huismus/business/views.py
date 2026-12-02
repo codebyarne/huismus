@@ -55,8 +55,8 @@ def _viewer_settings(request):
     from huismus.devices import identity as device_identity
     from huismus.devices import state as device_state
     from huismus.devices.models import Device
+    from huismus.devices.places import place_label, relink_url
     from huismus.devices.viewer_views import default_name
-    from huismus.devices.views import place_label
 
     state = device_state.load()
     letter = device_identity.this_device_letter()
@@ -69,6 +69,7 @@ def _viewer_settings(request):
             "name": device.name if device else default_name(),
             "main_name": state.main_name,
             "place_label": place_label(state.place),
+            "relink_url": relink_url(state.place),
         },
     )
 

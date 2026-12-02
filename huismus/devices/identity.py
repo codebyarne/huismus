@@ -71,8 +71,9 @@ def is_viewer() -> bool:
 
 def become_viewer(letter: str) -> None:
     """After linking (devices.pairing): this installation numbers in its
-    own series from now on, and reads the main device's copy."""
-    write_owner_only(_path(), json.dumps({"letter": letter, "role": "viewer"}))
+    own series from now on, and reads the main device's copy. A letter
+    other than the main device's is what makes a viewer."""
+    write_owner_only(_path(), json.dumps({"letter": letter}))
 
 
 def become_unlinked() -> None:

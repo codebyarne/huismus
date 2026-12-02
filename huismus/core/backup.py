@@ -102,7 +102,7 @@ def _write_archive(archive_path: Path, output_dir: Path, data_dir: Path, db_name
             # written right now.
             if item.resolve() == output_dir.resolve() or item.name == FALLBACK_DIR_NAME:
                 continue
-            if _belongs_to_this_installation(item.name):
+            if belongs_to_this_installation(item.name):
                 continue
             tar.add(item, arcname=item.name)
 
@@ -117,7 +117,7 @@ def administration_files() -> dict[str, Path]:
     for item in sorted(data_dir.iterdir()):
         if item.name == db_name or item.name.startswith(db_name + "-"):
             continue
-        if item.name == FALLBACK_DIR_NAME or _belongs_to_this_installation(item.name):
+        if item.name == FALLBACK_DIR_NAME or belongs_to_this_installation(item.name):
             continue
         # The test database's own file (settings_test) is a database too.
         if item.suffix in (".sqlite3", ".sqlite3-wal", ".sqlite3-shm"):
@@ -133,7 +133,7 @@ def administration_files() -> dict[str, Path]:
     return found
 
 
-def _belongs_to_this_installation(name: str) -> bool:
+def belongs_to_this_installation(name: str) -> bool:
     """Files in DATA_DIR that are this installation's own, not the
     administration's: a backup leaves them out, and a restore never takes
     them from an archive either. Otherwise a crafted "backup" could bring
@@ -231,7 +231,7 @@ def restore_backup(archive_path: Path) -> None:
                 # it: it holds the backup made just before this restore.
                 if item.name == FALLBACK_DIR_NAME:
                     continue
-                if _belongs_to_this_installation(item.name):
+                if belongs_to_this_installation(item.name):
                     continue
                 # DB_NAME_IN_ARCHIVE only ever differs from db_name under
                 # the pytest test runner, which points DATABASES at

@@ -11,13 +11,26 @@
         <p class="lede">{% blocktranslate with main=main_name name=name %}Je hoofdapparaat, {{ main }}, heeft {{ name }} weggehaald. Hij krijgt geen nieuwe kopie meer.{% endblocktranslate %}</p>
     </div>
 </div>
-<div class="hint-banner" id="ontkoppeld" style="margin-bottom:var(--s-4)">
-    <svg class="i" aria-hidden="true"><use href="#check-circle"></use></svg>
-    <span>{% translate "Wat je hier deed, staat in je cloud. Je hoofdapparaat neemt het nog over." %}</span>
-</div>
-<form method="post" action="{% url 'devices:relink' %}" class="row">
-    {% csrf_token %}
+{% comment %}Step 5 puts back K08's line "Wat je hier deed, staat in je cloud. Je hoofdapparaat neemt het nog over." (and K08b): in step 4 a viewer did nothing of its own.{% endcomment %}
+{% comment %}Always a way on (product-owner agent 2026-12-02, 10): link again, or restore a backup and be an installation of its own.{% endcomment %}
+<div class="row" style="flex-wrap:wrap;gap:var(--s-2)">
     <span class="spacer"></span>
-    <button type="submit" class="btn btn-secondary"><span class="spinner" aria-hidden="true"></span>{% translate "Opnieuw koppelen" %}</button>
-</form>
+    <a class="btn btn-secondary" href="{% url 'business:backups_restore' %}">{% translate "Een back-up terugzetten" %}</a>
+    <button type="button" class="btn btn-secondary" command="show-modal" commandfor="opnieuw">{% translate "Opnieuw koppelen" %}</button>
+</div>
+<dialog class="dialog" id="opnieuw" aria-labelledby="opnieuw-titel">
+    <form method="post" action="{% url 'devices:relink' %}">
+        {% csrf_token %}
+        <div class="dialog-body">
+            <span class="dialog-icon"><svg class="i i-lg" aria-hidden="true"><use href="#devices"></use></svg></span>
+            <h2 id="opnieuw-titel">{% translate "Dit apparaat opnieuw koppelen?" %}</h2>
+            <p>{% translate "Huismus haalt de oude kopie hier weg en haalt een nieuwe op." %}</p>
+            <p class="small muted">{% translate "Dit apparaat krijgt dan een nieuwe letter." %}</p>
+        </div>
+        <div class="dialog-foot">
+            <button type="button" class="btn btn-secondary" command="close" commandfor="opnieuw">{% translate "Annuleren" %}</button>
+            <button type="submit" class="btn btn-primary"><span class="spinner" aria-hidden="true"></span>{% translate "Opnieuw koppelen" %}</button>
+        </div>
+    </form>
+</dialog>
 {% endblock %}

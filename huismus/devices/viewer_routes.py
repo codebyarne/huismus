@@ -195,27 +195,23 @@ MAIN_ONLY = frozenset(
     }
 )
 
-# Before the first copy is in (K04), and once unlinked (K08): only these.
-WHILE_LINKING = frozenset(
-    {
-        "login",
-        "logout",
-        "set_language",
-        "/favicon.ico",
-        "media",
-        "pwa_manifest",
-        "pwa_service_worker",
-        "pwa_offline",
-        "help:index",
-        "help:page",
-        "business:updates",
-        "business:updates_check",
-        "business:updates_install",
-        "devices:pair_fetch",
-        "devices:unlinked",
-        "devices:relink",
-    }
-)
+# Before the first copy is in (K04), and once unlinked (K08): only what of
+# OWN has nothing to do with the copy.
+WHILE_LINKING = OWN - {
+    "feedback",
+    "feedback_quick",
+    "updated_seen",
+    "business:password",
+    "business:appearance",
+    "business:backups_dropbox",
+    "business:backups_webdav",
+    "devices:pair",
+    "devices:pair_code",
+    "devices:unlink_self",
+}
+# Unlinked (K08), also a backup back: this installation becomes a main
+# device of its own then (core.backup_views).
+WHEN_UNLINKED = WHILE_LINKING | {"business:backups_restore"}
 
 
 def route_name(match) -> str:

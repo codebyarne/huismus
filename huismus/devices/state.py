@@ -11,6 +11,7 @@ device this is (letter, role) is in devices.identity.
 """
 
 import json
+import logging
 import threading
 import uuid
 from dataclasses import asdict, dataclass, field
@@ -25,6 +26,14 @@ FILE_PREFIX = "devices"
 FILE_NAME = f"{FILE_PREFIX}.json"
 
 _lock = threading.Lock()
+logger = logging.getLogger("huismus.devices")
+
+
+class DeviceStateError(Exception):
+    """devices.json is there but unreadable. Never read as "off": that would
+    make a new installation id, and the next copy of this device would look
+    like another device's (design H13). Nothing goes round until it is
+    readable again (devices.sync logs it)."""
 
 
 @dataclass
@@ -56,8 +65,11 @@ class State:
     # Main: the link code shown now (H06): {"code", "letter", "expires"}.
     pending: dict = field(default_factory=dict)
     # Viewer: offline at the last look; the copy needs a newer Huismus
-    # (K07); this device was unlinked (K08).
+    # (K07); this device was unlinked (K08); the main device refused its
+    # claim (K03); when it last said it was seen (H07).
     offline: bool = False
+    refused: bool = False
+    seen_said: str = ""
     newer_version: bool = False
     unlinked: bool = False
     main_name: str = ""  # viewer: the main device's name, from the copy
@@ -89,14 +101,21 @@ def _path() -> Path:
 
 
 def load() -> State:
+    """What this installation knows; State() without the file. Raises
+    DeviceStateError for a file that is there but can't be read."""
     try:
-        data = json.loads(_path().read_text(encoding="utf-8"))
-    except (FileNotFoundError, ValueError):
+        text = _path().read_text(encoding="utf-8")
+    except FileNotFoundError:
         return State()
-    if not isinstance(data, dict):
-        return State()
-    defaults = asdict(State())
-    return State(**{key: data.get(key, default) for key, default in defaults.items()})
+    try:
+        data = json.loads(text)
+        if not isinstance(data, dict):
+            raise TypeError("geen object")
+        defaults = asdict(State())
+        return State(**{key: data.get(key, default) for key, default in defaults.items()})
+    except (ValueError, TypeError) as error:
+        logger.error("%s is niet te lezen: %s", _path(), error)
+        raise DeviceStateError(f"{_path()} is niet te lezen") from error
 
 
 def save(state: State) -> None:

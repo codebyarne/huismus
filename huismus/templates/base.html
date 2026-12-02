@@ -83,8 +83,10 @@
     <nav class="tabbar" aria-label="{% translate 'Hoofdmenu' %}">
         <a href="{% url 'home' %}"{% if nav_section == "home" %} aria-current="page"{% endif %}><svg class="i i-lg" aria-hidden="true"><use href="#home"></use></svg>{% translate "Overzicht" %}</a>
         <a href="{% url 'documents:list' %}"{% if nav_section == "documents" %} aria-current="page"{% endif %}><svg class="i i-lg" aria-hidden="true"><use href="#file"></use></svg>{% translate "Facturen" %}</a>
-        {% if viewer or devices_stopped %}
-        <button class="fab fab-quiet" type="button" disabled aria-label="{% translate 'Nieuw' %}"{% if devices_stopped %} title="{% translate 'Je administratie staat nu op een ander apparaat.' %}"{% endif %}><svg class="i i-lg" aria-hidden="true"><use href="#plus"></use></svg></button>
+        {% if viewer %}
+        {% comment %}A viewer adds nothing in step 4 of issue #74: no + at all (product-owner agent 2026-12-02, 4).{% endcomment %}
+        {% elif devices_stopped %}
+        <button class="fab fab-quiet" type="button" disabled aria-label="{% translate 'Nieuw' %}" title="{% translate 'Je administratie staat nu op een ander apparaat.' %}"><svg class="i i-lg" aria-hidden="true"><use href="#plus"></use></svg></button>
         {% else %}
         <button class="fab {% block tab_plus_class %}fab-quiet{% endblock %}" type="button" popovertarget="plus-menu" aria-label="{% translate 'Nieuw' %}"><svg class="i i-lg" aria-hidden="true"><use href="#plus"></use></svg></button>
         {% endif %}

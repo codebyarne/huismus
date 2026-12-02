@@ -53,6 +53,12 @@ def _after_linking(request):
     next_step = request.session.pop("after_cloud_link", None)
     if next_step in ("devices:add_code", "devices:pair_code"):
         return redirect(next_step)
+    from huismus.devices.identity import is_viewer
+
+    if is_viewer():
+        # A viewer linked its cloud again to read the copy (K10): no backups.
+        messages.success(request, _("Gekoppeld. Huismus haalt de kopie weer op."))
+        return redirect("business:overview")
     if not cloud_backups.is_ready():
         return redirect("business:backups_code")
     _upload_now(request)
@@ -98,8 +104,11 @@ def _manage(request):
 
 
 def _wants_manage(request, service: str) -> bool:
-    """A GET of the linked service's own page, unless "Opnieuw instellen"."""
-    return (
+    """A GET of the linked service's own page, unless "Opnieuw instellen".
+    Never on a viewer: there the page only links again (issue #74)."""
+    from huismus.devices.identity import is_viewer
+
+    return not is_viewer() and (
         request.method == "GET"
         and cloud_backups.load().service == service
         and "opnieuw" not in request.GET

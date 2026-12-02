@@ -23,7 +23,7 @@
         {% if total %}<p class="small muted">{% blocktranslate count total=total %}{{ done }} van {{ total }} bonnetje of pdf{% plural %}{{ done }} van {{ total }} bonnetjes en pdf's{% endblocktranslate %}</p>{% endif %}
         {% endif %}
         <p>{% translate "Houd Huismus open. Sluit je hem, dan gaat het de volgende keer verder." %}</p>
-        <p class="small muted">{% translate "Tot de kopie binnen is, kun je hier nog niets toevoegen." %}</p>
+        {% comment %}Step 5 adds: "Tot de kopie binnen is, kun je hier nog niets toevoegen."{% endcomment %}
     </div>
 </div>
 </section>

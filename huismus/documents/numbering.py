@@ -138,12 +138,24 @@ class NumberingError(Exception):
 
 
 def check_may_issue() -> None:
-    """A main device whose administration moved to another device gives no
-    number any more: the other one numbers in the same series now (issue
-    #74, design H13; invariant 2)."""
-    from huismus.devices.sync import stopped
+    """Whether this installation may give a number now (issue #74). Not a
+    main device whose administration moved to another device (design H13):
+    the other one numbers in the same series now (invariant 2). Not a
+    viewer in step 4 either: it adds nothing yet, also not through a
+    command or the AI connection, which pass no viewer's middleware."""
+    from huismus.devices import identity
+    from huismus.devices.state import DeviceStateError
+    from huismus.devices.sync import stopped, viewer_may_issue
 
-    if stopped():
+    if identity.is_viewer() and not viewer_may_issue():
+        raise NumberingError(_("Uitgeven doe je op je hoofdapparaat."))
+    try:
+        moved = stopped()
+    except DeviceStateError:
+        raise NumberingError(
+            _("Huismus kan niet lezen welk apparaat dit is. Uitgeven kan nu niet.")
+        ) from None
+    if moved:
         raise NumberingError(
             _(
                 "Je administratie staat nu op een ander apparaat."

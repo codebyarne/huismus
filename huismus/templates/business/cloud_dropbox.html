@@ -7,7 +7,7 @@
 {% block content %}
 <div class="page-head">
     <div class="titles">
-        <a class="small" href="{% url 'business:backups' %}">← {% translate "Back-ups" %}</a>
+        {% if viewer %}{% comment %}A viewer links its cloud again from Instellingen (K10); it has no Back-ups (issue #74).{% endcomment %}<a class="small" href="{% url 'business:overview' %}">← {% translate "Instellingen" %}</a>{% else %}<a class="small" href="{% url 'business:backups' %}">← {% translate "Back-ups" %}</a>{% endif %}
         <h1>{% translate "Koppelen met Dropbox" %}</h1>
         <p class="lede">{% translate "Huismus krijgt alleen toegang tot zijn eigen map in je Dropbox: Apps › Huismus." %}</p>
     </div>
@@ -28,7 +28,7 @@
                 {% if error %}<p class="error" id="code-fout"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg>{{ error }}</p>{% endif %}
             </div></li>
         </ol>
-        <div class="row"><a class="btn btn-ghost" href="{% url 'business:backups' %}">{% translate "Annuleren" %}</a><span class="spacer"></span><button type="submit" class="btn btn-primary"><span class="spinner" aria-hidden="true"></span>{% translate "Koppelen" %}</button></div>
+        <div class="row"><a class="btn btn-ghost" href="{% if viewer %}{% url 'business:overview' %}{% else %}{% url 'business:backups' %}{% endif %}">{% translate "Annuleren" %}</a><span class="spacer"></span><button type="submit" class="btn btn-primary"><span class="spinner" aria-hidden="true"></span>{% translate "Koppelen" %}</button></div>
     </div>
 </form>
 {% endblock %}

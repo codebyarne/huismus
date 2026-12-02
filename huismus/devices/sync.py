@@ -139,17 +139,23 @@ def turn_on(place: str, folder: str = "") -> None:
     Device.objects.get_or_create(letter=MAIN_LETTER, defaults={"name": default_main_name()})
 
 
-def main_round(*, force: bool = False) -> bool:
-    """One round on the main device. True when a copy was written."""
+# Why a round couldn't start: the cloud link of Back-ups is gone, or there
+# is no recovery code here. Not "offline": the user has to link again.
+NOT_LINKED = "not_linked"
+
+
+def main_round(*, force: bool = False, wait: bool = False) -> bool:
+    """One round on the main device. True when a copy was written. wait:
+    for the round that is running now to finish first (Uitzetten)."""
     state = device_state.load()
     if not state.is_on or not is_main_device() or sample_data_in_use() or state.moved:
         return False
     recovery_code = cloud_backups.code()
     store = store_for(state.place, state.folder)
     if store is None or not recovery_code:
-        _failed(cloud_backups.REFUSED, Exception("niet gekoppeld"))
+        _failed(NOT_LINKED, Exception("geen koppeling of herstelcode"))
         return False
-    if not _round_lock.acquire(blocking=False):
+    if not _round_lock.acquire(blocking=wait):
         return False
     try:
         with maintenance.gate.request() as open_:
@@ -201,8 +207,9 @@ def _main_round(store, state, recovery_code: str, *, force: bool) -> bool:
             previous_files=state.files if complete else None,
         )
     except copy.Taken:
-        # Another device wrote this number first: the next round sees whose.
-        _failed(cloud_backups.OTHER, Exception(f"kopie {seq} bestaat al"))
+        # Another device wrote this number at the same moment: not a
+        # failure of ours. The next round reads whose it is (_moved).
+        logger.info("Kopie %s bestond al; de volgende ronde kijkt van wie", seq)
         return False
     now = _now().isoformat()
     if written is None:
@@ -227,10 +234,24 @@ def _main_round(store, state, recovery_code: str, *, force: bool) -> bool:
 
 
 def _moved(store, state, recovery_code: str) -> bool:
-    """A newer copy of another installation: the administration is on
-    another device now (product-owner agent 2026-12-01, "nooit twee
-    hoofdapparaten"). This device stops; a copy from before this device
-    started writing doesn't count (a restored backup takes over)."""
+    """Whether the administration moved to another device (product-owner
+    agent 2026-12-01, "nooit twee hoofdapparaten"). Only asked when the
+    store holds a number above this device's last copy. Per case:
+
+    | newest copy in the store         | this device       | result              |
+    |----------------------------------|-------------------|---------------------|
+    | none                             | any               | goes on             |
+    | this installation's              | any               | goes on             |
+    | another installation's           | never wrote here  | goes on after it    |
+    | another installation's           | wrote here before | stops: moved (H13)  |
+
+    The third row is a restored backup on a new computer that turned
+    Apparaten on: it takes over, and the old one hits the fourth row.
+
+    Two main devices writing at the same moment: both take the next number;
+    the store refuses the second (Taken, store.put without replace), and its
+    next round finds the other's copy newer than its own and stops.
+    tests/devices/test_sync.py has a test per row."""
     found = copy.copies(store)
     if not found or found[-1] <= state.seq:
         return False
@@ -250,7 +271,7 @@ def _moved(store, state, recovery_code: str) -> bool:
 def _devices_news(store, state) -> None:
     """A device that claimed the code, and when each viewer was last seen or
     unlinked itself."""
-    pairing.accept_claim(store)
+    pairing.settle_claim(store)
     seen = dict(state_seen())
     for device in Device.objects.exclude(letter=MAIN_LETTER).filter(unlinked_at=None):
         at = pairing.seen_at(store, device.letter, state.identity)
@@ -262,8 +283,8 @@ def _devices_news(store, state) -> None:
     _save_seen(seen)
 
 
-# "Laatst gezien" per letter, in a small file of its own: not in the
-# database, which goes to the devices as the copy.
+# "Laatst gezien" per viewer, on the main device: a small file of its own,
+# not the database, which goes to the devices as the copy.
 SEEN_FILE_NAME = "devices-seen.json"
 
 
@@ -279,26 +300,52 @@ def _save_seen(seen: dict) -> None:
     write_owner_only(Path(settings.DATA_DIR) / SEEN_FILE_NAME, json.dumps(seen))
 
 
-def last_seen(letter: str) -> datetime | None:
-    value = state_seen().get(letter)
+def _moment(value) -> datetime | None:
     try:
         return datetime.fromisoformat(value) if value else None
-    except ValueError:
+    except (TypeError, ValueError):
         return None
+
+
+def last_seen(letter: str) -> datetime | None:
+    return _moment(state_seen().get(letter))
+
+
+class TurnOffError(Exception):
+    """Uitzetten didn't happen: the last copy that tells the viewers could
+    not be written. The message is for the page."""
 
 
 def turn_off() -> None:
     """Uitzetten (design H16, H17): every viewer is unlinked, one last copy
-    says so, and then this device stops: no copy, no requests."""
-    Device.objects.exclude(letter=MAIN_LETTER).filter(unlinked_at=None).update(unlinked_at=_now())
+    tells them, and then this device stops: no copy, no requests. When that
+    last copy can't be written, nothing changes and TurnOffError says why;
+    only without a link to the store at all (unlinked at Back-ups) does it
+    turn off anyway, as no viewer can be reached then."""
     state = device_state.load()
     store = store_for(state.place, state.folder)
     if store is not None and not state.moved:
+        linked = list(
+            Device.objects.exclude(letter=MAIN_LETTER)
+            .filter(unlinked_at=None)
+            .values_list("letter", flat=True)
+        )
+        Device.objects.filter(letter__in=linked).update(unlinked_at=_now())
         try:
             pairing.cancel(store)
-        except CloudError:
-            pass
-        main_round(force=True)
+            main_round(force=True, wait=True)
+            # Written, or nothing to write: either way the store has it.
+            done = not device_state.load().failed
+        except CloudError as error:
+            _failed(error.reason, error)
+            done = False
+        if not done:
+            Device.objects.filter(letter__in=linked).update(unlinked_at=None)
+            raise TurnOffError(failure_sentence(device_state.load()))
+    else:
+        Device.objects.exclude(letter=MAIN_LETTER).filter(unlinked_at=None).update(
+            unlinked_at=_now()
+        )
     device_state.update(place="", folder="", pending={}, progress=[], first_done=False)
 
 
@@ -324,7 +371,7 @@ def failure_sentence(state) -> str:
             return _t("De map %(folder)s is vol.") % {"folder": state.folder}
         return _t("De map %(folder)s is niet bereikbaar.") % {"folder": state.folder}
     config = cloud_backups.load()
-    if config.service != state.place:
+    if config.service != state.place or state.failure_reason == NOT_LINKED:
         return _t("Koppel %(service)s opnieuw bij Back-ups.") % {
             "service": {"dropbox": "Dropbox", "webdav": "WebDAV"}.get(state.place, "")
         }
@@ -340,8 +387,15 @@ def _t(text):
     return gettext(text)
 
 
+def viewer_may_issue() -> bool:
+    """A viewer issues from step 5 of issue #74 on, never in step 4. The
+    tests of the series per device (step 3) issue as a viewer through this."""
+    return False
+
+
 def stopped() -> bool:
-    """Design H13: the administration is on another device now."""
+    """Design H13: the administration is on another device now. Raises
+    DeviceStateError when devices.json can't be read."""
     return bool(device_state.load().moved) and is_main_device()
 
 
@@ -356,7 +410,8 @@ def viewer_round(*, progress=None) -> bool:
     store = store_for(state.place, state.folder)
     recovery_code = cloud_backups.code()
     if store is None or not recovery_code:
-        device_state.update(offline=True)
+        # The link of Back-ups is gone here: link it again (K10), not offline.
+        _failed(NOT_LINKED, Exception("geen koppeling of herstelcode"))
         return False
     if not _round_lock.acquire(blocking=False):
         return False
@@ -380,6 +435,10 @@ def _viewer_round(store, state, recovery_code: str, progress) -> bool:
     letter = identity.this_device_letter()
     found = copy.copies(store)
     device_state.update(offline=False)
+    if not state.first_done and state.identity and pairing.refused(store, letter, state.identity):
+        # The main device refused the claim (an old or late code): K03.
+        device_state.update(refused=True)
+        return False
     newest = found[-1] if found else 0
     if newest <= state.seq:
         _say_seen(store, state, letter)
@@ -410,6 +469,8 @@ def _viewer_round(store, state, recovery_code: str, progress) -> bool:
         newer_version=False,
         first_done=True,
         last_success=_now().isoformat(),
+        last_failure="",
+        failure_reason="",
         identity=manifest.identity,
     )
     _say_seen(store, device_state.load(), letter, force=True)
@@ -417,13 +478,14 @@ def _viewer_round(store, state, recovery_code: str, progress) -> bool:
 
 
 def _say_seen(store, state, letter: str, *, force: bool = False) -> None:
-    last = state_seen().get("self")
-    if not force and last and _now() - datetime.fromisoformat(last) < SEEN_EVERY:
+    """At most every SEEN_EVERY; when it last did is in devices.json."""
+    last = _moment(state.seen_said)
+    if not force and last is not None and _now() - last < SEEN_EVERY:
         return
     if not state.identity:
         return
     pairing.say_seen(store, letter, state.identity)
-    _save_seen({"self": _now().isoformat()})
+    device_state.update(seen_said=_now().isoformat())
 
 
 def unknown_migrations(migrations: dict) -> bool:
@@ -439,10 +501,14 @@ def unknown_migrations(migrations: dict) -> bool:
 
 
 def round_() -> None:
-    if is_main_device():
-        main_round()
-    else:
-        viewer_round()
+    try:
+        if is_main_device():
+            main_round()
+        else:
+            viewer_round()
+    except device_state.DeviceStateError:
+        # Logged by devices.state; nothing goes round until it is readable.
+        pass
 
 
 def run_in_background(work) -> None:
