@@ -24,10 +24,11 @@ from django.db import IntegrityError, transaction
 from django.utils.translation import gettext_lazy as _
 
 from huismus.business.models import Settings
+from huismus.ledger.vat_boxes import BOX_LABELS, BOX_ORDER
 
 from .models import VatFiling
 from .periods import Period, period_name
-from .vat_return import BOX_LABELS, BOX_ORDER, VatReturn, compute_vat_return
+from .vat_return import VatReturn, compute_vat_return
 
 
 class FilingError(Exception):

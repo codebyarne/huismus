@@ -35,8 +35,8 @@ from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from pathlib import PurePosixPath
 
+from huismus.core.countries import EU_COUNTRIES
 from huismus.imports.ubl import UblReadError, child, children, parse_root, text
-from huismus.reports.vat_return import EU_COUNTRIES
 
 from .models import VatRate
 
