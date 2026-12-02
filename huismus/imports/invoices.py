@@ -17,6 +17,8 @@ from pathlib import PurePosixPath
 import openpyxl
 from django.utils.translation import gettext as _
 
+from huismus.documents.models import IssuableStatus
+
 from .sources import ImportSourceError
 from .xlsx_utils import (
     VatRateParseError,
@@ -87,7 +89,7 @@ class ParsedInvoice:
     external_id: str
     number: str
     customer_number: str
-    status: str  # already mapped: "draft" or "issued"
+    status: IssuableStatus  # already mapped from Moneybird's
     issue_date: date
     due_date: date | None
     paid_on: date | None
