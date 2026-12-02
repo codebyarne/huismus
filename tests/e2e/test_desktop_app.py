@@ -66,6 +66,7 @@ def desktop(app, settings):
     return app
 
 
+@pytest.mark.worker_data_dir
 def test_choose_a_folder_back_up_and_restore(_last_line_to_crash_report, desktop, tmp_path):
     app = desktop
     (tmp_path / "USB").mkdir()
