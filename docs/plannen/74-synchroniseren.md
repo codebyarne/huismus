@@ -295,3 +295,95 @@ Geen Weggooien (later). Erbij in de tijdlijn: een desktop-app als hoofdapparaat 
 bij openen in ("Bezig…" op Apparaten); een desktop-app als meekijker die dicht is, zet
 niets in de cloud; K08b voor een ontkoppelde meekijker zonder cloud. Tests met en zonder
 KOR: zonder KOR komt de btw van onderweg in de aangifte, met de KOR telt hij nergens.
+
+### Wat de gebruiker merkt (5b, plan 2026-12-02)
+
+Design: nee — de schermen bestaan al en zijn gekeurd: het gewone formulier Nieuwe klant,
+het snelformulier op Uren en Kilometers, en de stand onder een regel en boven een pagina
+zoals O04 en O05; Niet overgenomen (O08), O07, H15 en K08b zoals in 5a. Er komt geen
+blok, dialoog of stap bij; wel twee zinnen bij O08 (hieronder). De PO-agent toetst dit "nee".
+
+Op de meekijker:
+
+- **Klanten** krijgt "Nieuwe klant" weer: het gewone formulier. Het klantnummer mag je
+  leeg laten; dan staat eronder "Deze klant krijgt zijn klantnummer op je hoofdapparaat."
+  (de zin van het design, eerste helft). Na Opslaan: terug naar Klanten, met "Klant
+  toegevoegd." of offline "Klant bewaard. Hij gaat mee zodra je online bent.", en de
+  klant in de lijst met zijn stand. Zijn pagina is daarna alleen te lezen, met de stand
+  erboven.
+- **Uren** en **Kilometers** krijgen het snelformulier weer, zoals thuis. Een klant die je
+  net onderweg maakte, staat er al in. Na Toevoegen staat de regel in de lijst met zijn
+  stand ("Uren bewaard. Ze gaan mee zodra je online bent." / "Rit bewaard. Hij gaat mee
+  zodra je online bent." offline). "Factuur maken…" staat er niet (dat is 5c).
+- Geen "+" en geen Nieuwe factuur: die komen met 5c, als een meekijker ook facturen maakt.
+
+Op het hoofdapparaat:
+
+- Een klant, uren of een rit van onderweg komen vanzelf binnen, zonder melding. Een nieuwe
+  klant gaat vóór wat hem gebruikt: hij staat eerder in de rij (volgnummer), en uren voor
+  een klant van onderweg wijzen naar het item van die klant, niet naar zijn nummer op de
+  meekijker. Een klant van onderweg krijgt zijn klantnummer hier, als hij er geen had.
+- Wacht er iets, dan staat het bij Niet overgenomen (O08) met de reden en Overnemen, dat het
+  gewone formulier opent (klant, uren of rit). Redenen, bovenop die van 5a:
+  - uren voor een klant die hier niet meer bestaat: "De klant %(name)s bestaat hier niet
+    meer. Kies een andere klant, dan neemt Huismus het over." (zoals de categorie);
+  - uren voor een klant van onderweg die zelf wacht: "De klant %(name)s is nog niet
+    overgenomen. Neem eerst de klant over, dan volgt dit vanzelf." Zodra de klant is
+    overgenomen, nemen de uren zichzelf over (dezelfde ronde, of direct na Overnemen).
+  - het formulier weigert: zijn eigen foutmelding (zoals 5a).
+  - een nieuwere Huismus: Bijwerken (zoals 5a; een hoofdapparaat met 5a ziet een klant van
+    onderweg zo).
+  Een klant die intussen gearchiveerd is, neemt Huismus gewoon over: je koos hem toen hij
+  nog actief was.
+- In O08, O07 en H15 ("Deze week overgenomen") per soort een eigen regel: "Klant Bakkerij
+  Jansen", "Uren Bakkerij Jansen · 1,5 uur", "Rit Utrecht → Amersfoort · 23 km", met de
+  link naar wat het werd.
+
+### Hoe (5b)
+
+- **Drie soorten items erbij** (`devices/items.py`): `contact` (de velden van het formulier
+  Nieuwe klant; het klantnummer alleen als je het typte), `hours` (datum, klant,
+  omschrijving, uren als tekst met twee decimalen, tarief in centen) en `trip` (datum, van,
+  naar, doel, km als tekst met één decimaal). Een klant gaat in het item als
+  `{"id": <nummer in de kopie>}` voor een klant van het hoofdapparaat, of als
+  `{"item": <id van het item>}` voor een klant van onderweg, met zijn naam erbij voor de
+  zinnen.
+- **`onderweg_id`** op `Contact`, `TimeEntry` en `Trip` (uniek, leeg voor de rest), zoals op
+  `Expense`. `RoadItem` krijgt drie FK's erbij (`contact`, `time_entry`, `trip`, SET_NULL)
+  voor de link naar wat het werd. Alleen nieuwe kolommen: er verandert geen bestaand gegeven.
+- **Overnemen** (`devices/intake.py`) per soort door het gewone formulier: `ContactForm`,
+  `TimeEntryForm` (met de klant van het item, ook gearchiveerd), `TripForm`. Uren waarvan de
+  klant-van-onderweg nog niet binnen is (niet te lezen deze ronde) wachten nergens op: de
+  volgende ronde. Elke ronde en na elk Overnemen probeert Huismus wat wacht op een klant
+  opnieuw.
+- **Op de meekijker** worden `contacts:create`, `hours:list` en `mileage:list` een adres van
+  onderweg (`viewer_routes.ROAD`, GET en POST). Na Opslaan maakt de view een item
+  (`outbox`), zoals bij uitgaven. Na elke kopie zet de meekijker de items terug in volgorde,
+  de klant eerst, zodat de uren hem vinden.
+
+### Tijdlijn, elk platform, profiel
+
+Zoals 5a: dezelfde standen en ronde, dezelfde drie platforms. Profiel: geen nieuw onderdeel.
+Uren en Kilometers op de meekijker alleen als ze in beeld zijn (zelfde `profile()`); Klanten
+altijd. Geen nieuwe as, geen keuze, niets in de feedback.
+
+### Tests (5b)
+
+Per soort: overnemen (één keer, ook na een back-up terug), elke reden om te wachten, de
+klant eerst (ook in één ronde, en uren die wachten tot de klant is overgenomen), het
+klantnummer op het hoofdapparaat, een gearchiveerde klant, terugzetten op de meekijker na
+een kopie, de lijsten met hun stand, het bestand van K08b met alle soorten; een browsertest:
+klant en uren op de meekijker, overgenomen op het hoofdapparaat.
+
+### Besluit PO-agent over 5b (2026-12-02, `huismus-intern/besluiten.md`)
+
+Goedgekeurd, Design: nee getoetst. Aanpassingen: de hulptekst bij het klantnummer wordt
+"Laat je het leeg, dan krijgt deze klant zijn klantnummer op je hoofdapparaat."; uren die
+wachten op een klant die nog niet is overgenomen, krijgen geen Overnemen (de klant erboven
+wel); uren en km in O08/H15 met de decimalen van hun eigen lijst, de pijl met verborgen
+"naar" voor schermlezers; eigen uren en ritten van onderweg zijn op de meekijker alleen te
+lezen met hun stand erboven; het tarief van onderweg klopt tot op de cent, met en zonder
+KOR; Bestand inlezen neemt de klant vóór zijn uren over. Het besluit noemt ook
+contactpersonen in het klant-item, maar het formulier Nieuwe klant heeft geen
+contactpersonen (die staan alleen op Klant wijzigen, wat op de meekijker niet kan), dus het
+item heeft ze ook niet.
