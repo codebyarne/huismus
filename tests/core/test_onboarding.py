@@ -211,6 +211,27 @@ def test_the_invoices_step_checks_year_against_the_saved_yearly_reset(logged_in)
     assert response.context["form"].errors["invoice_number_format"]
 
 
+def test_the_invoices_step_refuses_a_format_that_starts_like_a_device_s_series(logged_in):
+    # Issue #74: the same check as Instellingen › Facturen en nummering.
+    from huismus.devices.letters import add_device
+
+    add_device("iPad")
+    response = logged_in.post(
+        _url("facturen"),
+        {
+            "default_payment_terms_days": "14",
+            "invoice_number_format": "B-{year}-{seq:04d}",
+            "quote_number_format": "OFF-{year}-{seq:04d}",
+        },
+    )
+
+    errors = response.context["form"].errors["invoice_number_format"]
+    assert errors == [
+        "Een nummer dat met B- begint, is van je iPad. Laat het formaat anders beginnen."
+    ]
+    assert Settings.load().invoice_number_format == "{year}-{seq:04d}"
+
+
 def test_the_logo_step_refuses_a_file_that_is_not_an_image(logged_in):
     not_an_image = SimpleUploadedFile("logo.png", b"no image", content_type="image/png")
 
