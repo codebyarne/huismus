@@ -1557,10 +1557,11 @@ th.r .th-sort { flex-direction: row-reverse; }
 #sorteer-menu { inset: auto 12px calc(84px + env(safe-area-inset-bottom)) auto; }
 .sort-menu-btn.is-active { --btn-bg: var(--primary-soft); --btn-fg: var(--primary-ink); --btn-bd: transparent; }
 /* Under the button, right edges in line; where the button is at the left (Klanten, Offertes) the
-   menu would leave the screen there, so it turns round and lines up on the left. */
+   menu would leave the screen there, so it turns round and lines up on the left. Where there is no
+   room below (a phone, with the filter Reeks the toolbar takes a third row, #74) it opens above. */
 @supports (position-area: bottom) {
   .sort-menu-btn { anchor-name: --sorteren; }
-  #sorteer-menu { position-anchor: --sorteren; inset: auto; margin: 6px 0 0; position-area: bottom span-left; position-try-fallbacks: flip-inline; min-width: 200px; }
+  #sorteer-menu { position-anchor: --sorteren; inset: auto; margin: 6px 0; position-area: bottom span-left; position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline; min-width: 200px; }
 }
 #sorteer-menu a[data-sort] { font-weight: var(--fw-semibold); }
 #sorteer-menu a[data-sort]::after { margin-left: auto; font-size: 14px; color: var(--primary-ink); }
