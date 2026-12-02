@@ -15,7 +15,9 @@ make its numbers disappear from the lists."""
 
 from dataclasses import dataclass
 
+from django.utils.text import capfirst
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
 from huismus.documents.models import Document
 from huismus.documents.numbering import next_numbers_if_issued_today
@@ -105,13 +107,15 @@ class SeriesRow:
 
 
 def _last_numbers(letters: set[str]) -> dict[str, dict[str, str]]:
-    """Per series the number of the newest invoice (or credit note: they
-    share the sequence) and quote."""
+    """Per series the number of the invoice (or credit note: they share the
+    sequence) and the quote made last, by the order they were stored (pk).
+    Not by the text of the number: without leading zeros "B-2026-9" sorts
+    after "B-2026-10"."""
     last: dict[str, dict[str, str]] = {}
     documents = (
         Document.objects.exclude(number__isnull=True)
         .exclude(number="")
-        .order_by("issue_date", "number", "pk")
+        .order_by("pk")
         .values_list("kind", "number")
     )
     for kind, number in documents:
@@ -121,32 +125,27 @@ def _last_numbers(letters: set[str]) -> dict[str, dict[str, str]]:
     return last
 
 
-def _next_line(row_is_main: bool, numbers: dict, with_quotes: bool) -> str:
-    invoice, quote = numbers.get("invoice"), numbers.get("quote") if with_quotes else None
-    values = {"invoice": invoice, "quote": quote}
-    if row_is_main:
-        if invoice and quote:
-            return _("Zonder letter · volgende factuur %(invoice)s · offerte %(quote)s") % values
-        if invoice:
-            return _("Zonder letter · volgende factuur %(invoice)s") % values
-        return _("Zonder letter")
-    if invoice and quote:
-        return _("Volgende factuur %(invoice)s · offerte %(quote)s") % values
-    if invoice:
-        return _("Volgende factuur %(invoice)s") % values
-    return ""
+# The words before the numbers on a row of the card: (invoice, quote alone).
+_NEXT = (gettext_lazy("volgende factuur %(number)s"), gettext_lazy("volgende offerte %(number)s"))
+_LAST = (gettext_lazy("laatste factuur %(number)s"), gettext_lazy("laatste offerte %(number)s"))
 
 
-def _last_line(numbers: dict, with_quotes: bool) -> str:
-    invoice, quote = numbers.get("invoice"), numbers.get("quote") if with_quotes else None
-    values = {"invoice": invoice, "quote": quote}
-    if invoice and quote:
-        return _("Laatste factuur %(invoice)s · offerte %(quote)s") % values
+def _numbers_line(words, numbers: dict, *, with_quotes: bool, lead: str = "") -> str:
+    """ "Zonder letter · volgende factuur 2026-015 · offerte OFF-2026-006",
+    "Laatste factuur B-2026-003", …: the lead, the invoice and the quote
+    that are there, joined. The quote after an invoice is just "offerte"."""
+    invoice_words, quote_words = words
+    invoice = numbers.get("invoice")
+    quote = numbers.get("quote")
+    if not with_quotes:
+        quote = None
+    parts = [lead] if lead else []
     if invoice:
-        return _("Laatste factuur %(invoice)s") % values
+        parts.append(str(invoice_words) % {"number": invoice})
     if quote:
-        return _("Laatste offerte %(quote)s") % values
-    return _("Nog geen nummers")
+        quote_words = _("offerte %(number)s") if invoice else str(quote_words)
+        parts.append(quote_words % {"number": quote})
+    return capfirst(" · ".join(parts))
 
 
 def series_rows(settings) -> list[SeriesRow]:
@@ -164,10 +163,11 @@ def series_rows(settings) -> list[SeriesRow]:
         (device.letter, device.name) for device in devices
     ]:
         if letter == this:
-            line = _next_line(
-                letter == MAIN_LETTER, next_numbers_if_issued_today(settings), with_quotes
-            )
+            lead = _("Zonder letter") if letter == MAIN_LETTER else ""
+            numbers = next_numbers_if_issued_today(settings)
+            line = _numbers_line(_NEXT, numbers, with_quotes=with_quotes, lead=lead)
         else:
-            line = _last_line(last.get(letter, {}), with_quotes)
+            numbers = last.get(letter, {})
+            line = _numbers_line(_LAST, numbers, with_quotes=with_quotes) or _("Nog geen nummers")
         rows.append(SeriesRow(letter=letter, name=name, is_this=letter == this, line=line))
     return rows

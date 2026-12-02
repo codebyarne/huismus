@@ -54,8 +54,8 @@ def _issued(kind, number, customer="Klant BV", day=None):
 
 
 def _two_series():
-    _issued("invoice", f"{YEAR}-014", "Studio Noordwind")
     _issued("invoice", f"{YEAR}-013", "Ooievaar Advies")
+    _issued("invoice", f"{YEAR}-014", "Studio Noordwind")
     _issued("invoice", f"B-{YEAR}-003", "Café De Zwaluw")
     _issued("quote", f"OFF-{YEAR}-005", "Zuiderlicht")
     _issued("quote", f"B-OFF-{YEAR}-001", "Bakkerij Jansen")
@@ -182,6 +182,7 @@ def test_the_card_in_english(client_in):
     assert "Series per device" in page
     assert "Huismus at home" in page
     assert "No numbers yet" in page
+    assert f"No letter · next invoice {YEAR}-001 · quote OFF-{YEAR}-001" in page
 
 
 def test_a_new_format_that_starts_like_a_device_s_series_is_refused(client_in):
@@ -209,3 +210,15 @@ def test_a_format_of_a_letter_never_given_out_is_fine(client_in):
     # And C is no longer a free letter: the format can make C-.
     assert add_device("iPhone").letter == "D"
     assert Device.objects.count() == 2
+
+
+def test_the_last_number_is_the_one_made_last_not_the_highest_text(client_in):
+    # Without leading zeros "B-2026-9" sorts after "B-2026-10" as text.
+    settings = Settings.load()
+    settings.invoice_number_format = "{year}-{seq}"
+    settings.save()
+    add_device("iPad")
+    _issued("invoice", f"B-{YEAR}-9")
+    _issued("invoice", f"B-{YEAR}-10")
+    rows = client_in.get(SETTINGS_PAGE).context["series_rows"]
+    assert rows[1].line == f"Laatste factuur B-{YEAR}-10"
