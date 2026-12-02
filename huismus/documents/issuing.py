@@ -42,13 +42,16 @@ def default_due_date(document: Document, settings: Settings, issue_date):
 
 
 def issue(document: Document) -> Document:
+    """Gives a draft invoice or credit note its number, totals and
+    snapshots, and makes it issued; IssueError, and nothing changed, when
+    it can't be issued yet. Also a document back in draft through "Toch
+    bewerken" (documents.reopening): it keeps its number and snapshots."""
     if document.status != "draft":
         raise IssueError(str(_("Dit document is al uitgegeven.")))
     if document.kind not in ("invoice", "credit_note"):
         raise IssueError(
             str(_("Een offerte verzend je. Uitgeven is voor facturen en creditnota's."))
         )
-
     lines = list(document.lines.all())
     if not lines:
         raise IssueError(str(_("Voeg eerst een regel toe, dan kun je het document uitgeven.")))
@@ -61,81 +64,14 @@ def issue(document: Document) -> Document:
 
     settings = Settings.load()
     was_issued = document.reopened_at is not None
-
-    # KOR guard (invariant 6): issuing requires non-empty KOR text, and a
-    # hand-created invoice must use 0% tax; a credit note may also have the
-    # rates of the invoice it credits (documents.vat). Imported documents
-    # never come through here: they keep their VAT as Moneybird had it. A
-    # reopened document was issued before, maybe before the KOR: not a new
-    # invoice.
-    # Without VAT for another reason (issue #53) the same guard holds, with
-    # the user's own text in place of the KOR text.
-    if settings.no_vat and not was_issued:
-        # Each refusal in the words of the choice made: the KOR, or no VAT
-        # for another reason.
-        if not settings.no_vat_text.strip():
-            raise IssueError(missing_no_vat_text_message(settings))
-        rates = allowed_rates(document, settings)
-        if any(line.tax_rate_bp not in rates for line in lines):
-            raise IssueError(
-                _for_choice(
-                    settings,
-                    kor=_("Met KOR moeten nieuwe regels 0% btw hebben."),
-                    other=_("Je rekent geen btw: zet nieuwe regels op 0%."),
-                )
-            )
-        if lines_have_reverse_charge(lines) and not reverse_charge_allowed(document, settings):
-            raise IssueError(
-                _for_choice(
-                    settings,
-                    kor=_("Met de KOR kan een nieuwe regel niet verlegd zijn."),
-                    other=_("Je rekent geen btw: een nieuwe regel kan niet verlegd zijn."),
-                )
-            )
-    missing = missing_reverse_charge_text(document, lines, settings)
-    if missing:
-        raise IssueError(missing)
+    _refuse_against_vat_rules(document, lines, settings, was_issued=was_issued)
 
     totals = compute_totals(lines, prices_include_vat=document.prices_include_vat)
 
     with transaction.atomic():
         issue_date = document.issue_date or timezone.localdate()
         year = issue_date.year if settings.number_reset_yearly else None
-        # Always the "invoice" sequence/format: this function only ever
-        # reaches here for kind in (invoice, credit_note) — quotes were
-        # rejected above — and credit notes share the invoice
-        # sequence/format (see huismus/documents/models.py's SEQUENCE_KIND_CHOICES
-        # comment). Quote numbering is M4's concern (quotes use "sent",
-        # never "issued", so they never reach this function at all).
-        # Also for a reopened document that keeps its number: a main device
-        # that stopped, or a viewer, issues nothing (issue #74).
-        try:
-            check_may_issue()
-        except NumberingError as exc:
-            raise IssueError(str(exc)) from exc
-        if not document.number:
-            try:
-                document.number = number_for(
-                    "invoice", settings.invoice_number_format, year=year, contact=document.contact
-                )
-            except NumberingError as exc:
-                raise IssueError(str(exc)) from exc
-        else:
-            # No allocate_number() to take SQLite's write lock (see the
-            # credit note check below); this UPDATE takes it instead.
-            Document.objects.filter(pk=document.pk).update(updated_at=timezone.now())
-            # The same refusal number_for() makes: an imported number that
-            # didn't fit the format may since have been handed out again.
-            taken = (
-                Document.objects.filter(kind__in=["invoice", "credit_note"], number=document.number)
-                .exclude(pk=document.pk)
-                .exists()
-            )
-            if taken:
-                message = _(
-                    "Nummer %(number)s bestaat al. Pas het nummerformaat aan in Instellingen."
-                )
-                raise IssueError(str(message % {"number": document.number}))
+        _give_number(document, settings, year)
         document.issue_date = issue_date
 
         if document.kind == "credit_note":
@@ -199,6 +135,85 @@ def issue(document: Document) -> Document:
         document.save()
 
     return document
+
+
+def _refuse_against_vat_rules(document, lines, settings, *, was_issued: bool) -> None:
+    """IssueError when the document goes against the VAT rules of the
+    user's choice: the KOR, no VAT for another reason, or reverse charge."""
+    # KOR guard (invariant 6): issuing requires non-empty KOR text, and a
+    # hand-created invoice must use 0% tax; a credit note may also have the
+    # rates of the invoice it credits (documents.vat). Imported documents
+    # never come through here: they keep their VAT as Moneybird had it. A
+    # reopened document was issued before, maybe before the KOR: not a new
+    # invoice.
+    # Without VAT for another reason (issue #53) the same guard holds, with
+    # the user's own text in place of the KOR text.
+    if settings.no_vat and not was_issued:
+        # Each refusal in the words of the choice made: the KOR, or no VAT
+        # for another reason.
+        if not settings.no_vat_text.strip():
+            raise IssueError(missing_no_vat_text_message(settings))
+        rates = allowed_rates(document, settings)
+        if any(line.tax_rate_bp not in rates for line in lines):
+            raise IssueError(
+                _for_choice(
+                    settings,
+                    kor=_("Met KOR moeten nieuwe regels 0% btw hebben."),
+                    other=_("Je rekent geen btw: zet nieuwe regels op 0%."),
+                )
+            )
+        if lines_have_reverse_charge(lines) and not reverse_charge_allowed(document, settings):
+            raise IssueError(
+                _for_choice(
+                    settings,
+                    kor=_("Met de KOR kan een nieuwe regel niet verlegd zijn."),
+                    other=_("Je rekent geen btw: een nieuwe regel kan niet verlegd zijn."),
+                )
+            )
+    missing = missing_reverse_charge_text(document, lines, settings)
+    if missing:
+        raise IssueError(missing)
+
+
+def _give_number(document, settings, year) -> None:
+    """The document's number, inside issue()'s transaction (invariant 3):
+    a new one from the sequence, or the one it already has (imported, or
+    kept through "Toch bewerken") after checking nobody else has it.
+    Either way this takes SQLite's write lock, which the credit note check
+    after it relies on."""
+    # Always the "invoice" sequence/format: this function only ever
+    # reaches here for kind in (invoice, credit_note) — issue() refuses
+    # quotes first — and credit notes share the invoice
+    # sequence/format (see huismus/documents/models.py's SEQUENCE_KIND_CHOICES
+    # comment). Quote numbering is M4's concern (quotes use "sent",
+    # never "issued", so they never reach this function at all).
+    # Also for a reopened document that keeps its number: a main device
+    # that stopped, or a viewer, issues nothing (issue #74).
+    try:
+        check_may_issue()
+    except NumberingError as exc:
+        raise IssueError(str(exc)) from exc
+    if not document.number:
+        try:
+            document.number = number_for(
+                "invoice", settings.invoice_number_format, year=year, contact=document.contact
+            )
+        except NumberingError as exc:
+            raise IssueError(str(exc)) from exc
+    else:
+        # No allocate_number() to take SQLite's write lock (issue()'s
+        # credit note check needs it); this UPDATE takes it instead.
+        Document.objects.filter(pk=document.pk).update(updated_at=timezone.now())
+        # The same refusal number_for() makes: an imported number that
+        # didn't fit the format may since have been handed out again.
+        taken = (
+            Document.objects.filter(kind__in=["invoice", "credit_note"], number=document.number)
+            .exclude(pk=document.pk)
+            .exists()
+        )
+        if taken:
+            message = _("Nummer %(number)s bestaat al. Pas het nummerformaat aan in Instellingen.")
+            raise IssueError(str(message % {"number": document.number}))
 
 
 def validate_credit_note_amount(document, new_total_cents):
