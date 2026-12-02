@@ -183,3 +183,32 @@ def test_two_series_are_gap_free_and_duplicate_free_under_concurrency():
             assert row.last_value == per_series
     finally:
         clean_up_issued_documents_for_flush()
+
+
+def test_setting_the_next_number_by_hand_counts_in_its_own_series():
+    # The main series' numbers don't count against B's: only numbers with
+    # B- in front are in B's way, and the row of B is the one that moves.
+    from huismus.documents.numbering import (
+        NumberingError,
+        check_next_sequence_number,
+        lowest_next_sequence_number,
+        set_next_sequence_number,
+    )
+
+    for number in (f"{YEAR}-0041", f"B-{YEAR}-0005"):
+        Document.objects.create(
+            kind="invoice",
+            status="issued",
+            number=number,
+            issue_date=date(YEAR, 1, 2),
+            source="moneybird",
+        )
+    template = "{year}-{seq:04d}"
+    assert lowest_next_sequence_number("invoice", template, year=YEAR, series="") == 42
+    assert lowest_next_sequence_number("invoice", template, year=YEAR, series="B") == 6
+    with pytest.raises(NumberingError):
+        check_next_sequence_number("invoice", template, year=YEAR, value=5, series="B")
+
+    set_next_sequence_number("invoice", template, year=YEAR, value=7, series="B")
+    assert next_sequence_number("invoice", year=YEAR, series="B") == 7
+    assert next_sequence_number("invoice", year=YEAR, series="") == 1

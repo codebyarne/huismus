@@ -206,10 +206,15 @@ def next_sequence_number_is_fixed(kind: str) -> bool:
     ).exists()
 
 
-def lowest_next_sequence_number(kind: str, template: str, *, year: int | None) -> int:
+def lowest_next_sequence_number(
+    kind: str, template: str, *, year: int | None, series: str | None = None
+) -> int:
     """Just above the highest {seq} already in this sequence: the numbers
     that fit the format, of this year when it resets yearly. Below that the
-    sequence would reach a number that exists."""
+    sequence would reach a number that exists. In this device's series
+    unless `series` says which: another series' numbers don't fit, they
+    have another letter in front."""
+    template = series_template(template, _series(series))
     highest = 0
     documents = Document.objects.filter(
         kind__in=_SEQUENCE_DOCUMENT_KINDS[kind], number__isnull=False
@@ -224,21 +229,25 @@ def lowest_next_sequence_number(kind: str, template: str, *, year: int | None) -
     return highest + 1
 
 
-def check_next_sequence_number(kind: str, template: str, *, year: int | None, value: int) -> None:
+def check_next_sequence_number(
+    kind: str, template: str, *, year: int | None, value: int, series: str | None = None
+) -> None:
     """Raise NumberingError if the next {seq} can't be set to `value`
     without a gap or a number twice (invariant 3): not once Huismus issued
     a document of this kind, not onto or below a number that already
     exists. Up and down are both fine before that: nothing was issued from
     the sequence yet, so nothing is skipped. Changes nothing; the settings
     form shows its errors with it, set_next_sequence_number() checks
-    again under the write lock."""
+    again under the write lock. In this device's series unless `series`
+    says which."""
+    series = _series(series)
     if value < 1:
         raise NumberingError(_("Het volgnummer is minstens 1."))
     if next_sequence_number_is_fixed(kind):
         raise NumberingError(
             _("Je hebt in Huismus al een nummer uitgegeven. Het nummer loopt nu vanzelf door.")
         )
-    lowest = lowest_next_sequence_number(kind, template, year=year)
+    lowest = lowest_next_sequence_number(kind, template, year=year, series=series)
     if value < lowest:
         raise NumberingError(
             _("Kies %(lowest)s of hoger. Een lager nummer bestaat al.") % {"lowest": lowest}
@@ -247,30 +256,33 @@ def check_next_sequence_number(kind: str, template: str, *, year: int | None, va
         # An existing number that doesn't fit the format (an import) can
         # still be hit exactly. With {customer} the number isn't known
         # until the customer is; number_for() refuses it then.
-        number = format_number(series_template(template, this_series()), year=year, seq=value)
+        number = format_number(series_template(template, series), year=year, seq=value)
         if Document.objects.filter(kind__in=_SEQUENCE_DOCUMENT_KINDS[kind], number=number).exists():
             raise NumberingError(
                 _("Nummer %(number)s bestaat al. Kies een hoger volgnummer.") % {"number": number}
             )
 
 
-def set_next_sequence_number(kind: str, template: str, *, year: int | None, value: int) -> None:
+def set_next_sequence_number(
+    kind: str, template: str, *, year: int | None, value: int, series: str | None = None
+) -> None:
     """Set the {seq} of the next document of this sequence by hand (SPEC.md
     section 7, "the user sets the next number manually"; issue #141), for
     someone continuing the numbers of another package. Raises
     NumberingError where check_next_sequence_number() does. Only the
     sequence row changes; a number is still given only by
-    allocate_number(), when issuing."""
-    if value == next_sequence_number(kind, year=year):
+    allocate_number(), when issuing. In this device's series unless
+    `series` says which."""
+    series = _series(series)
+    if value == next_sequence_number(kind, year=year, series=series):
         return
     with transaction.atomic():
         # A write first, as in allocate_number(): from here SQLite holds the
         # write lock, so no document can be issued between the check and
         # the update. Reading first and writing after could instead
         # deadlock with a concurrent issue().
-        series = this_series()
         ensure_sequence_row(kind, year, series=series)
-        check_next_sequence_number(kind, template, year=year, value=value)
+        check_next_sequence_number(kind, template, year=year, value=value, series=series)
         NumberSequence.objects.filter(series=series, kind=kind, year=year).update(
             last_value=value - 1
         )
