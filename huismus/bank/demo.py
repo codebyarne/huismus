@@ -13,7 +13,7 @@ data (CLAUDE.md).
 """
 
 from datetime import date
-from xml.sax.saxutils import escape
+from xml.sax.saxutils import escape  # nosec B406: writes made-up XML, parses none
 
 from huismus.documents.models import Payment
 
