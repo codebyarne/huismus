@@ -56,4 +56,8 @@ class Device(TimestampedModel):
         return "" if self.is_main else self.letter
 
     def delete(self, *args, **kwargs):
+        # Only this method is guarded: a queryset's delete() or plain SQL
+        # passes. No trigger for it: nothing in Huismus deletes devices, and
+        # a letter that is gone would only be given out again, not change a
+        # number that exists.
         raise DeviceRowKept(f"Device {self.letter} stays: its letter is never given out again.")

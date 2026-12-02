@@ -53,8 +53,12 @@ def format_can_start_with(template: str, start: str) -> bool:
     )
     for customer in customers:
         try:
+            # Any year and number do: they are digits, and only what comes
+            # before them can make a letter and a dash.
             number = format_number(template, year=2026, seq=1, customer=customer.strip())
         except (KeyError, IndexError, ValueError):
+            # A format that doesn't fill in gives no numbers at all (the
+            # settings form refuses it), so none that could begin with this.
             continue
         if number.startswith(start):
             return True
