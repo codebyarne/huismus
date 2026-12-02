@@ -17,7 +17,8 @@ never left open by accident (as issue #143 showed).
 
 - ROAD: what a viewer adds on the road (step 5): GET and POST. Each
   becomes an item for the main device (devices.outbox). Step 5a: an
-  expense; 5b and 5c add hours, mileage, a customer, quotes and invoices.
+  expense; 5b a customer, and hours and trips (their lists hold the quick
+  form, a plain POST to the list); 5c quotes and invoices.
 """
 
 OWN = frozenset(
@@ -53,7 +54,7 @@ OWN = frozenset(
     }
 )
 
-ROAD = frozenset({"expenses:create"})
+ROAD = frozenset({"expenses:create", "contacts:create", "hours:list", "mileage:list"})
 
 READ = frozenset(
     {
@@ -82,9 +83,7 @@ READ = frozenset(
         "expenses:edit",
         "/uitgaven/jaaroverzicht/",
         "/uitgaven/jaaroverzicht/csv/",
-        "hours:list",
         "hours:edit",
-        "mileage:list",
         "mileage:edit",
         "reports:index",
         "reports:icp",
@@ -134,7 +133,6 @@ MAIN_ONLY = frozenset(
         "business:test_mail",
         "business:topic",
         "contacts:archive_toggle",
-        "contacts:create",
         "documents:article_list",
         "documents:article_delete",
         "documents:article_edit",

@@ -58,6 +58,11 @@ class Contact(TimestampedModel):
     # section 7); blank for anything created by hand in this UI.
     source = models.CharField(_("bron"), max_length=50, blank=True)
     external_id = models.CharField(_("extern ID"), max_length=100, blank=True)
+    # Added on a viewer on the road (issue #74, step 5b): the id of its item
+    # (devices.items), as Expense.onderweg_id. Empty for everything else.
+    onderweg_id = models.UUIDField(
+        _("id van onderweg"), null=True, blank=True, unique=True, editable=False
+    )
 
     class Meta:
         verbose_name = _("contact")

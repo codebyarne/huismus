@@ -44,6 +44,10 @@ class TimeEntry(TimestampedModel):
         related_name="time_entries",
         verbose_name=_("factuur"),
     )
+    # Added on a viewer on the road (issue #74, step 5b), as Expense.onderweg_id.
+    onderweg_id = models.UUIDField(
+        _("id van onderweg"), null=True, blank=True, unique=True, editable=False
+    )
 
     class Meta:
         verbose_name = _("uren")

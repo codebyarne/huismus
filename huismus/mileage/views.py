@@ -16,6 +16,9 @@ from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_POST
 
+from huismus.devices import identity as device_identity
+from huismus.devices import outbox
+
 from . import listing
 from .forms import TripForm, earlier_places
 from .models import Trip
@@ -81,7 +84,11 @@ def trip_list(request):
         form = _new_form(request.POST)
         if form.is_valid():
             trip = form.save()
-            messages.success(request, _("Rit toegevoegd."))
+            # On a viewer (issue #74, step 5b): an item for the main device.
+            if device_identity.is_viewer() and outbox.saved(trip, outbox.add_trip):
+                messages.success(request, _("Rit bewaard. Hij gaat mee zodra je online bent."))
+            else:
+                messages.success(request, _("Rit toegevoegd."))
             return redirect(_back_to_list(trip, this_year))
     else:
         form = _new_form()

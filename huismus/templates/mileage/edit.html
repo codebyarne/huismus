@@ -7,14 +7,20 @@
 {% block content %}
 <div class="page-head">
     <div class="titles">
+        {% if road_item %}{% comment %}Overnemen (issue #74, step 5b; design O08).{% endcomment %}
+        <a class="back" href="{% url 'devices:index' %}#niet-overgenomen"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{% translate "Apparaten" %}</a>
+        <h1>{% translate "Overnemen" %}</h1>
+        {% else %}
         <a class="back" href="{% url 'mileage:list' %}"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{% translate "Kilometers" %}</a>
         <h1>{% translate "Rit wijzigen" %}</h1>
+        {% endif %}
     </div>
 </div>
 
 {% form_errors form %}
 
-{% if viewer %}{% comment %}A viewer reads a trip, never changes it (issue #74).{% endcomment %}{% blocktranslate with name=main_device_name asvar on_main %}Wijzigen doe je op je hoofdapparaat, {{ name }}.{% endblocktranslate %}{% include "devices/_on_main_device.html" with text=on_main %}{% endif %}
+{% if road_item %}{% include "devices/_road_banner.html" %}{% endif %}
+{% if viewer %}{% comment %}A viewer reads a trip, never changes it (issue #74).{% endcomment %}{% if trip.onderweg_id %}<p style="margin-bottom:var(--s-3)">{% include "devices/_road_state.html" with item_id=trip.onderweg_id %}</p>{% endif %}{% blocktranslate with name=main_device_name asvar on_main %}Wijzigen doe je op je hoofdapparaat, {{ name }}.{% endblocktranslate %}{% include "devices/_on_main_device.html" with text=on_main %}{% endif %}
 <{% if viewer %}div{% else %}form method="post"{% endif %} class="card card-pad stack" style="gap:var(--s-6)">
     {% csrf_token %}
     {% if viewer %}<fieldset disabled style="display:contents">{% endif %}
@@ -29,14 +35,18 @@
     {% if viewer %}</fieldset>{% else %}
     <div class="row" style="flex-wrap:wrap">
         <button type="submit" class="btn btn-primary">{% translate "Opslaan" %}<span class="spinner"></span></button>
+        {% if trip %}
         <a class="btn btn-ghost" href="{% url 'mileage:list' %}">{% translate "Annuleren" %}</a>
         <span class="spacer"></span>
         <button class="btn btn-danger-quiet" type="button" command="show-modal" commandfor="verwijder-rit"><svg class="i" aria-hidden="true"><use href="#trash"></use></svg>{% translate "Verwijderen…" %}</button>
+        {% else %}
+        <a class="btn btn-ghost" href="{% url 'devices:index' %}#niet-overgenomen">{% translate "Annuleren" %}</a>
+        {% endif %}
     </div>
     {% endif %}
 </{% if viewer %}div{% else %}form{% endif %}>
 
-{% if not viewer %}
+{% if trip and not viewer %}
 <dialog class="dialog" id="verwijder-rit" aria-labelledby="verwijder-rit-titel">
     <form method="post" action="{% url 'mileage:delete' trip.pk %}">
         {% csrf_token %}

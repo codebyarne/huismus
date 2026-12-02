@@ -7,15 +7,20 @@
 {% block content %}
 <div class="page-head">
     <div class="titles">
+        {% if road_item %}{% comment %}Overnemen (issue #74, step 5b; design O08).{% endcomment %}
+        <a class="back" href="{% url 'devices:index' %}#niet-overgenomen"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{% translate "Apparaten" %}</a>
+        <h1>{% translate "Overnemen" %}</h1>
+        {% else %}
         <a class="back" href="{% url 'hours:list' %}"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{% translate "Uren" %}</a>
         <h1>{% translate "Uren wijzigen" %}</h1>
+        {% endif %}
     </div>
 </div>
 
 {% if entry.locked or viewer %}
 {% comment %}On an invoice (#81): shown, not changed, and no Verwijderen
 (product-owner agent 2026-11-28). Deleting the draft frees them.{% endcomment %}
-{% if viewer %}{% blocktranslate with name=main_device_name asvar on_main %}Wijzigen doe je op je hoofdapparaat, {{ name }}.{% endblocktranslate %}{% include "devices/_on_main_device.html" with text=on_main %}{% else %}<p class="hint-banner is-info" style="margin-bottom:var(--s-4)"><svg class="i" aria-hidden="true"><use href="#lock"></use></svg><span>{% if entry.invoice.number %}{% blocktranslate with number=entry.invoice.number %}Deze uren staan op factuur {{ number }}.{% endblocktranslate %} <a href="{% url 'documents:edit' entry.invoice.pk %}">{% translate "Open de factuur" %} →</a>{% else %}{% translate "Deze uren staan op een conceptfactuur. Verwijder het concept om ze te wijzigen." %} <a href="{% url 'documents:edit' entry.invoice.pk %}">{% translate "Open het concept" %} →</a>{% endif %}</span></p>{% endif %}
+{% if viewer %}{% if entry.onderweg_id %}<p style="margin-bottom:var(--s-3)">{% include "devices/_road_state.html" with item_id=entry.onderweg_id %}</p>{% endif %}{% blocktranslate with name=main_device_name asvar on_main %}Wijzigen doe je op je hoofdapparaat, {{ name }}.{% endblocktranslate %}{% include "devices/_on_main_device.html" with text=on_main %}{% else %}<p class="hint-banner is-info" style="margin-bottom:var(--s-4)"><svg class="i" aria-hidden="true"><use href="#lock"></use></svg><span>{% if entry.invoice.number %}{% blocktranslate with number=entry.invoice.number %}Deze uren staan op factuur {{ number }}.{% endblocktranslate %} <a href="{% url 'documents:edit' entry.invoice.pk %}">{% translate "Open de factuur" %} →</a>{% else %}{% translate "Deze uren staan op een conceptfactuur. Verwijder het concept om ze te wijzigen." %} <a href="{% url 'documents:edit' entry.invoice.pk %}">{% translate "Open het concept" %} →</a>{% endif %}</span></p>{% endif %}
 <section class="card card-pad">
     <dl class="doc-meta">
         <dt>{% translate "Datum" %}</dt><dd>{{ entry.date|date:"j F Y" }}</dd>
@@ -26,6 +31,7 @@
     </dl>
 </section>
 {% else %}
+{% if road_item %}{% include "devices/_road_banner.html" %}{% endif %}
 {% form_errors form %}
 
 <form class="card card-pad stack" method="post" style="gap:var(--s-6)">
@@ -39,11 +45,16 @@
     </div>
     <div class="row" style="flex-wrap:wrap">
         <button type="submit" class="btn btn-primary">{% translate "Opslaan" %}<span class="spinner"></span></button>
+        {% if entry %}
         <a class="btn btn-ghost" href="{% url 'hours:list' %}">{% translate "Annuleren" %}</a>
         <span class="spacer"></span>
         <button class="btn btn-danger-quiet" type="button" command="show-modal" commandfor="verwijder-uren"><svg class="i" aria-hidden="true"><use href="#trash"></use></svg>{% translate "Verwijderen…" %}</button>
+        {% else %}
+        <a class="btn btn-ghost" href="{% url 'devices:index' %}#niet-overgenomen">{% translate "Annuleren" %}</a>
+        {% endif %}
     </div>
 </form>
+{% if entry %}
 
 <dialog class="dialog" id="verwijder-uren" aria-labelledby="verwijder-uren-titel">
     <form method="post" action="{% url 'hours:delete' entry.pk %}">
@@ -59,5 +70,6 @@
         </div>
     </form>
 </dialog>
+{% endif %}
 {% endif %}
 {% endblock %}

@@ -31,6 +31,15 @@ Inside, plain JSON:
 Amounts are integer cents (hard rule 1), gross (hard rule 7). A category
 goes by its name: the main device's own ids are not the viewer's once it
 added one.
+
+Step 5b adds three kinds, each with its fields under its own name:
+"contact" (the fields of Nieuwe klant; a customer number only when typed),
+"hours" (date, customer, description, hours as text with two decimals,
+rate_cents) and "trip" (date, origin, destination, purpose, distance_km as
+text). Hours name their customer as {"id": <pk in the copy>} for one of
+the main device, or {"item": <item id>} for one made on the road, which
+the main device took in before (it has a lower seq); "name" is there for
+the sentences.
 """
 
 import base64
@@ -44,8 +53,30 @@ from django.utils import timezone
 from .copy import CopyError, decrypt_with, encrypt_for
 
 FORMAT = 1
-EXPENSE = "expense"
-KINDS = (EXPENSE,)
+EXPENSE, CONTACT, HOURS, TRIP = "expense", "contact", "hours", "trip"
+KINDS = (EXPENSE, CONTACT, HOURS, TRIP)
+# What a contact item holds: the fields of Nieuwe klant (contacts.forms).
+CONTACT_FIELDS = (
+    "customer_number",
+    "company_name",
+    "first_name",
+    "last_name",
+    "attention",
+    "address_line1",
+    "address_line2",
+    "postal_code",
+    "city",
+    "country",
+    "email",
+    "quote_email",
+    "phone",
+    "delivery_method",
+    "kvk_number",
+    "vat_number",
+    "iban",
+    "payment_terms_days",
+    "notes",
+)
 OUT = "uit"
 ITEM_NAME = re.compile(r"^(\d{6,})-([0-9a-f-]{36})\.age$")
 # Bounds on what is read from the store, which anyone with access to the
@@ -96,6 +127,22 @@ def _migrations() -> dict:
     return last
 
 
+def _envelope(kind: str, fields: dict, *, letter: str, seq: int, item_id: str, files=()) -> dict:
+    return {
+        "format": FORMAT,
+        "id": item_id,
+        "kind": kind,
+        "letter": letter,
+        "seq": seq,
+        "made_at": timezone.now().isoformat(),
+        "migrations": _migrations(),
+        kind: fields,
+        "files": [
+            {"name": name, "data": base64.b64encode(data).decode("ascii")} for name, data in files
+        ],
+    }
+
+
 def expense_item(
     expense, *, letter: str, seq: int, item_id: str, files, known_categories: set[str] | None
 ) -> dict:
@@ -103,15 +150,9 @@ def expense_item(
     known_categories: the names in the main device's copy; any other was
     made here, and the main device makes it too. None: not known, so none
     counts as new (the main device then waits rather than make one)."""
-    return {
-        "format": FORMAT,
-        "id": item_id,
-        "kind": EXPENSE,
-        "letter": letter,
-        "seq": seq,
-        "made_at": timezone.now().isoformat(),
-        "migrations": _migrations(),
-        EXPENSE: {
+    return _envelope(
+        EXPENSE,
+        {
             "date": expense.date.isoformat(),
             "supplier": expense.supplier,
             "description": expense.description,
@@ -130,10 +171,50 @@ def expense_item(
                 for line in expense.lines.select_related("category")
             ],
         },
-        "files": [
-            {"name": name, "data": base64.b64encode(data).decode("ascii")} for name, data in files
-        ],
+        letter=letter,
+        seq=seq,
+        item_id=item_id,
+        files=files,
+    )
+
+
+def contact_item(contact, *, letter: str, seq: int, item_id: str) -> dict:
+    """The item of a customer just saved on a viewer."""
+    body = {name: getattr(contact, name) for name in CONTACT_FIELDS}
+    return _envelope(CONTACT, body, letter=letter, seq=seq, item_id=item_id)
+
+
+def customer_ref(contact) -> dict:
+    """How an item names its customer: by the id of his own item when he
+    was made on the road (his pk on the viewer means nothing on the main
+    device), else by his pk, which the copy shares with the main device."""
+    if contact.onderweg_id:
+        return {"item": str(contact.onderweg_id), "name": contact.display_name}
+    return {"id": contact.pk, "name": contact.display_name}
+
+
+def hours_item(entry, *, letter: str, seq: int, item_id: str) -> dict:
+    """The item of hours just saved on a viewer."""
+    body = {
+        "date": entry.date.isoformat(),
+        "customer": customer_ref(entry.contact),
+        "description": entry.description,
+        "hours": f"{entry.hours:.2f}",
+        "rate_cents": entry.rate_cents,
     }
+    return _envelope(HOURS, body, letter=letter, seq=seq, item_id=item_id)
+
+
+def trip_item(trip, *, letter: str, seq: int, item_id: str) -> dict:
+    """The item of a trip just saved on a viewer."""
+    body = {
+        "date": trip.date.isoformat(),
+        "origin": trip.origin,
+        "destination": trip.destination,
+        "purpose": trip.purpose,
+        "distance_km": f"{trip.distance_km:.1f}",
+    }
+    return _envelope(TRIP, body, letter=letter, seq=seq, item_id=item_id)
 
 
 def files_of(item: dict) -> list[tuple[str, bytes]]:
@@ -152,13 +233,45 @@ def without_files(item: dict) -> dict:
     return {key: value for key, value in item.items() if key != "files"}
 
 
+def body(item: dict) -> dict:
+    """The fields of the item's own kind."""
+    found = item.get(item.get("kind"))
+    return found if isinstance(found, dict) else {}
+
+
+def contact_name(fields: dict) -> str:
+    """A customer's name as Contact.display_name has it."""
+    company = str(fields.get("company_name") or "").strip()
+    person = f"{fields.get('first_name') or ''} {fields.get('last_name') or ''}".strip()
+    return (company or person)[:200]
+
+
 def summary(item: dict) -> dict:
-    """What a list shows of an item: supplier, date and the gross amount."""
-    expense = item.get(EXPENSE) or {}
-    lines = expense.get("lines") or []
+    """What a list shows of an item (devices.road_titles): an expense's
+    supplier, date and gross amount; a customer's name; the customer, date
+    and hours of hours; a trip's date, places and kilometers."""
+    kind, fields = item.get("kind"), body(item)
+    date = str(fields.get("date", ""))[:10]
+    if kind == CONTACT:
+        return {"name": contact_name(fields)}
+    if kind == HOURS:
+        customer = fields.get("customer") if isinstance(fields.get("customer"), dict) else {}
+        return {
+            "name": str(customer.get("name", ""))[:200],
+            "date": date,
+            "hours": str(fields.get("hours", ""))[:10],
+        }
+    if kind == TRIP:
+        return {
+            "date": date,
+            "origin": str(fields.get("origin", ""))[:200],
+            "destination": str(fields.get("destination", ""))[:200],
+            "km": str(fields.get("distance_km", ""))[:10],
+        }
+    lines = fields.get("lines") or []
     return {
-        "supplier": str(expense.get("supplier", ""))[:200],
-        "date": str(expense.get("date", ""))[:10],
+        "supplier": str(fields.get("supplier", ""))[:200],
+        "date": date,
         "amount_cents": sum(int(line.get("amount_cents") or 0) for line in lines),
     }
 

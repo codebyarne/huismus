@@ -428,3 +428,83 @@ def outbox_item(store, key) -> dict:
 
     name = items.parse_name(store.names("B/uit")[0])
     return items.open_sealed(key, store.get(name.path("B"), items.MAX_ITEM))
+
+
+def test_on_the_road_a_customer_with_hours_and_a_trip_reach_the_main_device(app, cloud):
+    """Step 5b: a viewer adds a customer, hours for him and a trip with the
+    ordinary forms; the main device takes them over, the customer first,
+    and its page shows each. As the test above, the main device's round
+    by hand with this database."""
+    from huismus.contacts.models import Contact
+    from huismus.devices import intake
+    from huismus.hours.models import TimeEntry
+    from huismus.mileage.models import Trip
+
+    page = app
+    Contact.objects.create(company_name="Café De Zwaluw")
+    cloud_backups.use_code(RECOVERY_CODE)
+    sync.turn_on(FOLDER, str(cloud))
+    key = device_state.load().identity
+    main_state = device_state.load()
+    Device.objects.create(letter="B", name="iPad")
+    store = FolderStore(cloud)
+
+    identity.become_viewer("B")
+    device_state.save(
+        device_state.State(
+            place=FOLDER,
+            folder=str(cloud),
+            first_done=True,
+            seq=1,
+            copy_at="2026-11-28T14:32:00+01:00",
+            main_name="Huismus thuis",
+            identity=key,
+        )
+    )
+    try:
+        page.goto(page.base + "/contacten/")
+        page.get_by_role("link", name="Nieuwe klant").first.click()
+        expect(page.get_by_text("Laat je het leeg, dan krijgt deze klant")).to_be_visible()
+        page.get_by_label("Bedrijfsnaam").fill("Bakkerij Jansen")
+        page.get_by_role("button", name="Opslaan").click()
+        expect(page.get_by_role("heading", name="Klanten")).to_be_visible()
+        expect(page.locator("tr", has_text="Bakkerij Jansen").locator(".onderweg")).to_be_visible()
+
+        page.goto(page.base + "/uren/")
+        page.locator("#id_contact").select_option(label="Bakkerij Jansen")
+        page.get_by_label("Uren", exact=True).fill("1,5")
+        page.get_by_label("Tarief per uur").fill("90")
+        page.get_by_role("button", name="Toevoegen").click()
+        expect(page.locator("tr", has_text="Bakkerij Jansen").locator(".onderweg")).to_be_visible()
+        expect(page.get_by_text("Factuur maken…")).to_have_count(0)
+
+        page.goto(page.base + "/kilometers/")
+        page.get_by_label("Van", exact=True).fill("Utrecht")
+        page.get_by_label("Naar", exact=True).fill("Amersfoort")
+        page.get_by_label("Doel").fill("Brood proeven")
+        page.get_by_label("Kilometers").fill("23")
+        page.get_by_role("button", name="Toevoegen").click()
+        expect(page.locator("tr", has_text="Utrecht").locator(".onderweg")).to_be_visible()
+        from huismus.devices import outbox
+
+        outbox.upload(store, key, "B")  # if the round in the background didn't yet
+        assert [entry["in_cloud"] for entry in outbox.entries()] == [True, True, True]
+    finally:
+        identity.become_unlinked()
+
+    # The main device, with its own database: without what the viewer added.
+    device_state.save(main_state)
+    TimeEntry.objects.all().delete()
+    Trip.objects.all().delete()
+    Contact.objects.exclude(onderweg_id=None).delete()
+    assert intake.take_in_store(store, key) == 3
+    entry = TimeEntry.objects.get()
+    assert (entry.contact.company_name, entry.amount_cents) == ("Bakkerij Jansen", 13500)
+    page.goto(page.base + "/instellingen/apparaten/B/")
+    deze_week = page.locator("#deze-week")
+    expect(deze_week).to_contain_text("Klant Bakkerij Jansen")
+    expect(deze_week).to_contain_text("Uren Bakkerij Jansen · 1,5 uur")
+    expect(deze_week).to_contain_text("Rit Utrecht")
+    expect(deze_week).to_contain_text("Amersfoort · 23 km")
+    deze_week.get_by_role("link", name="Klant Bakkerij Jansen").click()
+    expect(page.get_by_role("heading", name="Bakkerij Jansen")).to_be_visible()

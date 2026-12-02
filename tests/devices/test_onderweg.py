@@ -207,7 +207,7 @@ def test_an_item_of_a_newer_huismus_waits_until_this_one_knows_it(
     assert "nieuwere versie" in intake.reason_sentence(row)
     # Updated: the next round takes it over.
     RoadItem.objects.filter(pk=row.pk).update(data={**row.data, "migrations": items._migrations()})
-    intake._retry_newer()
+    intake.retry_waiting()
     assert Expense.objects.get().onderweg_id == uuid.UUID(item["id"])
     assert Expense.objects.get().attachments.get().file.read() == PNG
 

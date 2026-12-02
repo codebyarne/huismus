@@ -10,11 +10,10 @@
     </div>
 </div>
 
-{% if viewer %}
-{% comment %}Adding hours on a viewer comes with step 5 of issue #74.{% endcomment %}
-{% elif has_customers %}
+{% if has_customers %}
 {% comment %}The quick form (design: richting A, huismus-intern/besluiten.md,
 2026-11-27). A plain POST to this page, with the filters in its address.
+Also on a viewer (issue #74, step 5b): the hours become an item.
 "Nieuw › Uren" links to #uren-toevoegen, which puts the focus on it.{% endcomment %}
 <section class="card hours-add-card" id="uren-toevoegen" tabindex="-1" data-focus-first>
     {% form_errors form %}
@@ -36,7 +35,7 @@ stay in view below.{% endcomment %}
         {% include "core/_empty_art.html" %}
         <h2>{% translate "Voeg eerst een klant toe." %}</h2>
         <p>{% translate "Uren schrijf je altijd op een klant." %}</p>
-        <div class="row">{% if not viewer %}<a class="btn btn-primary" href="{% url 'contacts:create' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Klant toevoegen" %}</a>{% endif %}</div>
+        <div class="row"><a class="btn btn-primary" href="{% url 'contacts:create' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Klant toevoegen" %}</a></div>
     </div>
 </section>
 {% endif %}
@@ -89,7 +88,7 @@ stay in view below.{% endcomment %}
                     {% for entry in week.entries %}
                     <tr class="is-link">
                         <td data-cell="secondary" class="num">{{ entry.date|date:day_format }}</td>
-                        <td data-cell="primary"><a class="row-link" href="{% url 'hours:edit' entry.pk %}">{{ entry.contact.display_name }}</a></td>
+                        <td data-cell="primary"><a class="row-link" href="{% url 'hours:edit' entry.pk %}">{{ entry.contact.display_name }}</a>{% if viewer and entry.onderweg_id %}<span class="onderweg-line">{% include "devices/_road_state.html" with item_id=entry.onderweg_id %}</span>{% endif %}</td>
                         <td data-cell="order"><span class="small">{{ entry.description }}</span>{% if entry.invoice %} <a class="small invoice-link" href="{% url 'documents:edit' entry.invoice.pk %}">{% if entry.invoice.number %}{% blocktranslate with number=entry.invoice.number %}Factuur {{ number }}{% endblocktranslate %}{% else %}{% translate "Conceptfactuur" %}{% endif %}</a>{% endif %}</td>
                         <td data-cell="status" class="r num">{{ entry.hours|hours }}</td>
                         <td data-cell="amount" class="r amount">{% if entry.rate_cents is None %}<span class="no-rate">{% translate "Geen tarief" %}</span>{% else %}{{ entry.amount_cents|money }}{% endif %}</td>

@@ -13,7 +13,7 @@
         <p class="lede">{% translate "Een klant die je niet meer nodig hebt, archiveer je. De facturen en offertes blijven bewaard." %}</p>
     </div>
     <div class="actions">
-        {% if not viewer %}<a class="btn btn-primary" href="{% url 'contacts:create' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Nieuwe klant" %}</a>{% endif %}
+        <a class="btn btn-primary" href="{% url 'contacts:create' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Nieuwe klant" %}</a>
     </div>
 </div>
 
@@ -24,7 +24,7 @@
         <h2>{% translate "Nog geen klanten" %}</h2>
         <p>{% translate "Voeg je eerste klant toe, of haal al je klanten in één keer uit Moneybird." %}</p>
         <div class="row">
-            {% if not viewer %}<a class="btn btn-primary" href="{% url 'contacts:create' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Nieuwe klant" %}</a>{% endif %}
+            <a class="btn btn-primary" href="{% url 'contacts:create' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Nieuwe klant" %}</a>
             {% if not viewer %}<a class="btn" href="{% url 'imports:upload' %}"><svg class="i" aria-hidden="true"><use href="#upload"></use></svg>{% translate "Importeren uit Moneybird" %}</a>{% endif %}
         </div>
     </div>
@@ -66,7 +66,7 @@
             <tbody>
                 {% for contact in contacts %}
                 <tr class="is-link">
-                    <td data-cell="primary"><a class="row-link" href="{% url 'contacts:edit' contact.pk %}">{{ contact.display_name }}</a></td>
+                    <td data-cell="primary"><a class="row-link" href="{% url 'contacts:edit' contact.pk %}">{{ contact.display_name }}</a>{% if viewer and contact.onderweg_id %}<span class="onderweg-line">{% include "devices/_road_state.html" with item_id=contact.onderweg_id %}</span>{% endif %}</td>
                     <td data-cell="secondary" class="num muted">{{ contact.customer_number }}</td>
                     <td data-cell="hide">{{ contact.city }}</td>
                     <td data-cell="action" class="r w-min">

@@ -20,6 +20,8 @@ from django.views.decorators.http import require_POST
 
 from huismus.business.models import Settings
 from huismus.contacts.models import Contact
+from huismus.devices import identity as device_identity
+from huismus.devices import outbox
 
 from . import invoicing, listing
 from .forms import TimeEntryForm, last_rates
@@ -106,7 +108,11 @@ def hours_list(request):
         form = _new_form(request.POST)
         if form.is_valid():
             entry = form.save()
-            messages.success(request, _("Uren toegevoegd."))
+            # On a viewer (issue #74, step 5b): an item for the main device.
+            if device_identity.is_viewer() and outbox.saved(entry, outbox.add_hours):
+                messages.success(request, _("Uren bewaard. Ze gaan mee zodra je online bent."))
+            else:
+                messages.success(request, _("Uren toegevoegd."))
             return redirect(_back_to_list(entry, this_month, contact_pk))
     else:
         form = _new_form()
@@ -135,7 +141,8 @@ def hours_list(request):
     # "Factuur maken…" (#81): whenever what the filter shows has hours to
     # invoice, with the filter carried over.
     invoice_url = None
-    if everything.filter(pk__in=invoicing.billable()).exists():
+    # Not on a viewer: it makes no invoice yet (issue #74, step 5c).
+    if not device_identity.is_viewer() and everything.filter(pk__in=invoicing.billable()).exists():
         invoice_url = reverse("hours:invoice") + _query(klant=contact_pk, maand=_month_param(month))
     return render(
         request,

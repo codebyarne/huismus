@@ -77,15 +77,17 @@
     <h2 id="niet-overgenomen">{% translate "Niet overgenomen" %}</h2>
     <ul class="card settings-list">
         {% for entry in waiting %}{% with row=entry.row %}
-        <li><a href="{% if entry.newer %}{% url 'business:updates' %}{% else %}{% url 'devices:take_over' row.item_id %}{% endif %}">
+        {% comment %}Hours that wait for their customer of the road have no link: his own Overnemen comes first (product-owner agent 2026-12-02, 5b).{% endcomment %}
+        <li>{% if entry.newer or entry.may_take_over %}<a href="{% if entry.newer %}{% url 'business:updates' %}{% else %}{% url 'devices:take_over' row.item_id %}{% endif %}">{% else %}<div class="settings-row">{% endif %}
             <span class="device-letter" aria-hidden="true">{{ row.letter }}</span>
             <span class="settings-text">
-                <span class="settings-title">{% blocktranslate with name=row.summary.supplier|default:_("zonder leverancier") amount=row.summary.amount_cents|money %}Uitgave {{ name }} · {{ amount }}{% endblocktranslate %}</span>
+                <span class="settings-title">{% include "devices/_road_title.html" %}</span>
                 <span class="settings-line">{% blocktranslate with device=entry.device moment=row.made_at|moment %}Van je {{ device }}, {{ moment }}.{% endblocktranslate %} {{ entry.sentence }}</span>
             </span>
+            {% if entry.newer or entry.may_take_over %}
             <span class="state state-attention"><svg class="i i-sm" aria-hidden="true"><use href="#alert"></use></svg>{% if entry.newer %}{% translate "Bijwerken" %}{% else %}{% translate "Overnemen" %}{% endif %}</span>
             <svg class="i i-sm settings-chevron" aria-hidden="true"><use href="#chevron-right"></use></svg>
-        </a></li>
+        </a>{% else %}</div>{% endif %}</li>
         {% endwith %}{% endfor %}
     </ul>
 </section>
