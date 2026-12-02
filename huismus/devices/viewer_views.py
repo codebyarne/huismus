@@ -15,12 +15,13 @@ from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from huismus.core import cloud_backups, sample_data
 
-from . import apply, identity, pairing, sync
+from . import apply, identity, items, outbox, pairing, sync
 from . import state as device_state
 from .places import PLACE, choose_place, chosen_place, place_label
 from .store import CloudError, store_for
@@ -207,11 +208,50 @@ def unlinked(request):
     state = device_state.load()
     if not identity.is_viewer() or not state.unlinked:
         return redirect("home")
+    # What isn't in the cloud yet: one more try, then K08b if it stays.
+    if outbox.not_in_cloud() and request.method == "GET":
+        _send(state)
+    pending = [outbox.load(entry) for entry in outbox.entries() if not entry["in_cloud"]]
     return render(
         request,
         "devices/unlinked.html",
-        {"main_name": state.main_name, "name": default_name(), "place": place_label(state.place)},
+        {
+            "main_name": state.main_name,
+            "name": default_name(),
+            "place": place_label(state.place),
+            "pending": [items.summary(item) | {"kind": item["kind"]} for item in pending],
+            "anything": bool(outbox.entries()),
+            "may_empty": outbox.may_empty(),
+        },
     )
+
+
+def _send(state) -> bool:
+    """Whatever waits here into the cloud, now. False when it can't."""
+    store = store_for(state.place, state.folder)
+    if store is None or not state.identity:
+        return False
+    try:
+        outbox.upload(store, state.identity, identity.this_device_letter())
+    except CloudError:
+        return False
+    return True
+
+
+@login_required
+def keep_file(request):
+    """Bewaren als bestand (K08b): everything not in the cloud, in one
+    encrypted file, to read in on the main device (H15)."""
+    state = device_state.load()
+    if not identity.is_viewer() or not state.identity or not outbox.not_in_cloud():
+        return redirect("home")
+    data = outbox.bundle(state.identity)
+    outbox.mark_kept()
+    letter = identity.this_device_letter()
+    day = timezone.localdate().isoformat()
+    response = HttpResponse(data, content_type="application/octet-stream")
+    response["Content-Disposition"] = f'attachment; filename="huismus-onderweg-{letter}-{day}.age"'
+    return response
 
 
 @login_required
@@ -220,15 +260,22 @@ def relink(request):
     """Opnieuw koppelen (K08, its dialog): this installation is empty again
     and starts at K01; linking gives it a new letter. The copy was the main
     device's: nothing of this device's own goes, as a viewer adds nothing
-    in step 4. (Step 5: never while something isn't in the cloud yet.)"""
+    in step 4; what this device added only once it is in the cloud or kept
+    as a file."""
     if not identity.is_viewer() or not device_state.load().unlinked:
         return redirect("home")
+    if not outbox.may_empty():
+        # Product-owner agent 2026-12-02, 8: never while something of this
+        # device isn't in the cloud or in a kept file (a B number lost).
+        messages.error(request, _("Bewaar eerst als bestand wat nog niet in je cloud staat."))
+        return redirect("devices:unlinked")
     _make_empty()
     return redirect("devices:pair")
 
 
 def _make_empty() -> None:
     apply.reset_to_empty(own_requests=1)
+    outbox.clear()
     identity.become_unlinked()
     device_state.forget()
 
@@ -241,6 +288,9 @@ def unlink_self(request):
     if not identity.is_viewer():
         return redirect("home")
     state = device_state.load()
+    # First what was added here (K10, eis 9); what doesn't make it, K08b
+    # keeps as a file.
+    _send(state)
     store = store_for(state.place, state.folder)
     if store is not None and state.identity:
         try:

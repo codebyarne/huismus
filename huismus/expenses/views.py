@@ -21,6 +21,7 @@ from huismus.bank.private_accounts import private_ibans
 from huismus.core import ordering
 from huismus.core.models import Attachment
 from huismus.core.sorting import chosen_sort, sort_headers
+from huismus.devices import identity as device_identity
 from huismus.reports import filing
 
 from . import adding, batch, einvoice, einvoice_expense, inbox, reading
@@ -322,8 +323,13 @@ def _expense_form(request, expense):
     form, formset, new_receipt_form = bind_forms(
         request, instance, upload=expense is None, bank_line=bank_line
     )
+    on_road = expense is None and device_identity.is_viewer()
     if new_receipt_form and bank_line is None and _chose_einvoice(new_receipt_form):
-        return _from_einvoice(request, form, formset, new_receipt_form.cleaned_data["file"])
+        if on_road:
+            # An e-invoice goes to Verwerken, which is the main device's.
+            new_receipt_form.add_error("file", _("Een e-factuur lees je in op je hoofdapparaat."))
+        else:
+            return _from_einvoice(request, form, formset, new_receipt_form.cleaned_data["file"])
     # Before saving: a change to what a recorded VAT return counted needs
     # "Toch opslaan" (issue #377). Read before all_valid(): validating puts
     # the new date on the expense.
@@ -347,6 +353,15 @@ def _expense_form(request, expense):
             return _back_to_bank(request)
         messages.success(request, _("Uitgave bewaard. De afschrijving staat nu bij Geboekt."))
         return _back_to_bank(request)
+    if valid and on_road and "regel_toevoegen" in request.POST:
+        # Without JS "Regel toevoegen" saves; on a viewer the item would go
+        # with one line (step 5). The page comes back with an empty line.
+        form, formset, new_receipt_form = _with_empty_line(request, instance)
+        valid = False
+    if valid and on_road:
+        return _saved_on_the_road(
+            request, save_expense(form, formset, receipt_form=new_receipt_form)
+        )
     if valid:
         saved = save_expense(form, formset, receipt_form=new_receipt_form)
         if "klopt" in request.POST and current is not None:
@@ -404,6 +419,30 @@ def _expense_form(request, expense):
         context["skip_to"] = skip_to.url() if skip_to else None
         context["left_after"] = len(stack) - 1
     return render(request, "expenses/form.html", context)
+
+
+def _with_empty_line(request, instance):
+    data = request.POST.copy()
+    data["lines-TOTAL_FORMS"] = str(int(data.get("lines-TOTAL_FORMS") or 0) + 1)
+    form = ExpenseForm(data, instance=instance, show_private=True)
+    formset = ExpenseLineFormSet(data, instance=instance, prefix="lines")
+    return form, formset, NewExpenseReceiptForm(data, request.FILES)
+
+
+def _saved_on_the_road(request, saved):
+    """A new expense on a viewer (issue #74, step 5; design O01, O01b):
+    an item for the main device, sent at once in the background."""
+    from huismus.devices import outbox, sync
+    from huismus.devices import state as device_state
+
+    outbox.add_expense(saved)
+    if not sync.busy():
+        sync.run_in_background(sync.viewer_round)
+    if device_state.load().offline:
+        messages.success(request, _("Uitgave bewaard. Hij gaat mee zodra je online bent."))
+    else:
+        messages.success(request, _("Uitgave opgeslagen."))
+    return redirect("expenses:list")
 
 
 def _next_in_stack(current, stack, done: int = 1) -> str:

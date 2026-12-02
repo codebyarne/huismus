@@ -24,6 +24,7 @@
 "devices:pair_code" = "ronde-74-onderweg"
 "devices:pair_fetch" = "ronde-74-onderweg"
 "devices:unlinked" = "ronde-74-onderweg"
+"devices:take_over" = "ronde-74-onderweg"
 "expenses:category_list" = "ronde-427-slepen"
 
 [geen_scherm]
@@ -31,6 +32,8 @@
 "devices:turn_off" = "actie (POST) uit de dialoog van H17 op Dit apparaat; gaat terug naar Apparaten"
 "devices:unlink" = "actie (POST) uit de dialoog van H14 op de pagina van een meekijker; gaat terug naar Apparaten"
 "devices:relink" = "actie (POST): Opnieuw koppelen op K08; gaat naar K01"
+"devices:read_file" = "actie (POST): Bestand inlezen op de pagina van een meekijker (H15); gaat terug naar die pagina"
+"devices:keep_file" = "download: Bewaren als bestand op K08b; het versleutelde bestand met wat nog niet in je cloud staat"
 "devices:unlink_self" = "actie (POST) uit de dialoog op K10 (zoals H14); gaat naar K08"
 "bank:private" = "Een actie (POST) op de pagina Bank: een bankregel privé maken. Het design van de knop staat in docs/design/ronde-160-prive/ (#160)."
 "expenses:category_move" = "actie: een pijltje zonder JS verplaatst een categorie en gaat terug naar Categorieën"

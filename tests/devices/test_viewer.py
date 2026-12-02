@@ -4,6 +4,7 @@
 installation, the bar "Stand van", and only reading: the server refuses
 what changes something, per address (huismus/devices/viewer_routes.py)."""
 
+import itertools
 from datetime import timedelta
 
 import pytest
@@ -31,14 +32,14 @@ def _app_routes() -> set[str]:
 
 
 def test_every_address_says_what_a_viewer_may_do_there():
-    lists = (viewer_routes.OWN, viewer_routes.READ, viewer_routes.MAIN_ONLY)
+    lists = (viewer_routes.OWN, viewer_routes.READ, viewer_routes.MAIN_ONLY, viewer_routes.ROAD)
     routes = _app_routes()
     missing = sorted(routes - set().union(*lists))
     assert not missing, (
         f"Geen keuze voor een meekijker: {missing}. Zet elk adres in precies één lijst van "
-        "huismus/devices/viewer_routes.py: OWN, READ of MAIN_ONLY."
+        "huismus/devices/viewer_routes.py: OWN, READ, ROAD of MAIN_ONLY."
     )
-    for first, second in ((0, 1), (0, 2), (1, 2)):
+    for first, second in itertools.combinations(range(len(lists)), 2):
         assert not lists[first] & lists[second]
     gone = sorted(set().union(*lists, viewer_routes.WHILE_LINKING) - routes)
     assert not gone, f"Staat in viewer_routes.py maar bestaat niet: {gone}"
@@ -152,7 +153,7 @@ def test_offline_and_not_today_the_bar_has_the_date(viewer):
 
     page = viewer.get(reverse("contacts:list")).content.decode()
 
-    assert "Je bent offline." in page
+    assert "Je bent offline; wat je toevoegt, gaat later mee." in page
     assert timezone.localtime(two_days).strftime("%H:%M") in page
 
 

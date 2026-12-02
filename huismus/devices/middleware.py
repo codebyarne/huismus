@@ -15,7 +15,7 @@ from django.shortcuts import redirect, render
 
 from . import identity
 from . import state as device_state
-from .viewer_routes import OWN, READ, WHEN_UNLINKED, WHILE_LINKING, route_name
+from .viewer_routes import OWN, READ, ROAD, WHEN_UNLINKED, WHILE_LINKING, route_name
 
 SAFE_METHODS = ("GET", "HEAD", "OPTIONS")
 
@@ -40,7 +40,7 @@ class ViewerMiddleware:
             return None if name in WHEN_UNLINKED else redirect("devices:unlinked")
         if not state.first_done and name not in WHILE_LINKING:
             return redirect("devices:pair_fetch")
-        if name in OWN:
+        if name in OWN or name in ROAD:
             return None
         if name in READ and request.method in SAFE_METHODS:
             return None

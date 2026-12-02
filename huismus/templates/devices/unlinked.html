@@ -1,24 +1,39 @@
 {% extends "devices/standalone.html" %}
-{% load i18n %}
+{% load i18n money %}
 
 {% block title %}{% translate "Dit apparaat is ontkoppeld." %} — Huismus{% endblock %}
 
 {% block content %}
-{% comment %}Design K08. In step 4 of issue #74 a viewer adds nothing of its own yet, so there is nothing to keep as a file (K08b comes with step 5).{% endcomment %}
+{% comment %}Design K08, and K08b when what this device added can't reach the cloud: then it is kept as a file and read in on the main device (H15).{% endcomment %}
 <div class="page-head">
     <div class="titles">
         <h1>{% translate "Dit apparaat is ontkoppeld." %}</h1>
         <p class="lede">{% blocktranslate with main=main_name name=name %}Je hoofdapparaat, {{ main }}, heeft {{ name }} weggehaald. Hij krijgt geen nieuwe kopie meer.{% endblocktranslate %}</p>
     </div>
 </div>
-{% comment %}Step 5 puts back K08's line "Wat je hier deed, staat in je cloud. Je hoofdapparaat neemt het nog over." (and K08b): in step 4 a viewer did nothing of its own.{% endcomment %}
+{% if pending %}
+<div class="hint-banner is-warn" id="niet-in-cloud" style="margin-bottom:var(--s-4);align-items:flex-start">
+    <svg class="i" aria-hidden="true"><use href="#alert"></use></svg>
+    <span><strong>{% blocktranslate count n=pending|length %}{{ n }} ding staat nog niet in je cloud.{% plural %}{{ n }} dingen staan nog niet in je cloud.{% endblocktranslate %}</strong> {% translate "Bewaar ze als bestand en lees dat op je hoofdapparaat in bij Apparaten." %}</span>
+</div>
+<section class="card" style="margin-bottom:var(--s-4)">
+    <ul class="list">
+        {% for item in pending %}
+        <li><span class="list-icon"><svg class="i i-sm" aria-hidden="true"><use href="#receipt"></use></svg></span><div class="grow" style="min-width:0;overflow-wrap:anywhere"><strong>{% blocktranslate with name=item.supplier|default:_("Uitgave") amount=item.amount_cents|money %}Uitgave {{ name }} · {{ amount }}{% endblocktranslate %}</strong></div></li>
+        {% endfor %}
+    </ul>
+    <div class="card-pad row"><span class="spacer"></span><a class="btn btn-primary" href="{% url 'devices:keep_file' %}" hx-boost="false" download><svg class="i" aria-hidden="true"><use href="#download"></use></svg>{% translate "Bewaren als bestand" %}</a></div>
+</section>
+{% elif anything %}
+<p class="hint-banner" id="in-cloud" style="margin-bottom:var(--s-4)"><svg class="i" aria-hidden="true"><use href="#info"></use></svg><span>{% translate "Wat je hier deed, staat in je cloud. Je hoofdapparaat neemt het nog over." %}</span></p>
+{% endif %}
 {% comment %}Always a way on (product-owner agent 2026-12-02, 10): link again, or restore a backup and be an installation of its own.{% endcomment %}
 <div class="row" style="flex-wrap:wrap;gap:var(--s-2)">
     <span class="spacer"></span>
-    <a class="btn btn-secondary" href="{% url 'business:backups_restore' %}">{% translate "Een back-up terugzetten" %}</a>
-    <button type="button" class="btn btn-secondary" command="show-modal" commandfor="opnieuw">{% translate "Opnieuw koppelen" %}</button>
+    {% if may_empty %}<a class="btn btn-secondary" href="{% url 'business:backups_restore' %}">{% translate "Een back-up terugzetten" %}</a>{% endif %}
+    {% if may_empty %}<button type="button" class="btn btn-secondary" command="show-modal" commandfor="opnieuw">{% translate "Opnieuw koppelen" %}</button>{% endif %}
 </div>
-<dialog class="dialog" id="opnieuw" aria-labelledby="opnieuw-titel">
+{% if may_empty %}<dialog class="dialog" id="opnieuw" aria-labelledby="opnieuw-titel">
     <form method="post" action="{% url 'devices:relink' %}">
         {% csrf_token %}
         <div class="dialog-body">
@@ -32,5 +47,5 @@
             <button type="submit" class="btn btn-primary"><span class="spinner" aria-hidden="true"></span>{% translate "Opnieuw koppelen" %}</button>
         </div>
     </form>
-</dialog>
+</dialog>{% endif %}
 {% endblock %}

@@ -117,10 +117,14 @@ expense.pk.{% endcomment %}
 </section>
 {% endif %}
 
-{% if viewer %}{% comment %}A viewer reads an expense with its receipt above, never changes it (issue #74; product-owner agent 2026-12-02).{% endcomment %}{% blocktranslate with name=main_device_name asvar on_main %}Wijzigen doe je op je hoofdapparaat, {{ name }}.{% endblocktranslate %}{% include "devices/_on_main_device.html" with text=on_main %}{% endif %}
-<{% if viewer %}div{% else %}form method="post"{% endif %} class="card card-pad stack" id="uitgave-form"{% if new_receipt_form %} enctype="multipart/form-data"{% endif %} style="gap:var(--s-5)">
+{% if road_item %}{% comment %}Overnemen (issue #74, design O08): what was typed on the road, with its receipt; saving takes it over.{% endcomment %}
+<div class="hint-banner is-warn" id="van-onderweg" style="margin-bottom:var(--s-5);align-items:flex-start"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg><span>{% blocktranslate with device=road_device moment=road_item.made_at|date:"j M H:i" %}Van je {{ device }}, {{ moment }}.{% endblocktranslate %} {{ road_sentence }}</span></div>
+{% if road_receipt %}<p class="small muted" id="bonnetje-van-onderweg" style="margin-bottom:var(--s-4);overflow-wrap:anywhere"><svg class="i i-sm" aria-hidden="true"><use href="#paperclip"></use></svg> {% blocktranslate with name=road_receipt %}Bonnetje {{ name }} gaat mee.{% endblocktranslate %}</p>{% endif %}
+{% endif %}
+{% if viewer and expense %}{% comment %}A viewer reads an expense with its receipt above, never changes it (issue #74; product-owner agent 2026-12-02), also one it added itself (step 5): that item is on its way. A new one it adds (design O01).{% endcomment %}{% if expense.onderweg_id %}<p style="margin-bottom:var(--s-3)">{% include "devices/_road_state.html" with item_id=expense.onderweg_id %}</p>{% endif %}{% blocktranslate with name=main_device_name asvar on_main %}Wijzigen doe je op je hoofdapparaat, {{ name }}.{% endblocktranslate %}{% include "devices/_on_main_device.html" with text=on_main %}{% endif %}
+<{% if viewer and expense %}div{% else %}form method="post"{% endif %} class="card card-pad stack" id="uitgave-form"{% if new_receipt_form %} enctype="multipart/form-data"{% endif %} style="gap:var(--s-5)">
     {% csrf_token %}
-    {% if viewer %}<fieldset disabled style="display:contents">{% endif %}
+    {% if viewer and expense %}<fieldset disabled style="display:contents">{% endif %}
     {% comment %}The receipt first: it's what the rest is typed from. A new
     expense takes it along when it's saved; an existing one has the
     Bonnetjes section above the form, with its own upload.{% endcomment %}
@@ -140,10 +144,10 @@ expense.pk.{% endcomment %}
     </div>
     {% endwith %}{% endif %}
     {% include "expenses/_fields.html" %}
-    {% if viewer %}</fieldset>{% else %}
+    {% if viewer and expense %}</fieldset>{% else %}
     <div class="row" style="justify-content:flex-end"><button class="btn btn-primary" type="submit">{% translate "Opslaan" %}<span class="spinner"></span></button></div>
     {% endif %}
-</{% if viewer %}div{% else %}form{% endif %}>
+</{% if viewer and expense %}div{% else %}form{% endif %}>
 
 {% comment %}Delete needs a saved expense: the URL below takes expense.pk.{% endcomment %}
 {% if expense and not viewer %}

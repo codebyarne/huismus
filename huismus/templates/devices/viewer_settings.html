@@ -24,7 +24,7 @@
             <dt>{% translate "Kopie in" %}</dt><dd>{{ place_label }}, {% translate "versleuteld" %}{% if relink_url %} · <a href="{{ relink_url }}">{% translate "Opnieuw koppelen" %}</a>{% endif %}</dd>
             <dt>{% translate "Reeks" %}</dt><dd>{% blocktranslate with letter=letter %}Nummers van dit apparaat beginnen met {{ letter }}-{% endblocktranslate %}</dd>
         </dl>
-        <div class="row" style="flex-wrap:wrap">{% comment %}Step 5 adds: "Ontkoppelen zet eerst alles wat je hier deed in je cloud."{% endcomment %}<span class="spacer"></span><button type="button" class="btn btn-secondary" command="show-modal" commandfor="ontkoppelen">{% translate "Dit apparaat ontkoppelen…" %}</button></div>
+        <div class="row" style="flex-wrap:wrap"><span class="small muted" style="flex:1 1 220px">{% translate "Ontkoppelen zet eerst alles wat je hier deed in je cloud." %}</span><span class="spacer"></span><button type="button" class="btn btn-secondary" command="show-modal" commandfor="ontkoppelen">{% translate "Dit apparaat ontkoppelen…" %}</button></div>
     </div>
 </section>
 
@@ -61,7 +61,7 @@
         <div class="dialog-body">
             <span class="dialog-icon is-danger"><svg class="i i-lg" aria-hidden="true"><use href="#x"></use></svg></span>
             <h2 id="ontkoppelen-titel">{% translate "Dit apparaat ontkoppelen?" %}</h2>
-            {% comment %}Step 5 puts back eis 9: "Huismus zet eerst alles wat je hier deed in je cloud. Daarna krijgt dit apparaat geen nieuwe kopie meer."{% endcomment %}<p>{% translate "Dit apparaat krijgt daarna geen nieuwe kopie meer." %}</p>
+            <p>{% translate "Huismus zet eerst alles wat je hier deed in je cloud. Daarna krijgt dit apparaat geen nieuwe kopie meer." %}</p>
         </div>
         <div class="dialog-foot">
             <button type="button" class="btn btn-secondary" command="close" commandfor="ontkoppelen">{% translate "Annuleren" %}</button>

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 16:32+0100\n"
+"POT-Creation-Date: 2026-12-02 21:27+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -2992,6 +2992,22 @@ msgstr ""
 msgid "Inkoop"
 msgstr ""
 
+#, python-format
+msgid ""
+"De categorie %(name)s bestaat hier niet meer. Kies een andere categorie, dan "
+"neemt Huismus hem over."
+msgstr ""
+
+msgid ""
+"Hij valt in een btw-periode die je al aangaf. Kijk hem na, dan neemt Huismus "
+"hem over."
+msgstr ""
+
+msgid ""
+"Gemaakt met een nieuwere versie van Huismus. Werk Huismus hier bij om wat je "
+"onderweg deed over te nemen."
+msgstr ""
+
 msgid "letter"
 msgstr ""
 
@@ -3005,6 +3021,42 @@ msgid "apparaat"
 msgstr ""
 
 msgid "apparaten"
+msgstr ""
+
+msgid "overgenomen"
+msgstr ""
+
+msgid "wacht"
+msgstr ""
+
+msgid "id"
+msgstr ""
+
+msgid "volgnummer"
+msgstr ""
+
+msgid "gemaakt op"
+msgstr ""
+
+msgid "stand"
+msgstr ""
+
+msgid "reden"
+msgstr ""
+
+msgid "toelichting"
+msgstr ""
+
+msgid "gegevens"
+msgstr ""
+
+msgid "overgenomen op"
+msgstr ""
+
+msgid "item van onderweg"
+msgstr ""
+
+msgid "items van onderweg"
 msgstr ""
 
 msgid "Map"
@@ -3100,6 +3152,9 @@ msgstr ""
 msgid "De kopie is binnen. Je kijkt nu mee met je hoofdapparaat."
 msgstr ""
 
+msgid "Bewaar eerst als bestand wat nog niet in je cloud staat."
+msgstr ""
+
 msgid "Kopie wordt bijgewerkt…"
 msgstr ""
 
@@ -3136,6 +3191,29 @@ msgid "Apparaten staat nog aan: de laatste kopie lukte niet. %(reason)s"
 msgstr ""
 
 msgid "Apparaten staat uit. Je administratie hier is niet veranderd."
+msgstr ""
+
+msgid "Kies eerst het bestand van je meekijker."
+msgstr ""
+
+msgid ""
+"Huismus kan dit bestand niet lezen. Kies het bestand dat je meekijker "
+"bewaarde."
+msgstr ""
+
+msgid "Dit bestand is van een ander apparaat."
+msgstr ""
+
+#, python-format
+msgid "%(n)s ding ingelezen."
+msgid_plural "%(n)s dingen ingelezen."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Alles uit dit bestand had Huismus al."
+msgstr ""
+
+msgid "Uitgave overgenomen."
 msgstr ""
 
 #, python-format
@@ -4003,6 +4081,9 @@ msgstr ""
 msgid "nakijken"
 msgstr ""
 
+msgid "id van onderweg"
+msgstr ""
+
 msgid "uitgaven"
 msgstr ""
 
@@ -4147,7 +4228,13 @@ msgstr ""
 msgid "Deze afschrijving is al geboekt."
 msgstr ""
 
+msgid "Een e-factuur lees je in op je hoofdapparaat."
+msgstr ""
+
 msgid "Uitgave bewaard. De afschrijving staat nu bij Geboekt."
+msgstr ""
+
+msgid "Uitgave bewaard. Hij gaat mee zodra je online bent."
 msgstr ""
 
 msgid "Uitgave verwijderd."
@@ -6576,6 +6663,12 @@ msgid "Je andere apparaten krijgen al een dag geen nieuwe kopie."
 msgstr ""
 
 #, python-format
+msgid "%(n)s ding van je %(name)s is niet overgenomen."
+msgid_plural "%(n)s dingen van je %(name)s zijn niet overgenomen."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
 msgid ""
 "Je omzet in %(year)s (%(revenue)s) is hoger dan je KOR-grens van %(limit)s."
 msgstr ""
@@ -6779,11 +6872,20 @@ msgid ""
 "op dezelfde schijf als je back-ups, bijvoorbeeld %(folder)s."
 msgstr ""
 
+msgid "Nog niet in je cloud"
+msgstr ""
+
+msgid "Nog niet op je hoofdapparaat"
+msgstr ""
+
+msgid "Je hoofdapparaat kon dit niet overnemen. Bekijk het daar."
+msgstr ""
+
 #, python-format
 msgid "Stand van %(stand)s."
 msgstr ""
 
-msgid "Je bent offline."
+msgid "Je bent offline; wat je toevoegt, gaat later mee."
 msgstr ""
 
 msgid "Werk Huismus bij om de nieuwste stand te zien."
@@ -6852,8 +6954,43 @@ msgid ""
 "wijzigt."
 msgstr ""
 
+msgid "Deze week overgenomen"
+msgstr ""
+
+msgid "zonder leverancier"
+msgstr ""
+
 #, python-format
-msgid "Kwijt of weg? Ontkoppel %(name)s."
+msgid "Uitgave %(name)s · %(amount)s"
+msgstr ""
+
+#, python-format
+msgid "overgenomen %(moment)s"
+msgstr ""
+
+msgid "Bestand inlezen"
+msgstr ""
+
+#, python-format
+msgid ""
+"Kon %(name)s iets niet in je cloud zetten, dan bewaarde hij het als bestand. "
+"Lees dat hier in; Huismus neemt het over zoals alles van onderweg."
+msgstr ""
+
+msgid "Bestand van je meekijker"
+msgstr ""
+
+#, python-format
+msgid "Sleep het bestand van %(name)s hierheen"
+msgstr ""
+
+msgid "of kies een bestand"
+msgstr ""
+
+#, python-format
+msgid ""
+"Kwijt of weg? Ontkoppel %(name)s. Wat hij al deed, komt nog binnen zodra hij "
+"online is."
 msgstr ""
 
 #, python-format
@@ -6865,7 +7002,9 @@ msgid "%(name)s ontkoppelen?"
 msgstr ""
 
 #, python-format
-msgid "%(name)s krijgt geen nieuwe kopie meer."
+msgid ""
+"%(name)s krijgt geen nieuwe kopie meer en kan daarna niets meer toevoegen. "
+"Wat hij al deed, komt nog binnen zodra hij online is."
 msgstr ""
 
 #, python-format
@@ -6897,7 +7036,7 @@ msgstr ""
 
 msgid ""
 "Zet je administratie op je iPad, telefoon of een tweede computer. Daar kijk "
-"je mee."
+"je mee en voeg je onderweg dingen toe."
 msgstr ""
 
 msgid "Nog geen apparaten gekoppeld"
@@ -6926,6 +7065,16 @@ msgstr ""
 msgid "Hoofdapparaat · zet na elke wijziging een kopie in %(place)s"
 msgstr ""
 
+msgid "Niet overgenomen"
+msgstr ""
+
+#, python-format
+msgid "Van je %(device)s, %(moment)s."
+msgstr ""
+
+msgid "Overnemen"
+msgstr ""
+
 msgid "Meekijkers"
 msgstr ""
 
@@ -6941,6 +7090,12 @@ msgid ""
 "tweede computer."
 msgstr ""
 
+msgid "Eerdere meekijkers"
+msgstr ""
+
+msgid "Bewaarde een meekijker iets als bestand? Lees het in op zijn pagina."
+msgstr ""
+
 msgid "Hoe het werkt"
 msgstr ""
 
@@ -6953,7 +7108,7 @@ msgstr ""
 msgid "Een meekijker"
 msgstr ""
 
-msgid "ziet alles van de laatste stand."
+msgid "ziet alles van de laatste stand. Onderweg voegt hij uitgaven toe."
 msgstr ""
 
 msgid "Bewerken, creditnota's, betalingen en de btw"
@@ -7008,10 +7163,13 @@ msgstr ""
 msgid "Houd Huismus open. Sluit je hem, dan gaat het de volgende keer verder."
 msgstr ""
 
+msgid "Tot de kopie binnen is, kun je hier nog niets toevoegen."
+msgstr ""
+
 msgid "Welkom"
 msgstr ""
 
-msgid "Kijk mee met je administratie."
+msgid "Kijk mee met je administratie en voeg onderweg dingen toe."
 msgstr ""
 
 msgid "Waar staat de kopie?"
@@ -7056,7 +7214,9 @@ msgstr ""
 
 #, python-format
 msgid ""
-"Huismus zet geen kopie meer in %(place)s, en %(names)s worden ontkoppeld."
+"Huismus neemt eerst over wat %(names)s al in %(place)s zetten. Daarna zet "
+"hij geen kopie meer weg en worden ze ontkoppeld. Hebben ze daarna nog iets, "
+"dan bewaren ze het als bestand; dat lees je hier in bij Apparaten."
 msgstr ""
 
 #, python-format
@@ -7075,6 +7235,22 @@ msgstr ""
 msgid ""
 "Je hoofdapparaat, %(main)s, heeft %(name)s weggehaald. Hij krijgt geen "
 "nieuwe kopie meer."
+msgstr ""
+
+#, python-format
+msgid "%(n)s ding staat nog niet in je cloud."
+msgid_plural "%(n)s dingen staan nog niet in je cloud."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Bewaar ze als bestand en lees dat op je hoofdapparaat in bij Apparaten."
+msgstr ""
+
+msgid "Bewaren als bestand"
+msgstr ""
+
+msgid ""
+"Wat je hier deed, staat in je cloud. Je hoofdapparaat neemt het nog over."
 msgstr ""
 
 msgid "Dit apparaat opnieuw koppelen?"
@@ -7102,6 +7278,9 @@ msgstr ""
 msgid "Nummers van dit apparaat beginnen met %(letter)s-"
 msgstr ""
 
+msgid "Ontkoppelen zet eerst alles wat je hier deed in je cloud."
+msgstr ""
+
 msgid "Dit apparaat ontkoppelen…"
 msgstr ""
 
@@ -7115,7 +7294,9 @@ msgstr ""
 msgid "Dit apparaat ontkoppelen?"
 msgstr ""
 
-msgid "Dit apparaat krijgt daarna geen nieuwe kopie meer."
+msgid ""
+"Huismus zet eerst alles wat je hier deed in je cloud. Daarna krijgt dit "
+"apparaat geen nieuwe kopie meer."
 msgstr ""
 
 msgctxt "apparaat"
@@ -8289,6 +8470,10 @@ msgid "Sleep een bonnetje hierheen"
 msgstr ""
 
 msgid "of kies een bestand · JPG, PNG, HEIC, PDF of e-factuur (XML)"
+msgstr ""
+
+#, python-format
+msgid "Bonnetje %(name)s gaat mee."
 msgstr ""
 
 msgid ""

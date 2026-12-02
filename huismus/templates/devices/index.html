@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n backups %}
+{% load i18n backups money %}
 
 {% block title %}{% translate "Apparaten" %} — {% translate "Instellingen" %} — Huismus{% endblock %}
 {% block content_class %}content-narrow{% endblock %}
@@ -11,7 +11,7 @@
     <div class="titles">
         <a class="back" href="{% url 'business:overview' %}"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{% translate "Instellingen" %}</a>
         <h1>{% translate "Apparaten" %}</h1>
-        {% if on %}<p class="lede" id="kopie-stand">{{ status_line }}</p>{% else %}<p class="lede">{% comment %}Step 5 adds: "en voeg je onderweg dingen toe".{% endcomment %}{% translate "Zet je administratie op je iPad, telefoon of een tweede computer. Daar kijk je mee." %}</p>{% endif %}
+        {% if on %}<p class="lede" id="kopie-stand">{{ status_line }}</p>{% else %}<p class="lede">{% translate "Zet je administratie op je iPad, telefoon of een tweede computer. Daar kijk je mee en voeg je onderweg dingen toe." %}</p>{% endif %}
     </div>
     {% if on and not moved %}<div class="actions"><a class="btn btn-secondary" href="{% url 'devices:add' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Apparaat toevoegen" %}</a></div>{% endif %}
 </div>
@@ -69,6 +69,29 @@
     </ul>
 </section>
 
+{% endif %}
+
+{% if waiting %}
+{% comment %}Design O08 (step 5): what a viewer added that doesn't fit here. Overnemen opens the ordinary form with what was typed and the receipt; an item of a newer Huismus only goes after Bijwerken.{% endcomment %}
+<section class="settings-group" aria-labelledby="niet-overgenomen" style="margin-bottom:var(--s-5)">
+    <h2 id="niet-overgenomen">{% translate "Niet overgenomen" %}</h2>
+    <ul class="card settings-list">
+        {% for entry in waiting %}{% with row=entry.row %}
+        <li><a href="{% if entry.newer %}{% url 'business:updates' %}{% else %}{% url 'devices:take_over' row.item_id %}{% endif %}">
+            <span class="device-letter" aria-hidden="true">{{ row.letter }}</span>
+            <span class="settings-text">
+                <span class="settings-title">{% blocktranslate with name=row.summary.supplier|default:_("zonder leverancier") amount=row.summary.amount_cents|money %}Uitgave {{ name }} · {{ amount }}{% endblocktranslate %}</span>
+                <span class="settings-line">{% blocktranslate with device=entry.device moment=row.made_at|date:"j M H:i" %}Van je {{ device }}, {{ moment }}.{% endblocktranslate %} {{ entry.sentence }}</span>
+            </span>
+            <span class="state state-attention"><svg class="i i-sm" aria-hidden="true"><use href="#alert"></use></svg>{% if entry.newer %}{% translate "Bijwerken" %}{% else %}{% translate "Overnemen" %}{% endif %}</span>
+            <svg class="i i-sm settings-chevron" aria-hidden="true"><use href="#chevron-right"></use></svg>
+        </a></li>
+        {% endwith %}{% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+{% if on %}
 <section class="settings-group" aria-labelledby="meekijkers">
     <h2 id="meekijkers">{% translate "Meekijkers" %}</h2>
     {% if viewers %}
@@ -90,13 +113,30 @@
 </section>
 {% endif %}
 
+{% if former %}
+{% comment %}Off, but a letter was ever given out (product-owner agent 2026-12-01, eis 8): a viewer's page still reads in the file it kept.{% endcomment %}
+<section class="settings-group" aria-labelledby="eerdere-meekijkers" style="margin-top:var(--s-5)">
+    <h2 id="eerdere-meekijkers">{% translate "Eerdere meekijkers" %}</h2>
+    <p class="small muted">{% translate "Bewaarde een meekijker iets als bestand? Lees het in op zijn pagina." %}</p>
+    <ul class="card settings-list">
+        {% for device in former %}
+        <li><a href="{% url 'devices:device' device.letter %}">
+            <span class="device-letter" aria-hidden="true">{{ device.letter }}</span>
+            <span class="settings-text"><span class="settings-title">{{ device.name }}</span></span>
+            <svg class="i i-sm settings-chevron" aria-hidden="true"><use href="#chevron-right"></use></svg>
+        </a></li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
 {% if not on or not viewers %}
 <section class="card" style="margin-top:var(--s-5)">
     <div class="card-head"><h2>{% translate "Hoe het werkt" %}</h2></div>
     <div class="card-pad">
         <ol class="how-list">
             <li><span class="dot">1</span><span><strong>{% translate "Dit apparaat is je hoofdapparaat." %}</strong> {% translate "Hier staat je hele administratie, zoals nu." %}</span></li>
-            <li><span class="dot">2</span><span><strong>{% translate "Een meekijker" %}</strong> {% comment %}Step 5 adds: "Onderweg voegt hij uitgaven, uren, klanten, offertes en facturen toe."{% endcomment %}{% translate "ziet alles van de laatste stand." %}</span></li>
+            <li><span class="dot">2</span><span><strong>{% translate "Een meekijker" %}</strong> {% comment %}Step 5b and 5c add uren, klanten, offertes en facturen.{% endcomment %}{% translate "ziet alles van de laatste stand. Onderweg voegt hij uitgaven toe." %}</span></li>
             <li><span class="dot">3</span><span><strong>{% translate "Bewerken, creditnota's, betalingen en de btw" %}</strong> {% translate "doe je hier, op je hoofdapparaat." %}</span></li>
         </ol>
     </div>

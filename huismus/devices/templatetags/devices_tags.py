@@ -15,3 +15,12 @@ def path_breaks(value) -> str:
     name (verify-e2e at 390 px: "/tmp/e2e4b/clou d")."""
     text = escape(str(value or ""))
     return mark_safe(text.replace("/", "/<wbr>").replace("›", "›<wbr>"))  # noqa: S308 (escaped above)
+
+
+@register.filter
+def road_state(states, item_id) -> str:
+    """The state of an item of the road on this viewer (devices.outbox),
+    by the id on the expense; "" for anything else."""
+    if not states or not item_id:
+        return ""
+    return states.get(str(item_id), "")

@@ -54,9 +54,13 @@ def devices(request):
             "today": local is not None and local.date() == timezone.localdate(),
             "at": local,
         }
+    from . import outbox
+
     return {
         "viewer": True,
         "devices_stopped": False,
         "viewer_bar": bar,
         "main_device_name": state.main_name,
+        # What this device added on the road, by item id (design O04, O05).
+        "road_states": outbox.states() if state.first_done else {},
     }

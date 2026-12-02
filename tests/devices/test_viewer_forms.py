@@ -86,7 +86,7 @@ def test_no_page_of_a_viewer_has_a_form_its_server_refuses(client, data_dir):
         posts.feed(response.content.decode())
         for address in posts.found:
             name = _route(address, page)
-            if name not in viewer_routes.OWN:
+            if name not in viewer_routes.OWN | viewer_routes.ROAD:
                 found.append(f"{page}: een formulier naar {address} ({name})")
     assert not found, "Een meekijker weigert deze, haal ze weg:\n" + "\n".join(sorted(set(found)))
 

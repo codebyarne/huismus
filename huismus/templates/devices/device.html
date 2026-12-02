@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% load i18n backups %}
+{% load i18n backups money %}
 
 {% block title %}{{ viewer.name }} — {% translate "Apparaten" %} — Huismus{% endblock %}
 {% block content_class %}content-narrow{% endblock %}
 
 {% block content %}
-{% comment %}The page of a viewer (design H15): the letter is fixed, the name can change, and Ontkoppelen opens the dialog of H14. "Deze week overgenomen" and "Bestand inlezen" come with step 5 of issue #74: in step 4 a viewer adds nothing yet.{% endcomment %}
+{% comment %}The page of a viewer (design H15): the letter is fixed, the name can change, what came in this week, a file it kept (K08b) to read in, and Ontkoppelen with the dialog of H14.{% endcomment %}
 <div class="page-head">
     <div class="titles">
         <a class="back" href="{% url 'devices:index' %}"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{% translate "Apparaten" %}</a>
@@ -30,11 +30,44 @@
     </div>
 </form>
 
+{% if taken %}
+<section class="card settings-section" id="deze-week">
+    <div class="card-head"><h2>{% translate "Deze week overgenomen" %}</h2></div>
+    <ul class="list">
+        {% for row in taken %}
+        <li>
+            <span class="list-icon"><svg class="i i-sm" aria-hidden="true"><use href="#receipt"></use></svg></span>
+            <div class="grow" style="min-width:0;overflow-wrap:anywhere">
+                {% if row.expense_id %}<a href="{% url 'expenses:edit' row.expense_id %}"><strong>{% blocktranslate with name=row.summary.supplier|default:_("zonder leverancier") amount=row.summary.amount_cents|money %}Uitgave {{ name }} · {{ amount }}{% endblocktranslate %}</strong></a>{% else %}<strong>{% blocktranslate with name=row.summary.supplier|default:_("zonder leverancier") amount=row.summary.amount_cents|money %}Uitgave {{ name }} · {{ amount }}{% endblocktranslate %}</strong>{% endif %}
+                <div class="small muted">{% blocktranslate with moment=row.taken_at|moment %}overgenomen {{ moment }}{% endblocktranslate %}</div>
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+<form method="post" action="{% url 'devices:read_file' viewer.letter %}" enctype="multipart/form-data" class="card settings-section" id="bestand-inlezen">
+    {% csrf_token %}
+    <div class="card-head"><h2>{% translate "Bestand inlezen" %}</h2></div>
+    <div class="card-pad stack">
+        <p class="small muted">{% blocktranslate with name=viewer.name %}Kon {{ name }} iets niet in je cloud zetten, dan bewaarde hij het als bestand. Lees dat hier in; Huismus neemt het over zoals alles van onderweg.{% endblocktranslate %}</p>
+        <label class="dropzone" data-dropzone>
+            <input type="file" name="bestand" required aria-label="{% translate 'Bestand van je meekijker' %}" data-file-summary="gekozen-bestand">
+            <span class="dz-icon"><svg class="i" aria-hidden="true"><use href="#upload"></use></svg></span>
+            <strong class="small">{% blocktranslate with name=viewer.name %}Sleep het bestand van {{ name }} hierheen{% endblocktranslate %}</strong>
+            <span class="small">{% translate "of kies een bestand" %}</span>
+            <span class="small" id="gekozen-bestand"></span>
+        </label>
+        <div class="row"><span class="spacer"></span><button type="submit" class="btn btn-secondary"><span class="spinner" aria-hidden="true"></span>{% translate "Inlezen" %}</button></div>
+    </div>
+</form>
+
 {% if not viewer.unlinked_at %}
 <section class="card settings-section">
     <div class="card-pad">
         <div class="row" style="flex-wrap:wrap;gap:var(--s-3)">
-            <p class="small muted" style="flex:1 1 260px">{% comment %}Step 5 adds: "Wat hij al deed, komt nog binnen zodra hij online is."{% endcomment %}{% blocktranslate with name=viewer.name %}Kwijt of weg? Ontkoppel {{ name }}.{% endblocktranslate %}</p>
+            <p class="small muted" style="flex:1 1 260px">{% blocktranslate with name=viewer.name %}Kwijt of weg? Ontkoppel {{ name }}. Wat hij al deed, komt nog binnen zodra hij online is.{% endblocktranslate %}</p>
             <button type="button" class="btn btn-danger" command="show-modal" commandfor="ontkoppelen">{% blocktranslate with name=viewer.name %}{{ name }} ontkoppelen{% endblocktranslate %}</button>
         </div>
     </div>
@@ -46,7 +79,7 @@
         <div class="dialog-body">
             <span class="dialog-icon is-danger"><svg class="i i-lg" aria-hidden="true"><use href="#x"></use></svg></span>
             <h2 id="ontkoppelen-titel">{% blocktranslate with name=viewer.name %}{{ name }} ontkoppelen?{% endblocktranslate %}</h2>
-            <p>{% comment %}Step 5 puts back the text of H14: "De iPad krijgt geen nieuwe kopie meer en kan daarna niets meer toevoegen. Wat hij al deed, komt nog binnen zodra hij online is."{% endcomment %}{% blocktranslate with name=viewer.name %}{{ name }} krijgt geen nieuwe kopie meer.{% endblocktranslate %}</p>
+            <p>{% blocktranslate with name=viewer.name %}{{ name }} krijgt geen nieuwe kopie meer en kan daarna niets meer toevoegen. Wat hij al deed, komt nog binnen zodra hij online is.{% endblocktranslate %}</p>
             <p class="small muted">{% blocktranslate with letter=viewer.letter name=viewer.name %}Letter {{ letter }} wordt niet opnieuw uitgedeeld. Koppel je {{ name }} later opnieuw, dan krijgt hij een nieuwe letter.{% endblocktranslate %}</p>
         </div>
         <div class="dialog-foot">

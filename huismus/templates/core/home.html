@@ -75,6 +75,13 @@
     <span>{% translate "Apparaten" %} →</span>
 </a>
 {% endif %}
+{% for row in road_waiting %}{% comment %}Design O07 (issue #74, step 5): something a viewer added that the main device couldn't take over. The link on a line of its own on a phone (product-owner agent 2026-12-01, eis 12).{% endcomment %}
+<a class="hint-banner is-warn" id="niet-overgenomen" href="{% url 'devices:index' %}#niet-overgenomen" style="margin-bottom:var(--s-4);flex-wrap:wrap">
+    <svg class="i" aria-hidden="true"><use href="#alert"></use></svg>
+    <span style="flex:1 1 220px">{% lead %}{% blocktranslate count n=row.count with name=row.name %}{{ n }} ding van je {{ name }} is niet overgenomen.{% plural %}{{ n }} dingen van je {{ name }} zijn niet overgenomen.{% endblocktranslate %}{% endlead %}</span>
+    <span>{% translate "Bekijken" %} →</span>
+</a>
+{% endfor %}
 {% if backup_warning.level == "bad" %}{% include "core/_backup_banner.html" %}{% endif %}
 {% if kor_limit and kor_limit.level != "ok" %}
 <a class="hint-banner {% if kor_limit.level == 'over' %}is-bad{% else %}is-warn{% endif %}" id="kor-melding" href="{% url 'reports:year_overview' %}?jaar={{ year }}" style="margin-bottom:var(--s-4)">
