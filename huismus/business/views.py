@@ -41,8 +41,36 @@ def _mail_text_blocks(form):
 
 @login_required
 def overview(request):
+    from huismus.devices import identity as device_identity
+
+    if device_identity.is_viewer():
+        return _viewer_settings(request)
     cards = topics.cards(Settings.load(), theme=theme_of(request.user))
     return render(request, "business/overview.html", {"groups": topics.grouped(cards)})
+
+
+def _viewer_settings(request):
+    """Instellingen on a viewer (issue #74, design K10): this device and its
+    language; the rest is the main device's."""
+    from huismus.devices import identity as device_identity
+    from huismus.devices import state as device_state
+    from huismus.devices.models import Device
+    from huismus.devices.viewer_views import default_name
+    from huismus.devices.views import place_label
+
+    state = device_state.load()
+    letter = device_identity.this_device_letter()
+    device = Device.objects.filter(letter=letter).first()
+    return render(
+        request,
+        "devices/viewer_settings.html",
+        {
+            "letter": letter,
+            "name": device.name if device else default_name(),
+            "main_name": state.main_name,
+            "place_label": place_label(state.place),
+        },
+    )
 
 
 @login_required

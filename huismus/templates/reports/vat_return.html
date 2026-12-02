@@ -49,7 +49,7 @@
 {% endfor %}
 
 {% if filing %}
-<div class="hint-banner is-info" id="aangifte-gedaan" style="margin-bottom:var(--s-4)"><svg class="i" aria-hidden="true"><use href="#check-circle"></use></svg><span>{% lead %}{% blocktranslate with date=filing.filed_at|date:"j F Y" %}Aangifte gedaan. Huismus legde de bedragen vast op {{ date }}.{% endblocktranslate %}{% endlead %}</span><span class="spacer"></span><button class="btn btn-ghost btn-sm" type="button" command="show-modal" commandfor="aangifte-ongedaan">{% translate "Ongedaan maken" %}</button></div>
+<div class="hint-banner is-info" id="aangifte-gedaan" style="margin-bottom:var(--s-4)"><svg class="i" aria-hidden="true"><use href="#check-circle"></use></svg><span>{% lead %}{% blocktranslate with date=filing.filed_at|date:"j F Y" %}Aangifte gedaan. Huismus legde de bedragen vast op {{ date }}.{% endblocktranslate %}{% endlead %}</span>{% if not viewer %}<span class="spacer"></span><button class="btn btn-ghost btn-sm" type="button" command="show-modal" commandfor="aangifte-ongedaan">{% translate "Ongedaan maken" %}</button>{% endif %}</div>
 {% elif overlap %}
 <a class="hint-banner is-info" id="aangifte-elders" href="?periode={{ overlap.period }}" style="margin-bottom:var(--s-4)"><svg class="i" aria-hidden="true"><use href="#info"></use></svg><span>{% if overlap_holds_period %}{% blocktranslate with name=overlap_name %}Deze periode valt in je aangifte over {{ name }}.{% endblocktranslate %}{% else %}{% blocktranslate with name=overlap_name %}Je aangifte over {{ name }} valt in deze periode.{% endblocktranslate %}{% endif %}</span><span class="spacer"></span><span>{% translate "Bekijken" %} →</span></a>
 {% endif %}
@@ -100,7 +100,7 @@
     </div>
 </section>
 
-{% if can_file %}
+{% if can_file and not viewer %}
 <form class="card card-pad row" id="aangifte-vastleggen" method="post" action="{% url 'reports:vat_return_file' %}" style="margin-bottom:var(--s-5);justify-content:space-between;flex-wrap:wrap">
     {% csrf_token %}<input type="hidden" name="periode" value="{{ period }}">
     <span class="small muted" style="flex:1 1 16rem">{% translate "Huismus legt de bedragen van deze periode vast. Verandert er later iets, dan zie je het hier." %}</span>

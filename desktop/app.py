@@ -152,6 +152,11 @@ class App:
 
             inbox.start_thread()
             watch.start_thread()
+            # The copy for the other devices, or fetching it on a viewer
+            # (issue #74): only while the app is open, caught up at opening.
+            from huismus.devices import sync
+
+            sync.start_thread()
 
     def install_update(self, package, sha256):
         """core.updates.installer: hands package to desktop/updater.py and

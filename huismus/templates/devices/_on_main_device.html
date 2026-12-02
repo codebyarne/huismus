@@ -1,0 +1,6 @@
+{% load i18n %}
+{% comment %}Where a viewer leaves out what changes something (issue #74, design K09): one grey line instead.{% endcomment %}
+<div class="hint-banner" id="op-hoofdapparaat" style="margin-bottom:var(--s-4)">
+    <svg class="i" aria-hidden="true"><use href="#info"></use></svg>
+    <span>{% if text %}{{ text }}{% else %}{% blocktranslate with name=main_device_name %}Bewerken, een creditnota of een betaling doe je op je hoofdapparaat, {{ name }}.{% endblocktranslate %}{% endif %}</span>
+</div>

@@ -176,9 +176,11 @@ def test_gunicorn_starts_the_thread_in_its_worker():
         patch.object(backups, "start_hourly_thread") as start,
         patch("huismus.core.updates.start_hourly_thread"),
         patch("huismus.expenses.inbox.start_thread"),
+        patch("huismus.devices.sync.start_thread") as devices,
     ):
         config["post_worker_init"](worker=None)
 
+    devices.assert_called_once_with()  # the copy for the other devices (#74)
     assert config["workers"] == 1
     assert config["timeout"] >= 300  # a backup or restore on a Pi
     start.assert_called_once_with()

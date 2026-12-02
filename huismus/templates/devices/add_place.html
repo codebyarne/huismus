@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Apparaat toevoegen" %} — {% translate "Apparaten" %} — Huismus{% endblock %}
+{% block content_class %}content-narrow{% endblock %}
+
+{% block content %}
+{% comment %}Apparaat toevoegen, step 1 of 3 (design H03, H03b).{% endcomment %}
+<div class="page-head">
+    <div class="titles">
+        <a class="back" href="{% url 'devices:index' %}"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{% translate "Apparaten" %}</a>
+        <h1>{% translate "Apparaat toevoegen" %}</h1>
+        <p class="lede">{% translate "Stap 1 van 3 · Waar komt de kopie?" %}</p>
+    </div>
+</div>
+<form method="post" class="card settings-section">
+    {% csrf_token %}
+    <div class="card-pad">
+        <p class="muted">{% translate "Huismus zet de kopie versleuteld neer. Je andere apparaat haalt hem daar op." %}</p>
+        {% translate "Waar komt de kopie?" as legend %}{% include "devices/_place_choice.html" with legend=legend %}
+        <div class="row"><a class="btn btn-ghost" href="{% url 'devices:index' %}">{% translate "Annuleren" %}</a><span class="spacer"></span><button type="submit" class="btn btn-primary"><span class="spinner" aria-hidden="true"></span>{% translate "Volgende" %}</button></div>
+    </div>
+</form>
+{% endblock %}

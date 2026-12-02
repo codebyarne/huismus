@@ -91,8 +91,15 @@ def home(request):
             },
         )
 
-    # Recurring invoices (#82) make their drafts when Huismus is opened.
-    make_drafts_and_say_so(request)
+    # Recurring invoices (#82) make their drafts when Huismus is opened; on
+    # the main device only: a viewer's copy is replaced by the next one
+    # (issue #74).
+    from huismus.devices import identity as device_identity
+    from huismus.devices import sync as device_sync
+
+    viewer = device_identity.is_viewer()
+    if not viewer:
+        make_drafts_and_say_so(request)
     now = timezone.localtime()
     today = now.date()
     outstanding = outstanding_invoices()
@@ -116,8 +123,11 @@ def home(request):
             "latest_invoices": Document.objects.filter(kind="invoice", status="issued")
             .with_payment_totals()
             .order_by("-issue_date", "-pk")[:5],
-            **_backup_context(now),
+            **({} if viewer else _backup_context(now)),
             **_update_notices(request),
+            # Apparaten (issue #74): a day without a copy (H12), or the
+            # administration moved to another device (H13).
+            "devices_warning": None if viewer else device_sync.warning(),
             "updated_to": updated_to,
             **new_receipts_context(),
         },

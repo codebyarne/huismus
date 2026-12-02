@@ -1700,3 +1700,20 @@ th.r .th-sort { flex-direction: row-reverse; }
 }
 @keyframes bird-blink { 0%, 92%, 100% { transform: none; } 95% { transform: scaleY(.1); } }
 @media (prefers-reduced-motion: reduce) { .bird, .bird * { animation: none !important; } }
+
+/* Apparaten (#74, design docs/design/ronde-74-onderweg/, artboard Nieuwe-onderdelen).
+   De letter-tegel: de reeks van een apparaat; het hoofdapparaat grijs met een streepje. */
+.device-letter { flex: none; width: 36px; height: 36px; border-radius: var(--r-md); display: grid; place-items: center; font-family: var(--font-mono); font-weight: var(--fw-semibold); background: var(--primary-soft); color: var(--primary-ink); }
+.device-letter.is-main { background: var(--surface-3); color: var(--text-muted); }
+/* De QR-code staat altijd op wit, ook in donker: een camera leest hem anders slecht. */
+.qr-code { justify-self: center; align-self: center; background: #fff; padding: var(--s-3); border: 1px solid var(--border); border-radius: var(--r-lg); line-height: 0; }
+.qr-code svg { width: 180px; height: 180px; }
+.qr-code.is-expired { opacity: .3; }
+.link-code { font-family: var(--font-mono); font-size: var(--fs-2xl); font-weight: var(--fw-semibold); letter-spacing: .08em; overflow-wrap: anywhere; }
+.link-code.is-expired { text-decoration: line-through; color: var(--text-muted); }
+/* "Hoe het werkt" (H02): genummerde zinnen onder elkaar. */
+.how-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-3); }
+.how-list li { display: flex; gap: var(--s-3); align-items: flex-start; }
+.how-list .dot { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary-ink); font-size: var(--fs-xs); font-weight: var(--fw-semibold); }
+/* Koppelen als meekijker en "ontkoppeld" (K01, K02, K04, K08): één pagina zonder menu. */
+.standalone { min-height: 100dvh; padding: var(--s-6) var(--s-4); background: var(--bg); }

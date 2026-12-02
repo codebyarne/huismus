@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Instellingen" %} — Huismus{% endblock %}
+{% block content_class %}content-narrow{% endblock %}
+
+{% block content %}
+{% comment %}Instellingen on a viewer (design K10, product-owner agent 2026-12-01 eis 9): only Dit apparaat and the language; the name is changed on the main device (H15). What belongs to this installation stays: Updates, and in the desktop app Wachtwoord. "Dit apparaat ontkoppelen…" opens the dialog of H14.{% endcomment %}
+<div class="page-head">
+    <div class="titles">
+        <h1>{% translate "Instellingen" %}</h1>
+    </div>
+</div>
+
+<section class="card settings-section" aria-labelledby="dit-apparaat">
+    <div class="card-head"><h2 id="dit-apparaat">{% translate "Dit apparaat" %}</h2></div>
+    <div class="card-pad">
+        <div class="row" style="gap:var(--s-3)">
+            <span class="device-letter" aria-hidden="true">{{ letter }}</span>
+            <div class="stack" style="gap:2px"><strong>{{ name }}</strong><span class="small muted">{% translate "Naam wijzig je op je hoofdapparaat" %}</span></div>
+        </div>
+        <dl class="doc-meta">
+            <dt>{% translate "Meekijker van" %}</dt><dd>{{ main_name }}</dd>
+            <dt>{% translate "Kopie in" %}</dt><dd>{{ place_label }}, {% translate "versleuteld" %}</dd>
+            <dt>{% translate "Reeks" %}</dt><dd>{% blocktranslate with letter=letter %}Nummers van dit apparaat beginnen met {{ letter }}-{% endblocktranslate %}</dd>
+        </dl>
+        <div class="row" style="flex-wrap:wrap"><span class="small muted" style="flex:1 1 220px">{% translate "Ontkoppelen zet eerst alles wat je hier deed in je cloud." %}</span><button type="button" class="btn btn-secondary" command="show-modal" commandfor="ontkoppelen">{% translate "Dit apparaat ontkoppelen…" %}</button></div>
+    </div>
+</section>
+
+<section class="card settings-section" aria-labelledby="taal">
+    <div class="card-head"><h2 id="taal">{% translate "Taal" %}</h2></div>
+    {% get_current_language as current %}
+    <form class="card-pad" method="post" action="{% url 'set_language' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <div class="field">
+            <label class="label" for="taal-keuze">{% translate "Taal van Huismus" %}</label>
+            <select class="input" id="taal-keuze" name="language">
+                <option value="nl"{% if current == "nl" %} selected{% endif %}>Nederlands</option>
+                <option value="en"{% if current == "en" %} selected{% endif %}>English</option>
+            </select>
+        </div>
+        <div class="row"><span class="spacer"></span><button type="submit" class="btn btn-secondary">{% translate "Opslaan" %}</button></div>
+    </form>
+</section>
+
+<ul class="card settings-list settings-section">
+    <li><a href="{% url 'business:updates' %}"><svg class="i settings-icon" aria-hidden="true"><use href="#refresh"></use></svg><span class="settings-text"><span class="settings-title">{% translate "Updates" %}</span></span><svg class="i i-sm settings-chevron" aria-hidden="true"><use href="#chevron-right"></use></svg></a></li>
+    {% if desktop %}<li><a href="{% url 'business:password' %}"><svg class="i settings-icon" aria-hidden="true"><use href="#lock"></use></svg><span class="settings-text"><span class="settings-title">{% translate "Wachtwoord" %}</span></span><svg class="i i-sm settings-chevron" aria-hidden="true"><use href="#chevron-right"></use></svg></a></li>{% endif %}
+</ul>
+
+<div class="hint-banner settings-section">
+    <svg class="i" aria-hidden="true"><use href="#info"></use></svg>
+    <span>{% blocktranslate with name=main_name %}Je andere instellingen wijzig je op je hoofdapparaat, {{ name }}.{% endblocktranslate %}</span>
+</div>
+
+<dialog class="dialog" id="ontkoppelen" aria-labelledby="ontkoppelen-titel">
+    <form method="post" action="{% url 'devices:unlink_self' %}">
+        {% csrf_token %}
+        <div class="dialog-body">
+            <span class="dialog-icon is-danger"><svg class="i i-lg" aria-hidden="true"><use href="#x"></use></svg></span>
+            <h2 id="ontkoppelen-titel">{% translate "Dit apparaat ontkoppelen?" %}</h2>
+            <p>{% translate "Huismus zet eerst alles wat je hier deed in je cloud. Daarna krijgt dit apparaat geen nieuwe kopie meer." %}</p>
+        </div>
+        <div class="dialog-foot">
+            <button type="button" class="btn btn-secondary" command="close" commandfor="ontkoppelen">{% translate "Annuleren" %}</button>
+            <button type="submit" class="btn btn-danger"><span class="spinner" aria-hidden="true"></span>{% translate "Ontkoppelen" context "apparaat" %}</button>
+        </div>
+    </form>
+</dialog>
+{% endblock %}

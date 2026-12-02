@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Apparaat toevoegen" %} — {% translate "Apparaten" %} — Huismus{% endblock %}
+{% block content_class %}content-narrow{% endblock %}
+
+{% block content %}
+{% comment %}Step 3 of 3, the first copy (design H05): counts files, not megabytes. Fetches itself again every few seconds with htmx and goes on to the link code when done; without JS reload the page.{% endcomment %}
+<div class="page-head">
+    <div class="titles">
+        <a class="back" href="{% url 'devices:index' %}"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{% translate "Apparaten" %}</a>
+        <h1>{% translate "Apparaat toevoegen" %}</h1>
+        <p class="lede">{% translate "Stap 3 van 3 · De eerste kopie" %}</p>
+    </div>
+</div>
+<section class="card settings-section" id="eerste-kopie"{% if not failure and not sample_data %} hx-get="{% url 'devices:first_copy' %}" hx-select="#eerste-kopie" hx-target="this" hx-swap="outerHTML" hx-trigger="every 3s"{% endif %}>
+    <div class="card-pad">
+        {% if sample_data %}
+        <p>{% translate "Tijdens het voorbeeld met nepdata zet Huismus geen kopie weg. Maak de nepdata eerst leeg." %}</p>
+        {% elif failure %}
+        <div class="hint-banner is-bad"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg><span>{{ failure.sentence }}</span></div>
+        <form method="get"><button type="submit" class="btn btn-secondary">{% translate "Opnieuw proberen" %}</button></form>
+        {% else %}
+        <h2>{% translate "Eerste kopie wegzetten…" %}</h2>
+        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="{{ total }}" aria-valuenow="{{ done }}"><span style="width:{{ percent }}%"></span></div>
+        {% if total %}<p class="small muted">{% blocktranslate count total=total %}{{ done }} van {{ total }} bonnetje of pdf{% plural %}{{ done }} van {{ total }} bonnetjes en pdf's{% endblocktranslate %}</p>{% endif %}
+        <p>{% translate "Je kunt Huismus gewoon gebruiken. De koppelcode komt als de kopie klaar is." %}</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

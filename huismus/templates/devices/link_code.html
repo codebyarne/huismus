@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Apparaat toevoegen" %} — {% translate "Apparaten" %} — Huismus{% endblock %}
+{% block content_class %}content-narrow{% endblock %}
+
+{% block content %}
+{% comment %}The link code with its QR code (design H06; expired: H06b). The server decides whether a code still works, never the picture: an expired one is refused on the other device too (devices.pairing).{% endcomment %}
+<div class="page-head">
+    <div class="titles">
+        <a class="back" href="{% url 'devices:index' %}"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{% translate "Apparaten" %}</a>
+        <h1>{% translate "Apparaat toevoegen" %}</h1>
+        <p class="lede">{% translate 'Open Huismus op je andere apparaat en kies "Koppelen met een code".' %}</p>
+    </div>
+</div>
+{% if error %}
+<div class="hint-banner is-bad" id="koppelcode-fout"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg><span>{{ error }}</span></div>
+{% else %}
+<section class="card settings-section" id="koppelcode">
+    <div class="card-pad" style="align-items:center;text-align:center">
+        <div class="qr-code{% if expired %} is-expired{% endif %}" role="img" aria-label="{% if expired %}{% translate 'QR-code van een verlopen koppelcode' %}{% else %}{% translate 'QR-code met de koppelcode' %}{% endif %}">{{ qr|safe }}</div>
+        <div class="stack" style="gap:var(--s-2)">
+            <span class="label">{% translate "Koppelcode" %}</span>
+            <span class="link-code{% if expired %} is-expired{% endif %}" id="code">{{ code }}</span>
+            {% if expired %}
+            <p class="error" style="justify-content:center"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg>{% translate "Deze code is verlopen." %}</p>
+            {% else %}
+            <p class="small">{% translate "Scan de QR-code of typ de code over. Hij werkt 10 minuten en één keer." %}</p>
+            <p class="small muted">{% translate "Op het andere apparaat vul je daarna je herstelcode in. Die staat niet in de koppelcode." %}</p>
+            {% endif %}
+        </div>
+        <form method="post">{% csrf_token %}<button type="submit" class="btn {% if expired %}btn-primary{% else %}btn-secondary{% endif %}"><span class="spinner" aria-hidden="true"></span>{% translate "Nieuwe code" %}</button></form>
+    </div>
+</section>
+<div style="margin-top:var(--s-4)">{% include "devices/_link_status.html" %}</div>
+{% endif %}
+{% endblock %}

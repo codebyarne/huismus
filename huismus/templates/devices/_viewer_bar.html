@@ -1,0 +1,3 @@
+{% load i18n %}
+{% comment %}On top of every page of a viewer (issue #74; design K05, K06, K07): grey, nothing to do, except after an update. With the date when the copy isn't from today.{% endcomment %}
+{% if viewer_bar.today %}{% with stand=viewer_bar.at|time:"H:i" %}{% include "devices/_viewer_bar_inner.html" %}{% endwith %}{% else %}{% with stand=viewer_bar.at|date:"j M, H:i" %}{% include "devices/_viewer_bar_inner.html" %}{% endwith %}{% endif %}

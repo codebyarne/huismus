@@ -90,6 +90,8 @@ GROUPS = (
             "kilometers",
             "kor-en-btw",
             "back-ups",
+            # Issue #74: the copy for the other devices, next to the backups.
+            "apparaten",
             "ai-assistenten",
             "gegevens",
         ),

@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 from django.conf import settings as django_settings
 from django.urls import reverse
-from django.utils.translation import get_language, pgettext_lazy
+from django.utils.translation import get_language, ngettext, pgettext_lazy
 from django.utils.translation import gettext_lazy as _
 
 from huismus.assistants import key as assistant_key
@@ -216,6 +216,7 @@ def cards(settings: Settings, theme: str = "") -> list[dict]:
         for topic in TOPICS
     ]
     result.append(_backups_card(ok, off))
+    result.append(_devices_card(ok, off))
     # With Uitgaven out of the menu the receipts' settings go too, unless
     # one is set up (huismus-intern/besluiten.md, 2026-11-22).
     if profile_axes.EXPENSES in shown or inbox.is_on():
@@ -249,6 +250,43 @@ def _backups_card(ok, off) -> dict:
         "intro": _("Elke dag een kopie van je administratie in een map die jij kiest."),
         "slug": "back-ups",
         "url": reverse("business:backups"),
+        "line": line,
+        "pill": pill,
+    }
+
+
+def _devices_card(ok, off) -> dict:
+    """Apparaten (issue #74, design H01, H08): always there, "Uit" until a
+    device is linked; next to Back-ups, as it uses the same cloud and code."""
+    from huismus.devices import state as device_state
+    from huismus.devices import sync
+    from huismus.devices.models import MAIN_LETTER, Device
+    from huismus.devices.views import copy_line
+
+    state = device_state.load()
+    if not state.is_on:
+        line = _("Je administratie ook op je iPad of telefoon")
+        pill = (pgettext_lazy("setting", "Uit"), off)
+    elif state.moved:
+        line = _("Je administratie staat nu op een ander apparaat.")
+        pill = (_("Gestopt"), "state-attention")
+    else:
+        count = Device.objects.exclude(letter=MAIN_LETTER).filter(unlinked_at=None).count()
+        parts = [ngettext("%(count)s meekijker", "%(count)s meekijkers", count) % {"count": count}]
+        if state.copy_at_time:
+            parts.append(copy_line(state.copy_at_time).lower())
+        line = " · ".join(parts)
+        if state.failed:
+            pill = (_("Mislukt"), "state-attention")
+        elif not state.first_done and sync.busy():
+            pill = (_("Bezig"), "state-wait")
+        else:
+            pill = (pgettext_lazy("setting", "Aan"), ok)
+    return {
+        "title": _("Apparaten"),
+        "intro": _("Je administratie op je iPad, telefoon of een tweede computer."),
+        "slug": "apparaten",
+        "url": reverse("devices:index"),
         "line": line,
         "pill": pill,
     }
@@ -395,7 +433,7 @@ def _appearance_card(theme) -> dict:
 GROUPS = (
     (_("Bedrijf en facturen"), ("bedrijf", "kor", "facturen", "huisstijl", "mailen")),
     (_("Bonnetjes"), ("bonnetjesmap", "bonnetjes-lezen")),
-    (_("Back-ups en export"), ("back-ups", "exporteren")),
+    (_("Back-ups en apparaten"), ("back-ups", "apparaten", "exporteren")),
     (_("Huismus"), ("menu", "ai-assistenten", "updates", "wachtwoord", "weergave")),
 )
 
@@ -409,6 +447,7 @@ ICONS = {
     "bonnetjesmap": "folder",
     "bonnetjes-lezen": "sparkles",
     "back-ups": "archive",
+    "apparaten": "devices",
     "exporteren": "download",
     "menu": "menu",
     "ai-assistenten": "chat",

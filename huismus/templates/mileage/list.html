@@ -13,6 +13,7 @@
 {% comment %}The quick form, as on Uren (huismus-intern/besluiten.md,
 2026-11-28, "Kilometerregistratie (#125)"). A plain POST to this page.
 "Nieuw › Rit" links to #rit-toevoegen, which puts the focus on it.{% endcomment %}
+{% if not viewer %}
 <section class="card hours-add-card" id="rit-toevoegen" tabindex="-1" data-focus-first>
     {% form_errors form %}
     <form class="quick-add is-trip" method="post" action="{{ request.get_full_path }}">
@@ -26,6 +27,7 @@
     </form>
     {% include "mileage/_places.html" %}
 </section>
+{% endif %}
 
 <section class="card list-card">
     {% if has_any %}

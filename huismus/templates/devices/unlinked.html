@@ -1,0 +1,23 @@
+{% extends "devices/standalone.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Dit apparaat is ontkoppeld." %} — Huismus{% endblock %}
+
+{% block content %}
+{% comment %}Design K08. In step 4 of issue #74 a viewer adds nothing of its own yet, so there is nothing to keep as a file (K08b comes with step 5).{% endcomment %}
+<div class="page-head">
+    <div class="titles">
+        <h1>{% translate "Dit apparaat is ontkoppeld." %}</h1>
+        <p class="lede">{% blocktranslate with main=main_name name=name %}Je hoofdapparaat, {{ main }}, heeft {{ name }} weggehaald. Hij krijgt geen nieuwe kopie meer.{% endblocktranslate %}</p>
+    </div>
+</div>
+<div class="hint-banner" id="ontkoppeld" style="margin-bottom:var(--s-4)">
+    <svg class="i" aria-hidden="true"><use href="#check-circle"></use></svg>
+    <span>{% translate "Wat je hier deed, staat in je cloud. Je hoofdapparaat neemt het nog over." %}</span>
+</div>
+<form method="post" action="{% url 'devices:relink' %}" class="row">
+    {% csrf_token %}
+    <span class="spacer"></span>
+    <button type="submit" class="btn btn-secondary"><span class="spinner" aria-hidden="true"></span>{% translate "Opnieuw koppelen" %}</button>
+</form>
+{% endblock %}

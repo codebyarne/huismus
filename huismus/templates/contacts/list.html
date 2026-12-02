@@ -13,7 +13,7 @@
         <p class="lede">{% translate "Een klant die je niet meer nodig hebt, archiveer je. De facturen en offertes blijven bewaard." %}</p>
     </div>
     <div class="actions">
-        <a class="btn btn-primary" href="{% url 'contacts:create' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Nieuwe klant" %}</a>
+        {% if not viewer %}<a class="btn btn-primary" href="{% url 'contacts:create' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Nieuwe klant" %}</a>{% endif %}
     </div>
 </div>
 
@@ -24,8 +24,8 @@
         <h2>{% translate "Nog geen klanten" %}</h2>
         <p>{% translate "Voeg je eerste klant toe, of haal al je klanten in één keer uit Moneybird." %}</p>
         <div class="row">
-            <a class="btn btn-primary" href="{% url 'contacts:create' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Nieuwe klant" %}</a>
-            <a class="btn" href="{% url 'imports:upload' %}"><svg class="i" aria-hidden="true"><use href="#upload"></use></svg>{% translate "Importeren uit Moneybird" %}</a>
+            {% if not viewer %}<a class="btn btn-primary" href="{% url 'contacts:create' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Nieuwe klant" %}</a>{% endif %}
+            {% if not viewer %}<a class="btn" href="{% url 'imports:upload' %}"><svg class="i" aria-hidden="true"><use href="#upload"></use></svg>{% translate "Importeren uit Moneybird" %}</a>{% endif %}
         </div>
     </div>
 </div>
@@ -70,13 +70,13 @@
                     <td data-cell="secondary" class="num muted">{{ contact.customer_number }}</td>
                     <td data-cell="hide">{{ contact.city }}</td>
                     <td data-cell="action" class="r w-min">
-                        <form method="post" action="{% url 'contacts:archive_toggle' contact.pk %}">
+                        {% if not viewer %}<form method="post" action="{% url 'contacts:archive_toggle' contact.pk %}">
                             {% csrf_token %}
                             <button type="submit" class="btn btn-ghost btn-sm">
                                 {% if contact.archived %}<svg class="i i-sm" aria-hidden="true"><use href="#undo"></use></svg>{% translate "Dearchiveren" %}
                                 {% else %}<svg class="i i-sm" aria-hidden="true"><use href="#archive"></use></svg>{% translate "Archiveren" %}{% endif %}
                             </button>
-                        </form>
+                        </form>{% endif %}
                     </td>
                 </tr>
                 {% endfor %}

@@ -91,6 +91,8 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "huismus.core.desktop.WindowTokenMiddleware",
+    # A viewer only reads (issue #74, devices.viewer_routes).
+    "huismus.devices.middleware.ViewerMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "huismus.core.middleware.ContentSecurityPolicyMiddleware",
@@ -112,6 +114,7 @@ TEMPLATES = [
                 "huismus.core.context_processors.parts",
                 "huismus.core.context_processors.desktop",
                 "huismus.core.context_processors.sample_data",
+                "huismus.devices.context_processors.devices",
                 "huismus.core.context_processors.theme",
                 "huismus.core.context_processors.feedback_panel",
             ],

@@ -1,0 +1,48 @@
+# SPDX-FileCopyrightText: 2026 Huismus contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""A viewer only reads (issue #74, step 4; design K09).
+
+The templates leave out what a viewer can't do; this is the server's own
+refusal behind that, per address (devices.viewer_routes): a POST to an
+address that only reads, and every request to one that changes the
+administration, gets a page that says where to do it. Until the first
+copy is in only K04 is there, and once unlinked only K08.
+
+On the main device it does nothing: one small file read per request
+(devices.identity)."""
+
+from django.shortcuts import redirect, render
+
+from . import identity
+from . import state as device_state
+from .viewer_routes import OWN, READ, WHILE_LINKING, route_name
+
+SAFE_METHODS = ("GET", "HEAD", "OPTIONS")
+
+
+class ViewerMiddleware:
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        return self.get_response(request)
+
+    def process_view(self, request, view_func, view_args, view_kwargs):
+        if not identity.is_viewer():
+            return None
+        name = route_name(request.resolver_match)
+        state = device_state.load()
+        if state.unlinked and name not in WHILE_LINKING:
+            return redirect("devices:unlinked")
+        if not state.first_done and not state.unlinked and name not in WHILE_LINKING:
+            return redirect("devices:pair_fetch")
+        if name in OWN:
+            return None
+        if name in READ and request.method in SAFE_METHODS:
+            return None
+        # MAIN_ONLY, a POST to READ, and an address in no list at all.
+        return refused(request, state)
+
+
+def refused(request, state):
+    return render(request, "devices/refused.html", {"main_name": state.main_name}, status=403)

@@ -15,7 +15,7 @@
     <div class="actions">
         {% comment %}Artikelen (#167): also here, as on Facturen (the owner, 2026-11-28); Terug comes back here.{% endcomment %}
         {% if has_any or has_articles %}<a class="btn btn-ghost" href="{% url 'documents:article_list' %}?terug=offertes">{% translate "Artikelen" %}</a>{% endif %}
-        <a class="btn btn-primary" href="{% url 'quotes:create' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Nieuwe offerte" %}</a>
+        {% if not viewer %}<a class="btn btn-primary" href="{% url 'quotes:create' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Nieuwe offerte" %}</a>{% endif %}
     </div>
 </div>
 
@@ -25,7 +25,7 @@
         {% include "core/_empty_art.html" %}
         <h2>{% translate "Nog geen offertes" %}</h2>
         <p>{% translate "Maak een offerte, verstuur hem als PDF en zet hem om naar een factuur zodra de klant ja zegt." %}</p>
-        <div class="row"><a class="btn btn-primary" href="{% url 'quotes:create' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Maak je eerste offerte" %}</a></div>
+        <div class="row">{% if not viewer %}<a class="btn btn-primary" href="{% url 'quotes:create' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Maak je eerste offerte" %}</a>{% endif %}</div>
     </div>
 </div>
 {% else %}

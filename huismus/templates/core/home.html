@@ -18,6 +18,14 @@
             <a class="btn btn-primary btn-lg" style="flex:1 1 240px;justify-content:center" href="{% url 'onboarding_start' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Stap voor stap beginnen" %}</a>
             <a class="btn btn-secondary btn-lg" style="flex:1 1 240px;justify-content:center" href="{% url 'imports:upload' %}"><svg class="i" aria-hidden="true"><use href="#upload"></use></svg>{% translate "Importeren uit Moneybird" %}</a>
         </div>
+        {% comment %}Design K00 (issue #74): for an administration that is somewhere already. Linking as a viewer only starts here, on an empty installation.{% endcomment %}
+        <div id="al-ergens" style="justify-self:stretch;margin-top:var(--s-6);padding-top:var(--s-5);border-top:1px solid var(--border)">
+            <p class="small muted" style="margin:0 auto var(--s-3)">{% translate "Staat je administratie al ergens anders? Zet een back-up terug, of kijk mee met je hoofdapparaat." %}</p>
+            <div class="row" style="justify-content:center;gap:var(--s-2);flex-wrap:wrap">
+                <a class="btn btn-secondary" href="{% url 'business:backups_restore' %}">{% translate "Een back-up terugzetten" %}</a>
+                <a class="btn btn-secondary" href="{% url 'devices:pair' %}"><svg class="i" aria-hidden="true"><use href="#devices"></use></svg>{% translate "Koppelen met je hoofdapparaat" %}</a>
+            </div>
+        </div>
         {% comment %}Smaller than the two ways to start for real (huismus/core/sample_data.py, huismus-intern/besluiten.md 2026-10-30).{% endcomment %}
         <form method="post" action="{% url 'sample_data_fill' %}" id="nepdata" style="justify-self:stretch;margin-top:var(--s-6);padding-top:var(--s-5);border-top:1px solid var(--border)">
             {% csrf_token %}
@@ -47,13 +55,26 @@
         <span class="muted wide-only">{{ today|date:"l j F" }}</span>
     </div>
     {% if show_expenses %}<div class="actions wide-only">
-        <a class="btn btn-secondary" href="{% url 'expenses:create' %}"><svg class="i" aria-hidden="true"><use href="#receipt"></use></svg>{% translate "Uitgave" %}</a>
+        {% if not viewer %}<a class="btn btn-secondary" href="{% url 'expenses:create' %}"><svg class="i" aria-hidden="true"><use href="#receipt"></use></svg>{% translate "Uitgave" %}</a>{% endif %}
     </div>{% endif %}
 </div>
 
 {% comment %}The notices come before the figures: on a phone the three figures stack and would push them out of sight (BUGS-BY-HAND.md).{% endcomment %}
 {% comment %}Only warnings look like a warning: a slim tinted strip. News (bijgewerkt, nieuwe versie, bonnetjes) is a quiet line, and drafts are work, in their own card below the figures (design review, 2026-11-16).{% endcomment %}
 <div class="notices">
+{% if devices_stopped %}
+<a class="hint-banner is-bad" id="ander-apparaat" href="{% url 'help:page' 'apparaten' %}" style="margin-bottom:var(--s-4);flex-wrap:wrap">
+    <svg class="i" aria-hidden="true"><use href="#alert"></use></svg>
+    <span style="flex:1 1 220px">{% lead %}{% translate "Je administratie staat nu op een ander apparaat." %} {% blocktranslate with name=main_device_name %}{{ name }} zet geen kopie meer weg en geeft niets meer uit.{% endblocktranslate %}{% if stopped_since %} {% blocktranslate with day=stopped_since|date:"j M" %}Je ziet hier de stand van {{ day }}.{% endblocktranslate %}{% endif %}{% endlead %}</span>
+    <span>{% translate "Zo werkt het" %} →</span>
+</a>
+{% elif devices_warning %}
+<a class="hint-banner is-bad" id="apparaten-melding" href="{% url 'devices:index' %}" style="margin-bottom:var(--s-4);flex-wrap:wrap">
+    <svg class="i" aria-hidden="true"><use href="#alert"></use></svg>
+    <span style="flex:1 1 220px">{% lead %}{% translate "Je andere apparaten krijgen al een dag geen nieuwe kopie." %} {{ devices_warning.sentence }}{% endlead %}</span>
+    <span>{% translate "Apparaten" %} →</span>
+</a>
+{% endif %}
 {% if backup_warning.level == "bad" %}{% include "core/_backup_banner.html" %}{% endif %}
 {% if kor_limit and kor_limit.level != "ok" %}
 <a class="hint-banner {% if kor_limit.level == 'over' %}is-bad{% else %}is-warn{% endif %}" id="kor-melding" href="{% url 'reports:year_overview' %}?jaar={{ year }}" style="margin-bottom:var(--s-4)">
@@ -157,8 +178,8 @@
         <div class="empty-art"><svg class="mark" width="72" height="72" aria-hidden="true"><use href="#mus-vogel"></use></svg></div>
         <h2>{% translate "Nog geen facturen" %}</h2>
         <p>{% translate "Maak je eerste factuur. Of zet je administratie over uit Moneybird." %}</p>
-        <a class="btn btn-primary btn-lg" href="{% url 'documents:create' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Eerste factuur maken" %}</a>
-        <a href="{% url 'imports:upload' %}">{% translate "Importeren uit Moneybird" %}</a>
+        {% if not viewer %}<a class="btn btn-primary btn-lg" href="{% url 'documents:create' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Eerste factuur maken" %}</a>{% endif %}
+        {% if not viewer %}<a href="{% url 'imports:upload' %}">{% translate "Importeren uit Moneybird" %}</a>{% endif %}
     </div>
 </section>
 {% comment %}Only the invoice figures make way for the card above; the expenses figure stays while Uitgaven is in the menu (#260).{% endcomment %}

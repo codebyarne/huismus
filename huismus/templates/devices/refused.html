@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Dit doe je op je hoofdapparaat" %} — Huismus{% endblock %}
+{% block content_class %}content-narrow{% endblock %}
+
+{% block content %}
+{% comment %}What a viewer can't do (issue #74, devices.middleware): the server refuses it, with where to do it.{% endcomment %}
+<section class="card">
+    <div class="empty">
+        {% include "core/_empty_art.html" %}
+        <h1 style="font-size:var(--fs-2xl)">{% translate "Dit doe je op je hoofdapparaat" %}</h1>
+        <p>{% blocktranslate with name=main_name %}Dit apparaat kijkt mee met je hoofdapparaat, {{ name }}. Wijzigen doe je daar.{% endblocktranslate %}</p>
+        <div class="row" style="justify-content:center"><a class="btn btn-secondary" href="{% url 'home' %}">{% translate "Naar het overzicht" %}</a></div>
+    </div>
+</section>
+{% endblock %}

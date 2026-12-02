@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Apparaat toevoegen" %} — {% translate "Apparaten" %} — Huismus{% endblock %}
+{% block content_class %}content-narrow{% endblock %}
+
+{% block content %}
+{% comment %}Step 2 of 3, the recovery code (design H04): only for whom has none yet. The same code as Back-ups › Je herstelcode; sending it back with the button turns the copy on.{% endcomment %}
+<div class="page-head">
+    <div class="titles">
+        <a class="back" href="{% url 'devices:index' %}"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{% translate "Apparaten" %}</a>
+        <h1>{% translate "Apparaat toevoegen" %}</h1>
+        <p class="lede">{% translate "Stap 2 van 3 · Je herstelcode" %}</p>
+    </div>
+</div>
+<form method="post" class="card settings-section">
+    {% csrf_token %}
+    <input type="hidden" name="shown" value="{{ code }}">
+    <div class="card-pad">
+        <p>{% if folder %}{% translate "Huismus versleutelt de kopie voordat hij in de map komt. Daar is een herstelcode voor nodig." %}{% else %}{% blocktranslate with place=place_label %}Huismus versleutelt de kopie voordat hij naar {{ place }} gaat. Daar is een herstelcode voor nodig.{% endblocktranslate %}{% endif %}</p>
+        <p class="link-code" id="herstelcode" style="font-size:var(--fs-xl)">{{ code }}</p>
+        <p>{% translate "Bewaar deze code in je wachtwoordmanager of print hem. Zonder deze code kun je een kopie uit de cloud niet terugzetten, en koppel je geen nieuw apparaat." %}</p>
+        <p class="small muted">{% translate "Dezelfde code geldt voor je back-ups in de cloud. Je kunt hem later weer bekijken bij Back-ups." %}</p>
+        <div class="row" style="flex-wrap:wrap"><a class="btn btn-ghost" href="{% url 'devices:add' %}?plek">{% translate "Terug" %}</a><span class="spacer"></span><button type="submit" class="btn btn-primary"><span class="spinner" aria-hidden="true"></span>{% translate "Ik heb de code bewaard" %}</button></div>
+    </div>
+</form>
+{% endblock %}

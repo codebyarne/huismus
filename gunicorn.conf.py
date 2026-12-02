@@ -24,3 +24,7 @@ def post_worker_init(worker):
     # something new is there (SPEC.md M20).
     inbox.start_thread()
     watch.start_thread()
+    # The copy for the other devices, or fetching it on a viewer (issue #74).
+    from huismus.devices import sync
+
+    sync.start_thread()

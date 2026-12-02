@@ -5,8 +5,11 @@
 {% block content_class %}content-wide{% endblock %}
 
 {% block content %}
+{% if viewer %}{% blocktranslate with name=main_device_name asvar on_main %}Wijzigen doe je op je hoofdapparaat, {{ name }}.{% endblocktranslate %}<div style="max-width:860px;margin:0 auto">{% include "devices/_on_main_device.html" with text=on_main %}</div>{% endif %}
 <form id="factuur" method="post" action="{{ form_action }}">
     {% csrf_token %}
+    {% comment %}A viewer reads a draft of the main device, never changes it (issue #74).{% endcomment %}
+    {% if viewer %}<fieldset disabled style="display:contents">{% endif %}
     {% comment %}As wide as the paper below, so the title starts where the paper does.{% endcomment %}
     <div class="page-head" style="max-width:860px;margin:0 auto var(--s-4)">
         <div class="titles">
@@ -164,6 +167,7 @@
         </div>
         {% if timeline %}<div style="max-width:860px;margin:var(--s-5) auto 0">{% include "documents/_timeline.html" %}</div>{% endif %}
     </div>
+    {% if viewer %}</fieldset>{% endif %}
 </form>
 
 {% if document.pk and document.kind != "credit_note" %}
@@ -178,6 +182,7 @@
 {% endblock %}
 
 {% block actionbar %}
+{% if not viewer %}
 <div class="actionbar actionbar-editor">
     <span class="status"></span>
     {% include "documents/_bar_total.html" %}
@@ -198,4 +203,5 @@
     {% endif %}
     {% if not is_quote or document.status == "draft" %}{% include "documents/_issue_button.html" %}{% endif %}
 </div>
+{% endif %}
 {% endblock %}

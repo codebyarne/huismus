@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% load i18n backups %}
+
+{% block title %}{% translate "Apparaten" %} — {% translate "Instellingen" %} — Huismus{% endblock %}
+{% block content_class %}content-narrow{% endblock %}
+
+{% block content %}
+{% comment %}Instellingen › Apparaten (issue #74; design docs/design/ronde-74-onderweg/ H02, H07, H09, H10, H11). Off: the empty state that explains "hoofdapparaat" and "meekijker" once. On: this device and the viewers. While a copy is written the page fetches itself again (H09); without JS reload it.{% endcomment %}
+<div id="apparaten"{% if busy %} hx-get="{% url 'devices:index' %}" hx-select="#apparaten" hx-target="this" hx-swap="outerHTML" hx-trigger="every 3s"{% endif %}>
+<div class="page-head">
+    <div class="titles">
+        <a class="back" href="{% url 'business:overview' %}"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{% translate "Instellingen" %}</a>
+        <h1>{% translate "Apparaten" %}</h1>
+        {% if on %}<p class="lede" id="kopie-stand">{{ status_line }}</p>{% else %}<p class="lede">{% translate "Zet je administratie op je iPad, telefoon of een tweede computer. Daar kijk je mee en voeg je onderweg dingen toe." %}</p>{% endif %}
+    </div>
+    {% if on and not moved %}<div class="actions"><a class="btn btn-secondary" href="{% url 'devices:add' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Apparaat toevoegen" %}</a></div>{% endif %}
+</div>
+
+{% if not on %}
+<section class="card">
+    <div class="empty">
+        {% include "core/_empty_art.html" %}
+        <h2>{% translate "Nog geen apparaten gekoppeld" %}</h2>
+        <p>{% translate "Huismus zet een versleutelde kopie van je administratie in je eigen cloud. Een ander apparaat haalt die op met een koppelcode." %}</p>
+        <div class="row" style="justify-content:center"><a class="btn btn-primary" href="{% url 'devices:add' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Apparaat toevoegen" %}</a></div>
+        <p><a href="{{ help_url }}">{% translate "Zo werkt het" %} →</a></p>
+    </div>
+</section>
+{% endif %}
+
+{% if moved %}
+<div class="hint-banner is-bad" id="ander-apparaat" style="margin-bottom:var(--s-4)">
+    <svg class="i" aria-hidden="true"><use href="#alert"></use></svg>
+    <span><strong>{% translate "Je administratie staat nu op een ander apparaat." %}</strong> {% blocktranslate with name=main_name %}{{ name }} zet geen kopie meer weg en geeft niets meer uit.{% endblocktranslate %}</span>
+    <span class="spacer"></span><a href="{{ help_url }}">{% translate "Zo werkt het" %} →</a>
+</div>
+{% elif failure %}
+<div class="hint-banner is-bad" id="kopie-mislukt" style="margin-bottom:var(--s-4)">
+    <svg class="i" aria-hidden="true"><use href="#alert"></use></svg>
+    <span><strong>{% blocktranslate with moment=failure.at|moment %}De kopie van {{ moment }} is mislukt.{% endblocktranslate %}</strong> {{ failure.sentence }}</span>
+</div>
+{% if failure.relink %}<p style="margin-bottom:var(--s-4)"><a class="btn btn-primary" href="{{ failure.relink.0 }}">{{ failure.relink.1 }}</a></p>{% endif %}
+{% elif busy and on %}
+<div class="hint-banner is-info" id="kopie-bezig" style="margin-bottom:var(--s-4)">
+    <svg class="i" aria-hidden="true"><use href="#refresh"></use></svg>
+    <span>{% translate "Bezig met de kopie voor je andere apparaten." %}</span>
+</div>
+{% endif %}
+
+{% if on %}
+<section class="settings-group" aria-labelledby="dit-apparaat" style="margin-bottom:var(--s-5)">
+    <h2 id="dit-apparaat">{% translate "Dit apparaat" %}</h2>
+    <ul class="card settings-list">
+        <li><a href="{% url 'devices:this' %}">
+            <span class="device-letter is-main" aria-hidden="true">–</span>
+            <span class="settings-text">
+                <span class="settings-title">{{ main_name }}</span>
+                <span class="settings-line">{% if failure %}{% blocktranslate with place=place_label %}Hoofdapparaat · kopie naar {{ place }} mislukt{% endblocktranslate %}{% else %}{% blocktranslate with place=place_label %}Hoofdapparaat · zet na elke wijziging een kopie in {{ place }}{% endblocktranslate %}{% endif %}</span>
+            </span>
+            {% if failure %}<span class="state state-attention"><svg class="i i-sm" aria-hidden="true"><use href="#alert"></use></svg>{% translate "Mislukt" %}</span>{% endif %}
+            <svg class="i i-sm settings-chevron" aria-hidden="true"><use href="#chevron-right"></use></svg>
+        </a></li>
+    </ul>
+</section>
+
+<section class="settings-group" aria-labelledby="meekijkers">
+    <h2 id="meekijkers">{% translate "Meekijkers" %}</h2>
+    {% if viewers %}
+    <ul class="card settings-list">
+        {% for row in viewers %}
+        <li><a href="{% url 'devices:device' row.device.letter %}">
+            <span class="device-letter" aria-hidden="true">{{ row.device.letter }}</span>
+            <span class="settings-text">
+                <span class="settings-title">{{ row.device.name }}</span>
+                <span class="settings-line">{% if row.seen %}{% blocktranslate with moment=row.seen|moment %}Laatst gezien {{ moment }}{% endblocktranslate %}{% else %}{% translate "Nog niet gezien" %}{% endif %}</span>
+            </span>
+            <svg class="i i-sm settings-chevron" aria-hidden="true"><use href="#chevron-right"></use></svg>
+        </a></li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="card card-pad muted">{% translate "Nog geen meekijkers. Kies Apparaat toevoegen en koppel je iPad, telefoon of tweede computer." %}</p>
+    {% endif %}
+</section>
+{% endif %}
+
+{% if not on or not viewers %}
+<section class="card" style="margin-top:var(--s-5)">
+    <div class="card-head"><h2>{% translate "Hoe het werkt" %}</h2></div>
+    <div class="card-pad">
+        <ol class="how-list">
+            <li><span class="dot">1</span><span><strong>{% translate "Dit apparaat is je hoofdapparaat." %}</strong> {% translate "Hier staat je hele administratie, zoals nu." %}</span></li>
+            <li><span class="dot">2</span><span><strong>{% translate "Een meekijker" %}</strong> {% translate "ziet alles van de laatste stand. Onderweg voegt hij uitgaven, uren, klanten, offertes en facturen toe." %}</span></li>
+            <li><span class="dot">3</span><span><strong>{% translate "Bewerken, creditnota's, betalingen en de btw" %}</strong> {% translate "doe je hier, op je hoofdapparaat." %}</span></li>
+        </ol>
+    </div>
+</section>
+{% endif %}
+</div>
+{% endblock %}

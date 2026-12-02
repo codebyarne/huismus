@@ -1,0 +1,35 @@
+{% extends "devices/standalone.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Koppelen met een code" %} — Huismus{% endblock %}
+
+{% block content %}
+{% comment %}Linking as a viewer, step 2 (design K02; refused: K03, K03b, K03c). Typing always works, without JS; on a refusal everything stays filled in and the reason is under its field.{% endcomment %}
+<div class="page-head">
+    <div class="titles">
+        <a class="back" href="{% url 'devices:pair' %}"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{% translate "Terug" %}</a>
+        <h1>{% translate "Koppelen met een code" %}</h1>
+        <p class="lede">{% translate "Op je hoofdapparaat: Instellingen › Apparaten › Apparaat toevoegen." %}</p>
+    </div>
+</div>
+{% if errors.place %}
+<div class="hint-banner is-bad" id="plek-fout" style="margin-bottom:var(--s-4);flex-wrap:wrap"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg><span style="flex:1 1 220px">{{ errors.place }}</span><a href="{% url 'devices:pair' %}">{% translate "Andere cloud kiezen" %} →</a></div>
+{% endif %}
+<form method="post" class="card settings-section" novalidate>
+    {% csrf_token %}
+    <div class="card-pad">
+        <div class="field">
+            <label class="label" for="koppelcode">{% translate "Koppelcode" %}</label>
+            <input class="input mono" type="text" id="koppelcode" name="link_code" value="{{ link_code }}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXX-XXX-XXX"{% if errors.link_code %} aria-invalid="true" aria-describedby="koppelcode-fout"{% endif %}>
+            {% if errors.link_code %}<p class="error" id="koppelcode-fout"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg>{{ errors.link_code }}</p>{% endif %}
+        </div>
+        <div class="field">
+            <label class="label" for="herstelcode">{% translate "Herstelcode" %}</label>
+            <input class="input mono" type="text" id="herstelcode" name="recovery_code" value="{{ recovery_code }}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX XXXX XXXX XXXX XXXX XXXX" aria-describedby="herstelcode-uitleg{% if errors.recovery_code %} herstelcode-fout{% endif %}"{% if errors.recovery_code %} aria-invalid="true"{% endif %}>
+            {% if errors.recovery_code %}<p class="error" id="herstelcode-fout"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg>{{ errors.recovery_code }}</p>{% endif %}
+            <p class="help" id="herstelcode-uitleg">{% translate "Uit je wachtwoordmanager. Dezelfde als voor je back-ups." %}</p>
+        </div>
+        <div class="row"><span class="spacer"></span><button type="submit" class="btn btn-primary"><span class="spinner" aria-hidden="true"></span>{% translate "Koppelen" %}</button></div>
+    </div>
+</form>
+{% endblock %}

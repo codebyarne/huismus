@@ -20,6 +20,10 @@ the live settings or contact.{% endcomment %}
         <span class="small muted">{{ customer.display_name }} · {% blocktranslate with date=document.issue_date|date:"SHORT_DATE_FORMAT" %}uitgegeven op {{ date }}{% endblocktranslate %}</span>
     </div>
     <div class="actions">
+        {% if viewer %}
+        {% comment %}A viewer changes nothing that exists (issue #74, design K09). Mailen waits for step 5: a mail sent here would not reach the main device's records.{% endcomment %}
+        <a class="btn btn-secondary" href="{% url 'documents:pdf_page' document.pk %}"><svg class="i" aria-hidden="true"><use href="#file"></use></svg>PDF</a>
+        {% else %}
         {% if document.days_overdue is not None %}
         {% comment %}The main action of an overdue invoice (#114, owner 2026-11-15).{% endcomment %}
         <a class="btn btn-primary" href="{% url 'documents:reminder' document.pk %}"><svg class="i" aria-hidden="true"><use href="#send"></use></svg>{% translate "Herinnering sturen" %}</a>
@@ -34,8 +38,10 @@ the live settings or contact.{% endcomment %}
         {% endif %}
         <a class="btn btn-secondary" href="{% url 'documents:mail' document.pk %}"><svg class="i" aria-hidden="true"><use href="#mail"></use></svg>{% translate "Mailen" %}</a>
         <a class="btn btn-secondary" href="{% url 'documents:pdf_page' document.pk %}"><svg class="i" aria-hidden="true"><use href="#file"></use></svg>PDF</a>
+        {% endif %}
     </div>
 </div>
+{% if viewer %}{% include "devices/_on_main_device.html" %}{% endif %}
 
 {% if series %}
 <div class="flash flash-info" style="margin-bottom:var(--s-4)"><svg class="i" aria-hidden="true"><use href="#refresh"></use></svg><div class="flash-body small">{% blocktranslate with frequency=series.get_frequency_display date=series.next_date|date:"j F Y" %}Komt {{ frequency }} terug. De volgende staat op {{ date }} klaar als concept.{% endblocktranslate %} <a href="{% url 'documents:recurring_detail' series.pk %}">{% translate "Beheren" %}</a></div></div>
@@ -124,7 +130,7 @@ the live settings or contact.{% endcomment %}
             {% endif %}
             <div class="progress{% if document.payment_state == 'partial' %} is-warn{% endif %}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ settled_percent }}" aria-label="{% translate 'Afgehandeld' %}"><span style="width:{{ settled_percent }}%"></span></div>
             {% with invoice=document %}{% include "documents/_credit_room.html" %}{% endwith %}
-            {% if outstanding_cents > 0 %}
+            {% if outstanding_cents > 0 and not viewer %}
             {% comment %}Secondary on an overdue invoice: there the reminder is the main action.{% endcomment %}
             <button class="btn {% if document.days_overdue is not None %}btn-secondary{% else %}btn-primary{% endif %} btn-block" type="button" command="show-modal" commandfor="betaling"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Betaling registreren" %}</button>
             {% endif %}
@@ -155,7 +161,7 @@ the live settings or contact.{% endcomment %}
                     <span class="list-icon is-ok"><svg class="i i-sm" aria-hidden="true"><use href="#check"></use></svg></span>
                     {% with bank=payment.bank_line %}
                     <div class="grow"><strong class="num">{{ payment.amount_cents|money }}</strong><div class="small muted">{{ payment.paid_on|date:"SHORT_DATE_FORMAT" }}{% if payment.counts_as_private %} · <span data-prive>{% translate "Privé ontvangen" %}</span>{% elif payment.method %} · {{ payment.method }}{% endif %}{% if bank %} · {% blocktranslate with name=bank.counterparty_name|default:bank.description|truncatechars:60 %}uit bankafschrift: {{ name }}{% endblocktranslate %}{% with together=bank.invoice_payments %}{% if together|length > 1 %} · <span data-samen-met>{% translate "samen met factuur" %} {% for other in together %}{% if other.document_id != document.pk %}<a href="{% url 'documents:edit' other.document_id %}" style="position:relative;z-index:1">{{ other.document.number }}</a> {% endif %}{% endfor %}</span>{% endif %}{% endwith %}{% endif %}{% if payment.note %} · {{ payment.note }}{% endif %}</div></div>
-                    {% if bank.can_undo %}<form method="post" action="{% url 'bank:undo' bank.pk %}" style="position:relative;z-index:1">{% csrf_token %}<input type="hidden" name="terug" value="{{ request.get_full_path }}"><input type="hidden" name="vanaf_factuur" value="{{ document.pk }}"><button type="submit" class="btn btn-ghost btn-sm">{% translate "Terugdraaien" %}</button></form>{% endif %}
+                    {% if bank.can_undo and not viewer %}<form method="post" action="{% url 'bank:undo' bank.pk %}" style="position:relative;z-index:1">{% csrf_token %}<input type="hidden" name="terug" value="{{ request.get_full_path }}"><input type="hidden" name="vanaf_factuur" value="{{ document.pk }}"><button type="submit" class="btn btn-ghost btn-sm">{% translate "Terugdraaien" %}</button></form>{% endif %}
                     {% endwith %}
                 </li>
                 {% endfor %}
@@ -186,6 +192,7 @@ the live settings or contact.{% endcomment %}
     </aside>
 </div>
 
+{% if not viewer %}
 <dialog id="heropenen" class="dialog" aria-labelledby="heropenen-titel">
     <form method="post" action="{% url 'documents:reopen' document.pk %}">
         {% csrf_token %}
@@ -265,6 +272,7 @@ the live settings or contact.{% endcomment %}
         <div class="dialog-foot"><button type="button" class="btn btn-secondary" command="close" commandfor="creditnota">{% translate "Annuleren" %}</button><button type="submit" class="btn btn-primary">{% translate "Creditnota maken" %}</button></div>
     </form>
 </dialog>
+{% endif %}
 {% endif %}
 {% endif %}
 {% endwith %}

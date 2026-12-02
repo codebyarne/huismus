@@ -26,6 +26,8 @@ urlpatterns = [
     # The AI connection (SPEC.md M16): no trailing slash, the address
     # assistants are given.
     path("mcp", assistant_views.endpoint, name="mcp"),
+    # Apparaten (issue #74) first: business.urls ends in instellingen/<slug>/.
+    path("", include("huismus.devices.urls")),
     path("instellingen/", include("huismus.business.urls")),
     path("contacten/", include("huismus.contacts.urls")),
     # Bank (#77): reading bank statements, its own menu item.
