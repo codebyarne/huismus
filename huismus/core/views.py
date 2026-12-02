@@ -98,8 +98,7 @@ def home(request):
     from huismus.devices import sync as device_sync
 
     viewer = device_identity.is_viewer()
-    if not viewer:
-        make_drafts_and_say_so(request)
+    make_drafts_and_say_so(request)
     now = timezone.localtime()
     today = now.date()
     outstanding = outstanding_invoices()

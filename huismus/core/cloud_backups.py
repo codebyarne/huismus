@@ -94,6 +94,11 @@ class NotFound(CloudError):
     """Dropbox: no such file or folder."""
 
 
+class TooBig(CloudError):
+    """A file larger than the reader was willing to take in (issue #74: a
+    store anyone with access to the cloud can write to)."""
+
+
 class Taken(CloudError):
     """A file with this name is there already, and was not to be replaced
     (put without replace, for the copy of issue #74: devices.store)."""
@@ -284,9 +289,26 @@ def encrypt(data: bytes, recovery_code: str) -> bytes:
     return passphrase.encrypt(data, recovery_code)
 
 
+# The highest scrypt work factor (log2 N) Huismus opens: pyrage writes 18.
+# A file with more would make opening it take minutes or gigabytes; anyone
+# who can write to the cloud folder could put one there (issue #74).
+MAX_WORK_FACTOR = 20
+_SCRYPT_STANZA = re.compile(rb"^-> scrypt \S+ (\d+)$", re.M)
+
+
+def check_work_factor(data: bytes) -> None:
+    """CodeError for an age file whose scrypt asks more than MAX_WORK_FACTOR,
+    before any work is done. Only the header is read."""
+    header = data[: data.find(b"\n---") if b"\n---" in data[:4096] else 4096]
+    for match in _SCRYPT_STANZA.finditer(header):
+        if int(match[1]) > MAX_WORK_FACTOR:
+            raise CodeError(_("Deze back-up is met een andere herstelcode versleuteld."))
+
+
 def decrypt(data: bytes, recovery_code: str) -> bytes:
     """CodeError when the data was encrypted with another code (or isn't
-    an age file at all)."""
+    an age file at all, or asks too much work to open)."""
+    check_work_factor(data)
     try:
         return passphrase.decrypt(data, recovery_code)
     except DecryptError as error:
@@ -296,14 +318,21 @@ def decrypt(data: bytes, recovery_code: str) -> bytes:
 # -- Talking to a service ----------------------------------------------------
 
 
-def _open(request: urllib.request.Request, timeout: float = TIMEOUT) -> tuple[int, bytes]:
+def _open(
+    request: urllib.request.Request, timeout: float = TIMEOUT, limit: int | None = None
+) -> tuple[int, bytes]:
     """One HTTP request; the status and body, also for an error status. The
     one place this module goes on the network, so tests replace it. A
     redirect counts as unreachable: following it would send the password or
     token along (core.no_redirects)."""
     try:
         with no_redirects.urlopen(request, timeout=timeout) as response:
-            return response.status, response.read()
+            if limit is None:
+                return response.status, response.read()
+            body = response.read(limit + 1)
+            if len(body) > limit:
+                raise TooBig(OTHER, f"meer dan {limit} bytes")
+            return response.status, body
     except urllib.error.HTTPError as error:
         if no_redirects.is_redirect(error.code):
             raise CloudError(UNREACHABLE, f"redirect {error.code}") from error
@@ -374,12 +403,16 @@ class WebDAV:
         token = base64.b64encode(f"{username}:{password}".encode()).decode()
         self.auth = f"Basic {token}"
 
-    def _request(self, method: str, url: str, data: bytes | None = None, **headers) -> tuple:
+    def _request(
+        self, method: str, url: str, data: bytes | None = None, limit: int | None = None, **headers
+    ) -> tuple:
         request = urllib.request.Request(url, data=data, method=method)
         request.add_header("Authorization", self.auth)
         for name, value in headers.items():
             request.add_header(name.replace("_", "-"), value)
-        return _open(request)
+        if limit is None:
+            return _open(request)
+        return _open(request, limit=limit)
 
     def check(self) -> None:
         """Can Huismus write here? Makes the folder if it isn't there."""
@@ -503,8 +536,8 @@ class WebDAV:
         if status >= 400 and status != 405:
             raise CloudError(_reason_for(status), f"MKCOL {status}")
 
-    def read(self, path: str) -> bytes:
-        status, body = self._request("GET", self._url(path))
+    def read(self, path: str, limit: int | None = None) -> bytes:
+        status, body = self._request("GET", self._url(path), limit=limit)
         if status == 404:
             raise NotFound(OTHER, f"GET {status}")
         if status >= 400:
@@ -609,7 +642,9 @@ class Dropbox:
 
     # Calls --------------------------------------------------------------
 
-    def _call(self, url: str, data: bytes, arg: dict | None = None) -> bytes:
+    def _call(
+        self, url: str, data: bytes, arg: dict | None = None, limit: int | None = None
+    ) -> bytes:
         request = urllib.request.Request(url, data=data, method="POST")
         request.add_header("Authorization", f"Bearer {self._access()}")
         if arg is None:
@@ -618,7 +653,7 @@ class Dropbox:
             request.add_header("Content-Type", "application/octet-stream")
             # Dropbox wants this header in ASCII; json.dumps escapes the rest.
             request.add_header("Dropbox-API-Arg", json.dumps(arg))
-        status, body = _open(request)
+        status, body = _open(request) if limit is None else _open(request, limit=limit)
         if status == 409 and b"insufficient_space" in body:
             raise CloudError(FULL, body.decode(errors="replace"))
         if status == 409 and b"not_found" in body:
@@ -712,8 +747,8 @@ class Dropbox:
     def create_folder(self, folder: str) -> None:
         self._api("files/create_folder_v2", {"path": folder, "autorename": False})
 
-    def read(self, path: str) -> bytes:
-        return self._call(self.CONTENT + "files/download", b"", {"path": path})
+    def read(self, path: str, limit: int | None = None) -> bytes:
+        return self._call(self.CONTENT + "files/download", b"", {"path": path}, limit=limit)
 
     def move(self, source: str, destination: str) -> None:
         """Moves a file; Dropbox makes the folder, and gives the file

@@ -214,6 +214,36 @@ def _source_path(source: str) -> Path | None:
     return None
 
 
+def _copy_instead(seq_text: str):
+    """The copy for the other devices as the archive to restore (besluit
+    3b): (path, manifest, None), or (None, None, the reason)."""
+    from huismus.devices import copy
+    from huismus.devices.restoring import copy_as_backup
+
+    try:
+        manifest = copy_as_backup(int(seq_text), auto_backups.staged_upload())
+    except (ValueError, cloud_backups.CloudError, copy.CopyError):
+        return (
+            None,
+            None,
+            _("De kopie in je cloud is nu niet op te halen. Probeer het zo nog eens."),
+        )
+    return auto_backups.staged_upload(), manifest, None
+
+
+def _after_restore(copy_manifest) -> None:
+    """A copy brings the mail password along (devices.copy). And a viewer
+    that restored a backup is an installation of its own from now on."""
+    from huismus.devices import identity
+    from huismus.devices import state as device_state
+
+    if copy_manifest is not None and copy_manifest.mail_password:
+        smtp.set_password(copy_manifest.mail_password)
+    if identity.is_viewer():
+        identity.become_unlinked()
+        device_state.forget()
+
+
 def _check(path: Path) -> str | None:
     """Why this file can't be restored, or None."""
     try:
@@ -267,6 +297,10 @@ def restore(request):
         if error is None:
             path = _source_path(source) if source else None
             error = _check(path) if path else _("Kies een back-up.")
+        copy_manifest = None
+        if error is None and request.POST.get("step") == "confirm" and request.POST.get("kopie"):
+            # Besluit 3b: the copy in the cloud is newer; it goes back instead.
+            path, copy_manifest, error = _copy_instead(request.POST["kopie"])
         if error is None and request.POST.get("step") == "confirm":
             created = archive_created_at(path)
             # Then the state before is the one from before the sample data,
@@ -279,6 +313,7 @@ def restore(request):
                 error = str(problem)
             else:
                 auto_backups.staged_upload().unlink(missing_ok=True)
+                _after_restore(copy_manifest)
                 sign_in_again(request, username)
                 if had_sample_data:
                     text = _("Teruggezet naar %(moment)s.")
@@ -294,6 +329,8 @@ def restore(request):
             folder = auto_backups.chosen_folder()
             if folder is None or not folder.is_dir():
                 folder = auto_backups.fallback_folder()
+            from huismus.devices.restoring import newer_copy
+
             return render(
                 request,
                 "business/restore_confirm.html",
@@ -301,6 +338,7 @@ def restore(request):
                     "source": source,
                     "created": created,
                     "before_folder": auto_backups.folder_label(folder),
+                    "newer_copy": newer_copy(created),
                 },
             )
 

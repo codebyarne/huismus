@@ -261,7 +261,7 @@ def _devices_card(ok, off) -> dict:
     from huismus.devices import state as device_state
     from huismus.devices import sync
     from huismus.devices.models import MAIN_LETTER, Device
-    from huismus.devices.views import copy_line
+    from huismus.devices.places import copy_line
 
     state = device_state.load()
     if not state.is_on:

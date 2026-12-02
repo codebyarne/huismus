@@ -9,7 +9,7 @@
     <div class="titles">
         <a class="back" href="{% url 'home' %}"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{% translate "Welkom" %}</a>
         <h1>{% translate "Koppelen met je hoofdapparaat" %}</h1>
-        <p class="lede">{% translate "Kijk mee met je administratie en voeg onderweg dingen toe." %}</p>
+        <p class="lede">{% comment %}Step 5 adds: "en voeg onderweg dingen toe".{% endcomment %}{% translate "Kijk mee met je administratie." %}</p>
     </div>
 </div>
 <form method="post" class="card settings-section">

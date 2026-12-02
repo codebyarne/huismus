@@ -22,8 +22,8 @@ from huismus.core import cloud_backups, sample_data
 
 from . import apply, identity, pairing, sync
 from . import state as device_state
+from .places import PLACE, choose_place, chosen_place, place_label
 from .store import CloudError, store_for
-from .views import PLACE, _choose_place, _chosen_place, place_label
 
 
 def _may_link() -> bool:
@@ -46,7 +46,7 @@ def pair(request):
     """Koppelen met je hoofdapparaat, step 1: where the copy is (K01)."""
     if not _may_link():
         return redirect("home")
-    return _choose_place(request, next_step="devices:pair_code", template="devices/pair_place.html")
+    return choose_place(request, next_step="devices:pair_code", template="devices/pair_place.html")
 
 
 # Under which field each refusal shows (K03, K03b, K03c).
@@ -81,7 +81,7 @@ def pair_code(request):
     wrong under its field (K03, K03b, K03c); everything stays filled in."""
     if not _may_link():
         return redirect("home")
-    chosen = _chosen_place(request)
+    chosen = chosen_place(request)
     if chosen is None:
         return redirect("devices:pair")
     errors = {}
@@ -158,13 +158,16 @@ def pair_fetch(request):
     if not identity.is_viewer():
         return redirect("home")
     state = device_state.load()
+    if state.refused:
+        # The main device refused the claim (an old or late code, K03).
+        place = {"place": state.place, "folder": state.folder}
+        _make_empty()
+        request.session[PLACE] = place
+        messages.error(request, _link_error(pairing.WRONG_LINK_CODE)[1])
+        return _to(request, "devices:pair_code")
     if state.first_done:
         messages.success(request, _("De kopie is binnen. Je kijkt nu mee met je hoofdapparaat."))
-        if request.headers.get("HX-Request"):
-            response = HttpResponse(status=204)
-            response["HX-Redirect"] = reverse("home")
-            return response
-        return redirect("home")
+        return _to(request, "home")
     if not sync.busy():
         _fetch_in_background()
     done, total = (state.progress + [0, 0])[:2]
@@ -185,6 +188,15 @@ def pair_fetch(request):
     )
 
 
+def _to(request, name: str):
+    """A redirect, also for htmx's every-few-seconds look (HX-Redirect)."""
+    if request.headers.get("HX-Request"):
+        response = HttpResponse(status=204)
+        response["HX-Redirect"] = reverse(name)
+        return response
+    return redirect(name)
+
+
 @login_required
 def unlinked(request):
     """Dit apparaat is ontkoppeld (K08): the main device removed it, turned
@@ -202,15 +214,20 @@ def unlinked(request):
 @login_required
 @require_POST
 def relink(request):
-    """Opnieuw koppelen (K08): this installation is empty again, and starts
-    at K00. The copy was the main device's, nothing of this device's own
-    goes (in step 4 a viewer adds nothing yet)."""
+    """Opnieuw koppelen (K08, its dialog): this installation is empty again
+    and starts at K01; linking gives it a new letter. The copy was the main
+    device's: nothing of this device's own goes, as a viewer adds nothing
+    in step 4. (Step 5: never while something isn't in the cloud yet.)"""
     if not identity.is_viewer() or not device_state.load().unlinked:
         return redirect("home")
-    apply.put_in_place(None, own_requests=1)
+    _make_empty()
+    return redirect("devices:pair")
+
+
+def _make_empty() -> None:
+    apply.reset_to_empty(own_requests=1)
     identity.become_unlinked()
     device_state.forget()
-    return redirect("devices:pair")
 
 
 @login_required

@@ -29,7 +29,12 @@ from .recurring import (
 
 def make_drafts_and_say_so(request) -> None:
     """make_due_drafts() for the page being opened (Overzicht, Facturen,
-    Periodiek), with one message when it made something."""
+    Periodiek), with one message when it made something. Never on a
+    viewer: it writes nothing in the copy (issue #74)."""
+    from huismus.devices.identity import is_viewer
+
+    if is_viewer():
+        return
     made = make_due_drafts(timezone.localdate())
     if made:
         messages.info(

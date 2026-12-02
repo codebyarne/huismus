@@ -30,6 +30,15 @@ YEAR = date.today().year
 
 
 @pytest.fixture(autouse=True)
+def _a_viewer_may_issue_here(monkeypatch):
+    """A viewer issues from step 5 of issue #74 on (devices.sync); these
+    tests are about its series."""
+    from huismus.devices import sync
+
+    monkeypatch.setattr(sync, "viewer_may_issue", lambda: True)
+
+
+@pytest.fixture(autouse=True)
 def data_dir(settings, tmp_path):
     # Which device this is lives in DATA_DIR (devices.identity).
     settings.DATA_DIR = tmp_path

@@ -37,12 +37,16 @@ takes along that a backup doesn't: the mail password, in the manifest
 import gzip
 import hashlib
 import json
+import os
 import re
 import sqlite3
+import tarfile
 import tempfile
+import zlib
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
-from pathlib import Path
+from datetime import datetime
+from pathlib import Path, PurePosixPath
 
 import pyrage
 from django.db import connections
@@ -51,14 +55,22 @@ from pyrage import x25519
 
 from huismus.business import smtp
 from huismus.core import cloud_backups
-from huismus.core.backup import administration_files
+from huismus.core.backup import (
+    DB_NAME_IN_ARCHIVE,
+    FALLBACK_DIR_NAME,
+    RESTORING_PREFIX,
+    administration_files,
+    belongs_to_this_installation,
+)
 
-from .store import Missing, Taken
+from .models import MAIN_LETTER
+from .store import Missing, Taken, TooBig
 
 FORMAT = 1
 COPY_FOLDER = "kopie"
 FILES_FOLDER = "bestanden"
 COPY_NAME = re.compile(r"^(\d{6,})\.(db|manifest)\.age$")
+BLOB_NAME = re.compile(r"^[0-9a-f]{64}\.age$")
 # How many copies stay in the store. A viewer that is reading one while
 # the main device writes three more still finds its files.
 KEEP = 3
@@ -74,6 +86,16 @@ LOCAL_TABLES = (
     "auth_user_user_permissions",
     "auth_user",
 )
+# Of those, what a viewer keeps of its own when a copy comes in
+# (devices.apply), in an order their foreign keys allow.
+KEPT_TABLES = ("auth_user", "core_userpreferences", "django_session")
+
+# Bounds on what is read from the store, which anyone with access to the
+# cloud can write to: nothing is taken in whole without one.
+MAX_MANIFEST = 64 * 1024 * 1024
+MAX_DATABASE = 4 * 1024 * 1024 * 1024
+MAX_FILE = 512 * 1024 * 1024
+MAX_FILES = 200_000
 
 
 class CopyError(Exception):
@@ -102,9 +124,7 @@ class Manifest:
     format: int = FORMAT
 
     @property
-    def written(self):
-        from datetime import datetime
-
+    def written(self) -> datetime:
         return datetime.fromisoformat(self.written_at)
 
 
@@ -164,8 +184,44 @@ def highest_number(store) -> int:
     return max(numbers, default=0)
 
 
+def check_path(path: str) -> None:
+    """CopyError unless path is a file of the administration as a backup
+    holds it: relative, inside DATA_DIR, and nothing a backup leaves out or
+    a restore never takes (the database, the SECRET_KEY, the keys and links
+    of this installation: core.backup.belongs_to_this_installation)."""
+    parts = PurePosixPath(path).parts if isinstance(path, str) else ()
+    if not parts or path.startswith("/") or "\\" in path or ".." in parts or "." in parts:
+        raise CopyError(f"geen pad in de administratie: {path!r}")
+    top = parts[0]
+    db_name = Path(connections["default"].settings_dict["NAME"]).name
+    if (
+        top == db_name
+        or top.startswith(db_name + "-")
+        or top in ("db.sqlite3", FALLBACK_DIR_NAME)
+        or top.startswith(RESTORING_PREFIX)
+        or belongs_to_this_installation(top)
+    ):
+        raise CopyError(f"hoort bij deze installatie, niet bij de administratie: {path!r}")
+
+
+def _check(manifest: "Manifest", seq: int) -> None:
+    if manifest.format != FORMAT or manifest.seq != seq:
+        raise CopyError(f"manifest {seq}: format {manifest.format}, seq {manifest.seq}")
+    if not isinstance(manifest.files, dict) or len(manifest.files) > MAX_FILES:
+        raise CopyError(f"manifest {seq}: geen of te veel bestanden")
+    if not isinstance(manifest.db_size, int) or not 0 < manifest.db_size <= MAX_DATABASE:
+        raise CopyError(f"manifest {seq}: database van {manifest.db_size!r} bytes")
+    for path, sha in manifest.files.items():
+        check_path(path)
+        if not (isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{64}", sha)):
+            raise CopyError(f"manifest {seq}: geen sha256 bij {path!r}")
+
+
 def read_manifest(store, seq: int, recovery_code: str) -> Manifest:
-    data = store.get(copy_name(seq, "manifest"))
+    """The manifest of copy seq, checked: WrongCode for another recovery
+    code (or a work factor that asks too much, core.cloud_backups), CopyError
+    for anything a manifest of Huismus doesn't hold."""
+    data = store.get(copy_name(seq, "manifest"), MAX_MANIFEST)
     try:
         text = cloud_backups.decrypt(data, recovery_code)
     except cloud_backups.CodeError as error:
@@ -175,8 +231,7 @@ def read_manifest(store, seq: int, recovery_code: str) -> Manifest:
         manifest = Manifest(**fields)
     except (ValueError, TypeError) as error:
         raise CopyError(f"manifest {seq}: {error}") from error
-    if manifest.format != FORMAT or manifest.seq != seq:
-        raise CopyError(f"manifest {seq}: format {manifest.format}, seq {manifest.seq}")
+    _check(manifest, seq)
     return manifest
 
 
@@ -257,23 +312,19 @@ def write(
     if db_sha256 == previous_db_sha256 and files == (previous_files or {}):
         return None
 
-    present = set(store.names(FILES_FOLDER))
-    missing = {
-        path: sha
-        for path, sha in files.items()
-        if blob_name(identity, sha).removeprefix(f"{FILES_FOLDER}/") not in present
-    }
-    total, done, sent = len(missing), 0, set()
+    # One upload per content: the store's names, and two paths with the same
+    # receipt, are left out before anything is sent.
+    present = {f"{FILES_FOLDER}/{name}" for name in store.names(FILES_FOLDER)}
+    missing: dict[str, str] = {}  # blob name -> a path with that content
+    for path, sha in files.items():
+        name = blob_name(identity, sha)
+        if name not in present:
+            missing.setdefault(name, path)
+    total, done = len(missing), 0
     if progress:
         progress(done, total)
-    for path, sha in missing.items():
-        name = blob_name(identity, sha)
-        if name not in sent:
-            try:
-                store.put(name, encrypt_for(identity, paths[path].read_bytes()))
-            except Taken:
-                pass  # the same content, sent before under this name
-            sent.add(name)
+    for name, path in missing.items():
+        store.put(name, encrypt_for(identity, paths[path].read_bytes()))
         done += 1
         if progress:
             progress(done, total)
@@ -283,7 +334,7 @@ def write(
         seq=seq,
         written_at=timezone.now().isoformat(),
         installation=installation,
-        letter="A",
+        letter=MAIN_LETTER,
         main_name=main_name,
         version=current_version(),
         migrations=migrations,
@@ -296,44 +347,42 @@ def write(
     )
     text = json.dumps(asdict(manifest), indent=1).encode()
     store.put(copy_name(seq, "manifest"), cloud_backups.encrypt(text, recovery_code))
-    return Written(manifest=manifest, uploaded=len(sent), db_sha256=db_sha256)
+    return Written(manifest=manifest, uploaded=len(missing), db_sha256=db_sha256)
 
 
 def prune(store, recovery_code: str, keep: int = KEEP) -> list[str]:
-    """Older copies out of the store, and the files no kept copy names.
-    Only Huismus's own names. A copy is removed manifest first: a device
-    that lists the store meanwhile sees it as gone, never as half."""
-    found = copies(store)
-    kept = found[-keep:]
+    """The store's clean-up, after a copy was written: older copies out, then
+    the files no kept copy names. Only Huismus's own names."""
+    kept = copies(store)[-keep:]
+    if not kept:
+        return []
+    return _remove_old_copies(store, kept[0]) + _remove_unused_files(store, kept, recovery_code)
+
+
+def _remove_old_copies(store, oldest_kept: int) -> list[str]:
+    """Every copy older than the oldest kept one, manifest first: a device
+    that lists the store meanwhile sees it as gone, never as half. Also a
+    database without its manifest, left by a copy that broke off."""
+    numbers = {int(m[1]) for n in store.names(COPY_FOLDER) if (m := COPY_NAME.match(n))}
     removed = []
-    names = store.names(COPY_FOLDER)
-    for seq in found[:-keep] if len(found) > keep else []:
+    for seq in sorted(number for number in numbers if number < oldest_kept):
         for part in ("manifest", "db"):
             store.remove(copy_name(seq, part))
             removed.append(copy_name(seq, part))
-    # A database without a manifest, older than the kept ones: left by a
-    # copy that broke off halfway.
-    if kept:
-        for name in names:
-            match = COPY_NAME.match(name)
-            if match and match[2] == "db" and int(match[1]) < kept[0]:
-                path = f"{COPY_FOLDER}/{name}"
-                if path not in removed:
-                    store.remove(path)
-                    removed.append(path)
-    if not kept:
-        return removed
+    return removed
+
+
+def _remove_unused_files(store, kept: list[int], recovery_code: str) -> list[str]:
     wanted = set()
     for seq in kept:
         manifest = read_manifest(store, seq, recovery_code)
-        wanted |= {
-            blob_name(manifest.identity, sha).removeprefix(f"{FILES_FOLDER}/")
-            for sha in manifest.files.values()
-        }
+        wanted |= {blob_name(manifest.identity, sha) for sha in manifest.files.values()}
+    removed = []
     for name in store.names(FILES_FOLDER):
-        if name.endswith(".age") and len(name) == 68 and name not in wanted:
-            store.remove(f"{FILES_FOLDER}/{name}")
-            removed.append(f"{FILES_FOLDER}/{name}")
+        path = f"{FILES_FOLDER}/{name}"
+        if BLOB_NAME.match(name) and path not in wanted:
+            store.remove(path)
+            removed.append(path)
     return removed
 
 
@@ -363,11 +412,10 @@ def fetch(
     newer one)."""
     scratch.mkdir(parents=True, exist_ok=True)
     database = scratch / "db.sqlite3"
-    try:
-        packed = decrypt_with(manifest.identity, store.get(copy_name(manifest.seq, "db")))
-        data = gzip.decompress(packed)
-    except (OSError, EOFError) as error:
-        raise CopyError(f"database {manifest.seq}: {error}") from error
+    # Encrypted and gzipped, a database is at most a little larger than itself.
+    limit = manifest.db_size + manifest.db_size // 50 + 1024 * 1024
+    packed = decrypt_with(manifest.identity, store.get(copy_name(manifest.seq, "db"), limit))
+    data = _gunzip(packed, manifest.db_size, manifest.seq)
     if hashlib.sha256(data).hexdigest() != manifest.db_sha256:
         raise CopyError(f"database {manifest.seq}: sha256 klopt niet")
     database.write_bytes(data)
@@ -377,9 +425,9 @@ def fetch(
     if progress:
         progress(done, len(wanted))
     for index, (path, sha) in enumerate(sorted(wanted.items())):
-        if Path(path).is_absolute() or ".." in Path(path).parts:
-            raise CopyError(f"bestand buiten de administratie: {path}")
-        content = decrypt_with(manifest.identity, store.get(blob_name(manifest.identity, sha)))
+        check_path(path)
+        blob = store.get(blob_name(manifest.identity, sha), MAX_FILE)
+        content = decrypt_with(manifest.identity, blob)
         if hashlib.sha256(content).hexdigest() != sha:
             raise CopyError(f"{path}: sha256 klopt niet")
         target = scratch / "bestanden" / str(index)
@@ -392,12 +440,64 @@ def fetch(
     return Fetched(manifest=manifest, database=database, files=files)
 
 
+def _gunzip(packed: bytes, size: int, seq: int) -> bytes:
+    """The database, never more than the size its manifest says."""
+    unpacker = zlib.decompressobj(wbits=31)
+    try:
+        data = unpacker.decompress(packed, size + 1)
+    except zlib.error as error:
+        raise CopyError(f"database {seq}: {error}") from error
+    if len(data) != size or not unpacker.eof:
+        raise CopyError(f"database {seq}: niet de {size} bytes van het manifest")
+    return data
+
+
+def to_backup(store, manifest: Manifest, destination: Path) -> Path:
+    """The copy as an ordinary backup archive (core.backup), to restore it
+    with the ordinary Terugzetten and nothing but the recovery code (besluit
+    3b: the copy is a whole backup). Its database gets this computer's own
+    accounts (KEPT_TABLES), so whoever restores can sign in again; the
+    archive's moment is when the copy was written."""
+    with tempfile.TemporaryDirectory(prefix="huismus-kopie-") as scratch:
+        fetched = fetch(store, manifest, Path(scratch), have={})
+        _add_local_accounts(fetched.database)
+        moment = manifest.written.timestamp()
+        os.utime(fetched.database, (moment, moment))
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        with tarfile.open(destination, "w:gz") as tar:
+            tar.add(fetched.database, arcname=DB_NAME_IN_ARCHIVE)
+            for path, file in sorted(fetched.files.items()):
+                tar.add(file, arcname=path)
+    return destination
+
+
+def _add_local_accounts(database: Path) -> None:
+    live = connections["default"].settings_dict["NAME"]
+    connection = sqlite3.connect(database)
+    try:
+        connection.execute("ATTACH DATABASE ? AS live", (str(live),))
+        for table in KEPT_TABLES:
+            ours = {row[1] for row in connection.execute(f'PRAGMA main.table_info("{table}")')}
+            theirs = [row[1] for row in connection.execute(f'PRAGMA live.table_info("{table}")')]
+            columns = ", ".join(f'"{name}"' for name in theirs if name in ours)
+            if columns:
+                connection.execute(f'DELETE FROM main."{table}"')  # noqa: S608 (fixed names)
+                connection.execute(
+                    f'INSERT INTO main."{table}" ({columns}) SELECT {columns} FROM live."{table}"'  # noqa: S608
+                )
+        connection.commit()
+        connection.execute("DETACH DATABASE live")
+    finally:
+        connection.close()
+
+
 def local_files() -> dict:
     """What this computer has now: path -> sha256."""
     return {path: _sha256(file) for path, file in administration_files().items()}
 
 
 __all__ = [
+    "TooBig",
     "CopyError",
     "Fetched",
     "Manifest",

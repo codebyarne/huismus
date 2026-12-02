@@ -180,12 +180,12 @@ class FakeWebDAV:
         """Routes https://dav.test/… to this server."""
         real_open = cloud_backups._open
 
-        def routed(request):
+        def routed(request, **kwargs):
             if request.full_url.startswith("https://dav.test/"):
                 request.full_url = request.full_url.replace(
                     "https://dav.test/remote.php/dav/files/sanne/", self.url
                 )
-            return real_open(request)
+            return real_open(request, **kwargs)
 
         monkeypatch.setattr(cloud_backups, "_open", routed)
 
@@ -219,7 +219,7 @@ class FakeDropbox:
     def install(self, monkeypatch):
         monkeypatch.setattr(cloud_backups, "_open", self.open)
 
-    def open(self, request, timeout=None):
+    def open(self, request, timeout=None, limit=None):
         url = request.full_url
         self.calls.append(url)
         body = request.data or b""
@@ -309,6 +309,8 @@ class FakeDropbox:
             name = arg["path"].lstrip("/")
             if name not in self.files:
                 return 409, b'{"error_summary": "path/not_found/"}'
+            if limit is not None and len(self.files[name]) > limit:
+                raise cloud_backups.TooBig(cloud_backups.OTHER, "te groot")
             return 200, self.files[name]
         if endpoint == "files/delete_v2":
             self.files.pop(arg["path"].lstrip("/"), None)

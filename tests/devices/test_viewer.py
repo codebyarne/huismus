@@ -152,7 +152,7 @@ def test_offline_and_not_today_the_bar_has_the_date(viewer):
 
     page = viewer.get(reverse("contacts:list")).content.decode()
 
-    assert "Je bent offline; wat je toevoegt, gaat later mee." in page
+    assert "Je bent offline." in page
     assert timezone.localtime(two_days).strftime("%H:%M") in page
 
 
@@ -179,7 +179,8 @@ def test_unlinking_this_device_shows_unlinked(viewer):
 
     page = response.content.decode()
     assert "Dit apparaat is ontkoppeld." in page
-    assert "Wat je hier deed, staat in je cloud. Je hoofdapparaat neemt het nog over." in page
+    assert "Dit apparaat opnieuw koppelen?" in page
+    assert reverse("business:backups_restore") in page
     # Nothing else any more.
     assert viewer.get(reverse("home")).url == reverse("devices:unlinked")
 
@@ -189,7 +190,7 @@ def test_until_the_first_copy_is_in_only_fetching(viewer):
 
     assert viewer.get(reverse("home")).url == reverse("devices:pair_fetch")
     page = viewer.get(reverse("devices:pair_fetch")).content.decode()
-    assert "Kopie ophalen…" in page and "Tot de kopie binnen is" in page
+    assert "Kopie ophalen…" in page and "Houd Huismus open." in page
 
 
 # -- Linking -----------------------------------------------------------------------

@@ -11,7 +11,7 @@
     <div class="titles">
         <a class="back" href="{% url 'business:overview' %}"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{% translate "Instellingen" %}</a>
         <h1>{% translate "Apparaten" %}</h1>
-        {% if on %}<p class="lede" id="kopie-stand">{{ status_line }}</p>{% else %}<p class="lede">{% translate "Zet je administratie op je iPad, telefoon of een tweede computer. Daar kijk je mee en voeg je onderweg dingen toe." %}</p>{% endif %}
+        {% if on %}<p class="lede" id="kopie-stand">{{ status_line }}</p>{% else %}<p class="lede">{% comment %}Step 5 adds: "en voeg je onderweg dingen toe".{% endcomment %}{% translate "Zet je administratie op je iPad, telefoon of een tweede computer. Daar kijk je mee." %}</p>{% endif %}
     </div>
     {% if on and not moved %}<div class="actions"><a class="btn btn-secondary" href="{% url 'devices:add' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Apparaat toevoegen" %}</a></div>{% endif %}
 </div>
@@ -90,7 +90,7 @@
     <div class="card-pad">
         <ol class="how-list">
             <li><span class="dot">1</span><span><strong>{% translate "Dit apparaat is je hoofdapparaat." %}</strong> {% translate "Hier staat je hele administratie, zoals nu." %}</span></li>
-            <li><span class="dot">2</span><span><strong>{% translate "Een meekijker" %}</strong> {% translate "ziet alles van de laatste stand. Onderweg voegt hij uitgaven, uren, klanten, offertes en facturen toe." %}</span></li>
+            <li><span class="dot">2</span><span><strong>{% translate "Een meekijker" %}</strong> {% comment %}Step 5 adds: "Onderweg voegt hij uitgaven, uren, klanten, offertes en facturen toe."{% endcomment %}{% translate "ziet alles van de laatste stand." %}</span></li>
             <li><span class="dot">3</span><span><strong>{% translate "Bewerken, creditnota's, betalingen en de btw" %}</strong> {% translate "doe je hier, op je hoofdapparaat." %}</span></li>
         </ol>
     </div>

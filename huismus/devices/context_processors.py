@@ -11,8 +11,11 @@
 
 from django.utils import timezone
 
-from . import identity
+from huismus.core import cloud_backups
+
+from . import identity, sync
 from . import state as device_state
+from .places import relink_url
 
 
 def devices(request):
@@ -20,7 +23,11 @@ def devices(request):
     if user is None or not user.is_authenticated:
         return {}
     viewer = identity.is_viewer()
-    state = device_state.load()
+    try:
+        state = device_state.load()
+    except device_state.DeviceStateError:
+        # Logged there; nothing about devices on the pages until it reads.
+        return {"viewer": viewer, "devices_stopped": False}
     if not viewer:
         stopped = bool(state.moved and state.is_on)
         context = {"viewer": False, "devices_stopped": stopped}
@@ -34,8 +41,16 @@ def devices(request):
     if state.first_done and not state.unlinked:
         at = state.copy_at_time
         local = timezone.localtime(at) if at else None
+        kind = "newer" if state.newer_version else ("offline" if state.offline else "stand")
+        relink = ""
+        if state.failed and state.failure_reason in (cloud_backups.REFUSED, sync.NOT_LINKED):
+            # The cloud refuses: the sentence of Back-ups and the way to link
+            # again (product-owner agent 2026-12-02, 7).
+            kind, relink = "refused", relink_url(state.place)
         bar = {
-            "kind": "newer" if state.newer_version else ("offline" if state.offline else "stand"),
+            "kind": kind,
+            "sentence": sync.failure_sentence(state) if kind == "refused" else "",
+            "relink": relink,
             "today": local is not None and local.date() == timezone.localdate(),
             "at": local,
         }

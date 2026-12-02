@@ -12,7 +12,9 @@ Three places, one small interface on paths below that folder
 - put(path, data, replace=False): never replaces a file that is there
   unless asked; Taken when it is. The copy itself only ever gets new
   names, so a device reading it never gets half of one.
-- get(path): the bytes; Missing when there is no such file.
+- get(path, limit): the bytes; Missing when there is no such file, TooBig
+  when it is larger than limit (anyone with access to the cloud can put a
+  file there: nothing is read in whole without a bound).
 - names(folder): the files directly in folder; empty when it isn't there.
 - remove(path): gone, or already gone.
 
@@ -26,7 +28,7 @@ import secrets
 from pathlib import Path
 
 from huismus.core import cloud_backups
-from huismus.core.cloud_backups import CloudError, NotFound, Taken
+from huismus.core.cloud_backups import CloudError, NotFound, Taken, TooBig
 
 # The folder in Apps › Huismus (Dropbox) and in Huismus (WebDAV). Not
 # translated: the main device and a viewer can use different languages.
@@ -34,7 +36,7 @@ ROOT = "Apparaten"
 
 FOLDER, DROPBOX, WEBDAV = "folder", "dropbox", "webdav"
 
-__all__ = ["CloudError", "Missing", "Taken", "FolderStore", "CloudStore", "store_for"]
+__all__ = ["CloudError", "Missing", "Taken", "TooBig", "FolderStore", "CloudStore", "store_for"]
 
 
 class Missing(CloudError):
@@ -86,9 +88,12 @@ class FolderStore:
         except OSError as error:
             raise _folder_error(error) from error
 
-    def get(self, path: str) -> bytes:
+    def get(self, path: str, limit: int) -> bytes:
         try:
-            return self._path(path).read_bytes()
+            file = self._path(path)
+            if file.stat().st_size > limit:
+                raise TooBig(cloud_backups.OTHER, f"{path}: meer dan {limit} bytes")
+            return file.read_bytes()
         except FileNotFoundError:
             raise Missing(path) from None
         except OSError as error:
@@ -138,9 +143,9 @@ class CloudStore:
     def put(self, path: str, data: bytes, *, replace: bool = False) -> None:
         self.service.put(self._full(path), data, replace=replace)
 
-    def get(self, path: str) -> bytes:
+    def get(self, path: str, limit: int) -> bytes:
         try:
-            return self.service.read(self._full(path))
+            return self.service.read(self._full(path), limit=limit)
         except NotFound:
             raise Missing(path) from None
 
