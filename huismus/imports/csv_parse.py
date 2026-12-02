@@ -19,7 +19,13 @@ from django.utils import translation
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_noop
 
-from huismus.documents.models import DOCUMENT_KIND_CHOICES, STATUS_CHOICES
+from huismus.documents.models import (
+    DOCUMENT_KIND_CHOICES,
+    STATUS_CHOICES,
+    DocumentKind,
+    IssuableStatus,
+    QuoteStatus,
+)
 from huismus.expenses.models import VatRate
 from huismus.export.bundle import payment_state_name
 from huismus.export.csv_format import (
@@ -119,14 +125,14 @@ class CsvLine:
 @dataclass(frozen=True)
 class CsvDocument:
     external_id: str  # "<kind>:<number>"
-    kind: str  # invoice, credit_note or quote
+    kind: DocumentKind
     number: str
     customer_number: str
     issue_date: date
     stated_subtotal_cents: int
     stated_tax_cents: int
     stated_total_cents: int
-    status: str = "issued"  # a quote: its own status
+    status: QuoteStatus | IssuableStatus = "issued"  # a quote: its own status
     due_date: date | None = None
     delivery_date: date | None = None
     expiry_date: date | None = None
