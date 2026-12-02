@@ -14,7 +14,7 @@ from huismus.contacts.models import Contact
 from huismus.documents.models import Document
 from huismus.imports import staging
 from huismus.imports.models import ImportRun
-from huismus.imports.views import _new_counts_text, _with_counts
+from huismus.imports.views import _with_counts, new_counts_text
 
 pytestmark = pytest.mark.django_db
 
@@ -243,7 +243,7 @@ def test_the_done_page_counts_in_singular_and_plural(language, count, expected):
     with translation.override(language):
         html = render_to_string(
             "imports/committed.html",
-            {"run": ImportRun(report=report), **_new_counts_text(report)},
+            {"run": ImportRun(report=report), **new_counts_text(report)},
         )
     assert expected in " ".join(html.split())
 
