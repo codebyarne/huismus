@@ -96,9 +96,11 @@ def load(entry: dict) -> dict:
     return items.decode(entry["path"].read_bytes())
 
 
-def known_categories() -> set[str]:
-    """The category names in the last copy, lowercase (devices.items)."""
-    return set(_read_json(folder() / "categorieen.json", []))
+def known_categories() -> set[str] | None:
+    """The category names in the last copy, lowercase (devices.items); None
+    before a copy said so."""
+    names = _read_json(folder() / "categorieen.json", None)
+    return set(names) if isinstance(names, list) else None
 
 
 def add_expense(expense) -> dict:

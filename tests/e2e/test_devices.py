@@ -176,7 +176,10 @@ def test_the_device_pages_have_no_known_kind_of_ui_bug(app, history, width, clou
     viewer = Device.objects.exclude(letter="A").filter(unlinked_at=None).first()
     invoice = Document.objects.filter(kind="invoice", status="issued").first()
     contact = invoice.contact
+    waiting = _waiting_item(viewer.letter)
     main_pages = [
+        "/",
+        f"/instellingen/apparaten/onderweg/{waiting.item_id}/",
         "/instellingen/",
         "/instellingen/apparaten/",
         "/instellingen/apparaten/toevoegen/?plek",
@@ -190,6 +193,8 @@ def test_the_device_pages_have_no_known_kind_of_ui_bug(app, history, width, clou
         f"/contacten/{contact.pk}/",
         "/instellingen/",
         "/facturen/nieuw/",
+        "/uitgaven/",
+        "/uitgaven/nieuw/",
     ]
     app.set_viewport_size({"width": width, "height": 800})
     dutch = _dutch_ui_texts()
@@ -221,6 +226,42 @@ def test_the_device_pages_have_no_known_kind_of_ui_bug(app, history, width, clou
     finally:
         identity.become_unlinked()
     assert found == [], "\n".join(found)
+
+
+def _waiting_item(letter: str):
+    """Something of the road that waits on the main device (O07, O08)."""
+    import uuid
+
+    from huismus.devices import intake, items
+
+    return intake.take_in(
+        {
+            "format": items.FORMAT,
+            "id": str(uuid.uuid4()),
+            "kind": items.EXPENSE,
+            "letter": letter,
+            "seq": 1,
+            "made_at": "2026-11-30T14:05:00+01:00",
+            "migrations": items._migrations(),
+            items.EXPENSE: {
+                "date": "2026-11-30",
+                "supplier": "Shell Utrecht",
+                "description": "",
+                "paid_privately": False,
+                "lines": [
+                    {
+                        "description": "",
+                        "amount_cents": 8460,
+                        "vat_info_cents": 1468,
+                        "vat_rate": "21",
+                        "category": "Brandstof die er niet is",
+                        "new_category": False,
+                    }
+                ],
+            },
+            "files": [],
+        }
+    )
 
 
 def test_a_change_on_the_main_device_reaches_the_viewer_and_unlinking_gives_k08(
@@ -278,3 +319,108 @@ def test_a_change_on_the_main_device_reaches_the_viewer_and_unlinking_gives_k08(
         expect(page.get_by_role("heading", name="Dit apparaat is ontkoppeld.")).to_be_visible()
     finally:
         identity.become_unlinked()
+
+
+def test_on_the_road_an_expense_reaches_the_main_device_or_waits_there(app, cloud, tmp_path):
+    """Step 5a (design O01, O04, O07, O08, H15): a viewer adds an expense
+    with its receipt, it goes to the cloud, the main device takes it over;
+    one that doesn't fit waits on the main device until Overnemen. The
+    main device's rounds are run by hand, with this database as each in
+    turn (as the test above)."""
+    from io import BytesIO
+
+    from PIL import Image
+
+    from huismus.contacts.models import Contact
+    from huismus.devices import intake, items, outbox
+    from huismus.devices.models import RoadItem
+    from huismus.expenses.models import Expense, ExpenseCategory
+
+    page = app
+    Contact.objects.create(company_name="Café De Zwaluw")
+    ExpenseCategory.objects.create(name="Reiskosten")
+    cloud_backups.use_code(RECOVERY_CODE)
+    sync.turn_on(FOLDER, str(cloud))
+    key = device_state.load().identity
+    main_state = device_state.load()
+    Device.objects.create(letter="B", name="iPad")
+    store = FolderStore(cloud)
+    buffer = BytesIO()
+    Image.new("RGB", (4, 4), color="red").save(buffer, format="PNG")
+    receipt = tmp_path / "bon-ns.png"
+    receipt.write_bytes(buffer.getvalue())
+
+    identity.become_viewer("B")
+    device_state.save(
+        device_state.State(
+            place=FOLDER,
+            folder=str(cloud),
+            first_done=True,
+            seq=1,
+            copy_at="2026-11-28T14:32:00+01:00",
+            main_name="Huismus thuis",
+            identity=key,
+        )
+    )
+    try:
+        page.goto(page.base + "/uitgaven/")
+        page.get_by_role("link", name="Nieuwe uitgave").first.click()
+        page.get_by_label("Datum").fill("2026-12-01")
+        page.get_by_label("Leverancier").fill("NS")
+        page.locator("[name=lines-0-amount_cents]").fill("23,40")
+        page.locator("[name=lines-0-vat_info_cents]").fill("1,93")
+        page.locator("[name=lines-0-vat_rate]").select_option("9")
+        page.get_by_role("combobox", name="Categorie").first.fill("reis")
+        page.get_by_role("option", name="Reiskosten").click()
+        page.set_input_files("input[name=receipt-file]", str(receipt))
+        page.get_by_role("button", name="Opslaan").click()
+
+        expect(page.get_by_role("heading", name="Uitgaven")).to_be_visible()
+        row = page.locator("tr", has_text="NS")
+        expect(row.locator(".onderweg")).to_be_visible()  # in the cloud or not yet
+        outbox.upload(store, key, "B")
+        page.reload()
+        expect(row.get_by_text("Nog niet op je hoofdapparaat")).to_be_visible()
+    finally:
+        identity.become_unlinked()
+
+    # The main device, with its own database: without the viewer's expense.
+    device_state.save(main_state)
+    for expense in Expense.objects.exclude(onderweg_id=None):
+        expense.attachments.all().delete()
+        expense.delete()
+    assert intake.take_in_store(store, key) == 1
+    page.goto(page.base + "/instellingen/apparaten/B/")
+    deze_week = page.locator("#deze-week")
+    expect(deze_week).to_contain_text("Uitgave NS · € 23,40")
+
+    # One that doesn't fit: its category is gone here.
+    item = items.decode(items.encode(outbox_item(store, key)))
+    item["id"] = "11111111-2222-4333-8444-555555555555"
+    item[items.EXPENSE]["supplier"] = "Shell Utrecht"
+    item[items.EXPENSE]["lines"][0]["category"] = "Brandstof"
+    item[items.EXPENSE]["lines"][0]["new_category"] = False
+    assert intake.take_in(item).state == RoadItem.WAITING
+    page.goto(page.base + "/")
+    banner = page.locator("#niet-overgenomen-B")
+    expect(banner).to_contain_text("1 ding van je iPad is niet overgenomen.")
+    banner.click()
+    waiting = page.locator("#niet-overgenomen + ul")
+    expect(waiting).to_contain_text("De categorie Brandstof bestaat hier niet meer.")
+    waiting.get_by_role("link").first.click()
+    expect(page.get_by_text("bon-ns.png gaat mee.")).to_be_visible()
+    page.get_by_role("combobox", name="Categorie").first.fill("reis")
+    page.get_by_role("option", name="Reiskosten").click()
+    page.get_by_role("button", name="Opslaan").click()
+    expect(page.get_by_text("Uitgave overgenomen.")).to_be_visible()
+    expect(page.locator(".receipt .r-name")).to_have_text("bon-ns.png")
+    page.goto(page.base + "/")
+    expect(page.get_by_text("niet overgenomen")).to_have_count(0)
+
+
+def outbox_item(store, key) -> dict:
+    """The item the viewer put in the store."""
+    from huismus.devices import items
+
+    name = items.parse_name(store.names("B/uit")[0])
+    return items.open_sealed(key, store.get(name.path("B"), items.MAX_ITEM))
