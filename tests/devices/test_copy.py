@@ -79,7 +79,7 @@ def test_the_manifest_says_who_wrote_it_and_with_which_huismus(store, receipt, q
     assert manifest.letter == "A"
     assert manifest.main_name == "Huismus thuis"
     assert manifest.version == current_version()
-    assert manifest.migrations["devices"] == "0002_onderweg"
+    assert manifest.migrations["devices"] == "0003_onderweg"
     assert manifest.migrations["documents"]  # the last one per app
     assert set(manifest.files) == {"attachments/2026/11/bon.jpg"}
     assert len(manifest.files["attachments/2026/11/bon.jpg"]) == 64  # sha256

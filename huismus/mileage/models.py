@@ -20,6 +20,10 @@ class Trip(TimestampedModel):
     # The whole trip, one decimal. More than 0 and at most MAX_KM: the
     # constraint guards the table, DistanceField says it in words.
     distance_km = models.DecimalField(_("kilometers"), max_digits=5, decimal_places=1)
+    # Added on a viewer on the road (issue #74, step 5b), as Expense.onderweg_id.
+    onderweg_id = models.UUIDField(
+        _("id van onderweg"), null=True, blank=True, unique=True, editable=False
+    )
 
     class Meta:
         verbose_name = _("rit")

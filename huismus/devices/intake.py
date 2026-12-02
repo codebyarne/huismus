@@ -17,6 +17,11 @@ reason (design O08; product-owner agent 2026-12-02):
 - NEWER: made by a newer Huismus; retried every round, so it goes once
   this one is updated.
 
+A customer, hours or a trip (step 5b) go through their own forms
+(devices.road_forms), with two reasons more for hours: their customer is
+gone here (CUSTOMER_GONE), or is an item of the road that waits itself
+(CUSTOMER_WAITING; retried every round, and right after Overnemen).
+
 An item that can't be read yet (half synced, or not ours) waits for
 nothing: the next round looks again. Each item is taken in once: its id is
 on the expense and on its RoadItem, both in the administration, so also
@@ -34,6 +39,7 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from huismus.contacts.models import Contact
 from huismus.core.models import Attachment
 from huismus.core.templatetags.money import euros
 from huismus.expenses.forms import ExpenseForm, ExpenseLineFormSet
@@ -41,8 +47,9 @@ from huismus.expenses.models import Expense, ExpenseCategory
 from huismus.expenses.receipts import validate_receipt
 from huismus.reports import filing
 
-from . import items
+from . import items, road_forms
 from .models import MAIN_LETTER, Device, RoadItem
+from .road_forms import CUSTOMER_GONE, CUSTOMER_WAITING
 from .store import CloudError
 
 logger = logging.getLogger("huismus.devices")
@@ -61,6 +68,16 @@ def reason_sentence(row: RoadItem) -> str:
         return _(
             "Hij valt in een btw-periode die je al aangaf. Kijk hem na, dan neemt Huismus hem over."
         )
+    if row.reason == CUSTOMER_GONE:
+        return _(
+            "De klant %(name)s bestaat hier niet meer. Kies een andere klant, dan neemt Huismus"
+            " het over."
+        ) % {"name": row.detail}
+    if row.reason == CUSTOMER_WAITING:
+        return _(
+            "De klant %(name)s is nog niet overgenomen. Neem eerst de klant over, dan volgt dit"
+            " vanzelf."
+        ) % {"name": row.detail}
     if row.reason == NEWER:
         return _(
             "Gemaakt met een nieuwere versie van Huismus. Werk Huismus hier bij om wat je"
@@ -152,10 +169,14 @@ def attach(expense: Expense, files: list[tuple[str, bytes]]) -> None:
 
 
 def known(item_id: str) -> bool:
-    return (
-        RoadItem.objects.filter(item_id=item_id).exists()
-        or Expense.objects.filter(onderweg_id=item_id).exists()
-    )
+    return RoadItem.objects.filter(item_id=item_id).exists() or road_forms.known(item_id)
+
+
+def may_take_over(row: RoadItem) -> bool:
+    """Overnemen (O08): not for an item of a newer Huismus (Bijwerken), nor
+    for hours whose customer waits: his own Overnemen comes first, or the
+    form would open without him (product-owner agent 2026-12-02, 5b)."""
+    return row.reason not in (NEWER, CUSTOMER_WAITING)
 
 
 def take_in(item: dict) -> RoadItem | None:
@@ -179,6 +200,8 @@ def take_in(item: dict) -> RoadItem | None:
         return _waiting(common, item, [], FORM, message)
     if _newer(item):
         return _waiting(common, item, files, NEWER, "")
+    if item.get("kind") != items.EXPENSE:
+        return _take_in_other(common, item)
     data, gone = form_data(item)
     if gone:
         return _waiting(common, item, files, CATEGORY, gone)
@@ -197,6 +220,32 @@ def take_in(item: dict) -> RoadItem | None:
             )
     except IntegrityError:
         # Taken in at the same moment (another round, or read in by hand).
+        return None
+
+
+def _take_in_other(common: dict, item: dict) -> RoadItem | None:
+    """A customer, hours or a trip (step 5b), through its own form."""
+    try:
+        data, customer, wait = road_forms.form_data(item)
+    except road_forms.Defer:
+        return None
+    if wait:
+        return _waiting(common, item, [], *wait)
+    form = road_forms.bound_form(item["kind"], data, customer)
+    if not form.is_valid():
+        from huismus.core import form_messages
+
+        return _waiting(common, item, [], FORM, form_messages.as_text(form))
+    try:
+        with transaction.atomic():
+            made = road_forms.save(form, item["id"])
+            return RoadItem.objects.create(
+                **common,
+                state=RoadItem.TAKEN,
+                taken_at=timezone.now(),
+                **{road_forms.LINK[item["kind"]]: made},
+            )
+    except IntegrityError:
         return None
 
 
@@ -239,12 +288,12 @@ def _waiting(common: dict, item: dict, files, reason: str, detail: str) -> RoadI
     return row
 
 
-def take_over(row: RoadItem, expense: Expense) -> None:
-    """Overnemen by hand (O08): the expense is saved; the row says so and
-    lets go of its file."""
+def take_over(row: RoadItem, made) -> None:
+    """Overnemen by hand (O08): what the item became is saved (an expense,
+    customer, hours or trip); the row says so and lets go of its file."""
     row.state = RoadItem.TAKEN
     row.taken_at = timezone.now()
-    row.expense = expense
+    setattr(row, road_forms.LINK.get(row.kind, "expense"), made)
     row.reason = ""
     row.detail = ""
     row.data = {}
@@ -253,11 +302,22 @@ def take_over(row: RoadItem, expense: Expense) -> None:
     row.save()
 
 
-def _retry_newer() -> None:
-    """An item of a newer Huismus, once this one is updated."""
-    for row in RoadItem.objects.filter(state=RoadItem.WAITING, reason=NEWER):
+def _ready(row: RoadItem) -> bool:
+    if row.reason == NEWER:
+        return not _newer(row.data)
+    ref = items.body(row.data).get("customer") or {}
+    return Contact.objects.filter(onderweg_id=road_forms._uuid(ref.get("item"))).exists()
+
+
+def retry_waiting() -> None:
+    """An item of a newer Huismus, once this one is updated; hours whose
+    customer of the road waited, once he is in (every round, and right
+    after Overnemen)."""
+    for row in RoadItem.objects.filter(
+        state=RoadItem.WAITING, reason__in=(NEWER, CUSTOMER_WAITING)
+    ).order_by("letter", "seq"):
         item = dict(row.data)
-        if _newer(item):
+        if not _ready(row):
             continue
         files = []
         if row.file:
@@ -278,7 +338,7 @@ def take_in_store(store, identity: str) -> int:
     """Every viewer's new items in the store, in the order they were made.
     Also of a viewer that was unlinked: what it did before still comes in
     (product-owner agent 2026-12-01, K08). Returns how many it took in."""
-    _retry_newer()
+    retry_waiting()
     count = 0
     for letter in Device.objects.exclude(letter=MAIN_LETTER).values_list("letter", flat=True):
         names = store.names(f"{letter}/{items.OUT}")
@@ -314,6 +374,7 @@ def take_in_bundle(identity: str, data: bytes, letter: str) -> int:
             continue
         if take_in(item) is not None:
             count += 1
+    retry_waiting()
     return count
 
 

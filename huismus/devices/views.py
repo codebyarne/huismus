@@ -19,13 +19,14 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
-from django.utils.translation import ngettext
+from django.utils.translation import gettext_lazy, ngettext
 from django.views.decorators.http import require_POST
 
+from huismus.business.models import Settings
 from huismus.core import cloud_backups, help
 from huismus.core.backup import sample_data_in_use
 
-from . import identity, intake, items, letters, pairing, sync
+from . import identity, intake, items, letters, pairing, road_forms, sync
 from . import state as device_state
 from .models import MAIN_LETTER, Device, RoadItem
 from .places import (
@@ -119,6 +120,57 @@ def index(request):
     return render(request, "devices/index.html", context)
 
 
+# Per kind of step 5b: its page, the name of what it shows there, and where
+# it goes once taken over.
+_OTHER_PAGES = {
+    items.CONTACT: (
+        "contacts/form.html",
+        "contact",
+        "contacts:edit",
+        gettext_lazy("Klant overgenomen."),
+    ),
+    items.HOURS: ("hours/edit.html", "entry", "hours:edit", gettext_lazy("Uren overgenomen.")),
+    items.TRIP: ("mileage/edit.html", "trip", "mileage:edit", gettext_lazy("Rit overgenomen.")),
+}
+
+
+def _take_over_other(request, row):
+    """Overnemen (O08) for a customer, hours or a trip (step 5b): its own
+    page with what was typed on the road; saving takes it over, and hours
+    that waited for this customer follow."""
+    template, name, done_url, done = _OTHER_PAGES[row.kind]
+    data, customer, _wait = _form_data_or_empty(row)
+    form = road_forms.bound_form(row.kind, request.POST or data, customer)
+    if request.method == "POST" and form.is_valid():
+        made = road_forms.save(form, str(row.item_id))
+        intake.take_over(row, made)
+        intake.retry_waiting()
+        messages.success(request, done)
+        return redirect(done_url, pk=made.pk)
+    names = dict(Device.objects.values_list("letter", "name"))
+    return render(
+        request,
+        template,
+        {
+            "form": form,
+            "formset": None,
+            name: None,
+            "road_item": row,
+            "road_device": names.get(row.letter, row.letter),
+            "road_sentence": intake.reason_sentence(row),
+            # Nieuwe klant's own (contacts.views.contact_create).
+            "default_terms": Settings.load().default_payment_terms_days,
+        },
+    )
+
+
+def _form_data_or_empty(row):
+    try:
+        return road_forms.form_data(row.data)
+    except road_forms.Defer:
+        return {}, None, None
+
+
 def waiting_rows() -> list[dict]:
     """Niet overgenomen (O08): what waits, with its device and reason."""
     names = dict(Device.objects.values_list("letter", "name"))
@@ -128,6 +180,7 @@ def waiting_rows() -> list[dict]:
             "device": names.get(row.letter, row.letter),
             "sentence": intake.reason_sentence(row),
             "newer": row.reason == intake.NEWER,
+            "may_take_over": intake.may_take_over(row),
         }
         for row in intake.waiting()
     ]
@@ -410,8 +463,10 @@ def take_over(request, item_id):
     from huismus.reports import filing
 
     row = get_object_or_404(RoadItem, item_id=item_id, state=RoadItem.WAITING)
-    if row.reason == intake.NEWER:
+    if not intake.may_take_over(row):
         return redirect("devices:index")
+    if row.kind != items.EXPENSE:
+        return _take_over_other(request, row)
     if request.method == "POST":
         form, formset = intake.bound_forms(request.POST)
     else:

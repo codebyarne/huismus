@@ -435,13 +435,9 @@ def _with_empty_line(request, instance):
 def _saved_on_the_road(request, saved):
     """A new expense on a viewer (issue #74, step 5; design O01, O01b):
     an item for the main device, sent at once in the background."""
-    from huismus.devices import outbox, sync
-    from huismus.devices import state as device_state
+    from huismus.devices import outbox
 
-    outbox.add_expense(saved)
-    if not sync.busy():
-        sync.run_in_background(sync.viewer_round)
-    if device_state.load().offline:
+    if outbox.saved(saved, outbox.add_expense):
         messages.success(request, _("Uitgave bewaard. Hij gaat mee zodra je online bent."))
     else:
         messages.success(request, _("Uitgave opgeslagen."))

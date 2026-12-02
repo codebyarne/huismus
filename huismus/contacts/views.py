@@ -11,6 +11,8 @@ from django.utils.translation import gettext_lazy as _
 
 from huismus.business.models import Settings
 from huismus.core.sorting import chosen_sort, sort_headers, sorted_rows
+from huismus.devices import identity as device_identity
+from huismus.devices import outbox
 from huismus.documents.models import Document
 
 from .forms import ContactForm, ContactPersonFormSet
@@ -96,8 +98,20 @@ def _back_to_invoice(back_to, contact):
 @login_required
 def contact_create(request):
     back_to = request.GET.get("terug", "")
+    on_road = device_identity.is_viewer()
+    if on_road:
+        # A viewer makes no invoice or quote yet (issue #74, step 5c).
+        back_to = ""
     if request.method == "POST":
-        form = ContactForm(request.POST)
+        form = ContactForm(request.POST, hand_out_number=not on_road)
+        if form.is_valid() and on_road:
+            # Issue #74, step 5b: an item for the main device, which gives
+            # the customer number.
+            if outbox.saved(form.save(), outbox.add_contact):
+                messages.success(request, _("Klant bewaard. Hij gaat mee zodra je online bent."))
+            else:
+                messages.success(request, _("Klant toegevoegd."))
+            return redirect("contacts:list")
         if form.is_valid():
             contact = form.save()
             messages.success(request, _("Klant toegevoegd."))
@@ -105,7 +119,7 @@ def contact_create(request):
                 _back_to_invoice(back_to, contact) or reverse("contacts:edit", args=[contact.pk])
             )
     else:
-        form = ContactForm()
+        form = ContactForm(hand_out_number=not on_road)
     return render(
         request,
         "contacts/form.html",

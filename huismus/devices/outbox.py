@@ -103,33 +103,65 @@ def known_categories() -> set[str] | None:
     return set(names) if isinstance(names, list) else None
 
 
+def _add(made, build) -> dict:
+    """What was just saved on this viewer (an expense, customer, hours or a
+    trip) becomes an item, the next in this device's order: a customer
+    made here always comes before the hours that use him. build(letter=,
+    seq=, item_id=) makes the item. Its id goes on what was saved, so the
+    lists show its state."""
+    with _lock:
+        seq = _next_seq()
+        item_id = str(uuid.uuid4())
+        item = build(letter=identity.this_device_letter(), seq=seq, item_id=item_id)
+        folder().mkdir(exist_ok=True)
+        write_owner_only(_item_path(seq, item_id), items.encode(item).decode())
+    # The id goes on it after the file is written. Cut off in between, it
+    # only lacks its state until the next copy, which replaces it with the
+    # item put back (after_copy): never one twice.
+    made.onderweg_id = uuid.UUID(item_id)
+    made.save(update_fields=["onderweg_id", "updated_at"])
+    return item
+
+
 def add_expense(expense) -> dict:
-    """An expense just saved on this viewer becomes an item. Its id goes on
-    the expense, so the lists show its state."""
+    """An expense just saved on this viewer, with its receipts."""
     files = []
     for attachment in expense.attachments.all():
         with attachment.file.open("rb") as file:
             files.append((attachment.filename, file.read()))
-    with _lock:
-        seq = _next_seq()
-        item_id = str(uuid.uuid4())
-        item = items.expense_item(
-            expense,
-            letter=identity.this_device_letter(),
-            seq=seq,
-            item_id=item_id,
-            files=files,
-            known_categories=known_categories(),
-        )
-        folder().mkdir(exist_ok=True)
-        write_owner_only(_item_path(seq, item_id), items.encode(item).decode())
-    # The id goes on the expense after the file is written. Cut off in
-    # between, the expense only lacks its state until the next copy, which
-    # replaces it with the item put back (after_copy): never one twice.
-    expense.onderweg_id = uuid.UUID(item_id)
-    expense.save(update_fields=["onderweg_id", "updated_at"])
+    item = _add(
+        expense,
+        lambda **where: items.expense_item(
+            expense, files=files, known_categories=known_categories(), **where
+        ),
+    )
     _remember_local([a.file.name for a in expense.attachments.all()])
     return item
+
+
+def add_contact(contact) -> dict:
+    return _add(contact, lambda **where: items.contact_item(contact, **where))
+
+
+def add_hours(entry) -> dict:
+    return _add(entry, lambda **where: items.hours_item(entry, **where))
+
+
+def add_trip(trip) -> dict:
+    return _add(trip, lambda **where: items.trip_item(trip, **where))
+
+
+def saved(made, add) -> bool:
+    """After Opslaan on a viewer: the item, sent at once in the background.
+    True when this device is offline, so the page says it goes later
+    (design O01b)."""
+    from . import state as device_state
+    from . import sync
+
+    add(made)
+    if not sync.busy():
+        sync.run_in_background(sync.viewer_round)
+    return device_state.load().offline
 
 
 def not_in_cloud() -> int:
@@ -218,7 +250,76 @@ def after_copy() -> None:
 def replay(item: dict) -> None:
     """An item back in the database of this viewer, to be seen. Not through
     the form: it was checked when it was saved here, and only the main
-    device decides whether it fits."""
+    device decides whether it fits. In order (after_copy), so a customer
+    made here is back before his hours."""
+    kind = item.get("kind")
+    if kind == items.CONTACT:
+        return _replay_contact(item)
+    if kind == items.HOURS:
+        return _replay_hours(item)
+    if kind == items.TRIP:
+        return _replay_trip(item)
+    return _replay_expense(item)
+
+
+def _replay_contact(item: dict) -> None:
+    from huismus.contacts.models import Contact
+
+    if Contact.objects.filter(onderweg_id=item["id"]).exists():
+        return
+    fields = items.body(item)
+    contact = Contact(onderweg_id=uuid.UUID(item["id"]))
+    for name in items.CONTACT_FIELDS:
+        if name in fields and fields[name] is not None:
+            setattr(contact, name, fields[name])
+    contact.save()
+
+
+def _replay_hours(item: dict) -> None:
+    from decimal import Decimal
+
+    from huismus.contacts.models import Contact
+    from huismus.hours.models import TimeEntry
+
+    if TimeEntry.objects.filter(onderweg_id=item["id"]).exists():
+        return
+    fields = items.body(item)
+    ref = fields.get("customer") or {}
+    if "item" in ref:
+        contact = Contact.objects.filter(onderweg_id=ref["item"]).first()
+    else:
+        contact = Contact.objects.filter(pk=ref.get("id")).first()
+    if contact is None:
+        raise ValueError(f"klant van uren {item['id']} niet gevonden")
+    TimeEntry.objects.create(
+        date=fields.get("date"),
+        contact=contact,
+        description=str(fields.get("description", "")),
+        hours=Decimal(str(fields.get("hours"))),
+        rate_cents=fields.get("rate_cents"),
+        onderweg_id=uuid.UUID(item["id"]),
+    )
+
+
+def _replay_trip(item: dict) -> None:
+    from decimal import Decimal
+
+    from huismus.mileage.models import Trip
+
+    if Trip.objects.filter(onderweg_id=item["id"]).exists():
+        return
+    fields = items.body(item)
+    Trip.objects.create(
+        date=fields.get("date"),
+        origin=str(fields.get("origin", "")),
+        destination=str(fields.get("destination", "")),
+        purpose=str(fields.get("purpose", "")),
+        distance_km=Decimal(str(fields.get("distance_km"))),
+        onderweg_id=uuid.UUID(item["id"]),
+    )
+
+
+def _replay_expense(item: dict) -> None:
     from huismus.expenses.lines import ExpenseLineInput, create_expense
     from huismus.expenses.models import Expense, ExpenseCategory
 

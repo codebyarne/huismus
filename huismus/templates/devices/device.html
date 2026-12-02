@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n backups money %}
+{% load i18n backups money devices_tags %}
 
 {% block title %}{{ viewer.name }} — {% translate "Apparaten" %} — Huismus{% endblock %}
 {% block content_class %}content-narrow{% endblock %}
@@ -36,9 +36,9 @@
     <ul class="list">
         {% for row in taken %}
         <li>
-            <span class="list-icon"><svg class="i i-sm" aria-hidden="true"><use href="#receipt"></use></svg></span>
+            <span class="list-icon"><svg class="i i-sm" aria-hidden="true"><use href="#{{ row|road_icon }}"></use></svg></span>
             <div class="grow" style="min-width:0;overflow-wrap:anywhere">
-                {% if row.expense_id %}<a href="{% url 'expenses:edit' row.expense_id %}"><strong>{% blocktranslate with name=row.summary.supplier|default:_("zonder leverancier") amount=row.summary.amount_cents|money %}Uitgave {{ name }} · {{ amount }}{% endblocktranslate %}</strong></a>{% else %}<strong>{% blocktranslate with name=row.summary.supplier|default:_("zonder leverancier") amount=row.summary.amount_cents|money %}Uitgave {{ name }} · {{ amount }}{% endblocktranslate %}</strong>{% endif %}
+                {% with url=row|road_link %}{% if url %}<a href="{{ url }}"><strong>{% include "devices/_road_title.html" %}</strong></a>{% else %}<strong>{% include "devices/_road_title.html" %}</strong>{% endif %}{% endwith %}
                 <div class="small muted">{% blocktranslate with moment=row.taken_at|moment %}overgenomen {{ moment }}{% endblocktranslate %}</div>
             </div>
         </li>

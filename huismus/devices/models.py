@@ -91,7 +91,8 @@ class RoadItem(TimestampedModel):
     # sentence: a category's name, or the form's own message.
     reason = models.CharField(_("reden"), max_length=20, blank=True)
     detail = models.TextField(_("toelichting"), blank=True)
-    # What the lists show: supplier, date, amount_cents.
+    # What the lists show (devices.items.summary): per kind, e.g. supplier,
+    # date and amount_cents of an expense.
     summary = models.JSONField(_("samenvatting"), default=dict)
     # While waiting: the item's data without its file.
     data = models.JSONField(_("gegevens"), default=dict)
@@ -104,6 +105,31 @@ class RoadItem(TimestampedModel):
         blank=True,
         related_name="+",
         verbose_name=_("uitgave"),
+    )
+    # What it became for the other kinds (step 5b): one of these, by kind.
+    contact = models.ForeignKey(
+        "contacts.Contact",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("klant"),
+    )
+    time_entry = models.ForeignKey(
+        "hours.TimeEntry",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("uren"),
+    )
+    trip = models.ForeignKey(
+        "mileage.Trip",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("rit"),
     )
 
     class Meta:

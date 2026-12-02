@@ -5,7 +5,8 @@
 {% block content_class %}content-wide{% endblock %}
 
 {% block content %}
-<{% if viewer %}div{% else %}form method="post"{% endif %} id="contact-form"{% if back_to %} action="?terug={{ back_to|urlencode }}"{% endif %}>
+{% comment %}A viewer reads a customer, never changes one (issue #74); a new one it adds (step 5b), as an item for the main device.{% endcomment %}
+<{% if viewer and contact %}div{% else %}form method="post"{% endif %} id="contact-form"{% if back_to %} action="?terug={{ back_to|urlencode }}"{% endif %}>
     {% csrf_token %}
     <div class="page-head">
         <div class="titles">
@@ -15,7 +16,7 @@
             <span class="small muted">{% if contact.customer_number %}{% translate "Klantnummer" %} {{ contact.customer_number }} · {% endif %}{% blocktranslate with since=contact.created_at|date:"F Y" %}sinds {{ since }}{% endblocktranslate %}{% if contact.archived %} · {% translate "gearchiveerd" %}{% endif %}</span>
             {% endif %}
         </div>
-        {% if not viewer %}
+        {% if not viewer or not contact %}
         <div class="actions">
             {% if contact %}
             <button class="btn btn-ghost" type="submit" formaction="{% url 'contacts:archive_toggle' contact.pk %}">
@@ -27,9 +28,9 @@
         </div>
         {% endif %}
     </div>
-    {% comment %}A viewer reads a customer, never changes one (issue #74).{% endcomment %}
-    {% if viewer %}{% blocktranslate with name=main_device_name asvar on_main %}Wijzigen doe je op je hoofdapparaat, {{ name }}.{% endblocktranslate %}{% include "devices/_on_main_device.html" with text=on_main %}<fieldset disabled style="display:contents">{% endif %}
+    {% if viewer and contact %}{% if contact.onderweg_id %}<p style="margin-bottom:var(--s-3)">{% include "devices/_road_state.html" with item_id=contact.onderweg_id %}</p>{% endif %}{% blocktranslate with name=main_device_name asvar on_main %}Wijzigen doe je op je hoofdapparaat, {{ name }}.{% endblocktranslate %}{% include "devices/_on_main_device.html" with text=on_main %}<fieldset disabled style="display:contents">{% endif %}
 
+    {% if road_item %}{% include "devices/_road_banner.html" %}{% endif %}
     {% form_errors form formset %}
     {% if back_to %}
     <div class="flash flash-info" style="margin-bottom:var(--s-5)"><svg class="i" aria-hidden="true"><use href="#info"></use></svg><div class="flash-body small">{% translate "Na opslaan ga je terug naar je factuur, met deze klant al gekozen." %}</div></div>
@@ -122,6 +123,6 @@
         </aside>
         {% endif %}
     </div>
-{% if viewer %}</fieldset>{% endif %}
-</{% if viewer %}div{% else %}form{% endif %}>
+{% if viewer and contact %}</fieldset>{% endif %}
+</{% if viewer and contact %}div{% else %}form{% endif %}>
 {% endblock %}

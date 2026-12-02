@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 21:48+0100\n"
+"POT-Creation-Date: 2026-12-02 22:39+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1349,6 +1349,10 @@ msgstr ""
 msgid "Testmail verstuurd naar %(address)s."
 msgstr ""
 
+msgid ""
+"Laat je het leeg, dan krijgt deze klant zijn klantnummer op je hoofdapparaat."
+msgstr ""
+
 msgid "klantnummer"
 msgstr ""
 
@@ -1391,6 +1395,9 @@ msgstr ""
 msgid "extern ID"
 msgstr ""
 
+msgid "id van onderweg"
+msgstr ""
+
 msgid "contact"
 msgstr ""
 
@@ -1410,6 +1417,9 @@ msgid "contactpersoon"
 msgstr ""
 
 msgid "contactpersonen"
+msgstr ""
+
+msgid "Klant bewaard. Hij gaat mee zodra je online bent."
 msgstr ""
 
 msgid "Klant toegevoegd."
@@ -3003,6 +3013,18 @@ msgid ""
 "hem over."
 msgstr ""
 
+#, python-format
+msgid ""
+"De klant %(name)s bestaat hier niet meer. Kies een andere klant, dan neemt "
+"Huismus het over."
+msgstr ""
+
+#, python-format
+msgid ""
+"De klant %(name)s is nog niet overgenomen. Neem eerst de klant over, dan "
+"volgt dit vanzelf."
+msgstr ""
+
 msgid ""
 "Gemaakt met een nieuwere versie van Huismus. Werk Huismus hier bij om wat je "
 "onderweg deed over te nemen."
@@ -3051,6 +3073,9 @@ msgid "gegevens"
 msgstr ""
 
 msgid "overgenomen op"
+msgstr ""
+
+msgid "rit"
 msgstr ""
 
 msgid "item van onderweg"
@@ -3169,6 +3194,15 @@ msgid "Dropbox opnieuw koppelen"
 msgstr ""
 
 msgid "WebDAV opnieuw instellen"
+msgstr ""
+
+msgid "Klant overgenomen."
+msgstr ""
+
+msgid "Uren overgenomen."
+msgstr ""
+
+msgid "Rit overgenomen."
 msgstr ""
 
 msgid ""
@@ -4084,9 +4118,6 @@ msgstr ""
 msgid "nakijken"
 msgstr ""
 
-msgid "id van onderweg"
-msgstr ""
-
 msgid "uitgaven"
 msgstr ""
 
@@ -4306,6 +4337,9 @@ msgstr[1] ""
 
 #, python-format
 msgid "Week %(week)s · %(start)s t/m %(end)s"
+msgstr ""
+
+msgid "Uren bewaard. Ze gaan mee zodra je online bent."
 msgstr ""
 
 msgid "Uren toegevoegd."
@@ -5111,10 +5145,10 @@ msgstr ""
 msgid "Vul het doel van de rit in."
 msgstr ""
 
-msgid "rit"
+msgid "ritten"
 msgstr ""
 
-msgid "ritten"
+msgid "Rit bewaard. Hij gaat mee zodra je online bent."
 msgstr ""
 
 msgid "Rit toegevoegd."
@@ -6875,6 +6909,10 @@ msgid ""
 "op dezelfde schijf als je back-ups, bijvoorbeeld %(folder)s."
 msgstr ""
 
+#, python-format
+msgid "Van je %(device)s, %(moment)s."
+msgstr ""
+
 msgid "Nog niet in je cloud"
 msgstr ""
 
@@ -6882,6 +6920,25 @@ msgid "Nog niet op je hoofdapparaat"
 msgstr ""
 
 msgid "Je hoofdapparaat kon dit niet overnemen. Bekijk het daar."
+msgstr ""
+
+#, python-format
+msgid "Klant %(name)s"
+msgstr ""
+
+#, python-format
+msgid "Uren %(name)s · %(hours)s"
+msgstr ""
+
+#, python-format
+msgid "Rit %(origin)s"
+msgstr ""
+
+msgid "zonder leverancier"
+msgstr ""
+
+#, python-format
+msgid "Uitgave %(name)s · %(amount)s"
 msgstr ""
 
 #, python-format
@@ -6958,13 +7015,6 @@ msgid ""
 msgstr ""
 
 msgid "Deze week overgenomen"
-msgstr ""
-
-msgid "zonder leverancier"
-msgstr ""
-
-#, python-format
-msgid "Uitgave %(name)s · %(amount)s"
 msgstr ""
 
 #, python-format
@@ -7069,10 +7119,6 @@ msgid "Hoofdapparaat · zet na elke wijziging een kopie in %(place)s"
 msgstr ""
 
 msgid "Niet overgenomen"
-msgstr ""
-
-#, python-format
-msgid "Van je %(device)s, %(moment)s."
 msgstr ""
 
 msgid "Overnemen"

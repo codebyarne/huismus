@@ -138,7 +138,8 @@ def test_the_menu_of_a_viewer_has_no_bank_import_or_new(viewer):
     assert reverse("imports:upload") not in page
     assert reverse("bank:statement") not in page
     assert reverse("documents:create") not in page
-    assert "Nieuwe klant" not in page
+    # A new customer it adds on the road (step 5b), as an item.
+    assert reverse("contacts:create") in page
 
 
 def test_the_bar_says_the_time_of_the_copy(viewer):
