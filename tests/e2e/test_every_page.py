@@ -203,6 +203,10 @@ def _pages():
         "/instellingen/back-ups/dropbox/",
         "/instellingen/back-ups/webdav/",
         "/instellingen/exporteren/",
+        # Apparaten (#74), off; on, and a viewer's pages:
+        # tests/e2e/test_devices.py.
+        "/instellingen/apparaten/",
+        "/instellingen/apparaten/toevoegen/",
         "/instellingen/bonnetjesmap/",
         "/instellingen/bonnetjes-lezen/",
         # Not connected here; connected, with the key: the desktop test below.

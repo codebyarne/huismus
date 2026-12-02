@@ -151,6 +151,15 @@ uit het diagram haalt:
   apparaat zet zijn letter vooraan (`B-2026-0003`). Een rij blijft bestaan na
   ontkoppelen. Welk apparaat deze installatie is, staat niet in de database
   maar in `data/this-device.json` (`huismus/devices/identity.py`).
+- **De kopie voor je andere apparaten** (#74, stap 4, M45) is geen model:
+  het hoofdapparaat zet hem als bestanden in je cloud of een map
+  (`huismus/devices/copy.py`, `store.py`): een momentopname van de database
+  zonder accounts en sessies, en elk bonnetje, pdf en logo één keer, alles
+  versleuteld. Een meekijker zet hem neer via de poort van terugzetten
+  (`apply.py`) en houdt zijn eigen accounts. Wat deze installatie over de
+  kopie weet, staat in `data/devices.json` (`state.py`), buiten de back-up.
+  Een meekijker leest alleen: `middleware.py` weigert per adres wat
+  `viewer_routes.py` niet toestaat.
 - `SPEC.md` noemt ook een `AuditLog`; die bestaat nog niet.
 
 ## Wat doet welke app
@@ -167,7 +176,7 @@ uit het diagram haalt:
 | `reports` | Rapporten: jaaroverzicht, winst en verlies, btw-aangifte en opgaaf ICP, met CSV. Ze lezen alleen, behalve "Ik heb aangifte gedaan": dat legt de bedragen van een periode vast en zegt later wat er veranderd is (#377). | `year_overview.py`, `vat_return.py`, `filing.py` (vastgelegde aangiftes), `views.py` |
 | `imports` | De Moneybird-import: herkennen, inlezen, proefdraai, doorvoeren, en bewaren wat er in de export stond. | `pipeline.py`, `detect.py`, `columns.py` (waar elke kolom heen gaat), `archive.py` (ruwe rijen en de originele export), `contacts.py`, `invoices.py`, `quotes.py`, `expenses.py` (inkomende documenten → uitgaven met bonnetjes), `commit.py`, `staging.py` |
 | `assistants` | De koppeling met AI-assistenten via MCP op `/mcp`, en de pagina Instellingen → AI-assistenten. | `protocol.py`, `tools.py`, `key.py`, `views.py` |
-| `devices` | De apparaten van een administratie (#74): het hoofdapparaat en de gekoppelde apparaten, elk met een eigen letter en dus een eigen nummerreeks. Welk apparaat deze installatie is, staat in een bestand buiten de database en buiten de back-up. | `models.py` (`Device`), `identity.py` (dit apparaat), `letters.py` (de volgende letter en de controles), `series.py` (de reeks van een nummer) |
+| `devices` | De apparaten van een administratie (#74): het hoofdapparaat en de gekoppelde apparaten, elk met een eigen letter en dus een eigen nummerreeks. Welk apparaat deze installatie is, staat in een bestand buiten de database en buiten de back-up. Instellingen › Apparaten, de versleutelde kopie in je cloud, koppelen met een code, en de meekijker die alleen leest. | `models.py` (`Device`), `identity.py` (dit apparaat), `letters.py` (de volgende letter en de controles), `series.py` (de reeks van een nummer), `copy.py` (de kopie schrijven en lezen), `store.py` (Dropbox, WebDAV of een map), `sync.py` (de ronde elke minuut), `pairing.py` (de koppelcode), `apply.py` (de kopie neerzetten), `viewer_routes.py` en `middleware.py` (wat een meekijker mag) |
 
 Welke app welke andere gebruikt (imports in de code, zonder migraties en
 tests):

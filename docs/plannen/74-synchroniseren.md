@@ -80,7 +80,7 @@ synchroniseren; alleen wat op het lijstje "onderweg" komt, krijgt een eigen soor
    offertes. Het jaaroverzicht toont niets per reeks: de totalen gaan over alle reeksen.
    Een nummer met een letter vooraan waarbij geen apparaat hoort (uit een import), is
    gewoon een nummer van het hoofdapparaat. Importeren doe je op het hoofdapparaat.
-4. **De kopie en meekijken**, in de desktop-app en Docker: Instellingen → Apparaten,
+4. **De kopie en meekijken** (gebouwd, `SPEC.md` M45), in de desktop-app en Docker: Instellingen → Apparaten,
    koppelen, de kopie ophalen, alles lezen. Design eerst; de flow gaat naar de eigenaar.
 5. **Onderweg toevoegen**: het uitbakje en het verwerken, voor het lijstje hierboven.
 6. **De app voor iPhone en iPad**, als meekijker. Eigen plan, eigen keuring.
