@@ -15,8 +15,32 @@ latest state, through an encrypted copy in your own cloud.
 - You change things on your main device: editing, credit notes, payments,
   the VAT return, Bank, Import and the settings. A viewer doesn't show those
   buttons, and refuses them too.
-- Adding things on a viewer (an expense, hours, a customer, a quote or an
-  invoice) comes in a later version of Huismus.
+- On the go you add an **expense** on a viewer, also without internet.
+  Hours, customers, quotes and invoices come in a later version of Huismus.
+
+## Adding an expense on the go
+
+On the viewer: **Expenses → New expense**. It is the same form as on your
+main device, with the receipt. On a phone with Huismus in Docker you choose
+the receipt as a photo in the upload field.
+
+After **Save** the expense is in the list, with what still has to happen:
+
+- **Not in your cloud yet**: it is only on this device. If you're offline,
+  it goes along as soon as you have internet. A viewer in the Mac app or the
+  Windows app that is closed puts nothing in your cloud; when you open it, it
+  tries straight away.
+- **Not on your main device yet**: it is safe in your cloud.
+- Once your main device has taken it over, that line is gone.
+
+You change an expense from the road on your main device after that.
+
+Your main device takes it over the way you would save it, with the same
+checks. If it doesn't fit, for example because the category no longer exists
+there or because it falls in a VAT period you already filed, it shows on your
+main device under **Devices → Not taken over**, with the reason. Choose
+**Take over**: you get the ordinary form, with the receipt already attached.
+The viewer then says **Your main device couldn't take this over.**
 
 ## Linking a device
 
@@ -54,9 +78,10 @@ Huismus.
 ## Which device as the main device?
 
 A Raspberry Pi or another server with Docker that is always on makes a good
-main device: it puts every change in the copy straight away. The Mac app
-and the Windows app only do that while the app is open. When you open the
-app, it first catches up with what wasn't in the copy yet.
+main device: it puts every change in the copy straight away and takes over
+what you added on the go at once. The Mac app and the Windows app only do
+that while the app is open. When you open the app, it first catches up with
+what wasn't in the copy yet and what you did on the go.
 
 A viewer in the Mac app or the Windows app fetches the newest copy when you
 open it, and then every minute while it is open. In Docker it always does.
@@ -80,12 +105,19 @@ open it, and then every minute while it is open. In Docker it always does.
 ## Unlinking a device
 
 On your main device: **Settings → Devices**, choose the device and then
-**Unlink**. It gets no new copy any more. You can also do it on the viewer
-itself: **Settings → Unlink this device…**.
+**Unlink**. It gets no new copy and can't add anything any more. What it
+already did still comes in once it's online. You can also do it on the
+viewer itself: **Settings → Unlink this device…**; that first puts everything
+you did there in your cloud.
+
+If an unlinked viewer can't reach your cloud, it says how many things aren't
+in it yet. Choose **Keep as a file** and read that file in on your main
+device: **Devices**, choose the viewer, **Read in a file**.
 
 With **This device → Turn off…** you turn Devices off altogether: no more
-copy, and all your viewers are unlinked. Your administration on your main
-device doesn't change.
+copy, and all your viewers are unlinked. Huismus first takes over what they
+already put in your cloud. Your administration on your main device doesn't
+change otherwise.
 
 ## Lost a device?
 
