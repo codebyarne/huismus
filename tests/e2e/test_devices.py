@@ -448,6 +448,9 @@ def test_on_the_road_a_customer_with_hours_and_a_trip_reach_the_main_device(app,
     main_state = device_state.load()
     Device.objects.create(letter="B", name="iPad")
     store = FolderStore(cloud)
+    from huismus.devices import outbox
+
+    outbox.clear()  # the data folder is shared with earlier tests on this worker
 
     identity.become_viewer("B")
     device_state.save(
@@ -485,8 +488,6 @@ def test_on_the_road_a_customer_with_hours_and_a_trip_reach_the_main_device(app,
         page.get_by_label("Kilometers").fill("23")
         page.get_by_role("button", name="Toevoegen").click()
         expect(page.locator("tr", has_text="Utrecht").locator(".onderweg")).to_be_visible()
-        from huismus.devices import outbox
-
         outbox.upload(store, key, "B")  # if the round in the background didn't yet
         assert [entry["in_cloud"] for entry in outbox.entries()] == [True, True, True]
     finally:
