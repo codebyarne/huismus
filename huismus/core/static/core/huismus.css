@@ -1390,6 +1390,9 @@ form > div > .settings-section .card-head { border-bottom: 0; padding-bottom: 0;
   .settings-list a { flex-wrap: wrap; row-gap: 2px; }
   .settings-list .state { order: 1; margin-left: 34px; }
   .settings-text { flex-basis: calc(100% - 68px); }
+  /* Met een letter-tegel (Apparaten, #74): de pijl blijft rechts op de eerste regel. */
+  .settings-list a:has(.device-letter) .settings-text { flex-basis: calc(100% - 80px); }
+  .settings-list a:has(.device-letter) .state { margin-left: 50px; }
 }
 /* Hulp: een kaart per pagina (ontwerp ronde 3, Main.dc.html); op een telefoon een compacte lijst zonder de uitleg. */
 .settings-topics { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); }

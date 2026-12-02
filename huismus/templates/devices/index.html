@@ -81,7 +81,7 @@
             <span class="device-letter" aria-hidden="true">{{ row.letter }}</span>
             <span class="settings-text">
                 <span class="settings-title">{% blocktranslate with name=row.summary.supplier|default:_("zonder leverancier") amount=row.summary.amount_cents|money %}Uitgave {{ name }} · {{ amount }}{% endblocktranslate %}</span>
-                <span class="settings-line">{% blocktranslate with device=entry.device moment=row.made_at|date:"j M H:i" %}Van je {{ device }}, {{ moment }}.{% endblocktranslate %} {{ entry.sentence }}</span>
+                <span class="settings-line">{% blocktranslate with device=entry.device moment=row.made_at|moment %}Van je {{ device }}, {{ moment }}.{% endblocktranslate %} {{ entry.sentence }}</span>
             </span>
             <span class="state state-attention"><svg class="i i-sm" aria-hidden="true"><use href="#alert"></use></svg>{% if entry.newer %}{% translate "Bijwerken" %}{% else %}{% translate "Overnemen" %}{% endif %}</span>
             <svg class="i i-sm settings-chevron" aria-hidden="true"><use href="#chevron-right"></use></svg>
