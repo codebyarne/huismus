@@ -306,8 +306,8 @@ blok, dialoog of stap bij; wel twee zinnen bij O08 (hieronder). De PO-agent toet
 Op de meekijker:
 
 - **Klanten** krijgt "Nieuwe klant" weer: het gewone formulier. Het klantnummer mag je
-  leeg laten; dan staat eronder "Deze klant krijgt zijn klantnummer op je hoofdapparaat."
-  (de zin van het design, eerste helft). Na Opslaan: terug naar Klanten, met "Klant
+  leeg laten; eronder staat "Laat je het leeg, dan krijgt deze klant zijn klantnummer op
+  je hoofdapparaat." (besluit PO-agent, hieronder). Na Opslaan: terug naar Klanten, met "Klant
   toegevoegd." of offline "Klant bewaard. Hij gaat mee zodra je online bent.", en de
   klant in de lijst met zijn stand. Zijn pagina is daarna alleen te lezen, met de stand
   erboven.
