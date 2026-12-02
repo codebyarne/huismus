@@ -14,7 +14,7 @@ removes scripting and external references.
 """
 
 import re
-from xml.etree.ElementTree import Element, tostring
+from xml.etree.ElementTree import Element, tostring  # nosec B405: builds; parsing is defusedxml
 
 import defusedxml.ElementTree as SafeET
 from defusedxml.common import DefusedXmlException

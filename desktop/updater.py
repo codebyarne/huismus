@@ -103,7 +103,7 @@ def minimum_macos(package: Path) -> str:
     sight, as the install script does; an error when that fails
     (core.updates then holds nothing back)."""
     with tempfile.TemporaryDirectory(prefix="huismus-dmg-") as mount:
-        subprocess.run(
+        subprocess.run(  # nosec B603: macOS hdiutil by full path, our own download
             [HDIUTIL, "attach", "-nobrowse", "-readonly", "-mountpoint", mount, str(package)],
             check=True,
             capture_output=True,
@@ -112,7 +112,8 @@ def minimum_macos(package: Path) -> str:
         try:
             return minimum_macos_of(Path(mount) / "Huismus.app")
         finally:
-            subprocess.run([HDIUTIL, "detach", mount, "-quiet"], capture_output=True, timeout=60)
+            detach = [HDIUTIL, "detach", mount, "-quiet"]
+            subprocess.run(detach, capture_output=True, timeout=60)  # nosec B603
 
 
 def minimum_macos_of(app: Path) -> str:
