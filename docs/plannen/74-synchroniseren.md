@@ -75,8 +75,11 @@ synchroniseren; alleen wat op het lijstje "onderweg" komt, krijgt een eigen soor
    eigenaar, of een macOS-runner in GitHub Actions (gratis voor een openbare repo).
    Lukt de pdf niet op de iPad, dan maakt het hoofdapparaat de pdf, en mail je een factuur
    van onderweg pas als die er is. Dat ligt dan eerst bij de eigenaar.
-3. **Reeks per apparaat** (gebouwd, `SPEC.md` M44): de letter vooraan in het nummer, zonder gaten per reeks, met
-   lijsten en jaaroverzicht die meer reeksen tonen. Ook voor offertes. Design eerst.
+3. **Reeks per apparaat** (gebouwd, `SPEC.md` M44): de letter vooraan in het nummer, zonder
+   gaten per reeks, met lijsten die meer reeksen tonen en een filter Reeks. Ook voor
+   offertes. Het jaaroverzicht toont niets per reeks: de totalen gaan over alle reeksen.
+   Een nummer met een letter vooraan waarbij geen apparaat hoort (uit een import), is
+   gewoon een nummer van het hoofdapparaat. Importeren doe je op het hoofdapparaat.
 4. **De kopie en meekijken**, in de desktop-app en Docker: Instellingen → Apparaten,
    koppelen, de kopie ophalen, alles lezen. Design eerst; de flow gaat naar de eigenaar.
 5. **Onderweg toevoegen**: het uitbakje en het verwerken, voor het lijstje hierboven.
