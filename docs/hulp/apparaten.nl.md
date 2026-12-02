@@ -15,8 +15,33 @@ laatste stand, via een versleutelde kopie in je eigen cloud.
 - Wijzigen doe je op je hoofdapparaat: bewerken, creditnota's, betalingen,
   de btw-aangifte, Bank, Importeren en de instellingen. Een meekijker toont
   die knoppen niet, en weigert ze ook.
-- Dingen toevoegen op een meekijker (een uitgave, uren, een klant, een
-  offerte of factuur) komt in een volgende versie van Huismus.
+- Onderweg voeg je op een meekijker een **uitgave** toe, ook zonder
+  internet. Uren, klanten, offertes en facturen komen in een volgende versie
+  van Huismus.
+
+## Onderweg een uitgave toevoegen
+
+Op de meekijker: **Uitgaven → Nieuwe uitgave**. Het is hetzelfde formulier
+als op je hoofdapparaat, met het bonnetje erbij. Op een telefoon met Huismus
+in Docker kies je het bonnetje als foto in het uploadveld.
+
+Na **Opslaan** staat de uitgave in de lijst, met wat er nog moet gebeuren:
+
+- **Nog niet in je cloud**: hij staat alleen op dit apparaat. Ben je offline,
+  dan gaat hij mee zodra je internet hebt. Een meekijker in de Mac-app of de
+  Windows-app die dicht is, zet niets in je cloud; bij openen probeert hij het
+  meteen.
+- **Nog niet op je hoofdapparaat**: hij staat veilig in je cloud.
+- Zodra je hoofdapparaat hem heeft overgenomen, is die regel weg.
+
+Een uitgave van onderweg wijzig je daarna op je hoofdapparaat.
+
+Je hoofdapparaat neemt hem over zoals jij hem zou opslaan, met dezelfde
+controles. Past hij niet, bijvoorbeeld omdat de categorie daar niet meer
+bestaat of omdat hij in een btw-periode valt die je al aangaf, dan staat hij op
+je hoofdapparaat bij **Apparaten → Niet overgenomen**, met de reden. Kies
+**Overnemen**: je krijgt het gewone formulier, met het bonnetje er al aan.
+Op de meekijker staat dan **Je hoofdapparaat kon dit niet overnemen.**
 
 ## Een apparaat koppelen
 
@@ -55,9 +80,10 @@ staat, is weg zodra je Huismus bijwerkt.
 ## Welk apparaat als hoofdapparaat?
 
 Een Raspberry Pi of een andere server met Docker die altijd aan staat, is een
-goed hoofdapparaat: hij zet elke wijziging meteen in de kopie. De Mac-app en
-de Windows-app doen dat alleen als de app open is. Open je de app, dan haalt
-hij eerst in wat er nog niet in de kopie stond.
+goed hoofdapparaat: hij zet elke wijziging meteen in de kopie en neemt meteen
+over wat je onderweg toevoegde. De Mac-app en de Windows-app doen dat alleen
+als de app open is. Open je de app, dan haalt hij eerst in wat er nog niet in
+de kopie stond en wat je onderweg deed.
 
 Een meekijker in de Mac-app of de Windows-app haalt de nieuwste kopie op als
 je hem opent, en daarna elke minuut zolang hij open is. In Docker doet hij
@@ -83,12 +109,19 @@ dat altijd.
 ## Een apparaat ontkoppelen
 
 Op je hoofdapparaat: **Instellingen → Apparaten**, kies het apparaat en dan
-**Ontkoppelen**. Het krijgt geen nieuwe kopie meer. Op de meekijker zelf kan
-het ook: **Instellingen → Dit apparaat ontkoppelen…**.
+**Ontkoppelen**. Het krijgt geen nieuwe kopie meer en kan niets meer
+toevoegen. Wat het al deed, komt nog binnen zodra het online is. Op de
+meekijker zelf kan het ook: **Instellingen → Dit apparaat ontkoppelen…**; die
+zet eerst alles wat je er deed in je cloud.
+
+Kan een ontkoppelde meekijker je cloud niet bereiken, dan zegt hij hoeveel
+dingen er nog niet in staan. Kies **Bewaren als bestand** en lees dat bestand
+op je hoofdapparaat in: **Apparaten**, kies de meekijker, **Bestand inlezen**.
 
 Met **Dit apparaat → Uitzetten…** zet je Apparaten helemaal uit: geen kopie
-meer, en al je meekijkers worden ontkoppeld. Je administratie op je
-hoofdapparaat verandert niet.
+meer, en al je meekijkers worden ontkoppeld. Huismus neemt eerst over wat
+ze al in je cloud zetten. Je administratie op je hoofdapparaat verandert
+verder niet.
 
 ## Een apparaat kwijt?
 
