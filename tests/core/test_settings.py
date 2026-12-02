@@ -88,7 +88,11 @@ def test_each_test_worker_has_its_own_data_directory(settings):
     worker = os.environ.get("PYTEST_XDIST_WORKER")
     if worker is None:
         pytest.skip("only meaningful under pytest -n")
-    assert settings.DATA_DIR.name == worker
+    # The worker's folder holds its test database; each test then gets an
+    # empty DATA_DIR of its own (tests/conftest.py, _own_data_dir).
+    worker_folder = Path(os.environ["HUISMUS_DATA_DIR"])
+    assert worker_folder.name == worker
+    assert Path(settings.DATABASES["default"]["TEST"]["NAME"]).parent == worker_folder
     assert settings.MEDIA_ROOT == settings.DATA_DIR
 
 
