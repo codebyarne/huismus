@@ -18,6 +18,7 @@ customer (product-owner agent 2026-12-02):
 """
 
 import uuid
+from typing import NamedTuple
 
 from huismus.contacts.forms import ContactForm
 from huismus.contacts.models import Contact
@@ -43,15 +44,36 @@ class Defer(Exception):
     """Not to be taken in this round, and nothing to wait for either."""
 
 
+class Prepared(NamedTuple):
+    """An item made ready for its form (form_data)."""
+
+    data: dict  # the POST of the item's page
+    customer: Contact | None = None  # the customer of hours, when found
+    wait: tuple[str, str] | None = None  # (reason, detail) to wait before any form
+
+
+def customer_of_the_road(ref: dict) -> Contact | None:
+    """The customer an item of the road names by his item's id, once he is
+    in; None for a ref without a readable id (never "any customer without
+    an id")."""
+    item_id = _uuid(ref.get("item"))
+    if item_id is None:
+        return None
+    return Contact.objects.filter(onderweg_id=item_id).first()
+
+
 def _customer(ref: dict) -> tuple[Contact | None, tuple[str, str] | None]:
     """(the customer, None) or (None, (reason, his name)). Defer when his
     item isn't in yet."""
     name = str(ref.get("name", ""))[:200]
     if "item" in ref:
-        found = Contact.objects.filter(onderweg_id=_uuid(ref["item"])).first()
+        item_id = _uuid(ref["item"])
+        if item_id is None:
+            return None, (CUSTOMER_GONE, name)
+        found = customer_of_the_road(ref)
         if found is not None:
             return found, None
-        row = RoadItem.objects.filter(item_id=_uuid(ref["item"])).first()
+        row = RoadItem.objects.filter(item_id=item_id).first()
         if row is None:
             raise Defer
         if row.state == RoadItem.WAITING:
@@ -80,16 +102,15 @@ def _text(fields: dict, name: str) -> str:
     return "" if value is None else str(value)
 
 
-def form_data(item: dict) -> tuple[dict, Contact | None, tuple[str, str] | None]:
-    """The POST of the item's page, the customer of hours, and a reason to
-    wait (reason, detail) before any form is asked. Defer for hours whose
-    customer isn't in yet."""
+def form_data(item: dict) -> Prepared:
+    """The item ready for its form. Defer for hours whose customer isn't in
+    yet."""
     kind, fields = item.get("kind"), items.body(item)
     if kind == items.CONTACT:
-        return {name: _text(fields, name) for name in items.CONTACT_FIELDS}, None, None
+        return Prepared({name: _text(fields, name) for name in items.CONTACT_FIELDS})
     if kind == items.TRIP:
         names = ("date", "origin", "destination", "purpose", "distance_km")
-        return {name: _text(fields, name) for name in names}, None, None
+        return Prepared({name: _text(fields, name) for name in names})
     ref = fields.get("customer") if isinstance(fields.get("customer"), dict) else {}
     customer, wait = _customer(ref)
     rate = fields.get("rate_cents")
@@ -102,7 +123,7 @@ def form_data(item: dict) -> tuple[dict, Contact | None, tuple[str, str] | None]
         # typed, which refuses it, so the hours wait instead of the round failing.
         "rate_cents": "" if rate is None else euros(rate) if type(rate) is int else str(rate),
     }
-    return data, customer, wait
+    return Prepared(data, customer, wait)
 
 
 def bound_form(kind: str, data, customer: Contact | None = None):

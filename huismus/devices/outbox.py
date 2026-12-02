@@ -151,10 +151,10 @@ def add_trip(trip) -> dict:
     return _add(trip, lambda **where: items.trip_item(trip, **where))
 
 
-def saved(made, add) -> bool:
-    """After Opslaan on a viewer: the item, sent at once in the background.
-    True when this device is offline, so the page says it goes later
-    (design O01b)."""
+def add_and_send(made, add) -> bool:
+    """After Opslaan on a viewer: add(made) makes the item, which is sent at
+    once in the background. Returns whether this device is offline, so the
+    page says it goes later (design O01b)."""
     from . import state as device_state
     from . import sync
 
@@ -286,10 +286,14 @@ def _replay_hours(item: dict) -> None:
     fields = items.body(item)
     ref = fields.get("customer") or {}
     if "item" in ref:
-        contact = Contact.objects.filter(onderweg_id=ref["item"]).first()
+        from .road_forms import customer_of_the_road
+
+        contact = customer_of_the_road(ref)
     else:
         contact = Contact.objects.filter(pk=ref.get("id")).first()
     if contact is None:
+        # after_copy() catches this: the item stays in the outbox and goes
+        # to the cloud; only the list doesn't show it this time.
         raise ValueError(f"klant van uren {item['id']} niet gevonden")
     TimeEntry.objects.create(
         date=fields.get("date"),

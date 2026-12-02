@@ -189,6 +189,15 @@ def test_hours_wait_for_a_customer_that_waits_and_follow_him_by_themselves(data_
     assert RoadItem.objects.get(item_id=hours["id"]).state == RoadItem.TAKEN
 
 
+def test_hours_with_an_unreadable_customer_never_get_any_customer(data_dir):
+    Contact.objects.create(company_name="Café De Zwaluw")  # without onderweg_id
+
+    row = intake.take_in(_hours_item({"item": "kapot", "name": "Bakkerij Jansen"}))
+
+    assert (row.state, row.reason) == (RoadItem.WAITING, intake.CUSTOMER_GONE)
+    assert not TimeEntry.objects.exists()
+
+
 def test_hours_whose_customer_is_not_in_yet_wait_for_nothing(data_dir):
     """Its customer's item couldn't be read this round: the next one."""
     hours = _hours_item({"item": str(uuid.uuid4()), "name": "Bakkerij Jansen"})
