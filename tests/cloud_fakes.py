@@ -132,6 +132,8 @@ class FakeWebDAV:
                     return self._answer(409)
                 if fake.full:
                     return self._answer(507)
+                if self.headers.get("If-None-Match") == "*" and path in fake.files:
+                    return self._answer(412)
                 fake.files[path] = body
                 self._answer(201)
 
@@ -253,7 +255,10 @@ class FakeDropbox:
         if endpoint == "files/upload":
             if self.full:
                 return 409, b'{"error_summary": "path/insufficient_space/"}'
-            self.files[arg["path"].lstrip("/")] = body
+            path = arg["path"].lstrip("/")
+            if arg.get("mode") == "add" and self.files.get(path, body) != body:
+                return 409, b'{"error_summary": "path/conflict/file/"}'
+            self.files[path] = body
             return 200, b"{}"
         if endpoint == "files/upload_session/start":
             self.session = body

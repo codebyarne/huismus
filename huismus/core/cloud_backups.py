@@ -94,6 +94,11 @@ class NotFound(CloudError):
     """Dropbox: no such file or folder."""
 
 
+class Taken(CloudError):
+    """A file with this name is there already, and was not to be replaced
+    (put without replace, for the copy of issue #74: devices.store)."""
+
+
 class CodeError(ValueError):
     """A recovery code that isn't one; the message is for the user."""
 
@@ -420,6 +425,29 @@ class WebDAV:
                 found.append(RemoteFile(name, int(length) if length and length.isdigit() else 0))
         return found
 
+    def put(self, path: str, data: bytes, *, replace: bool = False) -> None:
+        """A file at path below WEBDAV_FOLDER, making the folders on the way.
+        Without replace a file that is there already stays, and this raises
+        Taken (If-None-Match: *, which a WebDAV server answers with 412)."""
+        headers = {"Content-Type": "application/octet-stream"}
+        if not replace:
+            headers["If-None-Match"] = "*"
+
+        def send():
+            return self._request("PUT", self._url(path), data, **headers)
+
+        status, _body = send()
+        if status in (404, 409):
+            # A folder on the way isn't there: make them, from the top.
+            parts = path.strip("/").split("/")[:-1]
+            for depth in range(1, len(parts) + 1):
+                self.create_folder("/".join(parts[:depth]))
+            status, _body = send()
+        if status == 412:
+            raise Taken(OTHER, f"PUT {status}")
+        if status >= 400:
+            raise CloudError(_reason_for(status), f"PUT {status}")
+
     def download(self, name: str) -> bytes:
         status, body = self._request("GET", self.folder + urllib.parse.quote(name))
         if status >= 400:
@@ -595,6 +623,8 @@ class Dropbox:
             raise CloudError(FULL, body.decode(errors="replace"))
         if status == 409 and b"not_found" in body:
             raise NotFound(OTHER, body.decode(errors="replace"))
+        if status == 409 and b"conflict" in body:
+            raise Taken(OTHER, body.decode(errors="replace"))
         if status >= 400:
             raise CloudError(_reason_for(status), f"{url} {status}: {body[:200]!r}")
         return body
@@ -605,7 +635,15 @@ class Dropbox:
         return _json(body) if body and body != b"null" else {}
 
     def upload(self, name: str, data: bytes) -> None:
-        commit = {"path": f"/{name}", "mode": "add", "autorename": False, "mute": True}
+        self.put(f"/{name}", data)
+
+    def put(self, path: str, data: bytes, *, replace: bool = False) -> None:
+        """A file at path in the app folder; Dropbox makes the folders on the
+        way. Without replace a file that is there already stays, and this
+        raises Taken (Dropbox's "add" without autorename; the same content
+        again counts as no conflict at Dropbox)."""
+        mode = "overwrite" if replace else "add"
+        commit = {"path": path, "mode": mode, "autorename": False, "mute": True}
         if len(data) <= self.CHUNK:
             self._call(self.CONTENT + "files/upload", data, commit)
             return

@@ -74,10 +74,14 @@ def _letter_is_free(letter: str, formats: tuple[str, str]) -> bool:
     return not Document.objects.filter(number__startswith=start).exists()
 
 
-def next_free_letter() -> str:
+def next_free_letter(exclude: frozenset[str] = frozenset()) -> str:
+    """exclude: letters taken in a way the database doesn't know yet (a
+    claim in the cloud the main device never saw, devices.pairing)."""
     settings = Settings.load()
     formats = (settings.invoice_number_format, settings.quote_number_format)
     for letter in LETTERS:
+        if letter in exclude:
+            continue
         if letter != MAIN_LETTER and _letter_is_free(letter, formats):
             return letter
     raise NoLetterLeft

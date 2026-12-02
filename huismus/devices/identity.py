@@ -58,3 +58,24 @@ def this_series() -> str:
 def set_this_device_letter(letter: str) -> None:
     """For linking (issue #74, step 4) and tests."""
     write_owner_only(_path(), json.dumps({"letter": letter}))
+
+
+def is_viewer() -> bool:
+    """A linked device that reads the main device's copy (issue #74, step
+    4). An unreadable file counts as one: never as the main device."""
+    try:
+        return this_device_letter() != MAIN_LETTER
+    except DeviceIdentityError:
+        return True
+
+
+def become_viewer(letter: str) -> None:
+    """After linking (devices.pairing): this installation numbers in its
+    own series from now on, and reads the main device's copy."""
+    write_owner_only(_path(), json.dumps({"letter": letter, "role": "viewer"}))
+
+
+def become_unlinked() -> None:
+    """Back to an installation of its own (Opnieuw koppelen, design K08):
+    only once its administration is empty again (devices.apply)."""
+    _path().unlink(missing_ok=True)
