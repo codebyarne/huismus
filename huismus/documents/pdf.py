@@ -13,7 +13,6 @@ URI in business_snapshot.
 
 from django.template.loader import render_to_string
 from django.utils import translation
-from weasyprint import HTML
 
 from huismus.business.models import Settings
 
@@ -42,6 +41,17 @@ def render_pdf(document, *, lines=None, preview: bool = False) -> bytes:
     `lines` and `preview` are for documents.preview only: the lines of a
     document that is not saved, and a "VOORBEELD" mark on every page. A
     saved document renders its own lines."""
+    # Imported here: the app for iPhone and iPad has no WeasyPrint and never
+    # gets here (core.abilities; issue #74, step 6b).
+    from weasyprint import HTML
+
+    return HTML(string=render_html(document, lines=lines, preview=preview)).write_pdf()
+
+
+def render_html(document, *, lines=None, preview: bool = False) -> str:
+    """The page the PDF is made of. On its own only where no PDF can be
+    made: the preview of a draft in the app for iPhone and iPad (issue
+    #74, step 6b, design P09)."""
     if lines is None:
         lines = list(document.lines.all())
     context = {
@@ -61,5 +71,4 @@ def render_pdf(document, *, lines=None, preview: bool = False) -> bytes:
     elif epc := epc_payload(document):
         context["payment_qr"] = qr_code(epc)
     with translation.override(document.language):
-        html = render_to_string("pdf/invoice.html", context)
-    return HTML(string=html).write_pdf()
+        return render_to_string("pdf/invoice.html", context)

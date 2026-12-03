@@ -41,7 +41,7 @@ from huismus.core import cloud_backups, maintenance
 from huismus.core.backup import administration_files, sample_data_in_use
 from huismus.core.private_files import write_owner_only
 
-from . import apply, copy, identity, intake, outbox, pairing
+from . import apply, copy, copy_pdfs, identity, intake, outbox, pairing
 from . import state as device_state
 from .models import MAIN_LETTER, Device
 from .store import CloudError, store_for
@@ -90,7 +90,7 @@ def fingerprint() -> str:
             parts.append(f"{path.name}:{info.st_size}:{info.st_mtime_ns}")
         except OSError:
             parts.append(f"{path.name}:-")
-    for name, path in sorted(administration_files().items()):
+    for name, path in sorted((administration_files() | copy_pdfs.files()).items()):
         try:
             info = path.stat()
         except OSError:
@@ -183,6 +183,9 @@ def _main_round(store, state, recovery_code: str, *, force: bool) -> bool:
     # What the viewers added on the road, before the copy: the copy then
     # tells them it was taken over (step 5).
     intake.take_in_store(store, state.identity)
+    # For a viewer that makes no PDFs (step 6b), before the fingerprint: a
+    # new PDF makes a new copy.
+    copy_pdfs.make_missing()
     now_print = fingerprint()
     if state.first_done and not force and now_print == state.fingerprint:
         return False
@@ -279,14 +282,18 @@ def _devices_news(store, state) -> None:
     unlinked itself."""
     pairing.settle_claim(store)
     seen = dict(state_seen())
+    without_pdf = set()
     for device in Device.objects.exclude(letter=MAIN_LETTER).filter(unlinked_at=None):
         at = pairing.seen_at(store, device.letter, state.identity)
         if at:
             seen[device.letter] = at.isoformat()
+        if pairing.makes_no_pdf(store, device.letter, state.identity):
+            without_pdf.add(device.letter)
         if pairing.left(store, device.letter, state.identity):
             device.unlinked_at = _now()
             device.save(update_fields=["unlinked_at", "updated_at"])
     _save_seen(seen)
+    copy_pdfs.remember_viewers(without_pdf)
 
 
 # "Laatst gezien" per viewer, on the main device: a small file of its own,

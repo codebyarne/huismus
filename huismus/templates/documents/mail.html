@@ -13,6 +13,10 @@
 </div>
 
 <div class="stack" style="gap:var(--s-5);max-width:720px">
+    {% if viewer and not makes_files %}
+    {% comment %}The app for iPhone and iPad (issue #74, step 6b, design P03): Versturen asks the main device.{% endcomment %}
+    <p class="hint-banner"><svg class="i" aria-hidden="true"><use href="#info"></use></svg><span>{% blocktranslate with name=main_device_name %}Je hoofdapparaat, {{ name }}, maakt de pdf en verstuurt deze mail.{% endblocktranslate %}</span></p>
+    {% endif %}
     {% if mail_password_missing %}
     <div class="flash flash-info">
         <svg class="i" aria-hidden="true"><use href="#info"></use></svg>

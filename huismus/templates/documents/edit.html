@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n forms documents_tags %}
+{% load i18n forms documents_tags devices_tags %}
 
 {% block title %}{% if is_quote %}{% if document.number %}{% translate "Offerte" %} {{ document.number }}{% else %}{% translate "Nieuwe offerte" %}{% endif %}{% elif document.kind == "credit_note" %}{% translate "Creditnota (concept)" %}{% elif document.pk %}{% translate "Conceptfactuur" %}{% else %}{% translate "Nieuwe factuur" %}{% endif %} — Huismus{% endblock %}
 {% block content_class %}content-wide{% endblock %}
@@ -25,8 +25,10 @@
     </div>
 
     {% if read_only %}<div style="max-width:860px;margin:0 auto">{% if is_quote and document.number %}{% comment %}A sent quote on a viewer: its PDF, and Mailen as an item for the main device (issue #74, step 5c; off while offline, O03).{% endcomment %}
-<div class="row" style="margin:0 0 var(--s-4)">{% if viewer_bar.kind == "offline" %}<button class="btn btn-secondary" type="button" disabled aria-describedby="mailen-uit"><svg class="i" aria-hidden="true"><use href="#mail"></use></svg>{% translate "Mailen" %}</button>{% else %}<a class="btn btn-secondary" href="{% url 'quotes:mail' document.pk %}"><svg class="i" aria-hidden="true"><use href="#mail"></use></svg>{% translate "Mailen" %}</a>{% endif %}<a class="btn btn-secondary" href="{% url 'quotes:pdf_page' document.pk %}"><svg class="i" aria-hidden="true"><use href="#file"></use></svg>PDF</a></div>
-{% if viewer_bar.kind == "offline" %}<p class="small muted" id="mailen-uit" style="margin:0 0 var(--s-4)">{% translate "Je mailt hem zodra je internet hebt." %}</p>{% endif %}
+{% without_files document as wf %}{% if wf %}{% comment %}The app for iPhone and iPad (step 6b): as on an invoice (documents/detail.html).{% endcomment %}<div class="row" style="margin:0 0 var(--s-4)">{% if not wf.mail_asked and not wf.mail_failed %}<a class="btn btn-secondary" href="{% url 'quotes:mail' document.pk %}"><svg class="i" aria-hidden="true"><use href="#mail"></use></svg>{% translate "Mailen" %}</a>{% endif %}{% if wf.pdf_here %}<a class="btn btn-secondary" href="{% url 'quotes:pdf_page' document.pk %}"><svg class="i" aria-hidden="true"><use href="#file"></use></svg>PDF</a>{% endif %}</div>
+{% url 'quotes:mail' document.pk as mail_url %}{% include "devices/_without_files.html" with mail_url=mail_url %}
+{% else %}<div class="row" style="margin:0 0 var(--s-4)">{% if viewer_bar.kind == "offline" %}<button class="btn btn-secondary" type="button" disabled aria-describedby="mailen-uit"><svg class="i" aria-hidden="true"><use href="#mail"></use></svg>{% translate "Mailen" %}</button>{% else %}<a class="btn btn-secondary" href="{% url 'quotes:mail' document.pk %}"><svg class="i" aria-hidden="true"><use href="#mail"></use></svg>{% translate "Mailen" %}</a>{% endif %}<a class="btn btn-secondary" href="{% url 'quotes:pdf_page' document.pk %}"><svg class="i" aria-hidden="true"><use href="#file"></use></svg>PDF</a></div>{% endif %}
+{% if viewer_bar.kind == "offline" and not wf %}<p class="small muted" id="mailen-uit" style="margin:0 0 var(--s-4)">{% translate "Je mailt hem zodra je internet hebt." %}</p>{% endif %}
 {% endif %}</div>{% endif %}
     <div style="max-width:860px;margin:0 auto">{% form_errors form formset %}</div>
     {% if road_customer_gone %}
@@ -206,7 +208,7 @@
         {% if is_quote and document.number %}<a class="btn btn-ghost" href="{% url 'quotes:mail' document.pk %}"><svg class="i" aria-hidden="true"><use href="#mail"></use></svg>{% translate "Mailen" %}</a>{% endif %}
         {% if is_quote and document.number %}<a class="btn btn-ghost" href="{% url 'quotes:pdf_page' document.pk %}"><svg class="i" aria-hidden="true"><use href="#file"></use></svg>PDF</a>{% endif %}
         {% comment %}Posts the unsaved form to the PDF preview in a new tab; nothing is saved. In the installed app app.js sends it to the frame in #voorbeeld-pdf instead.{% endcomment %}
-        {% if document.status == "draft" %}<button class="btn btn-ghost" type="submit" form="factuur" formaction="{{ pdf_preview_url }}" formtarget="_blank" data-preview-pdf="voorbeeld-pdf"><svg class="i" aria-hidden="true"><use href="#file"></use></svg>{% translate "Voorbeeld-pdf" %}</button>{% endif %}
+        {% if document.status == "draft" %}<button class="btn btn-ghost" type="submit" form="factuur" formaction="{{ pdf_preview_url }}" formtarget="_blank" data-preview-pdf="voorbeeld-pdf"><svg class="i" aria-hidden="true"><use href="#file"></use></svg>{% if makes_files %}{% translate "Voorbeeld-pdf" %}{% else %}{% translate "Voorbeeld" %}{% endif %}</button>{% endif %}
     </div>
     <button class="btn btn-secondary" type="submit" form="factuur" name="actie" value="opslaan">{% if is_quote %}{% translate "Opslaan" %}{% else %}{% translate "Concept opslaan" %}{% endif %}<span class="spinner"></span></button>
     {% if is_quote and document.pk and not viewer %}

@@ -62,7 +62,11 @@ from .copy import CopyError, decrypt_with, encrypt_for
 FORMAT = 1
 EXPENSE, CONTACT, HOURS, TRIP = "expense", "contact", "hours", "trip"
 INVOICE, QUOTE, MAIL = "invoice", "quote", "mail"
-KINDS = (EXPENSE, CONTACT, HOURS, TRIP, INVOICE, QUOTE, MAIL)
+# Step 6b: a viewer that makes no files asks the main device to mail.
+MAIL_REQUEST = "mail_request"
+KINDS = (EXPENSE, CONTACT, HOURS, TRIP, INVOICE, QUOTE, MAIL, MAIL_REQUEST)
+# Both name a document and end up as an EmailLog there.
+MAIL_KINDS = (MAIL, MAIL_REQUEST)
 DOCUMENT_KINDS = (INVOICE, QUOTE)
 # What an invoice or quote item holds of its document, as it was issued
 # or sent on the viewer (step 5c): never changed on the way.
@@ -285,7 +289,13 @@ def document_ref(document) -> dict:
 
 
 def document_item(
-    document, *, letter: str, seq: int, item_id: str, pdf: tuple[str, bytes], sequence: dict
+    document,
+    *,
+    letter: str,
+    seq: int,
+    item_id: str,
+    pdf: tuple[str, bytes] | None,
+    sequence: dict,
 ) -> dict:
     """The item of an invoice just issued, or a quote just sent, on a
     viewer: the document as it is now, with its lines, its customer, the
@@ -306,7 +316,9 @@ def document_item(
         for line in document.lines.order_by("position", "pk")
     ]
     kind = QUOTE if document.kind == "quote" else INVOICE
-    return _envelope(kind, fields, letter=letter, seq=seq, item_id=item_id, files=[pdf])
+    # Without a PDF from a viewer that makes none (step 6b): no file.
+    files = [pdf] if pdf else []
+    return _envelope(kind, fields, letter=letter, seq=seq, item_id=item_id, files=files)
 
 
 def mail_item(log, *, letter: str, seq: int, item_id: str) -> dict:
@@ -316,6 +328,21 @@ def mail_item(log, *, letter: str, seq: int, item_id: str) -> dict:
     body["sent_at"] = log.sent_at.isoformat()
     body["document"] = document_ref(log.document)
     return _envelope(MAIL, body, letter=letter, seq=seq, item_id=item_id)
+
+
+def mail_request_item(document, cleaned: dict, *, letter: str, seq: int, item_id: str) -> dict:
+    """The item of Mailen on a viewer that makes no files (step 6b): the
+    mail form as it was filled in, and its document. The main device mails
+    it as it would mail from its own form (documents.mailing.send_document)."""
+    body = {
+        "to": [str(address) for address in cleaned.get("to") or []],
+        "subject": str(cleaned.get("subject") or ""),
+        "body": str(cleaned.get("body") or ""),
+        "bcc_self": cleaned.get("bcc_self") is True,
+        "e_invoice": cleaned.get("e_invoice") is True,
+        "document": document_ref(document),
+    }
+    return _envelope(MAIL_REQUEST, body, letter=letter, seq=seq, item_id=item_id)
 
 
 def files_of(item: dict) -> list[tuple[str, bytes]]:
@@ -371,11 +398,14 @@ def summary(item: dict) -> dict:
             "date": str(fields.get("issue_date") or "")[:10],
             "amount_cents": total if type(total) is int else 0,
         }
-    if kind == MAIL:
+    if kind in MAIL_KINDS:
         document = fields.get("document") if isinstance(fields.get("document"), dict) else {}
+        to = fields.get("to", "")
+        if isinstance(to, list):
+            to = ", ".join(str(address) for address in to)
         return {
             "document": str(document.get("name", ""))[:100],
-            "to": str(fields.get("to", ""))[:300],
+            "to": str(to)[:300],
         }
     if kind == TRIP:
         return {
