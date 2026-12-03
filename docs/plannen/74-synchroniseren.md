@@ -763,3 +763,81 @@ nummer uit voordat hij gekoppeld is (harde regel 3 blijft zoals hij is).
 Design: ja — K00 met "Nog niet", de welkomstvragen op de telefoon, een concept zonder
 hoofdapparaat, "Zet Huismus op je computer", en de eerste start op de computer met "Ik ben
 op mijn telefoon begonnen". Daarna de flow naar de eigenaar.
+
+### Stap 6b: een meekijker zonder pdf (plan, 2026-12-03)
+
+Design: ja — `docs/design/ronde-74-ipad/` (P01 tot P11: de zeven standen, Mailen als
+opdracht, een factuur van thuis, het voorbeeld als pagina, wat geen knop is, Engels).
+
+**Wat de gebruiker merkt.** Op 6b zelf nog niets: Docker en de desktop-apps maken altijd
+zelf pdf's, en de app (6c) bestaat nog niet. Wat 6b bouwt, loopt pas in de app, en in de
+tests en `verify-e2e` met de instelling van de app. Op het hoofdapparaat: met een
+meekijker zonder pdf gekoppeld zet hij de pdf van elk uitgegeven document in de kopie, en
+mailt hij wat de iPad vroeg; je ziet daar niets nieuws (een gelukte mail staat in de
+tijdlijn, een mislukte zoals elke mislukte mail).
+
+**Hoe.**
+
+1. **Eén instelling van de app,** `HUISMUS_MAKES_FILES` (standaard aan; de app en de
+   tests zetten hem uit), zoals `HUISMUS_OWN_AGE` in 6a: nooit omdat WeasyPrint of lxml
+   niet te laden is. Uit betekent: geen pdf, geen e-factuur, geen Word, geen auditfile,
+   geen XML of HEIC als bonnetje. `huismus/core/abilities.py` zegt het; templates lezen
+   het via een contextprocessor. Alleen een meekijker kan het uit hebben: een
+   installatie zonder die bestanden is altijd een meekijker (6c, K00).
+2. **Uitgeven en verzenden** op zo'n meekijker: zoals 5c, maar zonder pdf in het
+   document en in het item. Het hoofdapparaat neemt hem over zoals nu (zonder pdf maakte
+   hij hem al uit de snapshot, bij elke klik).
+3. **Mailen** is daar altijd een opdracht: het bestaande formulier, Versturen schrijft
+   een item `mail_request` (document, aan, onderwerp, tekst, kopie aan mij, e-factuur).
+   Het hoofdapparaat verstuurt hem met `send_document()` (dus ook de e-factuur en de
+   pdf uit de snapshot), legt hem vast als `EmailLog` met het id van het item, en
+   neemt het item over. Gelukt of niet: één poging per opdracht. Een opdracht voor een
+   document van onderweg wacht op dat document (zoals de mail van 5c). Eén keer: het id
+   staat op de `EmailLog` en de `RoadItem`; de meekijker haalt het item uit de cloud
+   zodra de kopie het heeft (zoals elk item). Opnieuw mailen is een nieuwe opdracht.
+4. **De kopie krijgt de pdf's.** De meekijker zegt in zijn "laatst gezien"-bestand in de
+   cloud dat hij geen pdf's maakt. Is er zo'n meekijker gekoppeld, dan zet het
+   hoofdapparaat elke ronde de pdf's die nog ontbreken in een eigen map
+   (`devices-pdf/`, net als de andere `devices*`-mappen niet in de back-up), nieuwste
+   eerst en hoogstens 25 per ronde, zodat een ronde kort blijft. Eén per versie: de naam
+   is het document en een hash van wat de pdf bepaalt (snapshots, regels, nummer, en
+   het huidige logo als de snapshot er geen heeft). Na "Toch bewerken" en opnieuw
+   uitgeven komt er een nieuwe; een oude die geen document meer heeft, gaat weg. De
+   bestanden gaan mee in de kopie zoals bonnetjes (één keer, op hash).
+5. **Op de meekijker:** Pdf opent de pdf uit de kopie (of het origineel, voor een
+   geïmporteerd document of een van onderweg); zonder pdf de zin van stand 2. Voorbeeld
+   van een concept: het sjabloon als pagina (P09). De stand van een opdracht komt uit
+   het uitbakje (stand 3) of uit de kopie (`EmailLog`: stand 4 of 6).
+6. **Wat geen knop is** (P10): de links naar e-factuur, auditfile, rapport-pdf's,
+   Word-bestanden en een e-factuur inlezen staan er niet als het uit staat; die adressen
+   geven 404. HEIC en XML staan niet in de bestandskeuze van een bonnetje en krijgen de
+   bestaande zin voor een verkeerd bestandstype.
+
+**Tijdlijn** (loopt zonder klik): zie "Tijdlijn" van stap 6 hierboven; elke stand staat
+in het design.
+
+**Elk platform.** Docker, Mac- en Windows-app: als hoofdapparaat punt 3 en 4; als
+meekijker niets anders (ze maken pdf's). iPhone en iPad: alles hierboven, met 6c. Windows
+of Mac als hoofdapparaat doet 3 en 4 alleen als de app open is (stand 7).
+
+**Profiel.** Geen onderdeel, geen as; niets in de feedback.
+
+**Tests.** Domein eerst: overnemen zonder pdf en de pdf in de kopie uit de snapshot, ook
+met een ander logo en andere instellingen thuis, met en zonder KOR; één pdf per versie,
+een nieuwe na Toch bewerken; hoogstens 25 per ronde; de opdracht één keer (ook als hij
+twee keer in de cloud staat), mislukt en opnieuw; wacht op zijn document. Pagina's van
+de standen. Een test over elke pagina van `test_every_page` op een meekijker met de
+instelling uit: geen link of formulier naar wat niet kan, geen 500. Browsertest: een
+factuur uitgeven en mailen op een meekijker zonder pdf, overnemen en mailen op het
+hoofdapparaat, de pdf terug op de meekijker.
+
+**Open vragen voor de PO-agent.**
+
+1. Hoogstens 25 pdf's per ronde, nieuwste eerst: goed? Een Pi met 500 facturen is dan na
+   20 rondes klaar; tot dan stand 2 bij oudere facturen.
+2. Zolang een opdracht klaarstaat geen knop Mailen (P04), zodat er geen twee opdrachten
+   zijn. Goed?
+3. Opnieuw mailen staat in de rode melding (P07), niet bovenaan bij de knoppen. Goed?
+4. Een back-up van het hoofdapparaat terugzetten van vóór de mail, terwijl de iPad het
+   item nog niet uit de cloud haalde: dan mailt hij nog een keer. Klein venster (minuten);
+   geen eigen voorziening. Goed?
