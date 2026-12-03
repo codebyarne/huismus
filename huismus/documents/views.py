@@ -17,11 +17,12 @@ from huismus.business import smtp
 from huismus.business.kor_limit import kor_limit_crossed_by
 from huismus.business.models import Settings
 from huismus.contacts.models import Contact
+from huismus.core import abilities
 from huismus.core.query_params import LIST_PAGE_SIZE, int_param, shown_rows
 from huismus.core.sorting import chosen_sort, sort_headers, sorted_rows
 from huismus.core.templatetags.money import euros
+from huismus.devices import copy_pdfs, road_documents
 from huismus.devices import identity as device_identity
-from huismus.devices import road_documents
 from huismus.devices.series import ALL_SERIES, other_devices_sentence, series_filter
 from huismus.reports import filing
 
@@ -71,7 +72,7 @@ from .models import Article, Document, RecurringInvoice
 from .payment_link import payment_link_for
 from .payments import record_payment
 from .pdf import render_pdf
-from .preview import render_preview_pdf
+from .preview import render_preview_html, render_preview_pdf
 from .quoting import (
     QuoteError,
     accept_quote,
@@ -493,6 +494,14 @@ def document_pdf_preview(request, pk=None, kind="invoice"):
         )
     form = document_form(document, request.POST)
     formset = line_formset(document, request.POST)
+    if not abilities.makes_files():
+        # The app for iPhone and iPad makes no PDF (issue #74, step 6b,
+        # design P09): the page it is made of, in a sandboxed frame.
+        response = render(
+            request, "documents/preview_page.html", {"html": render_preview_html(form, formset)}
+        )
+        response["X-Frame-Options"] = "SAMEORIGIN"
+        return response
     response = HttpResponse(render_preview_pdf(form, formset), content_type="application/pdf")
     response["Content-Disposition"] = 'inline; filename="voorbeeld.pdf"'
     # In the installed app it opens in a frame over the editor (app.js),
@@ -811,7 +820,13 @@ def document_pdf_page(request, pk, kind="invoice"):
     # one the PDF button used to download: the original, unless the invoice
     # was edited after the import ("Toch bewerken").
     version = request.GET.get("versie")
-    if not has_original:
+    if not abilities.makes_files():
+        # The app for iPhone and iPad (issue #74, step 6b): the original, or
+        # the PDF from the copy; nothing to choose between.
+        if not has_original and copy_pdfs.find(document) is None:
+            raise Http404
+        has_original, version = False, ORIGINAL if has_original else REGENERATED
+    elif not has_original:
         version = REGENERATED
     elif version not in (ORIGINAL, REGENERATED):
         version = ORIGINAL if document.primary_original_pdf() else REGENERATED
@@ -846,6 +861,14 @@ def _pdf_response(response, document, embed):
 @login_required
 def document_pdf(request, pk, embed=False):
     document = get_object_or_404(Document, pk=pk, status__in=PDF_STATUSES)
+    if not abilities.makes_files():
+        # The app for iPhone and iPad: the PDF its main device put in the
+        # copy (issue #74, step 6b), never one made here.
+        made = copy_pdfs.find(document)
+        if made is None:
+            raise Http404
+        response = FileResponse(made.open("rb"), content_type="application/pdf")
+        return _pdf_response(response, document, embed)
     response = HttpResponse(render_pdf(document), content_type="application/pdf")
     return _pdf_response(response, document, embed)
 
@@ -899,6 +922,16 @@ def _mail_page(request, document, *, reminder):
             )
         elif not configured:
             messages.error(request, _("Mailen is nog niet ingesteld."))
+        elif on_the_road and not abilities.makes_files() and form.is_valid():
+            # The app for iPhone and iPad makes no PDF: its main device
+            # mails it, also when this device is offline now (issue #74,
+            # step 6b; design P03, P04).
+            road_documents.ask_to_mail(document, form.cleaned_data)
+            _send_in_background()
+            messages.success(
+                request, _("Je hoofdapparaat mailt hem zodra hij de pdf heeft gemaakt.")
+            )
+            return redirect(_edit_url(document))
         elif on_the_road and _offline():
             messages.error(request, _("Je mailt hem zodra je internet hebt."))
         elif form.is_valid():

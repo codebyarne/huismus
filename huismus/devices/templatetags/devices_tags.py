@@ -72,6 +72,7 @@ _ROAD_LINKS = {
     "invoice": ("document_id", "documents:edit", "file"),
     "quote": ("document_id", "quotes:edit", "tag"),
     "mail": ("email_id", "", "mail"),
+    "mail_request": ("email_id", "", "mail"),
 }
 
 
@@ -80,7 +81,7 @@ def road_link(row) -> str:
     """Where an item taken over went (H15), "" when it is gone."""
     from django.urls import reverse
 
-    if row.kind == "mail":
+    if row.kind in ("mail", "mail_request"):
         document = row.email.document if row.email_id else None
         if document is None:
             return ""
@@ -94,3 +95,14 @@ def road_link(row) -> str:
 @register.filter
 def road_icon(row) -> str:
     return _ROAD_LINKS.get(row.kind, _ROAD_LINKS["expense"])[2]
+
+
+@register.simple_tag
+def without_files(document):
+    """On a viewer that makes no files (the app for iPhone and iPad, issue
+    #74, step 6b; design ronde-74-ipad): whether the document's PDF is
+    here, a mail waits for the main device, and the last mail failed. None
+    elsewhere: everything as before."""
+    from huismus.devices.road_documents import without_files_state
+
+    return without_files_state(document)

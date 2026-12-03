@@ -181,7 +181,7 @@ def may_take_over(row: RoadItem) -> bool:
     """Overnemen (O08): not for an item of a newer Huismus (Bijwerken), nor
     for hours whose customer waits: his own Overnemen comes first, or the
     form would open without him (product-owner agent 2026-12-02, 5b)."""
-    if row.kind in items.DOCUMENT_KINDS or row.kind == items.MAIL:
+    if row.kind in items.DOCUMENT_KINDS or row.kind in items.MAIL_KINDS:
         # Issued is issued (product-owner agent 2026-12-01): taken in as it
         # was, never through a form that could change it.
         return False
@@ -209,7 +209,7 @@ def take_in(item: dict) -> RoadItem | None:
         return _waiting(common, item, [], FORM, message)
     if _newer(item):
         return _waiting(common, item, files, NEWER, "")
-    if item.get("kind") in items.DOCUMENT_KINDS or item.get("kind") == items.MAIL:
+    if item.get("kind") in items.DOCUMENT_KINDS or item.get("kind") in items.MAIL_KINDS:
         return _take_in_document(common, item, files)
     if item.get("kind") != items.EXPENSE:
         return _take_in_other(common, item)

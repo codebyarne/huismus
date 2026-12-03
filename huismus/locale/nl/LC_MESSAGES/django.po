@@ -11308,6 +11308,48 @@ msgid ""
 msgstr ""
 
 #, python-format
+msgid "Kies een PDF-, PNG- of JPG-bestand."
+msgstr ""
+
+msgid "Je hoofdapparaat mailt hem zodra hij de pdf heeft gemaakt."
+msgstr ""
+
+#, python-format
+msgid "%(name)s kan niet gemaild worden."
+msgstr ""
+
+msgid "Het mailadres klopt niet."
+msgstr ""
+
+msgid "Voorbeeld"
+msgstr ""
+
+#, python-format
+msgid "Zo ziet hij er ongeveer uit. De pdf maakt je hoofdapparaat, %(name)s."
+msgstr ""
+
+#, python-format
+msgid "Mailen is niet gelukt op je hoofdapparaat, %(name)s."
+msgstr ""
+
+msgid "Opnieuw mailen"
+msgstr ""
+
+#, python-format
+msgid "De pdf maakt je hoofdapparaat, %(name)s."
+msgstr ""
+
+#, python-format
+msgid "Je hoofdapparaat, %(name)s, maakt de pdf en verstuurt deze mail."
+msgstr ""
+
+#, python-format
+msgid "De pdf maakt je hoofdapparaat, %(name)s. Mailen kan daarna."
+msgstr ""
+
+msgid "Je bent offline. Hij gaat mee zodra je internet hebt."
+msgstr ""
+
 #~ msgid "%(count)s staat op de lijst"
 #~ msgid_plural "%(count)s staan op de lijst"
 #~ msgstr[0] "%(count)s staat op de lijst"

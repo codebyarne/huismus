@@ -1,0 +1,9 @@
+{% load i18n %}{% comment %}Under the buttons of a document in the app for iPhone and iPad, which makes no PDF (issue #74, step 6b; design ronde-74-ipad, P02 to P08). wf is devices_tags.without_files; mail_url opens the mail form.{% endcomment %}
+{% if wf.mail_failed and not wf.mail_asked %}
+<div class="flash flash-error" role="alert" style="margin-bottom:var(--s-4)" id="mailen-mislukt">
+    <svg class="i" aria-hidden="true"><use href="#alert"></use></svg>
+    <div class="flash-body"><strong>{% blocktranslate with name=main_device_name %}Mailen is niet gelukt op je hoofdapparaat, {{ name }}.{% endblocktranslate %}</strong><span>{{ wf.mail_failed.plain_error }}</span><span><a class="btn btn-secondary btn-sm" href="{{ mail_url }}" style="margin-top:var(--s-2)"><svg class="i" aria-hidden="true"><use href="#mail"></use></svg>{% translate "Opnieuw mailen" %}</a></span></div>
+</div>
+{% endif %}
+{% if wf.mail_asked %}<p class="small muted row" style="gap:6px;margin:0 0 var(--s-2)" id="mail-gevraagd"><svg class="i i-sm" aria-hidden="true"><use href="#mail"></use></svg><span>{% translate "Je hoofdapparaat mailt hem zodra hij de pdf heeft gemaakt." %}</span></p>{% endif %}
+{% if not wf.pdf_here %}<p class="small muted row" style="gap:6px;margin:0 0 var(--s-4)" id="pdf-thuis"><svg class="i i-sm" aria-hidden="true"><use href="#clock"></use></svg><span>{% blocktranslate with name=main_device_name %}De pdf maakt je hoofdapparaat, {{ name }}.{% endblocktranslate %}</span></p>{% endif %}
