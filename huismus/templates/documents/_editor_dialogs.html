@@ -20,7 +20,7 @@ issued or sent (documents.views._after_save).{% endcomment %}
     </div>
 </dialog>
 
-{% if is_quote and document.pk %}
+{% if is_quote and document.pk and not viewer %}
 <dialog id="omzetten" class="dialog" aria-labelledby="omzetten-titel">
     <form method="post" action="{% url 'quotes:convert' document.pk %}">
         {% csrf_token %}
