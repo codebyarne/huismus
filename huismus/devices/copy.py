@@ -178,6 +178,19 @@ def highest_number(store) -> int:
     return max(numbers, default=0)
 
 
+def _copy_pdf(parts: tuple) -> bool:
+    """A PDF the main device made for a viewer without one (devices.copy_pdfs):
+    its folder starts with "devices", which a backup leaves out, but these do
+    belong in the copy. Only names of its own form."""
+    from . import copy_pdfs
+
+    return (
+        len(parts) == 2
+        and parts[0] == copy_pdfs.FOLDER
+        and re.fullmatch(r"\d{1,12}-[0-9a-f]{20}\.pdf", parts[1]) is not None
+    )
+
+
 def check_path(path: str) -> None:
     """CopyError unless path is a file of the administration as a backup
     holds it: relative, inside DATA_DIR, and nothing a backup leaves out or
@@ -187,6 +200,8 @@ def check_path(path: str) -> None:
     if not parts or path.startswith("/") or "\\" in path or ".." in parts or "." in parts:
         raise CopyError(f"geen pad in de administratie: {path!r}")
     top = parts[0]
+    if _copy_pdf(parts):
+        return
     db_name = Path(connections["default"].settings_dict["NAME"]).name
     if (
         top == db_name
@@ -296,7 +311,10 @@ def write(
     previous_db_sha256 and previous_files: then nothing is written."""
     from huismus.core.updates import current_version
 
-    paths = administration_files()
+    from . import copy_pdfs
+
+    # With the PDFs for a viewer that makes none (step 6b), never in a backup.
+    paths = administration_files() | copy_pdfs.files()
     files = {path: _sha256(file) for path, file in paths.items()}
     with tempfile.TemporaryDirectory(prefix="huismus-kopie-") as scratch:
         snapshot = Path(scratch) / "db.sqlite3"
@@ -487,7 +505,10 @@ def _add_local_accounts(database: Path) -> None:
 
 def local_files() -> dict:
     """What this computer has now: path -> sha256."""
-    return {path: _sha256(file) for path, file in administration_files().items()}
+    from . import copy_pdfs
+
+    found = administration_files() | copy_pdfs.files()
+    return {path: _sha256(file) for path, file in found.items()}
 
 
 __all__ = [

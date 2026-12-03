@@ -21,13 +21,26 @@ from huismus.business.models import Settings
 
 from .editing import counted_forms
 from .issuing import default_due_date, no_vat_text_for, reverse_charge_text_for
-from .pdf import render_pdf
+from .pdf import render_html, render_pdf
 from .snapshots import business_snapshot, contact_snapshot
 from .totals import compute_totals
 
 
 def render_preview_pdf(form, formset) -> bytes:
-    """The PDF of the form's document and the formset's lines, as typed.
+    """The PDF of the form's document and the formset's lines, as typed."""
+    document, typed = _typed_document(form, formset)
+    return render_pdf(document, lines=typed, preview=True)
+
+
+def render_preview_html(form, formset) -> str:
+    """The same, as the page the PDF is made of: for the app for iPhone and
+    iPad, which makes no PDF (issue #74, step 6b, design P09)."""
+    document, typed = _typed_document(form, formset)
+    return render_html(document, lines=typed, preview=True)
+
+
+def _typed_document(form, formset):
+    """The document and lines as typed, with what the PDF reads filled in.
 
     form.is_valid() is called on purpose for its side effect: it copies the
     posted values onto form.instance, in memory. That instance is what is
@@ -67,4 +80,4 @@ def render_preview_pdf(form, formset) -> bytes:
     document.subtotal_cents = totals.subtotal_cents
     document.tax_cents = totals.tax_cents
     document.total_cents = totals.total_cents
-    return render_pdf(document, lines=typed, preview=True)
+    return document, typed

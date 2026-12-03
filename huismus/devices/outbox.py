@@ -198,7 +198,7 @@ def settle() -> None:
             path.unlink(missing_ok=True)
 
 
-def add_document(document, pdf: tuple[str, bytes], sequence: dict) -> Path:
+def add_document(document, pdf: tuple[str, bytes] | None, sequence: dict) -> Path:
     """An invoice just issued, or a quote just sent, on this viewer (step
     5c): its item has the draft's own id (Document.onderweg_id), which the
     lists already show. Inside the issuing transaction
@@ -220,6 +220,31 @@ def add_mail(log) -> Path:
     (EmailLog.onderweg_id: it never changes after): an item for the main
     device's administration."""
     return _write_with_id(str(log.onderweg_id), lambda **where: items.mail_item(log, **where))
+
+
+def add_mail_request(document, cleaned: dict) -> Path:
+    """Mailen on a viewer that makes no files (step 6b): an item that asks
+    the main device to mail the document."""
+    item_id = str(uuid.uuid4())
+    return _write_with_id(
+        item_id, lambda **where: items.mail_request_item(document, cleaned, **where)
+    )
+
+
+def mail_asked(document) -> bool:
+    """A mail of this document waits for the main device (design P04)."""
+    wanted = items.document_ref(document)
+    for entry in entries():
+        try:
+            item = load(entry)
+        except (OSError, ValueError, items.ItemError):
+            continue
+        if item.get("kind") != items.MAIL_REQUEST:
+            continue
+        ref = items.body(item).get("document") or {}
+        if ref.get("item", ref.get("id")) == wanted.get("item", wanted.get("id")):
+            return True
+    return False
 
 
 SEQUENCES = "reeks.json"
@@ -383,6 +408,10 @@ def replay(item: dict) -> None:
         return _replay_hours(item)
     if kind == items.TRIP:
         return _replay_trip(item)
+    if kind == items.MAIL_REQUEST:
+        # Nothing to put back: only the main device mails it, and the
+        # document's page reads it from here (mail_asked).
+        return None
     if kind in items.DOCUMENT_KINDS or kind == items.MAIL:
         return _replay_document(item)
     return _replay_expense(item)
