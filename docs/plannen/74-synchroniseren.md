@@ -387,3 +387,172 @@ KOR; Bestand inlezen neemt de klant vóór zijn uren over. Het besluit noemt ook
 contactpersonen in het klant-item, maar het formulier Nieuwe klant heeft geen
 contactpersonen (die staan alleen op Klant wijzigen, wat op de meekijker niet kan), dus het
 item heeft ze ook niet.
+
+### Wat de gebruiker merkt (5c, plan 2026-12-03)
+
+Design: nee — de schermen zijn gekeurd in de ronde (`docs/design/ronde-74-onderweg/`):
+de editor met "Alleen op dit apparaat" (O04, O06), de bevestiging bij uitgeven met het
+nummer van deze reeks (O02), uitgegeven offline (O03), de factuur op de meekijker (K09),
+en Niet overgenomen (O08), O07 en H15 zoals in 5a en 5b. Erbij komt alleen tekst
+(hieronder). De PO-agent toetst dit "nee".
+
+Op de meekijker:
+
+- **Facturen** en **Offertes** krijgen "Nieuwe factuur", "Nieuwe offerte" en de "+"
+  weer: de gewone editor, met artikelen, voorbeeld en "Nieuwe klant" (terug naar de
+  factuur, met de klant gekozen, ook een klant van onderweg). Een concept staat in de lijst
+  en boven de editor met "Alleen op dit apparaat" (slot). Het blijft op dit apparaat, ook
+  als er een nieuwe kopie binnenkomt, en gaat niet naar je cloud; wijzigen en verwijderen
+  kan hier. Een concept van het hoofdapparaat blijft alleen te lezen.
+- **Uitgeven** (factuur) en **Verzenden** (offerte) gaan door de bestaande bevestiging, met
+  het nummer uit de reeks van dit apparaat ("Hij krijgt nummer B-2026-003 en staat daarna
+  vast.", "Nummer uit de reeks van deze iPad (B)", knop "Uitgeven als B-2026-003"; O02).
+  Offline mag het; de bevestiging zegt dan "Je bent offline. Mailen kan zodra je internet
+  hebt." Dezelfde controles als thuis (regels, klant, KOR-tekst, btw-tarieven, verlegd).
+- **Daarna** is de factuur of offerte vast, ook op de meekijker: de pagina van K09 met de
+  stand eronder ("Nog niet in je cloud", "Nog niet op je hoofdapparaat"; O03/O04), de knop
+  Pdf (de pdf die bij het uitgeven gemaakt is) en Mailen. Melding: "Factuur B-2026-003 is
+  uitgegeven." / offline erbij "Je mailt hem zodra je internet hebt." (O03).
+- **Klantnummer (O06):** bevat het nummerformaat `{customer}` en heeft de klant nog geen
+  klantnummer (een klant van onderweg), dan staat Uitgeven of Verzenden uit, met eronder
+  "Deze klant krijgt zijn klantnummer op je hoofdapparaat. Geef de factuur uit als je
+  hoofdapparaat hem heeft overgenomen." Opslaan als concept mag wel.
+- **Mailen** op de meekijker, met het gewone mailformulier, voor een uitgegeven factuur of
+  creditnota en een verzonden offerte, ook een van het hoofdapparaat (K09). Alleen online:
+  offline staat de knop uit met "Je mailt hem zodra je internet hebt." Geen herinnering.
+  Wat je mailt, staat daarna op de pagina van het document zoals thuis ("Gemaild op …").
+- **Niet op de meekijker** (ook niet als knop): creditnota, Toch bewerken, betaling,
+  herinnering, Kopiëren, Periodiek, een offerte accepteren, afwijzen of omzetten, en
+  "Factuur maken…" bij Uren (voorstel: later, zie de vragen).
+
+Op het hoofdapparaat:
+
+- Een factuur of offerte van onderweg komt vanzelf binnen, **precies zoals hij is**: met
+  het nummer van de meekijker, zijn snapshots (bedrijf, klant, KOR-tekst), regels, btw per
+  tarief, en de pdf zoals de klant hem kreeg (de pdf-knop en Mailen sturen hem, zoals het
+  origineel van een import). De klant van onderweg gaat voor. Daarna is het een gewone
+  factuur: betaling, herinnering, creditnota en Toch bewerken doe je hier.
+- **Uitgebracht is overnemen** (besluit 2026-12-01): een andere KOR-keuze of instelling
+  houdt hem niet tegen (de snapshot zegt hoe hij was); valt hij in een btw-periode die je
+  al aangaf, dan zegt de btw-aangifte dat zoals bij elke wijziging in een afgesloten
+  periode. Hij wacht alleen:
+  - op zijn klant van onderweg die zelf wacht ("De klant %(name)s is nog niet overgenomen.
+    Neem eerst de klant over, dan volgt dit vanzelf.", zonder Overnemen, zoals uren);
+  - bij een nieuwere Huismus (Bijwerken, zoals 5a);
+  - als zijn nummer hier al bij een ander document staat, of als de bedragen niet kloppen
+    met zijn regels (een beschadigd item). Nieuwe reden, zonder Overnemen (zie vraag 5).
+- **Een mail van onderweg** komt bij het document als verstuurde mail (gelukt of niet),
+  zoals thuis.
+- O08, O07 en H15 krijgen per soort een regel: "Factuur B-2026-003 · Café De Zwaluw ·
+  € 486,00", "Offerte B-OFF-2026-001 · Café De Zwaluw · € 1.210,00", "Mail factuur
+  B-2026-003 aan info@dezwaluw.nl", met de link naar het document.
+
+### Hoe (5c)
+
+- **Concepten blijven op de meekijker.** Ze zijn gewone rijen in de database van de
+  meekijker, met `onderweg_id`. Vlak voor een nieuwe kopie wordt neergezet (binnen de poort
+  van `apply`) bewaart Huismus ze in `devices-onderweg/concepten.json` (nooit in de cloud,
+  een kopie of back-up), en zet ze er daarna met dezelfde id's terug. Rijen die de meekijker
+  zelf maakt, krijgen id's vanaf 1 000 000 000 (de teller van SQLite na elke kopie
+  opgehoogd), zodat ze nooit botsen met die van het hoofdapparaat: de editor die open staat,
+  blijft werken als er intussen een kopie binnenkomt.
+- **Nummers zonder gat en nooit twee keer.** De meekijker geeft alleen uit in een verzoek
+  dat uitgeeft of verzendt op deze meekijker (`sync.viewer_may_issue`), uit zijn eigen reeks
+  (`B`). Zijn teller staat in de kopie (`NumberSequence`, reeks `B`), maar de kopie kan
+  achterlopen: daarom houdt de meekijker ook zelf bij hoe ver hij is
+  (`devices-onderweg/reeks.json`) en zet hij de teller na elke kopie op het hoogste van de
+  twee. Het hoofdapparaat zet bij overnemen de teller van die reeks ook bij.
+- **Twee soorten items erbij**, plus een voor mail (`devices/items.py`): `invoice` en
+  `quote` (de velden van het document, de regels met hun regeltotaal, de snapshots, de
+  totalen, de btw per tarief, de reeksteller, de klant als `{"id": …}` of `{"item": …}`, en
+  de pdf als bestand), en `mail` (het document als `{"id": …}` of `{"item": …}`, aan, bcc,
+  onderwerp, tekst, tijd, gelukt of de fout, de namen en sha256 van de bijlagen).
+- **Overnemen** (`devices/intake.py`, nieuw `devices/road_documents.py`): het document als
+  concept met zijn regels, dan in één transactie naar uitgegeven of verzonden met de
+  snapshots van het item; de totalen opnieuw met de ene totaalfunctie (harde regel 4) en
+  vergeleken met het item tot op de cent; de btw per tarief via `store_vat_rows`; de pdf als
+  origineel (`Attachment` soort `original_pdf`). Het document krijgt `onderweg_id` (nieuwe
+  kolom, uniek, leeg voor de rest; alleen een nieuwe kolom, er verandert geen bestaand
+  gegeven). `RoadItem` krijgt FK's `document` en `email`.
+- **Op de meekijker** worden `documents:create`, `quotes:create` en hun voorbeelden een adres
+  van onderweg; `documents:edit`, `quotes:edit`, `documents:issue`, `quotes:send`, het
+  verwijderen en de mail-adressen een adres van onderweg **per document**: alleen voor een
+  concept van dit apparaat (mailen: elk uitgegeven of verzonden document). De middleware
+  weigert de rest zoals nu.
+
+### Tijdlijn, elk platform, profiel (5c)
+
+Tijdlijn zoals 5a, met het concept ervoor: "Alleen op dit apparaat" → uitgeven → "Nog niet
+in je cloud" → "Nog niet op je hoofdapparaat" → weg (overgenomen) of "Je hoofdapparaat kon
+dit niet overnemen. Bekijk het daar.". Mailen: offline uit; online meteen, de mail gaat als
+item mee.
+
+Elk platform: Docker, de Mac-app en de Windows-app als meekijker maken de pdf zelf
+(WeasyPrint) en mailen zelf; als hoofdapparaat nemen ze over zoals in 5a. De app voor
+iPhone en iPad is stap 6 (met het terugvalpad voor de pdf, besluit 2026-12-01).
+
+Profiel: geen nieuw onderdeel. Offertes op de meekijker alleen als Offertes in beeld is
+(`profile()`); Facturen altijd. Elke btw-situatie, met de velden en controles van die
+situatie. Geen nieuwe as, geen keuze, niets in de feedback.
+
+### Tests (5c)
+
+Eerst (domein): nummers op de meekijker (de reeks `B`, zonder gat, nooit twee keer ook als
+de kopie achterloopt, niet buiten uitgeven-onderweg, niet voor een concept van het
+hoofdapparaat), overnemen (één keer, ook na een back-up terug; precies zoals hij was; de
+totalen tot op de cent; met en zonder KOR, ook als de KOR intussen anders staat; met een klant
+van onderweg in dezelfde ronde en als die wacht; elke reden om te wachten; de pdf als
+origineel), de offerte, de mail (op een document van onderweg en van het hoofdapparaat,
+gelukt en mislukt), concepten na een kopie terug met dezelfde id, het bestand van K08b met
+documenten. Pagina's: O02, O03, O04, O06 en K09 met Mailen, en de check uit stap 4 (geen
+formulier naar een geweigerd adres). Browsertest: een factuur op de meekijker maken en
+uitgeven als B-…, overgenomen op het hoofdapparaat.
+
+### Open vragen (5c) voor de PO-agent
+
+1. **"Factuur maken…" bij Uren** naar later (een eigen issue)? Het koppelt uren van het
+   hoofdapparaat aan een factuur van onderweg, dus het hoofdapparaat zou bestaande uren
+   moeten wijzigen bij overnemen. Advies: later.
+2. **Concepten bij Opnieuw koppelen en Een back-up terugzetten (K08):** ze gaan dan weg (ze
+   staan alleen op dit apparaat). Advies: de dialoog zegt het erbij: "%(n)s concepten van dit
+   apparaat gaan dan weg." / "%(n)s drafts on this device will be gone."; ze tellen niet mee
+   in "staan nog niet in je cloud" en gaan niet in het bestand van K08b.
+3. **Mailen op de meekijker** ook voor een factuur, creditnota of offerte van het
+   hoofdapparaat (K09 toont Mailen), niet voor een herinnering? Advies: ja.
+4. **De pdf van onderweg op het hoofdapparaat** als de pdf van het document (Pdf en Mailen
+   sturen hem), zonder "Origineel uit Moneybird" en "Opnieuw gegenereerd": één regel bij
+   Documenten zoals bij elke factuur. Advies: ja.
+5. **Een nieuwe reden** voor een factuur of offerte die niet kan: "Nummer %(number)s staat
+   hier al bij een ander document." en "De bedragen kloppen niet met de regels.", zonder
+   Overnemen (Huismus mag hem niet aanpassen en geen tweede keer hetzelfde nummer geven).
+   Dit kan alleen bij een beschadigd item of een fout; wat doet de gebruiker? Advies: de zin
+   eindigt met "Neem contact op via Hulp." Of anders?
+6. **Een klant van het hoofdapparaat zonder klantnummer** bij `{customer}` (bijvoorbeeld uit
+   een import): de meekijker deelt geen klantnummers uit. Advies: Uitgeven uit, met "Deze
+   klant heeft nog geen klantnummer. Hij krijgt het op je hoofdapparaat; geef de factuur
+   daar uit."
+7. **Een verzonden offerte van onderweg** is op de meekijker vast (een item verandert
+   nooit), terwijl thuis een verzonden offerte te wijzigen blijft. Advies: akkoord; wijzigen
+   doe je op het hoofdapparaat zodra hij binnen is.
+
+### Besluit PO-agent over 5c (2026-12-03, `huismus-intern/besluiten.md`)
+
+Goedgekeurd, Design: nee getoetst. In O02 "Nummer uit de reeks van dit apparaat (B)" (niet
+"deze iPad"), knoppen "Uitgeven als B-2026-003" en "Verzenden als B-OFF-2026-001". De vragen:
+(1) "Factuur maken…" bij Uren later; (2) concepten gaan weg bij Opnieuw koppelen en Een back-up
+terugzetten, met "1 concept van dit apparaat gaat dan weg." / "%(n)s concepten …", en in de
+dialoog Dit apparaat ontkoppelen "… staan alleen op dit apparaat en gaan niet mee."; niet in
+K08b, niet in de telling; (3) Mailen ook voor documenten van het hoofdapparaat, geen
+herinnering; "Gemaild op …" blijft na een kopie staan tot het hoofdapparaat de mail heeft; een
+mail van een document van onderweg volgt dat document vanzelf; (4) de pdf van onderweg is de
+pdf van het document, één regel bij Documenten; na Toch bewerken de twee bestaande regels zoals
+bij een CSV-import; (5) nieuwe redenen "Nummer %(number)s staat hier al bij een ander
+document." en "De bedragen kloppen niet met de regels.", met "Huismus past een uitgegeven
+document niet aan. Meld het met de knop Feedback.", zonder Overnemen; (6) een klant van het
+hoofdapparaat zonder klantnummer: "Deze klant heeft nog geen klantnummer. Geef hem er een op je
+hoofdapparaat, bij Klant wijzigen. Daarna kun je hier uitgeven." (offerte: "verzenden"); O06
+krijgt een offerte-variant; (7) een verzonden offerte van onderweg is vast op de meekijker.
+Erbij: een concept waarvan de klant op het hoofdapparaat weg is, blijft staan met de klant leeg
+("De klant van dit concept bestaat niet meer op je hoofdapparaat. Kies een andere klant.");
+een concept volgt de instellingen van de nieuwste kopie; tests met en zonder KOR (de snapshot
+telt).
