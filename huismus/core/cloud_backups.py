@@ -43,9 +43,8 @@ from django.conf import settings
 from django.db import connections
 from django.utils import timezone
 from django.utils.translation import gettext as _
-from pyrage import DecryptError, passphrase
 
-from . import maintenance, no_redirects
+from . import encryption, maintenance, no_redirects
 from .backup import CLOUD_FILE_PREFIX, BackupError, create_backup, sample_data_in_use
 from .private_files import write_owner_only
 
@@ -286,7 +285,7 @@ def grouped(value: str) -> str:
 
 
 def encrypt(data: bytes, recovery_code: str) -> bytes:
-    return passphrase.encrypt(data, recovery_code)
+    return encryption.encrypt_with_code(data, recovery_code)
 
 
 # The highest scrypt work factor (log2 N) Huismus opens: pyrage writes 18.
@@ -310,8 +309,8 @@ def decrypt(data: bytes, recovery_code: str) -> bytes:
     an age file at all, or asks too much work to open)."""
     check_work_factor(data)
     try:
-        return passphrase.decrypt(data, recovery_code)
-    except DecryptError as error:
+        return encryption.decrypt_with_code(data, recovery_code)
+    except encryption.EncryptionError as error:
         raise CodeError(_("Deze back-up is met een andere herstelcode versleuteld.")) from error
 
 

@@ -48,13 +48,11 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path, PurePosixPath
 
-import pyrage
 from django.db import connections
 from django.utils import timezone
-from pyrage import x25519
 
 from huismus.business import smtp
-from huismus.core import cloud_backups
+from huismus.core import cloud_backups, encryption
 from huismus.core.backup import (
     DB_NAME_IN_ARCHIVE,
     FALLBACK_DIR_NAME,
@@ -140,21 +138,17 @@ def blob_name(identity: str, sha256: str) -> str:
 
 
 def new_identity() -> str:
-    return str(x25519.Identity.generate())
-
-
-def _recipient(identity: str):
-    return x25519.Identity.from_str(identity).to_public()
+    return encryption.new_identity()
 
 
 def encrypt_for(identity: str, data: bytes) -> bytes:
-    return pyrage.encrypt(data, [_recipient(identity)])
+    return encryption.encrypt_for(identity, data)
 
 
 def decrypt_with(identity: str, data: bytes) -> bytes:
     try:
-        return pyrage.decrypt(data, [x25519.Identity.from_str(identity)])
-    except (pyrage.DecryptError, ValueError) as error:
+        return encryption.decrypt_with(identity, data)
+    except encryption.EncryptionError as error:
         raise CopyError(str(error)) from error
 
 
