@@ -841,3 +841,18 @@ hoofdapparaat, de pdf terug op de meekijker.
 4. Een back-up van het hoofdapparaat terugzetten van vóór de mail, terwijl de iPad het
    item nog niet uit de cloud haalde: dan mailt hij nog een keer. Klein venster (minuten);
    geen eigen voorziening. Goed?
+
+**Gebouwd in 6b, en wat 6c meeneemt** (review-spec, 2026-12-03):
+
+- De weg zonder bestanden is getest met de instelling uit, op Linux mét WeasyPrint, lxml en
+  pillow-heif. Bovenaan geïmporteerd staan ze nog in `reports/views.py`,
+  `expenses/einvoice_expense.py`, `documents/ubl.py` (ook gebruikt door het mailformulier),
+  `core/xaf.py` en `expenses/receipts.py`; alleen `documents/pdf.py` importeert WeasyPrint
+  pas bij gebruik. 6c maakt ze lazy, met de `--check` van de app zonder die pakketten.
+- Een HEIC- of XML-bonnetje krijgt "Kies een PDF-, PNG- of JPG-bestand.": de bestaande zin
+  noemt HEIC en XML als toegestaan, wat op de app niet klopt.
+- De kopie is voor elke meekijker gelijk: met een iPad gekoppeld krijgt een Docker- of
+  desktop-meekijker de pdf's ook (wat extra verkeer, geen fout).
+- Voor 6c: "App op iPhone of iPad" bij "Draait op" in de feedback (ook op de site), stap 6
+  als mijlpaal in `SPEC.md` (met de pdf-weg, mailen als opdracht en `HUISMUS_MAKES_FILES`),
+  en de hulp (`docs/hulp/apparaten.*.md`) over de pdf van je hoofdapparaat en stand 7.
