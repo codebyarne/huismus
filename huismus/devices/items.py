@@ -55,6 +55,7 @@ import uuid
 from dataclasses import dataclass
 
 from django.utils import timezone
+from django.utils.text import capfirst
 
 from .copy import CopyError, decrypt_with, encrypt_for
 
@@ -270,7 +271,7 @@ def trip_item(trip, *, letter: str, seq: int, item_id: str) -> dict:
 
 def document_ref(document) -> dict:
     """How a mail item names its document: as customer_ref() a customer."""
-    label = f"{document.get_kind_display()} {document.number}".strip()
+    label = f"{capfirst(document.get_kind_display())} {document.number}".strip()
     if document.onderweg_id:
         return {"item": str(document.onderweg_id), "name": label}
     return {"id": document.pk, "name": label}
@@ -365,7 +366,10 @@ def summary(item: dict) -> dict:
         }
     if kind == MAIL:
         document = fields.get("document") if isinstance(fields.get("document"), dict) else {}
-        return {"document": str(document.get("name", ""))[:100], "to": str(fields.get("to", ""))[:300]}
+        return {
+            "document": str(document.get("name", ""))[:100],
+            "to": str(fields.get("to", ""))[:300],
+        }
     if kind == TRIP:
         return {
             "date": date,

@@ -503,3 +503,135 @@ def test_summaries_for_the_lists(main):
         "document": f"Factuur B-{YEAR}-003",
         "to": "info@dezwaluw.example",
     }
+
+
+# -- The whole way: drafts stay, a copy that lags, taken in, back ---------------------
+
+
+@pytest.fixture
+def flushable():
+    """A transaction=True test that issues: its documents go before flush."""
+    from tests.support import clean_up_issued_documents_for_flush
+
+    yield
+    clean_up_issued_documents_for_flush()
+
+
+@pytest.mark.django_db(transaction=True)
+def test_a_draft_stays_and_an_invoice_comes_back_until_the_main_device_has_it(
+    flushable, data_dir, tmp_path, with_code, quick_code
+):
+    import shutil
+
+    from huismus.devices import identity, pairing, sync
+    from huismus.devices import state as device_state
+    from huismus.devices.store import FOLDER, FolderStore
+    from tests.devices.conftest import RECOVERY_CODE
+    from tests.support import clean_up_issued_documents_for_flush
+
+    _settings()
+    cloud = tmp_path / "Dropbox" / "Apparaten"
+    cloud.parent.mkdir()
+    store = FolderStore(cloud)
+    sync.turn_on(FOLDER, str(cloud))
+    sync.main_round()
+    pairing.claim(store, pairing.new_code(store, "Huismus thuis").code, RECOVERY_CODE, "iPad")
+    sync.main_round()
+    main_state = device_state.load()
+
+    identity.become_viewer("B")
+    device_state.save(device_state.State(place=FOLDER, folder=str(cloud), installation="ipad"))
+    assert sync.viewer_round() is True
+    draft = _draft()
+    invoice = _draft()
+    road_documents.issue_on_the_road(invoice, pdf=lambda d: PDF)
+    assert draft.pk >= outbox.OWN_IDS and invoice.pk >= outbox.OWN_IDS
+    sync.viewer_round()
+    viewer_state = device_state.load()
+
+    real_keep = outbox.keep_drafts
+
+    def main_round(*, without_items=False):
+        # One database plays both devices here: the viewer keeps its drafts
+        # from its own database, before the main device's takes its place.
+        real_keep()
+        identity.set_this_device_letter("A")
+        device_state.save(main_state)
+        # The database as the main device has it: without what B made.
+        clean_up_issued_documents_for_flush()
+        aside = tmp_path / "opzij"
+        if without_items:
+            shutil.move(cloud / "B" / "uit", aside)
+        try:
+            sync.main_round()
+        finally:
+            if without_items:
+                shutil.move(aside, cloud / "B" / "uit")
+        identity.become_viewer("B")
+        device_state.save(viewer_state)
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr(outbox, "keep_drafts", lambda: None)
+            assert sync.viewer_round() is True
+
+    # A copy that lags: the invoice is back as it was, the draft too, same ids.
+    main_round(without_items=True)
+    back = Document.objects.get(onderweg_id=invoice.onderweg_id)
+    assert (back.pk, back.number, back.status) == (invoice.pk, f"B-{YEAR}-001", "issued")
+    assert back.primary_original_pdf().file.read() == PDF
+    assert Document.objects.get(pk=draft.pk).onderweg_id == draft.onderweg_id
+    assert Document.objects.get(pk=draft.pk).lines.get().description == "Fotografie interieur"
+    assert outbox.states() == {str(invoice.onderweg_id): outbox.NOT_ON_MAIN}
+
+    # Taken in: the main device's own document, the draft still here.
+    main_round()
+    taken = Document.objects.get(onderweg_id=invoice.onderweg_id)
+    assert taken.pk != invoice.pk and taken.number == f"B-{YEAR}-001"
+    assert outbox.entries() == []
+    kept = Document.objects.get(pk=draft.pk)
+    road_documents.issue_on_the_road(kept, pdf=lambda d: PDF)
+    assert kept.number == f"B-{YEAR}-002"
+
+
+def test_a_draft_whose_customer_is_gone_stays_without_him(on_viewer):  # noqa: F811
+    _settings()
+    gone = Contact.objects.create(company_name="Weg")
+    archived = Contact.objects.create(company_name="Gearchiveerd", archived=True)
+    first, second = _draft(contact=gone), _draft(contact=archived)
+    outbox.keep_drafts()
+    # The copy: no drafts, and the first customer isn't there.
+    Document.objects.filter(pk__in=[first.pk, second.pk]).delete()
+    gone.delete()
+
+    outbox.after_copy()
+
+    first, second = Document.objects.get(pk=first.pk), Document.objects.get(pk=second.pk)
+    assert first.contact is None and outbox.customer_gone(first)
+    assert second.contact == archived and not outbox.customer_gone(second)
+    assert outbox.drafts_here() == 2
+
+
+def test_a_mail_on_the_viewer_is_an_item_and_stays_after_a_copy(on_viewer):  # noqa: F811
+    from huismus.documents.mailing import send_document
+
+    _settings()
+    invoice = _draft()
+    road_documents.issue_on_the_road(invoice, pdf=lambda d: PDF)
+
+    log = road_documents.mail_on_the_road(
+        invoice,
+        lambda onderweg_id: send_document(
+            invoice,
+            to=["info@dezwaluw.example"],
+            subject="Factuur",
+            body="",
+            bcc_self=False,
+            onderweg_id=onderweg_id,
+        ),
+    )
+
+    item = outbox.load(outbox.entries()[-1])
+    assert (item["kind"], item["id"]) == (items.MAIL, str(log.onderweg_id))
+    assert items.body(item)["document"] == {
+        "item": str(invoice.onderweg_id),
+        "name": f"Factuur B-{YEAR}-001",
+    }

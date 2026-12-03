@@ -41,6 +41,8 @@ def clean_up_issued_documents_for_flush():
         cursor.executescript(_triggers_migration.DROP_TRIGGERS)
         cursor.executescript(_email_triggers_migration.DROP_TRIGGERS)
         cursor.executescript(_vat_rows_migration.DROP_TRIGGERS)
+        # What a viewer added on the road points to what it became (#74).
+        cursor.execute("UPDATE devices_roaditem SET document_id = NULL, email_id = NULL")
         cursor.execute("DELETE FROM documents_emaillog")
         # Bank lines point to payments and documents (huismus/bank).
         # A transfer for several invoices (#255) points to its line and payments.
