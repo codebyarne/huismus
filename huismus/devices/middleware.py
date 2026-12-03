@@ -11,11 +11,24 @@ copy is in only K04 is there, and once unlinked only K08.
 On the main device it does nothing: one small file read per request
 (devices.identity)."""
 
+from django.http import Http404
 from django.shortcuts import redirect, render
+
+from huismus.core import abilities
 
 from . import identity, outbox
 from . import state as device_state
-from .viewer_routes import OWN, READ, ROAD, ROAD_OWN, WHEN_UNLINKED, WHILE_LINKING, route_name
+from .viewer_routes import (
+    FIRST_START_WITHOUT_FILES,
+    NEEDS_FILES,
+    OWN,
+    READ,
+    ROAD,
+    ROAD_OWN,
+    WHEN_UNLINKED,
+    WHILE_LINKING,
+    route_name,
+)
 
 SAFE_METHODS = ("GET", "HEAD", "OPTIONS")
 RESTORE = "business:backups_restore"
@@ -29,15 +42,24 @@ class ViewerMiddleware:
         return self.get_response(request)
 
     def process_view(self, request, view_func, view_args, view_kwargs):
+        name = route_name(request.resolver_match)
+        if not abilities.makes_files():
+            # The app for iPhone and iPad (issue #74, step 6b).
+            if name in NEEDS_FILES:
+                raise Http404
+            if not identity.is_viewer():
+                return None if name in FIRST_START_WITHOUT_FILES else redirect("devices:pair")
         if not identity.is_viewer():
             return None
-        name = route_name(request.resolver_match)
         try:
             state = device_state.load()
         except device_state.DeviceStateError:
             # Unreadable: read nothing, change nothing (logged there).
             return None if name in WHILE_LINKING else refused(request, device_state.State())
         if state.unlinked:
+            if name == RESTORE and not abilities.makes_files():
+                # It would become a main device (step 6b, 7).
+                return redirect("devices:unlinked")
             if name == RESTORE and not outbox.may_empty():
                 # A backup back would lose what this device added and isn't
                 # in the cloud (product-owner agent 2026-12-02, 8): K08b first.

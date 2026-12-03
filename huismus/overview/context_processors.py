@@ -5,7 +5,7 @@ and whether the desktop app signed the window in without a password."""
 
 from django.conf import settings
 
-from huismus.core import auto_backups
+from huismus.core import abilities, auto_backups
 from huismus.core.appearance import theme_of
 from huismus.core.desktop import has_no_password
 from huismus.overview.feedback_views import QuickFeedbackForm, initial_email
@@ -110,6 +110,12 @@ def desktop(request):
         "desktop": settings.DESKTOP,
         "desktop_without_password": has_no_password(request.user),
     }
+
+
+def abilities(request):
+    """makes_files: this installation makes PDFs, e-invoices and the like
+    (huismus/core/abilities.py); off in the app for iPhone and iPad."""
+    return {"makes_files": abilities.makes_files()}
 
 
 def sample_data(request):
