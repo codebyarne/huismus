@@ -86,7 +86,9 @@ def _back_to_invoice(back_to, contact):
         )
         if device_identity.is_viewer():
             # Only a draft this viewer made (issue #74, step 5c).
-            documents = documents.filter(onderweg_id__isnull=False, status="draft")
+            from huismus.devices.road_documents import own_drafts
+
+            documents = documents.filter(pk__in=own_drafts().values("pk"))
         document = documents.first()
         if document is not None:
             document.contact = contact
