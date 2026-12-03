@@ -622,7 +622,6 @@ def test_a_mail_on_the_viewer_is_an_item_and_stays_after_a_copy(on_viewer):  # n
     road_documents.issue_on_the_road(invoice, pdf=lambda d: PDF)
 
     log = road_documents.mail_on_the_road(
-        invoice,
         lambda onderweg_id: send_document(
             invoice,
             to=["info@dezwaluw.example"],
@@ -858,3 +857,22 @@ def test_a_crash_after_writing_is_settled_before_the_next_number(on_viewer):  # 
     second = _draft()
     road_documents.issue_on_the_road(second, pdf=lambda d: PDF)
     assert second.number == f"B-{YEAR}-002"
+
+
+def test_own_ids_rely_on_autoincrement(data_dir):
+    """outbox.lift_ids() writes SQLite's counter: only there for a table
+    with AUTOINCREMENT."""
+    from django.db import connection
+
+    with connection.cursor() as cursor:
+        for table in outbox.OWN_ID_TABLES:
+            cursor.execute("SELECT sql FROM sqlite_master WHERE name = %s", [table])
+            assert "AUTOINCREMENT" in cursor.fetchone()[0]
+
+
+def test_a_mail_of_a_draft_is_not_found_on_a_viewer(client, quiet, on_viewer):  # noqa: F811
+    from tests.business.test_views import _login
+
+    _login(client)
+    _settings()
+    assert client.get(reverse("documents:mail", args=[_draft().pk])).status_code == 404

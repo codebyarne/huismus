@@ -187,7 +187,7 @@ def settle() -> None:
     if not folder().is_dir():
         return
     for path in sorted(folder().glob(f"*{PENDING}")):
-        name = items.parse_name(path.stem + ".age")
+        name = items.pending_name(path)
         committed = (
             name is not None
             and Document.objects.filter(onderweg_id=name.item_id).exclude(status="draft").exists()
@@ -245,9 +245,14 @@ def remember_sequence(sequence) -> None:
     counter still lower (step 5c, hard rule 3)."""
     if not isinstance(sequence, dict):
         return
-    known = [entry for entry in _read_json(folder() / SEQUENCES, []) if isinstance(entry, dict)]
-    known.append(sequence)
-    _write_json(folder() / SEQUENCES, known)
+    # Per sequence (kind and year) only the highest: the file stays small.
+    known = {}
+    for entry in _read_json(folder() / SEQUENCES, []) + [sequence]:
+        if isinstance(entry, dict) and type(entry.get("value")) is int:
+            key = (entry.get("kind"), entry.get("year"))
+            if entry["value"] > known.get(key, {}).get("value", 0):
+                known[key] = entry
+    _write_json(folder() / SEQUENCES, list(known.values()))
 
 
 def raise_sequences() -> None:
@@ -460,7 +465,7 @@ def restore_drafts() -> None:
     left, customer_gone = [], set(_read_json(folder() / CUSTOMER_GONE, []))
     for draft in _read_json(folder() / DRAFTS, []):
         try:
-            if _restore_draft(draft):
+            if _restore_draft_without_customer(draft):
                 customer_gone.add(draft["document"]["onderweg_id"])
         except Exception:
             logger.exception("Concept terugzetten mislukt")
@@ -469,8 +474,8 @@ def restore_drafts() -> None:
     _write_json(folder() / CUSTOMER_GONE, sorted(customer_gone))
 
 
-def _restore_draft(draft: dict) -> bool:
-    """One draft back. True when its customer is gone here."""
+def _restore_draft_without_customer(draft: dict) -> bool:
+    """One draft back. True when it had a customer who is gone here."""
     from huismus.contacts.models import Contact
     from huismus.documents.models import Document, DocumentLine
 
