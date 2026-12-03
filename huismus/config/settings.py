@@ -43,6 +43,10 @@ WINDOW_TOKEN = os.environ.get("HUISMUS_WINDOW_TOKEN", "")
 # updates it, so Huismus never looks for, downloads or installs a version
 # itself (huismus/core/updates.py). desktop/app.py sets it.
 STORE = DESKTOP and os.environ.get("HUISMUS_STORE", "false").lower() == "true"
+# The app for iPhone and iPad sets it: pyrage has no iOS version, so the age
+# format is written and read by huismus/core/age.py (issue #74, step 6a).
+# Docker and the desktop apps never set it and keep pyrage.
+HUISMUS_OWN_AGE = os.environ.get("HUISMUS_OWN_AGE", "false").lower() == "true"
 
 # Huismus's app at Dropbox (huismus-intern/cloud-registratie.md), for backups straight
 # to Dropbox (huismus/core/cloud_backups.py). An app key is no secret: an app that

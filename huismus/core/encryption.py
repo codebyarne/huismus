@@ -1,0 +1,96 @@
+# SPDX-FileCopyrightText: 2026 Huismus contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Encrypting in the age format: the one place that picks how.
+
+Desktop and Docker use pyrage. The app for iPhone and iPad has no pyrage
+(issue #74, step 6a) and sets HUISMUS_OWN_AGE, so Huismus uses
+huismus.core.age, which writes and reads the same files. It is a setting of
+the app on purpose, not what happens when pyrage fails to import: Docker or
+the desktop app never quietly falls back to the other code (product-owner
+agent, 2026-12-03, point E). Everything else in Huismus calls these
+functions and catches EncryptionError, whichever one runs.
+"""
+
+from django.conf import settings
+
+
+class EncryptionError(ValueError):
+    """The wrong code or key, not an age file, or damaged."""
+
+
+def _own() -> bool:
+    return getattr(settings, "HUISMUS_OWN_AGE", False)
+
+
+def encrypt_with_code(data: bytes, code: str) -> bytes:
+    if _own():
+        from . import age
+
+        return age.encrypt_with_passphrase(data, code)
+    from pyrage import passphrase
+
+    return passphrase.encrypt(data, code)
+
+
+def decrypt_with_code(data: bytes, code: str) -> bytes:
+    """Callers check the work factor first (core.cloud_backups)."""
+    if _own():
+        from . import age
+
+        try:
+            return age.decrypt_with_passphrase(data, code)
+        except age.AgeError as error:
+            raise EncryptionError(str(error)) from error
+    import pyrage
+    from pyrage import passphrase
+
+    try:
+        return passphrase.decrypt(data, code)
+    except pyrage.DecryptError as error:
+        raise EncryptionError(str(error)) from error
+
+
+def new_identity() -> str:
+    if _own():
+        from . import age
+
+        return age.generate_identity()
+    from pyrage import x25519
+
+    return str(x25519.Identity.generate())
+
+
+def encrypt_for(identity: str, data: bytes) -> bytes:
+    """Encrypted to the public half of `identity`."""
+    if _own():
+        from . import age
+
+        try:
+            return age.encrypt_to(data, [age.to_recipient(identity)])
+        except age.AgeError as error:
+            raise EncryptionError(str(error)) from error
+    import pyrage
+    from pyrage import x25519
+
+    try:
+        recipient = x25519.Identity.from_str(identity).to_public()
+    except ValueError as error:
+        raise EncryptionError(str(error)) from error
+    return pyrage.encrypt(data, [recipient])
+
+
+def decrypt_with(identity: str, data: bytes) -> bytes:
+    if _own():
+        from . import age
+
+        try:
+            return age.decrypt_with(data, [identity])
+        except age.AgeError as error:
+            raise EncryptionError(str(error)) from error
+    import pyrage
+    from pyrage import x25519
+
+    try:
+        return pyrage.decrypt(data, [x25519.Identity.from_str(identity)])
+    except (pyrage.DecryptError, ValueError) as error:
+        raise EncryptionError(str(error)) from error
