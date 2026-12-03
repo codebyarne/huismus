@@ -60,9 +60,9 @@ class ViewerMiddleware:
 def own_draft(pk) -> bool:
     """A draft this viewer made (issue #74, step 5c): the only document it
     changes."""
-    from huismus.documents.models import Document
+    from .road_documents import own_drafts
 
-    return Document.objects.filter(pk=pk, onderweg_id__isnull=False, status="draft").exists()
+    return own_drafts().filter(pk=pk).exists()
 
 
 def refused(request, state):

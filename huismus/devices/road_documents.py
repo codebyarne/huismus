@@ -69,9 +69,28 @@ class Wait(Exception):
 # -- On a viewer -----------------------------------------------------------------------
 
 
+def own_drafts():
+    """The drafts this viewer made itself: never one with a number, nor one
+    reopened. A document of the road the main device took over and reopened
+    ("Toch bewerken") comes back in a copy as a draft with its onderweg_id,
+    but it is the main device's (review of step 5c)."""
+    return Document.objects.filter(
+        onderweg_id__isnull=False, status="draft", number="", reopened_at__isnull=True
+    )
+
+
+def is_own_draft(document) -> bool:
+    return (
+        document.onderweg_id is not None
+        and document.status == "draft"
+        and not document.number
+        and document.reopened_at is None
+    )
+
+
 def is_of_the_road(document) -> bool:
-    """A document made on this viewer, and not taken over yet."""
-    return document.onderweg_id is not None and identity.is_viewer()
+    """A draft made on this viewer, to issue or send here."""
+    return identity.is_viewer() and is_own_draft(document)
 
 
 def why_not(document, contact=None) -> str | None:
@@ -125,7 +144,7 @@ def editor_context(document, contact) -> dict:
 
     if not identity.is_viewer():
         return {"read_only": False, "on_the_road": False}
-    own = document.pk is None or (document.onderweg_id is not None and document.status == "draft")
+    own = document.pk is None or is_own_draft(document)
     if not own:
         return {"read_only": True, "on_the_road": False}
     try:
@@ -166,10 +185,13 @@ def send_on_the_road(document, *, pdf=_render) -> Document:
 def _on_the_road(document, act, pdf) -> Document:
     from . import outbox, sync
 
-    if not is_of_the_road(document) or document.status != "draft":
+    if not is_of_the_road(document):
         raise RoadError(_("Uitgeven doe je op je hoofdapparaat."))
     if why_not(document):
         raise RoadError(why_not_sentence(document))
+    # One cut off before: its item goes or counts first (outbox.settle).
+    outbox.settle()
+    outbox.raise_sequences()
     written = None
     try:
         with transaction.atomic():
@@ -183,15 +205,17 @@ def _on_the_road(document, act, pdf) -> Document:
                 kind="original_pdf",
                 sha256=hashlib.sha256(content).hexdigest(),
             )
-            sequence = _sequence(document)
-            # Before the number is committed: from here on it is used, also
-            # when a copy comes in without it (outbox.raise_sequences).
-            outbox.remember_sequence(sequence)
-            written = outbox.add_document(document, (name, content), sequence)
+            # Pending until the number is committed: never sent, never
+            # counted before (hard rule 3: no gap, never twice).
+            written = outbox.add_document(document, (name, content), _sequence(document))
     except Exception:
         if written is not None:
             written.unlink(missing_ok=True)
         raise
+    # Committed: the item may go, and the series counts it (also when a
+    # copy comes in without it). Cut off right here, outbox.settle() does
+    # this the next time.
+    outbox.finalize(written)
     return document
 
 

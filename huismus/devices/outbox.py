@@ -153,26 +153,61 @@ def add_trip(trip) -> dict:
     return _add(trip, lambda **where: items.trip_item(trip, **where))
 
 
-def _write_with_id(item_id: str, build) -> Path:
+# An invoice or quote's item while its number isn't committed yet: never
+# listed, sent or counted (finalize, settle).
+PENDING = ".wacht"
+
+
+def _write_with_id(item_id: str, build, *, pending: bool = False) -> Path:
     """As _add(), for what has its id already (it can't be saved again)."""
     with _lock:
         seq = _next_seq()
         item = build(letter=identity.this_device_letter(), seq=seq, item_id=item_id)
         folder().mkdir(exist_ok=True)
         path = _item_path(seq, item_id)
+        if pending:
+            path = path.with_suffix(PENDING)
         write_owner_only(path, items.encode(item).decode())
     return path
+
+
+def finalize(path: Path) -> None:
+    """The number of a pending item is committed: its series counts it,
+    then the item may go."""
+    item = items.decode(path.read_bytes())
+    remember_sequence(items.body(item).get("sequence"))
+    path.rename(path.with_suffix(".json"))
+
+
+def settle() -> None:
+    """A pending item left by a request cut off: kept when its document was
+    issued or sent (the commit happened), else removed (it never was)."""
+    from huismus.documents.models import Document
+
+    if not folder().is_dir():
+        return
+    for path in sorted(folder().glob(f"*{PENDING}")):
+        name = items.parse_name(path.stem + ".age")
+        committed = (
+            name is not None
+            and Document.objects.filter(onderweg_id=name.item_id).exclude(status="draft").exists()
+        )
+        if committed:
+            finalize(path)
+        else:
+            path.unlink(missing_ok=True)
 
 
 def add_document(document, pdf: tuple[str, bytes], sequence: dict) -> Path:
     """An invoice just issued, or a quote just sent, on this viewer (step
     5c): its item has the draft's own id (Document.onderweg_id), which the
     lists already show. Inside the issuing transaction
-    (road_documents._on_the_road): returns the file, so a rollback can
-    take it away again."""
+    (road_documents._on_the_road), so pending until finalize(): returns the
+    file, so a rollback can take it away again."""
     path = _write_with_id(
         str(document.onderweg_id),
         lambda **where: items.document_item(document, pdf=pdf, sequence=sequence, **where),
+        pending=True,
     )
     known = _read_json(folder() / IDS, {})
     known[str(document.onderweg_id)] = document.pk
@@ -204,10 +239,12 @@ OWN_IDS = 1_000_000_000
 OWN_ID_TABLES = ("documents_document", "documents_documentline")
 
 
-def remember_sequence(sequence: dict) -> None:
+def remember_sequence(sequence) -> None:
     """How far this device's series is, kept outside the database: a copy
     may come in before the main device took the number over, with the
     counter still lower (step 5c, hard rule 3)."""
+    if not isinstance(sequence, dict):
+        return
     known = [entry for entry in _read_json(folder() / SEQUENCES, []) if isinstance(entry, dict)]
     known.append(sequence)
     _write_json(folder() / SEQUENCES, known)
@@ -243,6 +280,7 @@ def upload(store, key: str, letter: str) -> int:
     """Every item not yet in the store, in order, and the ones taken over
     out of it. CloudError when the store can't be reached: the rest waits
     for the next time. Returns how many went up."""
+    settle()
     gone_file = folder() / "weg.json"
     for path in _read_json(gone_file, []):
         store.remove(path)
@@ -266,15 +304,13 @@ def upload(store, key: str, letter: str) -> int:
 def states() -> dict[str, str]:
     """Item id -> its state, for the lists (O04, O05); a draft made here
     "Alleen op dit apparaat" by its own id."""
-    from huismus.documents.models import Document
 
     from .models import RoadItem
+    from .road_documents import own_drafts
 
     found = {
         str(onderweg_id): ONLY_HERE
-        for onderweg_id in Document.objects.filter(
-            onderweg_id__isnull=False, status="draft"
-        ).values_list("onderweg_id", flat=True)
+        for onderweg_id in own_drafts().values_list("onderweg_id", flat=True)
     }
     found.update(
         {entry["id"]: (NOT_ON_MAIN if entry["in_cloud"] else NOT_IN_CLOUD) for entry in entries()}
@@ -390,16 +426,14 @@ def keep_drafts() -> None:
     every draft made here, with its lines, its customer and its id. They
     are this device's only ("Alleen op dit apparaat"): never in the cloud,
     a copy or a backup. A draft that couldn't be put back last time stays."""
-    from huismus.documents.models import Document
-
     from .items import customer_ref
+    from .road_documents import own_drafts
 
     if not identity.is_viewer():
         return
     drafts = []
-    for document in Document.objects.filter(
-        onderweg_id__isnull=False, status="draft"
-    ).select_related("contact"):
+    settle()
+    for document in own_drafts().select_related("contact"):
         drafts.append(
             {
                 "pk": document.pk,
@@ -485,9 +519,9 @@ def customer_gone(document) -> bool:
 
 def drafts_here() -> int:
     """How many drafts are on this device only (K08, K10)."""
-    from huismus.documents.models import Document
+    from .road_documents import own_drafts
 
-    return Document.objects.filter(onderweg_id__isnull=False, status="draft").count()
+    return own_drafts().count()
 
 
 def lift_ids() -> None:

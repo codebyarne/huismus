@@ -786,3 +786,75 @@ def test_niet_overgenomen_says_what_an_invoice_and_a_mail_are(client, main):
     assert f"Factuur B-{YEAR}-003 · Café De Zwaluw · €\xa0484,00" in page
     assert f"Mail factuur B-{YEAR}-003 aan info@dezwaluw.example" in page
     assert "Meld het met de knop Feedback." in page
+
+
+def test_a_reopened_document_of_the_main_device_is_not_a_draft_of_this_viewer(
+    client,
+    on_viewer,  # noqa: F811
+    quiet,
+):
+    """Taken over, then "Toch bewerken" on the main device: in the next copy it
+    is a draft with a number and an onderweg_id. Still the main device's."""
+    from django.utils import timezone
+
+    from huismus.devices.middleware import own_draft
+    from tests.business.test_views import _login
+
+    _login(client)
+    _settings()
+    reopened = _draft()
+    Document.objects.filter(pk=reopened.pk).update(
+        number=f"B-{YEAR}-001", reopened_at=timezone.now()
+    )
+    reopened.refresh_from_db()
+
+    assert not own_draft(reopened.pk)
+    assert str(reopened.onderweg_id) not in outbox.states()
+    assert outbox.drafts_here() == 0
+    with pytest.raises(road_documents.RoadError):
+        road_documents.issue_on_the_road(reopened, pdf=lambda d: PDF)
+    page = client.get(reverse("documents:edit", args=[reopened.pk])).content.decode()
+    assert "Wijzigen doe je op je hoofdapparaat" in page
+
+
+def test_an_item_that_could_not_be_written_leaves_no_gap(on_viewer, monkeypatch):  # noqa: F811
+    _settings()
+
+    def broken(*args, **kwargs):
+        raise OSError("schijf vol")
+
+    monkeypatch.setattr(outbox, "write_owner_only", broken)
+    with pytest.raises(OSError):
+        road_documents.issue_on_the_road(_draft(), pdf=lambda d: PDF)
+    monkeypatch.undo()
+
+    outbox.raise_sequences()
+    second = _draft()
+    road_documents.issue_on_the_road(second, pdf=lambda d: PDF)
+    assert second.number == f"B-{YEAR}-001"
+
+
+def test_a_crash_after_writing_is_settled_before_the_next_number(on_viewer):  # noqa: F811
+    """Cut off between writing the item and committing the number: the item
+    goes, the number is given again. Cut off after the commit: the item
+    stays and counts."""
+    _settings()
+    first = _draft()
+    road_documents.issue_on_the_road(first, pdf=lambda d: PDF)
+    # As if the last step after the commit never ran: back to "pending".
+    entry = outbox.entries()[0]
+    entry["path"].rename(entry["path"].with_suffix(outbox.PENDING))
+    (outbox.folder() / outbox.SEQUENCES).unlink()
+    # And an item of a number that was never committed.
+    ghost = outbox.folder() / f"000099-{uuid.uuid4()}{outbox.PENDING}"
+    ghost.write_text(entry["path"].with_suffix(outbox.PENDING).read_text())
+
+    outbox.settle()
+
+    assert [e["id"] for e in outbox.entries()] == [str(first.onderweg_id)]
+    assert not ghost.exists()
+    NumberSequence.objects.filter(series="B").update(last_value=0)  # a copy that lags
+    outbox.raise_sequences()
+    second = _draft()
+    road_documents.issue_on_the_road(second, pdf=lambda d: PDF)
+    assert second.number == f"B-{YEAR}-002"
