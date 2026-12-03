@@ -264,9 +264,9 @@ def test_pdf_keeps_the_snapshot_logo_when_the_logo_is_replaced_later():
 
     settings.logo.save("logo.png", SimpleUploadedFile("logo.png", buffer.getvalue()), save=True)
 
-    from huismus.documents.pdf import _logo
+    from huismus.documents.pdf import logo_of
 
-    assert _logo(invoice)["logo_base64"] == original
+    assert logo_of(invoice)["logo_base64"] == original
 
 
 def test_a_fixed_price_line_has_no_quantity_and_counts_once():

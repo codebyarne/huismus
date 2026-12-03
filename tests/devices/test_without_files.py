@@ -411,7 +411,7 @@ def test_a_request_with_a_wrong_address_waits(main, mail_set_up):  # noqa: F811
 
 def test_a_request_is_taken_in_before_it_is_sent_never_twice(main, mail_set_up, monkeypatch):  # noqa: F811
     """Review: a round cut off while mailing never mails it again."""
-    from huismus.devices import road_documents as road
+    from huismus.documents import mailing
 
     document = Document.objects.create(
         kind="invoice", status="issued", number="2026-014", contact=main
@@ -421,11 +421,11 @@ def test_a_request_is_taken_in_before_it_is_sent_never_twice(main, mail_set_up, 
     def cut_off(*args, **kwargs):
         raise RuntimeError("stroom weg")
 
-    monkeypatch.setattr(road, "send_mail_request", cut_off)
-    with pytest.raises(RuntimeError):
-        intake.take_in(request)
+    monkeypatch.setattr(mailing, "send_document", cut_off)
+    intake.take_in(request)  # logged, not raised
 
     assert RoadItem.objects.filter(item_id=request["id"]).exists()
+    assert not EmailLog.objects.exists()
     assert intake.take_in(request) is None
 
 

@@ -21,7 +21,7 @@ from huismus.core import abilities
 from huismus.core.query_params import LIST_PAGE_SIZE, int_param, shown_rows
 from huismus.core.sorting import chosen_sort, sort_headers, sorted_rows
 from huismus.core.templatetags.money import euros
-from huismus.devices import copy_pdfs, road_documents
+from huismus.devices import copy_pdfs, outbox, road_documents
 from huismus.devices import identity as device_identity
 from huismus.devices.series import ALL_SERIES, other_devices_sentence, series_filter
 from huismus.reports import filing
@@ -825,7 +825,9 @@ def document_pdf_page(request, pk, kind="invoice"):
         # the PDF from the copy; nothing to choose between.
         if not has_original and copy_pdfs.find(document) is None:
             raise Http404
-        has_original, version = False, ORIGINAL if has_original else REGENERATED
+        version = ORIGINAL if has_original else REGENERATED
+        # No tabs to switch between: the page shows the one PDF there is.
+        has_original = False
     elif not has_original:
         version = REGENERATED
     elif version not in (ORIGINAL, REGENERATED):
@@ -901,12 +903,6 @@ def document_reminder(request, pk):
     return _mail_page(request, document, reminder=True)
 
 
-def outbox_has_request(document) -> bool:
-    from huismus.devices import outbox
-
-    return outbox.mail_asked(document)
-
-
 def _mail_page(request, document, *, reminder):
     business = Settings.load()
     # The e-invoice (#169): a tick when there is one, else the sentence why
@@ -932,9 +928,9 @@ def _mail_page(request, document, *, reminder):
             # The app for iPhone and iPad makes no PDF: its main device
             # mails it, also when this device is offline now (issue #74,
             # step 6b; design P03, P04).
-            if not outbox_has_request(document):
+            if not outbox.mail_asked(document):
                 # Versturen twice (a double tap, Back): still one mail.
-                road_documents.ask_to_mail(document, form.cleaned_data)
+                outbox.add_mail_request(document, form.cleaned_data)
             _send_in_background()
             messages.success(
                 request, _("Je hoofdapparaat mailt hem zodra hij de pdf heeft gemaakt.")

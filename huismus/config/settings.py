@@ -126,7 +126,7 @@ TEMPLATES = [
                 "huismus.overview.context_processors.navigation",
                 "huismus.overview.context_processors.parts",
                 "huismus.overview.context_processors.desktop",
-                "huismus.overview.context_processors.abilities",
+                "huismus.overview.context_processors.makes_files",
                 "huismus.overview.context_processors.sample_data",
                 "huismus.devices.context_processors.devices",
                 "huismus.overview.context_processors.theme",

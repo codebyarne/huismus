@@ -26,7 +26,6 @@ import logging
 import uuid
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
-from pathlib import Path
 
 from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
@@ -187,15 +186,6 @@ def without_files_state(document) -> dict | None:
         "mail_asked": outbox.mail_asked(document),
         "mail_failed": last if last is not None and not last.succeeded else None,
     }
-
-
-def ask_to_mail(document, cleaned: dict) -> Path:
-    """Mailen on a viewer that makes no files (step 6b): an item that asks
-    the main device to mail it, with the form as it was filled in. The
-    main device makes the PDF (and the e-invoice) and mails."""
-    from . import outbox
-
-    return outbox.add_mail_request(document, cleaned)
 
 
 def _render(document) -> bytes:
@@ -503,7 +493,7 @@ def _make_mail(item: dict) -> EmailLog:
 def mail_request(item: dict):
     """A viewer that makes no files asked for a mail (step 6b): what to
     mail, as send(): Wait or road_forms.Defer before anything is sent.
-    intake takes the item in first and sends after (send_mail_request): at
+    intake takes the item in first and sends after (send_document): at
     most one mail per item, also when two rounds read it at once."""
     from huismus.documents.mailing import MAILABLE_STATUSES
 
@@ -529,15 +519,6 @@ def mail_request(item: dict):
         e_invoice=fields.get("e_invoice") is True,
         onderweg_id=uuid.UUID(item["id"]),
     )
-
-
-def send_mail_request(document, mailing: dict) -> EmailLog:
-    """Mails it as from this device's own form (documents.mailing.
-    send_document: the PDF from the snapshots, the e-invoice when asked),
-    logged with the item's id, gelukt or not."""
-    from huismus.documents.mailing import send_document
-
-    return send_document(document, **mailing)
 
 
 def _document(ref: dict, name: str) -> Document:
