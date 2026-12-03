@@ -11,6 +11,8 @@ agent, 2026-12-03, point E). Everything else in Huismus calls these
 functions and catches EncryptionError, whichever one runs.
 """
 
+import re
+
 from django.conf import settings
 
 # The highest scrypt work factor (log2 N) Huismus opens. pyrage picks one
@@ -19,6 +21,7 @@ from django.conf import settings
 # gigabytes, and anyone who can write to the cloud folder could put one
 # there (issue #74). core.cloud_backups checks it before any work.
 MAX_WORK_FACTOR = 20
+_SCRYPT_STANZA = re.compile(rb"^-> scrypt \S+ (\d+)$", re.M)
 
 
 class EncryptionError(ValueError):
@@ -26,6 +29,9 @@ class EncryptionError(ValueError):
 
 
 def _own() -> bool:
+    # Each function below imports pyrage or age itself, not this module at
+    # the top: pyrage isn't there on iOS, and cryptography (for age) isn't in
+    # Docker or the desktop apps.
     return getattr(settings, "HUISMUS_OWN_AGE", False)
 
 
@@ -39,8 +45,16 @@ def encrypt_with_code(data: bytes, code: str) -> bytes:
     return passphrase.encrypt(data, code)
 
 
+def asks_too_much_work(data: bytes) -> bool:
+    """An age file whose scrypt asks more than MAX_WORK_FACTOR. Only the
+    header is read, before any work is done."""
+    header = data[: data.find(b"\n---") if b"\n---" in data[:4096] else 4096]
+    return any(int(m[1]) > MAX_WORK_FACTOR for m in _SCRYPT_STANZA.finditer(header))
+
+
 def decrypt_with_code(data: bytes, code: str) -> bytes:
-    """Callers check the work factor first (core.cloud_backups)."""
+    if asks_too_much_work(data):
+        raise EncryptionError("asks too much work to open")
     if _own():
         from . import age
 

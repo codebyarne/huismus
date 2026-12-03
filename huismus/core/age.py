@@ -261,9 +261,12 @@ def _open(file_key: bytes, header: bytes, mac: bytes, payload: bytes) -> bytes:
         chunk = sealed[position : position + CHUNK + TAG]
         position += len(chunk)
         last = position >= len(sealed)
-        if len(chunk) < TAG or (last and index > 0 and len(chunk) == TAG):
-            # Only an empty file has an empty last chunk.
-            raise AgeError("damaged payload")
+        if len(chunk) < TAG:
+            raise AgeError("chunk shorter than its tag")
+        if last and index > 0 and len(chunk) == TAG:
+            # Only an empty file ends in an empty chunk; any other file
+            # whose last chunk is empty was cut and patched.
+            raise AgeError("empty last chunk")
         try:
             out += aead.decrypt(_chunk_nonce(index, last), chunk, None)
         except InvalidTag as error:
@@ -321,11 +324,12 @@ _CHARSET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l"
 
 
 def _polymod(values) -> int:
+    """The BIP 173 checksum; the five numbers are the standard's."""
     generator = (0x3B6A57B2, 0x26508E6D, 0x1EA119FA, 0x3D4233DD, 0x2A1462B3)
     check = 1
     for value in values:
         top = check >> 25
-        check = (check & 0x1FFFFFF) << 5 ^ value
+        check = ((check & 0x1FFFFFF) << 5) ^ value
         for i in range(5):
             check ^= generator[i] if (top >> i) & 1 else 0
     return check
@@ -336,6 +340,8 @@ def _expand(hrp: str) -> list[int]:
 
 
 def _convert(data, source: int, target: int, pad: bool) -> list[int]:
+    """Regroups bits: bytes into 5-bit letters (pad) and back (not pad),
+    as BIP 173's convertbits."""
     accumulator = bits = 0
     out = []
     for value in data:
@@ -344,10 +350,17 @@ def _convert(data, source: int, target: int, pad: bool) -> list[int]:
         while bits >= target:
             bits -= target
             out.append((accumulator >> bits) & ((1 << target) - 1))
-    if pad and bits:
-        out.append((accumulator << (target - bits)) & ((1 << target) - 1))
-    elif not pad and (bits >= source or (accumulator << (target - bits)) & ((1 << target) - 1)):
-        raise AgeError("damaged key")
+    left_over = (accumulator << (target - bits)) & ((1 << target) - 1)
+    if pad:
+        if bits:
+            out.append(left_over)
+        return out
+    # Back to bytes: what is left must be the padding the writer added,
+    # fewer bits than one letter, and all zero.
+    if bits >= source:
+        raise AgeError("damaged key: too many letters")
+    if left_over:
+        raise AgeError("damaged key: padding not zero")
     return out
 
 
