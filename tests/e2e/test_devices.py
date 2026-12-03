@@ -153,14 +153,16 @@ def test_a_viewer_only_reads(history, as_viewer):
             "Bewerken, een creditnota of een betaling doe je op je hoofdapparaat, Huismus thuis."
         )
     ).to_be_visible()
-    for name in ("Creditnota maken…", "Toch bewerken…", "Betaling registreren", "Mailen"):
+    for name in ("Creditnota maken…", "Toch bewerken…", "Betaling registreren"):
         expect(page.get_by_role("button", name=name)).to_have_count(0)
         expect(page.get_by_role("link", name=name)).to_have_count(0)
+    # Mailen goes to the main device as an item (step 5c).
+    expect(page.get_by_role("link", name="Mailen")).to_be_visible()
     expect(page.locator(".sidebar").get_by_role("link", name="Importeren")).to_have_count(0)
 
     # Typed in by hand: the server says where to do it (a 403, on purpose).
     page.tolerate.append("status of 403")
-    page.goto(page.base + "/facturen/nieuw/")
+    page.goto(page.base + f"/facturen/{invoice.pk}/creditnota/")
     expect(page.get_by_role("heading", name="Dit doe je op je hoofdapparaat")).to_be_visible()
 
     page.goto(page.base + "/instellingen/")
