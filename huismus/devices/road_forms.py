@@ -37,6 +37,9 @@ LINK = {
     items.CONTACT: "contact",
     items.HOURS: "time_entry",
     items.TRIP: "trip",
+    items.INVOICE: "document",
+    items.QUOTE: "document",
+    items.MAIL: "email",
 }
 
 
@@ -56,18 +59,18 @@ def customer_of_the_road(ref: dict) -> Contact | None:
     """The customer an item of the road names by his item's id, once he is
     in; None for a ref without a readable id (never "any customer without
     an id")."""
-    item_id = _uuid(ref.get("item"))
+    item_id = uuid_or_none(ref.get("item"))
     if item_id is None:
         return None
     return Contact.objects.filter(onderweg_id=item_id).first()
 
 
-def _customer(ref: dict) -> tuple[Contact | None, tuple[str, str] | None]:
+def customer(ref: dict) -> tuple[Contact | None, tuple[str, str] | None]:
     """(the customer, None) or (None, (reason, his name)). Defer when his
     item isn't in yet."""
     name = str(ref.get("name", ""))[:200]
     if "item" in ref:
-        item_id = _uuid(ref["item"])
+        item_id = uuid_or_none(ref["item"])
         if item_id is None:
             return None, (CUSTOMER_GONE, name)
         found = customer_of_the_road(ref)
@@ -79,18 +82,18 @@ def _customer(ref: dict) -> tuple[Contact | None, tuple[str, str] | None]:
         if row.state == RoadItem.WAITING:
             return None, (CUSTOMER_WAITING, name)
         return None, (CUSTOMER_GONE, name)  # taken over, then deleted here
-    found = Contact.objects.filter(pk=_int(ref.get("id"))).first()
+    found = Contact.objects.filter(pk=int_or_none(ref.get("id"))).first()
     return (found, None) if found is not None else (None, (CUSTOMER_GONE, name))
 
 
-def _uuid(value) -> uuid.UUID | None:
+def uuid_or_none(value) -> uuid.UUID | None:
     try:
         return uuid.UUID(str(value))
     except ValueError:
         return None
 
 
-def _int(value) -> int | None:
+def int_or_none(value) -> int | None:
     try:
         return int(value)
     except (TypeError, ValueError):
@@ -112,18 +115,18 @@ def form_data(item: dict) -> Prepared:
         names = ("date", "origin", "destination", "purpose", "distance_km")
         return Prepared({name: _text(fields, name) for name in names})
     ref = fields.get("customer") if isinstance(fields.get("customer"), dict) else {}
-    customer, wait = _customer(ref)
+    found, wait = customer(ref)
     rate = fields.get("rate_cents")
     data = {
         "date": _text(fields, "date"),
-        "contact": str(customer.pk) if customer else "",
+        "contact": str(found.pk) if found else "",
         "description": _text(fields, "description"),
         "hours": _text(fields, "hours"),
         # Always an int from Huismus; anything else goes to the form as
         # typed, which refuses it, so the hours wait instead of the round failing.
         "rate_cents": "" if rate is None else euros(rate) if type(rate) is int else str(rate),
     }
-    return Prepared(data, customer, wait)
+    return Prepared(data, found, wait)
 
 
 def bound_form(kind: str, data, customer: Contact | None = None):
@@ -146,10 +149,11 @@ def save(form, item_id: str):
 def known(item_id: str) -> bool:
     """Taken in before, also when only what it became is left (a backup
     from before its RoadItem)."""
+    from huismus.documents.models import Document, EmailLog
     from huismus.expenses.models import Expense
     from huismus.mileage.models import Trip
 
     return any(
         model.objects.filter(onderweg_id=item_id).exists()
-        for model in (Expense, Contact, TimeEntry, Trip)
+        for model in (Expense, Contact, TimeEntry, Trip, Document, EmailLog)
     )

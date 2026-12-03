@@ -22,6 +22,8 @@ restore (core.maintenance) on the main device; a viewer closes it itself to
 put a copy in place.
 """
 
+import contextlib
+import contextvars
 import hashlib
 import json
 import logging
@@ -391,11 +393,24 @@ def _t(text):
     return gettext(text)
 
 
+_issuing_on_the_road = contextvars.ContextVar("issuing_on_the_road", default=False)
+
+
 def viewer_may_issue() -> bool:
-    """A viewer issues from step 5c of issue #74 on (quotes and invoices on
-    the road); never before. The tests of the series per device (step 3)
-    issue as a viewer through this."""
-    return False
+    """A viewer gives a number only while it issues or sends a draft of its
+    own on the road (issue #74, step 5c; devices.road_documents): never
+    through issue() alone, a command or the AI connection. The tests of the
+    series per device (step 3) issue as a viewer through this."""
+    return _issuing_on_the_road.get()
+
+
+@contextlib.contextmanager
+def issuing_on_the_road():
+    token = _issuing_on_the_road.set(True)
+    try:
+        yield
+    finally:
+        _issuing_on_the_road.reset(token)
 
 
 def stopped() -> bool:

@@ -232,6 +232,11 @@ class Document(TimestampedModel):
     # section 7); blank for anything created by hand in this UI.
     source = models.CharField(_("bron"), max_length=50, blank=True)
     external_id = models.CharField(_("extern ID"), max_length=100, blank=True)
+    # The id of the item it came from on a viewer (issue #74, step 5c), or
+    # of a draft made there: as Expense.onderweg_id. Empty for everything
+    # else. Unique by a constraint, not unique=True: SQLite can only add a
+    # plain column, and rebuilding this table would drop its triggers.
+    onderweg_id = models.UUIDField(_("id van onderweg"), null=True, blank=True, editable=False)
 
     objects = DocumentQuerySet.as_manager()
 
@@ -249,7 +254,12 @@ class Document(TimestampedModel):
                 fields=["source", "external_id"],
                 condition=~Q(source="") & ~Q(external_id=""),
                 name="documents_unique_source_external_id",
-            )
+            ),
+            models.UniqueConstraint(
+                fields=["onderweg_id"],
+                condition=Q(onderweg_id__isnull=False),
+                name="documents_unique_onderweg_id",
+            ),
         ]
 
     def __str__(self):
@@ -563,11 +573,21 @@ class EmailLog(TimestampedModel):
     e_invoice_sha256 = models.CharField(
         _("sha256 van de e-factuur"), max_length=64, blank=True, default=""
     )
+    # Mailed on a viewer (issue #74, step 5c): the id of its item, as
+    # Document.onderweg_id. Empty for a mail sent here.
+    onderweg_id = models.UUIDField(_("id van onderweg"), null=True, blank=True, editable=False)
 
     class Meta:
         verbose_name = _("verstuurde e-mail")
         verbose_name_plural = _("verstuurde e-mails")
         ordering = ["sent_at", "pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["onderweg_id"],
+                condition=Q(onderweg_id__isnull=False),
+                name="documents_unique_emaillog_onderweg_id",
+            ),
+        ]
 
     def __str__(self):
         return f"{self.subject} → {self.to}"

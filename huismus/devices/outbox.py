@@ -151,6 +151,57 @@ def add_trip(trip) -> dict:
     return _add(trip, lambda **where: items.trip_item(trip, **where))
 
 
+def _write_with_id(item_id: str, build) -> Path:
+    """As _add(), for what has its id already (it can't be saved again)."""
+    with _lock:
+        seq = _next_seq()
+        item = build(letter=identity.this_device_letter(), seq=seq, item_id=item_id)
+        folder().mkdir(exist_ok=True)
+        path = _item_path(seq, item_id)
+        write_owner_only(path, items.encode(item).decode())
+    return path
+
+
+def add_document(document, pdf: tuple[str, bytes], sequence: dict) -> Path:
+    """An invoice just issued, or a quote just sent, on this viewer (step
+    5c): its item has the draft's own id (Document.onderweg_id), which the
+    lists already show. Inside the issuing transaction
+    (road_documents._on_the_road): returns the file, so a rollback can
+    take it away again."""
+    return _write_with_id(
+        str(document.onderweg_id),
+        lambda **where: items.document_item(document, pdf=pdf, sequence=sequence, **where),
+    )
+
+
+def add_mail(log) -> Path:
+    """A mail just sent (or tried) on this viewer, saved with its id
+    (EmailLog.onderweg_id: it never changes after): an item for the main
+    device's administration."""
+    return _write_with_id(str(log.onderweg_id), lambda **where: items.mail_item(log, **where))
+
+
+SEQUENCES = "reeks.json"
+
+
+def remember_sequence(sequence: dict) -> None:
+    """How far this device's series is, kept outside the database: a copy
+    may come in before the main device took the number over, with the
+    counter still lower (step 5c, hard rule 3)."""
+    known = [entry for entry in _read_json(folder() / SEQUENCES, []) if isinstance(entry, dict)]
+    known.append(sequence)
+    _write_json(folder() / SEQUENCES, known)
+
+
+def raise_sequences() -> None:
+    """After a copy: this device's series at least as far as it ever was."""
+    from .road_documents import raise_sequence
+
+    series = identity.this_series()
+    for sequence in _read_json(folder() / SEQUENCES, []):
+        raise_sequence(series, sequence)
+
+
 def add_and_send(made, add) -> bool:
     """After Opslaan on a viewer: add(made) makes the item, which is sent at
     once in the background. Returns whether this device is offline, so the
