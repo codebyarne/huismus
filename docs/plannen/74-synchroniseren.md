@@ -713,3 +713,53 @@ ziet hij er ongeveer uit. De pdf maakt je hoofdapparaat, Huismus thuis."). Aanpa
   de feedback noemt, Apples vraag over versleuteling, wie de app ziet) en een openbare
   TestFlight-link. TestFlight alleen voor de eigenaar mag zonder vraag. Sleutels als secret
   in GitHub, nooit in de chat.
+
+## 6e: beginnen op je telefoon (eigenaar, 2026-12-03)
+
+Besluit van de eigenaar (`huismus-intern/besluiten.md`, 2026-12-03): eerst #74 af, en de app
+wordt de eerste kennismaking. Je downloadt de app en begint meteen; je computer voeg je later
+toe als hoofdapparaat. Dit vervangt uit het besluit over stap 6 dat K00 in de app alleen
+koppelen toont. Volgorde: 6b, 6c, **6e**, dan 6d (de App Store pas als je op je telefoon
+kunt beginnen; TestFlight alleen voor de eigenaar mag eerder).
+
+### Wat de gebruiker merkt
+
+1. **Downloaden en welkom.** K00 vraagt of je Huismus al op een computer hebt. "Ja" is het
+   koppelen van 6c. "Nog niet" start de welkomstvragen op de telefoon (bedrijfsnaam, KOR of
+   btw, wat je bijhoudt).
+2. **Alvast werken, zonder hoofdapparaat.** Een uitgave met bonnetje, een klant, uren, een
+   rit, en een factuur of offerte als concept. Een concept heeft nog geen pdf en kun je niet
+   uitgeven of versturen: "Uitgeven kan zodra je computer je hoofdapparaat is." Alles blijft
+   in het uitbakje van de telefoon, zoals onderweg toevoegen (stap 5).
+3. **"Zet Huismus op je computer".** De app stuurt je een link via het deelvenster van iOS
+   (mail, bericht, AirDrop). Op de computer kies je bij de eerste start "Ik ben op mijn
+   telefoon begonnen": je koppelt de telefoon, je antwoorden staan in de welkomstvragen al
+   ingevuld, en je maakt de rest daar af (logo, rekening, import).
+4. **Daarna** is de telefoon een gewone meekijker. Wat in het uitbakje stond, neemt de
+   computer over; een concept van de telefoon geef je uit op de telefoon (reeks van de
+   telefoon, pdf van het hoofdapparaat, 6b) of op de computer.
+
+Wat niet verandert: de telefoon wordt nooit hoofdapparaat, maakt geen pdf, en deelt geen
+nummer uit voordat hij gekoppeld is (harde regel 3 blijft zoals hij is).
+
+### Open vragen voor de PO-agent
+
+1. **Antwoorden naar de computer:** als eerste item in het uitbakje ("welkom"), dat de
+   computer bij het koppelen leest en in de welkomstvragen invult. Advies: ja; er komt geen
+   apart kanaal bij.
+2. **Koppelen andersom:** de computer toont bij "Ik ben op mijn telefoon begonnen" de
+   koppelcode van K01 tot K03, de telefoon vult hem in. Advies: ja, dezelfde schermen.
+3. **Een klant zonder klantnummer:** een klant van vóór het koppelen krijgt zijn nummer van
+   het hoofdapparaat bij overnemen, zoals een klant van onderweg nu (5b).
+4. **Telefoon kwijt vóór het koppelen:** dan is wat erop stond weg; er is nog geen cloud en
+   geen back-up. Zeggen in de app? Advies: één zin bij de welkomstvragen.
+
+### Elk platform
+
+- **iPhone en iPad:** K00 met "Nog niet", de welkomstvragen en werken zonder hoofdapparaat.
+- **Docker, Mac-app, Windows-app:** bij de eerste start de keuze "Ik ben op mijn telefoon
+  begonnen", met de antwoorden van de telefoon ingevuld.
+
+Design: ja — K00 met "Nog niet", de welkomstvragen op de telefoon, een concept zonder
+hoofdapparaat, "Zet Huismus op je computer", en de eerste start op de computer met "Ik ben
+op mijn telefoon begonnen". Daarna de flow naar de eigenaar.
