@@ -78,9 +78,20 @@ def latest_in_series(series: RecurringInvoice) -> Document:
     )
 
 
-def start_series(invoice: Document, frequency: str, next_date: datetime.date) -> RecurringInvoice:
+def start_series(
+    invoice: Document,
+    frequency: str,
+    next_date: datetime.date,
+    *,
+    day: int | None = None,
+    source: str = "",
+    external_id: str = "",
+) -> RecurringInvoice:
     """A new series from an issued invoice (also an imported one); its
-    first draft comes on next_date."""
+    first draft comes on next_date. `day` is the day of the month it runs
+    on when that isn't next_date's (a schedule started on the 31st whose
+    next one is 28 February); `source` and `external_id` name the
+    schedule it was taken over from (#330)."""
     if invoice.kind != "invoice" or invoice.status != "issued":
         raise RecurringError(_("Alleen een uitgegeven factuur kan periodiek worden."))
     with transaction.atomic():
@@ -88,7 +99,11 @@ def start_series(invoice: Document, frequency: str, next_date: datetime.date) ->
         if running.exists():
             raise RecurringError(_("Deze factuur is al periodiek."))
         series = RecurringInvoice.objects.create(
-            frequency=frequency, day=next_date.day, next_date=next_date
+            frequency=frequency,
+            day=day or next_date.day,
+            next_date=next_date,
+            source=source,
+            external_id=external_id,
         )
         RecurringInvoiceDocument.objects.create(series=series, document=invoice)
     return series

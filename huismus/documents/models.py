@@ -631,11 +631,22 @@ class RecurringInvoice(TimestampedModel):
     day = models.PositiveSmallIntegerField(_("dag"))
     next_date = models.DateField(_("volgende factuur op"))
     stopped_on = models.DateField(_("gestopt op"), null=True, blank=True)
+    # A series taken over from an import (#330): the schedule it was there,
+    # so importing again never makes it twice, also after stopping it.
+    source = models.CharField(_("bron"), max_length=50, blank=True)
+    external_id = models.CharField(_("extern ID"), max_length=100, blank=True)
 
     class Meta:
         verbose_name = _("periodieke factuur")
         verbose_name_plural = _("periodieke facturen")
         ordering = ["next_date", "pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["source", "external_id"],
+                condition=~Q(source="") & ~Q(external_id=""),
+                name="documents_recurring_unique_source_external_id",
+            ),
+        ]
 
     def __str__(self):
         return f"{self.get_frequency_display()} ({self.pk})"
