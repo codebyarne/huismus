@@ -804,6 +804,9 @@ body.is-dragging { cursor: grabbing; user-select: none; }
   backdrop-filter: blur(10px); border-top: 1px solid var(--border);
 }
 .actionbar .status { display: flex; align-items: center; gap: 8px; margin-right: auto; font-size: var(--fs-sm); color: var(--text-muted); }
+/* Waarom Uitgeven uit staat, direct onder de knoppen (#74, design O06). */
+.actionbar-why { flex-basis: 100%; order: 10; margin: 0; font-size: var(--fs-sm); color: var(--text-muted); }
+.actionbar-why:empty { display: none; }
 .actionbar .dot-unsaved { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); }
 /* Het totaal in de balk: alleen op de telefoon, daar staat het rijtje totalen vaak buiten beeld. */
 .actionbar-total { display: none; }

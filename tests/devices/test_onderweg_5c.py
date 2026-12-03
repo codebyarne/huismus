@@ -916,3 +916,19 @@ def test_a_kept_file_brings_an_invoice_a_quote_and_a_mail_once(flushable, on_vie
     }
     assert EmailLog.objects.get().document.number == f"B-{YEAR}-001"
     assert intake.take_in_bundle(key, data, "B") == 0
+
+
+def test_a_quote_sent_on_the_road_reads_only_without_its_answers(client, on_viewer, quiet):  # noqa: F811
+    from tests.business.test_views import _login
+
+    _login(client)
+    _settings()
+    quote = _draft("quote")
+    road_documents.send_on_the_road(quote, pdf=lambda d: PDF)
+
+    page = client.get(reverse("quotes:edit", args=[quote.pk])).content.decode()
+
+    assert "Wijzigen doe je op je hoofdapparaat" in page
+    assert reverse("quotes:mail", args=[quote.pk]) in page
+    for absent in ("Accepteren", "Afwijzen", "Pas je iets aan, download dan de nieuwe PDF"):
+        assert absent not in page
