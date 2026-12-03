@@ -78,3 +78,13 @@
 .pdf .preview-mark { position: fixed; top: 105mm; left: 0; width: 100%; text-align: center;
   font-size: 62pt; font-weight: 700; letter-spacing: 0.06em; color: rgba(27, 106, 201, 0.12);
   transform: rotate(-30deg); z-index: 10; }
+
+/* Op een scherm (het voorbeeld in de app voor iPhone en iPad, #74 stap 6b, die geen
+   pdf maakt): één A4-vel met de marges van @page, de voettekst onderaan in plaats van
+   in de paginarand (running() kent alleen WeasyPrint). */
+@media screen {
+  .pdf { box-sizing: border-box; width: 210mm; min-height: 297mm; padding: 14mm 13mm;
+    position: relative; display: flex; flex-direction: column; background: #fff; }
+  .pdf .page-footer { order: 99; margin-top: auto; padding-top: 2.5mm; }
+  .pdf > :nth-last-child(2) { margin-bottom: 12mm; }
+}
