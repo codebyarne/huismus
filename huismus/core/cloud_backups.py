@@ -288,23 +288,9 @@ def encrypt(data: bytes, recovery_code: str) -> bytes:
     return encryption.encrypt_with_code(data, recovery_code)
 
 
-MAX_WORK_FACTOR = encryption.MAX_WORK_FACTOR
-_SCRYPT_STANZA = re.compile(rb"^-> scrypt \S+ (\d+)$", re.M)
-
-
-def check_work_factor(data: bytes) -> None:
-    """CodeError for an age file whose scrypt asks more than MAX_WORK_FACTOR,
-    before any work is done. Only the header is read."""
-    header = data[: data.find(b"\n---") if b"\n---" in data[:4096] else 4096]
-    for match in _SCRYPT_STANZA.finditer(header):
-        if int(match[1]) > MAX_WORK_FACTOR:
-            raise CodeError(_("Deze back-up is met een andere herstelcode versleuteld."))
-
-
 def decrypt(data: bytes, recovery_code: str) -> bytes:
     """CodeError when the data was encrypted with another code (or isn't
-    an age file at all, or asks too much work to open)."""
-    check_work_factor(data)
+    an age file at all, or asks too much work to open: core.encryption)."""
     try:
         return encryption.decrypt_with_code(data, recovery_code)
     except encryption.EncryptionError as error:
