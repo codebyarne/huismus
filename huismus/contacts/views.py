@@ -81,11 +81,13 @@ def _back_to_invoice(back_to, contact):
     if back_to == "offerte":
         return f"{reverse('quotes:create')}?contact={contact.pk}"
     if back_to.isdigit():
-        document = (
-            Document.objects.filter(pk=int(back_to))
-            .filter(Q(kind="invoice", status="draft") | Q(kind="quote"))
-            .first()
+        documents = Document.objects.filter(pk=int(back_to)).filter(
+            Q(kind="invoice", status="draft") | Q(kind="quote")
         )
+        if device_identity.is_viewer():
+            # Only a draft this viewer made (issue #74, step 5c).
+            documents = documents.filter(onderweg_id__isnull=False, status="draft")
+        document = documents.first()
         if document is not None:
             document.contact = contact
             document.save(update_fields=["contact", "updated_at"])
@@ -99,19 +101,18 @@ def _back_to_invoice(back_to, contact):
 def contact_create(request):
     back_to = request.GET.get("terug", "")
     on_road = device_identity.is_viewer()
-    if on_road:
-        # A viewer makes no invoice or quote yet (issue #74, step 5c).
-        back_to = ""
     if request.method == "POST":
         form = ContactForm(request.POST, hand_out_number=not on_road)
         if form.is_valid() and on_road:
             # Issue #74, step 5b: an item for the main device, which gives
             # the customer number.
-            if outbox.add_and_send(form.save(), outbox.add_contact):
+            contact = form.save()
+            if outbox.add_and_send(contact, outbox.add_contact):
                 messages.success(request, _("Klant bewaard. Hij gaat mee zodra je online bent."))
             else:
                 messages.success(request, _("Klant toegevoegd."))
-            return redirect("contacts:list")
+            # Back to the invoice or quote it was made from (step 5c).
+            return redirect(_back_to_invoice(back_to, contact) or reverse("contacts:list"))
         if form.is_valid():
             contact = form.save()
             messages.success(request, _("Klant toegevoegd."))

@@ -15,7 +15,7 @@ from django.shortcuts import redirect, render
 
 from . import identity, outbox
 from . import state as device_state
-from .viewer_routes import OWN, READ, ROAD, WHEN_UNLINKED, WHILE_LINKING, route_name
+from .viewer_routes import OWN, READ, ROAD, ROAD_OWN, WHEN_UNLINKED, WHILE_LINKING, route_name
 
 SAFE_METHODS = ("GET", "HEAD", "OPTIONS")
 RESTORE = "business:backups_restore"
@@ -49,8 +49,20 @@ class ViewerMiddleware:
             return None
         if name in READ and request.method in SAFE_METHODS:
             return None
+        if name in ROAD_OWN and (
+            request.method in SAFE_METHODS or own_draft(view_kwargs.get("pk"))
+        ):
+            return None
         # MAIN_ONLY, a POST to READ, and an address in no list at all.
         return refused(request, state)
+
+
+def own_draft(pk) -> bool:
+    """A draft this viewer made (issue #74, step 5c): the only document it
+    changes."""
+    from huismus.documents.models import Document
+
+    return Document.objects.filter(pk=pk, onderweg_id__isnull=False, status="draft").exists()
 
 
 def refused(request, state):

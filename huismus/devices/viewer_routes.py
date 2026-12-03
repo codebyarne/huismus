@@ -18,7 +18,9 @@ never left open by accident (as issue #143 showed).
 - ROAD: what a viewer adds on the road (step 5): GET and POST. Each
   becomes an item for the main device (devices.outbox). Step 5a: an
   expense; 5b a customer, and hours and trips (their lists hold the quick
-  form, a plain POST to the list); 5c quotes and invoices.
+  form, a plain POST to the list); 5c quotes and invoices, and mailing.
+- ROAD_OWN: a document's own addresses (step 5c): GET as READ, a POST only
+  for a draft this viewer made (devices.middleware).
 """
 
 OWN = frozenset(
@@ -54,7 +56,42 @@ OWN = frozenset(
     }
 )
 
-ROAD = frozenset({"expenses:create", "contacts:create", "hours:list", "mileage:list"})
+ROAD = frozenset(
+    {
+        "expenses:create",
+        "contacts:create",
+        "hours:list",
+        "mileage:list",
+        # Step 5c: a new quote or invoice, its live parts and PDF preview,
+        # and mailing any document that can be mailed (the view decides).
+        "documents:create",
+        "documents:preview_new",
+        "documents:pdf_preview_new",
+        "documents:mail",
+        "quotes:create",
+        "quotes:preview_new",
+        "quotes:pdf_preview_new",
+        "quotes:mail",
+    }
+)
+
+# Step 5c: per document. Reading (GET) as READ; changing (POST) only a draft
+# this viewer made itself (Document.onderweg_id): saving it, its live parts,
+# issuing or sending, deleting. A draft of the main device stays read-only.
+ROAD_OWN = frozenset(
+    {
+        "documents:edit",
+        "documents:preview",
+        "documents:pdf_preview",
+        "documents:issue",
+        "documents:delete",
+        "quotes:edit",
+        "quotes:preview",
+        "quotes:pdf_preview",
+        "quotes:send",
+        "quotes:delete",
+    }
+)
 
 READ = frozenset(
     {
@@ -63,22 +100,16 @@ READ = frozenset(
         "contacts:list",
         "contacts:edit",
         "documents:list",
-        "documents:edit",
         "documents:pdf",
         "documents:pdf_embed",
         "documents:pdf_page",
-        "documents:pdf_preview",
-        "documents:preview",
         "documents:e_invoice",
         "documents:original_pdf",
         "documents:original_pdf_embed",
         "documents:recurring_list",
         "documents:recurring_detail",
         "quotes:list",
-        "quotes:edit",
         "quotes:pdf_page",
-        "quotes:pdf_preview",
-        "quotes:preview",
         "expenses:list",
         "expenses:edit",
         "/uitgaven/jaaroverzicht/",
@@ -137,14 +168,8 @@ MAIN_ONLY = frozenset(
         "documents:article_delete",
         "documents:article_edit",
         "documents:copy",
-        "documents:create",
         "documents:credit_note_create",
-        "documents:delete",
-        "documents:issue",
-        "documents:mail",
         "documents:payment_create",
-        "documents:pdf_preview_new",
-        "documents:preview_new",
         "documents:recurring_start",
         "documents:recurring_stop",
         "documents:reminder",
@@ -153,14 +178,8 @@ MAIN_ONLY = frozenset(
         "quotes:accept",
         "quotes:convert",
         "quotes:copy",
-        "quotes:create",
         "quotes:decline",
-        "quotes:delete",
         "quotes:expire",
-        "quotes:mail",
-        "quotes:pdf_preview_new",
-        "quotes:preview_new",
-        "quotes:send",
         "expenses:category_list",
         "expenses:category_delete",
         "expenses:category_edit",

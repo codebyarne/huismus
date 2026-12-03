@@ -62,6 +62,7 @@
             <span class="dialog-icon is-danger"><svg class="i i-lg" aria-hidden="true"><use href="#x"></use></svg></span>
             <h2 id="ontkoppelen-titel">{% translate "Dit apparaat ontkoppelen?" %}</h2>
             <p>{% translate "Huismus zet eerst alles wat je hier deed in je cloud. Daarna krijgt dit apparaat geen nieuwe kopie meer." %}</p>
+            {% if drafts %}<p class="small muted">{% blocktranslate count n=drafts %}1 concept staat alleen op dit apparaat en gaat niet mee.{% plural %}{{ n }} concepten staan alleen op dit apparaat en gaan niet mee.{% endblocktranslate %}</p>{% endif %}
         </div>
         <div class="dialog-foot">
             <button type="button" class="btn btn-secondary" command="close" commandfor="ontkoppelen">{% translate "Annuleren" %}</button>

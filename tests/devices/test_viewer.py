@@ -32,12 +32,18 @@ def _app_routes() -> set[str]:
 
 
 def test_every_address_says_what_a_viewer_may_do_there():
-    lists = (viewer_routes.OWN, viewer_routes.READ, viewer_routes.MAIN_ONLY, viewer_routes.ROAD)
+    lists = (
+        viewer_routes.OWN,
+        viewer_routes.READ,
+        viewer_routes.MAIN_ONLY,
+        viewer_routes.ROAD,
+        viewer_routes.ROAD_OWN,
+    )
     routes = _app_routes()
     missing = sorted(routes - set().union(*lists))
     assert not missing, (
         f"Geen keuze voor een meekijker: {missing}. Zet elk adres in precies één lijst van "
-        "huismus/devices/viewer_routes.py: OWN, READ, ROAD of MAIN_ONLY."
+        "huismus/devices/viewer_routes.py: OWN, READ, ROAD, ROAD_OWN of MAIN_ONLY."
     )
     for first, second in itertools.combinations(range(len(lists)), 2):
         assert not lists[first] & lists[second]
@@ -92,7 +98,7 @@ def test_a_post_to_a_page_that_only_reads_is_refused(viewer):
 
 @pytest.mark.parametrize(
     "name",
-    ["documents:create", "imports:upload", "bank:statement", "business:backups", "devices:index"],
+    ["imports:upload", "bank:statement", "business:backups", "devices:index"],
 )
 def test_what_changes_the_administration_is_refused_also_as_a_page(viewer, name):
     assert viewer.get(reverse(name)).status_code == 403
@@ -132,14 +138,14 @@ def test_an_invoice_on_a_viewer_has_no_button_that_changes_it(viewer):
     assert reverse("documents:pdf_page", args=[invoice.pk]) in page
 
 
-def test_the_menu_of_a_viewer_has_no_bank_import_or_new(viewer):
+def test_the_menu_of_a_viewer_has_no_bank_or_import(viewer):
     page = viewer.get(reverse("contacts:list")).content.decode()
 
     assert reverse("imports:upload") not in page
     assert reverse("bank:statement") not in page
-    assert reverse("documents:create") not in page
-    # A new customer it adds on the road (step 5b), as an item.
+    # What it adds on the road (step 5b and 5c), as an item.
     assert reverse("contacts:create") in page
+    assert reverse("documents:create") in page
 
 
 def test_the_bar_says_the_time_of_the_copy(viewer):

@@ -10,6 +10,7 @@ import uuid
 from datetime import date
 
 import pytest
+from django.urls import reverse
 
 from huismus.business.models import Settings
 from huismus.contacts.models import Contact
@@ -580,7 +581,10 @@ def test_a_draft_stays_and_an_invoice_comes_back_until_the_main_device_has_it(
     assert back.primary_original_pdf().file.read() == PDF
     assert Document.objects.get(pk=draft.pk).onderweg_id == draft.onderweg_id
     assert Document.objects.get(pk=draft.pk).lines.get().description == "Fotografie interieur"
-    assert outbox.states() == {str(invoice.onderweg_id): outbox.NOT_ON_MAIN}
+    assert outbox.states() == {
+        str(invoice.onderweg_id): outbox.NOT_ON_MAIN,
+        str(draft.onderweg_id): outbox.ONLY_HERE,
+    }
 
     # Taken in: the main device's own document, the draft still here.
     main_round()
@@ -635,3 +639,150 @@ def test_a_mail_on_the_viewer_is_an_item_and_stays_after_a_copy(on_viewer):  # n
         "item": str(invoice.onderweg_id),
         "name": f"Factuur B-{YEAR}-001",
     }
+
+
+# -- Pages on the viewer -------------------------------------------------------------
+
+
+@pytest.fixture
+def quiet(monkeypatch):
+    from huismus.devices import sync
+
+    monkeypatch.setattr(sync, "run_in_background", lambda work: None)
+
+
+def _editor(contact, **fields):
+    return {
+        "contact": contact.pk,
+        "issue_date": f"{YEAR}-12-01",
+        "due_date": "",
+        "delivery_date": "",
+        "language": "nl",
+        "currency": "EUR",
+        "intro_text": "",
+        "footer_text": "",
+        "notes": "",
+        "lines-TOTAL_FORMS": "1",
+        "lines-INITIAL_FORMS": "0",
+        "lines-MIN_NUM_FORMS": "0",
+        "lines-MAX_NUM_FORMS": "1000",
+        "lines-0-description": "Fotografie interieur",
+        "lines-0-quantity": "4",
+        "lines-0-unit": "uur",
+        "lines-0-unit_price_cents": "100,00",
+        "lines-0-tax_rate_bp": "2100",
+        **fields,
+    }
+
+
+def test_a_viewer_makes_a_draft_only_here_and_issues_it_as_b(client, on_viewer, quiet):  # noqa: F811
+    from tests.business.test_views import _login
+
+    _login(client)
+    _settings()
+    contact = Contact.objects.create(company_name="Café De Zwaluw", customer_number="7")
+
+    response = client.post(reverse("documents:create"), _editor(contact), follow=True)
+
+    draft = Document.objects.get()
+    assert draft.onderweg_id and draft.status == "draft"
+    page = response.content.decode()
+    assert "Alleen op dit apparaat" in page
+    assert "Nummer uit de reeks van dit apparaat (B)" in page
+    assert f"Uitgeven als B-{YEAR}-001" in page
+    listed = client.get(reverse("documents:list")).content.decode()
+    assert "Alleen op dit apparaat" in listed
+
+    response = client.post(
+        reverse("documents:edit", args=[draft.pk]),
+        _editor(contact, actie="uitgeven"),
+        follow=True,
+    )
+
+    draft.refresh_from_db()
+    assert (draft.status, draft.number) == ("issued", f"B-{YEAR}-001")
+    page = response.content.decode()
+    assert f"Factuur B-{YEAR}-001 is uitgegeven." in page
+    assert "Nog niet in je cloud" in page
+    assert reverse("documents:mail", args=[draft.pk]) in page
+
+
+def test_offline_issuing_says_mailing_waits_and_mailen_is_off(client, on_viewer, quiet):  # noqa: F811
+    from huismus.devices import state as device_state
+    from tests.business.test_views import _login
+
+    _login(client)
+    _settings()
+    device_state.update(offline=True)
+    draft = _draft()
+
+    response = client.post(reverse("documents:issue", args=[draft.pk]), follow=True)
+
+    page = response.content.decode()
+    assert "Je mailt hem zodra je internet hebt." in page
+    assert reverse("documents:mail", args=[draft.pk]) not in page
+    refused = client.post(reverse("documents:mail", args=[draft.pk]), {"to": "a@b.example"})
+    assert not EmailLog.objects.exists() and refused.status_code == 200
+
+
+def test_a_draft_of_the_main_device_stays_read_only(client, on_viewer, quiet):  # noqa: F811
+    from tests.business.test_views import _login
+
+    _login(client)
+    _settings()
+    main_draft = _draft(on_the_road=False)
+
+    page = client.get(reverse("documents:edit", args=[main_draft.pk])).content.decode()
+    assert "Wijzigen doe je op je hoofdapparaat" in page
+    for name in ("documents:edit", "documents:issue", "documents:delete"):
+        assert client.post(reverse(name, args=[main_draft.pk])).status_code == 403
+    main_draft.refresh_from_db()
+    assert main_draft.status == "draft" and not main_draft.number
+
+
+def test_a_customer_without_a_number_keeps_uitgeven_off_with_the_reason(client, on_viewer, quiet):  # noqa: F811
+    from tests.business.test_views import _login
+
+    _login(client)
+    settings = _settings()
+    settings.invoice_number_format = "{customer}{seq:04d}"
+    settings.save()
+    draft = _draft(contact=Contact.objects.create(company_name="Nieuw", onderweg_id=uuid.uuid4()))
+
+    page = client.get(reverse("documents:edit", args=[draft.pk])).content.decode()
+
+    assert "Deze klant krijgt zijn klantnummer op je hoofdapparaat." in page
+    assert 'aria-describedby="uitgeven-waarom"' in page
+
+
+def test_k10_and_k08_say_drafts_stay_behind(client, on_viewer, quiet):  # noqa: F811
+    from tests.business.test_views import _login
+
+    _login(client)
+    _settings()
+    _draft()
+    _draft()
+
+    page = client.get(reverse("business:overview")).content.decode()
+
+    assert "2 concepten staan alleen op dit apparaat en gaan niet mee." in page
+
+
+def test_niet_overgenomen_says_what_an_invoice_and_a_mail_are(client, main):
+    from tests.business.test_views import _login
+
+    _login(client)
+    taken = Document.objects.create(kind="invoice", status="draft", number=f"B-{YEAR}-003")
+    invoice = _road_invoice(main)
+    intake.take_in(invoice)
+    intake.take_in(_mail_item({"item": invoice["id"], "name": f"Factuur B-{YEAR}-003"}))
+    assert taken
+
+    from huismus.devices.models import Device
+
+    Device.objects.create(letter="B", name="iPad")
+    page = client.get(reverse("devices:index")).content.decode()
+
+    assert f"Factuur B-{YEAR}-003 · Café De Zwaluw · €\xa0484,00" in page
+    assert f"Mail factuur B-{YEAR}-003 aan info@dezwaluw.example" in page
+    assert "Meld het met de knop Feedback." in page

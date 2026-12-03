@@ -13,9 +13,9 @@ issued or sent (documents.views._after_save).{% endcomment %}
     <div class="dialog-foot">
         <button type="button" class="btn btn-secondary" command="close" commandfor="uitgeven">{% translate "Nog niet" %}</button>
         {% if is_quote %}
-        <button type="submit" class="btn btn-primary" form="factuur" name="actie" value="verzenden">{% translate "Verzenden" %}<span class="spinner"></span></button>
+        <button type="submit" class="btn btn-primary" form="factuur" name="actie" value="verzenden">{% if on_the_road and next_number %}{% blocktranslate with number=next_number %}Verzenden als {{ number }}{% endblocktranslate %}{% else %}{% translate "Verzenden" %}{% endif %}<span class="spinner"></span></button>
         {% else %}
-        <button type="submit" class="btn btn-primary" form="factuur" name="actie" value="uitgeven">{% translate "Definitief uitgeven" %}<span class="spinner"></span></button>
+        <button type="submit" class="btn btn-primary" form="factuur" name="actie" value="uitgeven">{% if on_the_road and next_number %}{% blocktranslate with number=next_number %}Uitgeven als {{ number }}{% endblocktranslate %}{% else %}{% translate "Definitief uitgeven" %}{% endif %}<span class="spinner"></span></button>
         {% endif %}
     </div>
 </dialog>

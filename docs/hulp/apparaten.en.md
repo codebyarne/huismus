@@ -16,8 +16,7 @@ latest state, through an encrypted copy in your own cloud.
   the VAT return, Bank, Import and the settings. A viewer doesn't show those
   buttons, and refuses them too.
 - On the go you add an **expense**, a **customer**, **hours** and a **trip**
-  on a viewer, also without internet. Quotes and invoices come in a later
-  version of Huismus.
+  on a viewer, and make a **quote** or **invoice**, also without internet.
 
 ## Adding an expense on the go
 
@@ -56,6 +55,26 @@ in the list with the same states as an expense.
 - If a customer doesn't fit, it shows under **Not taken over**. The hours for
   that customer wait for it: choose **Take over** at the customer, and the
   hours follow by themselves.
+
+## Making a quote or invoice on the go
+
+On the viewer: **Invoices → New invoice** or **Quotes → New quote**. It's the
+same editor as at home.
+
+- A draft is **only on this device**. It stays there until you issue or send
+  it, also when a new copy comes in. If you link this device again or restore
+  a backup, the drafts are gone.
+- **Issue** gives the invoice a number from this device's series, for example
+  `B-2026-003`. After that it's fixed, here too. You can do it offline; it
+  goes along as soon as you have internet.
+- After that you can open the PDF and **email** it. Emailing needs internet.
+  What you email also shows on your main device.
+- If `{customer}` is in your number format, you issue an invoice for a
+  customer without a customer number only once they have one. A customer you
+  made on the go gets it on your main device.
+- Your main device takes the invoice over **exactly as you issued it**, with
+  the same number and the PDF your customer got. A credit note, a payment or
+  **Edit anyway** you do on your main device after that.
 
 ## Linking a device
 

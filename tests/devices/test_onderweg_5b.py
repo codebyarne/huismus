@@ -330,7 +330,7 @@ def test_a_viewer_adds_a_customer_with_the_ordinary_form(client, on_viewer, quie
     assert "Laat je het leeg, dan krijgt deze klant zijn klantnummer op je hoofdapparaat." in page
 
     response = client.post(
-        reverse("contacts:create") + "?terug=factuur",
+        reverse("contacts:create"),
         {"company_name": "Bakkerij Jansen", "country": "NL"},
         follow=True,
     )

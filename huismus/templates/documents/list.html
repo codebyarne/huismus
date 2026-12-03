@@ -17,7 +17,7 @@
     {% if has_any or has_articles %}<div class="actions">
         <a class="btn btn-ghost" href="{% url 'documents:article_list' %}">{% translate "Artikelen" %}</a>
         {% if has_recurring %}<a class="btn btn-secondary" href="{% url 'documents:recurring_list' %}"><svg class="i" aria-hidden="true"><use href="#refresh"></use></svg>{% translate "Periodiek" %}</a>{% endif %}
-        {% if has_any %}{% if not viewer %}<a class="btn btn-primary" href="{% url 'documents:create' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Nieuwe factuur" %}</a>{% endif %}{% endif %}
+        {% if has_any %}<a class="btn btn-primary" href="{% url 'documents:create' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Nieuwe factuur" %}</a>{% endif %}
     </div>{% endif %}
 </div>
 
@@ -28,7 +28,7 @@
         <h2>{% translate "Nog geen facturen" %}</h2>
         <p>{% translate "Maak je eerste factuur. Hij blijft een concept tot je hem uitgeeft." %}</p>
         <div class="row">
-            {% if not viewer %}<a class="btn btn-primary" href="{% url 'documents:create' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Maak je eerste factuur" %}</a>{% endif %}
+            <a class="btn btn-primary" href="{% url 'documents:create' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Maak je eerste factuur" %}</a>
             {% if not viewer %}<a class="btn" href="{% url 'imports:upload' %}"><svg class="i" aria-hidden="true"><use href="#upload"></use></svg>{% translate "Importeren uit Moneybird" %}</a>{% endif %}
         </div>
     </div>
@@ -87,6 +87,7 @@
                         <td data-cell="primary">
                             <a class="row-link" href="{% url 'documents:edit' document.pk %}">{{ document|contact_name|default:_("Nog geen klant") }}</a>
                             {% if document.source %}<span class="small muted imported">{% translate "Geïmporteerd" %}</span>{% endif %}
+                            {% if viewer and document.onderweg_id %}<span class="onderweg-line">{% include "devices/_road_state.html" with item_id=document.onderweg_id %}</span>{% endif %}
                         </td>
                         <td data-cell="secondary" class="num muted">{{ document.number }}</td>
                         <td data-cell="hide" class="num muted">{{ document.issue_date|date:"SHORT_DATE_FORMAT" }}</td>

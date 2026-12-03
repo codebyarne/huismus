@@ -509,3 +509,77 @@ def test_on_the_road_a_customer_with_hours_and_a_trip_reach_the_main_device(app,
     expect(deze_week).to_contain_text("Amersfoort · 23 km")
     deze_week.get_by_role("link", name="Klant Bakkerij Jansen").click()
     expect(page.get_by_role("heading", name="Bakkerij Jansen")).to_be_visible()
+
+
+def test_on_the_road_an_invoice_is_issued_as_b_and_taken_in_as_it_was(app, cloud):
+    """Step 5c: on a viewer a new invoice is a draft "Alleen op dit
+    apparaat"; Uitgeven gives it the number of this device's series (O02),
+    and the page shows it with its state and Mailen. The main device takes
+    it in with that number, as it was; its page H15 says so."""
+    from datetime import date
+
+    from huismus.contacts.models import Contact
+    from huismus.devices import intake, outbox
+    from tests.support import clean_up_issued_documents_for_flush
+
+    page = app
+    year = date.today().year
+    Contact.objects.create(company_name="Café De Zwaluw", customer_number="7")
+    cloud_backups.use_code(RECOVERY_CODE)
+    sync.turn_on(FOLDER, str(cloud))
+    key = device_state.load().identity
+    main_state = device_state.load()
+    Device.objects.create(letter="B", name="iPad")
+    store = FolderStore(cloud)
+    outbox.clear()  # the data folder is shared with earlier tests on this worker
+
+    identity.become_viewer("B")
+    device_state.save(
+        device_state.State(
+            place=FOLDER,
+            folder=str(cloud),
+            first_done=True,
+            seq=1,
+            copy_at="2026-11-28T14:32:00+01:00",
+            main_name="Huismus thuis",
+            identity=key,
+        )
+    )
+    try:
+        page.goto(page.base + "/facturen/")
+        page.get_by_role("link", name="Nieuwe factuur").first.click()
+        picker = page.locator("input[role=combobox]")
+        picker.fill("Zwaluw")
+        picker.press("Enter")
+        line = page.locator("[data-formset-forms=lines] .line").first
+        line.locator("textarea[name$=-description]").fill("Fotografie interieur")
+        line.locator("input[name$=-unit_price_cents]").fill("400")
+        page.get_by_role("button", name="Concept opslaan").click()
+        expect(page.locator(".page-head .onderweg")).to_have_text("Alleen op dit apparaat")
+
+        expect(page.locator(".htmx-request")).to_have_count(0)
+        page.get_by_role("button", name="Uitgeven…").click()
+        dialog = page.locator("#uitgeven")
+        expect(dialog).to_contain_text("Nummer uit de reeks van dit apparaat (B)")
+        dialog.get_by_role("button", name=f"Uitgeven als B-{year}-").click()
+        expect(page.get_by_role("heading", name=f"Factuur B-{year}-")).to_be_visible()
+        expect(page.locator(".page-head .onderweg")).to_be_visible()
+        expect(page.get_by_role("link", name="Mailen")).to_be_visible()
+        outbox.upload(store, key, "B")  # if the round in the background didn't yet
+        assert [entry["in_cloud"] for entry in outbox.entries()] == [True]
+    finally:
+        identity.become_unlinked()
+
+    # The main device, with its own database: without what the viewer made.
+    device_state.save(main_state)
+    clean_up_issued_documents_for_flush()
+    assert intake.take_in_store(store, key) == 1
+    taken = Document.objects.get()
+    assert (taken.status, taken.total_cents) == ("issued", 48400)
+    assert taken.number.startswith(f"B-{year}-")
+    assert taken.primary_original_pdf() is not None
+    page.goto(page.base + "/instellingen/apparaten/B/")
+    deze_week = page.locator("#deze-week")
+    expect(deze_week).to_contain_text(f"Factuur {taken.number} · Café De Zwaluw")
+    deze_week.get_by_role("link", name=f"Factuur {taken.number}").click()
+    expect(page.get_by_role("heading", name=f"Factuur {taken.number}")).to_be_visible()
