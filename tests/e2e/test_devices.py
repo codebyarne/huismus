@@ -585,3 +585,102 @@ def test_on_the_road_an_invoice_is_issued_as_b_and_taken_in_as_it_was(app, cloud
     expect(deze_week).to_contain_text(f"Factuur {taken.number} · Café De Zwaluw")
     deze_week.get_by_role("link", name=f"Factuur {taken.number}").click()
     expect(page.get_by_role("heading", name=f"Factuur {taken.number}")).to_be_visible()
+
+
+def test_without_files_the_main_device_makes_the_pdf_and_mails(app, cloud, settings):
+    """Step 6b (design ronde-74-ipad): on a viewer that makes no files (the
+    app for iPhone and iPad) Uitgeven says who makes the PDF (P01), the page
+    has no PDF button but the sentence (P02), and Mailen becomes a request
+    (P03, P04). The main device takes in both, mails with the PDF from the
+    snapshots, and puts that PDF in the copy."""
+    from datetime import date
+
+    from django.core import mail
+
+    from huismus.business import smtp
+    from huismus.business.models import Settings
+    from huismus.contacts.models import Contact
+    from huismus.devices import copy_pdfs, intake, outbox
+    from tests.support import clean_up_issued_documents_for_flush
+
+    page = app
+    year = date.today().year
+    Contact.objects.create(
+        company_name="Café De Zwaluw", customer_number="7", email="sanne@example.invalid"
+    )
+    business = Settings.load()
+    business.business_name = "Studio Mus"
+    business.smtp_provider, business.smtp_host = "gmail", "smtp.gmail.com"
+    business.smtp_username = "mus@example.invalid"
+    business.save()
+    smtp.set_password("geheim")
+    cloud_backups.use_code(RECOVERY_CODE)
+    sync.turn_on(FOLDER, str(cloud))
+    key = device_state.load().identity
+    main_state = device_state.load()
+    Device.objects.create(letter="B", name="iPad")
+    store = FolderStore(cloud)
+    outbox.clear()
+
+    identity.become_viewer("B")
+    device_state.save(
+        device_state.State(
+            place=FOLDER,
+            folder=str(cloud),
+            first_done=True,
+            seq=1,
+            copy_at="2026-11-28T14:32:00+01:00",
+            main_name="Huismus thuis",
+            identity=key,
+        )
+    )
+    settings.HUISMUS_MAKES_FILES = False
+    try:
+        page.goto(page.base + "/facturen/")
+        page.get_by_role("link", name="Nieuwe factuur").first.click()
+        picker = page.locator("input[role=combobox]")
+        picker.fill("Zwaluw")
+        picker.press("Enter")
+        line = page.locator("[data-formset-forms=lines] .line").first
+        line.locator("textarea[name$=-description]").fill("Fotografie interieur")
+        line.locator("input[name$=-unit_price_cents]").fill("400")
+        page.get_by_role("button", name="Concept opslaan").click()
+        expect(page.locator(".htmx-request")).to_have_count(0)
+        page.get_by_role("button", name="Uitgeven…").click()
+        dialog = page.locator("#uitgeven")
+        expect(dialog).to_contain_text(
+            "De pdf maakt je hoofdapparaat, Huismus thuis. Mailen kan daarna."
+        )
+        dialog.get_by_role("button", name=f"Uitgeven als B-{year}-").click()
+        expect(page.get_by_role("heading", name=f"Factuur B-{year}-")).to_be_visible()
+        expect(page.locator("#pdf-thuis")).to_have_text(
+            "De pdf maakt je hoofdapparaat, Huismus thuis."
+        )
+        expect(page.get_by_role("link", name="PDF")).to_have_count(0)
+
+        page.get_by_role("link", name="Mailen").click()
+        expect(page.locator(".hint-banner").last).to_contain_text(
+            "Je hoofdapparaat, Huismus thuis, maakt de pdf en verstuurt deze mail."
+        )
+        page.get_by_role("button", name="Versturen").click()
+        expect(page.locator("#mail-gevraagd")).to_be_visible()
+        expect(page.get_by_role("link", name="Mailen")).to_have_count(0)
+        assert mail.outbox == []
+        outbox.upload(store, key, "B")
+    finally:
+        identity.become_unlinked()
+        settings.HUISMUS_MAKES_FILES = True
+
+    # The main device, with its own database: it takes both in, and mails.
+    device_state.save(main_state)
+    copy_pdfs.remember_viewers({"B"})
+    clean_up_issued_documents_for_flush()
+    assert intake.take_in_store(store, key) == 2
+    taken = Document.objects.get()
+    assert taken.number.startswith(f"B-{year}-") and not taken.attachments.exists()
+    [log] = taken.emails.all()
+    assert log.succeeded and log.to == "sanne@example.invalid"
+    [sent] = mail.outbox
+    assert sent.attachments[0][1].startswith(b"%PDF")
+    assert copy_pdfs.make_missing() == 1
+    assert list(copy_pdfs.files()) == [f"{copy_pdfs.FOLDER}/{copy_pdfs.name_for(taken)}"]
