@@ -29,11 +29,13 @@ from decimal import Decimal, InvalidOperation
 
 from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
+from django.core.validators import validate_email
 from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from huismus.business.models import Settings
+from huismus.core import abilities
 from huismus.core.models import Attachment
 from huismus.documents.models import Document, DocumentLine, EmailLog, NumberSequence
 from huismus.documents.numbering import ensure_sequence_row, uses_customer_number
@@ -168,6 +170,24 @@ def editor_context(document, contact) -> dict:
     }
 
 
+def without_files_state(document) -> dict | None:
+    """What the app for iPhone and iPad shows at Pdf and Mailen (step 6b,
+    design ronde-74-ipad, P02 to P08): the PDF from the copy (or the
+    original), a mail asked of the main device, and the last mail when it
+    failed there. None where this installation makes its own files."""
+    if abilities.makes_files() or not identity.is_viewer():
+        return None
+    from . import copy_pdfs, outbox
+
+    last = document.emails.filter(reminder=False).order_by("-sent_at", "-pk").first()
+    return {
+        "pdf_here": document.attachments.filter(kind="original_pdf").exists()
+        or copy_pdfs.find(document) is not None,
+        "mail_asked": outbox.mail_asked(document),
+        "mail_failed": last if last is not None and not last.succeeded else None,
+    }
+
+
 def _render(document) -> bytes:
     from huismus.documents.pdf import render_pdf
 
@@ -204,17 +224,21 @@ def _on_the_road(document, act, pdf) -> Document:
         with transaction.atomic():
             with sync.issuing_on_the_road():
                 act(document)
-            content = pdf(document)
-            name = f"{document.number}.pdf"
-            Attachment.objects.create(
-                document=document,
-                file=ContentFile(content, name=name),
-                kind="original_pdf",
-                sha256=hashlib.sha256(content).hexdigest(),
-            )
+            made = None
+            if abilities.makes_files():
+                content = pdf(document)
+                made = (f"{document.number}.pdf", content)
+                Attachment.objects.create(
+                    document=document,
+                    file=ContentFile(content, name=made[0]),
+                    kind="original_pdf",
+                    sha256=hashlib.sha256(content).hexdigest(),
+                )
+            # Without one (the app for iPhone and iPad, step 6b) the main
+            # device makes it from the snapshots, and puts it in the copy.
             # Pending until the number is committed: never sent, never
             # counted before (hard rule 3: no gap, never twice).
-            written = outbox.add_document(document, (name, content), _sequence(document))
+            written = outbox.add_document(document, made, _sequence(document))
     except Exception:
         if written is not None:
             written.unlink(missing_ok=True)
@@ -300,6 +324,9 @@ def make(item: dict, files: list[tuple[str, bytes]], *, pk: int | None = None):
     putting its own document back (devices.outbox), the id it had."""
     if item.get("kind") == items.MAIL:
         return _make_mail(item)
+    if item.get("kind") == items.MAIL_REQUEST:
+        # Sent, never made: intake._take_in_mail_request.
+        raise ValueError("een mailopdracht gaat via intake")
     return _make_document(item, files, pk=pk)
 
 
@@ -460,6 +487,37 @@ def _make_mail(item: dict) -> EmailLog:
         succeeded=fields.get("succeeded") is True,
         onderweg_id=item["id"],
         **values,
+    )
+
+
+def mail_request(item: dict):
+    """A viewer that makes no files asked for a mail (step 6b): what to
+    mail, as send(): Wait or road_forms.Defer before anything is sent.
+    intake takes the item in first and sends after (send_document): at
+    most one mail per item, also when two rounds read it at once."""
+    from huismus.documents.mailing import MAILABLE_STATUSES
+
+    fields = items.body(item)
+    ref = fields.get("document") if isinstance(fields.get("document"), dict) else {}
+    name = str(ref.get("name", ""))[:100]
+    document = _document(ref, name)
+    if document.status not in MAILABLE_STATUSES.get(document.kind, ()):
+        raise Wait(BROKEN, _("%(name)s kan niet gemaild worden.") % {"name": name})
+    to = fields.get("to")
+    if not isinstance(to, list) or not to or len(to) > 50:
+        raise Wait(BROKEN, _("Het mailadres klopt niet."))
+    try:
+        for address in to:
+            validate_email(str(address))
+    except ValidationError:
+        raise Wait(BROKEN, _("Het mailadres klopt niet.")) from None
+    return document, dict(
+        to=[str(address) for address in to],
+        subject=str(fields.get("subject") or "")[:300],
+        body=str(fields.get("body") or ""),
+        bcc_self=fields.get("bcc_self") is True,
+        e_invoice=fields.get("e_invoice") is True,
+        onderweg_id=uuid.UUID(item["id"]),
     )
 
 

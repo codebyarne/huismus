@@ -47,6 +47,11 @@ STORE = DESKTOP and os.environ.get("HUISMUS_STORE", "false").lower() == "true"
 # format is written and read by huismus/core/age.py (issue #74, step 6a).
 # Docker and the desktop apps never set it and keep pyrage.
 HUISMUS_OWN_AGE = os.environ.get("HUISMUS_OWN_AGE", "false").lower() == "true"
+# The app for iPhone and iPad sets it to "false": it has no WeasyPrint and no
+# lxml, so it makes no PDF, e-invoice, Word file or auditfile, and reads no
+# HEIC or XML receipt (huismus/core/abilities.py; issue #74, step 6b). Such
+# an installation is always a viewer; its main device makes the PDFs.
+HUISMUS_MAKES_FILES = os.environ.get("HUISMUS_MAKES_FILES", "true").lower() != "false"
 
 # Huismus's app at Dropbox (huismus-intern/cloud-registratie.md), for backups straight
 # to Dropbox (huismus/core/cloud_backups.py). An app key is no secret: an app that
@@ -117,6 +122,7 @@ TEMPLATES = [
                 "huismus.core.context_processors.navigation",
                 "huismus.core.context_processors.parts",
                 "huismus.core.context_processors.desktop",
+                "huismus.core.context_processors.makes_files",
                 "huismus.core.context_processors.sample_data",
                 "huismus.devices.context_processors.devices",
                 "huismus.core.context_processors.theme",

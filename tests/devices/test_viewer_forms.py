@@ -136,3 +136,69 @@ def test_the_check_sees_a_form_and_a_button(client):
     )
     assert posts.found == ["/contacten/1/", "/facturen/1/kopieren/", "/vertel/"]
     assert re.match(r"contacts:", _route("/contacten/1/", "/"))
+
+
+class _Addresses(HTMLParser):
+    """Every address a page links to, posts to or loads."""
+
+    def __init__(self):
+        super().__init__()
+        self.found: list[str] = []
+
+    def handle_starttag(self, tag, attrs):
+        for name, value in attrs:
+            if value and name in ("href", "action", "formaction", "hx-get", "hx-post", "src"):
+                self.found.append(value)
+
+
+PDF_ROUTES = {
+    "documents:pdf",
+    "documents:pdf_embed",
+    "documents:pdf_page",
+    "quotes:pdf_page",
+}
+
+
+def test_without_files_no_page_links_to_what_it_cant_make(client, data_dir, settings):
+    """The app for iPhone and iPad (issue #74, step 6b; product-owner agent
+    2026-12-03, B): what needs WeasyPrint or lxml is no link, no form and no
+    button, on every page of test_every_page; a PDF link opens a PDF from
+    the copy; no page fails."""
+    from huismus.core.demo_history import create_history
+    from huismus.core.demo_messy import add_mess
+    from huismus.core.demo_receipts import add_receipts
+    from tests.e2e.test_every_page import _pages
+
+    create_history()
+    add_mess()
+    add_receipts()
+    pages = _pages()
+    _login(client)
+    identity.become_viewer("Q")
+    device_state.save(
+        device_state.State(first_done=True, seq=1, main_name="Huismus thuis", place="folder")
+    )
+    settings.HUISMUS_MAKES_FILES = False
+    pages += _documents_of_the_road()
+    found, checked = [], {}
+    for page in pages:
+        response = client.get(page)
+        if response.status_code >= 500:
+            found.append(f"{page}: {response.status_code}")
+            continue
+        if response.status_code != 200 or "html" not in response.get("Content-Type", ""):
+            continue
+        addresses = _Addresses()
+        addresses.feed(response.content.decode())
+        for address in addresses.found:
+            if address.startswith(("#", "mailto:", "http", "data:", "javascript:")):
+                continue
+            name = _route(address, page)
+            if name in viewer_routes.NEEDS_FILES:
+                found.append(f"{page}: {address} ({name})")
+            elif name in PDF_ROUTES:
+                if address not in checked:
+                    checked[address] = client.get(address).status_code
+                if checked[address] != 200:
+                    found.append(f"{page}: {address} geeft {checked[address]}")
+    assert not found, "Zonder pdf en lxml kan dit niet:\n" + "\n".join(sorted(set(found)))

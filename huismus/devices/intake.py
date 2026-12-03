@@ -181,7 +181,7 @@ def may_take_over(row: RoadItem) -> bool:
     """Overnemen (O08): not for an item of a newer Huismus (Bijwerken), nor
     for hours whose customer waits: his own Overnemen comes first, or the
     form would open without him (product-owner agent 2026-12-02, 5b)."""
-    if row.kind in items.DOCUMENT_KINDS or row.kind == items.MAIL:
+    if row.kind in items.DOCUMENT_KINDS or row.kind in items.MAIL_KINDS:
         # Issued is issued (product-owner agent 2026-12-01): taken in as it
         # was, never through a form that could change it.
         return False
@@ -209,7 +209,7 @@ def take_in(item: dict) -> RoadItem | None:
         return _waiting(common, item, [], FORM, message)
     if _newer(item):
         return _waiting(common, item, files, NEWER, "")
-    if item.get("kind") in items.DOCUMENT_KINDS or item.get("kind") == items.MAIL:
+    if item.get("kind") in items.DOCUMENT_KINDS or item.get("kind") in items.MAIL_KINDS:
         return _take_in_document(common, item, files)
     if item.get("kind") != items.EXPENSE:
         return _take_in_other(common, item)
@@ -262,6 +262,8 @@ def _take_in_other(common: dict, item: dict) -> RoadItem | None:
 
 def _take_in_document(common: dict, item: dict, files) -> RoadItem | None:
     """An invoice, quote or mail (step 5c): exactly as it was, or waiting."""
+    if item.get("kind") == items.MAIL_REQUEST:
+        return _take_in_mail_request(common, item)
     try:
         with transaction.atomic():
             made = road_documents.make(item, files)
@@ -277,6 +279,35 @@ def _take_in_document(common: dict, item: dict, files) -> RoadItem | None:
         return _waiting(common, item, files, wait.reason, wait.detail)
     except IntegrityError:
         return None
+
+
+def _take_in_mail_request(common: dict, item: dict) -> RoadItem | None:
+    """A mail a viewer without files asks for (step 6b). Taken in before it
+    is sent: a mail can't be taken back, so a round that is cut off, or two
+    at once, never send it twice; at worst it isn't sent, and the viewer
+    shows no "Gemaild" and can mail again."""
+    try:
+        document, mailing = road_documents.mail_request(item)
+    except road_forms.Defer:
+        return None
+    except road_documents.Wait as wait:
+        return _waiting(common, item, [], wait.reason, wait.detail)
+    try:
+        with transaction.atomic():
+            row = RoadItem.objects.create(**common, state=RoadItem.TAKEN, taken_at=timezone.now())
+    except IntegrityError:
+        return None
+    from huismus.documents.mailing import send_document
+
+    # send_document logs a failure on the EmailLog instead of raising; what
+    # still raises (a bug) is logged, and the row stays taken.
+    try:
+        row.email = send_document(document, **mailing)
+    except Exception:
+        logger.exception("Mailopdracht %s niet verstuurd", row.item_id)
+        return row
+    row.save(update_fields=["email"])
+    return row
 
 
 def save(form, formset, item_id: str, files) -> Expense:

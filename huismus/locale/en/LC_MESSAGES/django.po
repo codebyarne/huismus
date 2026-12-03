@@ -12470,6 +12470,48 @@ msgstr ""
 "and his other work on <a "
 "href=\"https://www.arnekrijnsen.com\">arnekrijnsen.com</a>."
 
+msgid "Kies een PDF-, PNG- of JPG-bestand."
+msgstr "Choose a PDF, PNG or JPG file."
+
+msgid "Je hoofdapparaat mailt hem zodra hij de pdf heeft gemaakt."
+msgstr "Your main device emails it as soon as it has made the PDF."
+
+#, python-format
+msgid "%(name)s kan niet gemaild worden."
+msgstr "%(name)s can't be emailed."
+
+msgid "Het mailadres klopt niet."
+msgstr "The email address isn't right."
+
+msgid "Voorbeeld"
+msgstr "Preview"
+
+#, python-format
+msgid "Zo ziet hij er ongeveer uit. De pdf maakt je hoofdapparaat, %(name)s."
+msgstr "This is roughly how it will look. Your main device, %(name)s, makes the PDF."
+
+#, python-format
+msgid "Mailen is niet gelukt op je hoofdapparaat, %(name)s."
+msgstr "Emailing didn't work on your main device, %(name)s."
+
+msgid "Opnieuw mailen"
+msgstr "Email again"
+
+#, python-format
+msgid "De pdf maakt je hoofdapparaat, %(name)s."
+msgstr "Your main device, %(name)s, makes the PDF."
+
+#, python-format
+msgid "Je hoofdapparaat, %(name)s, maakt de pdf en verstuurt deze mail."
+msgstr "Your main device, %(name)s, makes the PDF and sends this email."
+
+#, python-format
+msgid "De pdf maakt je hoofdapparaat, %(name)s. Mailen kan daarna."
+msgstr "Your main device, %(name)s, makes the PDF. You can email it after that."
+
+msgid "Je bent offline. Hij gaat mee zodra je internet hebt."
+msgstr "You're offline. It goes along as soon as you have internet."
+
 #~ msgid "Je bent offline."
 #~ msgstr "You're offline."
 

@@ -280,6 +280,33 @@ def test_the_main_device_sees_when_a_viewer_was_last_seen_and_left(written):
     assert Device.objects.get(letter="B").unlinked_at is not None
 
 
+def test_a_viewer_without_pdf_gets_the_pdfs_in_the_copy(written, settings, monkeypatch):
+    """Step 6b: the app for iPhone and iPad says so when it was last seen;
+    the main device then puts the PDF of each issued document in the copy."""
+    from huismus.devices import copy_pdfs
+    from huismus.documents import pdf
+    from huismus.documents.models import Document
+
+    monkeypatch.setattr(pdf, "render_pdf", lambda document: b"%PDF-1.7\n% thuis\n")
+    state = device_state.load()
+    Device.objects.create(letter="B", name="iPad")
+    document = Document.objects.create(kind="invoice", status="issued", number="2026-001")
+    settings.HUISMUS_MAKES_FILES = False
+    pairing.say_seen(written, "B", state.identity)
+    settings.HUISMUS_MAKES_FILES = True
+
+    sync.main_round(force=True)
+
+    assert copy_pdfs.viewers_without_pdf() == {"B"}
+    state = device_state.load()
+    manifest = copy.read_manifest(written, state.seq, RECOVERY_CODE)
+    assert f"{copy_pdfs.FOLDER}/{copy_pdfs.name_for(document)}" in manifest.files
+    # Never in a backup.
+    from huismus.core.backup import administration_files
+
+    assert not any(path.startswith(copy_pdfs.FOLDER) for path in administration_files())
+
+
 # -- A viewer ----------------------------------------------------------------------
 
 
