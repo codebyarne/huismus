@@ -40,6 +40,12 @@ text). Hours name their customer as {"id": <pk in the copy>} for one of
 the main device, or {"item": <item id>} for one made on the road, which
 the main device took in before (it has a lower seq); "name" is there for
 the sentences.
+
+Step 5c adds "invoice" and "quote" (DOCUMENT_FIELDS and DOCUMENT_DATES of
+the document as it was issued or sent, its lines with their line totals,
+its customer as hours name theirs, the sequence it drew from, and its PDF
+as the file) and "mail" (an EmailLog row; its document named as a
+customer is, by pk or by its item's id).
 """
 
 import base64
@@ -54,7 +60,52 @@ from .copy import CopyError, decrypt_with, encrypt_for
 
 FORMAT = 1
 EXPENSE, CONTACT, HOURS, TRIP = "expense", "contact", "hours", "trip"
-KINDS = (EXPENSE, CONTACT, HOURS, TRIP)
+INVOICE, QUOTE, MAIL = "invoice", "quote", "mail"
+KINDS = (EXPENSE, CONTACT, HOURS, TRIP, INVOICE, QUOTE, MAIL)
+DOCUMENT_KINDS = (INVOICE, QUOTE)
+# What an invoice or quote item holds of its document, as it was issued
+# or sent on the viewer (step 5c): never changed on the way.
+DOCUMENT_FIELDS = (
+    "number",
+    "attention",
+    "reference",
+    "payment_link",
+    "contact_snapshot",
+    "business_snapshot",
+    "kor_text_snapshot",
+    "reverse_charge_text_snapshot",
+    "language",
+    "currency",
+    "intro_text",
+    "footer_text",
+    "notes",
+    "prices_include_vat",
+    "subtotal_cents",
+    "tax_cents",
+    "total_cents",
+)
+DOCUMENT_DATES = ("issue_date", "due_date", "delivery_date", "expiry_date")
+LINE_FIELDS = (
+    "position",
+    "description",
+    "unit",
+    "unit_price_cents",
+    "tax_rate_bp",
+    "reverse_charge",
+    "line_total_cents",
+)
+MAIL_FIELDS = (
+    "to",
+    "bcc",
+    "subject",
+    "body",
+    "attachment_name",
+    "attachment_sha256",
+    "succeeded",
+    "error",
+    "e_invoice_name",
+    "e_invoice_sha256",
+)
 # What a contact item holds: the fields of Nieuwe klant (contacts.forms).
 CONTACT_FIELDS = (
     "customer_number",
@@ -217,6 +268,48 @@ def trip_item(trip, *, letter: str, seq: int, item_id: str) -> dict:
     return _envelope(TRIP, body, letter=letter, seq=seq, item_id=item_id)
 
 
+def document_ref(document) -> dict:
+    """How a mail item names its document: as customer_ref() a customer."""
+    label = f"{document.get_kind_display()} {document.number}".strip()
+    if document.onderweg_id:
+        return {"item": str(document.onderweg_id), "name": label}
+    return {"id": document.pk, "name": label}
+
+
+def document_item(
+    document, *, letter: str, seq: int, item_id: str, pdf: tuple[str, bytes], sequence: dict
+) -> dict:
+    """The item of an invoice just issued, or a quote just sent, on a
+    viewer: the document as it is now, with its lines, its customer, the
+    PDF the customer gets, and how far the series is (sequence: kind,
+    year, value), so the main device never hands out that number again."""
+    fields = {name: getattr(document, name) for name in DOCUMENT_FIELDS}
+    for name in DOCUMENT_DATES:
+        value = getattr(document, name)
+        fields[name] = value.isoformat() if value else None
+    fields["status"] = document.status
+    fields["customer"] = customer_ref(document.contact)
+    fields["sequence"] = sequence
+    fields["lines"] = [
+        {
+            **{name: getattr(line, name) for name in LINE_FIELDS},
+            "quantity": None if line.quantity is None else str(line.quantity),
+        }
+        for line in document.lines.order_by("position", "pk")
+    ]
+    kind = QUOTE if document.kind == "quote" else INVOICE
+    return _envelope(kind, fields, letter=letter, seq=seq, item_id=item_id, files=[pdf])
+
+
+def mail_item(log, *, letter: str, seq: int, item_id: str) -> dict:
+    """The item of a mail sent on a viewer (or tried): the EmailLog row,
+    with the document it was about."""
+    body = {name: getattr(log, name) for name in MAIL_FIELDS}
+    body["sent_at"] = log.sent_at.isoformat()
+    body["document"] = document_ref(log.document)
+    return _envelope(MAIL, body, letter=letter, seq=seq, item_id=item_id)
+
+
 def files_of(item: dict) -> list[tuple[str, bytes]]:
     """The proof inside an item: (name, bytes)."""
     found = []
@@ -261,6 +354,18 @@ def summary(item: dict) -> dict:
             "date": date,
             "hours": str(fields.get("hours", ""))[:10],
         }
+    if kind in DOCUMENT_KINDS:
+        customer = fields.get("customer") if isinstance(fields.get("customer"), dict) else {}
+        total = fields.get("total_cents")
+        return {
+            "number": str(fields.get("number", ""))[:50],
+            "name": str(customer.get("name", ""))[:200],
+            "date": str(fields.get("issue_date") or "")[:10],
+            "amount_cents": total if type(total) is int else 0,
+        }
+    if kind == MAIL:
+        document = fields.get("document") if isinstance(fields.get("document"), dict) else {}
+        return {"document": str(document.get("name", ""))[:100], "to": str(fields.get("to", ""))[:300]}
     if kind == TRIP:
         return {
             "date": date,

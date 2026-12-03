@@ -117,11 +117,13 @@ def send_document(
     bcc_self: bool,
     reminder=False,
     e_invoice=False,
+    onderweg_id=None,
 ):
     """Mail the document and log the attempt, as a payment reminder if
     reminder is set; with e_invoice also its e-invoice, when it has one
     (offers_e_invoice()). Returns the EmailLog; a failure is in its
-    `error`, not raised."""
+    `error`, not raised. onderweg_id: mailed on a viewer, the id of the
+    item it becomes (issue #74, step 5c)."""
     business = Settings.load()
     sender = smtp.sender(business)
     bcc = [sender] if bcc_self else []
@@ -162,4 +164,5 @@ def send_document(
         reminder=reminder,
         e_invoice_name=xml_name,
         e_invoice_sha256=hashlib.sha256(xml).hexdigest() if xml else "",
+        onderweg_id=onderweg_id,
     )

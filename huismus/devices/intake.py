@@ -22,6 +22,12 @@ A customer, hours or a trip (step 5b) go through their own forms
 gone here (CUSTOMER_GONE), or is an item of the road that waits itself
 (CUSTOMER_WAITING; retried every round, and right after Overnemen).
 
+An invoice, quote or mail (step 5c) is taken in exactly as it was
+(devices.road_documents), never through a form: it waits only for its
+customer or document of the road, for a newer Huismus, or when it can't
+come in unchanged (its number is here already, its amounts don't match
+its lines); none of those has Overnemen.
+
 An item that can't be read yet (half synced, or not ours) waits for
 nothing: the next round looks again. Each item is taken in once: its id is
 on the expense and on its RoadItem, both in the administration, so also
@@ -46,7 +52,7 @@ from huismus.expenses.models import Expense, ExpenseCategory
 from huismus.expenses.receipts import validate_receipt
 from huismus.reports import filing
 
-from . import items, road_forms
+from . import items, road_documents, road_forms
 from .models import MAIN_LETTER, Device, RoadItem
 from .road_forms import CUSTOMER_GONE, CUSTOMER_WAITING
 from .store import CloudError
@@ -82,7 +88,7 @@ def reason_sentence(row: RoadItem) -> str:
             "Gemaakt met een nieuwere versie van Huismus. Werk Huismus hier bij om wat je"
             " onderweg deed over te nemen."
         )
-    return row.detail
+    return road_documents.reason_sentence(row.reason, row.detail) or row.detail
 
 
 def form_data(item: dict) -> tuple[dict, str]:
@@ -175,6 +181,10 @@ def may_take_over(row: RoadItem) -> bool:
     """Overnemen (O08): not for an item of a newer Huismus (Bijwerken), nor
     for hours whose customer waits: his own Overnemen comes first, or the
     form would open without him (product-owner agent 2026-12-02, 5b)."""
+    if row.kind in items.DOCUMENT_KINDS or row.kind == items.MAIL:
+        # Issued is issued (product-owner agent 2026-12-01): taken in as it
+        # was, never through a form that could change it.
+        return False
     return row.reason not in (NEWER, CUSTOMER_WAITING)
 
 
@@ -199,6 +209,8 @@ def take_in(item: dict) -> RoadItem | None:
         return _waiting(common, item, [], FORM, message)
     if _newer(item):
         return _waiting(common, item, files, NEWER, "")
+    if item.get("kind") in items.DOCUMENT_KINDS or item.get("kind") == items.MAIL:
+        return _take_in_document(common, item, files)
     if item.get("kind") != items.EXPENSE:
         return _take_in_other(common, item)
     data, gone = form_data(item)
@@ -244,6 +256,25 @@ def _take_in_other(common: dict, item: dict) -> RoadItem | None:
                 taken_at=timezone.now(),
                 **{road_forms.LINK[item["kind"]]: made},
             )
+    except IntegrityError:
+        return None
+
+
+def _take_in_document(common: dict, item: dict, files) -> RoadItem | None:
+    """An invoice, quote or mail (step 5c): exactly as it was, or waiting."""
+    try:
+        with transaction.atomic():
+            made = road_documents.make(item, files)
+            return RoadItem.objects.create(
+                **common,
+                state=RoadItem.TAKEN,
+                taken_at=timezone.now(),
+                **{road_forms.LINK[item["kind"]]: made},
+            )
+    except road_forms.Defer:
+        return None
+    except road_documents.Wait as wait:
+        return _waiting(common, item, files, wait.reason, wait.detail)
     except IntegrityError:
         return None
 
@@ -308,6 +339,8 @@ def _ready(row: RoadItem) -> bool:
     if row.reason == CUSTOMER_WAITING:
         ref = items.body(row.data).get("customer") or {}
         return road_forms.customer_of_the_road(ref) is not None
+    if row.reason == road_documents.DOCUMENT_WAITING:
+        return road_documents.document_ready(row)
     return False
 
 
@@ -316,7 +349,8 @@ def retry_waiting() -> None:
     customer of the road waited, once he is in (every round, and right
     after Overnemen)."""
     for row in RoadItem.objects.filter(
-        state=RoadItem.WAITING, reason__in=(NEWER, CUSTOMER_WAITING)
+        state=RoadItem.WAITING,
+        reason__in=(NEWER, CUSTOMER_WAITING, road_documents.DOCUMENT_WAITING),
     ).order_by("letter", "seq"):
         item = dict(row.data)
         if not _ready(row):

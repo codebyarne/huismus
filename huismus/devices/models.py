@@ -132,6 +132,24 @@ class RoadItem(TimestampedModel):
         verbose_name=_("rit"),
     )
 
+    # A quote or invoice (step 5c), and a mail of one.
+    document = models.ForeignKey(
+        "documents.Document",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("document"),
+    )
+    email = models.ForeignKey(
+        "documents.EmailLog",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("e-mail"),
+    )
+
     class Meta:
         verbose_name = _("item van onderweg")
         verbose_name_plural = _("items van onderweg")
