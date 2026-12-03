@@ -901,6 +901,12 @@ def document_reminder(request, pk):
     return _mail_page(request, document, reminder=True)
 
 
+def outbox_has_request(document) -> bool:
+    from huismus.devices import outbox
+
+    return outbox.mail_asked(document)
+
+
 def _mail_page(request, document, *, reminder):
     business = Settings.load()
     # The e-invoice (#169): a tick when there is one, else the sentence why
@@ -926,7 +932,9 @@ def _mail_page(request, document, *, reminder):
             # The app for iPhone and iPad makes no PDF: its main device
             # mails it, also when this device is offline now (issue #74,
             # step 6b; design P03, P04).
-            road_documents.ask_to_mail(document, form.cleaned_data)
+            if not outbox_has_request(document):
+                # Versturen twice (a double tap, Back): still one mail.
+                road_documents.ask_to_mail(document, form.cleaned_data)
             _send_in_background()
             messages.success(
                 request, _("Je hoofdapparaat mailt hem zodra hij de pdf heeft gemaakt.")
