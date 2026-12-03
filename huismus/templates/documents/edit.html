@@ -6,10 +6,7 @@
 
 {% block content %}
 {% if read_only %}{% blocktranslate with name=main_device_name asvar on_main %}Wijzigen doe je op je hoofdapparaat, {{ name }}.{% endblocktranslate %}<div style="max-width:860px;margin:0 auto">{% include "devices/_on_main_device.html" with text=on_main %}</div>
-{% if is_quote and document.number %}{% comment %}A sent quote on a viewer: its PDF, and Mailen as an item for the main device (issue #74, step 5c; off while offline, O03).{% endcomment %}
-<div class="row" style="max-width:860px;margin:0 auto var(--s-4)">{% if viewer_bar.kind == "offline" %}<button class="btn btn-secondary" type="button" disabled aria-describedby="mailen-uit"><svg class="i" aria-hidden="true"><use href="#mail"></use></svg>{% translate "Mailen" %}</button>{% else %}<a class="btn btn-secondary" href="{% url 'quotes:mail' document.pk %}"><svg class="i" aria-hidden="true"><use href="#mail"></use></svg>{% translate "Mailen" %}</a>{% endif %}<a class="btn btn-secondary" href="{% url 'quotes:pdf_page' document.pk %}"><svg class="i" aria-hidden="true"><use href="#file"></use></svg>PDF</a></div>
-{% if viewer_bar.kind == "offline" %}<p class="small muted" id="mailen-uit" style="max-width:860px;margin:0 auto var(--s-4)">{% translate "Je mailt hem zodra je internet hebt." %}</p>{% endif %}
-{% endif %}{% endif %}
+{% endif %}
 <{% if read_only %}div{% else %}form method="post" action="{{ form_action }}"{% endif %} id="factuur">
     {% csrf_token %}
     {% comment %}A viewer reads a draft of the main device, never changes it (issue #74); one it made itself it edits (step 5c).{% endcomment %}
@@ -27,12 +24,16 @@
         </div>
     </div>
 
+    {% if read_only %}<div style="max-width:860px;margin:0 auto">{% if is_quote and document.number %}{% comment %}A sent quote on a viewer: its PDF, and Mailen as an item for the main device (issue #74, step 5c; off while offline, O03).{% endcomment %}
+<div class="row" style="margin:0 0 var(--s-4)">{% if viewer_bar.kind == "offline" %}<button class="btn btn-secondary" type="button" disabled aria-describedby="mailen-uit"><svg class="i" aria-hidden="true"><use href="#mail"></use></svg>{% translate "Mailen" %}</button>{% else %}<a class="btn btn-secondary" href="{% url 'quotes:mail' document.pk %}"><svg class="i" aria-hidden="true"><use href="#mail"></use></svg>{% translate "Mailen" %}</a>{% endif %}<a class="btn btn-secondary" href="{% url 'quotes:pdf_page' document.pk %}"><svg class="i" aria-hidden="true"><use href="#file"></use></svg>PDF</a></div>
+{% if viewer_bar.kind == "offline" %}<p class="small muted" id="mailen-uit" style="margin:0 0 var(--s-4)">{% translate "Je mailt hem zodra je internet hebt." %}</p>{% endif %}
+{% endif %}</div>{% endif %}
     <div style="max-width:860px;margin:0 auto">{% form_errors form formset %}</div>
-    {% if on_the_road %}{% include "documents/_road_why_not.html" %}{% endif %}
     {% if road_customer_gone %}
     <div class="flash flash-warning" id="klant-weg" style="max-width:860px;margin:0 auto var(--s-4)"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg><div class="flash-body small">{% translate "De klant van dit concept bestaat niet meer op je hoofdapparaat. Kies een andere klant." %}</div></div>
     {% endif %}
-    {% if is_quote and document.pk %}{% include "documents/_quote_status.html" %}{% endif %}
+    {% comment %}On a viewer a quote's answer is recorded on the main device (issue #74).{% endcomment %}
+    {% if is_quote and document.pk and not viewer %}{% include "documents/_quote_status.html" %}{% endif %}
     {% if not is_quote and document.reopened_at %}
     <div class="flash flash-warning" style="max-width:860px;margin:0 auto var(--s-4)"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg><div class="flash-body small">{% blocktranslate with number=document.number %}Je gaf deze al uit als {{ number }}. Nu is hij weer een concept en bij opnieuw uitgeven houdt hij dit nummer. Had je klant hem al, stuur dan de nieuwe PDF en laat weten wat er veranderd is.{% endblocktranslate %}{% if document.before_reopening %} {% translate "Annuleren zet hem terug zoals je hem uitgaf." %}{% endif %}</div></div>
     {% elif not is_quote and document.number %}
@@ -45,7 +46,7 @@
     <div class="flash flash-info" style="max-width:860px;margin:0 auto var(--s-4)"><svg class="i" aria-hidden="true"><use href="#refresh"></use></svg><div class="flash-body small">{% if series_planned_on %}{% blocktranslate with frequency=series.get_frequency_display date=series_planned_on|date:"j F Y" %}Periodieke factuur, {{ frequency }}, gepland op {{ date }}.{% endblocktranslate %}{% else %}{% blocktranslate with frequency=series.get_frequency_display %}Periodieke factuur, {{ frequency }}.{% endblocktranslate %}{% endif %} {% translate "Wat je hier aanpast, gaat mee naar de volgende." %} <a href="{% url 'documents:recurring_detail' series.pk %}">{% translate "Beheren" %}</a></div></div>
     {% endif %}
     {% comment %}Only while the quote still waits for an answer; after that there is nothing to send again.{% endcomment %}
-    {% if is_quote and document.status == "sent" %}
+    {% if is_quote and document.status == "sent" and not viewer %}
     <div class="flash flash-info" style="max-width:860px;margin:0 auto var(--s-4)"><svg class="i" aria-hidden="true"><use href="#info"></use></svg><div class="flash-body small">{% blocktranslate with number=document.number %}Offerte {{ number }} is al verzonden. Pas je iets aan, download dan de nieuwe PDF en stuur die opnieuw naar de klant. De klant kun je niet meer wijzigen.{% endblocktranslate %}</div></div>
     {% endif %}
 
@@ -212,6 +213,7 @@
     <button class="btn {% if document.status == 'draft' %}btn-secondary{% else %}btn-primary{% endif %}" type="button" command="show-modal" commandfor="omzetten"><svg class="i" aria-hidden="true"><use href="#swap"></use></svg>{% translate "Omzetten naar factuur" %}</button>
     {% endif %}
     {% if not is_quote or document.status == "draft" %}{% include "documents/_issue_button.html" %}{% endif %}
+    {% if on_the_road %}{% include "documents/_road_why_not.html" %}{% endif %}
 </div>
 {% endif %}
 {% endblock %}
