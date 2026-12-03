@@ -22,7 +22,7 @@ import pytest
 
 from huismus.business.models import Settings
 from huismus.contacts.models import Contact
-from huismus.core import help
+from huismus.core import demo_messy, help
 from huismus.core.demo_history import LAST_YEAR
 from huismus.core.models import Attachment
 from huismus.documents.models import Article, Document, RecurringInvoice
@@ -237,6 +237,17 @@ def _pages():
     # every quote's status comes back once per quote.
     for status in quotes.order_by().values_list("status", flat=True).distinct():
         pages.append(f"/offertes/{_first(quotes.filter(status=status), 'quote').pk}/")
+    # The extremes (huismus/core/demo_messy.py) on their own page, not only
+    # in the lists: a name without spaces scrolled an expense sideways (#433).
+    extremes = [demo_messy.LONG, demo_messy.NO_SPACES, demo_messy.HTML]
+    # Not yet their quote: € 49.999,00 is wider than the price field on a
+    # phone, a layout question of its own.
+    for contact in Contact.objects.filter(company_name__in=extremes):
+        pages.append(f"/contacten/{contact.pk}/")
+        invoice = documents.filter(contact=contact, kind="invoice").order_by("pk").first()
+        if invoice:
+            pages.append(f"/facturen/{invoice.pk}/")
+    pages += [f"/uitgaven/{e.pk}/" for e in Expense.objects.filter(supplier__in=extremes)]
     return pages
 
 

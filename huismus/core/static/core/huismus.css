@@ -230,7 +230,7 @@ a:hover { color: var(--primary-hover); }
 
 /* Paginakop */
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s-4); flex-wrap: wrap; margin-bottom: var(--s-6); }
-.page-head .titles { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1 1 280px; }  /* de tekst loopt om, de knoppen blijven rechts staan */
+.page-head .titles { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1 1 280px; overflow-wrap: anywhere; }  /* de tekst loopt om, ook een naam zonder spaties (#433); de knoppen blijven rechts staan */
 .page-head .actions { display: flex; gap: var(--s-2); flex-wrap: wrap; }
 .back { display: inline-flex; align-items: center; gap: 4px; padding-block: 6px; margin-bottom: 6px; font-size: var(--fs-sm); color: var(--text-muted); text-decoration: none; font-weight: var(--fw-medium); }
 .back:hover { color: var(--text); }
@@ -727,7 +727,7 @@ body.is-dragging { cursor: grabbing; user-select: none; }
 .doc-meta dt { color: var(--text-muted); }
 .doc-meta dd { margin: 0; min-width: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .doc-meta .input { text-align: right; }
-.doc-address { font-size: var(--fs-md); line-height: 1.55; }
+.doc-address { font-size: var(--fs-md); line-height: 1.55; overflow-wrap: anywhere; }  /* een naam zonder spaties breekt af (#433) */
 .doc-address .who { font-weight: var(--fw-semibold); }
 .doc-lines { margin: var(--s-6) 0; }
 .line-head, .line { display: grid; grid-template-columns: 24px minmax(0, 1fr) 64px 72px 108px 88px 96px 76px; gap: 8px; align-items: start; }
