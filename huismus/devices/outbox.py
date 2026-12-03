@@ -38,6 +38,8 @@ logger = logging.getLogger("huismus.devices")
 FOLDER_NAME = "devices-onderweg"
 UPLOADED = ".in-cloud"
 NOT_IN_CLOUD, NOT_ON_MAIN, WAITING = "not_in_cloud", "not_on_main", "waiting"
+# A draft made here (step 5c): never sent, until it is issued.
+ONLY_HERE = "only_here"
 
 _lock = threading.Lock()
 
@@ -262,12 +264,21 @@ def upload(store, key: str, letter: str) -> int:
 
 
 def states() -> dict[str, str]:
-    """Item id -> its state, for the lists (O04, O05)."""
+    """Item id -> its state, for the lists (O04, O05); a draft made here
+    "Alleen op dit apparaat" by its own id."""
+    from huismus.documents.models import Document
+
     from .models import RoadItem
 
     found = {
-        entry["id"]: (NOT_ON_MAIN if entry["in_cloud"] else NOT_IN_CLOUD) for entry in entries()
+        str(onderweg_id): ONLY_HERE
+        for onderweg_id in Document.objects.filter(
+            onderweg_id__isnull=False, status="draft"
+        ).values_list("onderweg_id", flat=True)
     }
+    found.update(
+        {entry["id"]: (NOT_ON_MAIN if entry["in_cloud"] else NOT_IN_CLOUD) for entry in entries()}
+    )
     if found:
         letter = identity.this_device_letter()
         for item_id in RoadItem.objects.filter(

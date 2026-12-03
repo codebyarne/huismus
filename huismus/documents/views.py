@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import json
+import uuid
 from urllib.parse import urlencode
 
 from django.contrib import messages
@@ -18,6 +19,8 @@ from huismus.business.models import Settings
 from huismus.contacts.models import Contact
 from huismus.core.sorting import chosen_sort, sort_headers, sorted_rows
 from huismus.core.templatetags.money import euros
+from huismus.devices import identity as device_identity
+from huismus.devices import road_documents
 from huismus.devices.series import ALL_SERIES, other_devices_sentence, series_filter
 from huismus.reports import filing
 
@@ -313,6 +316,8 @@ def _editor_context(document, form, formset):
             issue_date=issue_date,
             delivery_date=form.cleaned_data.get("delivery_date") if form.is_bound else None,
         ),
+        # On a viewer (issue #74, step 5c): read-only, or made here.
+        **road_documents.editor_context(document, contact),
     }
 
 
@@ -388,12 +393,7 @@ def _after_save(request, document):
     if action == "uitgeven":
         _issue_with_messages(request, document)
     elif action == "verzenden":
-        try:
-            send_quote(document)
-        except QuoteError as exc:
-            messages.error(request, str(exc))
-        else:
-            messages.success(request, _("Offerte verzonden."))
+        _send_with_messages(request, document)
     elif document.kind == "quote":
         messages.success(request, _("Offerte opgeslagen."))
     else:
@@ -403,9 +403,13 @@ def _after_save(request, document):
 
 def _new_document(request, kind):
     """A new invoice or quote. Nothing is stored until the user saves:
-    opening "Nieuwe factuur" and walking away leaves no empty draft behind."""
+    opening "Nieuwe factuur" and walking away leaves no empty draft behind.
+    On a viewer it is a draft of the road (issue #74, step 5c): its id is
+    the id of the item it becomes once issued."""
     settings = Settings.load()
     document = Document(kind=kind, status="draft")
+    if device_identity.is_viewer():
+        document.onderweg_id = uuid.uuid4()
     if request.method == "POST":
         if (response := _with_article(request, document)) is not None:
             return response
@@ -523,16 +527,22 @@ def document_issue(request, pk):
 
 
 def _issue_with_messages(request, document):
+    on_the_road = device_identity.is_viewer()
     try:
-        issue(document)
-    except IssueError as exc:
+        if on_the_road:
+            road_documents.issue_on_the_road(document)
+        else:
+            issue(document)
+    except (IssueError, road_documents.RoadError) as exc:
         messages.error(request, str(exc))
         return
-    messages.success(
-        request,
-        _("%(kind)s %(number)s is uitgegeven.")
-        % {"kind": document.get_kind_display().capitalize(), "number": document.number},
-    )
+    issued = _("%(kind)s %(number)s is uitgegeven.") % {
+        "kind": document.get_kind_display().capitalize(),
+        "number": document.number,
+    }
+    if on_the_road and _sent_from_the_road():
+        issued = f"{issued} {_('Je mailt hem zodra je internet hebt.')}"
+    messages.success(request, issued)
     # A reopened invoice may come out lower than what was already paid.
     if document.kind == "invoice" and document.reopened_at is not None:
         paid = Document.objects.with_payment_totals().get(pk=document.pk).paid_cents
@@ -545,6 +555,44 @@ def _issue_with_messages(request, document):
                 )
                 % {"paid": euros(paid), "total": euros(document.total_cents)},
             )
+
+
+def _send_with_messages(request, document):
+    """Verzenden of a quote, on a viewer in its own series (step 5c)."""
+    on_the_road = device_identity.is_viewer()
+    try:
+        if on_the_road:
+            road_documents.send_on_the_road(document)
+        else:
+            send_quote(document)
+    except (QuoteError, road_documents.RoadError) as exc:
+        messages.error(request, str(exc))
+        return False
+    sent = str(_("Offerte verzonden."))
+    if on_the_road and _sent_from_the_road():
+        sent = f"{sent} {_('Je mailt hem zodra je internet hebt.')}"
+    messages.success(request, sent)
+    return True
+
+
+def _offline() -> bool:
+    from huismus.devices import state as device_state
+
+    try:
+        return device_state.load().offline
+    except device_state.DeviceStateError:
+        return False
+
+
+def _sent_from_the_road() -> bool:
+    """After issuing or sending on a viewer: the item goes to the cloud at
+    once in the background. True when this device is offline (design O03)."""
+    from huismus.devices import state as device_state
+    from huismus.devices import sync
+
+    if not sync.busy():
+        sync.run_in_background(sync.viewer_round)
+    return device_state.load().offline
 
 
 @login_required
@@ -825,6 +873,7 @@ def _mail_page(request, document, *, reminder):
     # Set up, but no password here: a backup restored on another computer
     # (#250). That one says what is missing, not "not set up".
     password_missing = smtp.password_is_missing(business)
+    on_the_road = device_identity.is_viewer()
     failed = None
     if request.method == "POST":
         form = MailForm(request.POST, e_invoice_name=e_invoice_name)
@@ -834,16 +883,27 @@ def _mail_page(request, document, *, reminder):
             )
         elif not configured:
             messages.error(request, _("Mailen is nog niet ingesteld."))
+        elif on_the_road and _offline():
+            messages.error(request, _("Je mailt hem zodra je internet hebt."))
         elif form.is_valid():
-            log = send_document(
-                document,
-                to=form.cleaned_data["to"],
-                subject=form.cleaned_data["subject"],
-                body=form.cleaned_data["body"],
-                bcc_self=form.cleaned_data["bcc_self"],
-                reminder=reminder,
-                e_invoice=form.cleaned_data.get("e_invoice", False),
-            )
+
+            def send(onderweg_id=None):
+                return send_document(
+                    document,
+                    to=form.cleaned_data["to"],
+                    subject=form.cleaned_data["subject"],
+                    body=form.cleaned_data["body"],
+                    bcc_self=form.cleaned_data["bcc_self"],
+                    reminder=reminder,
+                    e_invoice=form.cleaned_data.get("e_invoice", False),
+                    onderweg_id=onderweg_id,
+                )
+
+            # On a viewer the mail becomes an item for the main device's
+            # administration, sent or not (issue #74, step 5c).
+            log = road_documents.mail_on_the_road(document, send) if on_the_road else send()
+            if on_the_road:
+                _sent_from_the_road()
             if log.succeeded:
                 if reminder:
                     sent = _("Herinnering gestuurd naar %(to)s.")
@@ -978,7 +1038,10 @@ def _quote_action(request, pk, action, success_message):
 
 @login_required
 def quote_send(request, pk):
-    return _quote_action(request, pk, send_quote, _("Offerte verzonden."))
+    quote = get_object_or_404(Document, pk=pk, kind="quote")
+    if request.method == "POST":
+        _send_with_messages(request, quote)
+    return redirect("quotes:edit", pk=quote.pk)
 
 
 @login_required

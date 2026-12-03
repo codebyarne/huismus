@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 22:39+0100\n"
+"POT-Creation-Date: 2026-12-03 06:43+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -3295,6 +3295,67 @@ msgstr "Copy updated %(moment)s"
 msgid "Kies waar de kopie staat."
 msgstr "Choose where the copy goes."
 
+msgid ""
+"Deze klant krijgt zijn klantnummer op je hoofdapparaat. Verzend de offerte "
+"als je hoofdapparaat hem heeft overgenomen."
+msgstr ""
+"This customer gets their customer number on your main device. Send the quote "
+"once your main device has taken them over."
+
+msgid ""
+"Deze klant krijgt zijn klantnummer op je hoofdapparaat. Geef de factuur uit "
+"als je hoofdapparaat hem heeft overgenomen."
+msgstr ""
+"This customer gets their customer number on your main device. Issue the "
+"invoice once your main device has taken them over."
+
+msgid ""
+"Deze klant heeft nog geen klantnummer. Geef hem er een op je hoofdapparaat, "
+"bij Klant wijzigen. Daarna kun je hier verzenden."
+msgstr ""
+"This customer doesn't have a customer number yet. Give them one on your main "
+"device, under Change customer. Then you can send here."
+
+msgid ""
+"Deze klant heeft nog geen klantnummer. Geef hem er een op je hoofdapparaat, "
+"bij Klant wijzigen. Daarna kun je hier uitgeven."
+msgstr ""
+"This customer doesn't have a customer number yet. Give them one on your main "
+"device, under Change customer. Then you can issue here."
+
+msgid "Uitgeven doe je op je hoofdapparaat."
+msgstr "You issue on your main device."
+
+msgid ""
+"Huismus past een uitgegeven document niet aan. Meld het met de knop Feedback."
+msgstr ""
+"Huismus doesn't change an issued document. Report it with the Feedback "
+"button."
+
+#, python-format
+msgid "Nummer %(number)s staat hier al bij een ander document."
+msgstr "Number %(number)s is already on another document here."
+
+msgid "De bedragen kloppen niet met de regels."
+msgstr "The amounts don't match the lines."
+
+#, python-format
+msgid ""
+"%(name)s is nog niet overgenomen. De mail volgt vanzelf zodra dat gebeurt."
+msgstr ""
+"%(name)s hasn't been taken over yet. The email follows by itself once it is."
+
+#, python-format
+msgid "Een datum klopt niet: %(value)s."
+msgstr "A date isn't right: %(value)s."
+
+msgid "Het document heeft geen nummer."
+msgstr "The document has no number."
+
+#, python-format
+msgid "%(name)s bestaat hier niet meer."
+msgstr "%(name)s no longer exists here."
+
 msgid "Huismus thuis"
 msgstr "Huismus at home"
 
@@ -3897,9 +3958,6 @@ msgstr "products"
 msgid "[klantnummer]"
 msgstr "[customer number]"
 
-msgid "Uitgeven doe je op je hoofdapparaat."
-msgstr "You issue on your main device."
-
 msgid "Huismus kan niet lezen welk apparaat dit is. Uitgeven kan nu niet."
 msgstr "Huismus can't read which device this is. Issuing isn't possible now."
 
@@ -4078,9 +4136,6 @@ msgstr ""
 msgid "Concept verwijderd."
 msgstr "Draft deleted."
 
-msgid "Offerte verzonden."
-msgstr "Quote sent."
-
 msgid "Offerte opgeslagen."
 msgstr "Quote saved."
 
@@ -4099,6 +4154,9 @@ msgstr ""
 "€ %(paid)s has already been paid, more than the new total of € %(total)s. "
 "Check the payments."
 
+msgid "Offerte verzonden."
+msgstr "Quote sent."
+
 #, python-format
 msgid "%(kind)s %(number)s staat weer zoals je hem uitgaf."
 msgstr "%(kind)s %(number)s is back as you issued it."
@@ -4114,6 +4172,9 @@ msgstr "The payment wasn't saved. Check the amount and the date."
 
 msgid "Je mailwachtwoord ontbreekt. Vul het in bij Instellingen → Mailen."
 msgstr "Your mail password is missing. Enter it under Settings → Mail."
+
+msgid "Je mailt hem zodra je internet hebt."
+msgstr "You'll email it as soon as you have internet."
 
 #, python-format
 msgid "Herinnering gestuurd naar %(to)s."
@@ -7455,6 +7516,9 @@ msgstr ""
 msgid "Van je %(device)s, %(moment)s."
 msgstr "From your %(device)s, %(moment)s."
 
+msgid "Alleen op dit apparaat"
+msgstr "Only on this device"
+
 msgid "Nog niet in je cloud"
 msgstr "Not in your cloud yet"
 
@@ -7463,6 +7527,18 @@ msgstr "Not on your main device yet"
 
 msgid "Je hoofdapparaat kon dit niet overnemen. Bekijk het daar."
 msgstr "Your main device couldn't take this over. Have a look there."
+
+#, python-format
+msgid "Factuur %(number)s · %(name)s · %(amount)s"
+msgstr "Invoice %(number)s · %(name)s · %(amount)s"
+
+#, python-format
+msgid "Offerte %(number)s · %(name)s · %(amount)s"
+msgstr "Quote %(number)s · %(name)s · %(amount)s"
+
+#, python-format
+msgid "Mail %(document)s aan %(to)s"
+msgstr "Email %(document)s to %(to)s"
 
 #, python-format
 msgid "Klant %(name)s"
@@ -7892,6 +7968,12 @@ msgid ""
 msgstr ""
 "What you did here is in your cloud. Your main device still takes it over."
 
+#, python-format
+msgid "1 concept van dit apparaat gaat dan weg."
+msgid_plural "%(n)s concepten van dit apparaat gaan dan weg."
+msgstr[0] "1 draft on this device will be gone."
+msgstr[1] "%(n)s drafts on this device will be gone."
+
 msgid "Dit apparaat opnieuw koppelen?"
 msgstr "Link this device again?"
 
@@ -7939,6 +8021,12 @@ msgid ""
 msgstr ""
 "Huismus first puts everything you did here in your cloud. After that this "
 "device gets no new copy any more."
+
+#, python-format
+msgid "1 concept staat alleen op dit apparaat en gaat niet mee."
+msgid_plural "%(n)s concepten staan alleen op dit apparaat en gaan niet mee."
+msgstr[0] "1 draft is only on this device and won't go along."
+msgstr[1] "%(n)s drafts are only on this device and won't go along."
 
 msgctxt "apparaat"
 msgid "Ontkoppelen"
@@ -8020,8 +8108,16 @@ msgstr ""
 msgid "Controleer het document goed."
 msgstr "Check the document carefully."
 
+#, python-format
+msgid "Verzenden als %(number)s"
+msgstr "Send as %(number)s"
+
 msgid "Verzenden"
 msgstr "Send"
+
+#, python-format
+msgid "Uitgeven als %(number)s"
+msgstr "Issue as %(number)s"
 
 msgid "Definitief uitgeven"
 msgstr "Issue for good"
@@ -8086,6 +8182,13 @@ msgstr "The document gets number <strong class=\"num\">%(number)s</strong>."
 msgid "Het document krijgt het volgende nummer."
 msgstr "The document gets the next number."
 
+#, python-format
+msgid "Nummer uit de reeks van dit apparaat (%(letter)s)"
+msgstr "Number from this device's series (%(letter)s)"
+
+msgid "Je bent offline. Mailen kan zodra je internet hebt."
+msgstr "You're offline. You can email it as soon as you have internet."
+
 msgid ""
 "Je bedrijfsgegevens en die van de klant blijven zoals ze op het document "
 "stonden."
@@ -8102,6 +8205,13 @@ msgid ""
 "Huismus legt je bedrijfsgegevens en die van de klant vast zoals ze nu zijn."
 msgstr ""
 "Huismus saves your business details and the customer's as they are now."
+
+msgid ""
+"Daarna kun je hem mailen of de PDF downloaden. Aanpassen doe je dan op je "
+"hoofdapparaat."
+msgstr ""
+"After that you can email it or download the PDF. Changes you make on your "
+"main device then."
 
 msgid "Aantal"
 msgstr "Quantity"
@@ -8578,6 +8688,13 @@ msgstr "Quote for %(name)s"
 #, python-format
 msgid "Factuur voor %(name)s"
 msgstr "Invoice for %(name)s"
+
+msgid ""
+"De klant van dit concept bestaat niet meer op je hoofdapparaat. Kies een "
+"andere klant."
+msgstr ""
+"This draft's customer no longer exists on your main device. Choose another "
+"customer."
 
 #, python-format
 msgid ""
@@ -12359,10 +12476,6 @@ msgstr ""
 #, python-format
 #~ msgid "Kwijt of weg? Ontkoppel %(name)s."
 #~ msgstr "Lost or gone? Unlink %(name)s."
-
-#, python-format
-#~ msgid "%(name)s krijgt geen nieuwe kopie meer."
-#~ msgstr "%(name)s gets no new copy any more."
 
 #~ msgid "ziet alles van de laatste stand."
 #~ msgstr "sees everything as of the latest state."

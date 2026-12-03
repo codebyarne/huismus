@@ -8,6 +8,7 @@ never replaced without asking (product-owner agent 2026-12-01). Until the
 first copy is in, the viewer shows only K04 (devices.middleware)."""
 
 import socket
+from types import SimpleNamespace
 
 from django.conf import settings
 from django.contrib import messages
@@ -219,9 +220,15 @@ def unlinked(request):
             "main_name": state.main_name,
             "name": default_name(),
             "place": place_label(state.place),
-            "pending": [items.summary(item) | {"kind": item["kind"]} for item in pending],
+            # As a RoadItem for devices/_road_title.html: each kind its line.
+            "pending": [
+                SimpleNamespace(kind=item["kind"], summary=items.summary(item)) for item in pending
+            ],
             "anything": bool(outbox.entries()),
             "may_empty": outbox.may_empty(),
+            # Drafts made here go with Opnieuw koppelen or a backup back
+            # (product-owner agent 2026-12-03, 2).
+            "drafts": outbox.drafts_here(),
         },
     )
 

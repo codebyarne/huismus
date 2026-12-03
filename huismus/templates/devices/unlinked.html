@@ -1,5 +1,5 @@
 {% extends "devices/standalone.html" %}
-{% load i18n money %}
+{% load i18n money devices_tags %}
 
 {% block title %}{% translate "Dit apparaat is ontkoppeld." %} — Huismus{% endblock %}
 
@@ -19,7 +19,7 @@
 <section class="card" style="margin-bottom:var(--s-4)">
     <ul class="list">
         {% for item in pending %}
-        <li><span class="list-icon"><svg class="i i-sm" aria-hidden="true"><use href="#receipt"></use></svg></span><div class="grow" style="min-width:0;overflow-wrap:anywhere"><strong>{% blocktranslate with name=item.supplier|default:_("Uitgave") amount=item.amount_cents|money %}Uitgave {{ name }} · {{ amount }}{% endblocktranslate %}</strong></div></li>
+        <li><span class="list-icon"><svg class="i i-sm" aria-hidden="true"><use href="#{{ item|road_icon }}"></use></svg></span><div class="grow" style="min-width:0;overflow-wrap:anywhere"><strong>{% include "devices/_road_title.html" with row=item %}</strong></div></li>
         {% endfor %}
     </ul>
     <div class="card-pad row"><span class="spacer"></span><a class="btn btn-primary" href="{% url 'devices:keep_file' %}" hx-boost="false" download><svg class="i" aria-hidden="true"><use href="#download"></use></svg>{% translate "Bewaren als bestand" %}</a></div>
@@ -29,6 +29,7 @@
 {% endif %}
 {% comment %}Always a way on (product-owner agent 2026-12-02, 10): link again, or restore a backup and be an installation of its own.{% endcomment %}
 <div class="row" style="flex-wrap:wrap;gap:var(--s-2);justify-content:flex-end">
+    {% if drafts and may_empty %}<p class="small muted" id="concepten-weg" style="flex:1 1 100%;text-align:right">{% blocktranslate count n=drafts %}1 concept van dit apparaat gaat dan weg.{% plural %}{{ n }} concepten van dit apparaat gaan dan weg.{% endblocktranslate %}</p>{% endif %}
     {% if may_empty %}<a class="btn btn-secondary" href="{% url 'business:backups_restore' %}">{% translate "Een back-up terugzetten" %}</a>{% endif %}
     {% if may_empty %}<button type="button" class="btn btn-secondary" command="show-modal" commandfor="opnieuw">{% translate "Opnieuw koppelen" %}</button>{% endif %}
 </div>
@@ -40,6 +41,7 @@
             <h2 id="opnieuw-titel">{% translate "Dit apparaat opnieuw koppelen?" %}</h2>
             <p>{% translate "Huismus haalt de oude kopie hier weg en haalt een nieuwe op." %}</p>
             <p class="small muted">{% translate "Dit apparaat krijgt dan een nieuwe letter." %}</p>
+            {% if drafts %}<p class="small muted">{% blocktranslate count n=drafts %}1 concept van dit apparaat gaat dan weg.{% plural %}{{ n }} concepten van dit apparaat gaan dan weg.{% endblocktranslate %}</p>{% endif %}
         </div>
         <div class="dialog-foot">
             <button type="button" class="btn btn-secondary" command="close" commandfor="opnieuw">{% translate "Annuleren" %}</button>

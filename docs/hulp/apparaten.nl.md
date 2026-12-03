@@ -16,8 +16,8 @@ laatste stand, via een versleutelde kopie in je eigen cloud.
   de btw-aangifte, Bank, Importeren en de instellingen. Een meekijker toont
   die knoppen niet, en weigert ze ook.
 - Onderweg voeg je op een meekijker een **uitgave**, een **klant**, **uren**
-  en een **rit** toe, ook zonder internet. Offertes en facturen komen in een
-  volgende versie van Huismus.
+  en een **rit** toe, en maak je een **offerte** of **factuur**, ook zonder
+  internet.
 
 ## Onderweg een uitgave toevoegen
 
@@ -56,6 +56,26 @@ de lijst met dezelfde standen als een uitgave.
 - Past een klant niet, dan staat hij bij **Niet overgenomen**. De uren voor
   die klant wachten op hem: kies **Overnemen** bij de klant, dan volgen de
   uren vanzelf.
+
+## Onderweg een offerte of factuur maken
+
+Op de meekijker: **Facturen → Nieuwe factuur** of **Offertes → Nieuwe
+offerte**. Het is dezelfde editor als thuis.
+
+- Een concept staat **alleen op dit apparaat**. Het blijft daar tot je het
+  uitgeeft of verzendt, ook als er een nieuwe kopie binnenkomt. Koppel je dit
+  apparaat opnieuw of zet je een back-up terug, dan gaan de concepten weg.
+- **Uitgeven** geeft de factuur een nummer uit de reeks van dit apparaat,
+  bijvoorbeeld `B-2026-003`. Daarna ligt hij vast, ook hier. Offline mag het;
+  hij gaat mee zodra je internet hebt.
+- Daarna kun je de pdf openen en hem **mailen**. Mailen kan alleen met
+  internet. Wat je mailt, komt ook op je hoofdapparaat te staan.
+- Staat `{customer}` in je nummerformaat, dan geef je een factuur voor een
+  klant zonder klantnummer pas uit als die klant een nummer heeft. Een klant
+  die je onderweg maakte, krijgt dat op je hoofdapparaat.
+- Je hoofdapparaat neemt de factuur over **precies zoals je hem uitgaf**, met
+  hetzelfde nummer en de pdf die je klant kreeg. Een creditnota, een betaling
+  of **Toch bewerken** doe je daarna op je hoofdapparaat.
 
 ## Een apparaat koppelen
 

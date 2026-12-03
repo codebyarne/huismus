@@ -15,7 +15,7 @@
     <div class="actions">
         {% comment %}Artikelen (#167): also here, as on Facturen (the owner, 2026-11-28); Terug comes back here.{% endcomment %}
         {% if has_any or has_articles %}<a class="btn btn-ghost" href="{% url 'documents:article_list' %}?terug=offertes">{% translate "Artikelen" %}</a>{% endif %}
-        {% if not viewer %}<a class="btn btn-primary" href="{% url 'quotes:create' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Nieuwe offerte" %}</a>{% endif %}
+        <a class="btn btn-primary" href="{% url 'quotes:create' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Nieuwe offerte" %}</a>
     </div>
 </div>
 
@@ -25,7 +25,7 @@
         {% include "core/_empty_art.html" %}
         <h2>{% translate "Nog geen offertes" %}</h2>
         <p>{% translate "Maak een offerte, verstuur hem als PDF en zet hem om naar een factuur zodra de klant ja zegt." %}</p>
-        <div class="row">{% if not viewer %}<a class="btn btn-primary" href="{% url 'quotes:create' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Maak je eerste offerte" %}</a>{% endif %}</div>
+        <div class="row"><a class="btn btn-primary" href="{% url 'quotes:create' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Maak je eerste offerte" %}</a></div>
     </div>
 </div>
 {% else %}
@@ -71,7 +71,7 @@
                 <tbody>
                     {% for quote, hint in quotes %}
                     <tr class="is-link">
-                        <td data-cell="primary"><a class="row-link" href="{% url 'quotes:edit' quote.pk %}">{{ quote|contact_name|default:_("Nog geen klant") }}</a></td>
+                        <td data-cell="primary"><a class="row-link" href="{% url 'quotes:edit' quote.pk %}">{{ quote|contact_name|default:_("Nog geen klant") }}</a>{% if viewer and quote.onderweg_id %}<span class="onderweg-line">{% include "devices/_road_state.html" with item_id=quote.onderweg_id %}</span>{% endif %}</td>
                         <td data-cell="secondary" class="num muted">{% if quote.number %}{{ quote.number }}{% else %}<span class="draft-no">{% translate "Concept" %}</span>{% endif %}</td>
                         <td data-cell="hide" class="num muted">{% if quote.expiry_date %}{{ quote.expiry_date|date:"SHORT_DATE_FORMAT" }}{% endif %}</td>
                         <td data-cell="status">{% comment %}The status as every screen shows it (Document.shown_status): a sent quote reads as "Verlopen" after its date.{% endcomment %}<span class="status-hint"><span class="pill pill-{{ quote.shown_status|quote_pill }}">{{ quote.get_shown_status_display|capfirst }}</span>{% if hint.0 == "soon" %}<span class="due-hint"><svg class="i" aria-hidden="true"><use href="#clock"></use></svg>{% if hint.1 == 0 %}{% translate "verloopt vandaag" %}{% else %}{% blocktranslate count days=hint.1 %}verloopt over {{ days }} dag{% plural %}verloopt over {{ days }} dagen{% endblocktranslate %}{% endif %}</span>{% endif %}</span></td>

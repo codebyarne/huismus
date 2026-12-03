@@ -36,10 +36,10 @@
         <a class="brand" href="{% url 'home' %}"><svg class="mark" width="34" height="34" aria-hidden="true"><use href="#mus"></use></svg>Huismus</a>
         {% comment %}Petrol only where making an invoice is the page's main action: the overview and the invoice list, unless they are empty (then their own "Eerste factuur maken" is).{% endcomment %}
         {% if devices_stopped %}
-        {% comment %}Design H13: off for real, with the reason under it (issue #74). A viewer adds nothing yet in step 4: no button at all.{% endcomment %}
+        {% comment %}Design H13: off for real, with the reason under it (issue #74). A viewer makes invoices on the road (step 5c).{% endcomment %}
         <button type="button" class="btn btn-quiet btn-new btn-block" disabled aria-describedby="nieuw-uit"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Nieuwe factuur" %}</button>
         <p class="small muted" id="nieuw-uit" style="margin:calc(var(--s-2) * -1) var(--s-1) var(--s-3)">{% translate "Je administratie staat nu op een ander apparaat." %}</p>
-        {% elif not viewer %}
+        {% else %}
         <a class="btn {% block panel_new_class %}btn-quiet{% endblock %} btn-new btn-block" href="{% url 'documents:create' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Nieuwe factuur" %}</a>
         {% endif %}
         <nav class="nav" aria-label="{% translate 'Hoofdmenu' %}">
@@ -84,9 +84,7 @@
     <nav class="tabbar" aria-label="{% translate 'Hoofdmenu' %}">
         <a href="{% url 'home' %}"{% if nav_section == "home" %} aria-current="page"{% endif %}><svg class="i i-lg" aria-hidden="true"><use href="#home"></use></svg>{% translate "Overzicht" %}</a>
         <a href="{% url 'documents:list' %}"{% if nav_section == "documents" %} aria-current="page"{% endif %}><svg class="i i-lg" aria-hidden="true"><use href="#file"></use></svg>{% translate "Facturen" %}</a>
-        {% if viewer %}
-        {% comment %}A viewer adds nothing in step 4 of issue #74: no + at all (product-owner agent 2026-12-02, 4).{% endcomment %}
-        {% elif devices_stopped %}
+        {% if devices_stopped %}
         <button class="fab fab-quiet" type="button" disabled aria-label="{% translate 'Nieuw' %}" title="{% translate 'Je administratie staat nu op een ander apparaat.' %}"><svg class="i i-lg" aria-hidden="true"><use href="#plus"></use></svg></button>
         {% else %}
         <button class="fab {% block tab_plus_class %}fab-quiet{% endblock %}" type="button" popovertarget="plus-menu" aria-label="{% translate 'Nieuw' %}"><svg class="i i-lg" aria-hidden="true"><use href="#plus"></use></svg></button>
@@ -102,7 +100,8 @@
         <button type="button" popovertarget="meer-menu"{% if nav_section in menu_more %} aria-current="page"{% endif %}><svg class="i i-lg" aria-hidden="true"><use href="#menu"></use></svg>{% translate "Meer" %}</button>
     </nav>
     {# The sidebar's "Nieuw" menu, for the tab bar's +. #}
-{% if not viewer and not devices_stopped %}
+{% if not devices_stopped %}
+    {% comment %}On a viewer too: each of these is something it adds on the road (issue #74, step 5).{% endcomment %}
     <div id="plus-menu" class="menu" popover="auto">
         <a href="{% url 'documents:create' %}"><svg class="i" aria-hidden="true"><use href="#file"></use></svg>{% translate "Factuur" %}</a>
         {% if show_quotes %}<a href="{% url 'quotes:create' %}"><svg class="i" aria-hidden="true"><use href="#clipboard"></use></svg>{% translate "Offerte" %}</a>{% endif %}
@@ -149,7 +148,7 @@
             {% block content %}{% endblock %}
         </main>
         {% block actionbar %}{% endblock %}
-        <footer class="app-footer"><span>{% translate "Lokale boekhouding voor zzp'ers" %}</span><span class="spacer"></span><span class="shortcut-hint">{% if not viewer %}{% translate "Sneltoetsen:" %} <span class="kbd">N</span> {% translate "nieuw" %}{% endif %}{% block shortcut_search %}{% endblock %}</span></footer>
+        <footer class="app-footer"><span>{% translate "Lokale boekhouding voor zzp'ers" %}</span><span class="spacer"></span><span class="shortcut-hint">{% translate "Sneltoetsen:" %} <span class="kbd">N</span> {% translate "nieuw" %}{% block shortcut_search %}{% endblock %}</span></footer>
     </div>
 </div>
 {% if user.is_authenticated and not desktop %}

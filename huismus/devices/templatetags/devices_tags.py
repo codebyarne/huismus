@@ -36,6 +36,14 @@ def _decimal(value):
 
 
 @register.filter
+def lcfirst(value) -> str:
+    """ "Factuur B-2026-003" in the middle of a sentence: "factuur
+    B-2026-003" (Django's lower would take the number along)."""
+    text = str(value or "")
+    return text[:1].lower() + text[1:]
+
+
+@register.filter
 def road_hours(value) -> str:
     """The hours of an item's summary (text, "1.50") as Uren shows them:
     "1,5 uur"."""
@@ -60,6 +68,10 @@ _ROAD_LINKS = {
     "contact": ("contact_id", "contacts:edit", "users"),
     "hours": ("time_entry_id", "hours:edit", "clock"),
     "trip": ("trip_id", "mileage:edit", "car"),
+    # Step 5c: the document, and for a mail the document it was about.
+    "invoice": ("document_id", "documents:edit", "file"),
+    "quote": ("document_id", "quotes:edit", "tag"),
+    "mail": ("email_id", "", "mail"),
 }
 
 
@@ -68,6 +80,12 @@ def road_link(row) -> str:
     """Where an item taken over went (H15), "" when it is gone."""
     from django.urls import reverse
 
+    if row.kind == "mail":
+        document = row.email.document if row.email_id else None
+        if document is None:
+            return ""
+        name = "quotes:edit" if document.kind == "quote" else "documents:edit"
+        return reverse(name, args=[document.pk])
     field, name, _icon = _ROAD_LINKS.get(row.kind, _ROAD_LINKS["expense"])
     pk = getattr(row, field)
     return reverse(name, args=[pk]) if pk else ""

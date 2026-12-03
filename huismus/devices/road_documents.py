@@ -74,7 +74,7 @@ def is_of_the_road(document) -> bool:
     return document.onderweg_id is not None and identity.is_viewer()
 
 
-def why_not(document) -> str | None:
+def why_not(document, contact=None) -> str | None:
     """Why this draft can't be issued here, or None. With {customer} in the
     number format the customer needs his number, which only the main
     device gives (design O06; product-owner agent 2026-12-03, 6)."""
@@ -82,14 +82,14 @@ def why_not(document) -> str | None:
     template = (
         settings.quote_number_format if document.kind == "quote" else settings.invoice_number_format
     )
-    contact = document.contact
+    contact = contact if contact is not None else document.contact
     if contact is None or not uses_customer_number(template) or contact.customer_number:
         return None
     return CUSTOMER_OF_THE_ROAD if contact.onderweg_id else NO_CUSTOMER_NUMBER
 
 
-def why_not_sentence(document) -> str:
-    reason = why_not(document)
+def why_not_sentence(document, contact=None) -> str:
+    reason = why_not(document, contact)
     quote = document.kind == "quote"
     if reason == CUSTOMER_OF_THE_ROAD:
         if quote:
@@ -112,6 +112,34 @@ def why_not_sentence(document) -> str:
             " Klant wijzigen. Daarna kun je hier uitgeven."
         )
     return ""
+
+
+def editor_context(document, contact) -> dict:
+    """What the editor shows on a viewer (step 5c): read-only for a draft of
+    the main device; for one made here, "Alleen op dit apparaat", the
+    issue dialog with this device's series (O02), why Uitgeven is off
+    (O06), and a customer the main device no longer has. Nothing on the
+    main device."""
+    from . import outbox
+    from . import state as device_state
+
+    if not identity.is_viewer():
+        return {"read_only": False, "on_the_road": False}
+    own = document.pk is None or (document.onderweg_id is not None and document.status == "draft")
+    if not own:
+        return {"read_only": True, "on_the_road": False}
+    try:
+        offline = device_state.load().offline
+    except device_state.DeviceStateError:
+        offline = False
+    return {
+        "read_only": False,
+        "on_the_road": True,
+        "road_letter": identity.this_device_letter(),
+        "road_why_not": why_not_sentence(document, contact if hasattr(contact, "pk") else None),
+        "road_customer_gone": outbox.customer_gone(document),
+        "road_offline": offline,
+    }
 
 
 def _render(document) -> bytes:
