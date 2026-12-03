@@ -112,12 +112,12 @@ def desktop(request):
     }
 
 
-def abilities(request):
+def makes_files(request):
     """makes_files: this installation makes PDFs, e-invoices and the like
     (huismus/core/abilities.py); off in the app for iPhone and iPad."""
-    from . import abilities
+    from .abilities import makes_files as here
 
-    return {"makes_files": abilities.makes_files()}
+    return {"makes_files": here()}
 
 
 def sample_data(request):

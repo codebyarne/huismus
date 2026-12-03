@@ -187,7 +187,7 @@ def _copy_pdf(parts: tuple) -> bool:
     return (
         len(parts) == 2
         and parts[0] == copy_pdfs.FOLDER
-        and re.fullmatch(r"\d{1,12}-[0-9a-f]{20}\.pdf", parts[1]) is not None
+        and copy_pdfs.NAME.fullmatch(parts[1]) is not None
     )
 
 

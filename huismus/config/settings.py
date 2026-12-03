@@ -122,7 +122,7 @@ TEMPLATES = [
                 "huismus.core.context_processors.navigation",
                 "huismus.core.context_processors.parts",
                 "huismus.core.context_processors.desktop",
-                "huismus.core.context_processors.abilities",
+                "huismus.core.context_processors.makes_files",
                 "huismus.core.context_processors.sample_data",
                 "huismus.devices.context_processors.devices",
                 "huismus.core.context_processors.theme",

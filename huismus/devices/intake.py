@@ -297,7 +297,15 @@ def _take_in_mail_request(common: dict, item: dict) -> RoadItem | None:
             row = RoadItem.objects.create(**common, state=RoadItem.TAKEN, taken_at=timezone.now())
     except IntegrityError:
         return None
-    row.email = road_documents.send_mail_request(document, mailing)
+    from huismus.documents.mailing import send_document
+
+    # send_document logs a failure on the EmailLog instead of raising; what
+    # still raises (a bug) is logged, and the row stays taken.
+    try:
+        row.email = send_document(document, **mailing)
+    except Exception:
+        logger.exception("Mailopdracht %s niet verstuurd", row.item_id)
+        return row
     row.save(update_fields=["email"])
     return row
 

@@ -244,7 +244,8 @@ def makes_no_pdf(store, letter: str, identity: str) -> bool:
     """The viewer said it makes no PDFs (the app for iPhone and iPad,
     issue #74, step 6b): the main device puts them in the copy."""
     data = _read(store, seen_path(letter), identity)
-    return bool(data) and data.get("pdf") is False
+    # A viewer from before step 6b has no such key: it makes its own.
+    return bool(data) and data.get("makes_files") is False
 
 
 def left(store, letter: str, identity: str) -> bool:
@@ -296,7 +297,7 @@ def say_seen(store, letter: str, identity: str) -> None:
     """Laatst gezien on the main device (design H07); this device's own file."""
     from huismus.core import abilities
 
-    seen = {"at": timezone.now().isoformat(), "pdf": abilities.makes_files()}
+    seen = {"at": timezone.now().isoformat(), "makes_files": abilities.makes_files()}
     store.put(seen_path(letter), _json(seen, identity), replace=True)
 
 

@@ -241,8 +241,8 @@ def mail_asked(document) -> bool:
             continue
         if item.get("kind") != items.MAIL_REQUEST:
             continue
-        ref = items.body(item).get("document") or {}
-        if ref.get("item", ref.get("id")) == wanted.get("item", wanted.get("id")):
+        ref = items.body(item).get("document")
+        if isinstance(ref, dict) and items.same_document(ref, wanted):
             return True
     return False
 

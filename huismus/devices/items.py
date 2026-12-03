@@ -288,6 +288,16 @@ def document_ref(document) -> dict:
     return {"id": document.pk, "name": label}
 
 
+def same_document(ref: dict, other: dict) -> bool:
+    """Whether two references (document_ref) name the same document: both by
+    its item's id, or both by its pk. A reference without either names
+    nothing."""
+    for key in ("item", "id"):
+        if ref.get(key) is not None or other.get(key) is not None:
+            return ref.get(key) is not None and ref.get(key) == other.get(key)
+    return False
+
+
 def document_item(
     document,
     *,
