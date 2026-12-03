@@ -92,10 +92,22 @@ def _triggers() -> set[tuple[str, str]]:
         return set(cursor.fetchall())
 
 
-def put_in_place(fetched: Fetched, *, own_requests: int = 0) -> None:
+def put_in_place(fetched: Fetched, *, own_requests: int = 0, before=None, then=None) -> None:
     """The fetched copy becomes this installation's administration.
-    own_requests: 1 when a request calls this, 0 for the background thread."""
-    _replace(fetched.database, fetched.files, fetched.manifest.mail_password, own_requests)
+    own_requests: 1 when a request calls this, 0 for the background thread.
+    before() and then() run behind the same gate, so no request sees the
+    copy without them: before() first, on the database as it was (the
+    drafts made here, devices.outbox.keep_drafts); then() once the copy is
+    in place (what was made here put back, outbox.after_copy). A then()
+    that fails is logged; the copy stays."""
+    _replace(
+        fetched.database,
+        fetched.files,
+        fetched.manifest.mail_password,
+        own_requests,
+        before=before,
+        then=then,
+    )
     shutil.rmtree(fetched.database.parent, ignore_errors=True)
 
 
@@ -107,11 +119,25 @@ def reset_to_empty(*, own_requests: int = 1) -> None:
     _replace(None, gone, "", own_requests)
 
 
-def _replace(new_database: Path | None, files: dict, mail_password: str, own_requests: int):
+def _replace(
+    new_database: Path | None,
+    files: dict,
+    mail_password: str,
+    own_requests: int,
+    *,
+    before=None,
+    then=None,
+):
     """files: path below DATA_DIR -> the new file, or None to remove it."""
     data_dir = Path(settings.DATA_DIR)
     database = database_path()
     with maintenance.gate.exclusive(own_requests=own_requests, reason=maintenance.COPY):
+        if before is not None:
+            try:
+                before()
+            except Exception as error:
+                # Nothing replaced: what before() keeps would be lost.
+                raise ApplyError(str(error)) from error
         triggers = _triggers()
         kept = _rows(database)
         mail_before = smtp.password()
@@ -160,3 +186,8 @@ def _replace(new_database: Path | None, files: dict, mail_password: str, own_req
                     database.unlink(missing_ok=True)
                 smtp.set_password(mail_before)
                 raise ApplyError(str(error)) from error
+        if then is not None:
+            try:
+                then()
+            except Exception:
+                logger.exception("Na de kopie terugzetten mislukt")

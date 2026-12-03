@@ -486,11 +486,11 @@ def _viewer_round(store, state, recovery_code: str, progress) -> bool:
     scratch = apply.scratch_dir()
     try:
         fetched = copy.fetch(store, manifest, scratch, copy.local_files(), report)
-        apply.put_in_place(fetched)
+        # The drafts made here kept, and what was added here and isn't in
+        # this copy yet put back, behind the same gate as the copy.
+        apply.put_in_place(fetched, before=outbox.keep_drafts, then=outbox.after_copy)
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
-    # What was added here and isn't in this copy yet, back in the database.
-    outbox.after_copy()
     device_state.update(
         seq=manifest.seq,
         copy_at=manifest.written_at,

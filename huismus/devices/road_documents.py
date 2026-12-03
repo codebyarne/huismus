@@ -23,6 +23,7 @@ the road becomes an EmailLog on its document, after the document.
 
 import hashlib
 import logging
+import uuid
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 
@@ -79,9 +80,7 @@ def why_not(document) -> str | None:
     device gives (design O06; product-owner agent 2026-12-03, 6)."""
     settings = Settings.load()
     template = (
-        settings.quote_number_format
-        if document.kind == "quote"
-        else settings.invoice_number_format
+        settings.quote_number_format if document.kind == "quote" else settings.invoice_number_format
     )
     contact = document.contact
     if contact is None or not uses_customer_number(template) or contact.customer_number:
@@ -168,6 +167,18 @@ def _on_the_road(document, act, pdf) -> Document:
     return document
 
 
+def mail_on_the_road(document, send) -> EmailLog:
+    """Mailen on a viewer (design K09, O03): send(onderweg_id) mails as at
+    home (documents.mailing.send_document) and logs the attempt with the id
+    of its item, which goes to the main device's administration: gelukt or
+    not, as a mail sent there would be."""
+    from . import outbox
+
+    log = send(uuid.uuid4())
+    outbox.add_mail(log)
+    return log
+
+
 def _sequence(document) -> dict:
     """The sequence the number came from, and how far it is now."""
     settings = Settings.load()
@@ -188,9 +199,9 @@ def raise_sequence(series: str, sequence) -> None:
     if year is not None and type(year) is not int:
         return
     ensure_sequence_row(kind, year, series=series)
-    NumberSequence.objects.filter(
-        series=series, kind=kind, year=year, last_value__lt=value
-    ).update(last_value=value)
+    NumberSequence.objects.filter(series=series, kind=kind, year=year, last_value__lt=value).update(
+        last_value=value
+    )
 
 
 # -- On the main device ----------------------------------------------------------------
@@ -210,19 +221,20 @@ def reason_sentence(reason: str, detail: str) -> str | None:
     if reason == BROKEN:
         return f"{detail} {feedback}".strip()
     if reason == DOCUMENT_WAITING:
-        return _(
-            "%(name)s is nog niet overgenomen. De mail volgt vanzelf zodra dat gebeurt."
-        ) % {"name": detail}
+        return _("%(name)s is nog niet overgenomen. De mail volgt vanzelf zodra dat gebeurt.") % {
+            "name": detail
+        }
     return None
 
 
-def make(item: dict, files: list[tuple[str, bytes]]):
+def make(item: dict, files: list[tuple[str, bytes]], *, pk: int | None = None):
     """What an invoice, quote or mail item becomes here. Wait with the
     reason; road_forms.Defer when what it needs isn't read yet. Inside the
-    caller's transaction: a Wait leaves nothing behind."""
+    caller's transaction: a Wait leaves nothing behind. pk: on a viewer
+    putting its own document back (devices.outbox), the id it had."""
     if item.get("kind") == items.MAIL:
         return _make_mail(item)
-    return _make_document(item, files)
+    return _make_document(item, files, pk=pk)
 
 
 def _date(value):
@@ -250,7 +262,7 @@ def _customer(fields: dict):
     return contact
 
 
-def _make_document(item: dict, files) -> Document:
+def _make_document(item: dict, files, *, pk: int | None = None) -> Document:
     kind, fields = item["kind"], items.body(item)
     contact = _customer(fields)
     number = str(fields.get("number") or "")[:50]
@@ -260,6 +272,7 @@ def _make_document(item: dict, files) -> Document:
     if Document.objects.filter(kind__in=kinds, number=number).exists():
         raise Wait(NUMBER_TAKEN, number)
     document = Document(
+        pk=pk,
         kind="quote" if kind == items.QUOTE else "invoice",
         status="draft",
         contact=contact,
@@ -307,7 +320,7 @@ def _make_document(item: dict, files) -> Document:
     document.total_cents = totals.total_cents
     document.status = STATUS[kind]
     document.save()
-    for name, content in files[:1]:
+    for _name, content in files[:1]:
         if content.startswith(b"%PDF"):
             Attachment.objects.create(
                 document=document,
@@ -361,9 +374,7 @@ def _make_mail(item: dict) -> EmailLog:
     if timezone.is_naive(sent_at):
         sent_at = timezone.make_aware(sent_at)
     values = {
-        key: str(fields.get(key) or "")
-        for key in items.MAIL_FIELDS
-        if key not in ("succeeded",)
+        key: str(fields.get(key) or "") for key in items.MAIL_FIELDS if key not in ("succeeded",)
     }
     values["subject"] = values["subject"][:300]
     values["attachment_name"] = values["attachment_name"][:200]
