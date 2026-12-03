@@ -218,6 +218,18 @@ MAIN_ONLY = frozenset(
     }
 )
 
+# What needs WeasyPrint or lxml to make (issue #74, step 6b): on an
+# installation that makes no files (core.abilities, the app for iPhone and
+# iPad) these answer 404, and no page links to them. A document's PDF is
+# not here: there it comes from the copy (devices.copy_pdfs).
+NEEDS_FILES = frozenset(
+    {
+        "documents:e_invoice",
+        "reports:profit_and_loss_pdf",
+        "business:export_zip",
+    }
+)
+
 # Before the first copy is in (K04), and once unlinked (K08): only what of
 # OWN has nothing to do with the copy.
 WHILE_LINKING = OWN - {
@@ -235,6 +247,15 @@ WHILE_LINKING = OWN - {
 # Unlinked (K08), also a backup back: this installation becomes a main
 # device of its own then (core.backup_views).
 WHEN_UNLINKED = WHILE_LINKING | {"business:backups_restore"}
+# An installation that makes no files is never a main device (product-owner
+# agent 2026-12-03, 6b, 7): before it is linked, only linking is there.
+FIRST_START_WITHOUT_FILES = (WHILE_LINKING - {"business:updates_install"}) | {
+    "devices:pair",
+    "devices:pair_code",
+    "devices:pair_fetch",
+    "business:backups_dropbox",
+    "business:backups_webdav",
+}
 
 
 def route_name(match) -> str:

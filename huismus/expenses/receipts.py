@@ -29,6 +29,7 @@ from django.core.files.base import ContentFile
 from django.utils.translation import gettext_lazy as _
 from PIL import Image, ImageOps, UnidentifiedImageError
 
+from huismus.core import abilities
 from huismus.imports.ubl import UblReadError, parse_root
 
 # Lets Pillow open HEIC/HEIF, everywhere in the process: also where a logo
@@ -67,6 +68,10 @@ def validate_receipt(uploaded_file):
         )
 
     extension = uploaded_file.name.rsplit(".", 1)[-1].lower() if "." in uploaded_file.name else ""
+    if not abilities.makes_files() and (extension == "xml" or extension in HEIF_EXTENSIONS):
+        # The app for iPhone and iPad reads no HEIC (pillow-heif) and no
+        # e-invoice (lxml); its photo picker gives a JPG (issue #74, step 6b).
+        raise ValidationError(_("Kies een PDF-, PNG- of JPG-bestand."))
     data = uploaded_file.read()
     uploaded_file.seek(0)
 

@@ -112,6 +112,14 @@ def desktop(request):
     }
 
 
+def abilities(request):
+    """makes_files: this installation makes PDFs, e-invoices and the like
+    (huismus/core/abilities.py); off in the app for iPhone and iPad."""
+    from . import abilities
+
+    return {"makes_files": abilities.makes_files()}
+
+
 def sample_data(request):
     """sample_data_in_use: the banner with "Weer leegmaken" on every page
     (huismus/core/sample_data.py)."""
