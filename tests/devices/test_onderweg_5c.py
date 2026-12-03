@@ -876,3 +876,43 @@ def test_a_mail_of_a_draft_is_not_found_on_a_viewer(client, quiet, on_viewer):  
     _login(client)
     _settings()
     assert client.get(reverse("documents:mail", args=[_draft().pk])).status_code == 404
+
+
+@pytest.mark.django_db(transaction=True)
+def test_a_kept_file_brings_an_invoice_a_quote_and_a_mail_once(flushable, on_viewer, key):  # noqa: F811
+    """K08b: what couldn't reach the cloud, kept as a file and read in on the
+    main device (H15)."""
+    from huismus.devices.models import Device
+    from huismus.documents.mailing import send_document
+
+    _settings()
+    invoice, quote = _draft(), _draft("quote")
+    road_documents.issue_on_the_road(invoice, pdf=lambda d: PDF)
+    road_documents.send_on_the_road(quote, pdf=lambda d: PDF)
+    road_documents.mail_on_the_road(
+        lambda onderweg_id: send_document(
+            invoice,
+            to=["a@b.example"],
+            subject="F",
+            body="",
+            bcc_self=False,
+            onderweg_id=onderweg_id,
+        )
+    )
+    data = outbox.bundle(key)
+
+    # The main device, with its own database.
+    from huismus.devices import identity
+    from tests.support import clean_up_issued_documents_for_flush
+
+    identity.set_this_device_letter("A")
+    Device.objects.create(letter="B", name="iPad")
+    clean_up_issued_documents_for_flush()
+
+    assert intake.take_in_bundle(key, data, "B") == 3
+    assert set(Document.objects.values_list("number", flat=True)) == {
+        f"B-{YEAR}-001",
+        f"B-OFF-{YEAR}-001",
+    }
+    assert EmailLog.objects.get().document.number == f"B-{YEAR}-001"
+    assert intake.take_in_bundle(key, data, "B") == 0

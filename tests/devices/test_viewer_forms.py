@@ -73,10 +73,11 @@ def test_no_page_of_a_viewer_has_a_form_its_server_refuses(client, data_dir):
     add_receipts()
     pages = _pages()
     _login(client)
-    identity.become_viewer("B")
+    identity.become_viewer("Q")  # the demo has numbers of B already
     device_state.save(
         device_state.State(first_done=True, seq=1, main_name="Huismus thuis", place="folder")
     )
+    pages += _documents_of_the_road()
     found = []
     for page in pages:
         response = client.get(page)
@@ -86,9 +87,45 @@ def test_no_page_of_a_viewer_has_a_form_its_server_refuses(client, data_dir):
         posts.feed(response.content.decode())
         for address in posts.found:
             name = _route(address, page)
+            if name in viewer_routes.ROAD_OWN and _own_draft(address, page):
+                continue  # a draft this viewer made (step 5c)
             if name not in viewer_routes.OWN | viewer_routes.ROAD:
                 found.append(f"{page}: een formulier naar {address} ({name})")
     assert not found, "Een meekijker weigert deze, haal ze weg:\n" + "\n".join(sorted(set(found)))
+
+
+def _own_draft(address: str, page: str) -> bool:
+    from huismus.devices.middleware import own_draft
+
+    path = urlsplit(address).path or urlsplit(page).path
+    return own_draft(resolve(path).kwargs.get("pk"))
+
+
+def _documents_of_the_road() -> list[str]:
+    """Step 5c: a draft invoice and quote made on this viewer (editable), and
+    an invoice issued and a quote sent here (fixed, with Mailen and Pdf)."""
+    import uuid
+
+    from django.urls import reverse
+
+    from huismus.contacts.models import Contact
+    from huismus.devices import road_documents
+    from huismus.documents.models import Document, DocumentLine
+
+    contact = Contact.objects.filter(archived=False, customer_number__gt="").first()
+    pages = []
+    for kind, act in (("invoice", None), ("quote", None), ("invoice", "issue"), ("quote", "send")):
+        document = Document.objects.create(
+            kind=kind, status="draft", contact=contact, onderweg_id=uuid.uuid4()
+        )
+        DocumentLine.objects.create(document=document, description="Werk", unit_price_cents=100)
+        if act == "issue":
+            road_documents.issue_on_the_road(document, pdf=lambda d: b"%PDF-1.7")
+        elif act == "send":
+            road_documents.send_on_the_road(document, pdf=lambda d: b"%PDF-1.7")
+        name = "quotes:edit" if kind == "quote" else "documents:edit"
+        pages.append(reverse(name, args=[document.pk]))
+    return pages
 
 
 def test_the_check_sees_a_form_and_a_button(client):
