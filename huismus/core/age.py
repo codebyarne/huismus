@@ -48,9 +48,10 @@ FILE_KEY_SIZE = 16
 NONCE_SIZE = 16
 ZERO_NONCE = bytes(12)
 COLUMNS = 64
-# pyrage writes 18; Huismus opens no more than 20 (core.cloud_backups).
+# What this module writes. pyrage picks its own by the speed of the
+# computer (19 on a cloud server, 2026-12-03); what may be opened is
+# encryption.MAX_WORK_FACTOR, which passes it in.
 WORK_FACTOR = 18
-MAX_WORK_FACTOR = 20
 SCRYPT_LABEL = b"age-encryption.org/v1/scrypt"
 X25519_LABEL = b"age-encryption.org/v1/X25519"
 SECRET_PREFIX = "age-secret-key-"
@@ -87,7 +88,21 @@ def _private_key(identity: str) -> X25519PrivateKey:
 
 
 def _public_key(recipient: str) -> bytes:
-    return _bech32_decode(PUBLIC_PREFIX, recipient.strip())
+    text = recipient.strip()
+    # Bech32 is one case or the other: "AGE1…" is the same key.
+    return _bech32_decode(PUBLIC_PREFIX, text.lower() if text.isupper() else text)
+
+
+def _exchange(key: X25519PrivateKey, public: bytes) -> bytes:
+    """The shared secret; cryptography refuses a low-order point (all zeros)
+    with a bare ValueError, which a hostile file could ask for."""
+    try:
+        shared = key.exchange(X25519PublicKey.from_public_bytes(public))
+    except ValueError as error:
+        raise AgeError("damaged X25519 stanza") from error
+    if shared == bytes(32):
+        raise AgeError("damaged X25519 stanza")
+    return shared
 
 
 def _raw_public(key: X25519PublicKey) -> bytes:
@@ -115,7 +130,7 @@ def encrypt_to(data: bytes, recipients: list[str]) -> bytes:
         public = _public_key(recipient)
         ephemeral = X25519PrivateKey.generate()
         share = _raw_public(ephemeral.public_key())
-        shared = ephemeral.exchange(X25519PublicKey.from_public_bytes(public))
+        shared = _exchange(ephemeral, public)
         key = _hkdf(shared, share + public, X25519_LABEL)
         body = ChaCha20Poly1305(key).encrypt(ZERO_NONCE, file_key, None)
         stanzas.append((b"X25519", [_b64encode(share)], body))
@@ -147,9 +162,7 @@ def _seal(file_key: bytes, stanzas, data: bytes) -> bytes:
 # -- Decrypting ------------------------------------------------------------
 
 
-def decrypt_with_passphrase(
-    data: bytes, passphrase: str, *, max_work_factor=MAX_WORK_FACTOR
-) -> bytes:
+def decrypt_with_passphrase(data: bytes, passphrase: str, *, max_work_factor: int) -> bytes:
     header, mac, stanzas, payload = _parse(data)
     if len(stanzas) != 1 or stanzas[0][0] != b"scrypt":
         # The spec: a scrypt stanza is always the only one.
@@ -186,9 +199,7 @@ def decrypt_with(data: bytes, identities: list[str]) -> bytes:
         if len(share) != 32:
             raise AgeError("damaged X25519 stanza")
         for key in keys:
-            shared = key.exchange(X25519PublicKey.from_public_bytes(share))
-            if shared == bytes(32):
-                raise AgeError("damaged X25519 stanza")
+            shared = _exchange(key, share)
             wrap = _hkdf(shared, share + _raw_public(key.public_key()), X25519_LABEL)
             try:
                 file_key = ChaCha20Poly1305(wrap).decrypt(ZERO_NONCE, body, None)

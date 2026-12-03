@@ -288,10 +288,7 @@ def encrypt(data: bytes, recovery_code: str) -> bytes:
     return encryption.encrypt_with_code(data, recovery_code)
 
 
-# The highest scrypt work factor (log2 N) Huismus opens: pyrage writes 18.
-# A file with more would make opening it take minutes or gigabytes; anyone
-# who can write to the cloud folder could put one there (issue #74).
-MAX_WORK_FACTOR = 20
+MAX_WORK_FACTOR = encryption.MAX_WORK_FACTOR
 _SCRYPT_STANZA = re.compile(rb"^-> scrypt \S+ (\d+)$", re.M)
 
 

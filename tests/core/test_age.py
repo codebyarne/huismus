@@ -16,7 +16,7 @@ from huismus.devices import copy
 CODE = "K7QM8XWR3HTPV9CN4FJD2BYE"  # fictional recovery code
 # Empty, one byte, around the 64 KiB chunk, and a few chunks.
 SIZES = [0, 1, 65535, 65536, 65537, 3 * 65536, 200_000]
-FAST = 10  # scrypt work factor for tests; pyrage writes 18
+FAST = 10  # scrypt work factor for tests; ours writes 18, pyrage picks by speed
 
 
 def _data(size: int) -> bytes:
@@ -31,10 +31,11 @@ def test_pyrage_reads_what_we_write_with_a_code(size):
 
 @pytest.mark.parametrize("size", [0, 65536, 65537])
 def test_we_read_what_pyrage_writes_with_a_code(size):
-    assert age.decrypt_with_passphrase(passphrase.encrypt(_data(size), CODE), CODE) == _data(size)
+    sealed = passphrase.encrypt(_data(size), CODE)
+    assert age.decrypt_with_passphrase(sealed, CODE, max_work_factor=20) == _data(size)
 
 
-def test_we_write_the_work_factor_pyrage_writes():
+def test_we_write_work_factor_18():
     sealed = age.encrypt_with_passphrase(b"x", CODE)
     assert b"\n-> scrypt " in sealed and sealed.split(b"\n")[1].endswith(b" 18")
 
@@ -51,6 +52,22 @@ def test_we_read_what_pyrage_writes_to_a_key(size):
     identity = x25519.Identity.generate()
     sealed = pyrage.encrypt(_data(size), [identity.to_public()])
     assert age.decrypt_with(sealed, [str(identity)]) == _data(size)
+
+
+def test_a_recipient_in_capitals_is_the_same_key():
+    identity = age.generate_identity()
+    sealed = age.encrypt_to(b"x", [age.to_recipient(identity).upper()])
+    assert age.decrypt_with(sealed, [identity]) == b"x"
+
+
+def test_a_share_of_zeros_is_refused():
+    """A hostile file can name a low-order point; the shared secret is zero."""
+    identity = age.generate_identity()
+    sealed = age.encrypt_to(b"x", [age.to_recipient(identity)])
+    lines = sealed.split(b"\n")
+    lines[1] = b"-> X25519 " + age._b64encode(bytes(32))
+    with pytest.raises(age.AgeError):
+        age.decrypt_with(b"\n".join(lines), [identity])
 
 
 def test_keys_are_the_same_strings_as_pyrage():
@@ -81,7 +98,7 @@ def test_round_trip_any_content(data):
 def test_a_wrong_code_is_refused():
     sealed = age.encrypt_with_passphrase(b"x", CODE, work_factor=FAST)
     with pytest.raises(age.AgeError):
-        age.decrypt_with_passphrase(sealed, "VERKEERDE-CODE")
+        age.decrypt_with_passphrase(sealed, "VERKEERDE-CODE", max_work_factor=FAST)
 
 
 def test_a_wrong_key_is_refused():
@@ -97,7 +114,9 @@ def test_a_code_file_is_not_opened_with_a_key_and_the_other_way_round():
         )
     with pytest.raises(age.AgeError):
         age.decrypt_with_passphrase(
-            age.encrypt_to(b"x", [age.to_recipient(age.generate_identity())]), CODE
+            age.encrypt_to(b"x", [age.to_recipient(age.generate_identity())]),
+            CODE,
+            max_work_factor=FAST,
         )
 
 
@@ -113,7 +132,7 @@ def test_too_much_work_is_refused_before_any_work():
 )
 def test_not_an_age_file(data):
     with pytest.raises(age.AgeError):
-        age.decrypt_with_passphrase(data, CODE)
+        age.decrypt_with_passphrase(data, CODE, max_work_factor=FAST)
 
 
 def _two_chunks(identity):
@@ -184,7 +203,7 @@ def test_a_scrypt_stanza_must_be_the_only_one():
     # the refusal comes first.
     forged = b"\n".join(lines[:3] + [b"-> X25519 abc", b""] + lines[3:])
     with pytest.raises(age.AgeError, match="passphrase"):
-        age.decrypt_with_passphrase(forged, CODE)
+        age.decrypt_with_passphrase(forged, CODE, max_work_factor=FAST)
 
 
 @pytest.mark.parametrize(

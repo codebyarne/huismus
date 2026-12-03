@@ -13,6 +13,13 @@ functions and catches EncryptionError, whichever one runs.
 
 from django.conf import settings
 
+# The highest scrypt work factor (log2 N) Huismus opens. pyrage picks one
+# by the speed of the computer that writes (19 on a cloud server); 20 asks
+# about 1 GiB and some seconds. A file with more would take minutes or
+# gigabytes, and anyone who can write to the cloud folder could put one
+# there (issue #74). core.cloud_backups checks it before any work.
+MAX_WORK_FACTOR = 20
+
 
 class EncryptionError(ValueError):
     """The wrong code or key, not an age file, or damaged."""
@@ -38,7 +45,7 @@ def decrypt_with_code(data: bytes, code: str) -> bytes:
         from . import age
 
         try:
-            return age.decrypt_with_passphrase(data, code)
+            return age.decrypt_with_passphrase(data, code, max_work_factor=MAX_WORK_FACTOR)
         except age.AgeError as error:
             raise EncryptionError(str(error)) from error
     import pyrage
