@@ -335,7 +335,8 @@ def make(item: dict, files: list[tuple[str, bytes]], *, pk: int | None = None):
     if item.get("kind") == items.MAIL:
         return _make_mail(item)
     if item.get("kind") == items.MAIL_REQUEST:
-        return _send_mail_request(item)
+        # Sent, never made: intake._take_in_mail_request.
+        raise ValueError("een mailopdracht gaat via intake")
     return _make_document(item, files, pk=pk)
 
 
@@ -499,13 +500,12 @@ def _make_mail(item: dict) -> EmailLog:
     )
 
 
-def _send_mail_request(item: dict) -> EmailLog:
-    """A viewer that makes no files asked for a mail (step 6b): mailed here,
-    as from this device's own form (documents.mailing.send_document: the PDF
-    from the snapshots, the e-invoice when asked), and logged with the
-    item's id, gelukt or not. One attempt per item: the item is taken in
-    once (intake.known), and Opnieuw mailen on the viewer is a new item."""
-    from huismus.documents.mailing import MAILABLE_STATUSES, send_document
+def mail_request(item: dict):
+    """A viewer that makes no files asked for a mail (step 6b): what to
+    mail, as send(): Wait or road_forms.Defer before anything is sent.
+    intake takes the item in first and sends after (send_mail_request): at
+    most one mail per item, also when two rounds read it at once."""
+    from huismus.documents.mailing import MAILABLE_STATUSES
 
     fields = items.body(item)
     ref = fields.get("document") if isinstance(fields.get("document"), dict) else {}
@@ -521,8 +521,7 @@ def _send_mail_request(item: dict) -> EmailLog:
             validate_email(str(address))
     except ValidationError:
         raise Wait(BROKEN, _("Het mailadres klopt niet.")) from None
-    return send_document(
-        document,
+    return document, dict(
         to=[str(address) for address in to],
         subject=str(fields.get("subject") or "")[:300],
         body=str(fields.get("body") or ""),
@@ -530,6 +529,15 @@ def _send_mail_request(item: dict) -> EmailLog:
         e_invoice=fields.get("e_invoice") is True,
         onderweg_id=uuid.UUID(item["id"]),
     )
+
+
+def send_mail_request(document, mailing: dict) -> EmailLog:
+    """Mails it as from this device's own form (documents.mailing.
+    send_document: the PDF from the snapshots, the e-invoice when asked),
+    logged with the item's id, gelukt or not."""
+    from huismus.documents.mailing import send_document
+
+    return send_document(document, **mailing)
 
 
 def _document(ref: dict, name: str) -> Document:

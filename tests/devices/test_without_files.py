@@ -71,7 +71,13 @@ def test_issuing_on_the_road_without_files_makes_no_pdf(on_viewer, no_files):  #
     assert items.files_of(item) == []
 
 
-def test_mailen_becomes_a_request_also_offline(on_viewer, no_files, client, admin_user):  # noqa: F811
+def test_mailen_becomes_a_request_also_offline(
+    on_viewer,  # noqa: F811
+    no_files,
+    client,
+    admin_user,
+    monkeypatch,
+):
     from huismus.devices import state as device_state
     from huismus.devices import sync
 
@@ -83,7 +89,7 @@ def test_mailen_becomes_a_request_also_offline(on_viewer, no_files, client, admi
     document = _draft()
     road_documents.issue_on_the_road(document, pdf=_never)
     device_state.update(offline=True)
-    sync.run_in_background = lambda work: None
+    monkeypatch.setattr(sync, "run_in_background", lambda work: None)
     client.force_login(admin_user)
 
     page = client.get(reverse("documents:mail", args=[document.pk]))
@@ -401,3 +407,43 @@ def test_a_request_with_a_wrong_address_waits(main, mail_set_up):  # noqa: F811
     row = intake.take_in(_request({"id": document.pk, "name": "Factuur 2026-014"}, to=["nee"]))
 
     assert row.state == RoadItem.WAITING and not EmailLog.objects.exists()
+
+
+def test_a_request_is_taken_in_before_it_is_sent_never_twice(main, mail_set_up, monkeypatch):  # noqa: F811
+    """Review: a round cut off while mailing never mails it again."""
+    from huismus.devices import road_documents as road
+
+    document = Document.objects.create(
+        kind="invoice", status="issued", number="2026-014", contact=main
+    )
+    request = _request({"id": document.pk, "name": "Factuur 2026-014"})
+
+    def cut_off(*args, **kwargs):
+        raise RuntimeError("stroom weg")
+
+    monkeypatch.setattr(road, "send_mail_request", cut_off)
+    with pytest.raises(RuntimeError):
+        intake.take_in(request)
+
+    assert RoadItem.objects.filter(item_id=request["id"]).exists()
+    assert intake.take_in(request) is None
+
+
+def test_versturen_twice_is_one_request(on_viewer, no_files, client, admin_user, monkeypatch):  # noqa: F811
+    from huismus.devices import sync
+
+    mail_settings = _settings()
+    smtp.set_password("geheim")
+    mail_settings.smtp_provider, mail_settings.smtp_host = "gmail", "smtp.gmail.com"
+    mail_settings.save()
+    document = _draft()
+    road_documents.issue_on_the_road(document, pdf=_never)
+    monkeypatch.setattr(sync, "run_in_background", lambda work: None)
+    client.force_login(admin_user)
+    data = {"to": "sanne@example.invalid", "subject": "Factuur", "body": "Hoi"}
+
+    client.post(reverse("documents:mail", args=[document.pk]), data)
+    client.post(reverse("documents:mail", args=[document.pk]), data)
+
+    kinds = [outbox.load(entry)["kind"] for entry in outbox.entries()]
+    assert kinds.count(items.MAIL_REQUEST) == 1
