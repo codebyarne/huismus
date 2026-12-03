@@ -10,7 +10,10 @@
 {% comment %}The preview of a draft in the app for iPhone and iPad, which makes no PDF (issue #74, step 6b, design P09): the page the PDF is made of, with the amounts of the server, and one line above it. Opens in a new tab, or in the frame over the editor (app.js).{% endcomment %}
 <main class="content content-narrow" style="padding:var(--s-4)">
     <p class="hint-banner" style="margin-bottom:var(--s-4)"><svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg><span>{% blocktranslate with name=main_device_name %}Zo ziet hij er ongeveer uit. De pdf maakt je hoofdapparaat, {{ name }}.{% endblocktranslate %}</span></p>
-    <iframe title="{% translate 'Voorbeeld' %}" srcdoc="{{ html }}" sandbox style="display:block;width:100%;aspect-ratio:210/297;border:0;border-radius:var(--r-md);background:#fff;box-shadow:inset 0 0 0 1px var(--border)"></iframe>
+    {% comment %}One A4 sheet (794 × 1123 px), in a box that scrolls sideways on a phone, as a PDF viewer would.{% endcomment %}
+    <div style="overflow:auto;border-radius:var(--r-md);box-shadow:inset 0 0 0 1px var(--border);background:#fff">
+        <iframe title="{% translate 'Voorbeeld' %}" srcdoc="{{ html|force_escape }}" sandbox style="display:block;width:794px;height:1123px;border:0;background:#fff"></iframe>
+    </div>
 </main>
 </body>
 </html>
