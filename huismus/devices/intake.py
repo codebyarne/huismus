@@ -262,6 +262,8 @@ def _take_in_other(common: dict, item: dict) -> RoadItem | None:
 
 def _take_in_document(common: dict, item: dict, files) -> RoadItem | None:
     """An invoice, quote or mail (step 5c): exactly as it was, or waiting."""
+    if item.get("kind") == items.MAIL_REQUEST:
+        return _take_in_mail_request(common, item)
     try:
         with transaction.atomic():
             made = road_documents.make(item, files)
@@ -277,6 +279,27 @@ def _take_in_document(common: dict, item: dict, files) -> RoadItem | None:
         return _waiting(common, item, files, wait.reason, wait.detail)
     except IntegrityError:
         return None
+
+
+def _take_in_mail_request(common: dict, item: dict) -> RoadItem | None:
+    """A mail a viewer without files asks for (step 6b). Taken in before it
+    is sent: a mail can't be taken back, so a round that is cut off, or two
+    at once, never send it twice; at worst it isn't sent, and the viewer
+    shows no "Gemaild" and can mail again."""
+    try:
+        document, mailing = road_documents.mail_request(item)
+    except road_forms.Defer:
+        return None
+    except road_documents.Wait as wait:
+        return _waiting(common, item, [], wait.reason, wait.detail)
+    try:
+        with transaction.atomic():
+            row = RoadItem.objects.create(**common, state=RoadItem.TAKEN, taken_at=timezone.now())
+    except IntegrityError:
+        return None
+    row.email = road_documents.send_mail_request(document, mailing)
+    row.save(update_fields=["email"])
+    return row
 
 
 def save(form, formset, item_id: str, files) -> Expense:
