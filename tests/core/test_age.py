@@ -268,3 +268,14 @@ def test_docker_and_the_desktop_use_pyrage(settings, monkeypatch):
         monkeypatch.setattr(age, name, refuse)
     identity = encryption.new_identity()
     assert encryption.decrypt_with(identity, encryption.encrypt_for(identity, b"x")) == b"x"
+
+
+@pytest.mark.parametrize("own", [False, True])
+def test_a_backup_asking_too_much_work_is_refused_before_any_work(settings, own):
+    """Anyone who can write to the cloud folder could put such a file there."""
+    settings.HUISMUS_OWN_AGE = own
+    sealed = age.encrypt_with_passphrase(b"x", CODE, work_factor=FAST)
+    lines = sealed.split(b"\n")
+    lines[1] = lines[1].rsplit(b" ", 1)[0] + b" 21"
+    with pytest.raises(cloud_backups.CodeError):
+        cloud_backups.decrypt(b"\n".join(lines), CODE)
