@@ -182,7 +182,20 @@ def test_the_preview_of_a_draft_is_a_page(on_viewer, no_files, client, admin_use
     assert response["Content-Type"].startswith("text/html")
     page = response.content.decode()
     assert "Zo ziet hij er ongeveer uit. De pdf maakt je hoofdapparaat, Huismus thuis." in page
-    assert "srcdoc=" in page and "Fotografie" in page
+    # The invoice is the frame's own page, whole (verify-e2e: it broke off
+    # at its first quote and the frame stayed empty).
+    from html.parser import HTMLParser
+
+    class Frame(HTMLParser):
+        srcdoc = ""
+
+        def handle_starttag(self, tag, attrs):
+            if tag == "iframe":
+                Frame.srcdoc = dict(attrs).get("srcdoc", "")
+
+    Frame().feed(page)
+    assert Frame.srcdoc.startswith("<!") and "Fotografie" in Frame.srcdoc
+    assert Frame.srcdoc.rstrip().endswith("</html>")
 
 
 def test_what_needs_files_answers_404(on_viewer, no_files, client, admin_user):  # noqa: F811
