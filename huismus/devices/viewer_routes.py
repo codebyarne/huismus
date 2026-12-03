@@ -63,7 +63,8 @@ ROAD = frozenset(
         "hours:list",
         "mileage:list",
         # Step 5c: a new quote or invoice, its live parts and PDF preview,
-        # and mailing any document that can be mailed (the view decides).
+        # and mailing any document that can be mailed: the view answers 404
+        # for anything else (documents.mailing.MAILABLE_STATUSES).
         "documents:create",
         "documents:preview_new",
         "documents:pdf_preview_new",

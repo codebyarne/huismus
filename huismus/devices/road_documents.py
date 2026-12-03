@@ -133,6 +133,17 @@ def why_not_sentence(document, contact=None) -> str:
     return ""
 
 
+def is_offline() -> bool:
+    """This viewer's last round couldn't reach the cloud (design O01b, O03).
+    False when devices.json can't be read: then nothing says offline."""
+    from . import state as device_state
+
+    try:
+        return device_state.load().offline
+    except device_state.DeviceStateError:
+        return False
+
+
 def editor_context(document, contact) -> dict:
     """What the editor shows on a viewer (step 5c): read-only for a draft of
     the main device; for one made here, "Alleen op dit apparaat", the
@@ -140,22 +151,18 @@ def editor_context(document, contact) -> dict:
     (O06), and a customer the main device no longer has. Nothing on the
     main device."""
     from . import outbox
-    from . import state as device_state
 
     if not identity.is_viewer():
         return {"read_only": False, "on_the_road": False}
     own = document.pk is None or is_own_draft(document)
     if not own:
         return {"read_only": True, "on_the_road": False}
-    try:
-        offline = device_state.load().offline
-    except device_state.DeviceStateError:
-        offline = False
+    offline = is_offline()
     return {
         "read_only": False,
         "on_the_road": True,
         "road_letter": identity.this_device_letter(),
-        "road_why_not": why_not_sentence(document, contact if hasattr(contact, "pk") else None),
+        "road_why_not": why_not_sentence(document, contact),
         "road_customer_gone": outbox.customer_gone(document),
         "road_offline": offline,
     }
@@ -219,7 +226,7 @@ def _on_the_road(document, act, pdf) -> Document:
     return document
 
 
-def mail_on_the_road(document, send) -> EmailLog:
+def mail_on_the_road(send) -> EmailLog:
     """Mailen on a viewer (design K09, O03): send(onderweg_id) mails as at
     home (documents.mailing.send_document) and logs the attempt with the id
     of its item, which goes to the main device's administration: gelukt or
@@ -243,12 +250,19 @@ def _sequence(document) -> dict:
 def raise_sequence(series: str, sequence) -> None:
     """The series' counter at least at `sequence` (kind, year, value): never
     a number of it twice. Changes nothing for anything else."""
-    if not isinstance(sequence, dict):
-        return
-    kind, year, value = sequence.get("kind"), sequence.get("year"), sequence.get("value")
-    if kind not in ("invoice", "quote") or type(value) is not int or value < 1:
-        return
-    if year is not None and type(year) is not int:
+    kind, year, value = (
+        (sequence.get("kind"), sequence.get("year"), sequence.get("value"))
+        if isinstance(sequence, dict)
+        else (None, None, None)
+    )
+    if (
+        kind not in ("invoice", "quote")
+        or type(value) is not int
+        or value < 1
+        or (year is not None and type(year) is not int)
+    ):
+        # Only from an item that isn't Huismus's own: nothing to count.
+        logger.warning("Reeksteller van %s niet te lezen: %r", series, sequence)
         return
     ensure_sequence_row(kind, year, series=series)
     NumberSequence.objects.filter(series=series, kind=kind, year=year, last_value__lt=value).update(
@@ -331,6 +345,8 @@ def _make_document(item: dict, files, *, pk: int | None = None) -> Document:
         onderweg_id=item["id"],
         **{name: _date(fields.get(name)) for name in items.DOCUMENT_DATES},
     )
+    # The totals come from compute_totals below; the snapshots are JSON, the
+    # flag a bool; every other field of DOCUMENT_FIELDS is text.
     for name in items.DOCUMENT_FIELDS:
         if name in ("subtotal_cents", "tax_cents", "total_cents"):
             continue
@@ -345,6 +361,8 @@ def _make_document(item: dict, files, *, pk: int | None = None) -> Document:
         document.full_clean(exclude=["contact", "related_document", "status"])
     except ValidationError as error:
         raise Wait(BROKEN, " ".join(error.messages)) from None
+    # First as a draft: its lines can only be added to a draft (the triggers
+    # of hard rule 2); issued in the second save below, as issue() does.
     document.save()
     lines = _make_lines(document, fields.get("lines"))
     totals = compute_totals(lines, prices_include_vat=document.prices_include_vat)
@@ -372,6 +390,9 @@ def _make_document(item: dict, files, *, pk: int | None = None) -> Document:
     document.total_cents = totals.total_cents
     document.status = STATUS[kind]
     document.save()
+    # The item's one file is its PDF (items.document_item). Without one that
+    # is a PDF, Pdf and Mailen make it from the snapshots, as for any
+    # document here: issued is issued, it doesn't wait for that.
     for _name, content in files[:1]:
         if content.startswith(b"%PDF"):
             Attachment.objects.create(

@@ -576,23 +576,25 @@ def _send_with_messages(request, document):
 
 
 def _offline() -> bool:
-    from huismus.devices import state as device_state
+    from huismus.devices.road_documents import is_offline
 
-    try:
-        return device_state.load().offline
-    except device_state.DeviceStateError:
-        return False
+    return is_offline()
 
 
-def _sent_from_the_road() -> bool:
-    """After issuing or sending on a viewer: the item goes to the cloud at
-    once in the background. True when this device is offline (design O03)."""
-    from huismus.devices import state as device_state
+def _send_in_background() -> None:
+    """What was just issued, sent or mailed on a viewer goes to the cloud at
+    once, in the background (issue #74, step 5c)."""
     from huismus.devices import sync
 
     if not sync.busy():
         sync.run_in_background(sync.viewer_round)
-    return device_state.load().offline
+
+
+def _sent_from_the_road() -> bool:
+    """After issuing or sending on a viewer: send in the background, and
+    say whether this device is offline (the message of design O03)."""
+    _send_in_background()
+    return _offline()
 
 
 @login_required
@@ -901,9 +903,9 @@ def _mail_page(request, document, *, reminder):
 
             # On a viewer the mail becomes an item for the main device's
             # administration, sent or not (issue #74, step 5c).
-            log = road_documents.mail_on_the_road(document, send) if on_the_road else send()
+            log = road_documents.mail_on_the_road(send) if on_the_road else send()
             if on_the_road:
-                _sent_from_the_road()
+                _send_in_background()
             if log.succeeded:
                 if reminder:
                     sent = _("Herinnering gestuurd naar %(to)s.")

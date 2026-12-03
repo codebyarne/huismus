@@ -166,6 +166,13 @@ def parse_name(name: str) -> Name | None:
         return None
 
 
+def pending_name(path) -> Name | None:
+    """The name of an item file on the viewer (devices.outbox), whatever its
+    suffix (.json, or .wacht while pending): the same <seq>-<id> as in the
+    store."""
+    return parse_name(f"{path.stem}.age")
+
+
 def _migrations() -> dict:
     """Per app the last migration this Huismus has, as in a copy's
     manifest: the main device sees from it that an item comes from a newer
