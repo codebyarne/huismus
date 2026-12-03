@@ -556,3 +556,160 @@ Erbij: een concept waarvan de klant op het hoofdapparaat weg is, blijft staan me
 ("De klant van dit concept bestaat niet meer op je hoofdapparaat. Kies een andere klant.");
 een concept volgt de instellingen van de nieuwste kopie; tests met en zonder KOR (de snapshot
 telt).
+
+## Stap 6: de app voor iPhone en iPad (plan, 2026-12-03)
+
+Na stap 5 werkt een tweede computer of Docker als meekijker. Stap 6 brengt dezelfde
+meekijker naar de iPhone en iPad: Huismus zelf, in een app, zonder internet te gebruiken
+behalve voor je cloud en mailen. De proef (stap 2, hierboven) liet zien wat er op iOS niet
+is: pyrage, WeasyPrint, lxml en pillow-heif. Stap 6 vangt die vier op en bouwt de app.
+
+### Wat de gebruiker merkt
+
+- **Op de iPhone en iPad:** je installeert de app Huismus. Bij de eerste start zie je K00
+  ("Koppelen met je hoofdapparaat"); er is geen "Nieuwe administratie" en geen "Back-up
+  terugzetten": de app is altijd een meekijker. Je kiest Dropbox of WebDAV (geen Map: een
+  app op iOS kan niet in een map van je computer kijken), vult de koppelcode en de
+  herstelcode in (K01 tot K03), en de eerste kopie komt binnen. Daarna is het dezelfde
+  meekijker als op een computer: alles lezen, en onderweg een uitgave met bonnetje, een
+  klant, uren, een rit, een offerte of een factuur toevoegen.
+- **Inloggen:** zoals de desktop-app: de app opent Huismus zonder wachtwoord (een token per
+  start); de iPhone zelf is je slot. "Wachtwoord" bij Instellingen staat er niet.
+- **Een bonnetje:** de knop Bestand kiezen opent de keuze van iOS (Foto maken,
+  Fotobibliotheek, Bestanden). Een foto komt als JPG binnen. Een HEIC uit Bestanden krijgt de
+  bestaande zin voor een verkeerd bestandstype (besluit PO-agent 2026-12-01), nooit stil een
+  leeg bonnetje.
+- **De pdf (terugvalpad, besluit PO-agent 2026-12-01):** een factuur of offerte die je op de
+  iPhone of iPad uitgeeft, krijgt zijn pdf van je hoofdapparaat, uit de snapshot van de
+  iPad. Tot die er is, staat op de plek van de knop Pdf "De pdf maakt je hoofdapparaat,
+  Huismus thuis." Mailen kies je wel op de iPad; het hoofdapparaat mailt zodra hij de pdf
+  heeft. De zeven standen en teksten staan in het besluit van 2026-12-01 en komen in het
+  design (6b). Het voorbeeld (de pdf van een concept) laat de app als pagina zien, niet als
+  pdf.
+- **Wat de app niet doet** (zoals elke meekijker, "Dit doe je op je hoofdapparaat."): ook de
+  e-factuur (UBL) en de auditfile niet, want daarvoor is lxml nodig. De e-factuur bij een
+  factuur van onderweg maakt het hoofdapparaat, net als de pdf.
+
+### In vier delen, elk los te mergen
+
+- **6a: versleuteling zonder pyrage** (`huismus/core/age.py`). Een eigen schrijver en lezer
+  van het open age-formaat, voor de herstelcode (scrypt) en voor de sleutel van de kopie
+  (X25519), met `hashlib.scrypt` en `cryptography`. Huismus kiest hem alleen als pyrage er
+  niet is; desktop en Docker houden pyrage. Tests in twee richtingen tegen pyrage (0 B,
+  1 B, precies 64 KB, 64 KB + 1, 200 KB), fout wachtwoord, verkeerde sleutel, een
+  beschadigde header, payload, laatste blok en afgekapt bestand weigeren netjes; dezelfde
+  grens op de werkfactor (`MAX_WORK_FACTOR`). Gaat langs `review-veiligheid`.
+  Design: nee — geen UI.
+- **6b: een meekijker zonder pdf.** Een meekijker weet of hij pdf's kan maken (WeasyPrint
+  aanwezig). Zonder: uitgeven en verzenden zetten geen pdf in het item; Mailen wordt een
+  opdracht in het item; het hoofdapparaat maakt bij overnemen de pdf uit de snapshot (harde
+  regel 5, ook het logo uit de snapshot), mailt als er een opdracht is, en legt de mail vast
+  zoals elke mail. De standen 1 tot 7 van het besluit op de iPad. Ook: wat lxml nodig heeft
+  (e-factuur, auditfile) en HEIC staan op zo'n meekijker niet als knop. Te bouwen en te
+  testen op Linux door de pdf-functie in de tests uit te zetten.
+  Design: ja — een nieuwe regel in O02, de plek van de knop Pdf, de stand "Je hoofdapparaat
+  mailt hem zodra hij de pdf heeft gemaakt.", Opnieuw mailen; ronde
+  `docs/design/ronde-74-ipad/`.
+- **6c: de app.** Een Briefcase-project in `ios/` (BeeWare, zoals de proef): een Toga-app met
+  één WebView die Huismus opent op `127.0.0.1` met een vrije poort en een token per start,
+  zoals de desktop-app (`desktop/server.py`, `huismus/core/desktop.py`). Data in de map van
+  de app (niet in iCloud-back-up van het toestel: de administratie staat al op je
+  hoofdapparaat en in je cloud). Alleen meekijker: de eerste start toont K00 zonder de keuzes
+  voor een hoofdapparaat. Een workflow `ios.yml` bouwt de app op een Mac van GitHub en draait
+  in de simulator van iPhone en iPad: starten, koppelen met een nepcloud (WebDAV in de
+  runner), een kopie van de desktop ontsleutelen, een uitgave toevoegen en het item
+  versleutelen, en schermafbeeldingen. Alleen als `ios/` of de code verandert, niet bij elke
+  PR. Design: ja voor K00 zonder hoofdapparaat-keuzes en K01 zonder Map (alleen die twee
+  artboards; de rest is de meekijker die er al is). App-icoon: dat van de desktop-app.
+- **6d: TestFlight en de App Store.** Ondertekenen met het Apple-account van de eigenaar,
+  een build naar TestFlight, HEIC en de foto-kiezer op een echt toestel, en pas daarna de
+  App Store. **Gaat eerst langs de eigenaar** (escalatielijst punt 5, en de sleutels van het
+  Apple-account komen als secret in GitHub, nooit in de chat). De privacyverklaring voor de
+  App Store: Huismus verzamelt niets; verkeer alleen naar je eigen cloud en je mailserver.
+
+### Elk platform
+
+- **Docker, Mac-app, Windows-app:** niets verandert voor wie ze gebruikt, behalve dat ze als
+  hoofdapparaat een factuur van een iPhone of iPad overnemen, er de pdf (en e-factuur) bij
+  maken en hem mailen als de iPad dat vroeg (6b). Een Mac- of Windows-app als hoofdapparaat
+  doet dat alleen als hij open is (stand 7 van het besluit; de hulp zegt al dat een Pi of
+  Docker sneller is).
+- **iPhone en iPad:** de app, altijd meekijker.
+- **Android:** niet (besluit eigenaar 2026-12-01).
+
+### Plaats in het profiel
+
+Geen nieuw onderdeel en geen nieuwe as: de app is een meekijker, met hetzelfde `profile()`
+uit de kopie. Elke btw-situatie hetzelfde als op een andere meekijker. Niets in de feedback
+(de app stuurt geen feedback met een platform erin; "iOS" mag als platform mee zoals
+"Mac" en "Windows" nu, als de PO-agent dat goed vindt, zie vraag 4).
+
+### Tijdlijn (loopt zonder klik, alleen wat nieuw is)
+
+Op de iPad, na Uitgeven of Verzenden: "Nog niet in je cloud" → "Nog niet op je
+hoofdapparaat" → (kopie met de pdf) knop Pdf verschijnt. Na Mailen: "Je hoofdapparaat mailt
+hem zodra hij de pdf heeft gemaakt." → "Gemaild op …" of "Mailen is niet gelukt: <reden>.
+Probeer het opnieuw." met Opnieuw mailen. Op het hoofdapparaat: geen melding bij een gelukte
+mail; een mislukte mail van een iPad-opdracht staat zoals elke mislukte mail bij het
+document.
+
+De app zelf: bij openen "Huismus start…" (zoals de desktop-app), daarna de stand van de
+kopie zoals op elke meekijker. Op de achtergrond doet iOS niets: wat in het uitbakje staat,
+gaat mee als je de app weer opent (zoals een desktop-app als meekijker die dicht is,
+besluit 2026-12-02).
+
+### Tests
+
+6a: zie hierboven, ook met hypothesis over willekeurige lengtes. 6b: domein eerst
+(overnemen zonder pdf maakt hem uit de snapshot, ook met een ander logo en andere
+instellingen thuis; de mail-opdracht één keer, ook na een back-up terug; mislukt en opnieuw;
+met en zonder KOR), pagina's van de standen, browsertest: een factuur op een meekijker
+zonder pdf uitgeven en mailen, overgenomen en gemaild op het hoofdapparaat. 6c: de workflow
+in de simulator; `--check` van de app ook op Linux (Django start met de instellingen van de
+app, zonder WeasyPrint, lxml, pyrage en pillow-heif).
+
+### Open vragen voor de PO-agent
+
+1. **Volgorde en delen:** 6a, 6b, 6c, 6d, elk een eigen PR; 6b en 6c zijn een grote wijziging
+   met UI (flow naar de eigenaar)? Advies: ja.
+2. **Geen Map op iOS** (K01 alleen Dropbox en WebDAV). Advies: ja; iCloud Drive kan de Pi niet
+   bereiken en een map van je Mac is op de iPad niet te zien.
+3. **Alleen meekijker:** de app kan nooit hoofdapparaat zijn (geen pdf, geen import, geen
+   auditfile). Advies: ja; K00 zonder "Nieuwe administratie" en "Back-up terugzetten".
+4. **Feedback** vanuit de app: platform "iOS" mee, zoals "Mac" en "Windows"? Advies: ja.
+5. **`cryptography`** als nieuwe afhankelijkheid: alleen in de app en in de tests (groep
+   `ios` en `dev`), niet in Docker en de desktop-apps (die houden pyrage). Advies: ja.
+6. **Voorbeeld** van een concept op de iPad: de pagina in plaats van een pdf, met boven "Zo
+   ziet hij er ongeveer uit; de pdf maakt je hoofdapparaat." Advies: ja (design 6b).
+7. **Wachtwoord:** geen wachtwoord in de app (de iPhone is het slot), zoals de desktop-app
+   zonder ingesteld wachtwoord. Een eigen Face ID-slot later, als iemand erom vraagt.
+   Advies: ja.
+
+### Besluit PO-agent over stap 6 (2026-12-03, `huismus-intern/besluiten.md`)
+
+Goedgekeurd met aanpassingen; de vragen alle zeven volgens advies (4: "Draait op" krijgt
+"App op iPhone of iPad" / "App on iPhone or iPad", ook in het formulier van de site; 6: "Zo
+ziet hij er ongeveer uit. De pdf maakt je hoofdapparaat, Huismus thuis."). Aanpassingen:
+
+- **6a:** de eigen versleuteling kiest de app met een instelling (`HUISMUS_OWN_AGE`), nooit
+  omdat pyrage niet te laden is: Docker en de desktop vallen nooit stil terug.
+- **6b:** het hoofdapparaat zet de pdf van elk uitgegeven document en elke verzonden offerte
+  in de kopie, één keer per versie (niet elke ronde opnieuw). Mailen op iOS is altijd een
+  opdracht aan het hoofdapparaat, ook voor een document van thuis (de e-factuur heeft lxml
+  nodig). Wat de app niet kan (e-factuur, auditfile, rapport-pdf's, Word, een XML-bonnetje)
+  is geen knop; een test opent elke pagina van `test_every_page` op een meekijker zonder
+  WeasyPrint en lxml en faalt op een link of formulier naar zo'n adres of een 500. De ronde
+  toont ook Pdf en Mailen bij een factuur van thuis.
+- **6c:** `target=_blank` en Dropbox koppelen openen in Safari; downloaden (ook "Bewaren als
+  bestand", K08b) via het deelvenster van iOS; bijwerken via de App Store (geen eigen
+  updatecheck, K07 met de App Store-tekst, K10 zonder Updates en Wachtwoord); de datamap
+  buiten de back-up van het toestel, omdat een oude iPhone-back-up terugzetten nummers uit
+  de reeks `B` twee keer zou uitgeven (getest), met de bestandsbescherming van iOS aan;
+  `review-veiligheid`. Design: vier artboards (K00, K01, K07, K10). `ios.yml` op PR's die
+  `ios/`, `core/age.py` of `devices/` raken en op `main`; `--check` van de app als
+  pytest-test; de app gebruikt de versies uit `uv.lock`. Stap 6 als mijlpaal in `SPEC.md`
+  in de PR van 6c.
+- **6d:** langs de eigenaar: de eerste publicatie in de App Store (met privacyverklaring die
+  de feedback noemt, Apples vraag over versleuteling, wie de app ziet) en een openbare
+  TestFlight-link. TestFlight alleen voor de eigenaar mag zonder vraag. Sleutels als secret
+  in GitHub, nooit in de chat.
