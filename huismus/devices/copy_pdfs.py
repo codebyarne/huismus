@@ -15,8 +15,10 @@ DATA_DIR/devices-pdf/, and the copy takes them along as it takes receipts
 (core.backup), as they are made again from the snapshots.
 
 One per version of a document: the name holds a hash of what the PDF
-depends on, so "Toch bewerken" and issuing again, or a new logo for a
-snapshot without one, make a new one; the old one goes. At most PER_ROUND
+depends on (its updated_at changes with anything that changes it: an
+issued document only by "Toch bewerken" and issuing again), and the
+current logo for a snapshot without one: either makes a new one, and the
+old one goes. At most PER_ROUND
 per round, newest first, so a round stays short on a Pi; a document made
 on the road or that a viewer asked to mail comes first and doesn't count
 (requirement 5): the Pdf button then comes with "Gemaild".
@@ -25,6 +27,7 @@ on the road or that a viewer asked to mail comes first and doesn't count
 import hashlib
 import json
 import logging
+import re
 from pathlib import Path
 
 from django.conf import settings
@@ -35,6 +38,8 @@ from huismus.core.private_files import write_owner_only
 logger = logging.getLogger("huismus.devices")
 
 FOLDER = "devices-pdf"
+# name_for() makes these, and only these come in from a copy (devices.copy).
+NAME = re.compile(r"\d{1,12}-[0-9a-f]{20}\.pdf")
 VIEWERS_FILE = "devices-zonder-pdf.json"
 PER_ROUND = 25
 PDF_STATUSES = ("issued", "sent", "accepted", "declined", "expired")
@@ -46,13 +51,13 @@ def folder() -> Path:
 
 def name_for(document) -> str:
     """The file name of this version of the document's PDF."""
-    from huismus.documents.pdf import _logo
+    from huismus.documents.pdf import logo_of
 
     logo = ""
     if not (document.business_snapshot or {}).get("logo_base64"):
         # Without a logo of its own, the PDF shows the current one
         # (SPEC.md invariant 4).
-        logo = hashlib.sha256(str(_logo(document).get("logo_base64", "")).encode()).hexdigest()
+        logo = hashlib.sha256(str(logo_of(document).get("logo_base64", "")).encode()).hexdigest()
     parts = [document.kind, document.number, document.status, document.updated_at.isoformat(), logo]
     digest = hashlib.sha256("\n".join(parts).encode()).hexdigest()[:20]
     return f"{document.pk}-{digest}.pdf"

@@ -44,11 +44,9 @@ class ViewerMiddleware:
     def process_view(self, request, view_func, view_args, view_kwargs):
         name = route_name(request.resolver_match)
         if not abilities.makes_files():
-            # The app for iPhone and iPad (issue #74, step 6b).
-            if name in NEEDS_FILES:
-                raise Http404
-            if not identity.is_viewer():
-                return None if name in FIRST_START_WITHOUT_FILES else redirect("devices:pair")
+            stop = _without_files(name)
+            if stop is not None:
+                return stop
         if not identity.is_viewer():
             return None
         try:
@@ -77,6 +75,18 @@ class ViewerMiddleware:
             return None
         # MAIN_ONLY, a POST to READ, and an address in no list at all.
         return refused(request, state)
+
+
+def _without_files(name: str):
+    """The app for iPhone and iPad, which makes no files (issue #74, step
+    6b): what needs them is not there (404), and it is never a main device,
+    so until it is linked only linking is there. Linked, or unlinked
+    (where Terugzetten is off too, below), the viewer's own rules apply."""
+    if name in NEEDS_FILES:
+        raise Http404
+    if not identity.is_viewer() and name not in FIRST_START_WITHOUT_FILES:
+        return redirect("devices:pair")
+    return None
 
 
 def own_draft(pk) -> bool:

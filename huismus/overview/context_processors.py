@@ -112,7 +112,7 @@ def desktop(request):
     }
 
 
-def abilities(request):
+def makes_files(request):
     """makes_files: this installation makes PDFs, e-invoices and the like
     (huismus/core/abilities.py); off in the app for iPhone and iPad."""
     return {"makes_files": abilities.makes_files()}

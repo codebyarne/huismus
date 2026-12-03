@@ -6,7 +6,7 @@ has no number/totals/snapshots yet.
 
 Renders entirely from the document's own fields and its business/contact/
 KOR-text snapshots (invariant 4), never from live Settings or Contact
-data (except the logo, see _logo() and SPEC.md invariant 4) — no base_url
+data (except the logo, see logo_of() and SPEC.md invariant 4) — no base_url
 or filesystem access needed, since the logo is already embedded as a data:
 URI in business_snapshot.
 """
@@ -21,7 +21,7 @@ from .snapshots import business_snapshot
 from .totals import tax_rows
 
 
-def _logo(document) -> dict:
+def logo_of(document) -> dict:
     """The snapshot's logo, or the current one if the snapshot has none.
 
     Documents imported (or sent) before a logo was set have no logo in
@@ -57,7 +57,7 @@ def render_html(document, *, lines=None, preview: bool = False) -> str:
     context = {
         "document": document,
         "lines": lines,
-        "logo": _logo(document),
+        "logo": logo_of(document),
         "preview": preview,
         # "21% btw € 47,57" under the subtotal, one per rate (documents.totals).
         "tax_per_rate": tax_rows(document, lines),
