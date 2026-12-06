@@ -34,6 +34,22 @@ NOT_IN_THE_APP = {"weasyprint", "lxml", "pyrage", "pillow-heif", "gunicorn"}
 # checks uv.lock, so these are checked again by hand at every change (and
 # in 6d, before the App Store). Seen in .github/workflows/ios.yml, 2026-12-06.
 IOS_BUILDS = {"cryptography": "47.0.0"}
+# Smaller app (#74, step 6c): Django goes in as a copy from this computer
+# (the version of uv.lock), without what the app never uses: its
+# translations into ~100 languages (Huismus speaks nl and en), the admin's
+# own files (the admin is never reachable in the app: it is a viewer, and
+# devices.middleware refuses every address not in viewer_routes) and GIS (no
+# app of Huismus uses it). That is about 20 MB of the app.
+VENDORED = {"django"}
+LANGUAGES = {"nl", "en", "en_GB"}
+# Of the static files, the admin's (the same reason) and the compressed
+# copies WhiteNoise makes for a server on the internet: here the server is
+# on the device itself.
+NOT_IN_STATIC = ("admin", "*.gz", "*.br")
+# The background of the window while iOS starts the app, before "Huismus
+# start…": --bg of huismus.css (light), so the start screen follows on the
+# same colour. iOS allows no movement there; the sparrow hops right after.
+SPLASH = "#F1F5F4"
 # The Python inside the app: the one Briefcase runs on (setup-python in
 # .github/workflows/ios.yml). Change both together.
 PYTHON = "3.13"
@@ -76,7 +92,7 @@ def requirements(lock: dict) -> list[str]:
             if marker is None or Marker(marker).evaluate(IOS):
                 wanted.append(dependency["name"])
     found.update((name, version) for name, version in IOS_BUILDS.items() if name in found)
-    return [f"{name}=={version}" for name, version in sorted(found.items())]
+    return [f"{name}=={version}" for name, version in sorted(found.items()) if name not in VENDORED]
 
 
 def pyproject(version: str, requires: list[str]) -> str:
@@ -100,6 +116,7 @@ sources = [
     "src/desktop",
     "src/docs",
     "src/staticfiles",
+    "src/django",
 ]
 test_sources = ["tests"]
 requires = [
@@ -109,12 +126,37 @@ test_requires = ["pytest"]
 
 [tool.briefcase.app.huismus_ios.iOS]
 requires = ["toga-iOS~=0.5.0", "std-nslog~=1.0.3"]
+splash_background_color = "{SPLASH}"
 '''
 
 
 def copy(source: Path, target: Path) -> None:
     shutil.rmtree(target, ignore_errors=True)
     shutil.copytree(source, target, ignore=shutil.ignore_patterns("__pycache__", "*.po"))
+
+
+def django() -> None:
+    """Django, as installed here from uv.lock, without what the app never
+    uses (VENDORED)."""
+    import django as installed
+
+    source = Path(installed.__file__).parent
+    target = SRC / "django"
+    shutil.rmtree(target, ignore_errors=True)
+
+    def leave_out(folder: str, names: list[str]) -> set[str]:
+        here = Path(folder)
+        out = {name for name in names if name == "__pycache__"}
+        if here.name == "locale":
+            # A folder per language; the module beside them (LANG_INFO) stays.
+            out |= {n for n in names if (here / n).is_dir() and n not in LANGUAGES}
+        if here == source / "contrib":
+            out |= {"gis"}
+        if here == source / "contrib" / "admin":
+            out |= {"static"}
+        return out
+
+    shutil.copytree(source, target, ignore=leave_out)
 
 
 def icons() -> None:
@@ -151,7 +193,9 @@ def main() -> None:
     shutil.rmtree(docs, ignore_errors=True)
     for name in ("hulp", "uitleg"):
         shutil.copytree(ROOT / "docs" / name, docs / name)
-    copy(staticfiles, SRC / "staticfiles")
+    shutil.rmtree(SRC / "staticfiles", ignore_errors=True)
+    shutil.copytree(staticfiles, SRC / "staticfiles", ignore=shutil.ignore_patterns(*NOT_IN_STATIC))
+    django()
     shutil.copy2(ROOT / "LICENSE", HERE / "LICENSE")
     icons()
     (HERE / "pyproject.toml").write_text(pyproject(version, requires))
