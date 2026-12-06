@@ -114,22 +114,21 @@ def choose_place(request, *, next_step: str, template: str):
             "cloud": cloud,
             "desktop": settings.DESKTOP,
             "docker_folder": str(DOCKER_FOLDER),
-            "help_url": _help_url(),
+            "help_url": help.url("apparaten"),
+            "site_help_url": _site_help_url(),
             "ios": settings.IOS,
         },
     )
 
 
-def _help_url() -> str:
-    """Hulp over Apparaten: in the app for iPhone and iPad on the site, in
-    Safari (product-owner agent 2026-12-06, 1); elsewhere the app's own."""
-    if settings.IOS:
-        from django.utils.translation import get_language
+def _site_help_url() -> str:
+    """Hulp over Apparaten on the site: the app for iPhone and iPad opens it
+    in Safari (product-owner agent 2026-12-06, 1)."""
+    from django.utils.translation import get_language
 
-        from huismus.core.site_urls import site_help_url
+    from huismus.core.site_urls import site_help_url
 
-        return site_help_url(get_language(), "apparaten")
-    return help.url("apparaten")
+    return site_help_url(get_language(), "apparaten")
 
 
 def chosen_place(request) -> dict | None:

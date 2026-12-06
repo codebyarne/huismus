@@ -87,6 +87,8 @@ _ELSEWHERE = (
     "{{ source_kor }}",
     # The Belastingdienst's page under the mileage card (#125).
     "{{ deduction_source }}",
+    # The help on the site, from the app for iPhone and iPad (K00, K01; #74).
+    "{{ site_help_url }}",
 )
 
 
