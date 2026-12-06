@@ -17,6 +17,7 @@ uv run pytest                                # tests (incl. browser tests in Chr
 uv run pytest -n auto                        # same, on every core (what the gate does)
 uv run pytest tests/e2e --browser webkit --browser firefox  # Safari/Firefox engines (CI: all three on main when templates, CSS, JS or translations change)
 uv run ruff check . && uv run ruff format --check .
+uv run mypy                                  # typen (mypy + django-stubs); nog niet gecontroleerde modules: pyproject.toml
 SECRET_KEY=dev DEBUG=true uv run python manage.py makemigrations --check
 uv run python manage.py makemessages -l nl -l en --no-location  # after adding UI strings
 uv run python manage.py compilemessages --ignore=.venv           # to see translations locally
@@ -248,7 +249,10 @@ klaar: gettext, `uv sync` en de meegeleverde Chromium voor de browsertests
 (`HUISMUS_CHROMIUM_EXECUTABLE`, zie `tests/e2e/conftest.py`).
 
 Sinds M0 bewaakt de poort: dat er geen echte administratie in git belandt,
-ruff (lint + format), pytest, en `makemigrations --check`. De regel blijft: als
+ruff (lint + format), pytest, en `makemigrations --check`. Sinds 2026-12 ook
+de typen (mypy met django-stubs). Modules met oude typefouten staan in
+`pyproject.toml` op een lijst die alleen korter wordt; een nieuwe module komt
+er nooit op. De regel blijft: als
 een invariant belangrijk genoeg is om in dit document te staan, hoort hij op
 termijn in de poort.
 

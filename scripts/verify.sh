@@ -50,6 +50,10 @@ stap "Lint en formatting"
 uv run ruff check .            || faal "ruff check"
 uv run ruff format --check .   || faal "ruff format"
 
+stap "Typen"
+# mypy met django-stubs; welke modules nog niet meedoen staat in pyproject.toml
+uv run mypy                    || faal "mypy"
+
 stap "Tests"
 uv run pytest -q -n auto       || faal "pytest"  # -n: pytest-xdist, alle cores
 
