@@ -27,7 +27,8 @@
     <div class="empty">
         {% include "core/_empty_art.html" %}
         <h2>{% translate "Nog geen uitgaven" %}</h2>
-        <p>{% translate "Leg een uitgave vast met het bonnetje erbij, of haal ze uit je Moneybird-export." %}</p>
+        {% comment %}A viewer imports nothing: no export to point to.{% endcomment %}
+        <p>{% if viewer %}{% translate "Leg een uitgave vast met het bonnetje erbij." %}{% else %}{% translate "Leg een uitgave vast met het bonnetje erbij, of haal ze uit je Moneybird-export." %}{% endif %}</p>
         <div class="row">
             <a class="btn btn-primary" href="{% url 'expenses:create' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Nieuwe uitgave" %}</a>
             {% if not viewer %}<a class="btn" href="{% url 'imports:upload' %}"><svg class="i" aria-hidden="true"><use href="#upload"></use></svg>{% translate "Importeren" %}</a>{% endif %}

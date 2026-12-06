@@ -8,17 +8,20 @@
 {% comment %}Design T02 (issue #74, step 6e): the welcome questions on a phone that begins without a main device. The first time without the menu, like K00; later, until it is linked, from Instellingen. Saved in the phone's own settings; they go to the computer when it is linked (devices.outbox.link_begun).{% endcomment %}
 <div class="page-head">
     <div class="titles">
+        {% if first %}<a class="back" href="{% url 'home' %}"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{% translate "Welkom" %}</a>{% endif %}
         <h1>{% translate "Eerst een paar vragen" %}</h1>
         <p class="lede">{% translate "Zo zie je alleen wat bij jou hoort. Op je computer staan je antwoorden straks al ingevuld." %}</p>
     </div>
 </div>
-<form method="post" action="{% url 'devices:begin' %}">
+{% comment %}novalidate: the form's own messages ("Vul dit in.", the summary on top), not the browser's, which speaks the system's language (design T02).{% endcomment %}
+<form method="post" action="{% url 'devices:begin' %}" novalidate>
     {% csrf_token %}
     {% form_errors form %}
     <section class="card card-pad">
         <div class="stack" style="gap:var(--s-6)">
             {% field form.business_name %}
             {% include "core/_onboarding_choices.html" with field=form.vat %}
+            <p class="small" style="margin-top:calc(-1 * var(--s-4))"><a href="{{ kor_help_url }}">{% translate "Meer over de KOR" %} →</a></p>
             <fieldset id="{{ form.shows.auto_id }}" tabindex="-1" style="border:0;padding:0;margin:0">
                 <legend class="label" style="padding:0;margin-bottom:var(--s-2)">{{ form.shows.label }}</legend>
                 <div class="stack folder-choices" style="gap:var(--s-2)">
@@ -32,7 +35,6 @@
     <p class="small muted" style="margin-top:var(--s-4)">{% translate "Tot je je computer koppelt, staat alles alleen op dit apparaat en niet in iCloud." %}</p>
     <div class="row" style="margin-top:var(--s-4)">
         <span class="spacer"></span>
-        {% if first %}<a class="btn btn-ghost" href="{% url 'home' %}">{% translate "Terug" %}</a>{% endif %}
         <button type="submit" class="btn btn-primary">{% if first %}{% translate "Beginnen" context "op de telefoon" %}{% else %}{% translate "Opslaan" %}{% endif %}</button>
     </div>
 </form>

@@ -27,7 +27,7 @@ from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
 
 from huismus.business.models import Settings
-from huismus.core import site_urls
+from huismus.core import help, site_urls
 from huismus.overview import sample_data
 from huismus.overview.onboarding import VAT_KOR, VAT_LATER, VAT_OTHER, VAT_YES, Round, WorkForm
 
@@ -130,7 +130,11 @@ def begin(request):
     return render(
         request,
         "devices/begin.html",
-        {"form": form, "first": not identity.has_begun()},
+        {
+            "form": form,
+            "first": not identity.has_begun(),
+            "kor_help_url": help.url("kor-en-btw"),
+        },
     )
 
 
