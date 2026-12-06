@@ -512,7 +512,8 @@ test ze in hun venster. Pas daarna komt het Docker-image online, en dan de apps:
    origin v1.4.0`). Wijkt de tag af van `pyproject.toml`, dan stopt de bouw:
    de bijgewerkte app zou zichzelf anders als oud zien en dezelfde update
    steeds opnieuw aanbieden.
-3. Eerst de job `security`: `pip-audit` zoekt bekende kwetsbaarheden in de
+3. Eerst de job `security`: `scripts/desloppify_ronde.py` stopt de zesde
+   release sinds de vorige ronde desloppify (`docs/desloppify.md`), `pip-audit` zoekt bekende kwetsbaarheden in de
    pakketten van `uv.lock`, en `manage.py check --deploy` draait met de
    instellingen van Docker, waar elke waarschuwing de release stopt. Alles
    hierna wacht op deze job.

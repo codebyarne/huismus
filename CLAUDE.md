@@ -129,9 +129,11 @@ Claude maakt dan zelf een release van wat er sinds de vorige release op `main` k
 Eerst: `verify-e2e` op die `main`, de WebKit- en Firefox-jobs op `main` groen, en
 `review-veiligheid` over alles sinds de vorige release: een bevinding met ernst
 hoog of middel houdt de release tegen tot hij opgelost is, een lage wordt een
-issue. De release zelf stopt ook: de job `security` in `release.yml` (bekende
+issue. Elke vijf releases ook eerst een ronde desloppify
+(`docs/desloppify.md`); `python3 scripts/desloppify_ronde.py` zegt of het zover is. De release zelf stopt ook: de job `security` in `release.yml` (bekende
 kwetsbaarheden in de pakketten van `uv.lock`, en Django's `check --deploy`)
-moet groen zijn voordat er een image of app online komt.
+moet groen zijn voordat er een image of app online komt. Die job weigert ook
+de zesde release zonder ronde desloppify.
 De release-PR (versie in `pyproject.toml`) zet bovenaan `docs/hulp/nieuw.nl.md` en
 `nieuw.en.md` wat de gebruiker er nu mee kan, volgens `docs/schrijfwijzer.md`:
 wat je ziet of doet, niet hoe het gebouwd is; interne wijzigingen (tests, CI) laat

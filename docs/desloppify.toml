@@ -1,0 +1,6 @@
+# The last code health pass with desloppify (docs/desloppify.md): the release it
+# came after. Its work went out in the next release.
+# scripts/desloppify_ronde.py stops a release once five releases have gone out
+# since then: every fifth release brings a new pass. After a pass, set this
+# to the latest release at the time of the pass's merge.
+na_release = "0.2.0"
