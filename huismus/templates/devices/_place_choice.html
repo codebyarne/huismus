@@ -10,7 +10,7 @@
 </fieldset>
 {% if ios %}{% comment %}The app for iPhone and iPad: no Map and no path (design K01 in the app, product-owner agent 2026-12-03, 2). The help is on the site, in Safari.{% endcomment %}
 {% if error %}<p class="error" id="plek-fout"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg>{{ error }}</p>{% endif %}
-<p class="help" style="margin-top:var(--s-3)">{% translate "Kies dezelfde cloud als op je hoofdapparaat. Een map van je computer kan de app niet zien." %} <a href="{{ help_url }}" target="_blank" rel="noopener">{% translate "Zo werkt het" %} →</a></p>
+<p class="help" style="margin-top:var(--s-3)">{% translate "Kies dezelfde cloud als op je hoofdapparaat. Een map van je computer kan de app niet zien." %} <a href="{{ site_help_url }}" target="_blank" rel="noopener">{% translate "Zo werkt het" %} →</a></p>
 {% else %}
 <div class="field">
     <label class="label" for="other_path">{% translate "Pad naar de map" %}</label>
