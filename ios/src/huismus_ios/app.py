@@ -22,8 +22,6 @@ Only runs on iOS (Toga, rubicon-objc); start.py holds what the tests run.
 import logging
 import os
 import threading
-import urllib.error
-import urllib.request
 from ctypes import c_bool
 from pathlib import Path
 
@@ -58,6 +56,10 @@ class HuismusMessages(NSObject):
 
     @objc_method
     def userContentController_didReceiveScriptMessage_(self, controller, message) -> None:
+        # Only the app's own start screens (no host) and Huismus itself, never
+        # a page from elsewhere that ended up in the window.
+        if str(message.frameInfo.securityOrigin.host or "") not in ("", "127.0.0.1"):
+            return
         app = toga.App.app
         name = str(message.body)
         if name == "retry":
@@ -74,7 +76,7 @@ class HuismusLinks(NSObject):
         self, webview, configuration, action, features
     ) -> objc_id:
         url = action.request.URL
-        if url is not None:
+        if url is not None and str(url.scheme).lower() in ("http", "https"):
             UIApplication.sharedApplication.openURL(url, options={}, completionHandler=None)
         return None
 
@@ -129,25 +131,24 @@ class Huismus(toga.App):
     # -- Starting ----------------------------------------------------------------
 
     def boot(self, page: str = ""):
-        """ "Huismus start…", then the server in a thread of its own."""
+        """ "Huismus start…", then the server in a thread of its own. Until it
+        runs, self.url is None: back_in_front() then does nothing, so a
+        second start never runs beside this one."""
+        self.url = None
         self.webview.set_content("about:blank", screens.starting(self.lang))
         threading.Thread(target=self._start_server, args=(page,), daemon=True).start()
 
     def _start_server(self, page: str):
         try:
             self.server.stop()
-            self.url = self.server.start()
+            url = self.server.start()
         except Exception as error:
             logger.exception("Huismus kon niet starten")
             failed = screens.failed(self.lang, type(error).__name__)
             self.loop.call_soon_threadsafe(self.webview.set_content, "about:blank", failed)
             return
-        address = start.start_url(self.url)
-        if page:
-            from urllib.parse import quote
-
-            address += "&next=" + quote(page, safe="")
-        self.loop.call_soon_threadsafe(setattr, self.webview, "url", address)
+        self.url = url
+        self.loop.call_soon_threadsafe(setattr, self.webview, "url", start.start_url(url, page))
 
     def back_in_front(self):
         """iOS may have stopped the server while the app was in the
@@ -156,11 +157,7 @@ class Huismus(toga.App):
             return
         current = self.webview.url or ""
         page = current[len(self.url) :] if current.startswith(self.url) else ""
-        try:
-            urllib.request.urlopen(f"{self.url}/favicon.ico", timeout=2).close()
-        except urllib.error.HTTPError:
-            return  # it answers (the window token refuses a stranger)
-        except OSError:
+        if not start.server_answers(self.url):
             self.boot(page)
 
     # -- The share sheet -----------------------------------------------------------
@@ -188,8 +185,7 @@ class Huismus(toga.App):
         def done(activity, completed, returned, error):
             if completed and saved is not None:
                 saved()
-            if path.parent.parent == ios_downloads.folder():
-                ios_downloads.forget(path)
+            ios_downloads.forget(path)
 
         self._done = Block(done, None, objc_id, c_bool, objc_id, objc_id)
         sheet.completionWithItemsHandler = self._done
