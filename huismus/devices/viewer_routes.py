@@ -250,6 +250,9 @@ WHEN_UNLINKED = WHILE_LINKING | {"business:backups_restore"}
 # An installation that makes no files is never a main device (product-owner
 # agent 2026-12-03, 6b, 7): before it is linked, only linking is there.
 FIRST_START_WITHOUT_FILES = (WHILE_LINKING - {"business:updates_install"}) | {
+    # The welcome with only "Koppelen met je hoofdapparaat" (design K00 in
+    # the app, docs/design/ronde-74-ios/).
+    "home",
     "devices:pair",
     "devices:pair_code",
     "devices:pair_fetch",
@@ -264,3 +267,28 @@ def route_name(match) -> str:
     if match.url_name:
         return match.view_name
     return "/" + match.route
+
+
+# Not in the app for iPhone and iPad at all (settings.IOS; issue #74, step 6c;
+# product-owner agent 2026-12-06): the App Store updates it, the iPhone's
+# own lock is its lock, and it is never a main device, so it makes no new
+# administration, imports nothing and restores no backup. 404, before any
+# other rule.
+NOT_IN_THE_APP = frozenset(
+    {
+        "business:updates",
+        "business:updates_check",
+        "business:updates_install",
+        "business:password",
+        "business:backups_restore",
+        "onboarding_start",
+        "onboarding",
+        "onboarding_done",
+        "sample_data_fill",
+        "imports:upload",
+        "imports:upload_other",
+        "imports:template",
+        "imports:commit",
+        "imports:cancel",
+    }
+)

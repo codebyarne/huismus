@@ -36,6 +36,14 @@ def examples_url(language: str) -> str:
 EXAMPLE_FILES_URL = "/voorbeelden/bestanden/"
 
 
+def site_help_url(language: str | None, slug: str) -> str:
+    """A help page on the site, in the app's language. The app for iPhone and
+    iPad opens it in Safari: it has no way to start yet but linking (design
+    K00 in the app, issue #74, step 6c)."""
+    language = "en" if (language or "")[:2] == "en" else "nl"
+    return f"https://{DOMAIN}{help_url(language, slug)}"
+
+
 def whats_new_url(language: str) -> str:
     """Wat is er nieuw on the site: rebuilt with every release, so it already
     has the version an installed Huismus is about to get."""

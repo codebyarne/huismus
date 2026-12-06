@@ -5,7 +5,7 @@
 {% block content_class %}content-narrow{% endblock %}
 
 {% block content %}
-{% comment %}Instellingen on a viewer (design K10, product-owner agent 2026-12-01 eis 9): only Dit apparaat and the language; the name is changed on the main device (H15). What belongs to this installation stays: Updates, and in the desktop app Wachtwoord. "Dit apparaat ontkoppelen…" opens the dialog of H14.{% endcomment %}
+{% comment %}Instellingen on a viewer (design K10, product-owner agent 2026-12-01 eis 9): only Dit apparaat and the language; the name is changed on the main device (H15). What belongs to this installation stays: Updates, and in the desktop app Wachtwoord; neither in the app for iPhone and iPad (K10 in the app). "Dit apparaat ontkoppelen…" opens the dialog of H14.{% endcomment %}
 <div class="page-head">
     <div class="titles">
         <h1>{% translate "Instellingen" %}</h1>
@@ -45,15 +45,17 @@
     </form>
 </section>
 
-<ul class="card settings-list settings-section">
+{% if not ios %}<ul class="card settings-list settings-section">
     <li><a href="{% url 'business:updates' %}"><svg class="i settings-icon" aria-hidden="true"><use href="#refresh"></use></svg><span class="settings-text"><span class="settings-title">{% translate "Updates" %}</span></span><svg class="i i-sm settings-chevron" aria-hidden="true"><use href="#chevron-right"></use></svg></a></li>
     {% if desktop %}<li><a href="{% url 'business:password' %}"><svg class="i settings-icon" aria-hidden="true"><use href="#lock"></use></svg><span class="settings-text"><span class="settings-title">{% translate "Wachtwoord" %}</span></span><svg class="i i-sm settings-chevron" aria-hidden="true"><use href="#chevron-right"></use></svg></a></li>{% endif %}
-</ul>
+</ul>{% endif %}
 
 <div class="hint-banner settings-section">
     <svg class="i" aria-hidden="true"><use href="#info"></use></svg>
     <span>{% blocktranslate with name=main_name %}Je andere instellingen wijzig je op je hoofdapparaat, {{ name }}.{% endblocktranslate %}</span>
 </div>
+{% if ios %}{% comment %}In the app for iPhone and iPad, in the place of Updates and Wachtwoord (design K10 in the app, product-owner agent 2026-12-06): the App Store updates it, the iPhone's lock is its lock.{% endcomment %}
+<p class="small muted settings-section" id="app-versie">{% blocktranslate %}Huismus {{ version }} voor iPhone en iPad. Bijwerken gaat via de App Store.{% endblocktranslate %}</p>{% endif %}
 
 <dialog class="dialog" id="ontkoppelen" aria-labelledby="ontkoppelen-titel">
     <form method="post" action="{% url 'devices:unlink_self' %}">

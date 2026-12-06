@@ -67,6 +67,9 @@ PLATFORMS = (
     ("mac", "Desktop-app op een Mac", _("Desktop-app op een Mac")),
     ("windows", "Desktop-app op Windows", _("Desktop-app op Windows")),
     ("docker", "Docker, op een server of NAS", _("Docker, op een server of NAS")),
+    # Issue #74, step 6c (product-owner agent 2026-12-03, 4). The plugin on the
+    # site knows it too (huismus-intern/wordpress/huismus-formulier/).
+    ("ios", "App op iPhone of iPad", _("App op iPhone of iPad")),
 )
 
 
@@ -109,7 +112,9 @@ def _label(choices, key: str) -> str:
 def runs_on() -> str:
     """Desktop app on a Mac or Windows; anything else is Docker (SPEC.md
     principle 6: one container, or one desktop app), a development server
-    included."""
+    included. The app for iPhone and iPad is a desktop app too (settings.IOS)."""
+    if settings.IOS:
+        return "ios"
     if settings.DESKTOP and sys.platform == "darwin":
         return "mac"
     if settings.DESKTOP and sys.platform == "win32":

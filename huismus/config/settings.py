@@ -43,15 +43,19 @@ WINDOW_TOKEN = os.environ.get("HUISMUS_WINDOW_TOKEN", "")
 # updates it, so Huismus never looks for, downloads or installs a version
 # itself (huismus/core/updates.py). desktop/app.py sets it.
 STORE = DESKTOP and os.environ.get("HUISMUS_STORE", "false").lower() == "true"
+# The app for iPhone and iPad (ios/, issue #74, step 6c): a desktop app in
+# the ways above (the window token, no login), always a viewer, updated by
+# the App Store. It turns on the two settings below.
+IOS = DESKTOP and os.environ.get("HUISMUS_IOS", "false").lower() == "true"
 # The app for iPhone and iPad sets it: pyrage has no iOS version, so the age
 # format is written and read by huismus/core/age.py (issue #74, step 6a).
 # Docker and the desktop apps never set it and keep pyrage.
-HUISMUS_OWN_AGE = os.environ.get("HUISMUS_OWN_AGE", "false").lower() == "true"
+HUISMUS_OWN_AGE = IOS or os.environ.get("HUISMUS_OWN_AGE", "false").lower() == "true"
 # The app for iPhone and iPad sets it to "false": it has no WeasyPrint and no
 # lxml, so it makes no PDF, e-invoice, Word file or auditfile, and reads no
 # HEIC or XML receipt (huismus/core/abilities.py; issue #74, step 6b). Such
 # an installation is always a viewer; its main device makes the PDFs.
-HUISMUS_MAKES_FILES = os.environ.get("HUISMUS_MAKES_FILES", "true").lower() != "false"
+HUISMUS_MAKES_FILES = not IOS and os.environ.get("HUISMUS_MAKES_FILES", "true").lower() != "false"
 
 # Huismus's app at Dropbox (huismus-intern/cloud-registratie.md), for backups straight
 # to Dropbox (huismus/core/cloud_backups.py). An app key is no secret: an app that

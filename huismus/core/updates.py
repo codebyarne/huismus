@@ -158,8 +158,11 @@ class Status:
 
 def current_version() -> str:
     """From pyproject.toml, which the desktop app carries too
-    (desktop/huismus.spec)."""
+    (desktop/huismus.spec). The app for iPhone and iPad can carry only
+    folders, so ios/maak.py writes the version in huismus/VERSION."""
     pyproject = Path(settings.BASE_DIR) / "pyproject.toml"
+    if not pyproject.exists():
+        return (Path(settings.CODE_DIR) / "VERSION").read_text(encoding="utf-8").strip()
     return tomllib.loads(pyproject.read_text(encoding="utf-8"))["project"]["version"]
 
 
@@ -277,8 +280,10 @@ def look_now(now: datetime | None = None) -> Release | None:
 def by_store() -> bool:
     """The Windows app from the Microsoft Store (settings.STORE): the Store
     updates it, so Huismus never looks, downloads or installs itself
-    (SPEC.md M11, "Microsoft Store"; huismus-intern/besluiten.md, 2026-11-13)."""
-    return settings.STORE
+    (SPEC.md M11, "Microsoft Store"; huismus-intern/besluiten.md, 2026-11-13).
+    The app for iPhone and iPad too: the App Store updates it (issue #74,
+    step 6c)."""
+    return settings.STORE or settings.IOS
 
 
 def check_if_due(now: datetime | None = None) -> None:

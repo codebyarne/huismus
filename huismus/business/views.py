@@ -8,7 +8,7 @@ from django.utils.text import capfirst
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_POST
 
-from huismus.core import help
+from huismus.core import help, updates
 from huismus.core.appearance import theme_of
 from huismus.devices.series import series_rows
 from huismus.documents.numbering import NumberingError, next_numbers_if_issued_today
@@ -72,6 +72,7 @@ def _viewer_settings(request):
             "place_label": place_label(state.place),
             "relink_url": relink_url(state.place),
             "drafts": outbox.drafts_here(),
+            "version": updates.current_version(),
         },
     )
 

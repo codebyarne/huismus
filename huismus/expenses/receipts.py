@@ -23,7 +23,6 @@ import hashlib
 from io import BytesIO
 from pathlib import PurePath
 
-import pillow_heif
 from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
 from django.utils.translation import gettext_lazy as _
@@ -35,8 +34,13 @@ from huismus.imports.ubl import UblReadError, parse_root
 # Lets Pillow open HEIC/HEIF, everywhere in the process: also where a logo
 # is checked (huismus/business/logo.py), which refuses it because it is
 # none of the formats a logo may be. Pillow's limit on pixels applies to a
-# HEIC as to any image. Huismus only reads them, it never writes one.
-pillow_heif.register_heif_opener()
+# HEIC as to any image. Huismus only reads them, it never writes one. Not in
+# the app for iPhone and iPad: it has no pillow-heif and reads no HEIC
+# (core/abilities.py).
+if abilities.makes_files():
+    import pillow_heif
+
+    pillow_heif.register_heif_opener()
 
 MAX_RECEIPT_BYTES = 10 * 1024 * 1024  # scans/photos run bigger than a logo
 HEIF_EXTENSIONS = {"heic", "heif"}

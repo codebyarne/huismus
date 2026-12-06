@@ -11,6 +11,7 @@ copy is in only K04 is there, and once unlinked only K08.
 On the main device it does nothing: one small file read per request
 (devices.identity)."""
 
+from django.conf import settings
 from django.http import Http404
 from django.shortcuts import redirect, render
 
@@ -21,6 +22,7 @@ from . import state as device_state
 from .viewer_routes import (
     FIRST_START_WITHOUT_FILES,
     NEEDS_FILES,
+    NOT_IN_THE_APP,
     OWN,
     READ,
     ROAD,
@@ -43,6 +45,8 @@ class ViewerMiddleware:
 
     def process_view(self, request, view_func, view_args, view_kwargs):
         name = route_name(request.resolver_match)
+        if settings.IOS and name in NOT_IN_THE_APP:
+            raise Http404
         if not abilities.makes_files():
             stop = _without_files(name)
             if stop is not None:

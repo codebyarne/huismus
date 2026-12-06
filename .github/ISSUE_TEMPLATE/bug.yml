@@ -30,6 +30,7 @@ body:
         - "Desktop-app op een Mac / Desktop app on a Mac"
         - "Desktop-app op Windows / Desktop app on Windows"
         - "Docker, op een server of NAS / Docker, on a server or NAS"
+        - "App op iPhone of iPad / App on iPhone or iPad"
     validations:
       required: true
   - type: input
