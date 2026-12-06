@@ -1,0 +1,126 @@
+# The app for iPhone and iPad (issue #74, step 6c; ios/README.md): built
+# with Briefcase on a Mac of GitHub, its tests run inside the app in the
+# simulator of an iPhone and an iPad, and a screenshot of the first start.
+# No Apple account: the simulator needs none. TestFlight and the App Store
+# are step 6d, and go past the owner first.
+#
+# On a pull request that touches the app, the age format or the devices,
+# and on main after every merge that touches the code (product-owner agent
+# 2026-12-03, F). No release of a main where this is red.
+name: iOS
+
+on:
+  pull_request:
+    paths:
+      - "ios/**"
+      - "huismus/core/age.py"
+      - "huismus/core/encryption.py"
+      - "huismus/core/ios_downloads.py"
+      - "huismus/core/desktop.py"
+      - "huismus/devices/**"
+      - "desktop/server.py"
+      - "desktop/screens.py"
+      - ".github/workflows/ios.yml"
+  push:
+    branches: [main]
+    paths:
+      - "huismus/**"
+      - "ios/**"
+      - "desktop/server.py"
+      - "desktop/screens.py"
+      - "desktop/paths.py"
+      - "docs/hulp/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/ios.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          # The Python of the app: Briefcase builds for the version it runs on.
+          python-version: "3.13"
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: gettext, for compilemessages
+        run: |
+          brew install gettext
+          echo "$(brew --prefix gettext)/bin" >> "$GITHUB_PATH"
+
+      - name: Huismus as on a computer, for the static files and the main device of the tests
+        env:
+          SECRET_KEY: alleen-voor-de-bouw
+          HUISMUS_DATA_DIR: ${{ runner.temp }}/huismus-bouw
+        run: |
+          uv sync --python 3.13
+          uv run python manage.py compilemessages --ignore=.venv
+          uv run python manage.py collectstatic --noinput -v 0
+          uv run python ios/maak_kopie.py ios/tests/fixtures
+
+      - name: The Briefcase project
+        run: uv run --with packaging python ios/maak.py
+
+      - name: Briefcase
+        run: |
+          python -m pip install --quiet "briefcase~=0.3.24"
+          briefcase --version
+          xcodebuild -version
+
+      - name: Build the app with its tests
+        working-directory: ios
+        run: |
+          set -o pipefail
+          briefcase build iOS --test --no-input 2>&1 | tee bouw.log
+
+      - name: The tests inside the app, on an iPhone and an iPad
+        working-directory: ios
+        run: |
+          set -o pipefail
+          for kind in iPhone iPad; do
+            udid=$(xcrun simctl list devices available -j | python3 ../ios/simulator.py "$kind")
+            echo "== $kind: $udid" | tee -a tests.log
+            briefcase run iOS --test --no-input -d "$udid" 2>&1 | tee -a tests.log
+            grep -q ">>>>>>>>>> EXIT 0 <<<<<<<<<<" tests.log || { echo "::error::tests op $kind niet groen"; exit 1; }
+            # The next device writes its own EXIT line.
+            mv tests.log "tests-$kind.log"
+          done
+
+      - name: The first start, as a screenshot
+        working-directory: ios
+        run: |
+          briefcase build iOS --no-input > /dev/null
+          mkdir -p schermen
+          for kind in iPhone iPad; do
+            udid=$(xcrun simctl list devices available -j | python3 ../ios/simulator.py "$kind")
+            xcrun simctl boot "$udid" || true
+            app=$(find build -name "*.app" -type d -path "*iphonesimulator*" | head -1)
+            xcrun simctl install "$udid" "$app"
+            xcrun simctl launch "$udid" nl.mijnhuismus.huismus-ios
+            sleep 45
+            xcrun simctl io "$udid" screenshot "schermen/K00-$kind.png"
+            xcrun simctl shutdown "$udid"
+          done
+          echo "Grootte app: $(du -sh "$app" | cut -f1)" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios
+          path: |
+            ios/*.log
+            ios/schermen/
+          retention-days: 14

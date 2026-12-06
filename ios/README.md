@@ -1,0 +1,37 @@
+# De app voor iPhone en iPad
+
+Issue #74, stap 6c (`docs/plannen/74-synchroniseren.md`, "Stap 6c: de app"). Huismus in
+één venster, altijd een meekijker van je hoofdapparaat. Gebouwd met BeeWare Briefcase en
+Toga, zoals de proef van stap 2.
+
+- `src/huismus_ios/app.py`: de app (alleen op iOS): "Huismus start…", Django op
+  `127.0.0.1` met een token per start (de server en de startschermen van de desktop-app),
+  links naar buiten in Safari, downloaden via het deelvenster
+  (`huismus/core/ios_downloads.py`), en opnieuw starten als iOS de server stopte.
+- `src/huismus_ios/start.py`: wat de tests ook draaien: de instellingen van de app
+  (`HUISMUS_IOS`), de controle `check()`, en de datamap buiten de back-up van het toestel.
+- `maak.py` zet het Briefcase-project klaar: `pyproject.toml`, Huismus zelf, de
+  hulppagina's, de statische bestanden en de iconen. De pakketten zijn die uit `uv.lock`,
+  zonder WeasyPrint, lxml, pyrage, pillow-heif en gunicorn (bestaan niet op iOS of zijn
+  niet nodig), met `cryptography` (groep `ios`).
+- `maak_kopie.py` maakt voor de tests een hoofdapparaat zoals op een computer (met
+  pyrage): een kopie en een koppelcode in een map.
+- `tests/`: draaien in de app, in de simulator. Koppelen, de kopie ophalen en
+  ontsleutelen, een uitgave versleuteld terugzetten, de datamap buiten de back-up.
+  `tests/ios/test_app_start.py` draait ze ook op Linux, zonder wat iOS mist.
+
+## Bouwen
+
+Alleen op een Mac met Xcode; in CI doet `.github/workflows/ios.yml` het op een Mac van
+GitHub, in de simulator, zonder Apple-account.
+
+```
+uv run python manage.py compilemessages --ignore=.venv
+uv run python manage.py collectstatic --noinput
+uv run python ios/maak_kopie.py ios/tests/fixtures
+uv run --with packaging python ios/maak.py
+cd ios && briefcase run iOS --test     # de tests in de simulator
+cd ios && briefcase run iOS            # de app zelf
+```
+
+TestFlight en de App Store zijn stap 6d en gaan eerst langs de eigenaar.

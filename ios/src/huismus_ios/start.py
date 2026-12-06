@@ -1,0 +1,96 @@
+# SPDX-FileCopyrightText: 2026 Huismus contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Starting Huismus inside the app for iPhone and iPad (issue #74, step 6c).
+
+Without Toga or anything of iOS, so the same steps run on Linux in the
+tests (tests/ios/test_app_start.py) and in the simulator (ios/tests/):
+the settings of the app, the folder of the administration, the server on
+127.0.0.1 with a token new at every start, and check(), which opens the
+first page as the window would.
+
+The server and the two screens before Django runs ("Huismus start…",
+"Huismus kon niet starten") are the desktop app's (desktop/server.py,
+desktop/screens.py); ios/maak.py copies them into the app.
+"""
+
+import logging
+import os
+import secrets
+import sys
+from pathlib import Path
+
+logger = logging.getLogger("huismus.ios")
+
+
+def configure(data: Path) -> None:
+    """The settings of the app, before Django is set up. A desktop app
+    (the window token, no login, HUISMUS_DESKTOP), and HUISMUS_IOS: always
+    a viewer, the age format without pyrage, no PDFs of its own, updated by
+    the App Store (huismus/config/settings.py)."""
+    data.mkdir(parents=True, exist_ok=True)
+    os.environ["DJANGO_SETTINGS_MODULE"] = "huismus.config.settings"
+    os.environ["HUISMUS_DESKTOP"] = "true"
+    os.environ["HUISMUS_IOS"] = "true"
+    os.environ["HUISMUS_DATA_DIR"] = str(data)
+    os.environ["HUISMUS_WINDOW_TOKEN"] = secrets.token_urlsafe(32)
+
+
+def start_url(url: str) -> str:
+    """Where the window goes first: trades the token for a cookie
+    (huismus/core/desktop.py)."""
+    from huismus.core.desktop import START_PATH
+
+    return f"{url}{START_PATH}?token={os.environ['HUISMUS_WINDOW_TOKEN']}"
+
+
+def check() -> int:
+    """After configure(): starts everything except the window and opens the
+    first page as the window would, K00 on an empty administration. 0 when
+    it works. For a build that nobody looks at (the simulator, the tests)."""
+    import urllib.request
+
+    from desktop.server import Server
+
+    server = Server()
+    try:
+        url = server.start()
+        window = urllib.request.build_opener(urllib.request.HTTPCookieProcessor())
+        with window.open(start_url(url), timeout=30) as page:
+            body = page.read().decode()
+            if page.status != 200 or page.url != f"{url}/":
+                raise RuntimeError(f"eerste pagina: {page.status} {page.url}")
+        if 'id="koppelen-app"' not in body:
+            raise RuntimeError("de eerste start toont niet het koppelen van de app")
+    except Exception:
+        logger.exception("Controle van de app mislukt")
+        print("Controle mislukt", file=sys.stderr)  # noqa: T201
+        return 1
+    finally:
+        server.stop()
+    print("Huismus werkt in de app:", url)  # noqa: T201
+    return 0
+
+
+# Foundation's key for "leave this out of the device's backup".
+EXCLUDED_KEY = "NSURLIsExcludedFromBackupKey"
+
+
+def exclude_from_backup(folder: Path) -> None:
+    """The administration stays out of the iPhone's own backup (iCloud or a
+    computer): restoring an old one would set the series B back and give a
+    number out twice (hard rule 3; product-owner agent 2026-12-03, C). It is
+    on the main device and in your cloud already. The data protection of
+    iOS (encrypted while the device is locked) stays the default. iOS only."""
+    from rubicon.objc import ObjCClass
+
+    url = ObjCClass("NSURL").fileURLWithPath(str(folder), isDirectory=True)
+    if not url.setResourceValue(True, forKey=EXCLUDED_KEY, error=None):
+        raise OSError(f"{folder} niet buiten de back-up gezet")
+
+
+def excluded_from_backup(folder: Path) -> bool:
+    from rubicon.objc import ObjCClass
+
+    url = ObjCClass("NSURL").fileURLWithPath(str(folder), isDirectory=True)
+    values = url.resourceValuesForKeys([EXCLUDED_KEY], error=None)
+    return bool(values and values.objectForKey(EXCLUDED_KEY))

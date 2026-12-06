@@ -64,6 +64,8 @@ select = ["E", "F", "I", "UP", "B", "DJ"]
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "huismus.config.settings_test"
 python_files = ["test_*.py"]
+# Not ios/tests/: those run inside the app (tests/ios/test_app_start.py starts them).
+testpaths = ["tests"]
 addopts = "--reuse-db"
 
 [tool.mypy]

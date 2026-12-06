@@ -1,0 +1,13 @@
+# Made by ios/maak.py at every build (ios/README.md).
+/pyproject.toml
+/LICENSE
+/icons/
+/src/huismus/
+/src/desktop/
+/src/docs/
+/src/staticfiles/
+/tests/fixtures/
+# Briefcase
+/build/
+/dist/
+/logs/

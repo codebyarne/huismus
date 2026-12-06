@@ -147,3 +147,22 @@ def test_a_screen_that_asks_something_has_a_sparrow_that_stands_still():
     page = screens.failed("nl", "x")
 
     assert 'class="bird"' not in page and 'class="mark"' in page
+
+
+@pytest.mark.parametrize(
+    ("given", "expected"),
+    [
+        ("/facturen/?status=open", "/facturen/?status=open"),
+        ("", "/"),
+        ("//example.com/", "/"),
+        ("/\\example.com", "/"),
+        ("https://example.com/", "/"),
+    ],
+)
+def test_the_start_goes_back_to_a_page_of_huismus_only(client, settings, db, given, expected):
+    """The app for iPhone and iPad starts its server again after iOS stopped
+    it, and goes back to the same page (issue #74, step 6c)."""
+    settings.DESKTOP = True
+    settings.WINDOW_TOKEN = "token-of-this-start"
+    response = client.get("/desktop/start/", {"token": "token-of-this-start", "next": given})
+    assert response.status_code == 302 and response["Location"] == expected

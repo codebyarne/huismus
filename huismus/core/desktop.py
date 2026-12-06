@@ -22,6 +22,7 @@ import secrets
 from django.conf import settings
 from django.contrib.auth import get_user_model, login
 from django.http import HttpResponseForbidden, HttpResponseRedirect
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext
 
 START_PATH = "/desktop/start/"
@@ -46,7 +47,9 @@ class WindowTokenMiddleware:
         if not settings.DESKTOP or request.path == MCP_PATH:
             return self.get_response(request)
         if request.path == START_PATH and _is_token(request.GET.get("token")):
-            response = HttpResponseRedirect("/")
+            # The app for iPhone and iPad starts its server again when iOS
+            # stopped it in the background, and goes back to the same page.
+            response = HttpResponseRedirect(_own_page(request.GET.get("next", "")))
             # Lax, not Strict: the window also reaches this address from its
             # own start or error screen, which has another origin, and WebKit
             # then leaves a Strict cookie off the redirect to "/". The cookie
@@ -62,6 +65,13 @@ class WindowTokenMiddleware:
         # Also after the session ran out, not only at the start.
         _sign_in_without_password(request)
         return self.get_response(request)
+
+
+def _own_page(path: str) -> str:
+    """Only a page of Huismus itself: a path, never another site."""
+    if path.startswith("/") and url_has_allowed_host_and_scheme(path, allowed_hosts=set()):
+        return path
+    return "/"
 
 
 def has_no_password(user) -> bool:
