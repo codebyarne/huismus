@@ -668,7 +668,7 @@ def test_without_files_the_main_device_makes_the_pdf_and_mails(app, cloud, setti
         page.get_by_role("button", name="Versturen").click()
         expect(page.locator("#mail-gevraagd")).to_be_visible()
         expect(page.get_by_role("link", name="Mailen")).to_have_count(0)
-        # On a phone the icon stays beside its sentence (it wrapped above it).
+        # On a phone the icon stays beside its sentence, not above it (it wrapped).
         page.set_viewport_size({"width": 390, "height": 844})
         expect(page.locator(".tabbar")).to_be_visible()
         for line in ("#mail-gevraagd", "#pdf-thuis"):
@@ -676,7 +676,7 @@ def test_without_files_the_main_device_makes_the_pdf_and_mails(app, cloud, setti
                 """p => {
                     const icon = p.querySelector("svg").getBoundingClientRect();
                     const text = p.querySelector("span").getBoundingClientRect();
-                    return [text.left >= icon.right - 1, icon.left, icon.right, text.left];
+                    return [icon.bottom > text.top, icon.top, icon.bottom, text.top];
                 }"""
             )
             assert beside[0], (line, beside)
