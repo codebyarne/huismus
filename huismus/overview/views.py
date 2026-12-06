@@ -17,6 +17,7 @@ from huismus.business.kor_limit import kor_limit_status
 from huismus.business.models import Settings
 from huismus.core import abilities, auto_backups, help, maintenance, site_urls, updates
 from huismus.core.backup_views import sign_in_again
+from huismus.devices import identity as device_identity
 from huismus.documents.models import Document
 from huismus.documents.numbering import NumberingError, next_numbers_if_issued_today
 from huismus.documents.recurring_views import make_drafts_and_say_so
@@ -59,7 +60,7 @@ def home(request):
     documents, a welcome with the Moneybird import and a checklist."""
     first_time = sample_data.is_empty()
     updated_to = _updated_to(first_time)
-    if first_time and not abilities.makes_files():
+    if first_time and not abilities.makes_files() and not device_identity.is_viewer():
         # The app for iPhone and iPad, never a main device: only linking,
         # without the menu (design K00 in the app, issue #74, step 6c).
         return render(
@@ -82,7 +83,6 @@ def home(request):
     # Recurring invoices (#82) make their drafts when Huismus is opened; on
     # the main device only: a viewer's copy is replaced by the next one
     # (issue #74).
-    from huismus.devices import identity as device_identity
     from huismus.devices import sync as device_sync
 
     viewer = device_identity.is_viewer()

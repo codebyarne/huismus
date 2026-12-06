@@ -224,3 +224,8 @@ def test_a_strange_name_never_leaves_the_folder(given):
     from huismus.core import ios_downloads
 
     assert ios_downloads.file_name(given) in ("huismus", "b.csv")
+
+
+def test_a_viewer_with_an_empty_copy_never_sees_the_welcome_of_the_app(ios, viewer):  # noqa: F811
+    page = viewer.get(reverse("home")).content.decode()
+    assert 'id="koppelen-app"' not in page
