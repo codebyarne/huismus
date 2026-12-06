@@ -870,6 +870,27 @@ de keuze "App op iPhone of iPad" in de feedback. Android niet.
 4. De bundle-id `nl.mijnhuismus.huismus` en de naam "Huismus" in de App Store-lijst komen in
    6d; nu alleen in de simulator. Goed?
 
+**Gebouwd in 6c, en wat 6d meeneemt** (review-spec en PO-agent, 2026-12-06,
+`huismus-intern/besluiten.md`):
+
+- De keuze "App op iPhone of iPad" staat in de feedback van de app en in de plugin
+  huismus-formulier 1.9.0. In het formulier op de site (`website/question.py`) komt hij in
+  de PR van 6d, pas nadat de eigenaar de keuzelijst van Contact Form 7 op WordPress heeft
+  aangevuld (README van de plugin in huismus-intern).
+- In de simulator koppelt de app met een kopie in een map (alleen een testopstelling; in
+  de app staat Map niet op K01 en wordt geweigerd). **Vóór de eerste TestFlight-build:**
+  koppelen in de simulator met een WebDAV-server over HTTPS op de runner, met een eigen
+  certificaat dat de simulator vertrouwt (`xcrun simctl keychain add-root-cert`).
+  **Vóór de App Store:** Dropbox koppelen via Safari en terug in de app, op een echt
+  toestel, samen met HEIC en de foto-kiezer.
+- De hulp over de app (ook de pdf van je hoofdapparaat en stand 7) komt met 6d, niet
+  eerder (PO-agent 2026-12-06).
+- De bundle-id in de simulator is `nl.mijnhuismus.huismus-ios` (Briefcase maakt hem uit
+  de naam van de app); 6d legt hem vast, met de eigenaar.
+- `cryptography` bestaat voor iOS alleen in de versies die BeeWare bouwt; de app gebruikt
+  daarvan de nieuwste (`ios/maak.py`, `IOS_BUILDS`), niet die van `uv.lock`. Die versie
+  kijkt 6d na op bekende kwetsbaarheden, vóór de App Store.
+
 ## 6e: beginnen op je telefoon (eigenaar, 2026-12-03)
 
 Besluit van de eigenaar (`huismus-intern/besluiten.md`, 2026-12-03): eerst #74 af, en de app

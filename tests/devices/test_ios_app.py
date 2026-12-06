@@ -135,8 +135,9 @@ def share_sheet(monkeypatch, tmp_path):
 
 
 def test_a_download_opens_the_share_sheet_and_the_page_stays(ios, share_sheet):
-    from huismus.core import ios_downloads
     from django.http import HttpResponse
+
+    from huismus.core import ios_downloads
 
     response = HttpResponse(b"a;b\n1;2\n", content_type="text/csv")
     response["Content-Disposition"] = 'attachment; filename="../klanten.csv"'
@@ -181,10 +182,10 @@ def test_without_a_share_sheet_it_fails_never_a_silent_204(ios, monkeypatch):
 def test_kept_as_a_file_only_once_the_share_sheet_saved_it(
     ios,
     client,
-    on_viewer,
-    key,
+    on_viewer,  # noqa: F811
+    key,  # noqa: F811
     tmp_path,
-    share_sheet,  # noqa: F811
+    share_sheet,
 ):
     """K08b: after Annuleren the button is still there, and Opnieuw koppelen
     may not empty this device (product-owner agent 2026-12-06, 3)."""
