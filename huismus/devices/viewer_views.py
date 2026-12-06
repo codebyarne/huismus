@@ -290,7 +290,8 @@ def relink(request):
     device's: nothing of this device's own goes, as a viewer adds nothing
     in step 4; what this device added only once it is in the cloud or kept
     as a file."""
-    if not identity.is_viewer() or not device_state.load().unlinked:
+    if identity.has_begun() or not identity.is_viewer() or not device_state.load().unlinked:
+        # Never on a phone that began: it would empty what it holds (6e).
         return redirect("home")
     if not outbox.may_empty():
         # Product-owner agent 2026-12-02, 8: never while something of this
@@ -313,7 +314,8 @@ def _make_empty() -> None:
 def unlink_self(request):
     """Dit apparaat ontkoppelen (K10, the dialog of H14): the main device
     hears it, and this device gets no new copy."""
-    if not identity.is_viewer():
+    if identity.has_begun() or not identity.is_viewer():
+        # A phone that began has nothing to unlink from (step 6e).
         return redirect("home")
     state = device_state.load()
     # First what was added here (K10, eis 9); what doesn't make it, K08b
