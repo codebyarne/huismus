@@ -86,7 +86,11 @@ def choose_place(request, *, next_step: str, template: str):
                     return redirect("business:backups_dropbox")
                 return redirect("business:backups_webdav")
             return redirect(next_step)
-        if chosen == FOLDER:
+        if chosen == FOLDER and settings.IOS:
+            # The app for iPhone and iPad sees no folder of your computer
+            # (design K01 in the app, product-owner agent 2026-12-03, 2).
+            error = _("Kies waar de kopie staat.")
+        elif chosen == FOLDER:
             try:
                 folder = check_folder(path)
             except auto_backups.FolderError as problem:
@@ -98,7 +102,7 @@ def choose_place(request, *, next_step: str, template: str):
             error = _("Kies waar de kopie staat.")
     else:
         current = device_state.load()
-        chosen = current.place or (cloud.service if cloud.service else FOLDER)
+        chosen = current.place or cloud.service or (DROPBOX if settings.IOS else FOLDER)
         path = current.folder or ("" if settings.DESKTOP else str(DOCKER_FOLDER))
     return render(
         request,
@@ -110,9 +114,22 @@ def choose_place(request, *, next_step: str, template: str):
             "cloud": cloud,
             "desktop": settings.DESKTOP,
             "docker_folder": str(DOCKER_FOLDER),
-            "help_url": help.url("apparaten"),
+            "help_url": _help_url(),
+            "ios": settings.IOS,
         },
     )
+
+
+def _help_url() -> str:
+    """Hulp over Apparaten: in the app for iPhone and iPad on the site, in
+    Safari (product-owner agent 2026-12-06, 1); elsewhere the app's own."""
+    if settings.IOS:
+        from django.utils.translation import get_language
+
+        from huismus.core.site_urls import site_help_url
+
+        return site_help_url(get_language(), "apparaten")
+    return help.url("apparaten")
 
 
 def chosen_place(request) -> dict | None:

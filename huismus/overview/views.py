@@ -8,13 +8,14 @@ from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
+from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_POST
 
 from huismus.business.forms import SettingsPartForm
 from huismus.business.kor_limit import kor_limit_status
 from huismus.business.models import Settings
-from huismus.core import auto_backups, help, maintenance, updates
+from huismus.core import abilities, auto_backups, help, maintenance, site_urls, updates
 from huismus.core.backup_views import sign_in_again
 from huismus.documents.models import Document
 from huismus.documents.numbering import NumberingError, next_numbers_if_issued_today
@@ -58,6 +59,14 @@ def home(request):
     documents, a welcome with the Moneybird import and a checklist."""
     first_time = sample_data.is_empty()
     updated_to = _updated_to(first_time)
+    if first_time and not abilities.makes_files():
+        # The app for iPhone and iPad, never a main device: only linking,
+        # without the menu (design K00 in the app, issue #74, step 6c).
+        return render(
+            request,
+            "devices/app_welcome.html",
+            {"site_help_url": site_urls.site_help_url(get_language(), "apparaten")},
+        )
     if first_time:
         steps = onboarding_steps()
         return render(

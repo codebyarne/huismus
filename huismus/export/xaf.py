@@ -20,7 +20,6 @@ from collections import defaultdict
 from datetime import date, timedelta
 
 from django.utils.translation import gettext_lazy
-from lxml import etree
 
 from huismus.business.models import Settings
 from huismus.contacts.models import Contact
@@ -103,6 +102,8 @@ def _side(cents: int) -> str:
 
 
 def _add(parent, tag: str, text=None):
+    from lxml import etree
+
     element = etree.SubElement(parent, f"{{{NAMESPACE}}}{tag}")
     if text is not None:
         element.text = str(text)
@@ -149,6 +150,9 @@ def auditfile(year: int) -> bytes:
         "pk"
     )
     relation = _relation_ids(contacts)
+
+    # Imported here: the app for iPhone and iPad has no lxml (core/abilities.py).
+    from lxml import etree
 
     root = etree.Element(f"{{{NAMESPACE}}}auditfile", nsmap={None: NAMESPACE})
     header = _add(root, "header")

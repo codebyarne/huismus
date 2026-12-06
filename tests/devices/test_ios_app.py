@@ -1,0 +1,123 @@
+# SPDX-FileCopyrightText: 2026 Huismus contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""What the app for iPhone and iPad shows differently from another viewer
+(issue #74, step 6c; design docs/design/ronde-74-ios/, product-owner agent
+2026-12-03 C and D, and 2026-12-06). settings.IOS as ios/src/huismus_ios/start.py
+sets it: a desktop app that makes no files and uses its own age format."""
+
+import pytest
+from django.urls import reverse
+from django.utils import translation
+
+from huismus.core import updates
+from huismus.devices import state as device_state
+from huismus.overview import feedback
+from tests.business.test_views import _login
+from tests.devices.test_viewer import viewer  # noqa: F401 (fixture)
+
+pytestmark = pytest.mark.django_db
+
+
+@pytest.fixture
+def ios(settings):
+    settings.IOS = True
+    settings.HUISMUS_MAKES_FILES = False
+    settings.HUISMUS_OWN_AGE = True
+
+
+@pytest.fixture
+def first_start(client, data_dir, ios):
+    _login(client)
+    return client
+
+
+def test_k00_the_first_start_only_links(first_start):
+    page = first_start.get(reverse("home")).content.decode()
+
+    assert 'id="koppelen-app"' in page
+    assert reverse("devices:pair") in page
+    assert "https://mijnhuismus.nl/hulp/apparaten/" in page
+    assert "Daarna koppel je deze app op je computer, bij Instellingen › Apparaten." in page
+    for elsewhere in ("onboarding_start", "imports:upload", "business:backups_restore"):
+        assert reverse(elsewhere) not in page
+    assert reverse("sample_data_fill") not in page
+    # No menu: there is nothing else to do yet.
+    assert 'class="tabbar"' not in page
+
+
+def test_k00_in_english_links_the_english_help(first_start):
+    with translation.override("en"):
+        page = first_start.get(reverse("home"), HTTP_ACCEPT_LANGUAGE="en").content.decode()
+
+    assert "https://mijnhuismus.nl/en/help/apparaten/" in page
+
+
+def test_k01_has_no_folder(first_start):
+    page = first_start.get(reverse("devices:pair")).content.decode()
+
+    assert 'value="dropbox"' in page and 'value="webdav"' in page
+    assert 'value="folder"' not in page and 'name="other_path"' not in page
+    assert 'value="dropbox" checked' in page
+    assert "Een map van je computer kan de app niet zien." in page
+    assert 'href="https://mijnhuismus.nl/hulp/apparaten/" target="_blank"' in page
+
+
+def test_k01_refuses_a_folder_all_the_same(first_start, tmp_path):
+    response = first_start.post(
+        reverse("devices:pair"), {"place": "folder", "other_path": str(tmp_path)}
+    )
+
+    assert response.status_code == 200
+    assert "Kies waar de kopie staat." in response.content.decode()
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "business:updates",
+        "business:updates_check",
+        "business:password",
+        "business:backups_restore",
+        "onboarding_start",
+        "imports:upload",
+        "sample_data_fill",
+    ],
+)
+def test_what_the_app_has_not_is_404(first_start, name):
+    assert first_start.get(reverse(name)).status_code == 404
+
+
+def test_without_ios_these_stay(client, data_dir, settings):
+    _login(client)
+    assert client.get(reverse("business:updates")).status_code == 200
+
+
+def test_k07_update_in_the_app_store(ios, viewer):  # noqa: F811
+    device_state.update(newer_version=True)
+
+    page = viewer.get(reverse("contacts:list")).content.decode()
+
+    assert "Je hoofdapparaat heeft een nieuwere Huismus. Werk de app bij in de App Store." in page
+    assert "Tot dan zie je de stand van" in page
+    assert reverse("business:updates") not in page
+    assert "Werk Huismus bij om de nieuwste stand te zien." not in page
+
+
+def test_k10_without_updates_and_password_with_the_version(ios, viewer):  # noqa: F811
+    page = viewer.get(reverse("business:overview")).content.decode()
+
+    assert reverse("business:updates") not in page
+    assert reverse("business:password") not in page
+    version = updates.current_version()
+    assert f"Huismus {version} voor iPhone en iPad. Bijwerken gaat via de App Store." in page
+
+
+def test_the_app_never_looks_for_an_update(ios):
+    assert updates.by_store()
+
+
+def test_feedback_says_app_on_iphone_or_ipad(ios, settings):
+    settings.DESKTOP = True
+    assert feedback.runs_on() == "ios"
+    with translation.override("en"):
+        assert feedback._label(feedback.PLATFORMS, "ios") == "App on iPhone or iPad"

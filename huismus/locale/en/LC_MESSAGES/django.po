@@ -13926,3 +13926,29 @@ msgstr "You're offline. It goes along as soon as you have internet."
 #~ msgid_plural "%(count)s afschrijvingen"
 #~ msgstr[0] "%(count)s payment going out"
 #~ msgstr[1] "%(count)s payments going out"
+
+msgid "App op iPhone of iPad"
+msgstr "App on iPhone or iPad"
+
+msgid "Kies dezelfde cloud als op je hoofdapparaat. Een map van je computer kan de app niet zien."
+msgstr "Choose the same cloud as on your main device. The app can't see a folder on your computer."
+
+#, python-format
+msgid "Je hoofdapparaat heeft een nieuwere Huismus. Werk de app bij in de App Store. Tot dan zie je de stand van %(stand)s."
+msgstr "Your main device has a newer Huismus. Update the app in the App Store. Until then you see the state of %(stand)s."
+
+msgid "Deze app kijkt mee met je administratie op je hoofdapparaat: Huismus op je computer of in Docker."
+msgstr "This app views your records on your main device: Huismus on your computer or in Docker."
+
+msgid "Onderweg zie je alles, en voeg je uitgaven, uren, klanten, offertes en facturen toe."
+msgstr "On the road you see everything, and you add expenses, hours, customers, quotes and invoices."
+
+msgid "Nog geen Huismus op een computer? Zet hem daar eerst op."
+msgstr "No Huismus on a computer yet? Set it up there first."
+
+msgid "Daarna koppel je deze app op je computer, bij Instellingen › Apparaten."
+msgstr "Then link this app on your computer, in Settings › Devices."
+
+#, python-format
+msgid "Huismus %(version)s voor iPhone en iPad. Bijwerken gaat via de App Store."
+msgstr "Huismus %(version)s for iPhone and iPad. Updates come through the App Store."

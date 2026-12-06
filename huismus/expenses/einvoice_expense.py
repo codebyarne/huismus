@@ -35,7 +35,6 @@ from django.core.files.base import ContentFile
 from django.db import transaction
 from django.template.loader import render_to_string
 from django.utils import timezone, translation
-from weasyprint import HTML
 
 from huismus.business.models import Settings
 from huismus.core.models import Attachment
@@ -110,6 +109,9 @@ def readable_pdf(invoice: SupplierInvoice) -> bytes:
             "groups": [(group, _rate_label(group.rate)) for group in invoice.groups],
         },
     )
+    # Imported here: the app for iPhone and iPad has no WeasyPrint (core/abilities.py).
+    from weasyprint import HTML
+
     return HTML(string=html).write_pdf()
 
 

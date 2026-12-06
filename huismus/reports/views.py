@@ -9,7 +9,6 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_POST
-from weasyprint import HTML
 
 from huismus.business.kor_limit import kor_limit_status
 from huismus.business.models import Settings
@@ -181,6 +180,9 @@ def profit_and_loss_pdf(request):
     context["made_on"] = timezone.localdate()
     # No base_url: the template loads no files, its CSS is inline.
     html = render_to_string("pdf/profit_and_loss.html", context, request=request)
+    # Imported here: the app for iPhone and iPad has no WeasyPrint (core/abilities.py).
+    from weasyprint import HTML
+
     response = HttpResponse(HTML(string=html).write_pdf(), content_type="application/pdf")
     response["Content-Disposition"] = f'attachment; filename="winst-en-verlies-{year}.pdf"'
     return response

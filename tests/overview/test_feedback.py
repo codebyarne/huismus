@@ -37,6 +37,7 @@ def _issue_options(field, form=ISSUE_FORM):
 @pytest.mark.parametrize(
     ("desktop", "platform", "expected"),
     [
+        (True, "ios", "ios"),
         (True, "darwin", "mac"),
         (True, "win32", "windows"),
         (False, "linux", "docker"),
@@ -45,6 +46,7 @@ def _issue_options(field, form=ISSUE_FORM):
 )
 def test_huismus_knows_where_it_runs(settings, monkeypatch, desktop, platform, expected):
     settings.DESKTOP = desktop
+    settings.IOS = platform == "ios"  # as ios/src/huismus_ios/start.py sets it
     monkeypatch.setattr(feedback.sys, "platform", platform)
     assert feedback.runs_on() == expected
 

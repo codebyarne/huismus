@@ -104,10 +104,12 @@ def parts(request):
 
 def desktop(request):
     """desktop: running as the desktop app (SPEC.md M11).
+    ios: the app for iPhone and iPad (issue #74, step 6c), a desktop app too.
     desktop_without_password: the logout button is left out, since the
     window would only be signed in again (huismus/core/desktop.py)."""
     return {
         "desktop": settings.DESKTOP,
+        "ios": settings.IOS,
         "desktop_without_password": has_no_password(request.user),
     }
 

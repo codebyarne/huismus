@@ -224,9 +224,13 @@ def test_never_a_main_device(data_dir, no_files, client, admin_user):
     """Not linked yet: only linking (requirement 7)."""
     client.force_login(admin_user)
 
-    for name in ("home", "onboarding_start", "business:backups_restore", "imports:upload"):
+    for name in ("onboarding_start", "business:backups_restore", "imports:upload"):
         response = client.get(reverse(name))
         assert response.status_code == 302 and response.url == reverse("devices:pair"), name
+    # The welcome with only linking (design K00 in the app, step 6c).
+    page = client.get(reverse("home")).content.decode()
+    assert 'id="koppelen-app"' in page
+    assert reverse("onboarding_start") not in page and reverse("imports:upload") not in page
     assert client.get(reverse("devices:pair")).status_code in (200, 302)
 
 

@@ -21,8 +21,6 @@ import base64
 from decimal import Decimal
 
 from django.utils.translation import gettext as _
-from lxml import etree
-from lxml.builder import ElementMaker
 
 from huismus.core.countries import EU_COUNTRIES
 
@@ -64,8 +62,26 @@ UNIT_CODES = {
 # words of BR-AE-10, BR-IC-10 and BR-E-10.
 DEFAULT_REASONS = {"AE": "Reverse charge", "K": "Intra-community supply", "E": "Exempt from VAT"}
 
-cac = ElementMaker(namespace=CAC, nsmap={"cac": CAC, "cbc": CBC})
-cbc = ElementMaker(namespace=CBC, nsmap={"cac": CAC, "cbc": CBC})
+
+class _Maker:
+    """lxml's ElementMaker, made at first use: this module is imported by the
+    mail form everywhere, also in the app for iPhone and iPad, which has no
+    lxml and never writes an e-invoice (core/abilities.py)."""
+
+    def __init__(self, namespace: str):
+        self._namespace = namespace
+        self._maker = None
+
+    def __getattr__(self, tag: str):
+        if self._maker is None:
+            from lxml.builder import ElementMaker
+
+            self._maker = ElementMaker(namespace=self._namespace, nsmap={"cac": CAC, "cbc": CBC})
+        return getattr(self._maker, tag)
+
+
+cac = _Maker(CAC)
+cbc = _Maker(CBC)
 
 
 class NoEInvoice(Exception):
@@ -404,6 +420,9 @@ def render_ubl(document, *, pdf: tuple[str, bytes]) -> bytes:
         ),
     ]
     children += [_line(document, root, line, net) for line, net in zip(lines, nets, strict=True)]
+    from lxml import etree
+    from lxml.builder import ElementMaker
+
     tree = ElementMaker(namespace=namespace, nsmap={None: namespace, "cac": CAC, "cbc": CBC})(
         root, *children
     )
