@@ -122,4 +122,5 @@ def test_the_app_takes_the_versions_of_uv_lock_without_what_ios_lacks():
         ]
     }
     expected_crypto = f"cryptography=={maak.IOS_BUILDS.get('cryptography', '51.0.0')}"
-    assert maak.requirements(lock) == [expected_crypto, "django==5.2.17", "sqlparse==0.6.0"]
+    # Django goes in as a copy (VENDORED), its own dependencies by pip.
+    assert maak.requirements(lock) == [expected_crypto, "sqlparse==0.6.0"]

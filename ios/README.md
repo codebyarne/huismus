@@ -13,7 +13,13 @@ Toga, zoals de proef van stap 2.
 - `maak.py` zet het Briefcase-project klaar: `pyproject.toml`, Huismus zelf, de
   hulppagina's, de statische bestanden en de iconen. De pakketten zijn die uit `uv.lock`,
   zonder WeasyPrint, lxml, pyrage, pillow-heif en gunicorn (bestaan niet op iOS of zijn
-  niet nodig), met `cryptography` (groep `ios`).
+  niet nodig), met `cryptography` (groep `ios`). Django gaat mee als kopie, zonder zijn
+  vertalingen in andere talen dan Nederlands en Engels, zonder de bestanden van het
+  beheerscherm en zonder GIS; de statische bestanden zonder de ingepakte kopieën (.gz,
+  .br). Samen ruim 20 MB kleiner. `ios.yml` zet in zijn samenvatting wat er in de app zit.
+- Bij het opstarten toont iOS eerst een vast scherm in de achtergrondkleur van Huismus
+  (`splash_background_color`); iOS staat daar geen beweging toe. Zodra Python draait,
+  volgt "Huismus start…" met het huppende mussje.
 - `maak_kopie.py` maakt voor de tests een hoofdapparaat zoals op een computer (met
   pyrage): een kopie en een koppelcode in een map.
 - `tests/`: draaien in de app, in de simulator. Koppelen, de kopie ophalen en

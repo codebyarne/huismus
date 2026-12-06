@@ -6,6 +6,7 @@
 /src/desktop/
 /src/docs/
 /src/staticfiles/
+/src/django/
 /tests/fixtures/
 # Briefcase
 /build/

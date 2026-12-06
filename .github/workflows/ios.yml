@@ -114,7 +114,12 @@ jobs:
             xcrun simctl io "$udid" screenshot "schermen/K00-$kind.png"
             xcrun simctl shutdown "$udid"
           done
-          echo "Grootte app: $(du -sh "$app" | cut -f1)" | tee -a "$GITHUB_STEP_SUMMARY"
+          {
+            echo "## Grootte van de app (zonder de tests): $(du -sh "$app" | cut -f1)"
+            echo '```'
+            du -sh "$app"/* "$app"/app/* "$app"/app_packages/* 2>/dev/null | sort -rh | head -25
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
         if: always()
