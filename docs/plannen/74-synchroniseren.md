@@ -851,7 +851,7 @@ iPad" bij "Draait op" in het feedbackformulier (ook op de site).
    de simulator van iPhone en iPad (Django start; koppelen met een WebDAV-server in de
    runner; een kopie van Huismus op Linux ontsleutelen; een uitgave toevoegen en het
    item versleutelen; de datamap buiten de back-up), en schermafbeeldingen van K00.
-7. **`SPEC.md`:** stap 6 als mijlpaal M46.
+7. **`SPEC.md`:** stap 6 als mijlpaal M49.
 
 **Tijdlijn** (loopt zonder klik): "Huismus start…", dan K00 of de stand van de kopie,
 zoals op elke meekijker (stap 6, "Tijdlijn"). Op de achtergrond niets.
