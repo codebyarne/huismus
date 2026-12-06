@@ -110,6 +110,8 @@ MIDDLEWARE = [
     "huismus.core.desktop.WindowTokenMiddleware",
     # A viewer only reads (issue #74, devices.viewer_routes).
     "huismus.devices.middleware.ViewerMiddleware",
+    # The app for iPhone and iPad: a download opens the share sheet of iOS.
+    "huismus.core.ios_downloads.ShareDownloadMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "huismus.core.middleware.ContentSecurityPolicyMiddleware",

@@ -254,11 +254,16 @@ def keep_file(request):
     if not identity.is_viewer() or not state.identity or not outbox.not_in_cloud():
         return redirect("home")
     data = outbox.bundle(state.identity)
-    outbox.mark_kept()
     letter = identity.this_device_letter()
     day = timezone.localdate().isoformat()
     response = HttpResponse(data, content_type="application/octet-stream")
     response["Content-Disposition"] = f'attachment; filename="huismus-onderweg-{letter}-{day}.age"'
+    if settings.IOS:
+        # Kept only once the share sheet saved it, not after Annuleren
+        # (core.ios_downloads).
+        response.after_saved = outbox.mark_kept
+    else:
+        outbox.mark_kept()
     return response
 
 

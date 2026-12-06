@@ -13,6 +13,7 @@ from huismus.core import updates
 from huismus.devices import state as device_state
 from huismus.overview import feedback
 from tests.business.test_views import _login
+from tests.devices.test_onderweg import key, on_viewer  # noqa: F401 (fixtures)
 from tests.devices.test_viewer import viewer  # noqa: F401 (fixture)
 
 pytestmark = pytest.mark.django_db
@@ -121,3 +122,88 @@ def test_feedback_says_app_on_iphone_or_ipad(ios, settings):
     assert feedback.runs_on() == "ios"
     with translation.override("en"):
         assert feedback._label(feedback.PLATFORMS, "ios") == "App on iPhone or iPad"
+
+
+# -- Downloading through the share sheet (core.ios_downloads) ------------------------
+
+
+@pytest.fixture
+def share_sheet(monkeypatch, tmp_path):
+    from huismus.core import ios_downloads
+
+    monkeypatch.setattr(ios_downloads, "folder", lambda: tmp_path / "delen")
+    shown = []
+    monkeypatch.setattr(ios_downloads, "_share", lambda path, saved: shown.append((path, saved)))
+    return shown
+
+
+def test_a_download_opens_the_share_sheet_and_the_page_stays(ios, share_sheet):
+    from huismus.core import ios_downloads
+    from django.http import HttpResponse
+
+    response = HttpResponse(b"a;b\n1;2\n", content_type="text/csv")
+    response["Content-Disposition"] = 'attachment; filename="../klanten.csv"'
+    middleware = ios_downloads.ShareDownloadMiddleware(lambda request: response)
+
+    answer = middleware(None)
+
+    assert answer.status_code == 204
+    ((path, saved),) = share_sheet
+    assert path.name == "klanten.csv" and path.read_bytes() == b"a;b\n1;2\n"
+    assert saved is None
+    ios_downloads.forget(path)
+    assert not path.parent.exists()
+
+
+def test_without_ios_a_download_stays_a_download(settings, share_sheet):
+    from django.http import HttpResponse
+
+    from huismus.core import ios_downloads
+
+    settings.IOS = False
+    response = HttpResponse(b"x")
+    response["Content-Disposition"] = 'attachment; filename="x.csv"'
+
+    assert ios_downloads.ShareDownloadMiddleware(lambda request: response)(None) is response
+    assert share_sheet == []
+
+
+def test_without_a_share_sheet_it_fails_never_a_silent_204(ios, monkeypatch):
+    from django.http import HttpResponse
+
+    from huismus.core import ios_downloads
+
+    monkeypatch.setattr(ios_downloads, "_share", None)
+    response = HttpResponse(b"x")
+    response["Content-Disposition"] = 'attachment; filename="x.csv"'
+
+    with pytest.raises(RuntimeError):
+        ios_downloads.ShareDownloadMiddleware(lambda request: response)(None)
+
+
+def test_kept_as_a_file_only_once_the_share_sheet_saved_it(
+    ios,
+    client,
+    on_viewer,
+    key,
+    tmp_path,
+    share_sheet,  # noqa: F811
+):
+    """K08b: after Annuleren the button is still there, and Opnieuw koppelen
+    may not empty this device (product-owner agent 2026-12-06, 3)."""
+    from huismus.devices import outbox
+    from tests.devices.test_onderweg import _expense_here
+
+    _login(client)
+    outbox.add_expense(_expense_here())
+    device_state.update(unlinked=True, folder=str(tmp_path / "weg" / "Apparaten"))
+
+    response = client.get(reverse("devices:keep_file"))
+
+    assert response.status_code == 204
+    ((path, saved),) = share_sheet
+    assert path.name.startswith("huismus-onderweg-B-") and path.suffix == ".age"
+    assert not outbox.may_empty()  # Annuleren: nothing kept
+    assert "Bewaren als bestand" in client.get(reverse("devices:unlinked")).content.decode()
+    saved()
+    assert outbox.may_empty()
