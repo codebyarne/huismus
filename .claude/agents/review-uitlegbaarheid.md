@@ -22,11 +22,21 @@ Kijk alleen naar wat er veranderd is. Begin met `git diff` en
 - Een naam die niet zegt wat het ding doet
 - Een stilzwijgende aanname over volgorde, timing of state die nergens
   is opgeschreven
-- Foutafhandeling die een fout wegslikt zonder dat iemand het merkt
+- Foutafhandeling die een fout wegslikt zonder dat iemand het merkt, of
+  een fout die onder een verkeerde reden bij de gebruiker komt (een brede
+  `except ValueError` die "al geboekt" zegt)
+- Code die er al is: dezelfde logica, query of lus die al in een gedeelde
+  module staat (`core.status_files`, `core.background`, `core.query_params`,
+  `imports.runs`). Zoek even voor je dit markeert
+- Waarden die als tekst vergeleken worden terwijl ze iets anders zijn:
+  tijden, versies, bedragen
+- Een functie met meer dan vier losse argumenten van hetzelfde type, waar
+  een klein object zegt wat welk is
 
 ## Wat je niet markeert
 
 Stijl, formatting, naamgevingsconventies, voorkeuren. Daar is ruff voor.
+Wat de poort al tegenhoudt (`docs/desloppify.md`, de tabel) ook niet.
 Als je enige bezwaar "ik zou het anders doen" is, zeg je niets.
 
 ## Hoe je rapporteert

@@ -139,6 +139,8 @@ Bij elke release zet `.github/workflows/pages.yml` hem online, en met de hand
   en hun relaties, wat doet welke map, en waar de harde regels wonen.
 - [`desktop.md`](desktop.md): hoe de desktop-app werkt, gebouwd en
   uitgebracht wordt.
+- [`desloppify.md`](desloppify.md): de code gezond houden: wat de poort
+  tegenhoudt, en elke vijf releases een ronde met desloppify.
 - [`frontend.md`](frontend.md): hoe de schermen in elkaar zitten.
 - [`design/`](design/): het ontwerp en de componentenpagina.
 - [`invoice-requirements.md`](invoice-requirements.md): factuureisen met

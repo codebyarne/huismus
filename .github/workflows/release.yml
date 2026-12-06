@@ -28,7 +28,8 @@ permissions:
 
 jobs:
   security:
-    # Before anything goes out (CLAUDE.md, "Releases"): no known
+    # Before anything goes out (CLAUDE.md, "Releases"): a code health pass at
+    # least every five releases (docs/desloppify.md), no known
     # vulnerability in the locked dependencies (pip-audit, against uv.lock
     # through `uv export`), and Django's deployment check with Docker's
     # settings, where any warning fails. Huismus runs in the user's own home
@@ -42,6 +43,9 @@ jobs:
       - uses: astral-sh/setup-uv@v3
         with:
           version: "0.12.18"
+
+      - name: A code health pass every five releases (docs/desloppify.md)
+        run: python3 scripts/desloppify_ronde.py
 
       - name: No known vulnerabilities in the dependencies
         run: |
