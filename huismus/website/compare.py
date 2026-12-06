@@ -14,6 +14,8 @@ from datetime import date
 
 from django.utils.translation import gettext_lazy as _
 
+from huismus.core.text import Text
+
 CHECKED = date(2026, 12, 1)
 
 # The pages the rows below were read from.
@@ -32,8 +34,8 @@ NOT_LISTED = _("Niet vermeld")
 @dataclass(frozen=True)
 class Vendor:
     name: str
-    price: str
-    plan: str
+    price: Text
+    plan: Text
 
 
 VENDORS = (
@@ -47,7 +49,7 @@ VENDORS = (
 
 @dataclass(frozen=True)
 class Row:
-    label: str
+    label: Text
     # One cell per package in VENDORS: YES, NO or a short text.
     cells: tuple
 

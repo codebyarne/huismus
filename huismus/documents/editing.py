@@ -29,10 +29,10 @@ def preview_totals(
         totals = compute_totals(
             (form.instance for form in saved), prices_include_vat=prices_include_vat
         )
-        line_totals = {form.prefix: None for form in formset.forms}
+        saved_totals: dict[str, int | None] = {form.prefix: None for form in formset.forms}
         for form, cents in zip(saved, totals.line_totals_cents, strict=True):
-            line_totals[form.prefix] = cents
-        return totals, line_totals
+            saved_totals[form.prefix] = cents
+        return totals, saved_totals
 
     formset.is_valid()  # fills cleaned_data, which counted_forms() reads
     counted = []

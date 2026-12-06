@@ -110,7 +110,7 @@ def make_due_drafts(today: datetime.date) -> list[Document]:
     one period twice, and a failure leaves neither. A series that fails is
     logged and tried again on the next page load; it never breaks the page
     that opened it."""
-    made = []
+    made: list[Document] = []
     for series in RecurringInvoice.objects.filter(stopped_on=None, next_date__lte=today):
         try:
             made += _make_due_drafts_of(series, today)
@@ -120,7 +120,7 @@ def make_due_drafts(today: datetime.date) -> list[Document]:
 
 
 def _make_due_drafts_of(series: RecurringInvoice, today: datetime.date) -> list[Document]:
-    made = []
+    made: list[Document] = []
     while True:
         # The database decides, not this copy: another request may have
         # made a period or stopped the series meanwhile.

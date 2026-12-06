@@ -142,6 +142,8 @@ def undo_reopen(document: Document) -> Document:
         if not locked:
             raise ReopenError(str(NOTHING_TO_UNDO))
         copy = Document.objects.values_list("before_reopening", flat=True).get(pk=document.pk)
+        if copy is None:  # the lock above only matched a document that has one
+            raise ReopenError(str(NOTHING_TO_UNDO))
         fields = dict(copy["fields"])
         # Reopened before the document had a T.a.v. line: it had none.
         fields.setdefault("attention", "")

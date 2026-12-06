@@ -32,6 +32,7 @@ from PIL import Image, ImageDraw
 
 from huismus.core import no_redirects
 from huismus.core.private_files import AI_SERVICE_FILE_PREFIX, write_owner_only
+from huismus.core.text import Text
 
 logger = logging.getLogger("huismus.receipts")
 
@@ -46,7 +47,7 @@ TIMEOUT = 180
 @dataclass(frozen=True)
 class Provider:
     name: str  # in sentences: "Mistral weigert je sleutel."
-    label: str  # in the list of services
+    label: Text  # in the list of services
     url: str
     model: str  # one that reads images
 

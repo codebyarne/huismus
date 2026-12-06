@@ -49,7 +49,7 @@ def business_snapshot(settings: Settings) -> dict:
     # this a snapshot: a later logo replacement must not change how an
     # already-finalized document renders.
     if settings.logo:
-        extension = settings.logo.name.rsplit(".", 1)[-1].lower()
+        extension = (settings.logo.name or "").rsplit(".", 1)[-1].lower()
         with settings.logo.open("rb") as logo_file:
             snapshot["logo_base64"] = base64.b64encode(logo_file.read()).decode("ascii")
         snapshot["logo_content_type"] = CONTENT_TYPES.get(extension)

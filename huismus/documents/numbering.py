@@ -29,6 +29,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
 from huismus.contacts.numbering import ensure_customer_number
+from huismus.core.text import Text
 from huismus.devices.identity import this_series
 
 from .models import Document, NumberSequence
@@ -92,7 +93,7 @@ CUSTOMER_PLACEHOLDER = gettext_lazy("[klantnummer]")
 
 
 def format_number(
-    template: str, *, year: int | None, seq: int, customer: str = CUSTOMER_PLACEHOLDER
+    template: str, *, year: int | None, seq: int, customer: Text = CUSTOMER_PLACEHOLDER
 ) -> str:
     """{year}, {seq} and {customer}: the contact's customer number, for
     Moneybird's own default numbering ("580097" is customer 58 with
@@ -169,7 +170,7 @@ def peek_next_number(
     template: str,
     *,
     year: int | None,
-    customer: str = CUSTOMER_PLACEHOLDER,
+    customer: Text = CUSTOMER_PLACEHOLDER,
     series: str | None = None,
 ) -> str | None:
     """The number the next issued document of this kind would get, for
