@@ -56,7 +56,8 @@ for name in {names!r}:
     sys.modules[name] = None
 sys.path[:0] = [{root!r}, {ios!r}]
 import pytest
-sys.exit(pytest.main(["-q", "-o", "addopts=", "--import-mode=importlib", "-p", "no:cacheprovider", "-p", "no:django", {tests!r}]))
+options = ["-q", "-o", "addopts=", "--import-mode=importlib"]
+sys.exit(pytest.main(options + ["-p", "no:cacheprovider", "-p", "no:django", {tests!r}]))
 """
 
 
@@ -120,4 +121,5 @@ def test_the_app_takes_the_versions_of_uv_lock_without_what_ios_lacks():
             {"name": "pydyf", "version": "0.11.0"},
         ]
     }
-    assert maak.requirements(lock) == ["cryptography==51.0.0", "django==5.2.17", "sqlparse==0.6.0"]
+    expected_crypto = f"cryptography=={maak.IOS_BUILDS.get('cryptography', '51.0.0')}"
+    assert maak.requirements(lock) == [expected_crypto, "django==5.2.17", "sqlparse==0.6.0"]

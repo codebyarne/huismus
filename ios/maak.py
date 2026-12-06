@@ -28,6 +28,12 @@ ROOT = HERE.parent
 SRC = HERE / "src"
 
 NOT_IN_THE_APP = {"weasyprint", "lxml", "pyrage", "pillow-heif", "gunicorn"}
+# A package with compiled code exists for iOS only in the versions BeeWare
+# builds (pypi.anaconda.org/beeware), not always the one in uv.lock. Only
+# those differ here, each with the newest iOS version; the job `security`
+# checks uv.lock, so these are checked again by hand at every change (and
+# in 6d, before the App Store). Seen in .github/workflows/ios.yml, 2026-12-06.
+IOS_BUILDS = {"cryptography": "47.0.0"}
 # The Python inside the app: the one Briefcase runs on (setup-python in
 # .github/workflows/ios.yml). Change both together.
 PYTHON = "3.13"
@@ -52,7 +58,7 @@ ICON_SIZES = (20, 29, 40, 58, 60, 76, 80, 87, 120, 152, 167, 180, 1024)
 def requirements(lock: dict) -> list[str]:
     """Pinned, from the project's dependencies and the group `ios` down:
     a dependency without a marker always, one with a marker when it holds
-    on iOS."""
+    on iOS. The version of uv.lock, except for IOS_BUILDS."""
     from packaging.markers import Marker
 
     packages = {package["name"]: package for package in lock["package"]}
@@ -69,6 +75,7 @@ def requirements(lock: dict) -> list[str]:
             marker = dependency.get("marker")
             if marker is None or Marker(marker).evaluate(IOS):
                 wanted.append(dependency["name"])
+    found.update((name, version) for name, version in IOS_BUILDS.items() if name in found)
     return [f"{name}=={version}" for name, version in sorted(found.items())]
 
 
