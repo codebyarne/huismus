@@ -46,6 +46,8 @@ dev = [
     "xlsxwriter>=3.2",  # writes the Excel examples: a formula together with its amount, which openpyxl cannot
     "saxonche>=12.5",  # runs the official SI-UBL 2.0 validation (XSLT 2.0, tests/fixtures/ubl) on every e-invoice in tests/documents/test_ubl.py
     "cryptography>=44",  # tests/core/test_age.py: the age format without pyrage, checked both ways against pyrage (issue #74, step 6a)
+    "mypy>=2.4.1",
+    "django-stubs>=6.1.3",
 ]
 
 [tool.ruff]
@@ -63,3 +65,87 @@ select = ["E", "F", "I", "UP", "B", "DJ"]
 DJANGO_SETTINGS_MODULE = "huismus.config.settings_test"
 python_files = ["test_*.py"]
 addopts = "--reuse-db"
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["mypy_django_plugin.main"]
+files = ["huismus"]
+
+[tool.django-stubs]
+django_settings_module = "huismus.config.settings_test"
+
+# Libraries without type information: their calls are not checked, the rest is.
+[[tool.mypy.overrides]]
+module = ["defusedxml.*", "lxml.*", "markdown.*", "openpyxl.*", "pyrage", "weasyprint"]
+ignore_missing_imports = true
+
+# Not checked yet: the modules that still had type errors when the check came
+# into the gate (2026-12). The list only shrinks: fix a module's errors, take
+# its line out, and the gate checks it from then on. A new module is never
+# added here; it is typed from the start.
+[[tool.mypy.overrides]]
+module = [
+    "huismus.assistants.claude",
+    "huismus.assistants.protocol",
+    "huismus.assistants.tools.base",
+    "huismus.assistants.tools.catalog",
+    "huismus.assistants.tools.contacts",
+    "huismus.assistants.tools.expenses",
+    "huismus.bank.camt",
+    "huismus.bank.ing_csv",
+    "huismus.bank.models",
+    "huismus.bank.mt940",
+    "huismus.bank.reading",
+    "huismus.business.topics",
+    "huismus.core.auto_backups",
+    "huismus.core.backup_views",
+    "huismus.core.cloud_backups",
+    "huismus.core.form_messages",
+    "huismus.core.status_files",
+    "huismus.core.update_views",
+    "huismus.core.updates",
+    "huismus.demo.history",
+    "huismus.demo.messy",
+    "huismus.devices.apply",
+    "huismus.devices.copy",
+    "huismus.devices.intake",
+    "huismus.devices.items",
+    "huismus.devices.outbox",
+    "huismus.devices.pairing",
+    "huismus.devices.road_documents",
+    "huismus.devices.road_forms",
+    "huismus.devices.series",
+    "huismus.devices.store",
+    "huismus.expenses.adding",
+    "huismus.expenses.einvoice",
+    "huismus.expenses.forms",
+    "huismus.expenses.inbox",
+    "huismus.expenses.reading",
+    "huismus.expenses.reading_views",
+    "huismus.export.xaf",
+    "huismus.hours.invoicing",
+    "huismus.hours.views",
+    "huismus.imports.commit",
+    "huismus.imports.expenses",
+    "huismus.imports.invoices",
+    "huismus.imports.own_format.parse",
+    "huismus.imports.own_format.tables",
+    "huismus.imports.pipeline",
+    "huismus.imports.quotes",
+    "huismus.imports.recognition",
+    "huismus.imports.report_check",
+    "huismus.imports.reports",
+    "huismus.ledger.journal",
+    "huismus.ledger.reconciliation",
+    "huismus.mileage.listing",
+    "huismus.mileage.views",
+    "huismus.overview.feedback",
+    "huismus.overview.onboarding",
+    "huismus.reports.icp",
+    "huismus.reports.vat_return",
+    "huismus.reports.views",
+    "huismus.website.compare",
+    "huismus.website.data",
+    "huismus.website.pages",
+]
+ignore_errors = true
