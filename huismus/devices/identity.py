@@ -108,7 +108,7 @@ def become_viewer(letter: str, *, begun: bool = False) -> None:
     own series from now on, and reads the main device's copy. A letter
     other than the main device's is what makes a viewer. begun: it was a
     phone that began without a main device (step 6e)."""
-    found = {"letter": letter}
+    found: dict[str, str | bool] = {"letter": letter}
     if begun:
         found["begun"] = True
     write_owner_only(_path(), json.dumps(found))
