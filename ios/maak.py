@@ -1,0 +1,150 @@
+# SPDX-FileCopyrightText: 2026 Huismus contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Puts the app for iPhone and iPad together in ios/ for Briefcase (issue
+#74, step 6c; ios/README.md). Run from the repository, after collectstatic
+and compilemessages:
+
+    uv run python ios/maak.py
+
+Writes ios/pyproject.toml and copies into ios/src/ what the app carries:
+huismus/ (with the version in huismus/VERSION, as the app can carry only
+folders), the desktop app's server and start screens, the help pages and
+the static files. All of it is made again at every build and left out of
+git (ios/.gitignore).
+
+The packages are the versions in uv.lock (product-owner agent 2026-12-03,
+F), so the job `security` checks these too: Huismus's own, without what has
+no iOS version (WeasyPrint, lxml, pyrage, pillow-heif) or no use in the app
+(gunicorn), with the group `ios` (cryptography), and everything they need.
+"""
+
+import shutil
+import sys
+import tomllib
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+SRC = HERE / "src"
+
+NOT_IN_THE_APP = {"weasyprint", "lxml", "pyrage", "pillow-heif", "gunicorn"}
+# How a requirement's marker reads on iOS.
+IOS = {
+    "sys_platform": "ios",
+    "platform_system": "iOS",
+    "os_name": "posix",
+    "platform_python_implementation": "CPython",
+    "implementation_name": "cpython",
+    "python_version": "3.13",
+    "python_full_version": "3.13.0",
+    "platform_machine": "arm64",
+    "extra": "",
+}
+# The sizes Briefcase wants for the icon of an iOS app.
+# Full bleed (maskable): iOS rounds the corners itself.
+ICON = "icon-maskable-512.png"
+ICON_SIZES = (20, 29, 40, 58, 60, 76, 80, 87, 120, 152, 167, 180, 1024)
+
+
+def requirements(lock: dict) -> list[str]:
+    from packaging.markers import Marker
+
+    packages = {package["name"]: package for package in lock["package"]}
+    project = packages["huismus"]
+    wanted = [d["name"] for d in project["dependencies"] if d["name"] not in NOT_IN_THE_APP]
+    wanted += [d["name"] for d in project["dev-dependencies"]["ios"]]
+    found: dict[str, str] = {}
+    while wanted:
+        name = wanted.pop()
+        if name in found:
+            continue
+        found[name] = packages[name]["version"]
+        for dependency in packages[name].get("dependencies", []):
+            marker = dependency.get("marker")
+            if marker is None or Marker(marker).evaluate(IOS):
+                wanted.append(dependency["name"])
+    return [f"{name}=={version}" for name, version in sorted(found.items())]
+
+
+def pyproject(version: str, requires: list[str]) -> str:
+    listed = ",\n".join(f'    "{r}"' for r in requires)
+    return f'''# Made by ios/maak.py; not in git.
+[tool.briefcase]
+project_name = "Huismus"
+bundle = "nl.mijnhuismus"
+version = "{version}"
+url = "https://mijnhuismus.nl"
+license.file = "LICENSE"
+author = "Huismus contributors"
+
+[tool.briefcase.app.huismus_ios]
+formal_name = "Huismus"
+description = "Je administratie onderweg: kijk mee met je hoofdapparaat."
+icon = "icons/huismus"
+sources = [
+    "src/huismus_ios",
+    "src/huismus",
+    "src/desktop",
+    "src/docs",
+    "src/staticfiles",
+]
+test_sources = ["tests"]
+requires = [
+{listed},
+]
+test_requires = ["pytest"]
+
+[tool.briefcase.app.huismus_ios.iOS]
+requires = ["toga-iOS~=0.5.0", "std-nslog~=1.0.3"]
+'''
+
+
+def copy(source: Path, target: Path) -> None:
+    shutil.rmtree(target, ignore_errors=True)
+    shutil.copytree(source, target, ignore=shutil.ignore_patterns("__pycache__", "*.po"))
+
+
+def icons() -> None:
+    from PIL import Image
+
+    folder = HERE / "icons"
+    folder.mkdir(exist_ok=True)
+    # Full bleed: iOS rounds the corners itself.
+    source = Image.open(ROOT / "huismus" / "core" / "static" / "core" / "icons" / ICON)
+    for size in ICON_SIZES:
+        icon = source.convert("RGB").resize((size, size), Image.LANCZOS)
+        icon.save(folder / f"huismus-{size}.png")
+
+
+def main() -> None:
+    staticfiles = ROOT / "staticfiles"
+    if not (staticfiles / "staticfiles.json").exists():
+        sys.exit("Eerst: python manage.py collectstatic")
+    if not list((ROOT / "huismus" / "locale").glob("*/LC_MESSAGES/django.mo")):
+        sys.exit("Eerst: python manage.py compilemessages")
+    data = tomllib.loads((ROOT / "pyproject.toml").read_text())
+    version = data["project"]["version"]
+    lock = tomllib.loads((ROOT / "uv.lock").read_text())
+    requires = requirements(lock)
+
+    copy(ROOT / "huismus", SRC / "huismus")
+    (SRC / "huismus" / "VERSION").write_text(version + "\n")
+    desktop = SRC / "desktop"
+    shutil.rmtree(desktop, ignore_errors=True)
+    desktop.mkdir()
+    for name in ("__init__.py", "server.py", "screens.py", "paths.py"):
+        shutil.copy2(ROOT / "desktop" / name, desktop / name)
+    docs = SRC / "docs"
+    shutil.rmtree(docs, ignore_errors=True)
+    for name in ("hulp", "uitleg"):
+        shutil.copytree(ROOT / "docs" / name, docs / name)
+    copy(staticfiles, SRC / "staticfiles")
+    shutil.copy2(ROOT / "LICENSE", HERE / "LICENSE")
+    icons()
+    (HERE / "pyproject.toml").write_text(pyproject(version, requires))
+    print(f"Huismus {version} voor iOS, {len(requires)} pakketten:")  # noqa: T201
+    print("\n".join(requires))  # noqa: T201
+
+
+if __name__ == "__main__":
+    main()

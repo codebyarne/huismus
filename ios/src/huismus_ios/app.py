@@ -1,0 +1,211 @@
+# SPDX-FileCopyrightText: 2026 Huismus contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""The app for iPhone and iPad (issue #74, step 6c): Huismus in one window,
+always a viewer of your main device.
+
+As the desktop app (desktop/app.py): "Huismus start…" first, then Django
+on 127.0.0.1 with a token new at every start, and the window opens it. If
+that fails, the desktop app's screen "Huismus kon niet starten" with
+"Opnieuw proberen" and "Logbestand bewaren". What iOS does differently:
+
+- A link that opens a new window (target="_blank": Dropbox, the site's
+  help) opens in Safari; you come back to the app where you were.
+- A download goes to the share sheet of iOS (huismus/core/ios_downloads.py).
+- Back from the background after iOS stopped the server: "Huismus start…"
+  again, a new server, and the same page.
+- In the background nothing runs.
+- The administration is left out of the device's backup (start.py).
+
+Only runs on iOS (Toga, rubicon-objc); start.py holds what the tests run.
+"""
+
+import logging
+import os
+import threading
+import urllib.error
+import urllib.request
+from ctypes import c_bool
+from pathlib import Path
+
+import toga
+from rubicon.objc import Block, NSObject, ObjCClass, objc_method
+from rubicon.objc.runtime import objc_id
+
+from desktop import paths, screens
+from huismus_ios import start
+
+logger = logging.getLogger("huismus.ios")
+
+NSURL = ObjCClass("NSURL")
+NSLocale = ObjCClass("NSLocale")
+NSNotificationCenter = ObjCClass("NSNotificationCenter")
+UIApplication = ObjCClass("UIApplication")
+UIActivityViewController = ObjCClass("UIActivityViewController")
+WKUserScript = ObjCClass("WKUserScript")
+
+# The buttons of the desktop app's own screens call pywebview.api; here
+# they post to the app (HuismusMessages).
+BRIDGE = """
+window.pywebview = {api: {
+  retry: function () { window.webkit.messageHandlers.huismus.postMessage("retry"); },
+  save_log: function () { window.webkit.messageHandlers.huismus.postMessage("save_log"); }
+}};
+"""
+
+
+class HuismusMessages(NSObject):
+    """WKScriptMessageHandler for the buttons of the start screens."""
+
+    @objc_method
+    def userContentController_didReceiveScriptMessage_(self, controller, message) -> None:
+        app = toga.App.app
+        name = str(message.body)
+        if name == "retry":
+            app.boot()
+        elif name == "save_log":
+            app.share(paths.log_file(), None)
+
+
+class HuismusLinks(NSObject):
+    """WKUIDelegate: a link to a new window (target="_blank") opens in Safari."""
+
+    @objc_method
+    def webView_createWebViewWithConfiguration_forNavigationAction_windowFeatures_(
+        self, webview, configuration, action, features
+    ) -> objc_id:
+        url = action.request.URL
+        if url is not None:
+            UIApplication.sharedApplication.openURL(url, options={}, completionHandler=None)
+        return None
+
+
+class HuismusForeground(NSObject):
+    @objc_method
+    def foreground_(self, notification) -> None:
+        toga.App.app.back_in_front()
+
+
+class Huismus(toga.App):
+    def startup(self):
+        self.lang = screens.language([str(code) for code in NSLocale.preferredLanguages])
+        self.data = paths.data_dir()
+        self.data.mkdir(parents=True, exist_ok=True)
+        start.exclude_from_backup(self.data)
+        _log_to_file()
+        start.configure(self.data)
+        from huismus.core import ios_downloads
+
+        ios_downloads.clean()
+        ios_downloads.set_share(self.share)
+
+        from desktop.server import Server
+
+        self.server = Server()
+        self.url = None
+        self.webview = toga.WebView(on_webview_load=None)
+        self.main_window = toga.MainWindow(title="Huismus")
+        self.main_window.content = self.webview
+        self._wire_the_webview()
+        self.main_window.show()
+        self.boot()
+
+    def _wire_the_webview(self):
+        native = self.webview._impl.native
+        controller = native.configuration.userContentController
+        self._messages = HuismusMessages.alloc().init()
+        controller.addScriptMessageHandler(self._messages, name="huismus")
+        script = WKUserScript.alloc().initWithSource(BRIDGE, injectionTime=0, forMainFrameOnly=True)
+        controller.addUserScript(script)
+        self._links = HuismusLinks.alloc().init()
+        native.UIDelegate = self._links
+        self._foreground = HuismusForeground.alloc().init()
+        NSNotificationCenter.defaultCenter.addObserver(
+            self._foreground,
+            selector="foreground:",
+            name="UIApplicationWillEnterForegroundNotification",
+            object=None,
+        )
+
+    # -- Starting ----------------------------------------------------------------
+
+    def boot(self, page: str = ""):
+        """ "Huismus start…", then the server in a thread of its own."""
+        self.webview.set_content("about:blank", screens.starting(self.lang))
+        threading.Thread(target=self._start_server, args=(page,), daemon=True).start()
+
+    def _start_server(self, page: str):
+        try:
+            self.server.stop()
+            self.url = self.server.start()
+        except Exception as error:
+            logger.exception("Huismus kon niet starten")
+            failed = screens.failed(self.lang, type(error).__name__)
+            self.loop.call_soon_threadsafe(self.webview.set_content, "about:blank", failed)
+            return
+        address = start.start_url(self.url)
+        if page:
+            from urllib.parse import quote
+
+            address += "&next=" + quote(page, safe="")
+        self.loop.call_soon_threadsafe(setattr, self.webview, "url", address)
+
+    def back_in_front(self):
+        """iOS may have stopped the server while the app was in the
+        background: then start again, on the same page."""
+        if self.url is None:
+            return
+        current = self.webview.url or ""
+        page = current[len(self.url) :] if current.startswith(self.url) else ""
+        try:
+            urllib.request.urlopen(f"{self.url}/favicon.ico", timeout=2).close()
+        except urllib.error.HTTPError:
+            return  # it answers (the window token refuses a stranger)
+        except OSError:
+            self.boot(page)
+
+    # -- The share sheet -----------------------------------------------------------
+
+    def share(self, path: Path, saved):
+        """From any thread: the share sheet of iOS for one file. `saved` once
+        it was saved or sent, not after Annuleren (core.ios_downloads)."""
+        self.loop.call_soon_threadsafe(self._show_share_sheet, path, saved)
+
+    def _show_share_sheet(self, path: Path, saved):
+        from huismus.core import ios_downloads
+
+        url = NSURL.fileURLWithPath(str(path))
+        sheet = UIActivityViewController.alloc().initWithActivityItems(
+            [url], applicationActivities=None
+        )
+        root = self.main_window._impl.native.rootViewController
+        popover = sheet.popoverPresentationController
+        if popover is not None:
+            # On an iPad the sheet points at something: the middle of the window.
+            popover.sourceView = root.view
+            frame = root.view.bounds
+            popover.sourceRect = ((frame.size.width / 2, frame.size.height / 2), (1, 1))
+
+        def done(activity, completed, returned, error):
+            if completed and saved is not None:
+                saved()
+            if path.parent.parent == ios_downloads.folder():
+                ios_downloads.forget(path)
+
+        self._done = Block(done, None, objc_id, c_bool, objc_id, objc_id)
+        sheet.completionWithItemsHandler = self._done
+        root.presentViewController(sheet, animated=True, completion=None)
+
+
+def _log_to_file():
+    log = paths.log_file()
+    log.parent.mkdir(parents=True, exist_ok=True)
+    logging.basicConfig(
+        filename=log,
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )
+
+
+def main():
+    os.environ.setdefault("LANG", "nl_NL.UTF-8")
+    return Huismus("Huismus", "nl.mijnhuismus.huismus")

@@ -48,3 +48,43 @@ def test_the_app_starts_without_what_ios_lacks(tmp_path):
     )
     assert result.returncode == 0, result.stdout + result.stderr
     assert "Huismus werkt in de app" in result.stdout
+
+
+IN_APP = """
+import sys
+for name in {names!r}:
+    sys.modules[name] = None
+sys.path[:0] = [{root!r}, {ios!r}]
+import pytest
+sys.exit(pytest.main(["-q", "-o", "addopts=", "--import-mode=importlib", "-p", "no:cacheprovider", "-p", "no:django", {tests!r}]))
+"""
+
+
+def test_the_tests_inside_the_app_pass_on_linux(tmp_path):
+    """ios/tests/ as the simulator runs them: link with a copy that Huismus on
+    a computer wrote (ios/maak_kopie.py, with pyrage), fetch and decrypt it,
+    and add an expense."""
+    env = {"PATH": "/usr/bin:/bin", "HOME": str(tmp_path), "SECRET_KEY": "test-ios"}
+    made = subprocess.run(
+        [sys.executable, str(ROOT / "ios" / "maak_kopie.py"), str(tmp_path / "fixtures")],
+        capture_output=True,
+        text=True,
+        timeout=300,
+        env=env,
+    )
+    assert made.returncode == 0, made.stdout + made.stderr
+    code = IN_APP.format(
+        names=NOT_ON_IOS,
+        root=str(ROOT),
+        ios=str(ROOT / "ios" / "src"),
+        tests=str(ROOT / "ios" / "tests" / "test_in_app.py"),
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", code],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        timeout=600,
+        env={**env, "HUISMUS_APP_FIXTURES": str(tmp_path / "fixtures")},
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
