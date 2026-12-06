@@ -64,20 +64,30 @@ class ImmutableDocumentError(Exception):
     """Raised by Document/DocumentLine.save()/delete() (SPEC.md invariant 1)."""
 
 
-DOCUMENT_KIND_CHOICES = [
-    ("quote", _("offerte")),
-    ("invoice", _("factuur")),
-    ("credit_note", _("creditnota")),
-]
+class Kind(models.TextChoices):
+    """What a Document is. A member is a str with the stored value, so
+    Kind.INVOICE == "invoice"; code still comparing with the plain string
+    moves to these names file by file."""
 
-STATUS_CHOICES = [
-    ("draft", _("concept")),
-    ("sent", _("verzonden")),
-    ("accepted", _("geaccepteerd")),
-    ("declined", _("afgewezen")),
-    ("expired", _("verlopen")),
-    ("issued", _("uitgegeven")),
-]
+    QUOTE = "quote", _("offerte")
+    INVOICE = "invoice", _("factuur")
+    CREDIT_NOTE = "credit_note", _("creditnota")
+
+
+class Status(models.TextChoices):
+    """Where a Document stands. Quotes and issuable documents use disjoint
+    sets of these (ALLOWED_STATUSES_BY_KIND)."""
+
+    DRAFT = "draft", _("concept")
+    SENT = "sent", _("verzonden")
+    ACCEPTED = "accepted", _("geaccepteerd")
+    DECLINED = "declined", _("afgewezen")
+    EXPIRED = "expired", _("verlopen")
+    ISSUED = "issued", _("uitgegeven")
+
+
+DOCUMENT_KIND_CHOICES = Kind.choices
+STATUS_CHOICES = Status.choices
 
 # The same vocabularies as types, for code that carries a kind or status
 # without a Document (the imports' dataclasses).
@@ -89,9 +99,9 @@ IssuableStatus = Literal["draft", "issued"]
 # vocabularies (SPEC.md section 4); STATUS_CHOICES is their union for the
 # one underlying CharField, validated per-kind in Document.clean().
 ALLOWED_STATUSES_BY_KIND = {
-    "quote": {"draft", "sent", "accepted", "declined", "expired"},
-    "invoice": {"draft", "issued"},
-    "credit_note": {"draft", "issued"},
+    Kind.QUOTE: {Status.DRAFT, Status.SENT, Status.ACCEPTED, Status.DECLINED, Status.EXPIRED},
+    Kind.INVOICE: {Status.DRAFT, Status.ISSUED},
+    Kind.CREDIT_NOTE: {Status.DRAFT, Status.ISSUED},
 }
 
 
@@ -110,7 +120,7 @@ class DocumentQuerySet(models.QuerySet):
         )
         credit_notes = (
             Document.objects.filter(
-                kind="credit_note", status="issued", related_document=OuterRef("pk")
+                kind=Kind.CREDIT_NOTE, status=Status.ISSUED, related_document=OuterRef("pk")
             )
             .values("related_document")
             .annotate(total=Sum("total_cents"))
@@ -151,7 +161,9 @@ class Document(TimestampedModel):
     """
 
     kind = models.CharField(_("soort"), max_length=20, choices=DOCUMENT_KIND_CHOICES)
-    status = models.CharField(_("status"), max_length=20, choices=STATUS_CHOICES, default="draft")
+    status = models.CharField(
+        _("status"), max_length=20, choices=STATUS_CHOICES, default=Status.DRAFT
+    )
 
     number = models.CharField(_("nummer"), max_length=50, blank=True)
     issue_date = models.DateField(_("uitgiftedatum"), null=True, blank=True)
@@ -293,7 +305,7 @@ class Document(TimestampedModel):
         Only meaningful for an issued invoice; None otherwise (a draft has
         no total yet to compare against, and a credit note represents money
         owed back, not a balance to be paid off)."""
-        if self.kind != "invoice" or self.status != "issued":
+        if self.kind != Kind.INVOICE or self.status != Status.ISSUED:
             return None
         paid_cents, credited_cents = self._paid_and_credited_cents()
         settled_cents = paid_cents + credited_cents
@@ -309,7 +321,7 @@ class Document(TimestampedModel):
     def outstanding_cents(self) -> int | None:
         """What the customer still owes: invoice total minus issued credit
         notes minus payments. None for anything but an issued invoice."""
-        if self.kind != "invoice" or self.status != "issued":
+        if self.kind != Kind.INVOICE or self.status != Status.ISSUED:
             return None
         paid_cents, credited_cents = self._paid_and_credited_cents()
         return self.total_cents - credited_cents - paid_cents
@@ -331,7 +343,7 @@ class Document(TimestampedModel):
         and a late yes can still be recorded. Today is the server's date,
         as for is_overdue."""
         past = self.expiry_date is not None and self.expiry_date < timezone.localdate()
-        return "expired" if self.status == "sent" and past else self.status
+        return Status.EXPIRED if self.status == Status.SENT and past else self.status
 
     def get_shown_status_display(self) -> str:
         return dict(STATUS_CHOICES)[self.shown_status]
@@ -351,7 +363,7 @@ class Document(TimestampedModel):
         """How many days past its due date an overdue issued invoice is
         ("12 dagen te laat"), or None when it isn't one: no reminder (#114)
         for anything else."""
-        if self.kind != "invoice" or self.status != "issued" or not self.is_overdue:
+        if self.kind != Kind.INVOICE or self.status != Status.ISSUED or not self.is_overdue:
             return None
         return (timezone.localdate() - self.due_date).days
 
@@ -384,18 +396,18 @@ class Document(TimestampedModel):
     @property
     def is_deletable(self):
         """A draft that never took a number: deleting it leaves no gap."""
-        return self.status == "draft" and not (self.kind != "quote" and self.number)
+        return self.status == Status.DRAFT and not (self.kind != Kind.QUOTE and self.number)
 
     def save(self, *args, **kwargs):
-        if self._current_db_status() == "issued":
+        if self._current_db_status() == Status.ISSUED:
             raise ImmutableDocumentError(str(_("Uitgegeven documenten zijn onveranderlijk.")))
         super().save(*args, **kwargs)
 
     def delete(self, *args, **kwargs):
         stored = self._stored("status", "number")
-        if stored and stored[0] == "issued":
+        if stored and stored[0] == Status.ISSUED:
             raise ImmutableDocumentError(str(_("Uitgegeven documenten zijn onveranderlijk.")))
-        if stored and stored[1] and self.kind != "quote":
+        if stored and stored[1] and self.kind != Kind.QUOTE:
             raise ImmutableDocumentError(
                 str(_("Een document met een nummer kan niet worden verwijderd."))
             )
@@ -433,7 +445,7 @@ class DocumentLine(TimestampedModel):
         return self.description[:50]
 
     def _document_is_issued(self):
-        return Document.objects.filter(pk=self.document_id, status="issued").exists()
+        return Document.objects.filter(pk=self.document_id, status=Status.ISSUED).exists()
 
     def save(self, *args, **kwargs):
         if self._document_is_issued():
@@ -482,7 +494,7 @@ class DocumentVatRow(TimestampedModel):
         return f"{self.rate_bp} bp: € {euros(self.revenue_cents)} / € {euros(self.tax_cents)}"
 
     def _document_is_issued(self):
-        return Document.objects.filter(pk=self.document_id, status="issued").exists()
+        return Document.objects.filter(pk=self.document_id, status=Status.ISSUED).exists()
 
     def save(self, *args, **kwargs):
         if self._document_is_issued():
@@ -526,7 +538,7 @@ class Payment(TimestampedModel):
 
     def clean(self):
         super().clean()
-        if self.document_id and self.document.status != "issued":
+        if self.document_id and self.document.status != Status.ISSUED:
             raise ValidationError(
                 {"document": _("Alleen op uitgegeven facturen kan een betaling worden geboekt.")}
             )
