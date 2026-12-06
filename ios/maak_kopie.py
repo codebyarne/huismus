@@ -52,6 +52,11 @@ def main(out: Path) -> None:
     sync.turn_on(FOLDER, str(cloud))
     if not sync.main_round():
         raise SystemExit("geen kopie geschreven")
+    # A real code lives 10 minutes; building the app takes longer than that,
+    # and the tests on the iPad run after those on the iPhone. Only here.
+    from datetime import timedelta
+
+    pairing.LIFETIME = timedelta(hours=6)
     code = pairing.new_code(FolderStore(cloud), "Huismus thuis").code
     (out / "kopie.json").write_text(json.dumps({"code": code, "herstelcode": RECOVERY_CODE}))
     print("Kopie en koppelcode in", out)  # noqa: T201
