@@ -645,6 +645,9 @@ def test_without_files_the_main_device_makes_the_pdf_and_mails(app, cloud, setti
         line.locator("textarea[name$=-description]").fill("Fotografie interieur")
         line.locator("input[name$=-unit_price_cents]").fill("400")
         page.get_by_role("button", name="Concept opslaan").click()
+        # The saved draft's page, before Uitgeven (CI: clicked during the
+        # navigation, the dialog of the page before opened).
+        expect(page.locator(".page-head .onderweg")).to_have_text("Alleen op dit apparaat")
         expect(page.locator(".htmx-request")).to_have_count(0)
         page.get_by_role("button", name="Uitgeven…").click()
         dialog = page.locator("#uitgeven")
