@@ -442,7 +442,7 @@ def mac_window(shot: Path) -> int:
 
     number = _retry(window, "venster van Huismus")
     shot.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["screencapture", "-x", "-o", f"-l{number}", str(shot)], check=True)
+    subprocess.run(["/usr/sbin/screencapture", "-x", "-o", f"-l{number}", str(shot)], check=True)
     spread = ImageStat.Stat(Image.open(shot).convert("L")).stddev[0]
     if spread < 2:
         print("Het venster is leeg", file=sys.stderr)  # noqa: T201

@@ -55,9 +55,15 @@ target-version = "py312"
 line-length = 100
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "DJ"]
+# Since the code health pass (docs/desloppify.md): BLE, a bare `except Exception`
+# that hides what went wrong; S101, `assert` as a check in the app, which an
+# optimised build strips; S110, `except: pass`; S607, a program started by its
+# bare name, so whatever comes first on PATH runs.
+select = ["E", "F", "I", "UP", "B", "DJ", "BLE", "S101", "S110", "S607"]
 
 [tool.ruff.lint.per-file-ignores]
+# Tests assert, run git and the like by name, and catch anything to report it.
+"tests/**" = ["S101", "S607", "BLE001"]
 # Django-generated, not hand-formatted; line length isn't meaningful here.
 "*/migrations/*.py" = ["E501"]
 

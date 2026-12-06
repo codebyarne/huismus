@@ -371,12 +371,12 @@ def _pending_update() -> dict:
 def _failed_update(pending) -> dict:
     from pathlib import Path
 
-    from huismus.core.backup import archive_created_at
+    from huismus.core.backup import BackupError, archive_created_at
     from huismus.core.templatetags.backups import moment
 
     try:
         when = moment(archive_created_at(Path(pending["backup"])))
-    except Exception:
+    except BackupError:
         # Unreadable: the file's name, which carries the time too.
         when = Path(pending["backup"]).name
     return {"to": pending["to_version"], "previous": pending["from_version"], "moment": when}
