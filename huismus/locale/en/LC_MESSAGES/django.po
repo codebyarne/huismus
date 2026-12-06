@@ -14084,3 +14084,8 @@ msgstr "Link with your computer"
 msgctxt "op de telefoon"
 msgid "Beginnen"
 msgstr "Start"
+
+msgid ""
+"Kom je van Moneybird, een ander pakket of Excel? Neem dan in één keer al je "
+"klanten, facturen en offertes mee."
+msgstr "Coming from Moneybird, another package or Excel? Then bring all your customers, invoices and quotes along at once."

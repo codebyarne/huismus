@@ -11630,3 +11630,8 @@ msgstr ""
 msgctxt "op de telefoon"
 msgid "Beginnen"
 msgstr ""
+
+msgid ""
+"Kom je van Moneybird, een ander pakket of Excel? Neem dan in één keer al je "
+"klanten, facturen en offertes mee."
+msgstr ""
