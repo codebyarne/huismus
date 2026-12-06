@@ -1,0 +1,14 @@
+{% load i18n %}
+{% comment %}Design T08: with JS htmx looks every 5 seconds whether the answers are in, and goes on to the welcome questions when they are (HX-Redirect); after two minutes it keeps looking, with "Zonder antwoorden verder". Without JS "Opnieuw kijken".{% endcomment %}
+<div id="antwoorden" hx-get="{% url 'devices:from_phone' %}" hx-target="this" hx-swap="outerHTML" hx-trigger="every 5s">
+    {% if late %}
+    <div class="hint-banner is-warn"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg><span>{% translate "Je antwoorden zijn er nog niet. Open Huismus op je iPhone of iPad." %}</span></div>
+    {% else %}
+    <p class="row" style="gap:var(--s-2)"><span class="spinner" aria-hidden="true" style="color:var(--primary)"></span>{% translate "Je antwoorden komen binnen…" %}</p>
+    {% endif %}
+    <div class="row" style="margin-top:var(--s-4);gap:var(--s-2);flex-wrap:wrap">
+        <span class="spacer"></span>
+        <noscript><a class="btn btn-ghost" href="{% url 'devices:from_phone' %}">{% translate "Opnieuw kijken" %}</a></noscript>
+        {% if late %}<a class="btn btn-secondary" href="{{ onboarding_url }}">{% translate "Zonder antwoorden verder" %}</a>{% endif %}
+    </div>
+</div>

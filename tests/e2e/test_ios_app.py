@@ -11,7 +11,12 @@ from playwright.sync_api import expect
 
 from huismus.devices import identity
 from huismus.devices import state as device_state
-from tests.e2e.test_every_page import _dutch_ui_texts, _problems_on
+from tests.e2e.test_every_page import _data_texts, _dutch_ui_texts, _problems_on
+
+
+def _data():
+    """What the administration itself holds: may be any language."""
+    return sorted(_data_texts(), key=len, reverse=True)
 
 
 @pytest.fixture
@@ -22,7 +27,7 @@ def ios(settings):
 
 
 @pytest.mark.parametrize("width", [375, 1024])
-def test_the_first_start_only_links(app, ios, width):
+def test_the_first_start_links_or_begins_here(app, ios, width):
     page = app
     page.set_viewport_size({"width": width, "height": 800})
     for language in ("en", "nl"):
@@ -34,7 +39,7 @@ def test_the_first_start_only_links(app, ios, width):
     page.goto(page.base + "/")
     expect(page.get_by_role("heading", name="Welkom bij Huismus")).to_be_visible()
     expect(page.locator(".tabbar")).to_have_count(0)
-    expect(page.get_by_role("link", name="Zo begin je →")).to_have_attribute("target", "_blank")
+    expect(page.get_by_role("link", name="Hier beginnen")).to_be_visible()
     page.get_by_role("link", name="Koppelen met je hoofdapparaat").click()
     expect(page.get_by_role("heading", name="Koppelen met je hoofdapparaat")).to_be_visible()
     expect(page.locator("input[name=place]")).to_have_count(2)
@@ -76,3 +81,147 @@ def test_the_version_in_settings_is_above_the_tab_bar(app, ios, settings, tmp_pa
             expect(page.locator("a[href='/instellingen/updates/']")).to_have_count(0)
     finally:
         identity.become_unlinked()
+
+
+@pytest.mark.parametrize("width", [375, 1024])
+def test_beginning_in_the_app_without_a_main_device(app, ios, width):
+    """Step 6e (design T01 to T05, T09): Hier beginnen, the questions, an
+    expense that stays on this device, a draft that can't be issued yet,
+    and Zet Huismus op je computer. Every page in both languages without a
+    known kind of UI bug; nothing behind the tab bar."""
+    page = app
+    page.set_viewport_size({"width": width, "height": 800})
+    page.context.add_cookies([{"name": "django_language", "value": "nl", "url": page.base}])
+    try:
+        page.goto(page.base + "/")
+        page.get_by_role("link", name="Hier beginnen").click()
+        expect(page.get_by_role("heading", name="Eerst een paar vragen")).to_be_visible()
+        # Empty, the browser holds it back as on every form (the server's
+        # "Vul dit in." is in tests/devices/test_begun_views.py).
+        expect(page.get_by_label("Naam van je bedrijf")).to_have_attribute("required", "")
+        page.get_by_label("Naam van je bedrijf").fill("Studio Mus")
+        page.get_by_text("Nee, ik gebruik de KOR").click()
+        page.get_by_role("button", name="Beginnen").click()
+
+        bar = page.locator("#stand")
+        expect(bar).to_contain_text(
+            "Alles staat alleen op dit apparaat. Zet Huismus op je computer"
+        )
+        expect(page.get_by_text("Je eerste factuur geef je uit op je computer")).to_be_visible()
+
+        from huismus.devices import outbox
+        from tests.devices.test_onderweg import _expense_here
+
+        outbox.add_expense(_expense_here())
+        page.goto(page.base + "/uitgaven/")
+        expect(page.get_by_text("Alleen op dit apparaat").first).to_be_visible()
+
+        from datetime import date
+
+        from huismus.contacts.models import Contact
+        from tests.devices.test_begun import _phone_draft
+
+        contact = Contact.objects.create(company_name="Bakkerij Zoet")
+        outbox.add_contact(contact)
+        draft = _phone_draft(contact)
+        draft.issue_date = date.today()
+        draft.save()
+
+        page.goto(page.base + "/instellingen/")
+        expect(page.get_by_text("Je antwoorden")).to_be_visible()
+        # Nothing behind the tab bar on a phone (T04, T05, T09).
+        for path, last in (
+            ("/instellingen/", "#app-versie"),
+            ("/beginnen/computer/", "main .card >> nth=-1"),
+            (f"/facturen/{draft.pk}/", "#uitgeven-waarom"),
+        ):
+            page.goto(page.base + path)
+            page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+            if width < 600:
+                box = page.locator(last).bounding_box()
+                assert box["y"] + box["height"] <= page.locator(".tabbar").bounding_box()["y"], path
+        expect(page.locator("#uitgeven-waarom")).to_contain_text(
+            "Uitgeven kan zodra je computer je hoofdapparaat is."
+        )
+        page.goto(page.base + "/instellingen/")
+
+        page.get_by_role("link", name="Zet Huismus op je computer").first.click()
+        expect(page.get_by_role("heading", name="Zet Huismus op je computer")).to_be_visible()
+        expect(page.get_by_role("link", name="https://mijnhuismus.nl/installeren/")).to_be_visible()
+
+        for language in ("en", "nl"):
+            cookie = {"name": "django_language", "value": language, "url": page.base}
+            page.context.add_cookies([cookie])
+            for path in (
+                "/",
+                "/beginnen/",
+                "/beginnen/computer/",
+                "/instellingen/",
+                "/uitgaven/",
+                f"/facturen/{draft.pk}/",
+            ):
+                dutch = _dutch_ui_texts() if language == "en" else None
+                assert _problems_on(page, path, language, dutch, _data()) == [], (language, path)
+    finally:
+        identity.become_unlinked()
+
+
+@pytest.mark.parametrize("width", [360, 1440])
+def test_the_computer_begun_on_the_phone_has_no_known_kind_of_ui_bug(app, width):
+    """Design T06 and T07 on the computer, in both languages."""
+    page = app
+    page.set_viewport_size({"width": width, "height": 800})
+    for language in ("en", "nl"):
+        page.context.add_cookies([{"name": "django_language", "value": language, "url": page.base}])
+        dutch = _dutch_ui_texts() if language == "en" else None
+        assert _problems_on(page, "/", language, dutch, _data()) == [], language
+    page.goto(page.base + "/")
+    page.get_by_role("link", name="Ik ben op mijn iPhone of iPad begonnen").click()
+    expect(page.get_by_text("Deze computer wordt je hoofdapparaat.")).to_be_visible()
+    expect(page.locator("input[name=place]")).to_have_count(2)
+    assert _problems_on(page, "/instellingen/apparaten/toevoegen/", "nl", None, _data()) == []
+
+
+@pytest.mark.parametrize("width", [360, 1440])
+def test_t08_waits_and_fills_in_without_a_known_kind_of_ui_bug(app, width, monkeypatch):
+    """Design T08 on the computer: waiting, after two minutes, and the
+    welcome questions filled in, in both languages."""
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from huismus.devices import intake, sync
+    from huismus.devices.models import Device
+    from tests.devices.test_begun import _welcome
+
+    monkeypatch.setattr(sync, "run_in_background", lambda work: None)
+    page = app
+    page.set_viewport_size({"width": width, "height": 800})
+    phone = Device.objects.create(letter="B", name="iPhone")
+    path = "/instellingen/apparaten/van-je-telefoon/"
+
+    def check(language):
+        page.context.add_cookies([{"name": "django_language", "value": language, "url": page.base}])
+        dutch = _dutch_ui_texts() if language == "en" else None
+        assert _problems_on(page, path, language, dutch, _data()) == [], (language, path)
+
+    for language in ("en", "nl"):
+        check(language)
+    expect(page.get_by_text("Je antwoorden komen binnen…")).to_be_visible()
+    Device.objects.filter(pk=phone.pk).update(linked_at=timezone.now() - timedelta(minutes=3))
+    for language in ("en", "nl"):
+        check(language)
+    expect(page.get_by_role("link", name="Zonder antwoorden verder")).to_be_visible()
+
+    from huismus.business.models import Settings
+
+    Settings.objects.update(business_name="")  # a new administration
+    intake.take_in(_welcome(vat="later"))
+    page.goto(page.base + path)
+    expect(page.get_by_text("Ingevuld met je antwoorden uit de app.")).to_be_visible()
+    expect(page.get_by_label("Bedrijfsnaam")).to_have_value("Studio Mus")
+    for language in ("en", "nl"):
+        page.context.add_cookies([{"name": "django_language", "value": language, "url": page.base}])
+        dutch = _dutch_ui_texts() if language == "en" else None
+        for step in ("/welkom/bedrijf/?kor=later", "/welkom/werk/?kor=later"):
+            assert _problems_on(page, step, language, dutch, _data()) == [], (language, step)

@@ -41,6 +41,7 @@ LINK = {
     items.QUOTE: "document",
     items.MAIL: "email",
     items.MAIL_REQUEST: "email",
+    items.DRAFT: "document",
 }
 
 

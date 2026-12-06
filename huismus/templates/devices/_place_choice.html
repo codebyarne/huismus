@@ -5,10 +5,13 @@
     <div class="stack folder-choices" style="gap:var(--s-2)">
         <label class="file-item"><span class="f-icon"><input type="radio" name="place" value="dropbox"{% if chosen == "dropbox" %} checked{% endif %}></span><span><span class="f-name">Dropbox</span><span class="f-meta">{% if cloud.service == "dropbox" %}{% translate "Al gekoppeld voor je back-ups · map Apps › Huismus › Apparaten" %}{% else %}{% translate "Map Apps › Huismus › Apparaten" %}{% endif %}</span></span></label>
         <label class="file-item"><span class="f-icon"><input type="radio" name="place" value="webdav"{% if chosen == "webdav" %} checked{% endif %}></span><span><span class="f-name">WebDAV</span><span class="f-meta">{% if cloud.service == "webdav" %}{% translate "Al gekoppeld voor je back-ups" %}{% else %}Nextcloud, kDrive, Koofr, Hetzner Storage Box, pCloud …{% endif %}</span></span></label>
-        {% if not ios %}<label class="file-item"><span class="f-icon"><input type="radio" name="place" value="folder"{% if chosen == "folder" %} checked{% endif %}></span><span><span class="f-name">{% translate "Map" %}</span><span class="f-meta">{% translate "Een map die een ander programma met je cloud synchroniseert" %}</span></span></label>{% endif %}
+        {% if not no_folder %}<label class="file-item"><span class="f-icon"><input type="radio" name="place" value="folder"{% if chosen == "folder" %} checked{% endif %}></span><span><span class="f-name">{% translate "Map" %}</span><span class="f-meta">{% translate "Een map die een ander programma met je cloud synchroniseert" %}</span></span></label>{% endif %}
     </div>
 </fieldset>
-{% if ios %}{% comment %}The app for iPhone and iPad: no Map and no path (design K01 in the app, product-owner agent 2026-12-03, 2). The help is on the site, in Safari.{% endcomment %}
+{% if no_folder and not ios %}{% comment %}A computer that links a phone that began (design T07, issue #74, step 6e).{% endcomment %}
+{% if error %}<p class="error" id="plek-fout"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg>{{ error }}</p>{% endif %}
+<p class="help" style="margin-top:var(--s-3)">{% translate "Kies Dropbox of WebDAV: de app kan niet in een map op je computer kijken." %}</p>
+{% elif ios %}{% comment %}The app for iPhone and iPad: no Map and no path (design K01 in the app, product-owner agent 2026-12-03, 2). The help is on the site, in Safari.{% endcomment %}
 {% if error %}<p class="error" id="plek-fout"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg>{{ error }}</p>{% endif %}
 <p class="help" style="margin-top:var(--s-3)">{% translate "Kies dezelfde cloud als op je hoofdapparaat. Een map van je computer kan de app niet zien." %} <a href="{{ site_help_url }}" target="_blank" rel="noopener">{% translate "Zo werkt het" %} →</a></p>
 {% else %}

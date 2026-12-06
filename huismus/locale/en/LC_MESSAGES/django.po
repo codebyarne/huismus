@@ -13952,3 +13952,135 @@ msgstr "Then link this app on your computer, in Settings › Devices."
 #, python-format
 msgid "Huismus %(version)s voor iPhone en iPad. Bijwerken gaat via de App Store."
 msgstr "Huismus %(version)s for iPhone and iPad. Updates come through the App Store."
+
+msgid "Naam van je bedrijf"
+msgstr "Name of your business"
+
+msgid "Wat houd je naast je facturen bij?"
+msgstr "What do you keep track of besides your invoices?"
+
+msgid "Verzenden kan zodra je computer je hoofdapparaat is."
+msgstr "You can send it once your computer is your main device."
+
+msgid "Uitgeven kan zodra je computer je hoofdapparaat is."
+msgstr "You can issue it once your computer is your main device."
+
+msgid ""
+"Staat je administratie al ergens anders? Zet een back-up terug, kijk mee met "
+"je hoofdapparaat, of maak af wat je op je iPhone of iPad begon."
+msgstr ""
+"Is your administration somewhere else already? Restore a backup, view along "
+"with your main device, or finish what you started on your iPhone or iPad."
+
+msgid "Ik ben op mijn iPhone of iPad begonnen"
+msgstr "I started on my iPhone or iPad"
+
+msgid "Je eerste factuur geef je uit op je computer"
+msgstr "You issue your first invoice on your computer"
+
+msgid "Ingevuld met je antwoorden uit de app."
+msgstr "Filled in with your answers from the app."
+
+msgid "Je antwoorden zijn er nog niet. Open Huismus op je iPhone of iPad."
+msgstr "Your answers haven't arrived yet. Open Huismus on your iPhone or iPad."
+
+msgid "Je antwoorden komen binnen…"
+msgstr "Your answers are coming in…"
+
+msgid "Opnieuw kijken"
+msgstr "Look again"
+
+msgid "Zonder antwoorden verder"
+msgstr "Continue without answers"
+
+msgid ""
+"Kies Dropbox of WebDAV: de app kan niet in een map op je computer kijken."
+msgstr "Choose Dropbox or WebDAV: the app can't see a folder on your computer."
+
+msgid "Alles staat alleen op dit apparaat."
+msgstr "Everything is on this device only."
+
+msgid "Zet Huismus op je computer"
+msgstr "Set up Huismus on your computer"
+
+msgid ""
+"Deze computer wordt je hoofdapparaat. Kies waar de kopie komt. Daarna vul je "
+"de koppelcode in de app in."
+msgstr ""
+"This computer becomes your main device. Choose where the copy goes. Then "
+"enter the pairing code in the app."
+
+msgid ""
+"Heb je Huismus al op je computer of in Docker? Koppel deze app er dan mee."
+msgstr ""
+"Already have Huismus on your computer or in Docker? Then link this app to it."
+
+msgid ""
+"Nog geen Huismus op een computer? Begin dan hier. Je computer koppel je "
+"later."
+msgstr ""
+"No Huismus on a computer yet? Start here. You link your computer later."
+
+msgid "Hier beginnen"
+msgstr "Start here"
+
+msgid "Eerst een paar vragen"
+msgstr "A few questions first"
+
+msgid ""
+"Zo zie je alleen wat bij jou hoort. Op je computer staan je antwoorden straks"
+" al ingevuld."
+msgstr ""
+"So you only see what fits you. On your computer your answers will be filled "
+"in already."
+
+msgid ""
+"Tot je je computer koppelt, staat alles alleen op dit apparaat en niet in "
+"iCloud."
+msgstr ""
+"Until you link your computer, everything stays on this device only, not in "
+"iCloud."
+
+msgid "Je antwoorden"
+msgstr "Your answers"
+
+msgid "Naast je facturen"
+msgstr "Besides invoices"
+
+msgid "De app is gekoppeld"
+msgstr "The app is linked"
+
+msgid ""
+"Je computer wordt je hoofdapparaat. Daar maak je pdf's, geef je facturen uit "
+"en staat je hele administratie."
+msgstr ""
+"Your computer becomes your main device. There you make PDFs, issue invoices "
+"and keep your whole administration."
+
+msgid "Installeer Huismus op je computer."
+msgstr "Install Huismus on your computer."
+
+msgid "Kies daar bij de eerste start “Ik ben op mijn iPhone of iPad begonnen”."
+msgstr "When it first starts, choose “I started on my iPhone or iPad”."
+
+msgid "Vul hier de koppelcode van je computer in."
+msgstr "Enter your computer's pairing code here."
+
+msgid "Huismus voor je computer"
+msgstr "Huismus for your computer"
+
+msgid "Stuur de link naar je computer"
+msgstr "Send the link to your computer"
+
+msgid "Staat Huismus al op je computer?"
+msgstr "Is Huismus on your computer already?"
+
+msgid "Wat je hier deed, gaat mee naar je computer."
+msgstr "What you did here goes along to your computer."
+
+msgid "Koppelen met je computer"
+msgstr "Link with your computer"
+
+msgctxt "op de telefoon"
+msgid "Beginnen"
+msgstr "Start"

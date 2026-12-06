@@ -59,6 +59,11 @@ def _viewer_settings(request):
     from huismus.devices.places import place_label, relink_url
     from huismus.devices.viewer_views import default_name
 
+    if device_identity.has_begun():
+        # Without a main device yet (issue #74, step 6e; design T09).
+        from huismus.devices.begin_views import begun_settings
+
+        return begun_settings(request)
     state = device_state.load()
     letter = device_identity.this_device_letter()
     device = Device.objects.filter(letter=letter).first()

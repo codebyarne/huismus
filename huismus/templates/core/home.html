@@ -20,11 +20,13 @@
         </div>
         {% comment %}Design K00 (issue #74): for an administration that is somewhere already. Linking as a viewer only starts here, on an empty installation.{% endcomment %}
         <div id="al-ergens" style="justify-self:stretch;margin-top:var(--s-6);padding-top:var(--s-5);border-top:1px solid var(--border)">
-            <p class="small muted" style="margin:0 auto var(--s-3)">{% translate "Staat je administratie al ergens anders? Zet een back-up terug, of kijk mee met je hoofdapparaat." %}</p>
-            <div class="row" style="justify-content:center;gap:var(--s-2);flex-wrap:wrap">
-                <a class="btn btn-secondary" href="{% url 'business:backups_restore' %}">{% translate "Een back-up terugzetten" %}</a>
-                <a class="btn btn-secondary" href="{% url 'devices:pair' %}"><svg class="i" aria-hidden="true"><use href="#devices"></use></svg>{% translate "Koppelen met je hoofdapparaat" %}</a>
-            </div>
+            <p class="small muted" style="margin:0 auto var(--s-3)">{% translate "Staat je administratie al ergens anders? Zet een back-up terug, kijk mee met je hoofdapparaat, of maak af wat je op je iPhone of iPad begon." %}</p>
+            {% comment %}Three quiet links, not buttons: the two ways to start for real stay the buttons (the owner on the design of T06, 2026-12-06: too many buttons). The third is design T06 (issue #74, step 6e).{% endcomment %}
+            <ul class="stack" style="list-style:none;margin:0;padding:0;gap:var(--s-2);align-items:center">
+                <li><a href="{% url 'business:backups_restore' %}">{% translate "Een back-up terugzetten" %} →</a></li>
+                <li><a href="{% url 'devices:pair' %}">{% translate "Koppelen met je hoofdapparaat" %} →</a></li>
+                <li><a href="{% url 'devices:from_phone' %}">{% translate "Ik ben op mijn iPhone of iPad begonnen" %} →</a></li>
+            </ul>
         </div>
         {% comment %}Smaller than the two ways to start for real (huismus/overview/sample_data.py, huismus-intern/besluiten.md 2026-10-30).{% endcomment %}
         <form method="post" action="{% url 'sample_data_fill' %}" id="nepdata" style="justify-self:stretch;margin-top:var(--s-6);padding-top:var(--s-5);border-top:1px solid var(--border)">
@@ -185,7 +187,7 @@
     <div class="empty">
         <div class="empty-art"><svg class="mark" width="72" height="72" aria-hidden="true"><use href="#mus-vogel"></use></svg></div>
         <h2>{% translate "Nog geen facturen" %}</h2>
-        <p>{% translate "Maak je eerste factuur. Of zet je administratie over uit Moneybird." %}</p>
+        {% if begun %}<p>{% translate "Je eerste factuur geef je uit op je computer" %}</p>{% else %}<p>{% translate "Maak je eerste factuur. Of zet je administratie over uit Moneybird." %}</p>{% endif %}
         {% if not viewer %}<a class="btn btn-primary btn-lg" href="{% url 'documents:create' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Eerste factuur maken" %}</a>{% endif %}
         {% if not viewer %}<a href="{% url 'imports:upload' %}">{% translate "Importeren uit Moneybird" %}</a>{% endif %}
     </div>

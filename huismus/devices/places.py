@@ -70,9 +70,12 @@ def copy_line(at) -> str:
     return _("Kopie bijgewerkt %(moment)s") % {"moment": moment(at)}
 
 
-def choose_place(request, *, next_step: str, template: str):
+def choose_place(request, *, next_step: str, template: str, no_folder: bool = False):
     """The choice of H03 and K01: Dropbox or WebDAV through the link of
-    Back-ups (linked there first when it isn't yet), or a folder."""
+    Back-ups (linked there first when it isn't yet), or a folder. Not in
+    the app, and not on a computer that links a phone that began (no_folder,
+    design T07): an app can't see a folder of your computer."""
+    no_folder = no_folder or settings.IOS
     cloud = cloud_backups.load()
     error = None
     chosen = request.POST.get("place", "")
@@ -86,7 +89,7 @@ def choose_place(request, *, next_step: str, template: str):
                     return redirect("business:backups_dropbox")
                 return redirect("business:backups_webdav")
             return redirect(next_step)
-        if chosen == FOLDER and settings.IOS:
+        if chosen == FOLDER and no_folder:
             # The app for iPhone and iPad sees no folder of your computer
             # (design K01 in the app, product-owner agent 2026-12-03, 2).
             error = _("Kies waar de kopie staat.")
@@ -102,7 +105,7 @@ def choose_place(request, *, next_step: str, template: str):
             error = _("Kies waar de kopie staat.")
     else:
         current = device_state.load()
-        chosen = current.place or cloud.service or (DROPBOX if settings.IOS else FOLDER)
+        chosen = current.place or cloud.service or (DROPBOX if no_folder else FOLDER)
         path = current.folder or ("" if settings.DESKTOP else str(DOCKER_FOLDER))
     return render(
         request,
@@ -117,6 +120,7 @@ def choose_place(request, *, next_step: str, template: str):
             "help_url": help.url("apparaten"),
             "site_help_url": _site_help_url(),
             "ios": settings.IOS,
+            "no_folder": no_folder,
         },
     )
 

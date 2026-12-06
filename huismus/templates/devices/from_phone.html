@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "De app is gekoppeld" %} — Huismus{% endblock %}
+{% block content_class %}content-narrow{% endblock %}
+
+{% block content %}
+{% comment %}Design T08 (issue #74, step 6e): after "Ik ben op mijn iPhone of iPad begonnen" and linking, the computer waits for the answers of the welcome questions in the app, then opens its own welcome questions with them filled in.{% endcomment %}
+<div class="page-head"><div class="titles"><h1>{% translate "De app is gekoppeld" %}</h1></div></div>
+<section class="card card-pad">
+    <div class="row" style="gap:var(--s-3);margin-bottom:var(--s-4)"><span class="device-letter" aria-hidden="true">{{ phone.letter }}</span><div class="stack" style="gap:2px"><strong>{{ phone.name }}</strong><span class="small muted">{% blocktranslate with letter=phone.letter %}Meekijker {{ letter }}{% endblocktranslate %}</span></div></div>
+    {% comment %}The live region stays; htmx replaces what is inside it, so a screen reader hears the change.{% endcomment %}
+    <div role="status">{% include "devices/_from_phone_status.html" %}</div>
+</section>
+{% endblock %}

@@ -302,6 +302,68 @@ def add_and_send(made, add) -> bool:
     return device_state.load().offline
 
 
+# Step 6e: "Weet ik nog niet" on the welcome questions of a phone that
+# began, which no setting holds.
+WELCOME_LATER = "welkom-later"
+
+
+def answered_later() -> bool:
+    """The answer "Weet ik nog niet" on the welcome questions (T02)."""
+    return (folder() / WELCOME_LATER).exists()
+
+
+def set_answered_later(later: bool) -> None:
+    path = folder() / WELCOME_LATER
+    if later:
+        folder().mkdir(exist_ok=True)
+        write_owner_only(path, "1")
+    else:
+        path.unlink(missing_ok=True)
+
+
+def _rewrite(letter: str) -> None:
+    """Every item here with this letter; the welcome item and the drafts
+    sent along (made by link_begun) go. Under _lock."""
+    for entry in entries():
+        item = load(entry)
+        if item.get("kind") in (items.WELCOME, items.DRAFT):
+            entry["path"].unlink(missing_ok=True)
+            continue
+        item["letter"] = letter
+        write_owner_only(entry["path"], items.encode(item).decode())
+
+
+def link_begun(letter: str) -> None:
+    """A phone that began is linked (step 6e), before anything goes to the
+    cloud: what it added gets its letter, the answers of its welcome
+    questions go first (seq 0), and its drafts go along after what they
+    name (the owner, 2026-12-06), to be issued on the main device."""
+    from huismus.business.models import Settings
+
+    from .road_documents import own_drafts
+
+    with _lock:
+        _rewrite(letter)
+        folder().mkdir(exist_ok=True)
+        welcome_id = str(uuid.uuid4())
+        welcome = items.welcome_item(
+            Settings.load(), letter=letter, item_id=welcome_id, later=answered_later()
+        )
+        write_owner_only(_item_path(items.WELCOME_SEQ, welcome_id), items.encode(welcome).decode())
+        for document in own_drafts().select_related("contact").order_by("pk"):
+            seq, item_id = _next_seq(), str(document.onderweg_id)
+            draft = items.draft_item(document, letter=letter, seq=seq, item_id=item_id)
+            write_owner_only(_item_path(seq, item_id), items.encode(draft).decode())
+
+
+def back_to_begun() -> None:
+    """The main device refused the claim of a phone that began (K03): what
+    it added is as it was before, without a letter; the welcome item and
+    the drafts sent along go (the drafts themselves are still here)."""
+    with _lock:
+        _rewrite(identity.BEGUN)
+
+
 def not_in_cloud() -> int:
     return sum(1 for entry in entries() if not entry["in_cloud"])
 
@@ -321,6 +383,11 @@ def upload(store, key: str, letter: str) -> int:
         if entry["in_cloud"]:
             continue
         item = load(entry)
+        if letter == identity.BEGUN or item.get("letter") != letter:
+            # Never an item without this device's letter (step 6e: a phone
+            # that began gives them its letter when it is linked, link_begun).
+            logger.warning("Item %s heeft niet de letter %s", entry["id"], letter)
+            continue
         name = items.Name(entry["seq"], entry["id"])
         try:
             store.put(name.path(letter), items.seal(key, item))
@@ -342,8 +409,14 @@ def states() -> dict[str, str]:
         str(onderweg_id): ONLY_HERE
         for onderweg_id in own_drafts().values_list("onderweg_id", flat=True)
     }
+    begun = identity.has_begun()
     found.update(
-        {entry["id"]: (NOT_ON_MAIN if entry["in_cloud"] else NOT_IN_CLOUD) for entry in entries()}
+        {
+            entry["id"]: (
+                ONLY_HERE if begun else NOT_ON_MAIN if entry["in_cloud"] else NOT_IN_CLOUD
+            )
+            for entry in entries()
+        }
     )
     if found:
         letter = identity.this_device_letter()
@@ -408,6 +481,10 @@ def replay(item: dict) -> None:
         return _replay_hours(item)
     if kind == items.TRIP:
         return _replay_trip(item)
+    if kind in (items.WELCOME, items.DRAFT):
+        # Step 6e: the answers live in the settings; a draft that went to
+        # the main device comes back with its copy, as a draft of home.
+        return None
     if kind == items.MAIL_REQUEST:
         # Nothing to put back: only the main device mails it, and the
         # document's page reads it from here (mail_asked).
@@ -467,7 +544,11 @@ def keep_drafts() -> None:
         return
     drafts = []
     settle()
+    sent = {entry["id"] for entry in entries() if load(entry).get("kind") == items.DRAFT}
     for document in own_drafts().select_related("contact"):
+        if str(document.onderweg_id) in sent:
+            # Gone to the main device when this phone was linked (step 6e).
+            continue
         drafts.append(
             {
                 "pk": document.pk,

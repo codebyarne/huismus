@@ -37,6 +37,18 @@ def devices(request):
             context["main_device_name"] = main_device_name()
             context["stopped_since"] = state.copy_at_time
         return context
+    from . import outbox
+
+    if identity.has_begun():
+        # A phone without a main device yet (step 6e, design T03).
+        return {
+            "viewer": True,
+            "begun": True,
+            "devices_stopped": False,
+            "viewer_bar": {"kind": "begun"},
+            "main_device_name": "",
+            "road_states": outbox.states(),
+        }
     bar = None
     if state.first_done and not state.unlinked:
         at = state.copy_at_time
@@ -54,8 +66,6 @@ def devices(request):
             "today": local is not None and local.date() == timezone.localdate(),
             "at": local,
         }
-    from . import outbox
-
     return {
         "viewer": True,
         "devices_stopped": False,

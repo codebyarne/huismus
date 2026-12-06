@@ -38,12 +38,13 @@ def test_every_address_says_what_a_viewer_may_do_there():
         viewer_routes.MAIN_ONLY,
         viewer_routes.ROAD,
         viewer_routes.ROAD_OWN,
+        viewer_routes.BEGUN_OWN,
     )
     routes = _app_routes()
     missing = sorted(routes - set().union(*lists))
     assert not missing, (
         f"Geen keuze voor een meekijker: {missing}. Zet elk adres in precies één lijst van "
-        "huismus/devices/viewer_routes.py: OWN, READ, ROAD, ROAD_OWN of MAIN_ONLY."
+        "huismus/devices/viewer_routes.py: OWN, READ, ROAD, ROAD_OWN, BEGUN_OWN of MAIN_ONLY."
     )
     for first, second in itertools.combinations(range(len(lists)), 2):
         assert not lists[first] & lists[second]

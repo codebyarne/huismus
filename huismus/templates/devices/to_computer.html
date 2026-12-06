@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Zet Huismus op je computer" %} — Huismus{% endblock %}
+{% block content_class %}content-narrow{% endblock %}
+
+{% block content %}
+{% comment %}Design T05 (issue #74, step 6e): how a phone that began gets its main device. "Stuur de link" opens the share sheet of iOS (navigator.share, core/static/core/share_link.js); without it the address is there to copy.{% endcomment %}
+<div class="page-head">
+    <div class="titles">
+        <h1>{% translate "Zet Huismus op je computer" %}</h1>
+        <p class="lede">{% translate "Je computer wordt je hoofdapparaat. Daar maak je pdf's, geef je facturen uit en staat je hele administratie." %}</p>
+    </div>
+</div>
+<section class="card card-pad">
+    <ol class="stack" style="gap:var(--s-3);margin:0;padding-left:var(--s-5)">
+        <li>{% translate "Installeer Huismus op je computer." %}</li>
+        <li>{% translate "Kies daar bij de eerste start “Ik ben op mijn iPhone of iPad begonnen”." %}</li>
+        <li>{% translate "Vul hier de koppelcode van je computer in." %}</li>
+    </ol>
+    <div class="row" style="margin-top:var(--s-5);gap:var(--s-3);flex-wrap:wrap">
+        <button type="button" class="btn btn-primary" data-share-link="{{ install_link }}" data-share-title="{% translate 'Huismus voor je computer' %}" hidden><svg class="i" aria-hidden="true"><use href="#send"></use></svg>{% translate "Stuur de link naar je computer" %}</button>
+        <a class="small" href="{{ install_link }}" target="_blank" rel="noopener">{{ install_link }}</a>
+    </div>
+</section>
+<section class="card card-pad" style="margin-top:var(--s-5)">
+    <h2 style="margin-top:0">{% translate "Staat Huismus al op je computer?" %}</h2>
+    <p class="small muted">{% translate "Wat je hier deed, gaat mee naar je computer." %}</p>
+    <a class="btn btn-secondary" href="{% url 'devices:pair' %}"><svg class="i" aria-hidden="true"><use href="#devices"></use></svg>{% translate "Koppelen met je computer" %}</a>
+</section>
+{% endblock %}

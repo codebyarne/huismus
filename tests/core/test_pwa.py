@@ -89,6 +89,8 @@ _ELSEWHERE = (
     "{{ deduction_source }}",
     # The help on the site, from the app for iPhone and iPad (K00, K01; #74).
     "{{ site_help_url }}",
+    # The install page of the site, from the app that began (T05; #74, 6e).
+    "{{ install_link }}",
 )
 
 

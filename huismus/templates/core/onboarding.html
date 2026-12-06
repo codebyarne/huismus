@@ -12,6 +12,7 @@
         <p class="lede">{{ step.intro }}</p>
     </div>
 </div>
+{% if filled_from_app %}<div class="hint-banner is-info" style="margin-bottom:var(--s-4)"><svg class="i" aria-hidden="true"><use href="#check"></use></svg><span>{% translate "Ingevuld met je antwoorden uit de app." %}</span></div>{% endif %}
 <ol class="steps" style="margin-bottom:var(--s-6)">
     {% for item in steps %}
     <li class="step {% if forloop.counter == step_number %}is-current{% elif forloop.counter < step_number %}is-done{% endif %}"{% if forloop.counter == step_number %} aria-current="step"{% endif %}><span class="dot">{% if forloop.counter < step_number %}<svg class="i" aria-hidden="true"><use href="#check"></use></svg>{% else %}{{ forloop.counter }}{% endif %}</span>{{ item.label }}</li>

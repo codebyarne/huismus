@@ -38,7 +38,7 @@ In de app:
 
 Op de computer (Docker, Mac, Windows):
 
-7. **T06** (`T06-desktop`, `-smal`, `-desktop-donker`): K00 met de derde knop **Ik ben op mijn
+7. **T06** (`T06-desktop`, `-smal`, `-desktop-donker`): K00; onder de lijn drie links in plaats van knoppen (opmerking van de eigenaar op het canvas, 2026-12-06), met de nieuwe **Ik ben op mijn
    iPhone of iPad begonnen**.
 8. **T07** (`T07-desktop`, `-smal`): Apparaat toevoegen met de uitleg en zonder Map; daarna
    H04 tot H06 zoals nu.

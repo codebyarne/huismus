@@ -148,6 +148,10 @@ def check_may_issue() -> None:
     from huismus.devices.state import DeviceStateError
     from huismus.devices.sync import stopped, viewer_may_issue
 
+    if identity.has_begun():
+        # A phone without a main device has no letter, so no series of its
+        # own yet (issue #74, step 6e; hard rule 3).
+        raise NumberingError(_("Uitgeven kan zodra je computer je hoofdapparaat is."))
     if identity.is_viewer() and not viewer_may_issue():
         raise NumberingError(_("Uitgeven doe je op je hoofdapparaat."))
     try:

@@ -1,7 +1,10 @@
 {% load i18n %}
-<div class="hint-banner{% if viewer_bar.kind == 'newer' %} is-warn{% elif viewer_bar.kind == 'refused' %} is-bad{% endif %}" style="flex-wrap:wrap;margin-bottom:var(--s-5)" id="stand" role="status">
+{% if viewer_bar.kind == "begun" %}{% comment %}A phone that began without a main device (issue #74, step 6e; design T03). The space before the link stays when .spacer is hidden on a phone.{% endcomment %}<div class="hint-banner is-info" style="flex-wrap:wrap;margin-bottom:var(--s-5)" id="stand" role="status">
+    <svg class="i" aria-hidden="true"><use href="#lock"></use></svg>
+    <span>{% translate "Alles staat alleen op dit apparaat." %}</span> <span class="spacer"></span><a href="{% url 'devices:to_computer' %}">{% translate "Zet Huismus op je computer" %} →</a>
+</div>{% else %}<div class="hint-banner{% if viewer_bar.kind == 'newer' %} is-warn{% elif viewer_bar.kind == 'refused' %} is-bad{% endif %}" style="flex-wrap:wrap;margin-bottom:var(--s-5)" id="stand" role="status">
     <svg class="i" aria-hidden="true"><use href="#{% if viewer_bar.kind == 'offline' %}wifi-off{% elif viewer_bar.kind == 'newer' %}alert{% else %}refresh{% endif %}"></use></svg>
     {% if viewer_bar.kind == "newer" and ios %}{% comment %}The app for iPhone and iPad: the App Store updates it, so no "Bijwerken" (design K07 in the app; product-owner agent 2026-12-03, C).{% endcomment %}<span>{% blocktranslate %}Je hoofdapparaat heeft een nieuwere Huismus. Werk de app bij in de App Store. Tot dan zie je de stand van {{ stand }}.{% endblocktranslate %}</span>
     {% else %}<span>{% if viewer_bar.at %}<strong>{% blocktranslate %}Stand van {{ stand }}.{% endblocktranslate %}</strong> {% endif %}{% if viewer_bar.kind == "offline" %}{% translate "Je bent offline; wat je toevoegt, gaat later mee." %}{% elif viewer_bar.kind == "newer" %}{% translate "Werk Huismus bij om de nieuwste stand te zien." %}{% elif viewer_bar.kind == "refused" %}{{ viewer_bar.sentence }}{% else %}{% translate "Je kijkt mee met je hoofdapparaat." %}{% endif %}</span>
     {% if viewer_bar.kind == "newer" %}{% if not ios %}<span class="spacer"></span><a href="{% url 'business:updates' %}">{% translate "Bijwerken" %} →</a>{% endif %}{% elif viewer_bar.relink %}<span class="spacer"></span><a href="{{ viewer_bar.relink }}">{% translate "Opnieuw koppelen" %} →</a>{% endif %}{% endif %}
-</div>
+</div>{% endif %}

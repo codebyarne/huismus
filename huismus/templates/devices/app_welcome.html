@@ -4,19 +4,19 @@
 {% block title %}{% translate "Welkom bij Huismus" %}{% endblock %}
 
 {% block content %}
-{% comment %}The first start of the app for iPhone and iPad (design K00 in the app, docs/design/ronde-74-ios/; product-owner agent 2026-12-06). The app is always a viewer: only linking. Step 6e puts "Nog niet" as a second way below the line; "Koppelen" stays on top.{% endcomment %}
+{% comment %}The first start of the app for iPhone and iPad (design K00 in the app, docs/design/ronde-74-ios/; product-owner agent 2026-12-06). The app is always a viewer. Below the line, step 6e's second way (design T01, docs/design/ronde-74-telefoon/): "Hier beginnen" opens the welcome questions in the app (T02); "Koppelen" stays on top.{% endcomment %}
 <section class="card" id="koppelen-app" style="margin-bottom:var(--s-5)">
     <div class="empty" style="padding-bottom:var(--s-8)">
         <div class="empty-art"><svg class="mark" width="72" height="72" aria-hidden="true"><use href="#mus-vogel"></use></svg></div>
         <h1 style="font-size:var(--fs-2xl)">{% translate "Welkom bij Huismus" %}</h1>
-        <p>{% translate "Deze app kijkt mee met je administratie op je hoofdapparaat: Huismus op je computer of in Docker." %} {% translate "Onderweg zie je alles, en voeg je uitgaven, uren, klanten, offertes en facturen toe." %}</p>
+        <p>{% translate "Heb je Huismus al op je computer of in Docker? Koppel deze app er dan mee." %} {% translate "Onderweg zie je alles, en voeg je uitgaven, uren, klanten, offertes en facturen toe." %}</p>
         <div class="row" style="justify-content:center;gap:var(--s-3);flex-wrap:wrap">
             <a class="btn btn-primary btn-lg" style="flex:0 1 320px;justify-content:center" href="{% url 'devices:pair' %}"><svg class="i" aria-hidden="true"><use href="#devices"></use></svg>{% translate "Koppelen met je hoofdapparaat" %}</a>
         </div>
-        <div style="justify-self:stretch;margin-top:var(--s-6);padding-top:var(--s-5);border-top:1px solid var(--border)">
-            <p class="small muted" style="margin:0 auto var(--s-3)">{% translate "Nog geen Huismus op een computer? Zet hem daar eerst op." %} {% translate "Daarna koppel je deze app op je computer, bij Instellingen › Apparaten." %}</p>
-            <a class="small" href="{{ site_help_url }}" target="_blank" rel="noopener">{% translate "Zo begin je" %} →</a>
-        </div>
+        {% if ios %}<div style="justify-self:stretch;margin-top:var(--s-6);padding-top:var(--s-5);border-top:1px solid var(--border)">
+            <p class="small muted" style="margin:0 auto var(--s-3)">{% translate "Nog geen Huismus op een computer? Begin dan hier. Je computer koppel je later." %}</p>
+            <a class="btn btn-secondary" href="{% url 'devices:begin' %}">{% translate "Hier beginnen" %}</a>
+        </div>{% endif %}
     </div>
 </section>
 {% endblock %}
