@@ -173,6 +173,14 @@ def test_t09_settings_before_linking(begun):
     assert "Dit apparaat ontkoppelen" not in page
 
 
+@pytest.mark.parametrize("name", ["devices:unlink_self", "devices:relink"])
+def test_nothing_to_unlink_or_empty_on_a_phone_that_began(begun, name):
+    contact = Contact.objects.create(company_name="Bakkerij Zoet")
+
+    assert begun.post(reverse(name)).url == reverse("home")
+    assert identity.has_begun() and Contact.objects.filter(pk=contact.pk).exists()
+
+
 def test_linking_is_open_with_what_it_added(begun):
     Contact.objects.create(company_name="Bakkerij Zoet")
 
