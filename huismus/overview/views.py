@@ -170,7 +170,7 @@ def _backup_context(now) -> dict:
 @login_required
 @require_POST
 def sample_data_fill(request):
-    """ "Probeer met nepdata" on the welcome card (huismus/core/sample_data.py)."""
+    """ "Probeer met nepdata" on the welcome card (huismus/overview/sample_data.py)."""
     try:
         sample_data.fill()
     except sample_data.NotEmpty:

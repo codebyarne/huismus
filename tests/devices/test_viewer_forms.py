@@ -62,9 +62,9 @@ def _route(address: str, page: str) -> str | None:
 
 
 def test_no_page_of_a_viewer_has_a_form_its_server_refuses(client, data_dir):
-    from huismus.core.demo_history import create_history
-    from huismus.core.demo_messy import add_mess
-    from huismus.core.demo_receipts import add_receipts
+    from huismus.demo.history import create_history
+    from huismus.demo.messy import add_mess
+    from huismus.demo.receipts import add_receipts
     from tests.e2e.test_every_page import _pages
 
     # As the history fixture of the browser tests (tests/e2e/conftest.py).
