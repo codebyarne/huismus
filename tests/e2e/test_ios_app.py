@@ -96,9 +96,9 @@ def test_beginning_in_the_app_without_a_main_device(app, ios, width):
         page.goto(page.base + "/")
         page.get_by_role("link", name="Hier beginnen").click()
         expect(page.get_by_role("heading", name="Eerst een paar vragen")).to_be_visible()
-        # Empty, the browser holds it back as on every form (the server's
-        # "Vul dit in." is in tests/devices/test_begun_views.py).
-        expect(page.get_by_label("Naam van je bedrijf")).to_have_attribute("required", "")
+        page.get_by_label("Naam van je bedrijf").fill("")
+        page.get_by_role("button", name="Beginnen").click()
+        expect(page.get_by_text("Vul dit in.")).to_be_visible()
         page.get_by_label("Naam van je bedrijf").fill("Studio Mus")
         page.get_by_text("Nee, ik gebruik de KOR").click()
         page.get_by_role("button", name="Beginnen").click()

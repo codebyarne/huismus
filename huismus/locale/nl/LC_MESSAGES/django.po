@@ -11635,3 +11635,6 @@ msgid ""
 "Kom je van Moneybird, een ander pakket of Excel? Neem dan in één keer al je "
 "klanten, facturen en offertes mee."
 msgstr ""
+
+msgid "Leg een uitgave vast met het bonnetje erbij."
+msgstr ""

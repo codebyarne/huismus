@@ -8,7 +8,7 @@
 {% comment %}Apparaat toevoegen, step 1 of 3 (design H03, H03b).{% endcomment %}
 <div class="page-head">
     <div class="titles">
-        <a class="back" href="{% url 'devices:index' %}"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{% translate "Apparaten" %}</a>
+        {% if no_folder %}<a class="back" href="{% url 'home' %}"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{% translate "Welkom" %}</a>{% else %}<a class="back" href="{% url 'devices:index' %}"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{% translate "Apparaten" %}</a>{% endif %}
         <h1>{% translate "Apparaat toevoegen" %}</h1>
         {% if no_folder %}<p class="lede">{% translate "Deze computer wordt je hoofdapparaat. Kies waar de kopie komt. Daarna vul je de koppelcode in de app in." %}</p>{% else %}<p class="lede">{% translate "Stap 1 van 3 · Waar komt de kopie?" %}</p>{% endif %}
     </div>
@@ -18,7 +18,7 @@
     <div class="card-pad">
         <p class="muted">{% translate "Huismus zet de kopie versleuteld neer. Je andere apparaat haalt hem daar op." %}</p>
         {% translate "Waar komt de kopie?" as legend %}{% include "devices/_place_choice.html" with legend=legend %}
-        <div class="row"><a class="btn btn-ghost" href="{% url 'devices:index' %}">{% translate "Annuleren" %}</a><span class="spacer"></span><button type="submit" class="btn btn-primary"><span class="spinner" aria-hidden="true"></span>{% translate "Volgende" %}</button></div>
+        <div class="row"><a class="btn btn-ghost" href="{% if no_folder %}{% url 'home' %}{% else %}{% url 'devices:index' %}{% endif %}">{% translate "Annuleren" %}</a><span class="spacer"></span><button type="submit" class="btn btn-primary"><span class="spinner" aria-hidden="true"></span>{% translate "Volgende" %}</button></div>
     </div>
 </form>
 {% endblock %}

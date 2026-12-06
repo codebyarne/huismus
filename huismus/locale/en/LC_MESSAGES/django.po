@@ -14089,3 +14089,6 @@ msgid ""
 "Kom je van Moneybird, een ander pakket of Excel? Neem dan in één keer al je "
 "klanten, facturen en offertes mee."
 msgstr "Coming from Moneybird, another package or Excel? Then bring all your customers, invoices and quotes along at once."
+
+msgid "Leg een uitgave vast met het bonnetje erbij."
+msgstr "Record an expense with its receipt."
