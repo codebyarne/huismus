@@ -807,6 +807,69 @@ hoofdapparaat, de pdf terug op de meekijker.
   als mijlpaal in `SPEC.md` (met de pdf-weg, mailen als opdracht en `HUISMUS_MAKES_FILES`),
   en de hulp (`docs/hulp/apparaten.*.md`) over de pdf van je hoofdapparaat en stand 7.
 
+### Stap 6c: de app (plan, 2026-12-06)
+
+Design: ja — `docs/design/ronde-74-ios/` (K00, K01, K07 en K10 in de app; besluit stap 6,
+punt D).
+
+**Wat de gebruiker merkt.** Op iPhone en iPad een app Huismus. Bij openen "Huismus
+start…", daarna K00: alleen koppelen. K01 tot K04 zoals op elke meekijker, maar alleen
+Dropbox en WebDAV. Daarna de meekijker van stap 4, 5 en 6b. Een link naar buiten
+(`target="_blank"`: Dropbox, bronnen, de site) opent in Safari. Downloaden (Excel,
+"Bewaren als bestand" van K08b, een pdf uit de kopie) opent het deelvenster van iOS. K07
+zegt "Werk de app bij in de App Store"; K10 heeft geen Updates en geen Wachtwoord, wel de
+versie. Op Docker, de Mac- en de Windows-app verandert niets, behalve "App op iPhone of
+iPad" bij "Draait op" in het feedbackformulier (ook op de site).
+
+**Hoe.**
+
+1. **Eén instelling, `HUISMUS_IOS`** (zoals `HUISMUS_DESKTOP`): alleen de app zet hem.
+   Hij zet ook `HUISMUS_OWN_AGE` en `HUISMUS_MAKES_FILES=false`, en het venster-token
+   van de desktop. Met hem: K00 zonder de keuzes voor een hoofdapparaat, K01 zonder Map,
+   K07 met de App Store, K10 zonder Updates en Wachtwoord, geen updatecheck, en de
+   adressen van Updates, Wachtwoord, nieuwe administratie, importeren en back-up
+   terugzetten geven 404. Een context-variabele `ios` voor de templates.
+2. **Downloaden:** op iOS houdt een middleware een antwoord met `Content-Disposition:
+   attachment` tegen: hij zet het bestand in een tijdelijke map van de app, vraagt de app
+   het deelvenster te tonen, en geeft `204` terug, zodat de pagina blijft staan. Op Linux
+   te testen met een nep-deelvenster.
+3. **Het project in `ios/`:** `pyproject.toml` voor Briefcase (bundle-id `nl.mijnhuismus.huismus`,
+   app-icoon van de desktop-app), `ios/huismus_ios/app.py`: een Toga-app met één WebView,
+   Django op `127.0.0.1` op een vrije poort (de server van `desktop/server.py`), het
+   token per start, en de map van de app (`Application Support/Huismus`) met
+   `NSURLIsExcludedFromBackupKey`. De `WKUIDelegate` opent `target="_blank"` in Safari.
+   `ios/maak.py` schrijft de afhankelijkheden uit `uv.lock` (zonder WeasyPrint, lxml,
+   pyrage, pillow-heif, gunicorn; met `cryptography`) en kopieert `huismus/` erin.
+4. **Lazy imports:** WeasyPrint, lxml en pillow-heif pas bij gebruik (`reports/views.py`,
+   `expenses/einvoice_expense.py`, `documents/ubl.py`, `core/xaf.py`,
+   `expenses/receipts.py`), zodat Huismus zonder die pakketten start.
+5. **Controle op Linux** (pytest): Huismus start met de instellingen van de app in een
+   apart proces waarin WeasyPrint, lxml, pyrage, pillow-heif en gunicorn niet te laden
+   zijn; K00, K01, K07, K10 en een download op die instellingen.
+6. **`ios.yml`** op een Mac van GitHub, op PR's die `ios/`, `huismus/core/age.py` of
+   `huismus/devices/` raken en op `main`: de app bouwen, de tests in de app draaien in
+   de simulator van iPhone en iPad (Django start; koppelen met een WebDAV-server in de
+   runner; een kopie van Huismus op Linux ontsleutelen; een uitgave toevoegen en het
+   item versleutelen; de datamap buiten de back-up), en schermafbeeldingen van K00.
+7. **`SPEC.md`:** stap 6 als mijlpaal M46.
+
+**Tijdlijn** (loopt zonder klik): "Huismus start…", dan K00 of de stand van de kopie,
+zoals op elke meekijker (stap 6, "Tijdlijn"). Op de achtergrond niets.
+
+**Elk platform.** iPhone en iPad: alles hierboven. Docker, Mac- en Windows-app: alleen
+de keuze "App op iPhone of iPad" in de feedback. Android niet.
+
+**Profiel.** Geen onderdeel, geen as; feedback alleen "App op iPhone of iPad".
+
+**Open vragen voor de PO-agent.**
+
+1. "Zo begin je →" op K00 gaat naar de hulp over Apparaten op de site
+   (`mijnhuismus.nl`), in Safari. Goed?
+2. De regel met de versie op K10 (in de plaats van Updates). Goed?
+3. Downloaden via het deelvenster met `204` terug (de pagina blijft staan). Goed?
+4. De bundle-id `nl.mijnhuismus.huismus` en de naam "Huismus" in de App Store-lijst komen in
+   6d; nu alleen in de simulator. Goed?
+
 ## 6e: beginnen op je telefoon (eigenaar, 2026-12-03)
 
 Besluit van de eigenaar (`huismus-intern/besluiten.md`, 2026-12-03): eerst #74 af, en de app
