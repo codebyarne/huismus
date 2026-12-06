@@ -92,11 +92,11 @@ jobs:
           set -o pipefail
           for kind in iPhone iPad; do
             udid=$(xcrun simctl list devices available -j | python3 ../ios/simulator.py "$kind")
-            echo "== $kind: $udid" | tee -a tests.log
-            briefcase run iOS --test --no-input -d "$udid" 2>&1 | tee -a tests.log
-            grep -q ">>>>>>>>>> EXIT 0 <<<<<<<<<<" tests.log || { echo "::error::tests op $kind niet groen"; exit 1; }
-            # The next device writes its own EXIT line.
-            mv tests.log "tests-$kind.log"
+            echo "== $kind: $udid"
+            # Briefcase reads pytest's result from the app's log and exits
+            # non-zero when a test failed ("Test suite failed!").
+            briefcase run iOS --test --no-input -d "$udid" 2>&1 | tee "tests-$kind.log"
+            grep -q "Test suite passed!" "tests-$kind.log" || { echo "::error::tests op $kind niet groen"; exit 1; }
           done
 
       - name: The first start, as a screenshot
