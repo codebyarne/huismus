@@ -15,6 +15,7 @@ waits for the phone's answers (T08) and opens the welcome questions with
 them filled in."""
 
 from datetime import timedelta
+from typing import cast
 
 from django import forms
 from django.conf import settings as django_settings
@@ -52,6 +53,10 @@ def vat_choice(settings: Settings) -> str:
     return VAT_LATER if outbox.answered_later() else VAT_YES
 
 
+# The VAT question of Je werk, with its answers and their translations.
+WORK_VAT = cast(forms.ChoiceField, WorkForm.base_fields["vat"])
+
+
 class BeginForm(forms.Form):
     """The welcome questions on the phone (T02): the name, the question
     about VAT of Je werk, and what you keep. Saved in the phone's own
@@ -59,8 +64,8 @@ class BeginForm(forms.Form):
 
     business_name = forms.CharField(label=_("Naam van je bedrijf"), max_length=200)
     vat = forms.ChoiceField(
-        label=WorkForm.base_fields["vat"].label,
-        choices=WorkForm.base_fields["vat"].choices,
+        label=WORK_VAT.label,
+        choices=WORK_VAT.choices,
         widget=forms.RadioSelect,
     )
     shows = forms.MultipleChoiceField(
@@ -162,7 +167,7 @@ def begun_settings(request):
     from huismus.core import updates
 
     settings = Settings.load()
-    vat = dict(BeginForm.base_fields["vat"].choices)[vat_choice(settings)]
+    vat = dict(WORK_VAT.choices)[vat_choice(settings)]
     shows = [str(label) for name, label in SHOWS if getattr(settings, name)]
     return render(
         request,
