@@ -19,16 +19,17 @@ from django.utils.translation import gettext_lazy as _
 
 from huismus.business.forms import CHARGES_VAT, DEFAULT_KOR_TEXT, NO_VAT_OTHER, USES_KOR
 from huismus.business.models import Settings
+from huismus.core.text import Text
 
 
 @dataclass(frozen=True)
 class Step:
     slug: str
-    title: str
-    intro: str
+    title: Text
+    intro: Text
     fields: tuple[str, ...]
     # The name in the step bar, where the title doesn't fit.
-    short: str = ""
+    short: Text = ""
 
     @property
     def label(self):

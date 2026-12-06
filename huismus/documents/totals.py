@@ -16,7 +16,7 @@ half-up to the cent. The subtotal is total − tax. So the total is exactly
 what the user typed, and each group's revenue + VAT is that group.
 """
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Protocol
@@ -35,11 +35,17 @@ class LineInput:
 
 class TotalsLine(Protocol):
     """What compute_totals() reads of a line: a DocumentLine, or a
-    LineInput for a line that isn't saved yet."""
+    LineInput for a line that isn't saved yet. Read-only, so a frozen
+    LineInput fits too."""
 
-    quantity: Decimal | None  # None: a fixed price, counted once
-    unit_price_cents: int
-    tax_rate_bp: int
+    @property
+    def quantity(self) -> Decimal | None: ...  # None: a fixed price, counted once
+
+    @property
+    def unit_price_cents(self) -> int: ...
+
+    @property
+    def tax_rate_bp(self) -> int: ...
 
 
 @dataclass(frozen=True)
@@ -154,7 +160,7 @@ def net_line_totals_cents(lines, *, prices_include_vat: bool = False) -> list[in
     return nets
 
 
-def tax_rows(document, lines) -> list[tuple[int | None, int]]:
+def tax_rows(document, lines) -> Sequence[tuple[int | None, int]]:
     """The VAT rows under the subtotal on screen and on the PDF: one per
     rate, from compute_totals(). An imported document keeps Moneybird's
     own totals, which can differ from that (a discount, a rounding cent;

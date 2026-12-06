@@ -11,6 +11,7 @@ from django.utils.translation import gettext_lazy as _
 
 from huismus.core.models import TimestampedModel
 from huismus.core.templatetags.money import euros
+from huismus.core.text import Text
 from huismus.core.validators import validate_payment_link
 
 # Credit notes share the invoice sequence/format (see huismus-intern/STATUS.md M3 plan):
@@ -288,7 +289,7 @@ class Document(TimestampedModel):
     def _paid_and_credited_cents(self) -> tuple[int, int]:
         """(paid, credited) as with_payment_totals() computes them: from this
         instance if it was loaded through it, otherwise in one query."""
-        if hasattr(self, "paid_cents"):
+        if hasattr(self, "paid_cents") and hasattr(self, "credited_cents"):
             return self.paid_cents, self.credited_cents
         loaded = Document.objects.with_payment_totals().get(pk=self.pk)
         return loaded.paid_cents, loaded.credited_cents
@@ -345,7 +346,7 @@ class Document(TimestampedModel):
         past = self.expiry_date is not None and self.expiry_date < timezone.localdate()
         return Status.EXPIRED if self.status == Status.SENT and past else self.status
 
-    def get_shown_status_display(self) -> str:
+    def get_shown_status_display(self) -> Text:
         return dict(STATUS_CHOICES)[self.shown_status]
 
     @property
@@ -364,6 +365,8 @@ class Document(TimestampedModel):
         ("12 dagen te laat"), or None when it isn't one: no reminder (#114)
         for anything else."""
         if self.kind != Kind.INVOICE or self.status != Status.ISSUED or not self.is_overdue:
+            return None
+        if self.due_date is None:  # is_overdue already says there is one
             return None
         return (timezone.localdate() - self.due_date).days
 

@@ -24,6 +24,8 @@ from django.urls import reverse
 from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
 
+from huismus.core.text import Text
+
 HELP_DIR = settings.BASE_DIR / "docs" / "hulp"
 LANGUAGES = ("nl", "en")
 # "Feedback geven" also shows the card Hoe gebruik je Huismus? (overview.feedback_views).
@@ -38,7 +40,7 @@ class Group:
     """A heading on /hulp/ with its topics, in the app and on the site
     (issue #130; huismus-intern/besluiten.md, 2026-11-07)."""
 
-    title: str
+    title: Text
     topics: tuple[str, ...]
 
 

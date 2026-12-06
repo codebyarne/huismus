@@ -12,6 +12,7 @@ from typing import Literal
 from django.utils.translation import gettext as _
 
 from huismus.core.templatetags.money import money
+from huismus.core.text import Text
 from huismus.documents.listing import contact_name
 from huismus.documents.models import Document
 
@@ -32,7 +33,7 @@ class WithContent:
 @dataclass(frozen=True)
 class Tool:
     name: str
-    title: str
+    title: Text
     # Decides what the assistant's app asks first (see the module docstring).
     kind: Literal["read", "draft", "add", "change", "confirm"]
     description: str

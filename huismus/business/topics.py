@@ -18,6 +18,7 @@ from huismus.core.appearance import language_name
 from huismus.core.models import THEME_CHOICES
 from huismus.core.templatetags.backups import moment
 from huismus.core.templatetags.money import money
+from huismus.core.text import Text
 from huismus.documents.numbering import next_numbers_if_issued_today
 from huismus.expenses import ai_service, inbox, reading
 from huismus.overview import profile as profile_axes
@@ -30,8 +31,8 @@ from .models import Settings
 @dataclass(frozen=True)
 class Topic:
     slug: str
-    title: str
-    intro: str
+    title: Text
+    intro: Text
     fields: tuple[str, ...]
 
 

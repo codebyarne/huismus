@@ -15,21 +15,23 @@ from dataclasses import dataclass
 
 from django.utils.translation import gettext_lazy as _
 
+from huismus.core.text import Text
+
 
 @dataclass(frozen=True)
 class Feature:
-    name: str
-    text: str = ""
+    name: Text
+    text: Text = ""
     # The help topic that explains it (docs/hulp/<slug>.*.md).
-    help: str = ""
+    help: Text = ""
 
 
 @dataclass(frozen=True)
 class Group:
-    name: str
+    name: Text
     # The anchor on Functies (#factureren).
     slug: str
-    intro: str
+    intro: Text
     items: tuple[Feature, ...]
 
 
