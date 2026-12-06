@@ -164,9 +164,9 @@ def test_without_files_no_page_links_to_what_it_cant_make(client, data_dir, sett
     2026-12-03, B): what needs WeasyPrint or lxml is no link, no form and no
     button, on every page of test_every_page; a PDF link opens a PDF from
     the copy; no page fails."""
-    from huismus.core.demo_history import create_history
-    from huismus.core.demo_messy import add_mess
-    from huismus.core.demo_receipts import add_receipts
+    from huismus.demo.history import create_history
+    from huismus.demo.messy import add_mess
+    from huismus.demo.receipts import add_receipts
     from tests.e2e.test_every_page import _pages
 
     create_history()
