@@ -88,3 +88,36 @@ def test_the_tests_inside_the_app_pass_on_linux(tmp_path):
         env={**env, "HUISMUS_APP_FIXTURES": str(tmp_path / "fixtures")},
     )
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_the_app_takes_the_versions_of_uv_lock_without_what_ios_lacks():
+    """ios/maak.py: pinned from the lock, what has no iOS version left out
+    with what only it needs, a marker read as on iOS."""
+    sys.path.insert(0, str(ROOT / "ios"))
+    try:
+        import maak
+    finally:
+        sys.path.remove(str(ROOT / "ios"))
+    lock = {
+        "package": [
+            {
+                "name": "huismus",
+                "dependencies": [{"name": "django"}, {"name": "weasyprint"}],
+                "dev-dependencies": {"ios": [{"name": "cryptography"}]},
+            },
+            {
+                "name": "django",
+                "version": "5.2.17",
+                "dependencies": [
+                    {"name": "sqlparse"},
+                    {"name": "tzdata", "marker": "sys_platform == 'win32'"},
+                ],
+            },
+            {"name": "weasyprint", "version": "68.0", "dependencies": [{"name": "pydyf"}]},
+            {"name": "cryptography", "version": "51.0.0"},
+            {"name": "sqlparse", "version": "0.6.0"},
+            {"name": "tzdata", "version": "2026.1"},
+            {"name": "pydyf", "version": "0.11.0"},
+        ]
+    }
+    assert maak.requirements(lock) == ["cryptography==51.0.0", "django==5.2.17", "sqlparse==0.6.0"]

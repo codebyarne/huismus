@@ -28,6 +28,9 @@ ROOT = HERE.parent
 SRC = HERE / "src"
 
 NOT_IN_THE_APP = {"weasyprint", "lxml", "pyrage", "pillow-heif", "gunicorn"}
+# The Python inside the app: the one Briefcase runs on (setup-python in
+# .github/workflows/ios.yml). Change both together.
+PYTHON = "3.13"
 # How a requirement's marker reads on iOS.
 IOS = {
     "sys_platform": "ios",
@@ -35,8 +38,8 @@ IOS = {
     "os_name": "posix",
     "platform_python_implementation": "CPython",
     "implementation_name": "cpython",
-    "python_version": "3.13",
-    "python_full_version": "3.13.0",
+    "python_version": PYTHON,
+    "python_full_version": f"{PYTHON}.0",
     "platform_machine": "arm64",
     "extra": "",
 }
@@ -47,6 +50,9 @@ ICON_SIZES = (20, 29, 40, 58, 60, 76, 80, 87, 120, 152, 167, 180, 1024)
 
 
 def requirements(lock: dict) -> list[str]:
+    """Pinned, from the project's dependencies and the group `ios` down:
+    a dependency without a marker always, one with a marker when it holds
+    on iOS."""
     from packaging.markers import Marker
 
     packages = {package["name"]: package for package in lock["package"]}

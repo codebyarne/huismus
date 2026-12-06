@@ -35,12 +35,35 @@ def configure(data: Path) -> None:
     os.environ["HUISMUS_WINDOW_TOKEN"] = secrets.token_urlsafe(32)
 
 
-def start_url(url: str) -> str:
-    """Where the window goes first: trades the token for a cookie
-    (huismus/core/desktop.py)."""
+def start_url(url: str, page: str = "") -> str:
+    """Where the window goes first: trades the token for a cookie, then to
+    `page` (a page of Huismus only) or the overview (huismus/core/desktop.py,
+    WindowTokenMiddleware)."""
+    from urllib.parse import urlencode
+
     from huismus.core.desktop import START_PATH
 
-    return f"{url}{START_PATH}?token={os.environ['HUISMUS_WINDOW_TOKEN']}"
+    query = {"token": os.environ["HUISMUS_WINDOW_TOKEN"]}
+    if page:
+        query["next"] = page
+    return f"{url}{START_PATH}?{urlencode(query)}"
+
+
+def server_answers(url: str) -> bool:
+    """Whether the server still runs after the app was in the background.
+    Any answer counts: without the window's cookie it is 403
+    (huismus/core/desktop.py), which still means it runs. No answer at all:
+    iOS stopped it."""
+    import urllib.error
+    import urllib.request
+
+    try:
+        urllib.request.urlopen(f"{url}/favicon.ico", timeout=2).close()
+    except urllib.error.HTTPError:
+        return True
+    except OSError:
+        return False
+    return True
 
 
 def check() -> int:
@@ -80,7 +103,8 @@ def exclude_from_backup(folder: Path) -> None:
     computer): restoring an old one would set the series B back and give a
     number out twice (hard rule 3; product-owner agent 2026-12-03, C). It is
     on the main device and in your cloud already. The data protection of
-    iOS (encrypted while the device is locked) stays the default. iOS only."""
+    iOS stays its default (encrypted until the device is first unlocked
+    after it starts); not lower. iOS only."""
     from rubicon.objc import ObjCClass
 
     url = ObjCClass("NSURL").fileURLWithPath(str(folder), isDirectory=True)

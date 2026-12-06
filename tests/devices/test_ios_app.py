@@ -11,6 +11,7 @@ from django.utils import translation
 
 from huismus.core import updates
 from huismus.devices import state as device_state
+from huismus.devices import viewer_routes
 from huismus.overview import feedback
 from tests.business.test_views import _login
 from tests.devices.test_onderweg import key, on_viewer  # noqa: F401 (fixtures)
@@ -72,20 +73,16 @@ def test_k01_refuses_a_folder_all_the_same(first_start, tmp_path):
     assert "Kies waar de kopie staat." in response.content.decode()
 
 
-@pytest.mark.parametrize(
-    "name",
-    [
-        "business:updates",
-        "business:updates_check",
-        "business:password",
-        "business:backups_restore",
-        "onboarding_start",
-        "imports:upload",
-        "sample_data_fill",
-    ],
-)
+@pytest.mark.parametrize("name", sorted(viewer_routes.NOT_IN_THE_APP))
 def test_what_the_app_has_not_is_404(first_start, name):
-    assert first_start.get(reverse(name)).status_code == 404
+    from django.urls import NoReverseMatch
+
+    try:
+        address = reverse(name)
+    except NoReverseMatch:
+        address = reverse(name, args=["bedrijf"])  # onboarding: one of its steps
+    assert first_start.get(address).status_code == 404
+    assert first_start.post(address).status_code == 404
 
 
 def test_without_ios_these_stay(client, data_dir, settings):
@@ -207,3 +204,22 @@ def test_kept_as_a_file_only_once_the_share_sheet_saved_it(
     assert "Bewaren als bestand" in client.get(reverse("devices:unlinked")).content.decode()
     saved()
     assert outbox.may_empty()
+
+
+def test_forget_leaves_a_file_outside_the_downloads(share_sheet, tmp_path):
+    from huismus.core import ios_downloads
+
+    log = tmp_path / "Logs" / "huismus.log"
+    log.parent.mkdir()
+    log.write_text("x")
+    ios_downloads.forget(log)
+    assert log.exists()
+
+
+@pytest.mark.parametrize(
+    "given", ['attachment; filename=".."', "attachment", 'attachment; filename="a/../b.csv"']
+)
+def test_a_strange_name_never_leaves_the_folder(given):
+    from huismus.core import ios_downloads
+
+    assert ios_downloads.file_name(given) in ("huismus", "b.csv")

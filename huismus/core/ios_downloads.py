@@ -56,16 +56,20 @@ def clean() -> None:
 
 
 def forget(path: Path) -> None:
-    """When the share sheet closes, saved or not."""
-    shutil.rmtree(path.parent, ignore_errors=True)
+    """When the share sheet closes, saved or not. Only a file of a download
+    (folder()/<random>/<name>); another one, as the log the app shares, stays."""
+    if path.parent.parent == folder():
+        shutil.rmtree(path.parent, ignore_errors=True)
 
 
 def file_name(disposition: str) -> str:
-    """The name from Content-Disposition, without any folder in it."""
+    """The name from Content-Disposition, without any folder in it. The
+    standard library reads that header with its mail classes (as
+    filename*= for a name with accents)."""
     message = Message()
     message["content-disposition"] = disposition
-    name = message.get_filename() or "huismus"
-    return Path(name.replace("\\", "/")).name or "huismus"
+    name = Path((message.get_filename() or "").replace("\\", "/")).name
+    return name if name not in ("", ".", "..") else "huismus"
 
 
 class ShareDownloadMiddleware:
@@ -82,18 +86,22 @@ class ShareDownloadMiddleware:
         if _share is None:
             raise RuntimeError("Geen deelvenster in deze app")
         target = folder() / secrets.token_hex(8) / file_name(disposition)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        with target.open("wb") as out:
-            if response.streaming:
-                for chunk in response.streaming_content:
-                    out.write(chunk)
-            else:
-                out.write(response.content)
-        # Not response.close(): that ends the request (request_finished) and
-        # closes the database before the 204 goes out. A FileResponse's file:
-        stream = getattr(response, "file_to_stream", None)
-        if stream is not None:
-            stream.close()
-        after_saved = getattr(response, "after_saved", None)
-        _share(target, after_saved)
+        _save(response, target)
+        _share(target, getattr(response, "after_saved", None))
         return HttpResponse(status=204)
+
+
+def _save(response, target: Path) -> None:
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with target.open("wb") as out:
+        if response.streaming:
+            for chunk in response.streaming_content:
+                out.write(chunk)
+        else:
+            out.write(response.content)
+    # Not response.close(): that ends the request (request_finished) and
+    # closes the database before the 204 goes out. Only a FileResponse holds
+    # a file open.
+    stream = getattr(response, "file_to_stream", None)
+    if stream is not None:
+        stream.close()

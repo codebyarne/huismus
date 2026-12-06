@@ -4,11 +4,18 @@
 `xcrun simctl list devices available -j` on stdin (.github/workflows/ios.yml)."""
 
 import json
+import re
 import sys
+
+
+def version(runtime: str) -> tuple[int, ...]:
+    """com.apple.CoreSimulator.SimRuntime.iOS-26-0 → (26, 0)."""
+    return tuple(int(n) for n in re.findall(r"\d+", runtime.rsplit("iOS", 1)[-1]))
+
 
 kind = sys.argv[1]
 runtimes = json.load(sys.stdin)["devices"]
-for runtime, devices in sorted(runtimes.items(), reverse=True):
+for runtime, devices in sorted(runtimes.items(), key=lambda item: version(item[0]), reverse=True):
     if "iOS" not in runtime:
         continue
     for device in devices:
