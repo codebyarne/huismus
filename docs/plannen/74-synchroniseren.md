@@ -812,8 +812,9 @@ hoofdapparaat, de pdf terug op de meekijker.
 Besluit van de eigenaar (`huismus-intern/besluiten.md`, 2026-12-03): eerst #74 af, en de app
 wordt de eerste kennismaking. Je downloadt de app en begint meteen; je computer voeg je later
 toe als hoofdapparaat. Dit vervangt uit het besluit over stap 6 dat K00 in de app alleen
-koppelen toont. Volgorde: 6b, 6c, **6e**, dan 6d (de App Store pas als je op je telefoon
-kunt beginnen; TestFlight alleen voor de eigenaar mag eerder).
+koppelen toont. Volgorde: 6b, 6c, **6e**, 6f (pdf en mailen op de iPhone zelf, 2026-12-06),
+dan 6d (de App Store pas als je op je telefoon kunt beginnen; TestFlight alleen voor de
+eigenaar mag eerder).
 
 ### Wat de gebruiker merkt
 
@@ -856,3 +857,49 @@ nummer uit voordat hij gekoppeld is (harde regel 3 blijft zoals hij is).
 Design: ja — K00 met "Nog niet", de welkomstvragen op de telefoon, een concept zonder
 hoofdapparaat, "Zet Huismus op je computer", en de eerste start op de computer met "Ik ben
 op mijn telefoon begonnen". Daarna de flow naar de eigenaar.
+
+## 6f: pdf en mailen op de iPhone zelf (eigenaar, 2026-12-06)
+
+Besluit van de eigenaar (`huismus-intern/besluiten.md`, 2026-12-06): de app voor iPhone en
+iPad maakt zelf de pdf en mailt zelf, zodat je onderweg een factuur meteen verstuurt, ook als
+je computer thuis uit staat. 6b (het hoofdapparaat maakt de pdf en mailt) blijft het
+terugvalpad tot 6f er is. Volgorde: 6b, 6c, 6e, **6f**, dan 6d (de App Store).
+
+### Eerst een proef
+
+Op een eigen branch, niet naar `main`, op een Mac van GitHub in de simulator, zoals de
+proef van stap 2. Vergelijk steeds met de pdf van thuis (WeasyPrint op Linux) voor dezelfde
+nepfactuur: één regel, veertig regels (twee pagina's), met logo, met KOR-tekst, in het
+Nederlands en Engels.
+
+1. **WeasyPrint op iOS (eerst).** WeasyPrint mist op iOS alleen Pango en wat daaronder ligt
+   (HarfBuzz, FreeType, fontconfig, glib). Bouw die voor iOS met de werkwijze van BeeWare
+   (mobile-forge) en kijk of WeasyPrint dan dezelfde pdf maakt. Lukt dat, dan is er één
+   pdf-maker op elk platform en is er geen verschil tussen telefoon en thuis.
+2. **De afdrukfunctie van iOS (terugval).** Lukt 1 niet, dan maakt WebKit de pdf van
+   dezelfde factuurpagina (de html die WeasyPrint nu leest). Meet het verschil: letters,
+   regelafstand, waar een pagina breekt, het logo. Een pdf van de telefoon houdt voorgoed
+   zijn eigen opmaak (harde regel 2), dus het verschil moet klein zijn.
+3. **Niet:** een tweede pdf-maker in Python met een eigen opmaak. Dan lopen twee opmaken
+   uit elkaar.
+
+Uitkomst van de proef: welke weg, hoe groot de app wordt, en hoe de pdf's van telefoon en
+thuis naast elkaar eruitzien (schermafbeeldingen voor de eigenaar). Pas daarna een plan.
+
+### Open voor het plan na de proef
+
+- **Mailen:** het mailwachtwoord moet dan op de telefoon. Nu staat het alleen op het
+  hoofdapparaat en gaat het niet mee in de kopie. Hoe het erop komt (zelf invullen op de
+  telefoon, of versleuteld mee bij het koppelen) is een vraag voor `review-veiligheid` en
+  de PO-agent.
+- **E-factuur (UBL):** zonder lxml, met `xml.etree` uit de standaardbibliotheek, of het
+  hoofdapparaat blijft hem maken.
+- **6b:** wat er van het terugvalpad blijft (bijvoorbeeld voor een oud toestel).
+
+### Elk platform
+
+- **iPhone en iPad:** pdf en mailen in de app zelf.
+- **Docker, Mac-app, Windows-app:** niets verandert, tenzij de proef kiest voor weg 1 met
+  een andere versie van WeasyPrint of Pango; dan overal dezelfde.
+
+Design: nee voor de proef — geen UI. Het plan na de proef zegt het opnieuw.
