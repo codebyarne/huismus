@@ -49,6 +49,8 @@ logger = logging.getLogger("huismus.devices")
 
 # Why a document of the road can't be issued on the viewer (design O06).
 CUSTOMER_OF_THE_ROAD, NO_CUSTOMER_NUMBER = "customer_of_the_road", "no_customer_number"
+# A phone that began has no main device, so no series yet (step 6e).
+NO_MAIN_DEVICE = "no_main_device"
 # Why an item waits on the main device (devices.intake.reason_sentence).
 NUMBER_TAKEN, AMOUNTS, DOCUMENT_WAITING = "number_taken", "amounts", "document_waiting"
 BROKEN = "broken"
@@ -99,6 +101,9 @@ def why_not(document, contact=None) -> str | None:
     """Why this draft can't be issued here, or None. With {customer} in the
     number format the customer needs his number, which only the main
     device gives (design O06; product-owner agent 2026-12-03, 6)."""
+    if identity.has_begun():
+        # A phone without a main device has no series yet (step 6e).
+        return NO_MAIN_DEVICE
     settings = Settings.load()
     template = (
         settings.quote_number_format if document.kind == "quote" else settings.invoice_number_format
@@ -112,6 +117,10 @@ def why_not(document, contact=None) -> str | None:
 def why_not_sentence(document, contact=None) -> str:
     reason = why_not(document, contact)
     quote = document.kind == "quote"
+    if reason == NO_MAIN_DEVICE:
+        if quote:
+            return _("Verzenden kan zodra je computer je hoofdapparaat is.")
+        return _("Uitgeven kan zodra je computer je hoofdapparaat is.")
     if reason == CUSTOMER_OF_THE_ROAD:
         if quote:
             return _(
@@ -327,7 +336,45 @@ def make(item: dict, files: list[tuple[str, bytes]], *, pk: int | None = None):
     if item.get("kind") == items.MAIL_REQUEST:
         # Sent, never made: intake._take_in_mail_request.
         raise ValueError("een mailopdracht gaat via intake")
+    if item.get("kind") == items.DRAFT:
+        return _make_draft(item)
     return _make_document(item, files, pk=pk)
+
+
+def _make_draft(item: dict) -> Document:
+    """A draft of a phone that began (step 6e): a draft of this device's
+    own now, to finish and issue here in the main series. Not "of the
+    road" (no onderweg_id): the phone reads it as any draft of home."""
+    fields = items.body(item)
+    contact = _customer(fields) if isinstance(fields.get("customer"), dict) else None
+    document = Document(
+        kind="quote" if fields.get("document_kind") == "quote" else "invoice",
+        status="draft",
+        contact=contact,
+        **{name: _date(fields.get(name)) for name in items.DOCUMENT_DATES},
+    )
+    for name in items.DRAFT_FIELDS:
+        value = fields.get(name)
+        if name == "prices_include_vat":
+            document.prices_include_vat = value is True
+        elif isinstance(value, str):
+            setattr(document, name, value)
+    try:
+        document.full_clean(exclude=["contact", "related_document", "status"])
+    except ValidationError as error:
+        raise Wait(BROKEN, " ".join(error.messages)) from None
+    document.save()
+    raw = fields.get("lines")
+    lines = _make_lines(document, raw) if raw else []
+    totals = compute_totals(lines, prices_include_vat=document.prices_include_vat)
+    for line, cents in zip(lines, totals.line_totals_cents, strict=True):
+        line.line_total_cents = cents
+        line.save()
+    document.subtotal_cents = totals.subtotal_cents
+    document.tax_cents = totals.tax_cents
+    document.total_cents = totals.total_cents
+    document.save()
+    return document
 
 
 def _date(value):

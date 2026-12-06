@@ -25,6 +25,9 @@
 "devices:pair_fetch" = "ronde-74-onderweg"
 "devices:unlinked" = "ronde-74-onderweg"
 "devices:take_over" = "ronde-74-onderweg"
+"devices:begin" = "ronde-74-telefoon"
+"devices:to_computer" = "ronde-74-telefoon"
+"devices:from_phone" = "ronde-74-telefoon"
 "expenses:category_list" = "ronde-427-slepen"
 
 [geen_scherm]

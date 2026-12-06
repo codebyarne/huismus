@@ -26,7 +26,7 @@ from huismus.business.models import Settings
 from huismus.core import cloud_backups, help
 from huismus.core.backup import sample_data_in_use
 
-from . import identity, intake, items, letters, pairing, road_forms, sync
+from . import begin_views, identity, intake, items, letters, pairing, road_forms, sync
 from . import state as device_state
 from .models import MAIN_LETTER, Device, RoadItem
 from .places import (
@@ -97,6 +97,9 @@ def _failure(state) -> dict | None:
 def index(request):
     """Apparaten: empty with the explanation (H02), or this device and its
     viewers (H07), busy (H09) or failed (H10, H11)."""
+    # Apparaten opened the usual way: no longer on the road of "Ik ben op
+    # mijn iPhone of iPad begonnen" (T06 to T08).
+    request.session.pop(begin_views.FROM_PHONE, None)
     state = device_state.load()
     context = {
         "state": state,
@@ -193,7 +196,12 @@ def add(request):
     state = device_state.load()
     if state.is_on and state.first_done and "plek" not in request.GET:
         return redirect("devices:link_code")
-    return choose_place(request, next_step="devices:add_code", template="devices/add_place.html")
+    return choose_place(
+        request,
+        next_step="devices:add_code",
+        template="devices/add_place.html",
+        no_folder=begin_views.came_from_phone(request),
+    )
 
 
 @_main_only
@@ -316,6 +324,9 @@ def link_status(request):
             device = pairing.settle_claim(store)
         except CloudError:
             device = None
+    if device is not None and begin_views.came_from_phone(request):
+        # "Ik ben op mijn telefoon begonnen" (step 6e): wait for its answers.
+        return begin_views.redirect_htmx(request, reverse("devices:from_phone"))
     if device is not None:
         messages.success(
             request,

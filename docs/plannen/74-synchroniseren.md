@@ -942,6 +942,141 @@ Design: ja — K00 met "Nog niet", de welkomstvragen op de telefoon, een concept
 hoofdapparaat, "Zet Huismus op je computer", en de eerste start op de computer met "Ik ben
 op mijn telefoon begonnen". Daarna de flow naar de eigenaar.
 
+### Stap 6e: het plan (2026-12-06)
+
+Design: ja — `docs/design/ronde-74-telefoon/` (T01 tot T08, hieronder).
+
+**Wat de gebruiker merkt, per scherm.**
+
+- **T01, K00 in de app:** zoals in 6c, maar onder de lijn de tweede weg: "Nog geen Huismus op een
+  computer? Begin dan hier. Je computer koppel je later." met de knop **Nog niet, hier
+  beginnen**. "Koppelen met je hoofdapparaat" blijft bovenaan.
+- **T02, de welkomstvragen op de telefoon** (één pagina): je bedrijfsnaam, "Reken je btw op je
+  facturen?" (dezelfde vier antwoorden als Je werk), en "Wat houd je naast je facturen bij?"
+  (Offertes, Uitgaven, Uren, Kilometers; Bank niet, dat doe je op je computer). Eén zin
+  eronder: "Tot je je computer koppelt, staat alles alleen op deze telefoon." Opslaan → het
+  overzicht. Later aan te passen bij Instellingen, zolang de telefoon niet gekoppeld is.
+- **T03, het overzicht zonder hoofdapparaat:** de gewone meekijker, met bovenaan in plaats
+  van "Stand van …" de balk "Alleen op deze telefoon. Zet Huismus op je computer →". Wat je
+  toevoegt, staat in de lijsten met "Alleen op dit apparaat" (de bestaande stand van een
+  concept van onderweg).
+- **T04, een concept zonder hoofdapparaat:** de editor zoals op een meekijker; op de plek van
+  Uitgeven (factuur) en Verzenden (offerte) de zin "Uitgeven kan zodra je computer je
+  hoofdapparaat is." met de link "Zet Huismus op je computer". Geen nummer, geen pdf
+  (het voorbeeld is de pagina van 6b).
+- **T05, Zet Huismus op je computer** (vanuit de balk en Instellingen): drie stappen in
+  gewone taal (installeer Huismus op je computer; kies daar "Ik ben op mijn telefoon
+  begonnen"; vul hier de koppelcode in), de knop **Stuur de link naar je computer** (het
+  deelvenster van iOS met de installeerpagina van de site, `navigator.share`; zonder JS
+  staat het adres er als tekst en link), en onderaan **Koppelen met je computer** (K01).
+- **T06, de eerste start op de computer** (Docker, Mac, Windows): K00 zoals nu, met in het
+  blok "Staat je administratie al ergens anders?" een derde knop **Ik ben op mijn telefoon
+  begonnen**. Die opent T07.
+- **T07, de computer als hoofdapparaat:** een korte uitleg ("Je computer wordt je
+  hoofdapparaat. Kies waar de kopie komt; daarna vul je de koppelcode in op je telefoon."),
+  dan de bestaande stappen H03 (cloud), H04 (herstelcode), H05 (eerste kopie) en H06 (de
+  koppelcode). Op de telefoon K01 tot K04 zoals nu.
+- **T08, je antwoorden komen binnen:** na het koppelen op de computer "Je telefoon is
+  gekoppeld. Je antwoorden komen binnen…" en daarna de welkomstvragen (`/welkom/`) met de
+  bedrijfsnaam en Je werk al ingevuld, met boven de eerste stap "Ingevuld met je antwoorden
+  van je telefoon." De rest (adres, rekening, logo, import) maak je daar af.
+
+**Hoe.**
+
+1. **Een derde stand van de telefoon: begonnen** (`devices.identity`): het bestand
+   `this-device` met `{"begun": true}` en nog geen letter. `is_viewer()` is waar (dus de
+   regels van een meekijker gelden en alles wat onderweg kan, maakt een item); er is geen
+   cloud en geen kopie. Alleen in de app (`HUISMUS_MAKES_FILES` uit en nog niet gekoppeld).
+2. **De middleware** laat een begonnen telefoon toe wat een meekijker mag (OWN, ROAD,
+   ROAD_OWN voor eigen concepten, READ als GET), plus T02 en T05; geen K04-omleiding. Een
+   nieuw adres `devices:begin` (T02) en `devices:to_computer` (T05).
+3. **Items vóór het koppelen** krijgen de letter `?` in het bestand; ze blijven in
+   `devices-onderweg/` (lijsten tonen "Alleen op dit apparaat"). Bij het koppelen
+   (`_become_viewer`) schrijft Huismus elk item opnieuw met de echte letter, vóór er iets naar
+   de cloud gaat. Een `?` gaat nooit de cloud in (test).
+4. **Uitgeven en verzenden** weigert een begonnen telefoon in `road_documents` (de knop is er
+   niet; een POST krijgt de zin), en `numbering` weigert elk nummer zonder letter (harde
+   regel 3, verdediging in diepte).
+5. **Het welkomst-item:** bij het koppelen maakt de telefoon een item `welcome` met volgnummer
+   0 (dus het eerste dat de computer leest) uit zijn eigen instellingen: bedrijfsnaam, KOR /
+   geen btw / btw / weet ik nog niet, en wat je bijhoudt. De computer neemt het over door die
+   instellingen te zetten, alleen als zijn administratie nog leeg is en geen bedrijfsnaam
+   heeft; anders verandert er niets (overgenomen, zonder melding). Geen migratie: `RoadItem`
+   met soort `welcome`.
+6. **De computer:** "Ik ben op mijn telefoon begonnen" zet een vlag in de sessie en opent
+   `devices:add`; na het koppelen (`link_status`) gaat hij met die vlag naar T08
+   (`devices:from_phone`), die met htmx elke paar seconden kijkt of het welkomst-item binnen
+   is (een ronde met `force`) en dan naar `/welkom/` gaat. Na twee minuten zonder: "Je
+   antwoorden zijn er nog niet. Open Huismus op je telefoon." met **Zonder antwoorden verder**.
+7. **De eerste kopie op de telefoon** vervangt de database, zoals bij elke meekijker; wat je
+   op de telefoon deed, komt terug uit het uitbakje (`after_copy`), concepten uit
+   `concepten.json`. Een klant van de telefoon krijgt zijn nummer op de computer, zoals een
+   klant van onderweg nu (5b).
+
+**Tijdlijn (loopt zonder klik).**
+
+- Telefoon, begonnen: niets op de achtergrond; de balk zegt "Alleen op deze telefoon".
+- Telefoon, na de koppelcode: K04 "Kopie ophalen…"; daarna de items "Nog niet op je
+  hoofdapparaat", die verdwijnen als de computer ze overnam.
+- Computer, na de koppelcode: H06 "Wacht op je andere apparaat…" → T08 "Je antwoorden komen
+  binnen…" → de welkomstvragen ingevuld. Na twee minuten zonder antwoorden: de zin en
+  "Zonder antwoorden verder". Lukt de cloud niet: de bestaande rode melding van H06.
+
+**Elk platform.**
+
+- **iPhone en iPad (de app):** T01 tot T05, en koppelen zoals in 6c.
+- **Docker, Mac-app, Windows-app:** T06 tot T08 bij de eerste start. Op een telefoon in de
+  browser (Docker) verandert niets: dat is geen app, en "Nog niet" staat alleen in de app.
+- **Android:** niet.
+
+**Plaats in het profiel.** Geen onderdeel, geen as. De vraag "Wat houd je naast je facturen
+bij?" zet op de telefoon `show_quotes`, `show_expenses`, `show_hours` en `show_mileage` (de
+bestaande vinkjes, #260), en gaat met het welkomst-item naar de computer. Elke btw-situatie:
+de btw-vraag is die van Je werk; onder de KOR of zonder btw zie je op de telefoon geen btw bij
+uitgaven en facturen, zoals thuis. Feedback: niets nieuws.
+
+**Tests.** Domein eerst: een item vóór het koppelen krijgt de echte letter bij het koppelen
+en geen `?` gaat naar de cloud; uitgeven en een nummer weigeren op een begonnen telefoon; het
+welkomst-item zet de instellingen op een lege computer en niets op een computer met een
+bedrijf; volgnummer 0 komt eerst; de eerste kopie zet alles van de telefoon terug (uitgave,
+klant, uren, rit, concept). Pagina's: T01 tot T08 in `test_every_page`. Browsertest: op een
+begonnen telefoon de vragen, een uitgave en een concept; dan koppelen met een computer, de
+welkomstvragen daar ingevuld, de uitgave overgenomen.
+
+**Open vragen voor de PO-agent.**
+
+1. De vragen op de telefoon: bedrijfsnaam, de btw-vraag en "Wat houd je bij" (zonder Bank).
+   Geen taal en geen btw verlegd (dat vraagt de computer). Advies: ja.
+2. Het welkomst-item met volgnummer 0, gemaakt bij het koppelen uit de huidige antwoorden;
+   de computer neemt het alleen over als zijn administratie leeg is. Advies: ja.
+3. De stand van wat je toevoegt vóór het koppelen: "Alleen op dit apparaat". Advies: ja.
+4. Koppelen andersom: de computer toont de code (H03 tot H06), de telefoon vult hem in (K01
+   tot K03). Advies: ja (vraag 2 van de eigenaar hierboven).
+5. Wachten op de antwoorden op de computer, met na twee minuten "Zonder antwoorden verder".
+   Advies: ja.
+6. De link naar de computer: de installeerpagina van de site via het deelvenster. Advies: ja.
+7. "Telefoon kwijt": één zin op T02 ("Tot je je computer koppelt, staat alles alleen op deze
+   telefoon."). Advies: ja, zonder "dan is het weg" erbij.
+8. Een concept op de telefoon na het koppelen blijft "Alleen op dit apparaat" tot je het
+   uitgeeft, zoals in 5c. Advies: ja.
+
+**Besluiten** (`huismus-intern/besluiten.md`, 2026-12-06): de PO-agent keurde plan en design met
+eisen (teksten zoals gebouwd; "dit apparaat" in de app, "iPhone of iPad" op de computer); de
+eigenaar besliste vraag 8: een concept van de telefoon gaat bij het koppelen mee naar de
+computer, als concept van de computer (item `draft`), en wordt daar uitgegeven in de gewone reeks.
+
+**Gebouwd in 6e, en wat later komt:**
+
+- Begonnen hangt aan `HUISMUS_IOS`, niet aan `HUISMUS_MAKES_FILES` (6f maakt pdf's op iOS).
+- "Stuur de link naar je computer" gebruikt `navigator.share`; zonder staat het adres er als
+  link. Of de WebView van iOS het deelvenster zo toont, is nog niet in de simulator getest;
+  anders het deelvenster van de app, zoals bij downloaden (6c). Vóór 6d.
+- Een concept van de telefoon is na het koppelen even niet te zien, tot de kopie met het
+  concept van de computer binnenkomt.
+- Later (PO-agent): de datamap van een begonnen telefoon wél in de back-up van het toestel; een
+  klant van de telefoon die ook in een import uit Moneybird staat, wordt twee klanten (de
+  proefdraai laat het zien); hulp over beginnen in de app met 6d.
+
 ## 6f: pdf en mailen op de iPhone zelf (eigenaar, 2026-12-06)
 
 Besluit van de eigenaar (`huismus-intern/besluiten.md`, 2026-12-06): de app voor iPhone en

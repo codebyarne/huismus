@@ -56,6 +56,11 @@ OWN = frozenset(
     }
 )
 
+# A phone that began without a main device (step 6e): its welcome questions
+# and "Zet Huismus op je computer", as well as what OWN, ROAD, ROAD_OWN and
+# READ allow (devices.middleware). Begun or linked, these stay its own.
+BEGUN_OWN = frozenset({"devices:begin", "devices:to_computer"})
+
 ROAD = frozenset(
     {
         "expenses:create",
@@ -215,6 +220,8 @@ MAIN_ONLY = frozenset(
         "devices:unlink",
         "devices:read_file",
         "devices:take_over",
+        # "Ik ben op mijn telefoon begonnen" on the computer (step 6e, T08).
+        "devices:from_phone",
     }
 )
 
@@ -253,6 +260,8 @@ FIRST_START_WITHOUT_FILES = (WHILE_LINKING - {"business:updates_install"}) | {
     # The welcome with only "Koppelen met je hoofdapparaat" (design K00 in
     # the app, docs/design/ronde-74-ios/).
     "home",
+    # "Nog niet, hier beginnen" (step 6e).
+    "devices:begin",
     "devices:pair",
     "devices:pair_code",
     "devices:pair_fetch",

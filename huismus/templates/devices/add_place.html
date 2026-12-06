@@ -10,7 +10,7 @@
     <div class="titles">
         <a class="back" href="{% url 'devices:index' %}"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{% translate "Apparaten" %}</a>
         <h1>{% translate "Apparaat toevoegen" %}</h1>
-        <p class="lede">{% translate "Stap 1 van 3 · Waar komt de kopie?" %}</p>
+        {% if no_folder %}<p class="lede">{% translate "Deze computer wordt je hoofdapparaat. Kies waar de kopie komt. Daarna vul je de koppelcode in de app in." %}</p>{% else %}<p class="lede">{% translate "Stap 1 van 3 · Waar komt de kopie?" %}</p>{% endif %}
     </div>
 </div>
 <form method="post" class="card settings-section">

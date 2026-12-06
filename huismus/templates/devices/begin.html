@@ -1,0 +1,39 @@
+{% extends first|yesno:"devices/standalone.html,base.html" %}
+{% load i18n forms %}
+
+{% block title %}{% translate "Eerst een paar vragen" %} — Huismus{% endblock %}
+{% block content_class %}content-narrow{% endblock %}
+
+{% block content %}
+{% comment %}Design T02 (issue #74, step 6e): the welcome questions on a phone that begins without a main device. The first time without the menu, like K00; later, until it is linked, from Instellingen. Saved in the phone's own settings; they go to the computer when it is linked (devices.outbox.link_begun).{% endcomment %}
+<div class="page-head">
+    <div class="titles">
+        <h1>{% translate "Eerst een paar vragen" %}</h1>
+        <p class="lede">{% translate "Zo zie je alleen wat bij jou hoort. Op je computer staan je antwoorden straks al ingevuld." %}</p>
+    </div>
+</div>
+<form method="post" action="{% url 'devices:begin' %}">
+    {% csrf_token %}
+    {% form_errors form %}
+    <section class="card card-pad">
+        <div class="stack" style="gap:var(--s-6)">
+            {% field form.business_name %}
+            {% include "core/_onboarding_choices.html" with field=form.vat %}
+            <fieldset id="{{ form.shows.auto_id }}" tabindex="-1" style="border:0;padding:0;margin:0">
+                <legend class="label" style="padding:0;margin-bottom:var(--s-2)">{{ form.shows.label }}</legend>
+                <div class="stack folder-choices" style="gap:var(--s-2)">
+                    {% for choice in form.shows %}
+                    <label class="file-item"><span class="f-icon"><input type="checkbox" id="{{ choice.id_for_label }}" name="{{ form.shows.html_name }}" value="{{ choice.data.value }}"{% if choice.data.selected %} checked{% endif %}></span><span class="f-text" style="grid-column:2;grid-row:1 / span 2;align-self:center"><span class="f-name">{{ choice.choice_label }}</span></span></label>
+                    {% endfor %}
+                </div>
+            </fieldset>
+        </div>
+    </section>
+    <p class="small muted" style="margin-top:var(--s-4)">{% translate "Tot je je computer koppelt, staat alles alleen op dit apparaat en niet in iCloud." %}</p>
+    <div class="row" style="margin-top:var(--s-4)">
+        <span class="spacer"></span>
+        {% if first %}<a class="btn btn-ghost" href="{% url 'home' %}">{% translate "Terug" %}</a>{% endif %}
+        <button type="submit" class="btn btn-primary">{% if first %}{% translate "Beginnen" context "op de telefoon" %}{% else %}{% translate "Opslaan" %}{% endif %}</button>
+    </div>
+</form>
+{% endblock %}

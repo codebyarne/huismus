@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Instellingen" %} — Huismus{% endblock %}
+{% block content_class %}content-narrow{% endblock %}
+
+{% block content %}
+{% comment %}Design T09 (issue #74, step 6e): Instellingen in the app before it is linked. Apparaten says everything is only here and leads to "Zet Huismus op je computer"; "Je antwoorden" opens the welcome questions (T02) until it is linked.{% endcomment %}
+<div class="page-head"><div class="titles"><h1>{% translate "Instellingen" %}</h1></div></div>
+
+<section class="card settings-section" aria-labelledby="apparaten">
+    <div class="card-head"><h2 id="apparaten">{% translate "Apparaten" %}</h2></div>
+    <div class="card-pad"><div class="row" style="flex-wrap:wrap;gap:var(--s-3)"><span class="state state-off"><svg class="i i-sm" aria-hidden="true"><use href="#lock"></use></svg>{% translate "Alleen op dit apparaat" %}</span><span class="spacer"></span><a class="btn btn-secondary" href="{% url 'devices:to_computer' %}">{% translate "Zet Huismus op je computer" %}</a></div></div>
+</section>
+
+<section class="card settings-section" aria-labelledby="antwoorden">
+    <div class="card-head"><h2 id="antwoorden">{% translate "Je antwoorden" %}</h2></div>
+    <div class="card-pad">
+        <dl class="doc-meta">
+            <dt>{% translate "Bedrijf" %}</dt><dd>{{ business_name }}</dd>
+            <dt>{% translate "Btw" %}</dt><dd>{{ vat }}</dd>
+            <dt>{% translate "Naast je facturen" %}</dt><dd>{{ shows|join:", "|default:"—" }}</dd>
+        </dl>
+        <div class="row"><span class="spacer"></span><a class="btn btn-secondary" href="{% url 'devices:begin' %}">{% translate "Wijzigen" %}</a></div>
+    </div>
+</section>
+
+<section class="card settings-section" aria-labelledby="taal">
+    <div class="card-head"><h2 id="taal">{% translate "Taal" %}</h2></div>
+    {% get_current_language as current %}
+    <form class="card-pad" method="post" action="{% url 'set_language' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <div class="field">
+            <label class="label" for="taal-keuze">{% translate "Taal van Huismus" %}</label>
+            <select class="input" id="taal-keuze" name="language">
+                <option value="nl"{% if current == "nl" %} selected{% endif %}>Nederlands</option>
+                <option value="en"{% if current == "en" %} selected{% endif %}>English</option>
+            </select>
+        </div>
+        <div class="row"><span class="spacer"></span><button type="submit" class="btn btn-secondary">{% translate "Opslaan" %}</button></div>
+    </form>
+</section>
+<p class="small muted settings-section" id="app-versie">{% blocktranslate %}Huismus {{ version }} voor iPhone en iPad. Bijwerken gaat via de App Store.{% endblocktranslate %}</p>
+{% endblock %}

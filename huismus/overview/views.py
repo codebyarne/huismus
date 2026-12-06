@@ -3,6 +3,7 @@
 """The overview (Overzicht) with its notices, the first steps
 (onboarding) and "Probeer met nepdata"."""
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpResponse
@@ -18,6 +19,7 @@ from huismus.business.models import Settings
 from huismus.core import abilities, auto_backups, help, maintenance, site_urls, updates
 from huismus.core.backup_views import sign_in_again
 from huismus.devices import identity as device_identity
+from huismus.devices.begin_views import FILLED_FROM_APP
 from huismus.documents.models import Document
 from huismus.documents.numbering import NumberingError, next_numbers_if_issued_today
 from huismus.documents.recurring_views import make_drafts_and_say_so
@@ -58,9 +60,11 @@ def home(request):
     """Overzicht: this year's revenue per month, what's outstanding, the
     list "Te doen" (overview.todo) and the latest invoices. Until there are contacts or
     documents, a welcome with the Moneybird import and a checklist."""
-    first_time = sample_data.is_empty()
+    # A viewer has its overview, also empty: a phone that began (issue #74,
+    # step 6e), or one linked to a new administration.
+    first_time = sample_data.is_empty() and not device_identity.is_viewer()
     updated_to = _updated_to(first_time)
-    if first_time and not abilities.makes_files() and not device_identity.is_viewer():
+    if first_time and (settings.IOS or not abilities.makes_files()):
         # The app for iPhone and iPad, never a main device: only linking,
         # without the menu (design K00 in the app, issue #74, step 6c).
         return render(
@@ -271,6 +275,10 @@ def onboarding(request, slug):
             "done_url": current.url("klaar"),
             "settings": instance,
             "kor_help_url": help.url("kor-en-btw"),
+            # Filled in with the answers from the app (issue #74, step 6e,
+            # design T08): on the two steps it filled in.
+            "filled_from_app": step.slug in ("bedrijf", "werk")
+            and request.session.get(FILLED_FROM_APP, False),
             # From the saved settings: a rejected form has changed instance.
             "next_numbers": next_numbers_if_issued_today(Settings.load()),
         },
@@ -286,4 +294,5 @@ def _next_step_url(settings, current, step):
 
 @login_required
 def onboarding_done(request):
+    request.session.pop(FILLED_FROM_APP, None)
     return feedback_views.render_done_page(request)

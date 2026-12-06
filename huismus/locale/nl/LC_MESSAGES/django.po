@@ -11510,3 +11510,123 @@ msgstr ""
 #, python-format
 msgid "Huismus %(version)s voor iPhone en iPad. Bijwerken gaat via de App Store."
 msgstr ""
+
+msgid "Naam van je bedrijf"
+msgstr ""
+
+msgid "Wat houd je naast je facturen bij?"
+msgstr ""
+
+msgid "Verzenden kan zodra je computer je hoofdapparaat is."
+msgstr ""
+
+msgid "Uitgeven kan zodra je computer je hoofdapparaat is."
+msgstr ""
+
+msgid ""
+"Staat je administratie al ergens anders? Zet een back-up terug, kijk mee met "
+"je hoofdapparaat, of maak af wat je op je iPhone of iPad begon."
+msgstr ""
+
+msgid "Ik ben op mijn iPhone of iPad begonnen"
+msgstr ""
+
+msgid "Je eerste factuur geef je uit op je computer"
+msgstr ""
+
+msgid "Ingevuld met je antwoorden uit de app."
+msgstr ""
+
+msgid "Je antwoorden zijn er nog niet. Open Huismus op je iPhone of iPad."
+msgstr ""
+
+msgid "Je antwoorden komen binnen…"
+msgstr ""
+
+msgid "Opnieuw kijken"
+msgstr ""
+
+msgid "Zonder antwoorden verder"
+msgstr ""
+
+msgid ""
+"Kies Dropbox of WebDAV: de app kan niet in een map op je computer kijken."
+msgstr ""
+
+msgid "Alles staat alleen op dit apparaat."
+msgstr ""
+
+msgid "Zet Huismus op je computer"
+msgstr ""
+
+msgid ""
+"Deze computer wordt je hoofdapparaat. Kies waar de kopie komt. Daarna vul je "
+"de koppelcode in de app in."
+msgstr ""
+
+msgid ""
+"Heb je Huismus al op je computer of in Docker? Koppel deze app er dan mee."
+msgstr ""
+
+msgid ""
+"Nog geen Huismus op een computer? Begin dan hier. Je computer koppel je "
+"later."
+msgstr ""
+
+msgid "Hier beginnen"
+msgstr ""
+
+msgid "Eerst een paar vragen"
+msgstr ""
+
+msgid ""
+"Zo zie je alleen wat bij jou hoort. Op je computer staan je antwoorden straks"
+" al ingevuld."
+msgstr ""
+
+msgid ""
+"Tot je je computer koppelt, staat alles alleen op dit apparaat en niet in "
+"iCloud."
+msgstr ""
+
+msgid "Je antwoorden"
+msgstr ""
+
+msgid "Naast je facturen"
+msgstr ""
+
+msgid "De app is gekoppeld"
+msgstr ""
+
+msgid ""
+"Je computer wordt je hoofdapparaat. Daar maak je pdf's, geef je facturen uit "
+"en staat je hele administratie."
+msgstr ""
+
+msgid "Installeer Huismus op je computer."
+msgstr ""
+
+msgid "Kies daar bij de eerste start “Ik ben op mijn iPhone of iPad begonnen”."
+msgstr ""
+
+msgid "Vul hier de koppelcode van je computer in."
+msgstr ""
+
+msgid "Huismus voor je computer"
+msgstr ""
+
+msgid "Stuur de link naar je computer"
+msgstr ""
+
+msgid "Staat Huismus al op je computer?"
+msgstr ""
+
+msgid "Wat je hier deed, gaat mee naar je computer."
+msgstr ""
+
+msgid "Koppelen met je computer"
+msgstr ""
+
+msgctxt "op de telefoon"
+msgid "Beginnen"
+msgstr ""

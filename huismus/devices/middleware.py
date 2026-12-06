@@ -20,6 +20,7 @@ from huismus.core import abilities
 from . import identity, outbox
 from . import state as device_state
 from .viewer_routes import (
+    BEGUN_OWN,
     FIRST_START_WITHOUT_FILES,
     NEEDS_FILES,
     NOT_IN_THE_APP,
@@ -53,6 +54,8 @@ class ViewerMiddleware:
                 return stop
         if not identity.is_viewer():
             return None
+        if identity.has_begun():
+            return _begun(request, name, view_kwargs)
         try:
             state = device_state.load()
         except device_state.DeviceStateError:
@@ -91,6 +94,19 @@ def _without_files(name: str):
     if not identity.is_viewer() and name not in FIRST_START_WITHOUT_FILES:
         return redirect("devices:pair")
     return None
+
+
+def _begun(request, name, view_kwargs):
+    """A phone that began without a main device (step 6e): what a viewer
+    may do, with no copy to wait for, plus its welcome questions and "Zet
+    Huismus op je computer"."""
+    if name in OWN or name in ROAD or name in BEGUN_OWN:
+        return None
+    if name in READ and request.method in SAFE_METHODS:
+        return None
+    if name in ROAD_OWN and (request.method in SAFE_METHODS or own_draft(view_kwargs.get("pk"))):
+        return None
+    return redirect("devices:to_computer")
 
 
 def own_draft(pk) -> bool:

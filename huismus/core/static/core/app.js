@@ -1075,3 +1075,21 @@ window.addEventListener("hashchange", focusFirstField);
 // focus back to its + button (the browser does that), then this takes it.
 // tests/e2e/test_hours.py checks the order.
 document.addEventListener("htmx:afterSettle", () => requestAnimationFrame(focusFirstField));
+
+// "Stuur de link naar je computer" (issue #74, step 6e, design T05): the
+// share sheet of the phone with the address of the install page. Hidden
+// where the browser can't share; the address is on the page as a link.
+function showShareButtons(root) {
+    if (typeof navigator.share !== "function") return;
+    for (const button of root.querySelectorAll("[data-share-link]")) button.hidden = false;
+}
+showShareButtons(document);
+document.addEventListener("htmx:load", (event) => showShareButtons(event.target));
+document.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-share-link]");
+    if (!button || typeof navigator.share !== "function") return;
+    const title = button.dataset.shareTitle;
+    navigator
+        .share({ title, text: `${title}:`, url: button.dataset.shareLink })
+        .catch(() => {}); // Annuleren in the share sheet: nothing to do.
+});

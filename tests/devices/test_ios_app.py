@@ -33,13 +33,14 @@ def first_start(client, data_dir, ios):
     return client
 
 
-def test_k00_the_first_start_only_links(first_start):
+def test_k00_links_or_begins_here(first_start):
+    # Design T01 (step 6e): linking on top, "Hier beginnen" below the line.
     page = first_start.get(reverse("home")).content.decode()
 
     assert 'id="koppelen-app"' in page
     assert reverse("devices:pair") in page
-    assert "https://mijnhuismus.nl/hulp/apparaten/" in page
-    assert "Daarna koppel je deze app op je computer, bij Instellingen › Apparaten." in page
+    assert reverse("devices:begin") in page
+    assert "Nog geen Huismus op een computer? Begin dan hier. Je computer koppel je later." in page
     for elsewhere in ("onboarding_start", "imports:upload", "business:backups_restore"):
         assert reverse(elsewhere) not in page
     assert reverse("sample_data_fill") not in page
@@ -47,11 +48,11 @@ def test_k00_the_first_start_only_links(first_start):
     assert 'class="tabbar"' not in page
 
 
-def test_k00_in_english_links_the_english_help(first_start):
+def test_k00_in_english(first_start):
     with translation.override("en"):
         page = first_start.get(reverse("home"), HTTP_ACCEPT_LANGUAGE="en").content.decode()
 
-    assert "https://mijnhuismus.nl/en/help/apparaten/" in page
+    assert "Start here" in page
 
 
 def test_k01_has_no_folder(first_start):

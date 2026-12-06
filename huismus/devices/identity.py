@@ -23,6 +23,10 @@ from huismus.core.private_files import THIS_DEVICE_FILE, write_owner_only
 from .models import MAIN_LETTER
 
 FILE_NAME = THIS_DEVICE_FILE
+# A phone that began without a main device (issue #74, step 6e): no letter
+# yet. Only in the file of what it added (devices.outbox); never a number
+# (documents.numbering), and replaced by its real letter when it is linked.
+BEGUN = "?"
 
 
 class DeviceIdentityError(Exception):
@@ -41,7 +45,10 @@ def this_device_letter() -> str:
     except FileNotFoundError:
         return MAIN_LETTER
     try:
-        letter = json.loads(text)["letter"]
+        found = json.loads(text)
+        if found == {"begun": True}:
+            return BEGUN
+        letter = found["letter"]
     except (ValueError, KeyError, TypeError) as error:
         raise DeviceIdentityError(f"{_path()} is not readable") from error
     if not (isinstance(letter, str) and len(letter) == 1 and "A" <= letter <= "Z"):
@@ -69,11 +76,48 @@ def is_viewer() -> bool:
         return True
 
 
-def become_viewer(letter: str) -> None:
+def has_begun() -> bool:
+    """The app for iPhone and iPad, begun without a main device ("Nog
+    niet", issue #74, step 6e): a viewer with no letter, no cloud and no
+    copy yet. What you add stays on the phone until you link it."""
+    try:
+        return this_device_letter() == BEGUN
+    except DeviceIdentityError:
+        return False
+
+
+def was_begun() -> bool:
+    """Linked, but begun on the phone first: when the main device refuses
+    the claim, it goes back to begun instead of empty (its own work stays)."""
+    try:
+        return json.loads(_path().read_text(encoding="utf-8")).get("begun") is True
+    except (FileNotFoundError, ValueError, AttributeError):
+        return False
+
+
+def begin_here() -> None:
+    """ "Nog niet": begin on this phone (step 6e). Only on a new
+    installation: never over a linked device's letter."""
+    if _path().exists():
+        raise DeviceIdentityError(f"{_path()} is there already")
+    write_owner_only(_path(), json.dumps({"begun": True}))
+
+
+def become_viewer(letter: str, *, begun: bool = False) -> None:
     """After linking (devices.pairing): this installation numbers in its
     own series from now on, and reads the main device's copy. A letter
-    other than the main device's is what makes a viewer."""
-    write_owner_only(_path(), json.dumps({"letter": letter}))
+    other than the main device's is what makes a viewer. begun: it was a
+    phone that began without a main device (step 6e)."""
+    found = {"letter": letter}
+    if begun:
+        found["begun"] = True
+    write_owner_only(_path(), json.dumps(found))
+
+
+def back_to_begun() -> None:
+    """The main device refused the claim of a phone that began (K03): it
+    is begun again, with everything it added."""
+    write_owner_only(_path(), json.dumps({"begun": True}))
 
 
 def become_unlinked() -> None:

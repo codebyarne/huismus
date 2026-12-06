@@ -64,7 +64,17 @@ EXPENSE, CONTACT, HOURS, TRIP = "expense", "contact", "hours", "trip"
 INVOICE, QUOTE, MAIL = "invoice", "quote", "mail"
 # Step 6b: a viewer that makes no files asks the main device to mail.
 MAIL_REQUEST = "mail_request"
-KINDS = (EXPENSE, CONTACT, HOURS, TRIP, INVOICE, QUOTE, MAIL, MAIL_REQUEST)
+# Step 6e: the answers of the welcome questions of a phone that began
+# without a main device, always seq 0: the first the main device reads.
+WELCOME = "welcome"
+WELCOME_SEQ = 0
+# Step 6e: a draft of a phone that began goes to the main device when it is
+# linked (the owner, 2026-12-06): it is issued there, in the main series.
+DRAFT = "draft"
+KINDS = (EXPENSE, CONTACT, HOURS, TRIP, INVOICE, QUOTE, MAIL, MAIL_REQUEST, WELCOME, DRAFT)
+# What the welcome item holds of the phone's settings: the name, the answer
+# about VAT as Je werk has it (overview.onboarding), and what you keep.
+WELCOME_SHOWS = ("show_quotes", "show_expenses", "show_hours", "show_mileage")
 # Both name a document and end up as an EmailLog there.
 MAIL_KINDS = (MAIL, MAIL_REQUEST)
 DOCUMENT_KINDS = (INVOICE, QUOTE)
@@ -355,6 +365,58 @@ def mail_request_item(document, cleaned: dict, *, letter: str, seq: int, item_id
     return _envelope(MAIL_REQUEST, body, letter=letter, seq=seq, item_id=item_id)
 
 
+def welcome_item(settings, *, letter: str, item_id: str, later: bool = False) -> dict:
+    """The answers of the welcome questions on the phone (step 6e), from
+    its own settings at the moment it is linked. later: "Weet ik nog
+    niet", which no setting holds (as Je werk, overview.onboarding)."""
+    if later:
+        vat = "later"
+    elif settings.kor_enabled:
+        vat = "kor"
+    elif settings.vat_exempt:
+        vat = "other"
+    else:
+        vat = "yes"
+    fields = {"business_name": settings.business_name, "vat": vat}
+    fields.update({name: bool(getattr(settings, name)) for name in WELCOME_SHOWS})
+    return _envelope(WELCOME, fields, letter=letter, seq=WELCOME_SEQ, item_id=item_id)
+
+
+# What a draft holds of its document (step 6e): what you typed. No number,
+# no snapshots, no totals: the main device numbers it when it is issued
+# there, and works out its totals itself (hard rule 4).
+DRAFT_FIELDS = (
+    "attention",
+    "reference",
+    "payment_link",
+    "language",
+    "currency",
+    "intro_text",
+    "footer_text",
+    "notes",
+    "prices_include_vat",
+)
+
+
+def draft_item(document, *, letter: str, seq: int, item_id: str) -> dict:
+    """A draft made on a phone that began (step 6e), as it is when the
+    phone is linked: no number, no snapshots; its customer, its lines."""
+    fields = {name: getattr(document, name) for name in DRAFT_FIELDS}
+    for name in DOCUMENT_DATES:
+        value = getattr(document, name)
+        fields[name] = value.isoformat() if value else None
+    fields["document_kind"] = "quote" if document.kind == "quote" else "invoice"
+    fields["customer"] = customer_ref(document.contact) if document.contact else None
+    fields["lines"] = [
+        {
+            **{name: getattr(line, name) for name in LINE_FIELDS if name != "line_total_cents"},
+            "quantity": None if line.quantity is None else str(line.quantity),
+        }
+        for line in document.lines.order_by("position", "pk")
+    ]
+    return _envelope(DRAFT, fields, letter=letter, seq=seq, item_id=item_id)
+
+
 def files_of(item: dict) -> list[tuple[str, bytes]]:
     """The proof inside an item: (name, bytes)."""
     found = []
@@ -390,6 +452,11 @@ def summary(item: dict) -> dict:
     and hours of hours; a trip's date, places and kilometers."""
     kind, fields = item.get("kind"), body(item)
     date = str(fields.get("date", ""))[:10]
+    if kind == WELCOME:
+        return {
+            "name": str(fields.get("business_name", ""))[:200],
+            "later": fields.get("vat") == "later",
+        }
     if kind == CONTACT:
         return {"name": contact_name(fields)}
     if kind == HOURS:
@@ -398,6 +465,12 @@ def summary(item: dict) -> dict:
             "name": str(customer.get("name", ""))[:200],
             "date": date,
             "hours": str(fields.get("hours", ""))[:10],
+        }
+    if kind == DRAFT:
+        customer = fields.get("customer") if isinstance(fields.get("customer"), dict) else {}
+        return {
+            "name": str(customer.get("name", ""))[:200],
+            "quote": fields.get("document_kind") == "quote",
         }
     if kind in DOCUMENT_KINDS:
         customer = fields.get("customer") if isinstance(fields.get("customer"), dict) else {}

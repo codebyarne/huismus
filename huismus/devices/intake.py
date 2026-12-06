@@ -60,6 +60,10 @@ from .store import CloudError
 logger = logging.getLogger("huismus.devices")
 
 CATEGORY, FILED, FORM, NEWER = "category", "filed", "form", "newer"
+# For a welcome item (step 6e) RoadItem.detail is not a reason (it never
+# waits) but says whether it filled in this administration's settings:
+# FILLED, or "" when the computer kept its own.
+FILLED = "ingevuld"
 
 
 def reason_sentence(row: RoadItem) -> str:
@@ -181,6 +185,10 @@ def may_take_over(row: RoadItem) -> bool:
     """Overnemen (O08): not for an item of a newer Huismus (Bijwerken), nor
     for hours whose customer waits: his own Overnemen comes first, or the
     form would open without him (product-owner agent 2026-12-02, 5b)."""
+    if row.kind == items.DRAFT:
+        # A draft comes in as a draft, never through a form; it only waits
+        # for its customer, and issuing it is done here as for any draft.
+        return False
     if row.kind in items.DOCUMENT_KINDS or row.kind in items.MAIL_KINDS:
         # Issued is issued (product-owner agent 2026-12-01): taken in as it
         # was, never through a form that could change it.
@@ -209,7 +217,13 @@ def take_in(item: dict) -> RoadItem | None:
         return _waiting(common, item, [], FORM, message)
     if _newer(item):
         return _waiting(common, item, files, NEWER, "")
-    if item.get("kind") in items.DOCUMENT_KINDS or item.get("kind") in items.MAIL_KINDS:
+    if item.get("kind") == items.WELCOME:
+        return _take_in_welcome(common, item)
+    if (
+        item.get("kind") in items.DOCUMENT_KINDS
+        or item.get("kind") in items.MAIL_KINDS
+        or item.get("kind") == items.DRAFT
+    ):
         return _take_in_document(common, item, files)
     if item.get("kind") != items.EXPENSE:
         return _take_in_other(common, item)
@@ -232,6 +246,69 @@ def take_in(item: dict) -> RoadItem | None:
     except IntegrityError:
         # Taken in at the same moment (another round, or read in by hand).
         return None
+
+
+def _take_in_welcome(common: dict, item: dict) -> RoadItem | None:
+    """The answers of the welcome questions of a phone that began (step
+    6e): they fill in the welcome questions here, on a new administration
+    only (no name yet). Otherwise nothing changes: what you set here wins.
+    Taken over either way, without a message."""
+    from huismus.business.models import Settings
+
+    fields = items.body(item)
+    settings = Settings.load()
+    filled = _new_administration(settings)
+    if filled:
+        apply_welcome(settings, fields)
+    try:
+        with transaction.atomic():
+            return RoadItem.objects.create(
+                **common,
+                state=RoadItem.TAKEN,
+                taken_at=timezone.now(),
+                # For T08: "Ingevuld met je antwoorden uit de app." only then.
+                detail=FILLED if filled else "",
+            )
+    except IntegrityError:
+        return None
+
+
+def _new_administration(settings) -> bool:
+    """A computer that only just became the main device (design T06 to
+    T08): no name yet and no customers or documents of its own. The
+    phone's customers come after its answers (seq 0), so they don't
+    count yet."""
+    from huismus.overview import sample_data
+
+    return not settings.business_name.strip() and sample_data.is_empty()
+
+
+WELCOME_VAT = ("yes", "kor", "other", "later")
+
+
+def apply_welcome(settings, fields: dict) -> None:
+    """The phone's answers in the settings, as Je werk saves them
+    (overview.onboarding.WorkForm): the KOR with its suggested text."""
+    from huismus.business.forms import DEFAULT_KOR_TEXT
+
+    name = str(fields.get("business_name") or "").strip()[:200]
+    if name:
+        settings.business_name = name
+    vat = fields.get("vat")
+    if vat in WELCOME_VAT:  # an unknown answer leaves the setting as it is
+        settings.kor_enabled = vat == "kor"
+        settings.vat_exempt = vat == "other"
+    if settings.kor_enabled and not settings.kor_text.strip():
+        settings.kor_text = str(DEFAULT_KOR_TEXT)
+    for field in items.WELCOME_SHOWS:
+        if isinstance(fields.get(field), bool):
+            setattr(settings, field, fields[field])
+    settings.save()
+
+
+def welcome_from(letter: str) -> RoadItem | None:
+    """The welcome item of this phone, once taken in (design T08)."""
+    return RoadItem.objects.filter(letter=letter, kind=items.WELCOME).first()
 
 
 def _take_in_other(common: dict, item: dict) -> RoadItem | None:

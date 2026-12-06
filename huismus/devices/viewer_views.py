@@ -30,6 +30,10 @@ from .store import CloudError, store_for
 
 
 def _may_link() -> bool:
+    """On an empty installation, or on a phone that began without a main
+    device (step 6e): what it added comes along."""
+    if identity.has_begun():
+        return True
     return not identity.is_viewer() and sample_data.is_empty() and not device_state.load().is_on
 
 
@@ -135,7 +139,12 @@ def _place_error(chosen, problem) -> str:
 
 def _become_viewer(request, chosen, recovery: str, linked) -> None:
     cloud_backups.use_code(recovery)
-    identity.become_viewer(linked.letter)
+    begun = identity.has_begun()
+    if begun:
+        # Before anything goes to the cloud: its letter on what it added,
+        # and its answers first (step 6e).
+        outbox.link_begun(linked.letter)
+    identity.become_viewer(linked.letter, begun=begun)
     device_state.installation()
     device_state.update(
         place=chosen["place"],
@@ -167,7 +176,13 @@ def pair_fetch(request):
     if state.refused:
         # The main device refused the claim (an old or late code, K03).
         place = {"place": state.place, "folder": state.folder}
-        _make_empty()
+        if identity.was_begun():
+            # A phone that began keeps what it added (step 6e).
+            outbox.back_to_begun()
+            identity.back_to_begun()
+            device_state.forget()
+        else:
+            _make_empty()
         request.session[PLACE] = place
         messages.error(request, _link_error(pairing.WRONG_LINK_CODE)[1])
         return _to(request, "devices:pair_code")
