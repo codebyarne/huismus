@@ -4,7 +4,8 @@
 {% block title %}{% translate "Uitgaven" %} — Huismus{% endblock %}
 
 {% block main_attrs %} data-shortcut-new="{% url 'expenses:create' %}"{% endblock %}
-{% block shortcut_search %}{% include "core/_shortcut_search.html" %}{% endblock %}
+{% comment %}"/" only where there is a search field, so not on the empty list (found by the page checks of issue #74, step 6e).{% endcomment %}
+{% block shortcut_search %}{% if has_any %}{% include "core/_shortcut_search.html" %}{% endif %}{% endblock %}
 
 {% block content %}
 <div class="page-head">
