@@ -668,6 +668,12 @@ def test_without_files_the_main_device_makes_the_pdf_and_mails(app, cloud, setti
         page.get_by_role("button", name="Versturen").click()
         expect(page.locator("#mail-gevraagd")).to_be_visible()
         expect(page.get_by_role("link", name="Mailen")).to_have_count(0)
+        # On a phone the icon stays beside its sentence (it wrapped above it).
+        page.set_viewport_size({"width": 390, "height": 844})
+        for line in ("#mail-gevraagd", "#pdf-thuis"):
+            icon = page.locator(f"{line} svg").bounding_box()
+            text = page.locator(f"{line} span").bounding_box()
+            assert text["x"] >= icon["x"] + icon["width"], line
         assert mail.outbox == []
         outbox.upload(store, key, "B")
     finally:
