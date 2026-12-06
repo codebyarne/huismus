@@ -67,6 +67,18 @@ flowchart TB
     subgraph reports
         VatFiling["VatFiling<br/>(vastgelegde btw-aangifte)"]
     end
+    subgraph overview
+        Shell["geen modellen<br/>(overzicht, menu, hulp)"]
+    end
+    subgraph export
+        Zip["geen modellen<br/>(ZIP en auditfile)"]
+    end
+    subgraph demo
+        Nepdata["geen modellen<br/>(nepdata)"]
+    end
+    subgraph website
+        Site["geen modellen<br/>(de site, statisch)"]
+    end
     User(["Django User"])
 
     Document --> |contact| Contact
@@ -174,7 +186,8 @@ uit het diagram haalt:
 
 | App | Wat | Belangrijkste bestanden |
 | --- | --- | --- |
-| `core` | Alles wat niet bij één domein hoort: inloggen, het overzicht, back-ups (lokaal en in de cloud), de export (één ZIP met CSV's en pdf's), updates en de koppeling met de desktop-app, onboarding, hulp, nepdata, PWA. | `models.py` (`TimestampedModel`, `Attachment`), `dashboard.py`, `backup.py`, `auto_backups.py`, `cloud_backups.py`, `export.py`, `csv_files.py` (de ene CSV-vorm), `maintenance.py`, `onboarding.py`, `help.py`, `demo_history.py`, `templatetags/money.py` |
+| `core` | De basis onder alle apps: inloggen, back-ups (lokaal en in de cloud), updates en de koppeling met de desktop-app, de hulpteksten lezen, PWA, foutpagina's, en wat elke app gebruikt (modellen, formulieren, template-tags). Gebruikt geen andere app, behalve `business` (de instellingen) en, op de back-uppagina's, `devices`. | `models.py` (`TimestampedModel`, `Attachment`), `backup.py`, `auto_backups.py`, `cloud_backups.py`, `status_files.py`, `background.py`, `private_files.py` (welke bestanden nooit in een back-up gaan), `csv_files.py` (de ene CSV-vorm), `maintenance.py`, `help.py`, `query_params.py`, `templatetags/money.py` |
+| `overview` | De app rond de domeinen: het overzicht met Te doen, het menu en het profiel waar het op let, de eerste stappen, "Probeer met nepdata", Hulp, en de feedback (kaart en knop). | `views.py`, `dashboard.py`, `todo.py`, `profile.py`, `onboarding.py`, `sample_data.py`, `context_processors.py`, `feedback.py` |
 | `business` | Instellingen: bedrijfsgegevens, de KOR-instellingen van de gebruiker (aan/uit, de tekst op de factuur), nummerformaten, logo, mailserver. | `models.py` (`Settings`), `topics.py`, `kor_limit.py`, `smtp.py`, `svg_sanitize.py` |
 | `contacts` | Klanten en hun contactpersonen. | `models.py`, `numbering.py` (klantnummers) |
 | `documents` | Offertes, facturen en creditnota's: bewerken, uitgeven, pdf, betalingen, mailen. Het hart van Huismus. | `totals.py`, `issuing.py`, `numbering.py`, `reopening.py`, `snapshots.py`, `quoting.py`, `drafts.py`, `pdf.py`, `mailing.py` |
@@ -182,26 +195,41 @@ uit het diagram haalt:
 | `hours` | Uren per klant, met datum, omschrijving en tarief: de lijst per week met het snelle formulier, wijzigen en verwijderen. | `entries.py` (uren lezen, het bedrag), `listing.py` (weken en totalen), `views.py` |
 | `mileage` | Zakelijke ritten: de lijst per maand met het snelle formulier, wijzigen en verwijderen, en het totaal per jaar voor het jaaroverzicht. | `trips.py` (kilometers lezen en tonen), `listing.py` (maanden en totalen), `views.py` |
 | `reports` | Rapporten: jaaroverzicht, winst en verlies, btw-aangifte en opgaaf ICP, met CSV. Ze lezen alleen, behalve "Ik heb aangifte gedaan": dat legt de bedragen van een periode vast en zegt later wat er veranderd is (#377). | `year_overview.py`, `vat_return.py`, `filing.py` (vastgelegde aangiftes), `views.py` |
-| `imports` | De Moneybird-import: herkennen, inlezen, proefdraai, doorvoeren, en bewaren wat er in de export stond. | `pipeline.py`, `detect.py`, `columns.py` (waar elke kolom heen gaat), `archive.py` (ruwe rijen en de originele export), `contacts.py`, `invoices.py`, `quotes.py`, `expenses.py` (inkomende documenten → uitgaven met bonnetjes), `commit.py`, `staging.py` |
+| `imports` | De Moneybird-import en de import van Huismus' eigen CSV-formaat (`own_format/`): herkennen, inlezen, proefdraai, doorvoeren, en bewaren wat er in de export stond. | `pipeline.py`, `detect.py`, `columns.py` (waar elke kolom heen gaat), `archive.py` (ruwe rijen en de originele export), `contacts.py`, `invoices.py`, `quotes.py`, `expenses.py` (inkomende documenten → uitgaven met bonnetjes), `commit.py`, `staging.py` |
 | `assistants` | De koppeling met AI-assistenten via MCP op `/mcp`, en de pagina Instellingen → AI-assistenten. | `protocol.py`, `tools.py`, `key.py`, `views.py` |
 | `devices` | De apparaten van een administratie (#74): het hoofdapparaat en de gekoppelde apparaten, elk met een eigen letter en dus een eigen nummerreeks. Welk apparaat deze installatie is, staat in een bestand buiten de database en buiten de back-up. Instellingen › Apparaten, de versleutelde kopie in je cloud, koppelen met een code, de meekijker die leest en onderweg uitgaven, klanten, uren en ritten toevoegt, en het overnemen daarvan. | `models.py` (`Device`), `identity.py` (dit apparaat), `letters.py` (de volgende letter en de controles), `series.py` (de reeks van een nummer), `copy.py` (de kopie schrijven en lezen), `store.py` (Dropbox, WebDAV of een map), `sync.py` (de ronde elke minuut), `pairing.py` (de koppelcode), `apply.py` (de kopie neerzetten), `items.py` (een item van onderweg), `outbox.py` (het uitbakje van de meekijker), `intake.py` (overnemen op het hoofdapparaat), `road_forms.py` (klant, uren en rit door hun eigen formulier), `viewer_routes.py` en `middleware.py` (wat een meekijker mag) |
+| `bank` | Bankafschriften inlezen (CAMT, MT940, CSV), betalingen herkennen en boeken op facturen en uitgaven, saldi en privérekeningen. | `reading.py` (inlezen, boeken, terugdraaien), `to_do.py` (wat wacht en wat geboekt is), `matching.py`, `expense_matching.py`, `splitting.py`, `balances.py` |
+| `export` | Exporteren: alles of één jaar als één ZIP met CSV's, pdf's en bonnetjes, en een auditfile per jaar. De kolommen van die CSV's leest ook de import van Huismus' eigen formaat. | `bundle.py` (de ZIP), `csv_format.py` (de kolommen), `xaf.py` (de auditfile), `views.py` |
+| `website` | De site mijnhuismus.nl als statische bestanden (`build_site`): de pagina's, Functies, de voorbeelden om te downloaden en het vragenformulier. Geen modellen; de app zelf gebruikt hem niet, alleen de adressen in `core/site_urls.py`. | `pages.py`, `features.py`, `compare.py`, `examples.py`, `data.py`, `question.py` |
+| `demo` | Nepdata: `demo_data`, de negen jaar van "Probeer met nepdata" en de browsertests, en de uitersten erbovenop. Geen modellen; geen andere app gebruikt hem, behalve `overview.sample_data`. | `history.py`, `messy.py`, `receipts.py`, `einvoice.py`, `basic.py` |
+
+`huismus/ledger` is geen app maar een pakket zonder modellen: het
+grootboek dat `reports` en `bank` uit facturen, uitgaven en bankregels
+afleiden (`journal.py`, `accounts.py`, `rgs.py`, `reconciliation.py`), en de
+btw-rubrieken die het grootboek en de btw-aangifte allebei gebruiken (`vat_boxes.py`).
 
 Welke app welke andere gebruikt (imports in de code, zonder migraties en
 tests):
 
 | App | Gebruikt |
 | --- | --- |
-| `contacts` | `core`, `business`, `documents` |
-| `documents` | `core`, `business`, `contacts`, `reports` (waarschuwen in een vastgelegde btw-periode) |
-| `expenses` | `core`, `documents`, `reports` (waarschuwen in een vastgelegde btw-periode) |
-| `hours` | `core`, `business`, `contacts`, `documents` |
-| `mileage` | `core`, `documents` (de afronding van een factuurregel, voor het bedrag per kilometer) |
-| `reports` | `core`, `business`, `documents`, `expenses`, `mileage` |
-| `imports` | `core`, `business`, `contacts`, `documents` |
-| `assistants` | `core`, `business`, `contacts`, `documents`, `expenses`, `reports` |
-| `devices` | `core`, `business`, `contacts`, `documents` |
-| `business` | `core`, `documents`, `reports`, `assistants` |
-| `core` | `business`, `contacts`, `documents`, `expenses`, `hours`, `mileage`, `reports`, `assistants` (overzicht, back-ups, export, nepdata, het profiel) |
+| `contacts` | `core`, `business`, `devices`, `documents` |
+| `documents` | `core`, `business`, `bank`, `contacts`, `devices`, `reports` (waarschuwen in een vastgelegde btw-periode) |
+| `expenses` | `core`, `business`, `assistants`, `bank`, `devices`, `documents`, `imports`, `ledger`, `reports` (waarschuwen in een vastgelegde btw-periode) |
+| `hours` | `core`, `business`, `contacts`, `devices`, `documents` |
+| `mileage` | `core`, `devices`, `documents` (de afronding van een factuurregel, voor het bedrag per kilometer) |
+| `reports` | `core`, `business`, `documents`, `expenses`, `ledger`, `mileage`, `overview` |
+| `imports` | `core`, `business`, `contacts`, `devices`, `documents`, `expenses`, `export` (het CSV-formaat) |
+| `bank` | `core`, `business`, `documents`, `expenses`, `ledger` |
+| `ledger` | `core`, `business`, `bank`, `documents`, `expenses` |
+| `assistants` | `core`, `business`, `bank`, `contacts`, `documents`, `expenses`, `overview`, `reports` |
+| `devices` | `core`, `business`, `contacts`, `documents`, `expenses`, `hours`, `mileage`, `overview`, `reports` |
+| `business` | `core`, `assistants`, `devices`, `documents`, `expenses`, `export`, `overview`, `reports` |
+| `export` | `core`, `business`, `contacts`, `documents`, `expenses`, `hours`, `ledger`, `mileage`, `reports` |
+| `website` | `core`, `business`, `contacts`, `documents`, `expenses` |
+| `demo` | `core`, `business`, `bank`, `contacts`, `devices`, `documents`, `expenses`, `hours`, `mileage`, `reports`, `website` (`demo_data --site`) |
+| `overview` | `core`, `business`, `bank`, `contacts`, `demo` (alleen `sample_data`), `devices`, `documents`, `expenses`, `hours`, `imports`, `mileage`, `reports` |
+| `core` | `business` (de instellingen), `devices` (de back-uppagina's: een meekijker, en een kopie terugzetten) |
 
 Imports binnen een functie tellen mee. Er is dus geen strikte gelaagdheid,
 en er zijn kringen: `business` haalt de MCP-sleutel en de pagina
@@ -249,7 +277,7 @@ achtergrond, in `SPEC.md` sectie 5. Hier alleen waar je ze in de code vindt:
 
 | Map | Wat |
 | --- | --- |
-| `huismus/assistants/`, `huismus/business/`, `huismus/contacts/`, `huismus/core/`, `huismus/documents/`, `huismus/expenses/`, `huismus/imports/` | De apps, zie hierboven. Elke app heeft de gebruikelijke Django-indeling (`models.py`, `views.py`, `urls.py`, `forms.py`, `migrations/`); de logica staat in eigen modules. De apptabel hierboven noemt alleen de belangrijkste; elk bestand begint met een docstring die zegt wat het doet. |
+| `huismus/assistants/`, `huismus/bank/`, `huismus/business/`, `huismus/contacts/`, `huismus/core/`, `huismus/demo/`, `huismus/devices/`, `huismus/documents/`, `huismus/expenses/`, `huismus/export/`, `huismus/hours/`, `huismus/imports/`, `huismus/mileage/`, `huismus/overview/`, `huismus/reports/`, `huismus/website/` | De apps, zie hierboven. Elke app heeft de gebruikelijke Django-indeling (`models.py`, `views.py`, `urls.py`, `forms.py`, `migrations/`); de logica staat in eigen modules. De apptabel hierboven noemt alleen de belangrijkste; elk bestand begint met een docstring die zegt wat het doet. |
 | `huismus/config/` | Het Django-project: `settings.py`, `settings_test.py` (voor pytest), `urls.py` (alle adressen op één plek) en `secret_key.py`. |
 | `huismus/templates/` | Alle HTML-templates, in een map per onderwerp (meestal per app; de pagina AI-assistenten staat bij `huismus/business/`), plus `base.html`, `pdf/` (de pdf's), `registration/` (inloggen), `errors/` en `icons.svg`. |
 | `huismus/core/static/core/` | De ene stylesheet (`huismus.css`), het ene script (`app.js`, alleen voor gemak bovenop gewone formulieren), HTMX in `vendor/`, en de app-iconen. Hoe de schermen in elkaar zitten: `docs/frontend.md`. |

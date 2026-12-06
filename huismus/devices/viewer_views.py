@@ -20,7 +20,8 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
-from huismus.core import cloud_backups, sample_data
+from huismus.core import cloud_backups
+from huismus.overview import sample_data
 
 from . import apply, identity, items, outbox, pairing, sync
 from . import state as device_state
