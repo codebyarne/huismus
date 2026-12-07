@@ -86,6 +86,7 @@ meson setup build pango-$PANGO --cross-file cross.ini --prefix "$WORK/prefix" \
   -Dfribidi:docs=false -Dfribidi:tests=false -Dfribidi:bin=false \
   -Dfontconfig:tests=disabled -Dfontconfig:tools=disabled -Dfontconfig:doc=disabled \
   -Dfontconfig:cache-build=disabled -Dfontconfig:nls=disabled \
+  -Dpcre2:jit=disabled -Dpcre2:grep=false -Dpcre2:test=false \
   -Dfreetype2:png=disabled -Dfreetype2:brotli=disabled -Dfreetype2:bzip2=disabled \
   -Dfreetype2:harfbuzz=disabled -Dfreetype2:zlib=enabled \
   2>&1 | tail -80
