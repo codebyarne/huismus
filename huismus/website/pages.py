@@ -693,6 +693,7 @@ def _for_ai_assistants() -> str:
                 install_url(language),
                 why_url(language),
                 made_url(language),
+                questions_url(language),
                 question_url(language),
             ):
                 lines.append(f"- https://{DOMAIN}{address}")
