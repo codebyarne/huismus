@@ -1,0 +1,28 @@
+# Proef 6f (#74): WeasyPrint in een app voor iOS, met een eigen Pango.
+[tool.briefcase]
+project_name = "Proef pdf"
+bundle = "nl.mijnhuismus"
+version = "0.0.1"
+url = "https://mijnhuismus.nl"
+license.file = "LICENSE"
+author = "Huismus contributors"
+
+[tool.briefcase.app.proefpdf]
+formal_name = "Proef pdf"
+description = "Proef: maakt de pdf van een factuur met WeasyPrint op iOS."
+sources = ["src/proefpdf", "src/weasyprint"]
+test_sources = ["tests"]
+requires = [
+    "cffi==2.1.1",
+    "cssselect2==0.10.1",
+    "fonttools==4.66.0",
+    "pillow==13.0.0",
+    "pydyf==0.12.1",
+    "pyphen==0.18.1",
+    "tinycss2==1.5.1",
+    "tinyhtml5==2.1.0",
+]
+test_requires = ["pytest"]
+
+[tool.briefcase.app.proefpdf.iOS]
+requires = ["toga-iOS~=0.5.0", "std-nslog~=1.0.3"]

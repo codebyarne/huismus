@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# Proef 6f (#74): Pango en wat eronder ligt (GLib, HarfBuzz, FriBidi, FreeType,
+# Fontconfig) voor iOS, statisch gebouwd met Meson en samen in één dylib, zodat
+# WeasyPrint ze op iOS vindt. Alleen op een Mac met Xcode.
+#
+#   ios/proef-pdf/bouw-pango.sh iphonesimulator   # of iphoneos
+#
+# Uit: ios/proef-pdf/uit/<sdk>/pangostack.so (de naam .so zodat Briefcase hem
+# als framework in de app zet, zoals elke binaire module).
+set -euo pipefail
+
+SDK=${1:-iphonesimulator}
+PANGO=1.56.4
+MIN=13.0
+HERE=$(cd "$(dirname "$0")" && pwd)
+WORK=${WORK:-$HERE/werk/$SDK}
+OUT=$HERE/uit/$SDK
+SYSROOT=$(xcrun --sdk "$SDK" --show-sdk-path)
+if [ "$SDK" = iphonesimulator ]; then TARGET=arm64-apple-ios$MIN-simulator; else TARGET=arm64-apple-ios$MIN; fi
+mkdir -p "$WORK" "$OUT"
+cd "$WORK"
+
+cat > cross.ini <<INI
+[binaries]
+c = ['clang', '-target', '$TARGET', '-isysroot', '$SYSROOT']
+cpp = ['clang++', '-target', '$TARGET', '-isysroot', '$SYSROOT']
+objc = ['clang', '-target', '$TARGET', '-isysroot', '$SYSROOT']
+ar = 'ar'
+strip = 'strip'
+pkg-config = '/usr/bin/false'
+
+[built-in options]
+c_args = ['-fno-common']
+default_library = 'static'
+
+[properties]
+needs_exe_wrapper = true
+# GLib asks these by running a program; that cannot when cross-compiling.
+growing_stack = false
+have_c99_vsnprintf = true
+have_c99_snprintf = true
+have_unix98_printf = true
+va_val_copy = true
+have_strlcpy = true
+have_proc_self_cmdline = false
+
+[host_machine]
+system = 'darwin'
+subsystem = '$( [ "$SDK" = iphonesimulator ] && echo ios-simulator || echo ios )'
+kernel = 'xnu'
+cpu_family = 'aarch64'
+cpu = 'arm64'
+endian = 'little'
+INI
+
+if [ ! -d pango-$PANGO ]; then
+  curl -fsSL "https://download.gnome.org/sources/pango/${PANGO%.*}/pango-$PANGO.tar.xz" | tar xJ
+fi
+ls pango-$PANGO/subprojects
+(cd pango-$PANGO && for w in glib harfbuzz fribidi fontconfig freetype2 expat libffi pcre2 proxy-libintl; do [ -e subprojects/$w.wrap ] || meson wrap install $w || true; done)
+ls pango-$PANGO/subprojects
+
+rm -rf build prefix
+meson setup build pango-$PANGO --cross-file cross.ini --prefix "$WORK/prefix" \
+  --buildtype release --wrap-mode=default \
+  --force-fallback-for=glib,harfbuzz,fribidi,fontconfig,freetype2,libffi,pcre2,expat,proxy-libintl \
+  -Dintrospection=disabled -Dfontconfig=enabled -Dfreetype=enabled -Dcairo=disabled \
+  -Dxft=disabled -Dlibthai=disabled -Dbuild-testsuite=false -Dbuild-examples=false \
+  -Ddocumentation=false -Dman-pages=false \
+  -Dglib:tests=false -Dglib:introspection=disabled -Dglib:nls=disabled \
+  -Dglib:libmount=disabled -Dglib:selinux=disabled -Dglib:xattr=false \
+  -Dglib:sysprof=disabled -Dglib:man-pages=disabled -Dglib:documentation=false \
+  -Dharfbuzz:tests=disabled -Dharfbuzz:docs=disabled -Dharfbuzz:cairo=disabled \
+  -Dharfbuzz:coretext=disabled -Dharfbuzz:icu=disabled -Dharfbuzz:freetype=enabled \
+  -Dharfbuzz:glib=enabled -Dharfbuzz:gobject=disabled -Dharfbuzz:introspection=disabled \
+  -Dharfbuzz:utilities=disabled -Dharfbuzz:benchmark=disabled \
+  -Dfribidi:docs=false -Dfribidi:tests=false -Dfribidi:bin=false \
+  -Dfontconfig:tests=disabled -Dfontconfig:tools=disabled -Dfontconfig:doc=disabled \
+  -Dfontconfig:cache-build=disabled -Dfontconfig:nls=disabled \
+  -Dfreetype2:png=disabled -Dfreetype2:brotli=disabled -Dfreetype2:bzip2=disabled \
+  -Dfreetype2:harfbuzz=disabled -Dfreetype2:zlib=system \
+  2>&1 | tail -80
+ninja -C build
+meson install -C build --no-rebuild >/dev/null
+ls -la prefix/lib/*.a
+
+# Alles in één dylib: WeasyPrint opent pango, pangoft2, gobject, harfbuzz,
+# harfbuzz-subset en fontconfig los; hier wijzen ze allemaal naar dit bestand.
+force=()
+for lib in prefix/lib/*.a; do force+=(-Wl,-force_load,"$lib"); done
+clang -target "$TARGET" -isysroot "$SYSROOT" -dynamiclib -o "$OUT/pangostack.so" \
+  -install_name @rpath/pangostack.so "${force[@]}" \
+  -lz -liconv -lresolv -lc++ -lexpat \
+  -framework CoreFoundation -framework Foundation
+strip -x "$OUT/pangostack.so"
+ls -la "$OUT/pangostack.so"
+nm -gU "$OUT/pangostack.so" | grep -c " T " || true
+for sym in _pango_font_map_new _pango_ft2_font_map_new _g_type_init _hb_face_create _hb_subset_or_fail _FcConfigGetCurrent _pango_fc_font_map_set_config; do
+  nm -gU "$OUT/pangostack.so" | grep -q " $sym\$" && echo "ok $sym" || echo "MIST $sym"
+done

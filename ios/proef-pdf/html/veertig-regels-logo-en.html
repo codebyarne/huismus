@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Factuur 2026-0001</title>
+<style>/* PDF-template (WeasyPrint). De maten volgen een factuur uit Moneybird,
+   zodat geïmporteerde en nieuwe facturen op elkaar lijken: marges van
+   13 mm, afzender rechtsboven, adres voor een vensterenvelop, voettekst
+   onderaan elke pagina. Geen JS, tabellen voor layout, zwart-wit
+   printbaar. Het merk is dat van de gebruiker (logo), niet dat van Huismus. */
+@page {
+  size: A4; margin: 14mm 13mm 42mm 13mm;
+  @bottom-left { content: element(page-footer); vertical-align: top; width: 100%; }
+}
+.pdf { --ink: #000; --rule: #B3B3B3; margin: 0;
+  font: 10pt/1.5 Helvetica, Arial, "Liberation Sans", sans-serif; color: var(--ink); }
+.pdf table { border-collapse: collapse; width: 100%; }
+.pdf td, .pdf th { padding: 0; vertical-align: top; }
+.pdf p { margin: 0; }
+.pdf .r { text-align: right; white-space: nowrap; }
+
+/* Bovenaan: logo links, afzender rechts op 144 mm van de linkerrand. */
+.pdf .top td.sender { width: 53mm; }
+.pdf .sender p + p { margin-top: 1.5em; }
+.pdf .logo { height: 16mm; max-width: 90mm; object-fit: contain; object-position: left top; }
+
+/* Adresblok voor een vensterenvelop: 26 mm van links, 62 mm van boven. */
+.pdf .window { position: absolute; top: 49mm; left: 13.5mm; width: 85mm; }
+
+/* Titel met nummer links, datums rechts onder de afzender. */
+.pdf .heading { margin-top: 52mm; }
+.pdf h1 { font-size: 21pt; font-weight: normal; line-height: 1.1; margin: 0; }
+.pdf .heading td.dates { width: 53mm; padding-top: 5.5mm; }
+/* "Kenmerk:" onder de titel, de waarde op 29 mm, zoals Moneybird. */
+.pdf .reference { width: auto; margin-top: 1.5mm; }
+.pdf .reference td:first-child { width: 29mm; }
+.pdf .meta td.r { padding-left: 4mm; }
+.pdf .intro { margin-top: 8mm; }
+
+/* Regels: kop vet met een zwarte lijn eronder, grijze lijnen tussen de
+   regels, zwart onder de laatste. Vaste kolommen; de omschrijving krijgt
+   de ruimte die over is, de aantallen alleen ruimte als er een is. */
+.pdf .lines { margin-top: 11.5mm; table-layout: fixed; }
+.pdf .lines th { font-weight: bold; text-align: left; padding-bottom: 1.8mm; border-bottom: 0.75pt solid var(--ink); }
+.pdf .lines th.r { text-align: right; }
+.pdf .lines .items td { padding-top: 1.4mm; padding-bottom: 1.5mm; border-bottom: 0.5pt solid var(--rule); }
+.pdf .lines .items tr:last-child td { border-bottom-color: var(--ink); }
+.pdf .lines tr { page-break-inside: avoid; }
+.pdf .lines col.qty { width: 5.3mm; }
+.pdf .lines.with-quantities col.qty { width: 20mm; }
+.pdf .lines col.price { width: 24.7mm; }
+.pdf .lines col.total { width: 25mm; }
+.pdf .lines col.tax { width: 12.7mm; }
+.pdf .lines .qty { padding-right: 3mm; }
+.pdf .lines .desc { padding-right: 4mm; }
+.pdf .lines .total { padding-right: 1.6mm; }
+.pdf .lines .tax { padding-right: 1.4mm; }
+/* "verlegd" / "reverse charge" (M18) may wrap within the narrow VAT column. */
+.pdf .lines td.tax { white-space: normal; }
+/* A head may take two lines ("Bedrag incl. btw", #362), at the bottom. */
+.pdf .lines th { vertical-align: bottom; }
+.pdf .lines th.r { white-space: normal; }
+
+/* Totalen onder Bedrag en Totaal; een lijn boven het eindtotaal. */
+.pdf .totals td { padding-top: 1mm; padding-bottom: 1mm; }
+.pdf .totals .subtotal td { padding-top: 2mm; }
+.pdf .totals .grand td { font-weight: bold; padding-top: 1.6mm; }
+.pdf .totals .grand .price, .pdf .totals .grand .total { border-top: 0.75pt solid var(--ink); }
+
+/* Je eigen betaallink (#375): QR-code links, zwart op wit, de link ernaast;
+   het blok blijft bij elkaar op één pagina. Een lange link breekt af. */
+.pdf .payment-link { margin-top: 9mm; page-break-inside: avoid; }
+.pdf .payment-link td.qr { width: 1%; padding-right: 5mm; }
+.pdf .payment-link img { display: block; }
+.pdf .payment-link td.link { vertical-align: middle; overflow-wrap: anywhere; word-break: break-all; }
+.pdf .payment-link a { color: var(--ink); }
+
+/* Voettekst: een zwarte lijn over de hele breedte, daaronder de tekst. */
+.pdf .page-footer { position: running(page-footer); border-top: 0.75pt solid var(--ink);
+  padding-top: 2.5mm; font: 10pt/1.5 Helvetica, Arial, "Liberation Sans", sans-serif; }
+
+/* Voorbeeld van een concept: diagonaal over elke pagina, licht genoeg om te lezen. */
+.pdf .preview-mark { position: fixed; top: 105mm; left: 0; width: 100%; text-align: center;
+  font-size: 62pt; font-weight: 700; letter-spacing: 0.06em; color: rgba(27, 106, 201, 0.12);
+  transform: rotate(-30deg); z-index: 10; }
+
+/* Op een scherm (het voorbeeld in de app voor iPhone en iPad, #74 stap 6b, die geen
+   pdf maakt): één A4-vel met de marges van @page, de voettekst onderaan in plaats van
+   in de paginarand (running() kent alleen WeasyPrint). */
+@media screen {
+  .pdf { box-sizing: border-box; width: 210mm; min-height: 297mm; padding: 14mm 13mm;
+    position: relative; display: flex; flex-direction: column; background: #fff; }
+  .pdf .page-footer { order: 99; margin-top: auto; padding-top: 2.5mm; }
+  .pdf > :nth-last-child(2) { margin-bottom: 12mm; }
+}
+</style>
+</head>
+<body class="pdf">
+
+
+
+<div class="page-footer">
+    We verzoeken je vriendelijk het bovenstaande bedrag van € 11.964,07 vóór 21-12-2026 te voldoen op IBAN-nummer NL91 ABNA 0417 1643 00 t.n.v. Atelier Voorbeeld onder vermelding van factuurnummer 2026-0001.
+    
+    
+    
+</div>
+
+<table class="top"><tr>
+    <td><img class="logo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAlgAAADICAIAAAC7/QjhAAAFNklEQVR4nO3b21EjVxRAUcbFPwk4ARJwOgTgeBwA6TgBJeAEiED+0BTDAEItqVtN373W7zy490xN7zqN+LHf7+8AoOqPtQ8AAGsSQgDShBCANCEEIE0IAUgTQgDShBCANCEEIE0IAUgTQgDShBCANCEEIE0IAUgTQgDShBCANCEEIE0IAUgTQgDShBCANCEEIE0IAUgTQgDShBCANCEEIE0IAUgTQgDShBCANCEEIE0IAUgTQgDShBCANCEEIE0IAUgTQgDShBCANCEEIE0IAUgTQgDShBCAtPuvf/nPv/+9zTn475+/1j7CCl6eH6f/5oen3XInAbJOhBBmdFb2pvxxaQSuJ4Qs68r4Tf/LRRG4jBCyiEX79/VXVETgLELIzG6fwE8PIIfARELIPFbv3zsWRGAiIeRa3y2B71gQga8JIZf75gl8Sw6BY/xAPRfaUAVfbfHMwNJshJxt0zmxGgLv2Ag5z6Yr+GqMWwCzsBEy1WDxsBoCBzZCJhmsgq9GvRcwnRBy2ti1GPt2wElejfKVSCS8JoUyGyFHRSr4qnZf4EAI+VyzCs1bQ5wQ8olyD8p3hyYh5D0lMAFIEUJ+owEH5gAdQsgvnv5vmQZECCE/ee5/ZCZQIIQApAkhd3dWn+NMBoYnhHjWn2A+MDYhrPOUn8KUYGBCCECaEKZZdKYzKxiVEHZ5sp/LxGBIQghAmhBGWW4uY24wHiEs8jS/hunBYIQQgDQhzLHQXM8MYSRCCECaELZYZeZikjAMIQQgTQgBSBPCEG/z5mWeMAYhBCDtfu0DcCPWlyW8PD8+PO0W/RKPj/7hYAa73dH/qjZCANKEEIA0IUzwXnQ5ZgtbJ4QApAkhAGlCCECaEI7PN7GWZsKwaUIIQJoQApAmhACkCSEAaUIIQJoQDs4HGm/DnGG7hBCANCEEIE0IAUgTQgDShBCANCEEIE0IAUgTQgDShBCANCEEIE0IAUgTQgDShBCANCEEIE0IB/fwtFv7CAnmDNslhACkCSEAaUIIQJoQApAmhACkCeH4fKBxaSYMmyaEAKQJIQBpQghAmhAm+CbWcswWtk4IAUgTQgDS7tc+ADfy8LR7eX5c+xSjucF70d3Oq1dYlo0QgDQhDPGxjnmZJ4xBCAFIE0IA0oSwxdu8uZgkDEMIAUgTwhyrzPXMEEYihACkCWGRheYapgeDEcIoT/PLmBuMRwgBSBPCLsvNuUwMhiSEaZ7s05kVjEoIAUgTwjqLzhSmBAMTQjzlTzAfGJsQcnfnWX+cycDwhBCANCHkJ6vPR2YCBULIL577b5kGRAghv/H0PzAH6BBC3tMAE4AUIeQT5RKU7w5NQsjnmj1o3hrihJCjalWo3Rc4uF/7AHxrhza8PD+ufZBlSSCU2Qg5bexOjH074CQhZJJRazHqvYDpvBplqsFek0ogcGAj5Dxj9GOMWwCzsBFytk2vhhIIvGMj5EJbLMoWzwwszUbI5Ta0GkogcIwQcq1vnkMJBL4mhMzjtTffpIj6B0wkhMxs9QVRAoGzCCGLuP2CqH/AZYSQZb3t0+xRFD/gekLI7Xzs1llplD1gCT/2+/3aZwCA1fiBegDShBCANCEEIE0IAUgTQgDShBCANCEEIE0IAUgTQgDShBCANCEEIE0IAUgTQgDShBCANCEEIE0IAUgTQgDShBCANCEEIE0IAUgTQgDShBCANCEEIE0IAUgTQgDShBCANCEEIE0IAUgTQgDShBCANCEEIE0IAUgTQgDShBCANCEEIE0IAUgTQgDShBCAtP8BLmcGSwcazKcAAAAASUVORK5CYII=" alt=""></td>
+    <td class="sender">
+        <p><strong>Atelier Voorbeeld</strong><br>
+        Hoofdstraat 1<br>
+        
+        1234 AB Amsterdam</p>
+        <p>info@example.invalid<br></p>
+        <p>KvK: 12345678<br>Bank: NL91 ABNA 0417 1643 00</p>
+    </td>
+</tr></table>
+
+
+<div class="window">
+    Klant BV<br>
+    
+    Kerkplein 12<br>
+    
+    3511 AB Utrecht
+    
+    
+</div>
+
+<table class="heading"><tr>
+    <td><h1>Factuur 2026-0001</h1>
+        </td>
+    <td class="dates"><table class="meta">
+        <tr><td>Factuurdatum:</td><td class="r">07-12-2026</td></tr>
+        
+        <tr><td>Vervaldatum:</td><td class="r">21-12-2026</td></tr>
+        
+        
+    </table></td>
+</tr></table>
+
+
+
+
+<table class="lines with-quantities">
+    <colgroup><col class="qty"><col><col class="price"><col class="total"><col class="tax"></colgroup>
+    <thead><tr><th class="qty"></th><th class="desc">Omschrijving</th><th class="r price">Bedrag</th><th class="r total">Totaal</th><th class="r tax">Btw</th></tr></thead>
+    <tbody class="items">
+        
+        <tr>
+            <td class="qty">1.5 x</td>
+            <td class="desc">Design and layout, part 1: sketches, meetings and revisions</td>
+            <td class="r price">€ 75,50</td>
+            <td class="r total">€ 113,25</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">3 x</td>
+            <td class="desc">Design and layout, part 2: sketches, meetings and revisions</td>
+            <td class="r price">€ 76,75</td>
+            <td class="r total">€ 230,25</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">3 x</td>
+            <td class="desc">Design and layout, part 3: sketches, meetings and revisions</td>
+            <td class="r price">€ 78,00</td>
+            <td class="r total">€ 234,00</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">1.5 x</td>
+            <td class="desc">Design and layout, part 4: sketches, meetings and revisions</td>
+            <td class="r price">€ 79,25</td>
+            <td class="r total">€ 118,88</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">3 x</td>
+            <td class="desc">Design and layout, part 5: sketches, meetings and revisions</td>
+            <td class="r price">€ 80,50</td>
+            <td class="r total">€ 241,50</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">3 x</td>
+            <td class="desc">Design and layout, part 6: sketches, meetings and revisions</td>
+            <td class="r price">€ 81,75</td>
+            <td class="r total">€ 245,25</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">1.5 x</td>
+            <td class="desc">Design and layout, part 7: sketches, meetings and revisions</td>
+            <td class="r price">€ 83,00</td>
+            <td class="r total">€ 124,50</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">3 x</td>
+            <td class="desc">Design and layout, part 8: sketches, meetings and revisions</td>
+            <td class="r price">€ 84,25</td>
+            <td class="r total">€ 252,75</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">3 x</td>
+            <td class="desc">Design and layout, part 9: sketches, meetings and revisions</td>
+            <td class="r price">€ 85,50</td>
+            <td class="r total">€ 256,50</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">1.5 x</td>
+            <td class="desc">Design and layout, part 10: sketches, meetings and revisions</td>
+            <td class="r price">€ 86,75</td>
+            <td class="r total">€ 130,13</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">3 x</td>
+            <td class="desc">Design and layout, part 11: sketches, meetings and revisions</td>
+            <td class="r price">€ 88,00</td>
+            <td class="r total">€ 264,00</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">3 x</td>
+            <td class="desc">Design and layout, part 12: sketches, meetings and revisions</td>
+            <td class="r price">€ 89,25</td>
+            <td class="r total">€ 267,75</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">1.5 x</td>
+            <td class="desc">Design and layout, part 13: sketches, meetings and revisions</td>
+            <td class="r price">€ 90,50</td>
+            <td class="r total">€ 135,75</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">3 x</td>
+            <td class="desc">Design and layout, part 14: sketches, meetings and revisions</td>
+            <td class="r price">€ 91,75</td>
+            <td class="r total">€ 275,25</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">3 x</td>
+            <td class="desc">Design and layout, part 15: sketches, meetings and revisions</td>
+            <td class="r price">€ 93,00</td>
+            <td class="r total">€ 279,00</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">1.5 x</td>
+            <td class="desc">Design and layout, part 16: sketches, meetings and revisions</td>
+            <td class="r price">€ 94,25</td>
+            <td class="r total">€ 141,38</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">3 x</td>
+            <td class="desc">Design and layout, part 17: sketches, meetings and revisions</td>
+            <td class="r price">€ 95,50</td>
+            <td class="r total">€ 286,50</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">3 x</td>
+            <td class="desc">Design and layout, part 18: sketches, meetings and revisions</td>
+            <td class="r price">€ 96,75</td>
+            <td class="r total">€ 290,25</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">1.5 x</td>
+            <td class="desc">Design and layout, part 19: sketches, meetings and revisions</td>
+            <td class="r price">€ 98,00</td>
+            <td class="r total">€ 147,00</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">3 x</td>
+            <td class="desc">Design and layout, part 20: sketches, meetings and revisions</td>
+            <td class="r price">€ 99,25</td>
+            <td class="r total">€ 297,75</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">3 x</td>
+            <td class="desc">Design and layout, part 21: sketches, meetings and revisions</td>
+            <td class="r price">€ 100,50</td>
+            <td class="r total">€ 301,50</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">1.5 x</td>
+            <td class="desc">Design and layout, part 22: sketches, meetings and revisions</td>
+            <td class="r price">€ 101,75</td>
+            <td class="r total">€ 152,63</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">3 x</td>
+            <td class="desc">Design and layout, part 23: sketches, meetings and revisions</td>
+            <td class="r price">€ 103,00</td>
+            <td class="r total">€ 309,00</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">3 x</td>
+            <td class="desc">Design and layout, part 24: sketches, meetings and revisions</td>
+            <td class="r price">€ 104,25</td>
+            <td class="r total">€ 312,75</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">1.5 x</td>
+            <td class="desc">Design and layout, part 25: sketches, meetings and revisions</td>
+            <td class="r price">€ 105,50</td>
+            <td class="r total">€ 158,25</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">3 x</td>
+            <td class="desc">Design and layout, part 26: sketches, meetings and revisions</td>
+            <td class="r price">€ 106,75</td>
+            <td class="r total">€ 320,25</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">3 x</td>
+            <td class="desc">Design and layout, part 27: sketches, meetings and revisions</td>
+            <td class="r price">€ 108,00</td>
+            <td class="r total">€ 324,00</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">1.5 x</td>
+            <td class="desc">Design and layout, part 28: sketches, meetings and revisions</td>
+            <td class="r price">€ 109,25</td>
+            <td class="r total">€ 163,88</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">3 x</td>
+            <td class="desc">Design and layout, part 29: sketches, meetings and revisions</td>
+            <td class="r price">€ 110,50</td>
+            <td class="r total">€ 331,50</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">3 x</td>
+            <td class="desc">Design and layout, part 30: sketches, meetings and revisions</td>
+            <td class="r price">€ 111,75</td>
+            <td class="r total">€ 335,25</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">1.5 x</td>
+            <td class="desc">Design and layout, part 31: sketches, meetings and revisions</td>
+            <td class="r price">€ 113,00</td>
+            <td class="r total">€ 169,50</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">3 x</td>
+            <td class="desc">Design and layout, part 32: sketches, meetings and revisions</td>
+            <td class="r price">€ 114,25</td>
+            <td class="r total">€ 342,75</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">3 x</td>
+            <td class="desc">Design and layout, part 33: sketches, meetings and revisions</td>
+            <td class="r price">€ 115,50</td>
+            <td class="r total">€ 346,50</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">1.5 x</td>
+            <td class="desc">Design and layout, part 34: sketches, meetings and revisions</td>
+            <td class="r price">€ 116,75</td>
+            <td class="r total">€ 175,13</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">3 x</td>
+            <td class="desc">Design and layout, part 35: sketches, meetings and revisions</td>
+            <td class="r price">€ 118,00</td>
+            <td class="r total">€ 354,00</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">3 x</td>
+            <td class="desc">Design and layout, part 36: sketches, meetings and revisions</td>
+            <td class="r price">€ 119,25</td>
+            <td class="r total">€ 357,75</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">1.5 x</td>
+            <td class="desc">Design and layout, part 37: sketches, meetings and revisions</td>
+            <td class="r price">€ 120,50</td>
+            <td class="r total">€ 180,75</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">3 x</td>
+            <td class="desc">Design and layout, part 38: sketches, meetings and revisions</td>
+            <td class="r price">€ 121,75</td>
+            <td class="r total">€ 365,25</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">3 x</td>
+            <td class="desc">Design and layout, part 39: sketches, meetings and revisions</td>
+            <td class="r price">€ 123,00</td>
+            <td class="r total">€ 369,00</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+        <tr>
+            <td class="qty">1.5 x</td>
+            <td class="desc">Design and layout, part 40: sketches, meetings and revisions</td>
+            <td class="r price">€ 124,25</td>
+            <td class="r total">€ 186,38</td>
+            <td class="r tax">21%</td>
+        </tr>
+        
+    </tbody>
+    
+    <tbody class="totals">
+        <tr class="subtotal"><td colspan="2"></td><td class="r price"><strong>Subtotaal</strong></td><td class="r total">€ 9.887,66</td><td></td></tr>
+        
+        <tr><td colspan="2"></td><td class="r price">21% btw</td><td class="r total">€ 2.076,41</td><td></td></tr>
+        
+        <tr class="grand"><td colspan="2"></td><td class="r price">Totaal</td><td class="r total">€ 11.964,07</td><td></td></tr>
+    </tbody>
+</table>
+
+
+<table class="payment-link"><tr>
+    <td class="qr"><img src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2745%27%20height%3D%2745%27%20class%3D%27segno%27%3E%3Cpath%20fill%3D%27%23fff%27%20d%3D%27M0%200h45v45h-45z%27%2F%3E%3Cpath%20class%3D%27qrline%27%20stroke%3D%27%23000%27%20d%3D%27M4%204.5h7m1%200h4m1%200h1m3%200h9m1%200h1m2%200h7m-37%201h1m5%200h1m5%200h2m3%200h1m1%200h4m1%200h3m1%200h1m1%200h1m5%200h1m-37%201h1m1%200h3m1%200h1m3%200h1m1%200h2m3%200h1m3%200h1m4%200h3m1%200h1m1%200h3m1%200h1m-37%201h1m1%200h3m1%200h1m1%200h4m2%200h1m1%200h3m4%200h1m1%200h2m1%200h1m1%200h1m1%200h3m1%200h1m-37%201h1m1%200h3m1%200h1m1%200h2m2%200h2m2%200h4m3%200h1m1%200h1m2%200h1m1%200h1m1%200h3m1%200h1m-37%201h1m5%200h1m1%200h1m1%200h1m2%200h2m1%200h2m1%200h2m3%200h1m5%200h1m5%200h1m-37%201h7m1%200h1m1%200h1m1%200h1m1%200h1m1%200h1m1%200h1m1%200h1m1%200h1m1%200h1m1%200h1m1%200h1m1%200h7m-29%201h1m1%200h1m1%200h2m1%200h1m3%200h1m1%200h2m1%200h1m3%200h1m-29%201h1m3%200h1m1%200h3m1%200h1m4%200h2m3%200h2m4%200h8m2%200h1m-36%201h3m1%200h1m2%200h1m1%200h1m1%200h2m3%200h9m1%200h1m2%200h4m2%200h1m-37%201h1m1%200h6m6%200h2m1%200h2m1%200h1m2%200h1m2%200h2m1%200h1m-30%201h1m2%200h3m1%200h1m1%200h2m1%200h1m1%200h4m3%200h1m5%200h2m4%200h2m1%200h1m-37%201h1m1%200h3m1%200h1m2%200h1m2%200h2m2%200h8m6%200h1m2%200h2m1%200h1m-35%201h1m2%200h1m1%200h2m4%200h1m1%200h1m3%200h2m1%200h1m2%200h2m3%200h4m1%200h1m-36%201h1m1%200h5m4%200h1m3%200h1m1%200h1m4%200h2m2%200h5m1%200h4m-36%201h1m2%200h1m1%200h1m3%200h3m1%200h1m1%200h4m1%200h4m4%200h3m1%200h3m-35%201h1m1%200h3m1%200h3m1%200h5m3%200h2m1%200h1m2%200h1m1%200h5m5%200h1m-36%201h1m2%200h1m2%200h2m2%200h1m1%200h1m2%200h2m2%200h1m1%200h1m1%200h4m2%200h3m3%200h1m-37%201h2m1%200h2m1%200h1m2%200h1m4%200h1m1%200h2m4%200h2m2%200h2m1%200h2m3%200h1m-35%201h2m1%200h2m2%200h1m2%200h1m1%200h1m4%200h2m2%200h2m3%200h5m2%200h4m-36%201h2m2%200h6m1%200h1m1%200h2m1%200h8m4%200h6m1%200h1m-36%201h1m1%200h1m1%200h1m4%200h2m1%200h2m1%200h2m5%200h2m1%200h1m2%200h4m1%200h2m-35%201h2m2%200h3m1%200h1m2%200h5m1%200h1m4%200h1m1%200h4m3%200h2m1%200h1m-36%201h1m1%200h1m1%200h2m1%200h1m1%200h2m1%200h2m6%200h3m4%200h1m5%200h3m-35%201h1m3%200h3m1%200h1m1%200h3m1%200h2m4%200h1m2%200h1m1%200h1m1%200h3m2%200h4m-37%201h2m5%200h2m1%200h1m1%200h3m3%200h1m1%200h1m3%200h1m2%200h1m1%200h5m2%200h1m-35%201h3m1%200h2m2%200h2m3%200h1m1%200h1m4%200h2m2%200h4m1%200h3m-30%201h1m2%200h2m4%200h1m1%200h4m2%200h2m5%200h1m1%200h1m2%200h2m1%200h1m-37%201h7m3%200h2m2%200h1m4%200h5m4%200h7m-27%201h1m5%200h1m1%200h1m1%200h1m2%200h1m1%200h1m1%200h4m3%200h1m2%200h1m-36%201h7m1%200h1m1%200h3m1%200h4m2%200h2m1%200h2m2%200h2m1%200h1m1%200h4m-36%201h1m5%200h1m3%200h1m3%200h1m1%200h3m1%200h2m1%200h2m3%200h1m3%200h4m-36%201h1m1%200h3m1%200h1m1%200h2m2%200h1m5%200h2m1%200h1m2%200h1m1%200h1m1%200h7m1%200h1m-37%201h1m1%200h3m1%200h1m3%200h2m1%200h1m2%200h1m3%200h1m1%200h1m1%200h1m2%200h4m2%200h1m2%200h1m-37%201h1m1%200h3m1%200h1m3%200h5m1%200h2m3%200h1m1%200h2m2%200h3m3%200h2m-35%201h1m5%200h1m2%200h2m2%200h2m2%200h2m2%200h1m2%200h1m1%200h1m1%200h1m4%200h3m-36%201h7m1%200h1m1%200h4m1%200h1m3%200h4m1%200h1m2%200h1m1%200h8%27%2F%3E%3C%2Fsvg%3E" style="width:25mm;height:25mm" alt="QR-code om te betalen"></td>
+    <td class="link"><p>Betalen kan ook met deze QR-code. Scan hem met je bankapp, dan staan het bedrag, het IBAN en het factuurnummer al ingevuld.</p></td>
+</tr></table>
+</body>
+</html>
+

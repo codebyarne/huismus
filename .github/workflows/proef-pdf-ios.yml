@@ -1,0 +1,145 @@
+# Proef 6f (#74): maakt WeasyPrint op iOS dezelfde pdf als thuis? Alleen op de
+# branch van de proef; gaat niet naar main (docs/plannen/74-synchroniseren.md, 6f).
+name: Proef pdf op iOS
+
+on:
+  push:
+    branches: [proef/6f-pdf-ios]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  thuis:
+    # De pdf zoals Docker hem maakt: dezelfde Debian, Pango en letters als de Dockerfile.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: pdf's en letters uit python:3.12-slim
+        run: |
+          docker run --rm -v "$PWD/ios/proef-pdf:/proef" python:3.12-slim bash -c '
+            set -e
+            apt-get update -qq && apt-get install -qq --no-install-recommends -y libpango-1.0-0 libpangoft2-1.0-0 fonts-liberation >/dev/null
+            pip install -q weasyprint==70.0
+            dpkg -l | grep -E "libpango-1.0|libharfbuzz0|libfontconfig1|libfreetype6|fonts-liberation" | awk "{print \$2, \$3}"
+            mkdir -p /proef/thuis /proef/fonts
+            cp /usr/share/fonts/truetype/liberation/LiberationSans-*.ttf /proef/fonts/
+            for f in /proef/html/*.html; do
+              python -c "import sys,weasyprint;open(sys.argv[2],\"wb\").write(weasyprint.HTML(filename=sys.argv[1]).write_pdf())" "$f" /proef/thuis/$(basename "$f" .html).pdf
+            done
+            ls -la /proef/thuis /proef/fonts'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: thuis
+          path: |
+            ios/proef-pdf/thuis/
+            ios/proef-pdf/fonts/
+
+  pango:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Gereedschap
+        run: |
+          brew install ninja gperf
+          python -m pip install --quiet "meson>=1.6" packaging
+      - name: Pango voor de simulator
+        run: |
+          set -o pipefail
+          ios/proef-pdf/bouw-pango.sh iphonesimulator 2>&1 | tee pango-sim.log
+      - name: Pango voor een echt toestel
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          ios/proef-pdf/bouw-pango.sh iphoneos 2>&1 | tee pango-toestel.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pango
+          path: |
+            ios/proef-pdf/uit/
+            pango-*.log
+            ios/proef-pdf/werk/iphonesimulator/build/meson-logs/meson-log.txt
+
+  app:
+    needs: [thuis, pango]
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v4
+        with:
+          name: thuis
+          path: ios/proef-pdf
+      - uses: actions/download-artifact@v4
+        with:
+          name: pango
+          path: pango
+      - name: De app klaarzetten
+        working-directory: ios/proef-pdf
+        run: |
+          python -m pip install --quiet "briefcase~=0.3.24"
+          python -m pip install --quiet --no-deps weasyprint==70.0
+          cp -r html fonts app/src/proefpdf/
+          cp ../../pango/ios/proef-pdf/uit/iphonesimulator/pangostack.so app/src/proefpdf/
+          ws=$(python -c "import weasyprint,os;print(os.path.dirname(weasyprint.__file__))")
+          cp -r "$ws" app/src/weasyprint
+          cp ../../LICENSE app/LICENSE
+          du -sh app/src/proefpdf/pangostack.so app/src/weasyprint
+      - name: Bouwen en de proef draaien
+        working-directory: ios/proef-pdf/app
+        run: |
+          set -o pipefail
+          briefcase build iOS --test --no-input 2>&1 | tail -40
+          udid=$(xcrun simctl list devices available -j | python3 ../../simulator.py iPhone)
+          echo "udid=$udid" >> "$GITHUB_ENV"
+          briefcase run iOS --test --no-input -d "$udid" 2>&1 | tee ../proef.log || true
+          grep "PROEF" ../proef.log || true
+          grep -q "Test suite passed!" ../proef.log
+      - name: De pdf's uit de simulator
+        if: always()
+        working-directory: ios/proef-pdf
+        run: |
+          mkdir -p telefoon
+          data=$(xcrun simctl get_app_container "$udid" nl.mijnhuismus.proefpdf data || true)
+          echo "map: $data"
+          [ -n "$data" ] && cp "$data"/Documents/proef/*.pdf telefoon/ || true
+          if [ -z "$(ls telefoon)" ]; then
+            python3 - <<'PY'
+          import base64, collections, re
+          parts = collections.defaultdict(list)
+          for line in open("proef.log", encoding="utf-8", errors="replace"):
+              m = re.search(r"PDF64 (\S+) (\S+)", line)
+              if m:
+                  parts[m.group(1)].append(m.group(2))
+          for name, chunks in parts.items():
+              open(f"telefoon/{name}.pdf", "wb").write(base64.b64decode("".join(chunks)))
+          PY
+          fi
+          ls -la telefoon
+          app=$(find app/build -name "*.app" -type d -path "*iphonesimulator*" | head -1)
+          {
+            echo "## Grootte van de proef-app: $(du -sh "$app" | cut -f1)"
+            echo '```'
+            du -sh "$app"/Frameworks/* "$app"/app/* "$app"/app_packages/* 2>/dev/null | sort -rh | head -20
+            echo '```'
+            echo '## In de app'
+            echo '```'
+            grep "PROEF" proef.log | sed 's/.*PROEF/PROEF/'
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: telefoon
+          path: |
+            ios/proef-pdf/telefoon/
+            ios/proef-pdf/proef.log

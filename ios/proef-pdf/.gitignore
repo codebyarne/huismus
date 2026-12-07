@@ -1,0 +1,12 @@
+werk/
+uit/
+thuis/
+telefoon/
+fonts/
+app/build/
+app/logs/
+app/LICENSE
+app/src/weasyprint/
+app/src/proefpdf/html/
+app/src/proefpdf/fonts/
+app/src/proefpdf/pangostack.so
