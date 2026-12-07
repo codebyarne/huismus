@@ -53,6 +53,7 @@ jobs:
           brew install ninja gperf pkgconf || true
           which pkg-config
           python -m pip install --quiet "meson>=1.6" packaging
+          python -m pip install --quiet --no-deps weasyprint==70.0
       - name: Pango voor de simulator
         run: |
           set -o pipefail

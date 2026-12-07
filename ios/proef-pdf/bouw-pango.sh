@@ -114,9 +114,25 @@ ls -la prefix/lib/*.a
 # Alles in één dylib: WeasyPrint opent pango, pangoft2, gobject, harfbuzz,
 # harfbuzz-subset en fontconfig los; hier wijzen ze allemaal naar dit bestand.
 force=()
-for lib in prefix/lib/*.a; do force+=(-Wl,-force_load,"$lib"); done
+for lib in prefix/lib/*.a; do
+  case $(basename "$lib") in
+    libharfbuzz*) ;;  # hieronder: de delen van HarfBuzz delen objecten
+    *) force+=(-Wl,-force_load,"$lib") ;;
+  esac
+done
+# Van HarfBuzz alleen wat WeasyPrint aanroept (en wat dat nodig heeft).
+used=()
+for sym in $(python3 - <<'PY'
+import importlib.util, pathlib, re
+folder = importlib.util.find_spec("weasyprint").submodule_search_locations[0]
+text = (pathlib.Path(folder) / "text" / "ffi.py").read_text()
+print("\n".join(sorted(set(re.findall(r"\b(hb_[a-z0-9_]+) *\(", text)))))
+PY
+); do used+=(-Wl,-u,_$sym); done
+echo "HarfBuzz: ${#used[@]} functies van WeasyPrint"
 clang -target "$TARGET" -isysroot "$SYSROOT" -dynamiclib -o "$OUT/pangostack.so" \
-  -install_name @rpath/pangostack.so "${force[@]}" \
+  -install_name @rpath/pangostack.so "${force[@]}" "${used[@]}" \
+  prefix/lib/libharfbuzz-subset.a prefix/lib/libharfbuzz.a \
   -lz -liconv -lresolv -lc++ -lexpat \
   -framework CoreFoundation -framework Foundation
 strip -x "$OUT/pangostack.so"
