@@ -154,6 +154,7 @@ jobs:
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Vergelijken met thuis
+        if: always()
         working-directory: ios/proef-pdf
         run: |
           brew install poppler
@@ -161,6 +162,7 @@ jobs:
           python vergelijk.py thuis telefoon naast | tee vergelijking.txt
           { echo '## Telefoon naast thuis'; echo '```'; cat vergelijking.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: De uitslag op de branch proef/6f-uitslag
+        if: always()
         working-directory: ios/proef-pdf
         run: |
           mkdir -p /tmp/uitslag && cp -r thuis telefoon naast vergelijking.txt proef.log /tmp/uitslag/
