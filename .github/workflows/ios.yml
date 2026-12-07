@@ -3,8 +3,11 @@
 # simulator of an iPhone and an iPad, and a screenshot of the first start.
 # Since step 6f the app makes its own PDFs with WeasyPrint and its own Pango
 # (ios/pango/): they must be the PDFs Docker makes (ios/pdf_vergelijk.py).
-# No Apple account: the simulator needs none. TestFlight and the App Store
-# are step 6d, and go past the owner first.
+# No Apple account: the simulator needs none. Step 6d: the job `toestel`
+# builds the app for a real iPhone too, unsigned; only by hand (Run workflow,
+# "Naar TestFlight") and with the secrets of scripts/ios-ondertekenen.sh does
+# it sign the build and put it in TestFlight. The App Store goes past the
+# owner first.
 #
 # On a pull request that touches the app, the age format or the devices,
 # and on main after every merge that touches the code (product-owner agent
@@ -38,6 +41,11 @@ on:
       - "uv.lock"
       - ".github/workflows/ios.yml"
   workflow_dispatch:
+    inputs:
+      testflight:
+        description: "Naar TestFlight (alleen met de sleutels van scripts/ios-ondertekenen.sh)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -137,6 +145,56 @@ jobs:
           name: pdf-thuis
           path: ios/tests/fixtures/pdf
 
+      - name: A WebDAV server over HTTPS, for linking as on a phone
+        # Step 6d: the tests in the app link through WebDAV over TLS, with a
+        # certificate of its own that only the tests trust (ios/tests,
+        # `webdav`). The simulator shares the runner's network. Only here.
+        run: |
+          python -m pip install --quiet "wsgidav==4.3.3" "cheroot==10.0.1"
+          dav="$RUNNER_TEMP/webdav"
+          mkdir -p "$dav/root"
+          cd "$dav"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=Huismus test CA" \
+            -addext "basicConstraints=critical,CA:TRUE" -addext "subjectKeyIdentifier=hash" -addext "keyUsage=critical,keyCertSign,cRLSign" \
+            -keyout ca.key -out ca.pem 2>/dev/null
+          openssl req -newkey rsa:2048 -nodes -subj "/CN=localhost" -keyout server.key -out server.csr 2>/dev/null
+          printf "basicConstraints=CA:FALSE\nkeyUsage=critical,digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\nsubjectAltName=DNS:localhost,IP:127.0.0.1\nauthorityKeyIdentifier=keyid\nsubjectKeyIdentifier=hash\n" > server.ext
+          openssl x509 -req -in server.csr -CA ca.pem -CAkey ca.key -CAcreateserial -days 2 \
+            -extfile server.ext -out server.pem 2>/dev/null
+          password=$(openssl rand -hex 16)
+          cat > wsgidav.yaml <<YAML
+          host: 127.0.0.1
+          port: 8443
+          server: cheroot
+          ssl_certificate: $dav/server.pem
+          ssl_private_key: $dav/server.key
+          provider_mapping:
+            "/": $dav/root
+          http_authenticator:
+            accept_basic: true
+            accept_digest: false
+            default_to_digest: false
+          simple_dc:
+            user_mapping:
+              "*":
+                huismus:
+                  password: "$password"
+          verbose: 1
+          YAML
+          nohup wsgidav --config wsgidav.yaml > "$dav/wsgidav.log" 2>&1 &
+          for _ in $(seq 30); do
+            curl -sf --cacert ca.pem -u "huismus:$password" -X PROPFIND -H "Depth: 0" https://localhost:8443/ > /dev/null && break
+            sleep 1
+          done
+          curl -sf --cacert ca.pem -u "huismus:$password" -X PROPFIND -H "Depth: 0" https://localhost:8443/ > /dev/null
+          python3 -c '
+          import json, sys
+          print(json.dumps({"url": "https://localhost:8443/", "gebruiker": "huismus",
+                            "wachtwoord": sys.argv[1], "certificaat": open(sys.argv[2]).read()}))
+          ' "$password" ca.pem > "$GITHUB_WORKSPACE/ios/tests/fixtures/webdav.json"
+          # The runner has internet: the app's test asks Dropbox over HTTPS.
+          touch "$GITHUB_WORKSPACE/ios/tests/fixtures/netwerk"
+
       - name: The Briefcase project
         run: uv run --with packaging python ios/maak.py
 
@@ -216,4 +274,189 @@ jobs:
             ios/pdf.txt
             ios/telefoon-pdf/
             ios/schermen/
+            ${{ runner.temp }}/webdav/wsgidav.log
+          retention-days: 14
+
+  toestel:
+    # The app for a real iPhone or iPad (step 6d): Pango for iphoneos and the
+    # app built for a device, unsigned, so a TestFlight build never first
+    # breaks at the owner. By hand with "Naar TestFlight": signed with the
+    # secrets of scripts/ios-ondertekenen.sh and uploaded with the API key
+    # of the Mac app (scripts/mac-ondertekenen.sh). Without those secrets it
+    # says so and stays green (product-owner agent 2026-12-07).
+    runs-on: macos-26
+    timeout-minutes: 75
+    env:
+      HUISMUS_IOS_SDK: iphoneos
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: gettext, for compilemessages
+        run: |
+          brew install gettext
+          echo "$(brew --prefix gettext)/bin" >> "$GITHUB_PATH"
+
+      - name: Translations and static files
+        env:
+          SECRET_KEY: alleen-voor-de-bouw
+          HUISMUS_DATA_DIR: ${{ runner.temp }}/huismus-bouw
+        run: |
+          uv sync --python 3.13
+          uv run python manage.py compilemessages --ignore=.venv
+          uv run python manage.py collectstatic --noinput -v 0
+
+      - name: Pango for a device, kept by the hash of ios/pango/
+        id: pango
+        uses: actions/cache@v4
+        with:
+          path: ios/pango/uit/iphoneos
+          key: pango-iphoneos-${{ hashFiles('ios/pango/**', 'uv.lock') }}
+
+      - name: Pango for a device
+        if: steps.pango.outputs.cache-hit != 'true'
+        run: |
+          brew install ninja gperf pkgconf
+          python -m pip install --quiet "meson>=1.6,<2" packaging
+          set -o pipefail
+          uv run --no-sync bash ios/pango/bouw.sh iphoneos > ios/pango.log 2>&1 \
+            || { tail -60 ios/pango.log; exit 1; }
+          grep -E "^bron:|HarfBuzz:|pangostack" ios/pango.log
+
+      - name: The letters, as in Docker
+        run: ios/pango/letters.sh
+
+      - name: The iOS builds of BeeWare, against ios/maak.py (IOS_BUILDS)
+        # A package with compiled code exists for iOS only in the versions
+        # BeeWare builds; the job `security` checks uv.lock, not these.
+        run: |
+          python -m pip install --quiet packaging
+          python3 ios/ios_builds.py | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: The Briefcase project
+        run: uv run --with packaging python ios/maak.py
+
+      - name: Briefcase
+        working-directory: ios
+        run: |
+          python -m pip install --quiet "briefcase~=0.3.24"
+          briefcase create iOS --no-input > create.log 2>&1 || { tail -60 create.log; exit 1; }
+          xcodebuild -version
+
+      - name: Signed for TestFlight?
+        id: signing
+        env:
+          # Only whether they are there; the secrets themselves not in this step.
+          HAS_KEYS: ${{ secrets.IOS_CERTIFICATE != '' && secrets.IOS_PROFILE != '' && secrets.APPLE_API_KEY != '' && vars.IOS_BUNDLE_ID != '' && vars.IOS_TEAM_ID != '' }}
+          ASKED: ${{ github.event_name == 'workflow_dispatch' && inputs.testflight }}
+        run: |
+          if [ "$ASKED" != true ]; then
+            echo "testflight=false" >> "$GITHUB_OUTPUT"
+          elif [ "$HAS_KEYS" != true ]; then
+            echo "::warning::Niet naar TestFlight: draai eerst scripts/ios-ondertekenen.sh (en scripts/mac-ondertekenen.sh voor de API-sleutel). Alleen de build zonder ondertekening."
+            echo "testflight=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "testflight=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build for a device, unsigned
+        if: steps.signing.outputs.testflight != 'true'
+        working-directory: ios
+        run: |
+          project=$(find build -maxdepth 4 -name "*.xcodeproj" | head -1)
+          set -o pipefail
+          xcodebuild -project "$project" -scheme Huismus -configuration Release \
+            -sdk iphoneos -destination "generic/platform=iOS" \
+            CODE_SIGNING_ALLOWED=NO build 2>&1 | tee toestel.log | tail -20
+          app=$(find build -name "*.app" -type d -path "*iphoneos*" | head -1)
+          test -n "$app"
+          test -n "$(find "$app" -path "*pangostack*" -print -quit)"
+          echo "## Voor een toestel gebouwd: $(du -sh "$app" | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Sign and put in TestFlight
+        if: steps.signing.outputs.testflight == 'true'
+        working-directory: ios
+        env:
+          IOS_CERTIFICATE: ${{ secrets.IOS_CERTIFICATE }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IOS_PROFILE: ${{ secrets.IOS_PROFILE }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          BUNDLE: ${{ vars.IOS_BUNDLE_ID }}
+          TEAM: ${{ vars.IOS_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          # The logs of signing name the account holder: they stay on the
+          # runner, not in the public artifact; on a failure only its errors.
+          # The certificate in a keychain of its own, as release.yml does for the Mac.
+          keychain="$RUNNER_TEMP/ios.keychain-db"
+          password=$(openssl rand -hex 24)
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          base64 --decode <<<"$IOS_CERTIFICATE" > "$RUNNER_TEMP/ios.p12"
+          security import "$RUNNER_TEMP/ios.p12" -k "$keychain" -P "$IOS_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          rm "$RUNNER_TEMP/ios.p12"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          # The profile where Xcode looks for it.
+          base64 --decode <<<"$IOS_PROFILE" > "$RUNNER_TEMP/huismus.mobileprovision"
+          security cms -D -i "$RUNNER_TEMP/huismus.mobileprovision" > "$RUNNER_TEMP/profile.plist"
+          uuid=$(plutil -extract UUID raw "$RUNNER_TEMP/profile.plist")
+          name=$(plutil -extract Name raw "$RUNNER_TEMP/profile.plist")
+          profiles="$HOME/Library/MobileDevice/Provisioning Profiles"
+          mkdir -p "$profiles"
+          cp "$RUNNER_TEMP/huismus.mobileprovision" "$profiles/$uuid.mobileprovision"
+          # Every upload needs a build number of its own: the run's.
+          plist=$(find build -maxdepth 5 -name "*-Info.plist" | head -1)
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${{ github.run_number }}" "$plist"
+          project=$(find build -maxdepth 4 -name "*.xcodeproj" | head -1)
+          xcodebuild -project "$project" -scheme Huismus -configuration Release \
+            -sdk iphoneos -destination "generic/platform=iOS" \
+            -archivePath "$RUNNER_TEMP/Huismus.xcarchive" archive \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Distribution" \
+            DEVELOPMENT_TEAM="$TEAM" PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE" \
+            PROVISIONING_PROFILE_SPECIFIER="$name" OTHER_CODE_SIGN_FLAGS="--keychain $keychain" \
+            > "$RUNNER_TEMP/archive.log" 2>&1 || { grep -E "error:|BUILD FAILED" "$RUNNER_TEMP/archive.log" | tail -30; exit 1; }
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>teamID</key><string>$TEAM</string>
+            <key>provisioningProfiles</key><dict><key>$BUNDLE</key><string>$name</string></dict>
+            <key>uploadSymbols</key><false/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Huismus.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/ipa" \
+            > "$RUNNER_TEMP/export.log" 2>&1 || { grep -E "error" "$RUNNER_TEMP/export.log" | tail -30; exit 1; }
+          # The API key of the Mac app, where altool looks for it.
+          keys="$HOME/.appstoreconnect/private_keys"
+          mkdir -p "$keys"
+          base64 --decode <<<"$APPLE_API_KEY" > "$keys/AuthKey_$APPLE_API_KEY_ID.p8"
+          xcrun altool --upload-app --type ios --file "$(find "$RUNNER_TEMP/ipa" -name "*.ipa" | head -1)" \
+            --apiKey "$APPLE_API_KEY_ID" --apiIssuer "$APPLE_API_ISSUER"
+          echo "## Build ${{ github.run_number }} staat in TestFlight (na Apples controle, meestal een kwartier)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Clean up the keys, also after a failure
+        if: always() && steps.signing.outputs.testflight == 'true'
+        run: |
+          rm -f "$HOME/.appstoreconnect/private_keys/"AuthKey_*.p8 "$RUNNER_TEMP/ios.p12" \
+            "$RUNNER_TEMP/huismus.mobileprovision" "$RUNNER_TEMP/profile.plist"
+          security delete-keychain "$RUNNER_TEMP/ios.keychain-db" 2>/dev/null || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: toestel
+          path: |
+            ios/*.log
           retention-days: 14

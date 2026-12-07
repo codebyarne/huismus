@@ -54,4 +54,18 @@ cd ios && briefcase run iOS --test     # de tests in de simulator
 cd ios && briefcase run iOS            # de app zelf
 ```
 
-TestFlight en de App Store zijn stap 6d en gaan eerst langs de eigenaar.
+## Naar een toestel en TestFlight (stap 6d)
+
+- HTTPS: de app neemt de basiscertificaten van `certifi` mee (`start.py` zet
+  `SSL_CERT_FILE`); Python op iOS leest die van iOS niet. De tests in de app koppelen
+  in `ios.yml` via een WebDAV-server over HTTPS op de runner.
+- De job `toestel` in `ios.yml` bouwt Pango (`bouw.sh iphoneos`) en de app voor een
+  echt toestel, zonder ondertekening.
+- TestFlight: eenmalig `scripts/ios-ondertekenen.sh` op een Mac (de eigenaar, met
+  het Apple-account; zet het certificaat en het profile als secret in GitHub), dan
+  Actions › iOS › Run workflow met "Naar TestFlight". Uploaden gaat met de
+  API-sleutel van de Mac-app.
+- `ios_builds.py` zet de iOS-builds van BeeWare (`IOS_BUILDS` in `maak.py`) naast
+  de bekende kwetsbaarheden op PyPI.
+
+De App Store gaat eerst langs de eigenaar.
