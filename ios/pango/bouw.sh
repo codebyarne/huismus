@@ -133,8 +133,10 @@ done
 
 # What GLib's checks find in the iOS SDK but its code can't use there: pipe2
 # links but has no declaration for iOS; Carbon's header compiles but has no
-# collation (UCCollationValue) on iOS.
-sed -i '' -e '/HAVE_PIPE2/d' -e '/HAVE_CARBON/d' build/subprojects/glib/config.h
+# collation (UCCollationValue) on iOS; libproc.h passes the check but is not
+# there for iOS when compiling.
+sed -i '' -e '/HAVE_PIPE2/d' -e '/HAVE_CARBON/d' -e '/HAVE_LIBPROC_H/d' \
+  build/subprojects/glib/config.h
 ninja -C build
 meson install -C build --no-rebuild > /dev/null
 
