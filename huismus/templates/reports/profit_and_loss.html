@@ -14,7 +14,7 @@
             {% if year < this_year %}<a href="?jaar={{ year|add:'1' }}">{{ year|add:"1" }}</a>{% endif %}
             <a href="?jaar={{ year|add:'1' }}" aria-label="{% translate 'Volgend jaar' %}"><svg class="i i-sm" aria-hidden="true"><use href="#chevron-right"></use></svg></a>
         </nav>
-        {% if makes_files %}<a class="btn btn-secondary" href="{% url 'reports:profit_and_loss_pdf' %}?jaar={{ year }}" hx-boost="false" data-file download><svg class="i" aria-hidden="true"><use href="#download"></use></svg>{% translate "Pdf downloaden" %}</a>{% endif %}
+        {% if makes_pdf %}<a class="btn btn-secondary" href="{% url 'reports:profit_and_loss_pdf' %}?jaar={{ year }}" hx-boost="false" data-file download><svg class="i" aria-hidden="true"><use href="#download"></use></svg>{% translate "Pdf downloaden" %}</a>{% endif %}
         <a class="btn btn-secondary" href="{% url 'reports:profit_and_loss_csv' %}?jaar={{ year }}" hx-boost="false" data-file download><svg class="i" aria-hidden="true"><use href="#download"></use></svg>{% translate "CSV downloaden" %}</a>
     </div>
 </div>

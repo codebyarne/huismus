@@ -115,9 +115,10 @@ def desktop(request):
 
 
 def makes_files(request):
-    """makes_files: this installation makes PDFs, e-invoices and the like
-    (huismus/core/abilities.py); off in the app for iPhone and iPad."""
-    return {"makes_files": abilities.makes_files()}
+    """makes_pdf: this installation makes PDFs and e-invoices (also the app
+    for iPhone and iPad, step 6f); makes_files: also Word files, the
+    auditfile, HEIC and XML receipts (not the app). huismus/core/abilities.py."""
+    return {"makes_pdf": abilities.makes_pdf(), "makes_files": abilities.makes_files()}
 
 
 def sample_data(request):

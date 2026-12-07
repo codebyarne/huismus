@@ -1,7 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """A viewer that makes no files (issue #74, step 6b): the app for iPhone
-and iPad has no WeasyPrint and no lxml (HUISMUS_MAKES_FILES off). Its main
+and iPad had no WeasyPrint and no lxml (HUISMUS_MAKES_PDF and _FILES off;
+since step 6f it makes its own PDFs, test_pdf_on_the_phone.py). Its main
 device makes the PDFs, puts them in the copy, and mails what it asks
 (docs/plannen/74-synchroniseren.md, "Stap 6b"; design ronde-74-ipad;
 product-owner agent 2026-12-01 and 2026-12-03)."""
@@ -31,6 +32,7 @@ pytestmark = pytest.mark.django_db
 
 @pytest.fixture
 def no_files(settings):
+    settings.HUISMUS_MAKES_PDF = False
     settings.HUISMUS_MAKES_FILES = False
 
 
