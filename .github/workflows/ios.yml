@@ -125,7 +125,9 @@ jobs:
           brew install ninja gperf pkgconf
           python -m pip install --quiet "meson>=1.6,<2" packaging
           set -o pipefail
-          uv run --no-sync bash ios/pango/bouw.sh iphonesimulator 2>&1 | tee ios/pango.log | grep -E "^bron:|HarfBuzz:|pangostack|missing|ERROR|error:"
+          uv run --no-sync bash ios/pango/bouw.sh iphonesimulator > ios/pango.log 2>&1 \
+            || { tail -60 ios/pango.log; exit 1; }
+          grep -E "^bron:|HarfBuzz:|pangostack" ios/pango.log
 
       - name: The letters, as in Docker
         run: ios/pango/letters.sh
