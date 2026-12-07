@@ -161,7 +161,14 @@ jobs:
             echo "== $kind: $udid"
             # Briefcase reads pytest's result from the app's log and exits
             # non-zero when a test failed ("Test suite failed!").
-            briefcase run iOS --test --no-input -d "$udid" 2>&1 | tee "tests-$kind.log"
+            briefcase run iOS --test --no-input -d "$udid" 2>&1 | tee "tests-$kind.log" || true
+            # The simulator's log stream sometimes breaks off before the end
+            # ("Test suite didn't report a result"): then once more. A test
+            # that fails says "Test suite failed!" and is not run again.
+            if grep -q "didn't report a result" "tests-$kind.log"; then
+              echo "::warning::$kind: geen uitslag in het log, opnieuw"
+              briefcase run iOS --test --no-input -d "$udid" 2>&1 | tee "tests-$kind.log" || true
+            fi
             grep -q "Test suite passed!" "tests-$kind.log" || { echo "::error::tests op $kind niet groen"; exit 1; }
             grep "PDF " "tests-$kind.log" | sed 's/.*PDF /PDF /' || true
             if [ "$kind" = iPhone ]; then
