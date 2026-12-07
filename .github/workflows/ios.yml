@@ -248,9 +248,17 @@ jobs:
             xcrun simctl boot "$udid" || true
             app=$(find build -name "*.app" -type d -path "*iphonesimulator*" | head -1)
             xcrun simctl install "$udid" "$app"
-            xcrun simctl launch "$udid" nl.mijnhuismus.huismus-ios
+            pid=$(xcrun simctl launch "$udid" nl.mijnhuismus.huismus-ios | awk '{print $NF}')
             sleep 45
             xcrun simctl io "$udid" screenshot "schermen/K00-$kind.png"
+            # To the background and back (a real iPhone does this at its
+            # first start too): the app must still run, as the same process.
+            xcrun simctl launch "$udid" com.apple.Preferences > /dev/null
+            sleep 5
+            xcrun simctl launch "$udid" nl.mijnhuismus.huismus-ios > /dev/null
+            sleep 10
+            kill -0 "$pid" 2>/dev/null \
+              || { echo "::error::de app op $kind crashte na terugkomen uit de achtergrond"; exit 1; }
             xcrun simctl shutdown "$udid"
           done
           {
