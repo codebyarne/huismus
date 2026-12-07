@@ -169,7 +169,10 @@ def test_dragging_a_line_keeps_the_totals_and_is_saved_with_the_draft(app, width
     app.goto(app.base + f"/facturen/{draft.pk}/")
     total = app.locator("#totalen").inner_text()
     lines = app.locator("[data-formset-forms] > .line")
-    lines.nth(2).scroll_into_view_if_needed()
+    # All three on screen, as a hand needs them: at 390 wide, scrolling the
+    # last one in left the first just above the screen, and Firefox sends
+    # no pointer moves out there.
+    lines.nth(1).evaluate("line => line.scrollIntoView({block: 'center'})")
 
     _drag(app, lines.nth(2), lines.nth(0))
 
