@@ -413,6 +413,10 @@ jobs:
           # Every upload needs a build number of its own: the run's.
           plist=$(find build -maxdepth 5 -name "*-Info.plist" | head -1)
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${{ github.run_number }}" "$plist"
+          # Briefcase names the app nl.mijnhuismus.huismus-ios (from the app's
+          # name); the App Store knows it by IOS_BUNDLE_ID, which the profile
+          # is for. Otherwise export finds no profile for the app.
+          /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $BUNDLE" "$plist"
           project=$(find build -maxdepth 4 -name "*.xcodeproj" | head -1)
           xcodebuild -project "$project" -scheme Huismus -configuration Release \
             -sdk iphoneos -destination "generic/platform=iOS" \
@@ -421,12 +425,18 @@ jobs:
             DEVELOPMENT_TEAM="$TEAM" PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE" \
             PROVISIONING_PROFILE_SPECIFIER="$name" OTHER_CODE_SIGN_FLAGS="--keychain $keychain" \
             > "$RUNNER_TEMP/archive.log" 2>&1 || { grep -E "error:|BUILD FAILED" "$RUNNER_TEMP/archive.log" | tail -30; exit 1; }
+          # What the archive carries: the bundle-id and the profile in the app.
+          archived="$RUNNER_TEMP/Huismus.xcarchive/Products/Applications/Huismus.app"
+          echo "bundle-id in het archief: $(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$archived/Info.plist")"
+          test -f "$archived/embedded.mobileprovision" \
+            || { echo "::error::geen provisioning profile in de app van het archief"; exit 1; }
           cat > "$RUNNER_TEMP/export.plist" <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0"><dict>
             <key>method</key><string>app-store-connect</string>
             <key>signingStyle</key><string>manual</string>
+            <key>signingCertificate</key><string>Apple Distribution</string>
             <key>teamID</key><string>$TEAM</string>
             <key>provisioningProfiles</key><dict><key>$BUNDLE</key><string>$name</string></dict>
             <key>uploadSymbols</key><false/>
