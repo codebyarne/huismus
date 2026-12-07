@@ -371,11 +371,13 @@ jobs:
           project=$(find build -maxdepth 4 -name "*.xcodeproj" | head -1)
           set -o pipefail
           xcodebuild -project "$project" -scheme Huismus -configuration Release \
-            -sdk iphoneos -destination "generic/platform=iOS" \
+            -sdk iphoneos -destination "generic/platform=iOS" -derivedDataPath toestel \
             CODE_SIGNING_ALLOWED=NO build 2>&1 | tee toestel.log | tail -20
-          app=$(find build -name "*.app" -type d -path "*iphoneos*" | head -1)
-          test -n "$app"
-          test -n "$(find "$app" -path "*pangostack*" -print -quit)"
+          # -derivedDataPath: the app lands here, not in Xcode's own folder.
+          app=toestel/Build/Products/Release-iphoneos/Huismus.app
+          test -d "$app"
+          test -n "$(find "$app" -path "*pangostack*" -print -quit)" \
+            || { echo "::error::geen pangostack in de app"; exit 1; }
           echo "## Voor een toestel gebouwd: $(du -sh "$app" | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Sign and put in TestFlight
