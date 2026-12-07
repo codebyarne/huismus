@@ -14,7 +14,7 @@ import pytest
 
 from huismus.business.models import Settings
 from huismus.contacts.models import Contact
-from huismus.devices import identity, intake, items, outbox
+from huismus.devices import drafts, identity, intake, items, outbox
 from huismus.devices.models import RoadItem
 from huismus.devices.store import FolderStore
 from huismus.documents.numbering import NumberingError, check_may_issue
@@ -285,9 +285,9 @@ def test_a_draft_that_went_along_is_not_kept_for_the_first_copy(begun):
     outbox.link_begun("B")
     identity.become_viewer("B", begun=True)
 
-    outbox.keep_drafts()
+    drafts.keep_drafts()
 
-    kept = json.loads((outbox.folder() / outbox.DRAFTS).read_text())
+    kept = json.loads((outbox.folder() / drafts.DRAFTS).read_text())
     assert str(draft.onderweg_id) not in {d["document"]["onderweg_id"] for d in kept}
 
 

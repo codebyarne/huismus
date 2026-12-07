@@ -30,7 +30,7 @@ from django.db import transaction
 
 from huismus.core.private_files import write_owner_only
 
-from . import identity, items
+from . import drafts, identity, items
 from .store import Taken
 
 logger = logging.getLogger("huismus.devices")
@@ -251,17 +251,6 @@ SEQUENCES = "reeks.json"
 # Item id -> the id its document had here, to put it back with the same
 # address (after_copy).
 IDS = "ids.json"
-DRAFTS = "concepten.json"
-# Drafts that couldn't be put back after a copy: kept for the next one.
-DRAFTS_LEFT = "concepten-niet-terug.json"
-# Drafts whose customer is gone on the main device (product-owner agent
-# 2026-12-03): the editor says so.
-CUSTOMER_GONE = "klant-weg.json"
-# Ids from here up are this viewer's own (lift_ids): a copy's rows have
-# lower ones, so a draft keeps its id, and the editor its address, when a
-# copy comes in.
-OWN_IDS = 1_000_000_000
-OWN_ID_TABLES = ("documents_document", "documents_documentline")
 
 
 def remember_sequence(sequence) -> None:
@@ -440,7 +429,7 @@ def after_copy() -> None:
         folder() / "categorieen.json",
         [name.lower() for name in ExpenseCategory.objects.values_list("name", flat=True)],
     )
-    lift_ids()
+    drafts.lift_ids()
     raise_sequences()
     letter = identity.this_device_letter()
     current = entries()
@@ -466,7 +455,7 @@ def after_copy() -> None:
             logger.exception("Item %s terugzetten mislukt", entry["id"])
     if gone:
         _write_json(folder() / "weg.json", gone)
-    restore_drafts()
+    drafts.restore_drafts()
 
 
 def replay(item: dict) -> None:
@@ -516,146 +505,6 @@ def _replay_document(item: dict) -> None:
         raise ValueError(f"{item['id']} wacht: {wait.reason}") from None
     if model is Document:
         _remember_local([a.file.name for a in made.attachments.all()])
-
-
-# -- Drafts made here (step 5c) ----------------------------------------------------------
-
-
-def _draft_values(instance, skip=()) -> dict:
-    from django.core.serializers.json import DjangoJSONEncoder
-
-    values = {}
-    for field in instance._meta.concrete_fields:
-        if field.primary_key or field.name in skip or field.is_relation:
-            continue
-        values[field.name] = getattr(instance, field.attname)
-    return json.loads(json.dumps(values, cls=DjangoJSONEncoder))
-
-
-def keep_drafts() -> None:
-    """Before a copy replaces the database (devices.apply, behind its gate):
-    every draft made here, with its lines, its customer and its id. They
-    are this device's only ("Alleen op dit apparaat"): never in the cloud,
-    a copy or a backup. A draft that couldn't be put back last time stays."""
-    from .items import customer_ref
-    from .road_documents import own_drafts
-
-    if not identity.is_viewer():
-        return
-    drafts = []
-    settle()
-    sent = {entry["id"] for entry in entries() if load(entry).get("kind") == items.DRAFT}
-    for document in own_drafts().select_related("contact"):
-        if str(document.onderweg_id) in sent:
-            # Gone to the main device when this phone was linked (step 6e).
-            continue
-        drafts.append(
-            {
-                "pk": document.pk,
-                "document": _draft_values(document),
-                "customer": customer_ref(document.contact) if document.contact else None,
-                "lines": [
-                    {"pk": line.pk, "line": _draft_values(line)}
-                    for line in document.lines.order_by("position", "pk")
-                ],
-            }
-        )
-    here = {draft["document"]["onderweg_id"] for draft in drafts}
-    for draft in _read_json(folder() / DRAFTS_LEFT, []):
-        if draft["document"]["onderweg_id"] not in here:
-            drafts.append(draft)
-    _write_json(folder() / DRAFTS, drafts)
-
-
-def restore_drafts() -> None:
-    """After a copy (after_copy): the drafts made here back, with their ids.
-    One whose customer is gone on the main device stays, without a
-    customer (product-owner agent 2026-12-03); an archived one stays
-    chosen."""
-    left, customer_gone = [], set(_read_json(folder() / CUSTOMER_GONE, []))
-    for draft in _read_json(folder() / DRAFTS, []):
-        try:
-            if _restore_draft_without_customer(draft):
-                customer_gone.add(draft["document"]["onderweg_id"])
-        except Exception:
-            logger.exception("Concept terugzetten mislukt")
-            left.append(draft)
-    _write_json(folder() / DRAFTS_LEFT, left)
-    _write_json(folder() / CUSTOMER_GONE, sorted(customer_gone))
-
-
-def _restore_draft_without_customer(draft: dict) -> bool:
-    """One draft back. True when it had a customer who is gone here."""
-    from huismus.contacts.models import Contact
-    from huismus.documents.models import Document, DocumentLine
-
-    from .road_forms import customer_of_the_road
-
-    values = dict(draft["document"])
-    if Document.objects.filter(onderweg_id=values["onderweg_id"]).exists():
-        return False
-    ref = draft.get("customer")
-    contact = None
-    if ref:
-        if "item" in ref:
-            contact = customer_of_the_road(ref)
-        else:
-            contact = Contact.objects.filter(pk=ref.get("id")).first()
-    pk = draft["pk"] if not Document.objects.filter(pk=draft["pk"]).exists() else None
-    with transaction.atomic():
-        document = Document(pk=pk, contact=contact)
-        _set_values(document, values)
-        document.save()
-        for entry in draft["lines"]:
-            line_pk = entry["pk"]
-            if DocumentLine.objects.filter(pk=line_pk).exists():
-                line_pk = None
-            line = DocumentLine(pk=line_pk, document=document)
-            _set_values(line, entry["line"])
-            line.save()
-    return bool(ref) and contact is None
-
-
-def _set_values(instance, values: dict) -> None:
-    for field in instance._meta.concrete_fields:
-        if field.name in values and not field.primary_key and not field.is_relation:
-            setattr(instance, field.attname, field.to_python(values[field.name]))
-
-
-def customer_gone(document) -> bool:
-    """The editor's "De klant van dit concept bestaat niet meer op je
-    hoofdapparaat.": a draft of this device that lost its customer."""
-    return (
-        document.contact_id is None
-        and document.onderweg_id is not None
-        and str(document.onderweg_id) in _read_json(folder() / CUSTOMER_GONE, [])
-    )
-
-
-def drafts_here() -> int:
-    """How many drafts are on this device only (K08, K10)."""
-    from .road_documents import own_drafts
-
-    return own_drafts().count()
-
-
-def lift_ids() -> None:
-    """New rows of a document or line made here get ids from OWN_IDS up
-    (SQLite's AUTOINCREMENT counter), never one a copy uses."""
-    from django.db import connection
-
-    with connection.cursor() as cursor:
-        for table in OWN_ID_TABLES:
-            cursor.execute("SELECT seq FROM sqlite_sequence WHERE name = %s", [table])
-            row = cursor.fetchone()
-            if row is None:
-                cursor.execute(
-                    "INSERT INTO sqlite_sequence (name, seq) VALUES (%s, %s)", [table, OWN_IDS]
-                )
-            elif row[0] < OWN_IDS:
-                cursor.execute(
-                    "UPDATE sqlite_sequence SET seq = %s WHERE name = %s", [OWN_IDS, table]
-                )
 
 
 def _replay_contact(item: dict) -> None:

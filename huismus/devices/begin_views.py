@@ -32,7 +32,7 @@ from huismus.core import help, site_urls
 from huismus.overview import sample_data
 from huismus.overview.onboarding import VAT_KOR, VAT_LATER, VAT_OTHER, VAT_YES, Round, WorkForm
 
-from . import identity, intake, outbox, sync
+from . import drafts, identity, intake, outbox, sync
 from .models import MAIN_LETTER, Device
 
 SHOWS = (
@@ -126,8 +126,8 @@ def begin(request):
             if not identity.has_begun():
                 identity.begin_here()
                 # Drafts made here keep their address when the first copy
-                # comes in (outbox.lift_ids).
-                outbox.lift_ids()
+                # comes in (drafts.lift_ids).
+                drafts.lift_ids()
             form.save(settings)
             return redirect("home")
     else:
