@@ -126,7 +126,9 @@ for sym in $(python3 - <<'PY'
 import importlib.util, pathlib, re
 folder = importlib.util.find_spec("weasyprint").submodule_search_locations[0]
 text = (pathlib.Path(folder) / "text" / "ffi.py").read_text()
-print("\n".join(sorted(set(re.findall(r"\b(hb_[a-z0-9_]+) *\(", text)))))
+text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)  # zonder commentaar
+names = set(re.findall(r"\b(hb_[a-z0-9_]+) *\(", text))
+print("\n".join(sorted(names)))
 PY
 ); do used+=(-Wl,-u,_$sym); done
 echo "HarfBuzz: ${#used[@]} functies van WeasyPrint"
