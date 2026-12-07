@@ -132,7 +132,7 @@ PY
 echo "HarfBuzz: ${#used[@]} functies van WeasyPrint"
 clang -target "$TARGET" -isysroot "$SYSROOT" -dynamiclib -o "$OUT/pangostack.so" \
   -install_name @rpath/pangostack.so "${force[@]}" "${used[@]}" \
-  prefix/lib/libharfbuzz-subset.a prefix/lib/libharfbuzz.a \
+  prefix/lib/libharfbuzz-subset.a prefix/lib/libharfbuzz-vector.a prefix/lib/libharfbuzz.a \
   -lz -liconv -lresolv -lc++ -lexpat \
   -framework CoreFoundation -framework Foundation
 strip -x "$OUT/pangostack.so"
