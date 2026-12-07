@@ -1,0 +1,12 @@
+{% load i18n %}{% comment %}Veelgestelde vragen (website.faq): a question opens without JS (<details>). The id sits on the answer, not on <details>: a browser opens a closed <details> when a link jumps to something inside it, so /vragen/#faq-gratis shows the answer; scroll-margin keeps the question above it in view.{% endcomment %}
+<div class="faq">
+    {% for item in faq %}
+    <details class="faq-item">
+        <summary><span>{{ item.question }}</span><svg class="i" width="18" height="18" aria-hidden="true"><use href="#chevron-down"></use></svg></summary>
+        <div class="faq-answer" id="{{ item.anchor }}">
+            <p>{{ item.answer }}</p>
+            <a class="more" href="{{ item.url }}">{{ item.link_text }} <span aria-hidden="true">→</span></a>
+        </div>
+    </details>
+    {% endfor %}
+</div>

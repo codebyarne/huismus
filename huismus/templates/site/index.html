@@ -233,6 +233,16 @@
     </div>
 </section>
 
+<section class="wrap home-faq" aria-labelledby="vragen">
+    {% comment %}A few of Veelgestelde vragen (website.faq.ON_HOME); all of them are on their own page.{% endcomment %}
+    <div class="section-head">
+        <p class="kicker">{% translate "Vragen" %}</p>
+        <h2 id="vragen">{% translate "Veelgestelde vragen" %}</h2>
+    </div>
+    {% include "site/_faq.html" %}
+    <p class="faq-all"><a class="more" href="{{ questions_url }}">{% translate "Alle vragen" %} <span aria-hidden="true">→</span></a></p>
+</section>
+
 <section class="wrap" id="downloaden">
     <div class="band band-final">
         {% include "site/_final.html" %}

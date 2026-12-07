@@ -14092,3 +14092,87 @@ msgstr "Coming from Moneybird, another package or Excel? Then bring all your cus
 
 msgid "Leg een uitgave vast met het bonnetje erbij."
 msgstr "Record an expense with its receipt."
+
+msgid "Veelgestelde vragen"
+msgstr "Frequently asked questions"
+
+msgid "Veelgestelde vragen over Huismus"
+msgstr "Frequently asked questions about Huismus"
+
+msgid "Waarom Huismus gratis is, wat er gebeurt als Huismus stopt, en hoe het zit met je bank, je btw-aangifte, je boekhouder en je gegevens."
+msgstr "Why Huismus is free, what happens if Huismus stops, and how it works with your bank, your VAT return, your accountant and your data."
+
+msgid "Vragen"
+msgstr "Questions"
+
+msgid "Wat mensen vaak vragen over Huismus, met een kort antwoord en een link naar de uitleg."
+msgstr "What people often ask about Huismus, with a short answer and a link to more."
+
+msgid "Staat je vraag er niet bij?"
+msgstr "Is your question not here?"
+
+msgid "Alle vragen"
+msgstr "All questions"
+
+msgid "Hulp bij de app"
+msgstr "Help with the app"
+
+msgctxt "foot"
+msgid "Over"
+msgstr "About"
+
+msgid "Waarom is Huismus gratis?"
+msgstr "Why is Huismus free?"
+
+msgid "Huismus is een app die je op je eigen computer installeert. Hij draait niet in de cloud, dus er hoeven geen servers te draaien om Huismus in de lucht te houden. Je back-ups en bonnetjes laat je via je eigen cloud lopen, zoals Dropbox. Een centrale server van Huismus is er niet."
+msgstr "Huismus is an app you install on your own computer. It doesn't run in the cloud, so no servers have to run to keep Huismus going. Your backups and receipts go through your own cloud, such as Dropbox. There is no central Huismus server."
+
+msgid "Wat gebeurt er met mijn administratie mocht Huismus ooit stoppen?"
+msgstr "What happens to my records if Huismus ever stops?"
+
+msgid "Je administratie staat op je eigen computer, en Huismus heeft geen account of server van de maker nodig. Met een export krijg je alles als CSV-bestanden, pdf’s, bonnetjes en een auditfile per jaar, en die open je ook zonder Huismus. De code staat openbaar op GitHub onder de AGPL-3.0, dus iedereen kan ermee verder."
+msgstr "Your records are on your own computer, and Huismus needs no account or server from its maker. An export gives you everything as CSV files, PDFs, receipts and an audit file per year, and you can open those without Huismus. The code is public on GitHub under the AGPL-3.0, so anyone can carry on with it."
+
+msgid "Zo maak je een export"
+msgstr "How to make an export"
+
+msgid "Werkt Huismus voor een bv?"
+msgstr "Does Huismus work for a bv (private limited company)?"
+
+msgid "Huismus wil op termijn alle soorten bedrijven ondersteunen, maar dat gaat stap voor stap. Nu is Huismus gemaakt voor de eenmanszaak en de vof. Een bv met één directeur-eigenaar komt later, samen met de balans."
+msgstr "Huismus aims to support every kind of business in time, but that goes step by step. Today Huismus is made for the sole proprietorship (eenmanszaak) and the partnership (vof). A bv with one director-owner comes later, together with the balance sheet."
+
+msgid "Alle functies, ook wat nog komt"
+msgstr "All features, including what's coming"
+
+msgid "Is er een bankkoppeling?"
+msgstr "Is there a bank connection?"
+
+msgid "Nee, Huismus maakt geen verbinding met je bank. Je downloadt bij je bank een afschrift (CAMT.053 of MT940) en leest dat in Huismus in. Huismus koppelt de betalingen dan aan je facturen en uitgaven, en wat zeker is, boekt hij zelf."
+msgstr "No, Huismus doesn't connect to your bank. You download a statement from your bank (CAMT.053 or MT940) and read it into Huismus. Huismus then matches the payments to your invoices and expenses, and books what is certain by itself."
+
+msgid "Zo lees je een bankafschrift in"
+msgstr "How to read in a bank statement"
+
+msgid "Doet Huismus mijn btw-aangifte?"
+msgstr "Does Huismus file my VAT return?"
+
+msgid "Nee, de aangifte doe je zelf bij de Belastingdienst. Huismus zet per kwartaal, maand of jaar de bedragen per rubriek klaar, uit je facturen en uitgaven, zodat je ze kunt overnemen. Huismus verstuurt zelf niets."
+msgstr "No, you file the return yourself with the Belastingdienst. Huismus prepares the amounts per box for each quarter, month or year, from your invoices and expenses, so you can copy them. Huismus itself sends nothing."
+
+msgid "Meer over de btw-aangifte"
+msgstr "More about the VAT return"
+
+msgid "Kan ik Huismus gebruiken samen met mijn boekhouder?"
+msgstr "Can I use Huismus together with my accountant?"
+
+msgid "Ja. Je boekhouder logt niet zelf in, maar werkt met wat jij downloadt: een export met je facturen, uitgaven, pdf’s en bonnetjes, het jaaroverzicht en de winst-en-verliesrekening. Er zit ook een auditfile per jaar bij, die veel boekhoudprogramma’s in één keer inlezen."
+msgstr "Yes. Your accountant doesn't log in, but works with what you download: an export with your invoices, expenses, PDFs and receipts, the annual overview and the profit and loss statement. It also holds an audit file per year, which many accounting programs read in one go."
+
+
+
+msgid "Waar staat mijn data en wie kan erbij?"
+msgstr "Where is my data and who can see it?"
+
+msgid "Je administratie staat op je eigen computer of je eigen server. Mailen, een back-up naar je eigen cloud en een AI-assistent staan uit tot jij ze aanzet. De maker krijgt je administratie niet te zien: er is geen account en geen server van Huismus."
+msgstr "Your records are on your own computer or your own server. Mailing, a backup to your own cloud and an AI assistant are off until you switch them on. The maker never sees your records: there is no account and no Huismus server."
