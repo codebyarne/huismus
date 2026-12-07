@@ -125,6 +125,25 @@ def test_an_expense_goes_back_encrypted(linked):
 # -- PDFs in the app (step 6f) --------------------------------------------------------
 
 
+@pytest.fixture(autouse=True)
+def where_it_hangs():
+    """A test that hangs in the simulator is stopped after ten minutes with
+    nothing in the log: after 90 s this prints where each thread is."""
+    import threading
+    import traceback
+
+    def dump():
+        for ident, frame in sys._current_frames().items():
+            print(f"HANGT draad {ident}:")  # noqa: T201
+            print("".join(traceback.format_stack(frame)))  # noqa: T201
+
+    timer = threading.Timer(90, dump)
+    timer.daemon = True
+    timer.start()
+    yield
+    timer.cancel()
+
+
 def test_weasyprint_with_its_own_pango(app):
     from huismus.core import abilities
 
