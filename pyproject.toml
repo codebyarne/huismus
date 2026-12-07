@@ -65,6 +65,11 @@ select = ["E", "F", "I", "UP", "B", "DJ", "BLE", "S101", "S110", "S607"]
 [tool.ruff.lint.per-file-ignores]
 # Tests assert, run git and the like by name, and catch anything to report it.
 "tests/**" = ["S101", "S607", "BLE001"]
+# The tests that run inside the app for iPhone and iPad, the same as above.
+"ios/tests/**" = ["S101", "S607", "BLE001"]
+# A CI tool that runs poppler (pdftoppm, pdftotext, pdffonts) by name: where
+# it is installed differs per runner (.github/workflows/ios.yml).
+"ios/pdf_vergelijk.py" = ["S607"]
 # Django-generated, not hand-formatted; line length isn't meaningful here.
 "*/migrations/*.py" = ["E501"]
 
