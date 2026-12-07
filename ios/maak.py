@@ -177,6 +177,11 @@ def weasyprint() -> None:
     import pyphen as installed_pyphen
     import weasyprint as installed
 
+    lock = tomllib.loads((ROOT / "uv.lock").read_text())
+    versions = {p["name"]: p["version"] for p in lock["package"]}
+    if installed.__version__ != versions["weasyprint"]:
+        sys.exit(f"WeasyPrint {installed.__version__} hier, {versions['weasyprint']} in uv.lock")
+
     for module in (installed, installed_pyphen):
         source = Path(module.__file__).parent
         target = SRC / source.name

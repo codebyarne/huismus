@@ -2,7 +2,7 @@
 # with Briefcase on a Mac of GitHub, its tests run inside the app in the
 # simulator of an iPhone and an iPad, and a screenshot of the first start.
 # Since step 6f the app makes its own PDFs with WeasyPrint and its own Pango
-# (ios/pango/): they must be the PDFs Docker makes, pixel for pixel.
+# (ios/pango/): they must be the PDFs Docker makes (ios/pdf_vergelijk.py).
 # No Apple account: the simulator needs none. TestFlight and the App Store
 # are step 6d, and go past the owner first.
 #

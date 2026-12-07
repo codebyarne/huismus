@@ -7,7 +7,9 @@ pdffonts) and Pillow:
     python ios/pdf_vergelijk.py <thuis> <telefoon> <uit>
 
 Per invoice: the pages, the letters, the text, and per page the share of
-pixels that differ at 100 dpi; and a picture side by side (home left, the
+pixels that differ at 100 dpi (a pixel counts when its grey differs by more
+than 40 of 255, so anti-aliasing at an edge doesn't; a page of another size
+counts as different); and a picture side by side (home left, the
 difference in red in the middle, the phone right), both at the same scale.
 Exits 1 when any of it differs: a PDF of the phone keeps its look for good
 (hard rule 2), so it must be the PDF of home.
@@ -56,7 +58,8 @@ def main(home: Path, phone: Path, out: Path) -> int:
             diffs = []
             for n, (x, y) in enumerate(zip(pa, pb, strict=False), 1):
                 if x.size != y.size:
-                    y = y.resize(x.size)
+                    diffs.append(1.0)
+                    continue
                 d = ImageChops.difference(x, y).convert("L").point(lambda v: 255 if v > 40 else 0)
                 share = sum(d.histogram()[255:]) / (x.width * x.height)
                 diffs.append(share)
