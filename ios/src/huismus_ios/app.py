@@ -81,12 +81,6 @@ class HuismusLinks(NSObject):
         return None
 
 
-class HuismusForeground(NSObject):
-    @objc_method
-    def foreground_(self, notification) -> None:
-        toga.App.app.back_in_front()
-
-
 class Huismus(toga.App):
     def startup(self):
         self.lang = screens.language([str(code) for code in NSLocale.preferredLanguages])
@@ -120,12 +114,16 @@ class Huismus(toga.App):
         controller.addUserScript(script)
         self._links = HuismusLinks.alloc().init()
         native.UIDelegate = self._links
-        self._foreground = HuismusForeground.alloc().init()
-        NSNotificationCenter.defaultCenter.addObserver(
-            self._foreground,
-            selector="foreground:",
-            name="UIApplicationWillEnterForegroundNotification",
+        # Back from the background: a block, not an observer with a selector.
+        # The observer crashed the app on a real iPhone at its first start
+        # ("unrecognized selector", TestFlight build 38). Both the block and
+        # the token iOS returns are kept, or the block would be gone.
+        self._foreground_block = Block(lambda notification: self.back_in_front(), None, objc_id)
+        self._foreground = NSNotificationCenter.defaultCenter.addObserverForName(
+            "UIApplicationWillEnterForegroundNotification",
             object=None,
+            queue=None,
+            usingBlock=self._foreground_block,
         )
 
     # -- Starting ----------------------------------------------------------------
