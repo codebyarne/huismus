@@ -307,6 +307,29 @@ def test_a_viewer_without_pdf_gets_the_pdfs_in_the_copy(written, settings, monke
     assert not any(path.startswith(copy_pdfs.FOLDER) for path in administration_files())
 
 
+def test_a_viewer_that_makes_pdfs_gets_none_in_the_copy(written, monkeypatch):
+    """Step 6f: the app for iPhone and iPad makes its own PDFs and says so;
+    the main device then puts none in the copy, devices-pdf/ stays empty
+    (product-owner agent 2026-12-07, 3)."""
+    from huismus.devices import copy_pdfs
+    from huismus.documents import pdf
+    from huismus.documents.models import Document
+
+    monkeypatch.setattr(pdf, "render_pdf", lambda document: b"%PDF-1.7\n% thuis\n")
+    state = device_state.load()
+    Device.objects.create(letter="B", name="iPhone")
+    Document.objects.create(kind="invoice", status="issued", number="2026-001")
+    pairing.say_seen(written, "B", state.identity)
+
+    sync.main_round(force=True)
+
+    assert copy_pdfs.viewers_without_pdf() == set()
+    assert copy_pdfs.files() == {}
+    state = device_state.load()
+    manifest = copy.read_manifest(written, state.seq, RECOVERY_CODE)
+    assert not any(path.startswith(copy_pdfs.FOLDER) for path in manifest.files)
+
+
 # -- A viewer ----------------------------------------------------------------------
 
 

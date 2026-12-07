@@ -890,6 +890,12 @@ de keuze "App op iPhone of iPad" in de feedback. Android niet.
 - `cryptography` bestaat voor iOS alleen in de versies die BeeWare bouwt; de app gebruikt
   daarvan de nieuwste (`ios/maak.py`, `IOS_BUILDS`), niet die van `uv.lock`. Die versie
   kijkt 6d na op bekende kwetsbaarheden, vóór de App Store.
+- Uit 6f (PO-agent 2026-12-07): de pagina met licenties in de app noemt GLib, Pango en
+  FriBidi (LGPL; de bouw staat in `ios/pango/`, dus je kunt de bibliotheek zelf opnieuw
+  bouwen en vervangen), FreeType (FTL, met vermelding), Fontconfig, HarfBuzz en de letters
+  (SIL OFL 1.1). Op een echt toestel meten hoe lang de eerste pdf na een start duurt; is
+  dat merkbaar, dan laadt de app WeasyPrint na de start alvast, zonder iets in beeld. De
+  bibliotheek voor een toestel bouwt `ios/pango/bouw.sh iphoneos` (`HUISMUS_IOS_SDK`).
 
 ## 6e: beginnen op je telefoon (eigenaar, 2026-12-03)
 
