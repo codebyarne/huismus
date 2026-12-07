@@ -430,11 +430,19 @@ jobs:
           echo "bundle-id in het archief: $(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$archived/Info.plist")"
           test -f "$archived/embedded.mobileprovision" \
             || { echo "::error::geen provisioning profile in de app van het archief"; exit 1; }
+          # The API key of the Mac app; Xcode uploads the build itself
+          # (destination upload), so it reads the app's own bundle-id, not one
+          # of a framework inside it as altool did.
+          keys="$HOME/.appstoreconnect/private_keys"
+          mkdir -p "$keys"
+          key="$keys/AuthKey_$APPLE_API_KEY_ID.p8"
+          base64 --decode <<<"$APPLE_API_KEY" > "$key"
           cat > "$RUNNER_TEMP/export.plist" <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0"><dict>
             <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
             <key>signingStyle</key><string>manual</string>
             <key>signingCertificate</key><string>Apple Distribution</string>
             <key>teamID</key><string>$TEAM</string>
@@ -444,13 +452,10 @@ jobs:
           PLIST
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Huismus.xcarchive" \
             -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/ipa" \
-            > "$RUNNER_TEMP/export.log" 2>&1 || { grep -E "error" "$RUNNER_TEMP/export.log" | tail -30; exit 1; }
-          # The API key of the Mac app, where altool looks for it.
-          keys="$HOME/.appstoreconnect/private_keys"
-          mkdir -p "$keys"
-          base64 --decode <<<"$APPLE_API_KEY" > "$keys/AuthKey_$APPLE_API_KEY_ID.p8"
-          xcrun altool --upload-app --type ios --file "$(find "$RUNNER_TEMP/ipa" -name "*.ipa" | head -1)" \
-            --apiKey "$APPLE_API_KEY_ID" --apiIssuer "$APPLE_API_ISSUER"
+            -authenticationKeyPath "$key" -authenticationKeyID "$APPLE_API_KEY_ID" \
+            -authenticationKeyIssuerID "$APPLE_API_ISSUER" \
+            > "$RUNNER_TEMP/export.log" 2>&1 || { grep -iE "error" "$RUNNER_TEMP/export.log" | tail -30; exit 1; }
+          grep -iE "upload|EXPORT SUCCEEDED" "$RUNNER_TEMP/export.log" | tail -5
           echo "## Build ${{ github.run_number }} staat in TestFlight (na Apples controle, meestal een kwartier)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Clean up the keys, also after a failure
