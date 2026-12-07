@@ -242,7 +242,12 @@ def webdav(app, monkeypatch, tmp_path):
     given = json.loads(given_path.read_text())
     trusted = tmp_path / "vertrouwd.pem"
     trusted.write_text(Path(certifi.where()).read_text() + "\n" + given["certificaat"])
+    import ssl
+
+    before = ssl.create_default_context().cert_store_stats()["x509_ca"]
     monkeypatch.setenv("SSL_CERT_FILE", str(trusted))
+    # The test's own authority is read, as every new connection reads it.
+    assert ssl.create_default_context().cert_store_stats()["x509_ca"] == before + 1
     base = f"{given['url'].rstrip('/')}/{uuid.uuid4().hex}/"
     service = cloud_backups.WebDAV(base, given["gebruiker"], given["wachtwoord"])
     status, _body = service._request("MKCOL", base)

@@ -150,17 +150,12 @@ jobs:
         # certificate of its own that only the tests trust (ios/tests,
         # `webdav`). The simulator shares the runner's network. Only here.
         run: |
-          python -m pip install --quiet "wsgidav==4.3.3" "cheroot==10.0.1"
+          python -m pip install --quiet "wsgidav==4.3.3" "cheroot==10.0.1" "cryptography==51.0.0"
           dav="$RUNNER_TEMP/webdav"
           mkdir -p "$dav/root"
           cd "$dav"
-          openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=Huismus test CA" \
-            -addext "basicConstraints=critical,CA:TRUE" -addext "subjectKeyIdentifier=hash" -addext "keyUsage=critical,keyCertSign,cRLSign" \
-            -keyout ca.key -out ca.pem 2>/dev/null
-          openssl req -newkey rsa:2048 -nodes -subj "/CN=localhost" -keyout server.key -out server.csr 2>/dev/null
-          printf "basicConstraints=CA:FALSE\nkeyUsage=critical,digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\nsubjectAltName=DNS:localhost,IP:127.0.0.1\nauthorityKeyIdentifier=keyid\nsubjectKeyIdentifier=hash\n" > server.ext
-          openssl x509 -req -in server.csr -CA ca.pem -CAkey ca.key -CAcreateserial -days 2 \
-            -extfile server.ext -out server.pem 2>/dev/null
+          # Made with cryptography: passes Python 3.13's strict check in the app.
+          python "$GITHUB_WORKSPACE/ios/webdav_cert.py" .
           password=$(openssl rand -hex 16)
           cat > wsgidav.yaml <<YAML
           host: 127.0.0.1
