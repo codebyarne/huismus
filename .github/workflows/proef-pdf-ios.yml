@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: proef-pdf-ios
+  cancel-in-progress: true
+
 jobs:
   thuis:
     # De pdf zoals Docker hem maakt: dezelfde Debian, Pango en letters als de Dockerfile.

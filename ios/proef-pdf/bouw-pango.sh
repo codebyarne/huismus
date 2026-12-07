@@ -78,7 +78,7 @@ meson setup build pango-$PANGO --cross-file cross.ini --prefix "$WORK/prefix" \
   -Dfontconfig:tests=disabled -Dfontconfig:tools=disabled -Dfontconfig:doc=disabled \
   -Dfontconfig:cache-build=disabled -Dfontconfig:nls=disabled \
   -Dfreetype2:png=disabled -Dfreetype2:brotli=disabled -Dfreetype2:bzip2=disabled \
-  -Dfreetype2:harfbuzz=disabled -Dfreetype2:zlib=system \
+  -Dfreetype2:harfbuzz=disabled -Dfreetype2:zlib=enabled \
   2>&1 | tail -80
 ninja -C build
 meson install -C build --no-rebuild >/dev/null
