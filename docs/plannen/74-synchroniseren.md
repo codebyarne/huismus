@@ -1240,3 +1240,95 @@ factuur zonder pdf; een factuur van thuis uit de snapshot met de uitzondering vo
 logo; `review-veiligheid` over de bouw (bronnen vast) en mailen vanaf de telefoon; de
 licenties in het plan van 6d; de flow naar de eigenaar vóór `main`; de laadtijd van
 WeasyPrint meten op een echt toestel in 6d.
+
+## 6d: de app in de App Store (plan, 2026-12-07)
+
+6b, 6c, 6e en 6f staan op `main`. 6d brengt de app naar iPhone en iPad van gebruikers:
+eerst TestFlight voor de eigenaar, dan de App Store. Wat een Apple-account, een echt
+toestel of WordPress nodig heeft, doet de eigenaar; de rest staat vóór dat moment klaar.
+
+### In drie delen
+
+- **6d-1: klaar voor een toestel** (nu, zonder de eigenaar; los te mergen, niets aangekondigd).
+  1. **HTTPS in de app.** De app neemt geen basiscertificaten mee: `certifi` zit in de groep
+     `desktop`, niet in `ios`. Python op iOS leest de certificaten van iOS niet, dus Dropbox,
+     WebDAV en mailen met TLS weigeren dan elke server. `certifi` in de groep `ios`, en
+     `start.configure` zet `SSL_CERT_FILE` zoals de desktop-app (`desktop/app.py`). Test in
+     de app: `cert_store_stats()` heeft certificaten uit de app, en een echte HTTPS-vraag naar
+     de API van Dropbox in de simulator slaagt (een 4xx is goed: TLS werkte).
+  2. **Koppelen via WebDAV over HTTPS** (voorwaarde vóór de eerste TestFlight-build, besluit
+     2026-12-06): `ios.yml` zet een WebDAV-server met TLS op de runner (`wsgidav`, alleen in
+     CI, met een eigen certificaat). Het hoofdapparaat van de test schrijft zijn kopie
+     daarheen; de app koppelt via WebDAV, haalt de kopie op en zet een uitgave terug. Het
+     eigen certificaat vertrouwt alleen de test (`SSL_CERT_FILE` naar certifi plus dat ene
+     certificaat); punt 1 bewijst de echte certificaten.
+  3. **Bouwen voor een toestel**: `ios.yml` bouwt `pangostack.so` ook voor `iphoneos`
+     (eigen cache) en de app voor een toestel zonder ondertekening
+     (`CODE_SIGNING_ALLOWED=NO`), zodat een build voor TestFlight niet pas bij de eigenaar
+     stukgaat.
+  4. **Licenties**: een hulppagina **Licenties** (`docs/hulp/licenties.*.md`) onder "Over
+     Huismus" of de laatste groep van Hulp, voor elk platform (Docker en de desktop-apps
+     dragen dezelfde Pango, GLib, FriBidi, FreeType, HarfBuzz, Fontconfig en letters mee):
+     Huismus AGPL-3.0-or-later met de bron; GLib, Pango en FriBidi LGPL met hoe je ze zelf
+     opnieuw bouwt en vervangt (`ios/pango/`, de Dockerfile, `docs/desktop.md`); FreeType
+     FTL met de vermelding die de FTL vraagt; Fontconfig, HarfBuzz MIT-achtig; Liberation
+     Sans SIL OFL 1.1; de Python-pakketten met hun licentie. In de app bereikbaar via Hulp,
+     zoals elke hulppagina. Een test faalt als een pakket uit `ios/maak.py` of
+     `ios/pango/wraps/` niet op de pagina staat.
+  5. **`cryptography` 47.0.0** (de iOS-build van BeeWare, niet die van `uv.lock`) nagekeken op
+     bekende kwetsbaarheden (OSV); de uitkomst in `ios/maak.py`.
+  6. **Ondertekenen klaarzetten**: `scripts/ios-ondertekenen.sh` (zoals
+     `mac-ondertekenen.sh`): een Apple Distribution-certificaat en een provisioning
+     profile voor de bundle-id, als secret in GitHub; nooit in de chat. Een job in
+     `ios.yml` (alleen handmatig, `workflow_dispatch`, en alleen als de secrets er zijn)
+     bouwt, ondertekent en zet de build in TestFlight met de API-sleutel (`altool`).
+     Zonder secrets slaat hij over met een melding.
+- **6d-2: TestFlight voor de eigenaar** (escalatie, de eigenaar doet het):
+  bundle-id en naam in App Store Connect, het script draaien, dan de job. Op een echt
+  toestel: Dropbox koppelen via Safari en terug in de app, HEIC en de foto-kiezer, de
+  laadtijd van de eerste pdf na een start (is die merkbaar langer dan in de simulator,
+  dan laadt de app WeasyPrint na de start alvast, zonder iets in beeld), en "Stuur de link
+  naar je computer" (`navigator.share` in de WebView; anders het deelvenster van de app).
+- **6d-3: de App Store** (escalatie): de privacyverklaring, Apples vraag over versleuteling
+  (`ITSAppUsesNonExemptEncryption`), wie de app ziet; daarna in dezelfde PR: de hulp over
+  de app in `apparaten.*.md` (beginnen in de app, pdf en mailen op de app, stand 7), een
+  regel in `nieuw.*.md`, de app van `COMING` naar `FEATURES`, en "App op iPhone of iPad" in
+  het formulier op de site (nadat de eigenaar Contact Form 7 heeft aangevuld).
+
+### Elk platform
+
+- **Docker, Mac-app, Windows-app:** de hulppagina Licenties; verder niets.
+- **iPhone en iPad:** HTTPS werkt (6d-1.1), de hulppagina, en na 6d-2/6d-3 de app zelf.
+- **Android:** niet.
+
+### Plaats in het profiel
+
+Geen onderdeel, geen as; de hulppagina staat voor elke btw-situatie. Niets in de feedback.
+
+Design: nee — 6d-1 heeft geen nieuw scherm: Licenties is een hulppagina in de bestaande
+opmaak, de rest is bouw en CI. De knop op T06 (vraag 1 hieronder) is, als hij komt, een
+bestaande knop op een bestaande plek.
+
+### Tijdlijn
+
+Niets nieuws zonder klik. HTTPS zelf verandert niets wat je ziet, behalve dat koppelen en
+mailen in de app werken in plaats van een foutmelding.
+
+### Tests
+
+`ios/tests`: certificaten uit de app en een echte HTTPS-vraag; koppelen via WebDAV over
+TLS (simulator). `tests/core/test_help.py` (bestaand) plus een test dat elk pakket van de
+app op Licenties staat. `test_every_page` krijgt de nieuwe hulppagina vanzelf (hulp).
+
+### Open vragen voor de PO-agent
+
+1. **"Ik ben op mijn iPhone of iPad begonnen" als knop naast Stap voor stap** op de eerste
+   start (T06; vraag op het canvas van 6e, nu een link onder de lijn bovenaan). Advies: ja,
+   als tweede knop (secundair) naast **Stap voor stap beginnen**: wie de app eerst
+   gebruikte, is precies wie Huismus straks via de App Store leert kennen. Eigenaar besliste
+   2026-12-07 "links onder de lijn"; dit verandert dat, dus naar de eigenaar?
+2. **Licenties als hulppagina voor elk platform** (geen eigen scherm in de app). Advies: ja.
+3. **TestFlight-job alleen handmatig**, niet bij elke release, tot de App Store er is.
+   Advies: ja; daarna bouwt `release.yml` hem bij elke tag.
+4. **Bundle-id `nl.mijnhuismus.huismus` en naam "Huismus"** gaan naar de eigenaar
+   (besluit 2026-12-06); tot hij ja zegt blijft het script en de job op een instelling.
