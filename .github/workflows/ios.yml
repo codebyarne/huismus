@@ -1,6 +1,8 @@
 # The app for iPhone and iPad (issue #74, step 6c; ios/README.md): built
 # with Briefcase on a Mac of GitHub, its tests run inside the app in the
 # simulator of an iPhone and an iPad, and a screenshot of the first start.
+# Since step 6f the app makes its own PDFs with WeasyPrint and its own Pango
+# (ios/pango/): they must be the PDFs Docker makes, pixel for pixel.
 # No Apple account: the simulator needs none. TestFlight and the App Store
 # are step 6d, and go past the owner first.
 #
@@ -18,6 +20,8 @@ on:
       - "huismus/core/ios_downloads.py"
       - "huismus/core/desktop.py"
       - "huismus/devices/**"
+      - "huismus/documents/pdf.py"
+      - "huismus/templates/pdf/**"
       - "desktop/server.py"
       - "desktop/screens.py"
       - ".github/workflows/ios.yml"
@@ -43,7 +47,44 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  pdf-thuis:
+    # The PDFs as Docker makes them: the same Debian, Pango and letters as the
+    # Dockerfile (python:3.12-slim), WeasyPrint of uv.lock, of the pages of
+    # ios/pdf_voorbeelden.py.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: gettext and Pango, for the pages
+        run: sudo apt-get install -y -qq gettext libpango-1.0-0 libpangoft2-1.0-0 > /dev/null
+      - name: The pages
+        env:
+          HUISMUS_PDF_HTML: ios/tests/fixtures/pdf/html
+        run: |
+          uv sync
+          uv run python manage.py compilemessages --ignore=.venv -v 0
+          uv run pytest ios/pdf_voorbeelden.py -q -p no:xdist -p no:cacheprovider
+      - name: The PDFs, as in Docker
+        run: |
+          version=$(uv run python -c "import weasyprint; print(weasyprint.__version__)")
+          docker run --rm -v "$PWD/ios/tests/fixtures/pdf:/pdf" python:3.12-slim bash -c "
+            set -e
+            apt-get update -qq
+            apt-get install -qq --no-install-recommends -y libpango-1.0-0 libpangoft2-1.0-0 fonts-liberation > /dev/null
+            pip install -q weasyprint==$version
+            mkdir -p /pdf/thuis
+            for page in /pdf/html/*.html; do
+              python -c 'import sys, weasyprint; open(sys.argv[2], \"wb\").write(weasyprint.HTML(filename=sys.argv[1]).write_pdf())' \"\$page\" /pdf/thuis/\$(basename \"\$page\" .html).pdf
+            done"
+          ls -la ios/tests/fixtures/pdf/thuis
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pdf-thuis
+          path: ios/tests/fixtures/pdf/
+          retention-days: 14
+
   simulator:
+    needs: pdf-thuis
     runs-on: macos-26
     timeout-minutes: 75
     steps:
@@ -71,6 +112,29 @@ jobs:
           uv run python manage.py collectstatic --noinput -v 0
           uv run python ios/maak_kopie.py ios/tests/fixtures
 
+      - name: Pango for iOS, kept by the hash of ios/pango/
+        id: pango
+        uses: actions/cache@v4
+        with:
+          path: ios/pango/uit/iphonesimulator
+          key: pango-${{ hashFiles('ios/pango/**', 'uv.lock') }}
+
+      - name: Pango for iOS
+        if: steps.pango.outputs.cache-hit != 'true'
+        run: |
+          brew install ninja gperf pkgconf
+          python -m pip install --quiet "meson>=1.6,<2" packaging
+          set -o pipefail
+          uv run --no-sync bash ios/pango/bouw.sh iphonesimulator 2>&1 | tee ios/pango.log | grep -E "^bron:|HarfBuzz:|pangostack|missing|ERROR|error:"
+
+      - name: The letters, as in Docker
+        run: ios/pango/letters.sh
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: pdf-thuis
+          path: ios/tests/fixtures/pdf
+
       - name: The Briefcase project
         run: uv run --with packaging python ios/maak.py
 
@@ -97,7 +161,20 @@ jobs:
             # non-zero when a test failed ("Test suite failed!").
             briefcase run iOS --test --no-input -d "$udid" 2>&1 | tee "tests-$kind.log"
             grep -q "Test suite passed!" "tests-$kind.log" || { echo "::error::tests op $kind niet groen"; exit 1; }
+            grep "PDF " "tests-$kind.log" | sed 's/.*PDF /PDF /' || true
+            if [ "$kind" = iPhone ]; then
+              data=$(xcrun simctl get_app_container "$udid" nl.mijnhuismus.huismus-ios data)
+              mkdir -p telefoon-pdf && cp "$data"/Documents/pdf/*.pdf telefoon-pdf/
+            fi
           done
+
+      - name: The PDFs of the phone beside those of Docker
+        working-directory: ios
+        run: |
+          brew install poppler
+          set -o pipefail
+          uv run --no-sync python pdf_vergelijk.py tests/fixtures/pdf/thuis telefoon-pdf schermen/pdf | tee pdf.txt
+          { echo "## De pdf's van de telefoon naast die van Docker"; echo '```'; cat pdf.txt; grep "PDF " tests-iPhone.log | sed 's/.*PDF /PDF /'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: The first start, as a screenshot
         working-directory: ios
@@ -127,5 +204,7 @@ jobs:
           name: ios
           path: |
             ios/*.log
+            ios/pdf.txt
+            ios/telefoon-pdf/
             ios/schermen/
           retention-days: 14

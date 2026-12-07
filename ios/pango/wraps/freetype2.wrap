@@ -1,0 +1,9 @@
+[wrap-git]
+directory = freetype
+url = https://gitlab.freedesktop.org/freetype/freetype.git
+# VER-2-14-3
+revision = 0a0221a1347e2f1e07c395263540026e9a0aa7c7
+depth = 1
+
+[provide]
+dependency_names = freetype2

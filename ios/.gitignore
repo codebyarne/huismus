@@ -12,3 +12,10 @@
 /build/
 /dist/
 /logs/
+/src/weasyprint/
+/src/pyphen/
+/src/huismus_ios/pangostack.so
+/src/huismus_ios/fonts/
+/telefoon-pdf/
+/pdf.txt
+/pango.log

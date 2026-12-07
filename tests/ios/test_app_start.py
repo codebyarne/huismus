@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The app for iPhone and iPad starts on Linux as it would on iOS (issue #74,
 step 6c; product-owner agent 2026-12-03, F): in a process of its own, with
-the app's settings, where WeasyPrint, lxml, pyrage, pillow-heif and gunicorn
+the app's settings, where lxml, pyrage, pillow-heif and gunicorn
 can't be imported, as they don't exist on iOS. The simulator runs the same
 check (.github/workflows/ios.yml)."""
 
@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 
 # What has no iOS version (docs/plannen/74-synchroniseren.md, "Uitkomst van de proef").
-NOT_ON_IOS = ("weasyprint", "lxml", "pyrage", "pillow_heif", "gunicorn")
+NOT_ON_IOS = ("lxml", "pyrage", "pillow_heif", "gunicorn")
 
 RUNNER = """
 import sys
@@ -103,7 +103,7 @@ def test_the_app_takes_the_versions_of_uv_lock_without_what_ios_lacks():
         "package": [
             {
                 "name": "huismus",
-                "dependencies": [{"name": "django"}, {"name": "weasyprint"}],
+                "dependencies": [{"name": "django"}, {"name": "weasyprint"}, {"name": "lxml"}],
                 "dev-dependencies": {"ios": [{"name": "cryptography"}]},
             },
             {
@@ -115,6 +115,8 @@ def test_the_app_takes_the_versions_of_uv_lock_without_what_ios_lacks():
                 ],
             },
             {"name": "weasyprint", "version": "68.0", "dependencies": [{"name": "pydyf"}]},
+            {"name": "lxml", "version": "6.0.0", "dependencies": [{"name": "zopfli"}]},
+            {"name": "zopfli", "version": "0.4.3"},
             {"name": "cryptography", "version": "51.0.0"},
             {"name": "sqlparse", "version": "0.6.0"},
             {"name": "tzdata", "version": "2026.1"},
@@ -122,5 +124,6 @@ def test_the_app_takes_the_versions_of_uv_lock_without_what_ios_lacks():
         ]
     }
     expected_crypto = f"cryptography=={maak.IOS_BUILDS.get('cryptography', '51.0.0')}"
-    # Django goes in as a copy (VENDORED), its own dependencies by pip.
-    assert maak.requirements(lock) == [expected_crypto, "sqlparse==0.6.0"]
+    # Django and WeasyPrint go in as a copy (VENDORED), their own dependencies
+    # by pip; lxml not at all, nor what only it needs.
+    assert maak.requirements(lock) == [expected_crypto, "pydyf==0.11.0", "sqlparse==0.6.0"]

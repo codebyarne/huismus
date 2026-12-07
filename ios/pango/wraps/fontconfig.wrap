@@ -1,0 +1,9 @@
+[wrap-git]
+directory = fontconfig
+url = https://gitlab.freedesktop.org/fontconfig/fontconfig.git
+# 2.15.0
+revision = 72b9a48f57de6204d99ce1c217b5609ee92ece9b
+depth = 1
+
+[provide]
+fontconfig = fontconfig_dep

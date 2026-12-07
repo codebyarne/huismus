@@ -1,0 +1,9 @@
+[wrap-git]
+directory = harfbuzz
+url = https://github.com/harfbuzz/harfbuzz.git
+# 15.2.0
+revision = ed51d202cfd0c29372d3ee056eb0dc715688a410
+depth = 1
+
+[provide]
+harfbuzz = libharfbuzz_dep
