@@ -118,8 +118,8 @@ def test_both_languages_have_the_same_sources():
 def test_the_site_has_every_page_in_the_menu_the_list_the_sitemap_and_llms_txt(out, language):
     index = pages.guides_url(language)
     home = (out / pages.home_url(language).strip("/") / "index.html").read_text(encoding="utf-8")
-    # The menu and the foot.
-    assert home.count(f'href="{index}"') == 2
+    # The foot only: it left the top menu (the owner, 2026-12-07).
+    assert home.count(f'href="{index}"') == 1
     listed = _links((out / index.strip("/") / "index.html").read_text(encoding="utf-8"))
     sitemap = (out / "sitemap.xml").read_text(encoding="utf-8")
     llms = (out / "llms.txt").read_text(encoding="utf-8")
