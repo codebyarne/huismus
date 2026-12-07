@@ -36,6 +36,7 @@ Visits are counted only when COUNTER_VARIABLE holds a GoatCounter code: a
 1×1 image per page, no cookies and no JS.
 """
 
+import json
 import os
 import shutil
 from pathlib import Path
@@ -57,11 +58,12 @@ from huismus.core.site_urls import (
     home_url,
     install_url,
     made_url,
+    questions_url,
     switching_url,
     why_url,
 )
 
-from . import compare, examples, features, question
+from . import compare, examples, faq, features, question
 
 REPOSITORY = "https://github.com/codebyarne/huismus"
 # "Feedback geven" asks you to fill in the form below it, which only the app has.
@@ -268,6 +270,48 @@ def _compare() -> dict:
     }
 
 
+def _faq(language: str) -> list[dict]:
+    """Every question of Veelgestelde vragen, with its answer as text and the
+    address of its "more" link."""
+    own_pages = {
+        faq.WHY: why_url(language),
+        faq.FEATURES: features_url(language),
+    }
+    items = []
+    for item in faq.QUESTIONS:
+        anchor = (item.anchors or {}).get(language, "")
+        items.append(
+            {
+                "slug": item.slug,
+                "anchor": item.anchor,
+                "question": str(item.question),
+                "answer": str(item.answer),
+                "url": own_pages.get(item.link) or help_url(language, item.link, anchor),
+                "link_text": item.link_text,
+            }
+        )
+    return items
+
+
+def _faq_data(items: list[dict]) -> str:
+    """The FAQPage data for search engines, in a <script>: the same question
+    and answer texts as on the page."""
+    data = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": item["question"],
+                "acceptedAnswer": {"@type": "Answer", "text": item["answer"]},
+            }
+            for item in items
+        ],
+    }
+    # "</" would end the <script> early.
+    return json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+
+
 def _help_links(language: str) -> dict[str, str]:
     """{slug: address}, with _ for - so a template can read help.back_ups."""
     return {slug.replace("-", "_"): help_url(language, slug) for slug in TOPICS}
@@ -308,6 +352,10 @@ def _pages(language: str, version: str) -> dict[str, tuple[str, dict]]:
                 "shot": _shot_sizes(),
                 "film": language in FILMS["rondleiding"],
                 "film_sharp_from": FILM_SHARP_FROM,
+                "faq": sorted(
+                    (item for item in _faq(language) if item["slug"] in faq.ON_HOME),
+                    key=lambda item: faq.ON_HOME.index(item["slug"]),
+                ),
             },
         ),
         features_url(language): (
@@ -352,6 +400,15 @@ def _pages(language: str, version: str) -> dict[str, tuple[str, dict]]:
                 "switch_url": made_url(other),
                 "tests_at_least": _thousands(TESTS_AT_LEAST, language),
                 "sources": MADE_SOURCES,
+            },
+        ),
+        questions_url(language): (
+            "site/questions.html",
+            {
+                "nav": "questions",
+                "switch_url": questions_url(other),
+                "faq": _faq(language),
+                "faq_data": _faq_data(_faq(language)),
             },
         ),
         contribute_url(language): (
@@ -491,6 +548,7 @@ def _links(language: str) -> dict[str, str]:
         "question_url": question_url(language),
         "why_url": why_url(language),
         "made_url": made_url(language),
+        "questions_url": questions_url(language),
     }
 
 
