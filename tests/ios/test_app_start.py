@@ -127,3 +127,18 @@ def test_the_app_takes_the_versions_of_uv_lock_without_what_ios_lacks():
     # Django and WeasyPrint go in as a copy (VENDORED), their own dependencies
     # by pip; lxml not at all, nor what only it needs.
     assert maak.requirements(lock) == [expected_crypto, "pydyf==0.11.0", "sqlparse==0.6.0"]
+
+
+def test_the_app_brings_root_certificates():
+    """Python on iOS can't read the root certificates of iOS: without
+    certifi in the app, HTTPS to Dropbox, WebDAV and mail fail (issue #74,
+    step 6d)."""
+    import tomllib
+
+    sys.path.insert(0, str(ROOT / "ios"))
+    try:
+        import maak
+    finally:
+        sys.path.remove(str(ROOT / "ios"))
+    lock = tomllib.loads((ROOT / "uv.lock").read_text())
+    assert any(r.startswith("certifi==") for r in maak.requirements(lock))

@@ -193,3 +193,96 @@ def test_the_pdfs_are_those_of_home(app):
         (out / f"{page.stem}.pdf").write_bytes(content)
         print(f"PDF {page.stem}: {time.perf_counter() - started:.2f} s")  # noqa: T201
         assert content[:5] == b"%PDF-"
+
+
+# -- HTTPS in the app (step 6d) -------------------------------------------------------
+# Python on iOS can't read the root certificates of iOS: the app brings
+# certifi's (huismus_ios.start.use_the_apps_certificates). Without them
+# Dropbox, WebDAV and mail with TLS refuse every server.
+
+
+def test_the_root_certificates_come_from_the_app(app):
+    import ssl
+
+    import certifi
+
+    assert os.environ["SSL_CERT_FILE"] == certifi.where()
+    assert ssl.create_default_context().cert_store_stats()["x509_ca"] > 0
+
+
+def test_https_to_dropbox_works(app):
+    """A real server with a real certificate: TLS works when Dropbox
+    answers at all (without a token, 400 or 401). Only where ios.yml runs
+    the tests with network: it writes fixtures/netwerk then."""
+    import urllib.error
+    import urllib.request
+
+    if not (FIXTURES / "netwerk").exists():
+        pytest.skip("zonder netwerk (alleen in de simulator van ios.yml)")
+    request = urllib.request.Request("https://api.dropboxapi.com/2/check/user", method="POST")
+    with pytest.raises(urllib.error.HTTPError) as answer:
+        urllib.request.urlopen(request, timeout=30)
+    assert 400 <= answer.value.code < 500
+
+
+@pytest.fixture
+def webdav(app, monkeypatch, tmp_path):
+    """The WebDAV server over HTTPS that ios.yml starts on the runner
+    (wsgidav, with a certificate of its own): fixtures/webdav.json says
+    where. A folder of its own per test, so iPhone and iPad each link."""
+    import uuid
+
+    import certifi
+
+    from huismus.core import cloud_backups
+
+    given_path = FIXTURES / "webdav.json"
+    if not given_path.exists():
+        pytest.skip("zonder WebDAV-server (alleen in de simulator van ios.yml)")
+    given = json.loads(given_path.read_text())
+    trusted = tmp_path / "vertrouwd.pem"
+    trusted.write_text(Path(certifi.where()).read_text() + "\n" + given["certificaat"])
+    monkeypatch.setenv("SSL_CERT_FILE", str(trusted))
+    base = f"{given['url'].rstrip('/')}/{uuid.uuid4().hex}/"
+    service = cloud_backups.WebDAV(base, given["gebruiker"], given["wachtwoord"])
+    status, _body = service._request("MKCOL", base)
+    assert status < 400, f"MKCOL {status}"
+    service.check()
+    return service, given
+
+
+def test_linking_through_webdav_over_https(webdav):
+    """What a viewer does over WebDAV: the main device's copy and code (as
+    in `linked`, put there over HTTPS), claimed, read, and an item back."""
+    from huismus.devices import pairing
+    from huismus.devices.store import CloudStore
+
+    service, _given = webdav
+    store = CloudStore(service)
+    source = FIXTURES / "cloud" / "Apparaten"
+    for file in sorted(source.rglob("*")):
+        if file.is_file():
+            store.put(file.relative_to(source).as_posix(), file.read_bytes())
+    code = json.loads((FIXTURES / "kopie.json").read_text())
+    linked = pairing.claim(store, code["code"], code["herstelcode"], "iPhone")
+
+    assert linked.manifest.main_name == "Huismus thuis"
+    store.put(f"{linked.letter}/proef", b"onderweg")
+    assert store.get(f"{linked.letter}/proef", 100) == b"onderweg"
+
+
+def test_an_untrusted_certificate_is_refused_with_the_screens_message(webdav, monkeypatch):
+    """A server whose certificate the app doesn't trust: the error K01 shows
+    for an address it can't reach, never a page that hangs (product-owner
+    agent 2026-12-07)."""
+    import certifi
+
+    from huismus.core import cloud_backups
+    from huismus.core.cloud_views import webdav_error
+
+    service, given = webdav
+    monkeypatch.setenv("SSL_CERT_FILE", certifi.where())
+    with pytest.raises(cloud_backups.CloudError) as refused:
+        cloud_backups.WebDAV(given["url"], given["gebruiker"], given["wachtwoord"]).check()
+    assert refused.value.reason == cloud_backups.UNREACHABLE
+    assert webdav_error(refused.value.reason)
