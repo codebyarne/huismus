@@ -69,6 +69,8 @@ same editor as at home.
   goes along as soon as you have internet.
 - After that you can open the PDF and **email** it. Emailing needs internet.
   What you email also shows on your main device.
+- This device makes the PDF itself, also when your main device is off. It
+  looks exactly like a PDF made at home.
 - If `{customer}` is in your number format, you issue an invoice for a
   customer without a customer number only once they have one. A customer you
   made on the go gets it on your main device.

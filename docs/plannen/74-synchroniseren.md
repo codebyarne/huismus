@@ -1191,8 +1191,9 @@ is (harde regel 3). Alleen het voorbeeld van een concept wordt de echte pdf.
    niet in de App Store). Opruimen is een eigen issue na 6d.
 4. **E-factuur (UBL):** zie open vraag 1.
 
-**Elk platform.** iPhone en iPad: hierboven. Docker, Mac-app en Windows-app: niets
-verandert (zelfde WeasyPrint, zelfde Pango als nu).
+**Elk platform.** iPhone en iPad: hierboven. Docker, Mac-app en Windows-app: niets in
+beeld; de e-factuur komt daar voortaan uit dezelfde maker als op de telefoon (de
+standaardbibliotheek in plaats van lxml), met dezelfde bytes.
 
 **Profiel.** Geen onderdeel, geen as, niets in de feedback.
 
@@ -1220,3 +1221,16 @@ die van Linux; de bibliotheek laadt.
 3. **6b laten liggen** tot na 6d, opruimen in een eigen issue. Advies: ja.
 4. **Design: nee** (zie hierboven). Advies: ja.
 
+**Besluit PO-agent (2026-12-07, `huismus-intern/besluiten.md`): goedgekeurd met eisen.**
+Geen escalatie (de eigenaar vroeg dit zelf, harde regel 2 wordt niet zwakker; het
+mailwachtwoord staat al versleuteld in de kopie, besluit 2026-12-01 e). (1) De e-factuur
+met de standaardbibliotheek, byte voor byte gelijk aan lxml, voor KOR, meer tarieven, 0%,
+verlegd, een creditnota en de uitersten; de test blijft zolang lxml in het project zit.
+(2) Pyphen zonder woordenboeken, met een test dat geen pdf `hyphens` vraagt. (3) 6b blijft
+tot na 6d (een issue met `wacht`), met een test dat het hoofdapparaat geen pdf's in de
+kopie zet voor een app die ze zelf maakt. (4) Design: nee, zolang er geen eigen
+pdf-scherm of wachtstand bijkomt. (5) Mislukt de pdf, dan nooit stil een uitgegeven
+factuur zonder pdf; een factuur van thuis uit de snapshot met de uitzondering voor het
+logo; `review-veiligheid` over de bouw (bronnen vast) en mailen vanaf de telefoon; de
+licenties in het plan van 6d; de flow naar de eigenaar vóór `main`; de laadtijd van
+WeasyPrint meten op een echt toestel in 6d.

@@ -70,6 +70,8 @@ offerte**. Het is dezelfde editor als thuis.
   hij gaat mee zodra je internet hebt.
 - Daarna kun je de pdf openen en hem **mailen**. Mailen kan alleen met
   internet. Wat je mailt, komt ook op je hoofdapparaat te staan.
+- De pdf maakt dit apparaat zelf, ook als je hoofdapparaat uit staat. Hij ziet
+  er precies zo uit als een pdf van thuis.
 - Staat `{customer}` in je nummerformaat, dan geef je een factuur voor een
   klant zonder klantnummer pas uit als die klant een nummer heeft. Een klant
   die je onderweg maakte, krijgt dat op je hoofdapparaat.
