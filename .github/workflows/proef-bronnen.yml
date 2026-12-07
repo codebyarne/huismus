@@ -11,17 +11,9 @@ jobs:
     steps:
       - name: Tags en commits
         run: |
-          for repo in https://gitlab.gnome.org/GNOME/glib.git https://github.com/harfbuzz/harfbuzz.git \
-                      https://github.com/fribidi/fribidi.git https://gitlab.freedesktop.org/fontconfig/fontconfig.git \
-                      https://gitlab.freedesktop.org/freetype/freetype.git https://github.com/PCRE2Project/pcre2.git \
-                      https://github.com/libffi/libffi.git https://gitlab.freedesktop.org/gstreamer/meson-ports/libffi.git \
-                      https://github.com/frida/proxy-libintl.git; do
-            echo "== $repo"
-            git ls-remote --tags --refs "$repo" | grep -vE "rc|alpha|beta|RC|dev" | sort -t/ -k3 -V | tail -6
-            git ls-remote "$repo" HEAD refs/heads/meson refs/heads/main refs/heads/master 2>/dev/null
-          done
-          curl -fsSL https://download.gnome.org/sources/pango/1.56/pango-1.56.4.tar.xz | sha256sum
-          mkdir p && curl -fsSL https://download.gnome.org/sources/pango/1.56/pango-1.56.4.tar.xz | tar xJ -C p
-          for f in p/pango-1.56.4/subprojects/*.wrap; do echo "== $f"; cat "$f"; done
-          git clone -q --depth 1 -b 2.86.0 https://gitlab.gnome.org/GNOME/glib.git g
-          for f in g/subprojects/*.wrap; do echo "== $f"; cat "$f"; done
+          git ls-remote https://gitlab.gnome.org/GNOME/glib.git 'refs/tags/2.86.*'
+          git ls-remote https://github.com/harfbuzz/harfbuzz.git 'refs/tags/1[0-9].*'
+          git ls-remote https://github.com/fribidi/fribidi.git 'refs/tags/v1.0.1*'
+          git ls-remote https://gitlab.freedesktop.org/fontconfig/fontconfig.git 'refs/tags/2.1*'
+          git ls-remote https://gitlab.freedesktop.org/freetype/freetype.git 'refs/tags/VER-2-1[3-5]*'
+          git ls-remote https://gitlab.freedesktop.org/gstreamer/meson-ports/libffi.git 'refs/tags/v3.5*'
