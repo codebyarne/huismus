@@ -65,6 +65,8 @@ s = open(p).read()
 s = s.replace("has_core_text = false\nif host_system == 'darwin'", "has_core_text = false\nif false")
 open(p, "w").write(s)
 PY
+# GLib op een vaste versie, niet op main.
+sed -i '' 's/^revision = main/revision = 2.86.0/' pango-$PANGO/subprojects/glib.wrap
 ls pango-$PANGO/subprojects
 (cd pango-$PANGO && for w in glib harfbuzz fribidi fontconfig freetype2 expat libffi pcre2 proxy-libintl; do [ -e subprojects/$w.wrap ] || meson wrap install $w || true; done)
 ls pango-$PANGO/subprojects
@@ -90,6 +92,8 @@ meson setup build pango-$PANGO --cross-file cross.ini --prefix "$WORK/prefix" \
   -Dfreetype2:png=disabled -Dfreetype2:brotli=disabled -Dfreetype2:bzip2=disabled \
   -Dfreetype2:harfbuzz=disabled -Dfreetype2:zlib=enabled \
   2>&1 | tail -80
+# De SDK van iOS kent pipe2 bij het linken, maar niet in de headers.
+sed -i '' '/HAVE_PIPE2/d' build/subprojects/glib/config.h
 ninja -C build
 meson install -C build --no-rebuild >/dev/null
 ls -la prefix/lib/*.a
