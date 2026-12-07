@@ -131,9 +131,10 @@ for wrap in "$HERE"/wraps/*.wrap; do
   fi
 done
 
-# The iOS SDK links pipe2 but its headers for iOS don't declare it: GLib's
-# check finds it, its code can't use it.
-sed -i '' '/HAVE_PIPE2/d' build/subprojects/glib/config.h
+# What GLib's checks find in the iOS SDK but its code can't use there: pipe2
+# links but has no declaration for iOS; Carbon's header compiles but has no
+# collation (UCCollationValue) on iOS.
+sed -i '' -e '/HAVE_PIPE2/d' -e '/HAVE_CARBON/d' build/subprojects/glib/config.h
 ninja -C build
 meson install -C build --no-rebuild > /dev/null
 
