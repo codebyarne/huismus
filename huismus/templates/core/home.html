@@ -21,11 +21,11 @@
         {% comment %}Design K00 (issue #74): for an administration that is somewhere already. Linking as a viewer only starts here, on an empty installation.{% endcomment %}
         <div id="al-ergens" style="justify-self:stretch;margin-top:var(--s-6);padding-top:var(--s-5);border-top:1px solid var(--border)">
             <p class="small muted" style="margin:0 auto var(--s-3)">{% translate "Staat je administratie al ergens anders? Zet een back-up terug, kijk mee met je hoofdapparaat, of maak af wat je op je iPhone of iPad begon." %}</p>
-            {% comment %}Three quiet links, not buttons: the two ways to start for real stay the buttons (the owner on the design of T06, 2026-12-06: too many buttons). The third is design T06 (issue #74, step 6e).{% endcomment %}
+            {% comment %}Three quiet links, not buttons: the two ways to start for real stay the buttons (the owner on the design of T06, 2026-12-06: too many buttons), the most used first. The third is design T06 (issue #74, step 6e).{% endcomment %}
             <ul class="stack" style="list-style:none;margin:0;padding:0;gap:var(--s-2);align-items:center">
-                <li><a href="{% url 'business:backups_restore' %}">{% translate "Een back-up terugzetten" %} →</a></li>
-                <li><a href="{% url 'devices:pair' %}">{% translate "Koppelen met je hoofdapparaat" %} →</a></li>
                 <li><a href="{% url 'devices:from_phone' %}">{% translate "Ik ben op mijn iPhone of iPad begonnen" %} →</a></li>
+                <li><a href="{% url 'devices:pair' %}">{% translate "Koppelen met je hoofdapparaat" %} →</a></li>
+                <li><a href="{% url 'business:backups_restore' %}">{% translate "Een back-up terugzetten" %} →</a></li>
             </ul>
         </div>
         {% comment %}Smaller than the two ways to start for real (huismus/overview/sample_data.py, huismus-intern/besluiten.md 2026-10-30).{% endcomment %}
