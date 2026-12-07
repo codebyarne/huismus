@@ -1,8 +1,8 @@
 [wrap-git]
 directory = glib
 url = https://gitlab.gnome.org/GNOME/glib.git
-# 2.86.5
-revision = 3033f7862c2d3c7569cef2ad4b425cf42e95d4b4
+# 2.86.0 (2.86.5 needs libproc.h, which iOS lacks)
+revision = e33be08bda99f453e497064e9e021d6306bbeb7d
 depth = 1
 
 [provide]
