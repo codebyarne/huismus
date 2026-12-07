@@ -83,6 +83,8 @@ jobs:
 
   app:
     needs: [thuis, pango]
+    permissions:
+      contents: write
     runs-on: macos-26
     timeout-minutes: 60
     steps:
@@ -151,6 +153,22 @@ jobs:
             grep "PROEF" proef.log | sed 's/.*PROEF/PROEF/'
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Vergelijken met thuis
+        working-directory: ios/proef-pdf
+        run: |
+          brew install poppler
+          python -m pip install --quiet pillow
+          python vergelijk.py thuis telefoon naast | tee vergelijking.txt
+          { echo '## Telefoon naast thuis'; echo '```'; cat vergelijking.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: De uitslag op de branch proef/6f-uitslag
+        working-directory: ios/proef-pdf
+        run: |
+          mkdir -p /tmp/uitslag && cp -r thuis telefoon naast vergelijking.txt proef.log /tmp/uitslag/
+          cd /tmp/uitslag
+          git init -q -b proef/6f-uitslag
+          git -c user.name=proef -c user.email=proef@users.noreply.github.com add -A
+          git -c user.name=proef -c user.email=proef@users.noreply.github.com commit -qm "uitslag proef 6f, ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" proef/6f-uitslag
       - uses: actions/upload-artifact@v4
         if: always()
         with:
