@@ -1,0 +1,9 @@
+{% load i18n %}
+{% comment %}A recorded VAT return (issue #377; Verwerken #406): before saving a change to
+what it counted, "Toch opslaan" in the same POST (form="uitgave-form").
+`in_stack`: inside a .stack, whose gap spaces it already (Verwerken).{% endcomment %}
+{% if filing_warning %}
+<div class="hint-banner is-warn" id="aangifte-waarschuwing" style="{% if not in_stack %}margin-bottom:var(--s-5);{% endif %}align-items:flex-start;padding-block:12px"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg><span class="stack" style="gap:var(--s-2)"><span>{% blocktranslate with name=filing_name %}Je deed al aangifte over {{ name }}. Sla je dit op, dan klopt die aangifte niet meer.{% endblocktranslate %}</span><label class="check"><input type="checkbox" name="toch_opslaan" value="1" form="uitgave-form">{% translate "Toch opslaan" %}</label></span></div>
+{% elif filing_name %}
+<p class="hint-banner" id="in-aangifte" {% if not in_stack %}style="margin-bottom:var(--s-5)"{% endif %}><svg class="i" aria-hidden="true"><use href="#info"></use></svg><span>{% blocktranslate with name=filing_name %}Deze uitgave valt in je aangifte over {{ name }}.{% endblocktranslate %}</span></p>
+{% endif %}
