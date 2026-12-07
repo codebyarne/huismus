@@ -1122,3 +1122,101 @@ thuis naast elkaar eruitzien (schermafbeeldingen voor de eigenaar). Pas daarna e
   een andere versie van WeasyPrint of Pango; dan overal dezelfde.
 
 Design: nee voor de proef — geen UI. Het plan na de proef zegt het opnieuw.
+
+### Uitkomst van de proef (2026-12-07)
+
+**Weg 1 werkt: WeasyPrint zelf op iOS, met een pdf die gelijk is aan die van thuis.**
+Gebouwd op een Mac van GitHub (Xcode 26), gedraaid in de simulator van iOS 26.5 op een
+iPhone, op de branch `proef/6f-pdf-ios` (niet naar `main`).
+
+- Pango 1.56.4 met GLib 2.86.0, HarfBuzz, FriBidi, FreeType en Fontconfig, met Meson
+  voor iOS gebouwd (zonder CoreText, zonder JIT in PCRE2, expat uit de SDK van iOS), en
+  samen in één bibliotheek van 9,1 MB. Die zet Briefcase als framework in de app, zoals
+  elke binaire module; zo hoort het ook voor de App Store. Voor een echt toestel bouwt
+  hij ook (9,4 MB); draaien op een toestel kan pas met een Apple-account (6d).
+- WeasyPrint 70.0, dezelfde als thuis, ongewijzigd. Hij opent Pango bij zijn eigen namen;
+  de app wijst die naar de ene bibliotheek. Letters: Liberation Sans, dezelfde bestanden
+  als in Docker, mee in de app met een eigen `fonts.conf`.
+- Vergeleken met Docker (`python:3.12-slim`, zoals de Dockerfile) voor zes nepfacturen:
+  één regel en veertig regels, met logo, met KOR-tekst, Nederlands en Engels. Bij alle zes
+  dezelfde pagina's (veertig regels: 4 en 3 pagina's, gelijk), dezelfde tekst en letters,
+  en **0,00% van de pixels anders** op elke pagina (100 dpi). Alleen het bestand is iets
+  kleiner (13,9 tegen 15,0 kB): HarfBuzz zet de letters er compacter in, wat je niet ziet.
+- Snelheid in de simulator: WeasyPrint laden 3,2 s (eenmaal per start), een pdf 0,3 tot
+  0,6 s.
+- Grootte: de app wordt ongeveer 20 MB groter: Pango 9 MB, Pyphen 6 MB (woordafbreking,
+  niet gebruikt in de factuur; kan eruit), fontTools 5 MB, WeasyPrint 1,4 MB, letters
+  1,5 MB. Zonder Pyphens woordenboeken ongeveer 14 MB.
+- Licenties: GLib, Pango en FriBidi zijn LGPL, samen in een eigen bibliotheek in de app;
+  de bouw staat in de repo, dus je kunt hem zelf opnieuw bouwen en vervangen. FreeType
+  vraagt een vermelding. Beide voor de pagina met licenties in 6d.
+
+Weg 2 (de afdrukfunctie van iOS) is daarom niet geprobeerd.
+
+### 6f: het plan (2026-12-07)
+
+**Wat de gebruiker merkt (iPhone en iPad, gekoppeld als meekijker).** Wat 5c op een
+meekijker met pdf's al doet, doet de app nu ook:
+
+- Een factuur of offerte uitgeven op de telefoon (reeks van de telefoon): de pdf is er
+  meteen, gemaakt op de telefoon. Pdf opent hem; geen "De pdf maakt je hoofdapparaat".
+- Mailen: de telefoon verstuurt hem zelf, met de mailinstellingen en het wachtwoord uit
+  de kopie (al zo sinds stap 4). Offline: "Je mailt hem zodra je internet hebt.", zoals
+  op elke meekijker. De mail gaat als item naar het hoofdapparaat (5c), dus de tijdlijn
+  thuis klopt.
+- Voorbeeld van een concept: de echte pdf met "VOORBEELD", zoals thuis (in plaats van
+  de pagina van P09).
+- De pdf van een factuur van thuis: uit de kopie zoals nu, of anders op de telefoon
+  gemaakt uit de snapshot (dezelfde opmaak).
+- De pdf van een rapport (Winst en verlies) kan ook.
+- Blijft zoals in 6b: geen Word, geen auditfile, geen HEIC- of XML-bonnetje.
+
+Een begonnen telefoon (6e) blijft zoals hij is: hij geeft niets uit tot hij gekoppeld
+is (harde regel 3). Alleen het voorbeeld van een concept wordt de echte pdf.
+
+**Hoe.**
+
+1. **Twee instellingen in plaats van één:** `HUISMUS_MAKES_PDF` (de app: aan) naast
+   `HUISMUS_MAKES_FILES` (de app: uit; Word, auditfile, HEIC, XML). `abilities.makes_pdf()`
+   vervangt `makes_files()` overal waar het om de pdf gaat (`road_documents`, de
+   documentpagina's, mailen, het voorbeeld, `pairing`: "laatst gezien" zegt `makes_pdf`).
+   Tests eerst: met pdf aan en bestanden uit doet de meekijker 5c, met beide uit 6b.
+2. **De app** (`ios/maak.py`, `ios.yml`): WeasyPrint (versie van `uv.lock`, zonder Pyphens
+   woordenboeken) en zijn pure-Python pakketten, `pangostack.so` uit
+   `ios/pango/bouw.sh` (de proef, opgeschoond; in CI gebouwd en bewaard op de hash van het
+   script), Liberation Sans 2.1.5 (gecontroleerd met sha256, dezelfde als Docker) en
+   `fonts.conf`. `huismus_ios/start.py` wijst WeasyPrint naar de bibliotheek. De tests in
+   de app maken een pdf van een uitgegeven factuur en vergelijken hem met die van Linux.
+3. **6b blijft liggen** voor een meekijker zonder pdf (nu geen enkele; de app staat nog
+   niet in de App Store). Opruimen is een eigen issue na 6d.
+4. **E-factuur (UBL):** zie open vraag 1.
+
+**Elk platform.** iPhone en iPad: hierboven. Docker, Mac-app en Windows-app: niets
+verandert (zelfde WeasyPrint, zelfde Pango als nu).
+
+**Profiel.** Geen onderdeel, geen as, niets in de feedback.
+
+**Tijdlijn** (zonder klik): geen nieuwe; de standen van 5c (Nog niet in je cloud, Nog
+niet op je hoofdapparaat) gelden.
+
+Design: nee — geen nieuw scherm, stap of melding: de telefoon krijgt de schermen en
+zinnen van 5c (`docs/design/ronde-74-onderweg/`, gekeurd), en de standen van 6b (P01 tot
+P08) verdwijnen op de app.
+
+**Tests.** Domein eerst: `makes_pdf` aan en `makes_files` uit: uitgeven met pdf in het
+item, mailen zelf met een `mail`-item, offline de zin, voorbeeld als pdf, geen link naar
+Word of auditfile. In de app (simulator): een pdf van een uitgegeven factuur, gelijk aan
+die van Linux; de bibliotheek laadt.
+
+**Open vragen voor de PO-agent.**
+
+1. **E-factuur op de telefoon.** De e-factuur (UBL) maakt Huismus nu met lxml, dat er op
+   iOS niet is. Advies: de UBL schrijven met `xml.etree` uit de standaardbibliotheek, voor
+   elk platform (één maker), met een test dat de uitvoer gelijk is aan die van nu. De
+   auditfile blijft lxml en blijft thuis. Anders: op de telefoon geen vinkje e-factuur,
+   met de zin "De e-factuur stuur je vanaf je computer."
+2. **Pyphen zonder woordenboeken** (6 MB kleiner): de factuur breekt geen woorden af
+   (geen `hyphens: auto`). Advies: ja.
+3. **6b laten liggen** tot na 6d, opruimen in een eigen issue. Advies: ja.
+4. **Design: nee** (zie hierboven). Advies: ja.
+
