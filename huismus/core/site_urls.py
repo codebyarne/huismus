@@ -83,5 +83,11 @@ def made_url(language: str) -> str:
     return "/gemaakt/" if language == "nl" else "/en/made/"
 
 
+def questions_url(language: str) -> str:
+    """Veelgestelde vragen (website.faq): the home page shows a few, this
+    page all of them."""
+    return "/vragen/" if language == "nl" else "/en/questions/"
+
+
 def contribute_url(language: str) -> str:
     return "/meebouwen/" if language == "nl" else "/en/contribute/"

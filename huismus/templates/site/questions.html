@@ -1,0 +1,24 @@
+{% extends "site/base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Veelgestelde vragen" %} — Huismus{% endblock %}
+{% block og_title %}{% translate "Veelgestelde vragen over Huismus" %}{% endblock %}
+{% block description %}{% translate "Waarom Huismus gratis is, wat er gebeurt als Huismus stopt, en hoe het zit met je bank, je btw-aangifte, je boekhouder en je gegevens." %}{% endblock %}
+{% block main_class %}wrap site-narrow questions-page{% endblock %}
+{% block head %}<script type="application/ld+json">{{ faq_data|safe }}</script>{% endblock %}
+
+{% block content %}
+{% comment %}All questions of website.faq (the owner, 2026-12-07): one link to answer what people ask about Huismus. The FAQPage data above has the same texts (website.pages._faq_data).{% endcomment %}
+<div class="page-head">
+    <div class="titles">
+        <p class="kicker">{% translate "Vragen" %}</p>
+        <h1>{% translate "Veelgestelde vragen" %}</h1>
+        <p class="lede">{% translate "Wat mensen vaak vragen over Huismus, met een kort antwoord en een link naar de uitleg." %}</p>
+    </div>
+</div>
+{% include "site/_faq.html" %}
+<p class="faq-ask">{% translate "Staat je vraag er niet bij?" %} <a class="more" href="{{ question_url }}">{% translate "Stel een vraag" %} <span aria-hidden="true">→</span></a></p>
+<section class="band band-final" id="downloaden">
+    {% include "site/_final.html" %}
+</section>
+{% endblock %}

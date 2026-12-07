@@ -45,7 +45,6 @@
         <a href="{{ home_url }}"{% if nav == "home" %} aria-current="page"{% endif %}>{% translate "Home" %}</a>
         <a href="{{ switching_url }}"{% if nav == "switching" %} aria-current="page"{% endif %}>{% translate "Overstappen" %}</a>
         <a href="{{ features_url }}"{% if nav == "features" %} aria-current="page"{% endif %}>{% translate "Functies" %}</a>
-        <a href="{{ guides_index_url }}"{% if nav == "guides" %} aria-current="page"{% endif %}>{% translate "Uitleg" %}</a>
         <a href="{{ help_index_url }}"{% if nav == "help" %} aria-current="page"{% endif %}>{% translate "Hulp" %}</a>
         <a href="{{ install_url }}"{% if nav == "install" %} aria-current="page"{% endif %}>{% translate "Installeren" %}</a>
         <a href="{{ contribute_url }}"{% if nav == "contribute" %} aria-current="page"{% endif %}>{% translate "Meebouwen" %}</a>
@@ -69,18 +68,29 @@
 <footer class="site-foot wrap">
     <div class="foot-top">
         <p class="foot-line">{% translate "Gratis en open source, gemaakt in Nederland." %}</p>
+        {% comment %}The foot in three groups (the owner, 2026-12-07: the menus were cluttered; Uitleg moved here from the top menu).{% endcomment %}
         <nav class="foot-nav" aria-label="{% translate 'Voet' %}">
-            <a href="{{ features_url }}">{% translate "Functies" %}</a>
-            <a href="{{ why_url }}"{% if nav == "why" %} aria-current="page"{% endif %}>{% translate "Waarom Huismus" %}</a>
-            <a href="{{ question_url }}"{% if nav == "question" %} aria-current="page"{% endif %}>{% translate "Stel een vraag" %}</a>
-            <a href="{{ made_url }}"{% if nav == "made" %} aria-current="page"{% endif %}>{% translate "Zo wordt het gemaakt" %}</a>
-            <a href="{{ install_url }}">{% translate "Installeren" %}</a>
-            <a href="{{ guides_index_url }}">{% translate "Uitleg" %}</a>
-            <a href="{{ examples_url }}"{% if nav == "examples" %} aria-current="page"{% endif %}>{% translate "Voorbeelden" %}</a>
-            <a href="{{ help_index_url }}">{% translate "Hulp" %}</a>
-            <a href="{{ contribute_url }}">{% translate "Meebouwen" %}</a>
-            <a href="{{ repository }}">{% translate "Broncode" %}</a>
-            <a href="{{ repository }}/releases">{% translate "Alle versies" %}</a>
+            <div class="foot-group">
+                <p class="foot-head">Huismus</p>
+                <a href="{{ features_url }}">{% translate "Functies" %}</a>
+                <a href="{{ examples_url }}"{% if nav == "examples" %} aria-current="page"{% endif %}>{% translate "Voorbeelden" %}</a>
+                <a href="{{ install_url }}">{% translate "Installeren" %}</a>
+                <a href="{{ repository }}/releases">{% translate "Alle versies" %}</a>
+            </div>
+            <div class="foot-group">
+                <p class="foot-head">{% translate "Hulp" %}</p>
+                <a href="{{ questions_url }}"{% if nav == "questions" %} aria-current="page"{% endif %}>{% translate "Veelgestelde vragen" %}</a>
+                <a href="{{ help_index_url }}">{% translate "Hulp bij de app" %}</a>
+                <a href="{{ guides_index_url }}"{% if nav == "guides" %} aria-current="page"{% endif %}>{% translate "Uitleg" %}</a>
+                <a href="{{ question_url }}"{% if nav == "question" %} aria-current="page"{% endif %}>{% translate "Stel een vraag" %}</a>
+            </div>
+            <div class="foot-group">
+                <p class="foot-head">{% translate "Over" context "foot" %}</p>
+                <a href="{{ why_url }}"{% if nav == "why" %} aria-current="page"{% endif %}>{% translate "Waarom Huismus" %}</a>
+                <a href="{{ made_url }}"{% if nav == "made" %} aria-current="page"{% endif %}>{% translate "Zo wordt het gemaakt" %}</a>
+                <a href="{{ contribute_url }}">{% translate "Meebouwen" %}</a>
+                <a href="{{ repository }}">{% translate "Broncode" %}</a>
+            </div>
         </nav>
     </div>
     <div class="foot-small small muted">
