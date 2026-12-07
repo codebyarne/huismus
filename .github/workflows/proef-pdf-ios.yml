@@ -50,7 +50,8 @@ jobs:
           python-version: "3.13"
       - name: Gereedschap
         run: |
-          brew install ninja gperf
+          brew install ninja gperf pkgconf || true
+          which pkg-config
           python -m pip install --quiet "meson>=1.6" packaging
       - name: Pango voor de simulator
         run: |

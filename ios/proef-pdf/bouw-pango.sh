@@ -20,6 +20,18 @@ if [ "$SDK" = iphonesimulator ]; then TARGET=arm64-apple-ios$MIN-simulator; else
 mkdir -p "$WORK" "$OUT"
 cd "$WORK"
 
+# Alleen expat komt uit de SDK van iOS (die van Meson wil sys/random.h, dat iOS
+# niet heeft); al het andere bouwt Meson zelf.
+mkdir -p pc
+cat > pc/expat.pc <<PC
+Name: expat
+Description: expat uit de SDK van iOS
+Version: 2.6.0
+Libs: -lexpat
+Cflags:
+PC
+export PKG_CONFIG_LIBDIR=$WORK/pc PKG_CONFIG_PATH=
+
 cat > cross.ini <<INI
 [binaries]
 c = ['clang', '-target', '$TARGET', '-isysroot', '$SYSROOT']
@@ -27,7 +39,7 @@ cpp = ['clang++', '-target', '$TARGET', '-isysroot', '$SYSROOT']
 objc = ['clang', '-target', '$TARGET', '-isysroot', '$SYSROOT']
 ar = 'ar'
 strip = 'strip'
-pkg-config = '/usr/bin/false'
+pkg-config = 'pkg-config'
 
 [built-in options]
 c_args = ['-fno-common']
@@ -68,13 +80,13 @@ PY
 # GLib op een vaste versie, niet op main.
 sed -i '' 's/^revision = main/revision = 2.86.0/' pango-$PANGO/subprojects/glib.wrap
 ls pango-$PANGO/subprojects
-(cd pango-$PANGO && for w in glib harfbuzz fribidi fontconfig freetype2 expat libffi pcre2 proxy-libintl; do [ -e subprojects/$w.wrap ] || meson wrap install $w || true; done)
+(cd pango-$PANGO && for w in glib harfbuzz fribidi fontconfig freetype2 libffi pcre2 proxy-libintl; do [ -e subprojects/$w.wrap ] || meson wrap install $w || true; done)
 ls pango-$PANGO/subprojects
 
 rm -rf build prefix
 meson setup build pango-$PANGO --cross-file cross.ini --prefix "$WORK/prefix" \
   --buildtype release --wrap-mode=default \
-  --force-fallback-for=glib,harfbuzz,fribidi,fontconfig,freetype2,libffi,pcre2,expat,proxy-libintl \
+  --force-fallback-for=glib,harfbuzz,fribidi,fontconfig,freetype2,libffi,pcre2,proxy-libintl \
   -Dintrospection=disabled -Dfontconfig=enabled -Dfreetype=enabled -Dcairo=disabled \
   -Dxft=disabled -Dlibthai=disabled -Dbuild-testsuite=false -Dbuild-examples=false \
   -Ddocumentation=false -Dman-pages=false \
@@ -92,10 +104,9 @@ meson setup build pango-$PANGO --cross-file cross.ini --prefix "$WORK/prefix" \
   -Dfreetype2:png=disabled -Dfreetype2:brotli=disabled -Dfreetype2:bzip2=disabled \
   -Dfreetype2:harfbuzz=disabled -Dfreetype2:zlib=enabled \
   2>&1 | tail -80
-# De SDK van iOS kent pipe2 en getentropy bij het linken, maar niet in de
-# headers voor iOS; Meson denkt dan dat ze er zijn.
+# De SDK van iOS kent pipe2 bij het linken, maar niet in de headers voor
+# iOS; Meson denkt dan dat hij er is.
 sed -i '' '/HAVE_PIPE2/d' build/subprojects/glib/config.h
-for h in build/subprojects/expat-*/expat_config.h; do sed -i '' '/HAVE_GETENTROPY/d' "$h"; done
 ninja -C build
 meson install -C build --no-rebuild >/dev/null
 ls -la prefix/lib/*.a
