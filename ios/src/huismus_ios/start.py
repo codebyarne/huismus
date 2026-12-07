@@ -42,6 +42,18 @@ def configure(data: Path) -> None:
     os.environ["HUISMUS_IOS"] = "true"
     os.environ["HUISMUS_DATA_DIR"] = str(data)
     os.environ["HUISMUS_WINDOW_TOKEN"] = secrets.token_urlsafe(32)
+    use_the_apps_certificates()
+
+
+def use_the_apps_certificates() -> None:
+    """HTTPS (Dropbox, WebDAV, mail with TLS) checks a server against the root
+    certificates the app brings, certifi's (issue #74, step 6d): Python on
+    iOS can't read those of iOS, so without them every server is refused.
+    As the desktop app (desktop/app.py). setdefault: an SSL_CERT_FILE set on
+    purpose (the tests' own WebDAV server) still wins."""
+    import certifi
+
+    os.environ.setdefault("SSL_CERT_FILE", certifi.where())
 
 
 def start_url(url: str, page: str = "") -> str:

@@ -771,6 +771,7 @@ dev = [
     { name = "xlsxwriter" },
 ]
 ios = [
+    { name = "certifi" },
     { name = "cryptography" },
 ]
 
@@ -815,7 +816,10 @@ dev = [
     { name = "saxonche", specifier = ">=12.5" },
     { name = "xlsxwriter", specifier = ">=3.2" },
 ]
-ios = [{ name = "cryptography", specifier = ">=44" }]
+ios = [
+    { name = "certifi", specifier = ">=2024.2.2" },
+    { name = "cryptography", specifier = ">=44" },
+]
 
 [[package]]
 name = "hypothesis"

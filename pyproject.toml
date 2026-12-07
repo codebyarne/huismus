@@ -32,6 +32,7 @@ desktop = [
     "pyobjc-framework-WebKit>=10.3; sys_platform == 'darwin'",  # the WKWebView settings of the window (desktop/webkit.py)
 ]
 ios = [
+    "certifi>=2024.2.2",  # root certificates for HTTPS in the app (Dropbox, WebDAV, mail): Python on iOS can't read those of iOS
     "cryptography>=44",  # the app for iPhone and iPad writes and reads the age format itself (huismus/core/age.py): pyrage has no iOS version
 ]
 dev = [
