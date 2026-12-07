@@ -1,0 +1,82 @@
+
+[proefpdf] Updating application code...
+Installing src/proefpdf... started
+Installing src/proefpdf... done
+Installing src/weasyprint... started
+Installing src/weasyprint... done
+Installing tests... started
+Installing tests... done
+
+[proefpdf] Removing unneeded app content...
+Removing unneeded app bundle content... started
+Removing unneeded app bundle content... done
+
+[proefpdf] Application updated.
+
+[proefpdf] Updating app metadata...
+Setting main module... started
+Setting main module... done
+
+[proefpdf] Building Xcode project...
+Building... started
+Building... done
+
+[proefpdf] Built build/proefpdf/ios/xcode/build/Debug-iphonesimulator/Proef pdf.app (test mode)
+
+[proefpdf] Starting test suite on an iPhone 17 Pro running iOS 26.5 (device UDID 8670E6AF-5319-4748-8377-A0562972F623)
+Booting simulator... started
+Booting simulator... done
+
+[proefpdf] Installing test suite...
+Uninstalling any existing app version... started
+... still waiting
+... still waiting
+... still waiting
+... still waiting
+... still waiting
+Uninstalling any existing app version... done
+Installing new test suite version... started
+... still waiting
+... still waiting
+... still waiting
+... still waiting
+Installing new test suite version... done
+
+[proefpdf] Starting test suite...
+Launching test suite... started
+Launching test suite... done
+
+[proefpdf] Following simulator log output (type CTRL-C to stop log)...
+===========================================================================
+Configuring isolated Python...
+Pre-initializing Python runtime...
+PythonHome: /Users/runner/Library/Developer/CoreSimulator/Devices/8670E6AF-5319-4748-8377-A0562972F623/data/Containers/Bundle/Application/67B60168-7A62-452D-BEEA-16312F8FCC98/Proef pdf.app/python
+PYTHONPATH:
+- /Users/runner/Library/Developer/CoreSimulator/Devices/8670E6AF-5319-4748-8377-A0562972F623/data/Containers/Bundle/Application/67B60168-7A62-452D-BEEA-16312F8FCC98/Proef pdf.app/python/lib/python3.13
+- /Users/runner/Library/Developer/CoreSimulator/Devices/8670E6AF-5319-4748-8377-A0562972F623/data/Containers/Bundle/Application/67B60168-7A62-452D-BEEA-16312F8FCC98/Proef pdf.app/python/lib/python3.13/lib-dynload
+- /Users/runner/Library/Developer/CoreSimulator/Devices/8670E6AF-5319-4748-8377-A0562972F623/data/Containers/Bundle/Application/67B60168-7A62-452D-BEEA-16312F8FCC98/Proef pdf.app/app
+Configure argc/argv...
+Initializing Python runtime...
+Installing Python NSLog handler...
+Adding app_packages as site directory: /Users/runner/Library/Developer/CoreSimulator/Devices/8670E6AF-5319-4748-8377-A0562972F623/data/Containers/Bundle/Application/67B60168-7A62-452D-BEEA-16312F8FCC98/Proef pdf.app/app_packages
+Running app module: tests.proefpdf
+---------------------------------------------------------------------------
+============================= test session starts ==============================
+collecting ... collected 1 item
+
+tests/test_pdf.py::test_make_all PROEF WeasyPrint 70.0, import 2.08 s
+PROEF een-regel-en: 13983 bytes, 0.33 s
+PROEF een-regel-nl: 13881 bytes, 0.19 s
+PROEF kor-nl: 14141 bytes, 0.18 s
+PROEF logo-nl: 15672 bytes, 0.23 s
+PROEF veertig-regels-logo-en: 20415 bytes, 0.32 s
+PROEF veertig-regels-nl: 19621 bytes, 0.25 s
+PROEF Map: /Users/runner/Library/Developer/CoreSimulator/Devices/8670E6AF-5319-4748-8377-A0562972F623/data/Containers/Data/Application/9E1944D1-248F-4F49-96BA-FFFF8B4C2BFB/Documents/proef
+PASSED
+
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/test_pdf.py::test_make_all
+============================== 1 passed in 3.65s ===============================
+
+[proefpdf] Test suite passed!
