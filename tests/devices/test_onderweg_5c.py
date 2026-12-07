@@ -14,7 +14,7 @@ from django.urls import reverse
 
 from huismus.business.models import Settings
 from huismus.contacts.models import Contact
-from huismus.devices import intake, items, outbox, road_documents
+from huismus.devices import drafts, intake, items, outbox, road_documents
 from huismus.devices.models import RoadItem
 from huismus.documents.models import (
     Document,
@@ -546,11 +546,11 @@ def test_a_draft_stays_and_an_invoice_comes_back_until_the_main_device_has_it(
     draft = _draft()
     invoice = _draft()
     road_documents.issue_on_the_road(invoice, pdf=lambda d: PDF)
-    assert draft.pk >= outbox.OWN_IDS and invoice.pk >= outbox.OWN_IDS
+    assert draft.pk >= drafts.OWN_IDS and invoice.pk >= drafts.OWN_IDS
     sync.viewer_round()
     viewer_state = device_state.load()
 
-    real_keep = outbox.keep_drafts
+    real_keep = drafts.keep_drafts
 
     def main_round(*, without_items=False):
         # One database plays both devices here: the viewer keeps its drafts
@@ -571,7 +571,7 @@ def test_a_draft_stays_and_an_invoice_comes_back_until_the_main_device_has_it(
         identity.become_viewer("B")
         device_state.save(viewer_state)
         with pytest.MonkeyPatch.context() as patch:
-            patch.setattr(outbox, "keep_drafts", lambda: None)
+            patch.setattr(drafts, "keep_drafts", lambda: None)
             assert sync.viewer_round() is True
 
     # A copy that lags: the invoice is back as it was, the draft too, same ids.
@@ -601,7 +601,7 @@ def test_a_draft_whose_customer_is_gone_stays_without_him(on_viewer):  # noqa: F
     gone = Contact.objects.create(company_name="Weg")
     archived = Contact.objects.create(company_name="Gearchiveerd", archived=True)
     first, second = _draft(contact=gone), _draft(contact=archived)
-    outbox.keep_drafts()
+    drafts.keep_drafts()
     # The copy: no drafts, and the first customer isn't there.
     Document.objects.filter(pk__in=[first.pk, second.pk]).delete()
     gone.delete()
@@ -609,9 +609,9 @@ def test_a_draft_whose_customer_is_gone_stays_without_him(on_viewer):  # noqa: F
     outbox.after_copy()
 
     first, second = Document.objects.get(pk=first.pk), Document.objects.get(pk=second.pk)
-    assert first.contact is None and outbox.customer_gone(first)
-    assert second.contact == archived and not outbox.customer_gone(second)
-    assert outbox.drafts_here() == 2
+    assert first.contact is None and drafts.customer_gone(first)
+    assert second.contact == archived and not drafts.customer_gone(second)
+    assert drafts.drafts_here() == 2
 
 
 def test_a_mail_on_the_viewer_is_an_item_and_stays_after_a_copy(on_viewer):  # noqa: F811
@@ -809,7 +809,7 @@ def test_a_reopened_document_of_the_main_device_is_not_a_draft_of_this_viewer(
 
     assert not own_draft(reopened.pk)
     assert str(reopened.onderweg_id) not in outbox.states()
-    assert outbox.drafts_here() == 0
+    assert drafts.drafts_here() == 0
     with pytest.raises(road_documents.RoadError):
         road_documents.issue_on_the_road(reopened, pdf=lambda d: PDF)
     page = client.get(reverse("documents:edit", args=[reopened.pk])).content.decode()
@@ -860,12 +860,12 @@ def test_a_crash_after_writing_is_settled_before_the_next_number(on_viewer):  # 
 
 
 def test_own_ids_rely_on_autoincrement(data_dir):
-    """outbox.lift_ids() writes SQLite's counter: only there for a table
+    """drafts.lift_ids() writes SQLite's counter: only there for a table
     with AUTOINCREMENT."""
     from django.db import connection
 
     with connection.cursor() as cursor:
-        for table in outbox.OWN_ID_TABLES:
+        for table in drafts.OWN_ID_TABLES:
             cursor.execute("SELECT sql FROM sqlite_master WHERE name = %s", [table])
             assert "AUTOINCREMENT" in cursor.fetchone()[0]
 

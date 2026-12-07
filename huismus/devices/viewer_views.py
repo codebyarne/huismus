@@ -23,7 +23,7 @@ from django.views.decorators.http import require_POST
 from huismus.core import cloud_backups
 from huismus.overview import sample_data
 
-from . import apply, identity, items, outbox, pairing, sync
+from . import apply, drafts, identity, items, outbox, pairing, sync
 from . import state as device_state
 from .places import PLACE, choose_place, chosen_place, place_label
 from .store import CloudError, store_for
@@ -244,7 +244,7 @@ def unlinked(request):
             "may_empty": outbox.may_empty(),
             # Drafts made here go with Opnieuw koppelen or a backup back
             # (product-owner agent 2026-12-03, 2).
-            "drafts": outbox.drafts_here(),
+            "drafts": drafts.drafts_here(),
         },
     )
 

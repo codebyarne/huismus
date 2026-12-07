@@ -41,7 +41,7 @@ from huismus.core import cloud_backups, maintenance
 from huismus.core.backup import administration_files, sample_data_in_use
 from huismus.core.private_files import write_owner_only
 
-from . import apply, copy, copy_pdfs, identity, intake, outbox, pairing
+from . import apply, copy, copy_pdfs, drafts, identity, intake, outbox, pairing
 from . import state as device_state
 from .models import MAIN_LETTER, Device
 from .store import CloudError, store_for
@@ -495,7 +495,7 @@ def _viewer_round(store, state, recovery_code: str, progress) -> bool:
         fetched = copy.fetch(store, manifest, scratch, copy.local_files(), report)
         # The drafts made here kept, and what was added here and isn't in
         # this copy yet put back, behind the same gate as the copy.
-        apply.put_in_place(fetched, before=outbox.keep_drafts, then=outbox.after_copy)
+        apply.put_in_place(fetched, before=drafts.keep_drafts, then=outbox.after_copy)
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
     device_state.update(

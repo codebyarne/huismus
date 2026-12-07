@@ -52,8 +52,8 @@ def overview(request):
 def _viewer_settings(request):
     """Instellingen on a viewer (issue #74, design K10): this device and its
     language; the rest is the main device's."""
+    from huismus.devices import drafts
     from huismus.devices import identity as device_identity
-    from huismus.devices import outbox
     from huismus.devices import state as device_state
     from huismus.devices.models import Device
     from huismus.devices.places import place_label, relink_url
@@ -76,7 +76,7 @@ def _viewer_settings(request):
             "main_name": state.main_name,
             "place_label": place_label(state.place),
             "relink_url": relink_url(state.place),
-            "drafts": outbox.drafts_here(),
+            "drafts": drafts.drafts_here(),
             "version": updates.current_version(),
         },
     )

@@ -97,7 +97,7 @@ def put_in_place(fetched: Fetched, *, own_requests: int = 0, before=None, then=N
     own_requests: 1 when a request calls this, 0 for the background thread.
     before() and then() run behind the same gate, so no request sees the
     copy without them: before() first, on the database as it was (the
-    drafts made here, devices.outbox.keep_drafts); then() once the copy is
+    drafts made here, devices.drafts.keep_drafts); then() once the copy is
     in place (what was made here put back, outbox.after_copy). A then()
     that fails is logged; the copy stays."""
     _replace(

@@ -161,7 +161,7 @@ def editor_context(document, contact) -> dict:
     issue dialog with this device's series (O02), why Uitgeven is off
     (O06), and a customer the main device no longer has. Nothing on the
     main device."""
-    from . import outbox
+    from . import drafts
 
     if not identity.is_viewer():
         return {"read_only": False, "on_the_road": False}
@@ -174,7 +174,7 @@ def editor_context(document, contact) -> dict:
         "on_the_road": True,
         "road_letter": identity.this_device_letter(),
         "road_why_not": why_not_sentence(document, contact),
-        "road_customer_gone": outbox.customer_gone(document),
+        "road_customer_gone": drafts.customer_gone(document),
         "road_offline": offline,
     }
 
