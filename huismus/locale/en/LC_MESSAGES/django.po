@@ -2942,10 +2942,6 @@ msgstr[0] "Invoice %(number)s is %(days)s day overdue"
 msgstr[1] "Invoice %(number)s is %(days)s days overdue"
 
 #, python-format
-msgid "laatste herinnering: %(date)s"
-msgstr "last reminder: %(date)s"
-
-#, python-format
 msgid "Offerte %(number)s wacht sinds %(date)s op antwoord"
 msgstr "Quote %(number)s has been waiting for an answer since %(date)s"
 
@@ -8528,10 +8524,6 @@ msgstr "To invoice %(number)s"
 msgid "Betaalstatus"
 msgstr "Payment status"
 
-#, python-format
-msgid "Laatste herinnering: %(date)s"
-msgstr "Last reminder: %(date)s"
-
 msgid "Afgehandeld"
 msgstr "Settled"
 
@@ -12518,6 +12510,65 @@ msgstr "Your main device, %(name)s, makes the PDF. You can email it after that."
 
 msgid "Je bent offline. Hij gaat mee zodra je internet hebt."
 msgstr "You're offline. It goes along as soon as you have internet."
+
+msgid "Volgende herinnering"
+msgstr "Follow-up reminder"
+
+msgid "Voor elke herinnering na de eerste."
+msgstr "For every reminder after the first."
+
+msgid "onderwerp volgende herinnering (nederlands)"
+msgstr "follow-up reminder subject (Dutch)"
+
+msgid "tekst volgende herinnering (nederlands)"
+msgstr "follow-up reminder text (Dutch)"
+
+msgid "onderwerp volgende herinnering (engels)"
+msgstr "follow-up reminder subject (English)"
+
+msgid "tekst volgende herinnering (engels)"
+msgstr "follow-up reminder text (English)"
+
+#, python-brace-format
+msgid "Nog een herinnering: factuur {nummer} van {bedrijf}"
+msgstr "Another reminder: invoice {nummer} from {bedrijf}"
+
+#, python-brace-format
+msgid ""
+"Je kreeg al een herinnering voor factuur {nummer}, maar er staat nog "
+"{openstaand} open. De vervaldatum was {vervaldatum}. In de bijlage vind je "
+"de factuur nog een keer."
+msgstr ""
+"You already received a reminder for invoice {nummer}, but {openstaand} is "
+"still outstanding. The due date was {vervaldatum}. You'll find the invoice "
+"attached again."
+
+msgid ""
+"Wil je het bedrag nu overmaken? Heb je al betaald, laat het dan even weten."
+msgstr ""
+"Could you transfer the amount now? If you've already paid, please let us "
+"know."
+
+#, python-format
+msgid "laatste herinnering op %(date)s: tijd voor een volgende?"
+msgstr "last reminder on %(date)s: time for another?"
+
+#, python-format
+msgid "herinnering gestuurd op %(date)s"
+msgstr "reminder sent on %(date)s"
+
+#, python-format
+msgid "Herinnering %(count)s voor factuur %(number)s"
+msgstr "Reminder %(count)s for invoice %(number)s"
+
+#, python-format
+msgid "%(count)s herinnering gestuurd op <span class=\"num\">%(date)s</span>"
+msgid_plural ""
+"%(count)s herinneringen gestuurd, de laatste op <span "
+"class=\"num\">%(date)s</span>"
+msgstr[0] "%(count)s reminder sent on <span class=\"num\">%(date)s</span>"
+msgstr[1] ""
+"%(count)s reminders sent, the last on <span class=\"num\">%(date)s</span>"
 
 #~ msgid "Je bent offline."
 #~ msgstr "You're offline."
