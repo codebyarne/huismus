@@ -14,10 +14,14 @@ git (ios/.gitignore).
 
 The packages are the versions in uv.lock (product-owner agent 2026-12-03,
 F), so the job `security` checks these too: Huismus's own, without what has
-no iOS version (WeasyPrint, lxml, pyrage, pillow-heif) or no use in the app
-(gunicorn), with the group `ios` (cryptography), and everything they need.
+no iOS version (lxml, pyrage, pillow-heif) or no use in the app (gunicorn),
+with the group `ios` (cryptography), and everything they need.
+
+WeasyPrint makes the PDFs in the app too (step 6f), with Pango from
+ios/pango/bouw.sh and the letters from ios/pango/letters.sh: run those first.
 """
 
+import os
 import shutil
 import sys
 import tomllib
@@ -27,7 +31,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 SRC = HERE / "src"
 
-NOT_IN_THE_APP = {"weasyprint", "lxml", "pyrage", "pillow-heif", "gunicorn"}
+NOT_IN_THE_APP = {"lxml", "pyrage", "pillow-heif", "gunicorn"}
 # A package with compiled code exists for iOS only in the versions BeeWare
 # builds (pypi.anaconda.org/beeware), not always the one in uv.lock. Only
 # those differ here, each with the newest iOS version; the job `security`
@@ -40,7 +44,11 @@ IOS_BUILDS = {"cryptography": "47.0.0"}
 # own files (the admin is never reachable in the app: it is a viewer, and
 # devices.middleware refuses every address not in viewer_routes) and GIS (no
 # app of Huismus uses it). That is about 20 MB of the app.
-VENDORED = {"django"}
+# WeasyPrint as a copy too: on PyPI it asks fonttools[woff], whose zopfli has
+# no iOS version, and Huismus's PDFs have no WOFF fonts. Pyphen without its
+# dictionaries (6 MB): no PDF of Huismus hyphenates (product-owner agent
+# 2026-12-07, 2; tests/core/test_no_hyphens.py).
+VENDORED = {"django", "weasyprint", "pyphen"}
 LANGUAGES = {"nl", "en", "en_GB"}
 # Of the static files, the admin's (the same reason) and the compressed
 # copies WhiteNoise makes for a server on the internet: here the server is
@@ -65,6 +73,8 @@ IOS = {
     "platform_machine": "arm64",
     "extra": "",
 }
+# Pango for the simulator (CI) or a device (6d): HUISMUS_IOS_SDK=iphoneos.
+SDK = os.environ.get("HUISMUS_IOS_SDK", "iphonesimulator")
 # The sizes Briefcase wants for the icon of an iOS app.
 # Full bleed (maskable): iOS rounds the corners itself.
 ICON = "icon-maskable-512.png"
@@ -117,6 +127,8 @@ sources = [
     "src/docs",
     "src/staticfiles",
     "src/django",
+    "src/weasyprint",
+    "src/pyphen",
 ]
 test_sources = ["tests"]
 requires = [
@@ -159,6 +171,33 @@ def django() -> None:
     shutil.copytree(source, target, ignore=leave_out)
 
 
+def weasyprint() -> None:
+    """WeasyPrint and Pyphen as installed here from uv.lock, Pyphen without
+    its dictionaries; Pango as one library and the letters (VENDORED)."""
+    import pyphen as installed_pyphen
+    import weasyprint as installed
+
+    for module in (installed, installed_pyphen):
+        source = Path(module.__file__).parent
+        target = SRC / source.name
+        shutil.rmtree(target, ignore_errors=True)
+        shutil.copytree(
+            source, target, ignore=shutil.ignore_patterns("__pycache__", "dictionaries")
+        )
+    (SRC / "pyphen" / "dictionaries").mkdir()
+    pango = HERE / "pango" / "uit"
+    library = pango / SDK / "pangostack.so"
+    letters = sorted((pango / "letters").glob("*.ttf"))
+    if not library.exists() or not letters:
+        sys.exit(f"Eerst: ios/pango/bouw.sh {SDK} en ios/pango/letters.sh")
+    shutil.copy2(library, SRC / "huismus_ios" / "pangostack.so")
+    fonts = SRC / "huismus_ios" / "fonts"
+    shutil.rmtree(fonts, ignore_errors=True)
+    fonts.mkdir()
+    for letter in letters:
+        shutil.copy2(letter, fonts / letter.name)
+
+
 def icons() -> None:
     from PIL import Image
 
@@ -196,6 +235,7 @@ def main() -> None:
     shutil.rmtree(SRC / "staticfiles", ignore_errors=True)
     shutil.copytree(staticfiles, SRC / "staticfiles", ignore=shutil.ignore_patterns(*NOT_IN_STATIC))
     django()
+    weasyprint()
     shutil.copy2(ROOT / "LICENSE", HERE / "LICENSE")
     icons()
     (HERE / "pyproject.toml").write_text(pyproject(version, requires))

@@ -25,9 +25,16 @@ logger = logging.getLogger("huismus.ios")
 def configure(data: Path) -> None:
     """The settings of the app, before Django is set up. A desktop app
     (the window token, no login, HUISMUS_DESKTOP), and HUISMUS_IOS: always
-    a viewer, the age format without pyrage, no PDFs of its own, updated by
-    the App Store (huismus/config/settings.py)."""
+    a viewer, the age format without pyrage, PDFs with its own Pango
+    (huismus_ios/pdf.py) but no Word or auditfile, updated by the App Store
+    (huismus/config/settings.py)."""
+    import tempfile
+
+    from huismus_ios import pdf
+
     data.mkdir(parents=True, exist_ok=True)
+    # Outside the administration: the fonts' cache can always be made again.
+    pdf.prepare(Path(tempfile.gettempdir()) / "huismus-pdf")
     os.environ["DJANGO_SETTINGS_MODULE"] = "huismus.config.settings"
     os.environ["HUISMUS_DESKTOP"] = "true"
     os.environ["HUISMUS_IOS"] = "true"

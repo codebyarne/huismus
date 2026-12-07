@@ -1,0 +1,9 @@
+[wrap-git]
+directory = libffi
+url = https://gitlab.freedesktop.org/gstreamer/meson-ports/libffi.git
+# v3.5.2
+revision = e2eda0cf72a0598b44278cc91860ea402273fa29
+depth = 1
+
+[provide]
+libffi = ffi_dep

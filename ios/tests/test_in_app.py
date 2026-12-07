@@ -120,3 +120,57 @@ def test_an_expense_goes_back_encrypted(linked):
     sealed = [linked.get(f"{letter}/{items.OUT}/{name}", 10_000_000) for name in names]
     found = [items.open_sealed(device_state.load().identity, data) for data in sealed]
     assert [item["kind"] for item in found] == ["expense"]
+
+
+# -- PDFs in the app (step 6f) --------------------------------------------------------
+
+
+def test_weasyprint_with_its_own_pango(app):
+    from huismus.core import abilities
+
+    assert abilities.makes_pdf() and not abilities.makes_files()
+    if sys.platform != "ios":
+        pytest.skip("de eigen Pango alleen op iOS")
+    import pyphen
+    import weasyprint  # noqa: F401 - loads Pango through huismus_ios.pdf
+    from huismus_ios import pdf
+
+    assert pdf.library() is not None and pdf.library().exists()
+    # Without the dictionaries (ios/maak.py; tests/core/test_no_hyphens.py).
+    assert pyphen.LANGUAGES == {}
+
+
+def test_an_invoice_of_home_and_its_e_invoice(linked):
+    from huismus.documents import mailing, ubl
+    from huismus.documents.models import Document
+    from huismus.documents.pdf import render_pdf
+
+    document = Document.objects.filter(status="issued", kind="invoice").first()
+    content = render_pdf(document)
+
+    assert content[:5] == b"%PDF-"
+    if ubl.applies(document) and ubl.problem(document) is None:
+        name, xml = mailing.e_invoice_attachment(document, (f"{document.number}.pdf", content))
+        assert xml.startswith(b"<?xml") and document.number.encode() in xml
+
+
+def test_the_pdfs_are_those_of_home(app):
+    """The pages of ios/pdf_voorbeelden.py as PDFs, in Documents/pdf; the
+    workflow compares them with Docker's (ios/pdf_vergelijk.py)."""
+    import time
+
+    pages = FIXTURES / "pdf" / "html"
+    if not pages.is_dir():
+        pytest.skip("zonder de pagina's van ios/pdf_voorbeelden.py")
+    started = time.perf_counter()
+    from weasyprint import HTML
+
+    out = Path.home() / "Documents" / "pdf"
+    out.mkdir(parents=True, exist_ok=True)
+    print(f"PDF WeasyPrint laden: {time.perf_counter() - started:.2f} s")  # noqa: T201
+    for page in sorted(pages.glob("*.html")):
+        started = time.perf_counter()
+        content = HTML(string=page.read_text(encoding="utf-8")).write_pdf()
+        (out / f"{page.stem}.pdf").write_bytes(content)
+        print(f"PDF {page.stem}: {time.perf_counter() - started:.2f} s")  # noqa: T201
+        assert content[:5] == b"%PDF-"

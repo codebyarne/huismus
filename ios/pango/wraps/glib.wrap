@@ -1,0 +1,10 @@
+[wrap-git]
+directory = glib
+url = https://gitlab.gnome.org/GNOME/glib.git
+# 2.86.5
+revision = 3033f7862c2d3c7569cef2ad4b425cf42e95d4b4
+depth = 1
+
+[provide]
+dependency_names = gthread-2.0, gobject-2.0, gmodule-no-export-2.0, gmodule-export-2.0, gmodule-2.0, glib-2.0, gio-2.0, gio-unix-2.0
+program_names = glib-genmarshal, glib-mkenums, glib-compile-schemas, glib-compile-resources, gio-querymodules, gdbus-codegen
