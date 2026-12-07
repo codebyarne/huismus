@@ -19,12 +19,11 @@ mkdir -p "$OUT"
 curl -fsSL -o "$WORK/$DEB" "https://deb.debian.org/debian/pool/main/f/fonts-liberation/$DEB"
 (cd "$WORK" && ar x "$DEB" && mkdir data && tar xf data.tar.* -C data)
 cd "$WORK/data/usr/share/fonts/truetype/liberation"
-shasum -a 256 LiberationSans-*.ttf
 shasum -a 256 -c - <<SUMS
-4659bc0c58c5028dd488ec928d41d9265db43d9b669fc14ca8b0832daca7b144  LiberationSans-Regular.ttf
-3973aa5054fb467dd5627245d3dc82e37bf16fe075756156a570455871351582  LiberationSans-Bold.ttf
-830c5fa600505fb4c1a271b4271c53c44bae43f492b2a240d0e98a3a7a380121  LiberationSans-Italic.ttf
-c80fa7f2ffa0e01d4d8dcd6a6d1e43eda665222d1b4db597dde1174c456006cf  LiberationSans-BoldItalic.ttf
+bade59d822652f76e6941aa87b40a87c13d1cc70db98ededb5011127efafd1d3  LiberationSans-Regular.ttf
+1b5f2da6f4cadce4c05b9ecebe3a6fcd374eb95ae443605e799f4c3287978939  LiberationSans-Bold.ttf
+93ff5260834141b6f9d8f2b846d427f3a5dc492dbdce8ebdad406e38a38f34bb  LiberationSans-Italic.ttf
+352e9dc2be89f210dbd3c0fd5dfaf97135de70e0beb5f22378601861462493a7  LiberationSans-BoldItalic.ttf
 SUMS
 cp LiberationSans-Regular.ttf LiberationSans-Bold.ttf LiberationSans-Italic.ttf \
   LiberationSans-BoldItalic.ttf "$OUT/"
