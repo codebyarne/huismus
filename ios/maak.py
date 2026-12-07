@@ -35,8 +35,12 @@ NOT_IN_THE_APP = {"lxml", "pyrage", "pillow-heif", "gunicorn"}
 # A package with compiled code exists for iOS only in the versions BeeWare
 # builds (pypi.anaconda.org/beeware), not always the one in uv.lock. Only
 # those differ here, each with the newest iOS version; the job `security`
-# checks uv.lock, so these are checked again by hand at every change (and
-# in 6d, before the App Store). Seen in .github/workflows/ios.yml, 2026-12-06.
+# checks uv.lock, so ios/ios_builds.py compares these with PyPI's known
+# vulnerabilities in .github/workflows/ios.yml (step 6d). 47.0.0 (2026-12-07):
+# seven advisories; three are about X.509 and PKCS#7, which Huismus doesn't
+# use (only X25519, ChaCha20-Poly1305 and HKDF in huismus/core/age.py; TLS
+# is Python's ssl), one is the OpenSSL inside the wheel. Raise it to a newer
+# iOS build when BeeWare has one, before the App Store.
 IOS_BUILDS = {"cryptography": "47.0.0"}
 # Smaller app (#74, step 6c): Django goes in as a copy from this computer
 # (the version of uv.lock), without what the app never uses: its
