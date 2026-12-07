@@ -38,6 +38,9 @@ def _logo() -> ContentFile:
     return ContentFile(out.getvalue(), name="logo.png")
 
 
+KOR = "Vrijgesteld van btw op grond van de kleineondernemersregeling (KOR)."
+
+
 def _settings(*, logo=False, kor=False):
     s = Settings.load()
     s.business_name = "Atelier Voorbeeld"
@@ -48,7 +51,7 @@ def _settings(*, logo=False, kor=False):
     s.iban = "NL91ABNA0417164300"
     s.email = "info@example.invalid"
     s.kor_enabled = kor
-    s.kor_text = "Vrijgesteld van btw op grond van de kleineondernemersregeling (KOR)." if kor else ""
+    s.kor_text = KOR if kor else ""
     if logo:
         s.logo.save("logo.png", _logo(), save=False)
     else:
@@ -60,7 +63,9 @@ def _invoice(lines: int, language: str):
     contact = Contact.objects.create(
         company_name="Klant BV", address_line1="Kerkplein 12", postal_code="3511 AB", city="Utrecht"
     )
-    doc = Document.objects.create(kind="invoice", status="draft", contact=contact, language=language)
+    doc = Document.objects.create(
+        kind="invoice", status="draft", contact=contact, language=language
+    )
     for n in range(lines):
         DocumentLine.objects.create(
             document=doc,

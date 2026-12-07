@@ -21,4 +21,4 @@ def test_make_all():
         # In het log, voor als de map van de simulator niet te vinden is.
         encoded = base64.b64encode(data).decode()
         for start in range(0, len(encoded), 700):
-            print(f"PDF64 {pdf.stem} {encoded[start:start + 700]}")
+            print(f"PDF64 {pdf.stem} {encoded[start : start + 700]}")
