@@ -56,6 +56,15 @@ INI
 if [ ! -d pango-$PANGO ]; then
   curl -fsSL "https://download.gnome.org/sources/pango/${PANGO%.*}/pango-$PANGO.tar.xz" | tar xJ
 fi
+# iOS heeft geen ApplicationServices: Pango zonder CoreText, alleen FreeType en
+# Fontconfig (zoals op Linux).
+python3 - "pango-$PANGO/meson.build" <<'PY'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+s = s.replace("has_core_text = false\nif host_system == 'darwin'", "has_core_text = false\nif false")
+open(p, "w").write(s)
+PY
 ls pango-$PANGO/subprojects
 (cd pango-$PANGO && for w in glib harfbuzz fribidi fontconfig freetype2 expat libffi pcre2 proxy-libintl; do [ -e subprojects/$w.wrap ] || meson wrap install $w || true; done)
 ls pango-$PANGO/subprojects
