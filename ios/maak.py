@@ -174,17 +174,19 @@ def django() -> None:
 def weasyprint() -> None:
     """WeasyPrint and Pyphen as installed here from uv.lock, Pyphen without
     its dictionaries; Pango as one library and the letters (VENDORED)."""
-    import pyphen as installed_pyphen
-    import weasyprint as installed
+    import importlib.metadata
+    import importlib.util
 
     lock = tomllib.loads((ROOT / "uv.lock").read_text())
     versions = {p["name"]: p["version"] for p in lock["package"]}
-    if installed.__version__ != versions["weasyprint"]:
-        sys.exit(f"WeasyPrint {installed.__version__} hier, {versions['weasyprint']} in uv.lock")
-
-    for module in (installed, installed_pyphen):
-        source = Path(module.__file__).parent
-        target = SRC / source.name
+    here = importlib.metadata.version("weasyprint")
+    if here != versions["weasyprint"]:
+        sys.exit(f"WeasyPrint {here} hier, {versions['weasyprint']} in uv.lock")
+    # Found, not imported: WeasyPrint loads Pango on import, which the Mac
+    # that builds the app need not have.
+    for name in ("weasyprint", "pyphen"):
+        source = Path(importlib.util.find_spec(name).submodule_search_locations[0])
+        target = SRC / name
         shutil.rmtree(target, ignore_errors=True)
         shutil.copytree(
             source, target, ignore=shutil.ignore_patterns("__pycache__", "dictionaries")
