@@ -141,5 +141,5 @@ strip -x "$OUT/pangostack.so"
 ls -la "$OUT/pangostack.so"
 nm -gU "$OUT/pangostack.so" | grep -c " T " || true
 for sym in _pango_font_map_new _pango_ft2_font_map_new _g_type_init _hb_face_create _hb_subset_or_fail _FcConfigGetCurrent _pango_fc_font_map_set_config; do
-  nm -gU "$OUT/pangostack.so" | grep -q " $sym\$" && echo "ok $sym" || echo "MIST $sym"
+  if nm -gU "$OUT/pangostack.so" | grep " $sym\$" >/dev/null; then echo "ok $sym"; else echo "MIST $sym"; fi
 done
