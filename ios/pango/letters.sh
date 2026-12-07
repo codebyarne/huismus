@@ -19,6 +19,7 @@ mkdir -p "$OUT"
 curl -fsSL -o "$WORK/$DEB" "https://deb.debian.org/debian/pool/main/f/fonts-liberation/$DEB"
 (cd "$WORK" && ar x "$DEB" && mkdir data && tar xf data.tar.* -C data)
 cd "$WORK/data/usr/share/fonts/truetype/liberation"
+shasum -a 256 LiberationSans-*.ttf
 shasum -a 256 -c - <<SUMS
 4659bc0c58c5028dd488ec928d41d9265db43d9b669fc14ca8b0832daca7b144  LiberationSans-Regular.ttf
 3973aa5054fb467dd5627245d3dc82e37bf16fe075756156a570455871351582  LiberationSans-Bold.ttf
