@@ -26,8 +26,8 @@ def test_issue_open_and_mail_on_the_phone(app, settings, tmp_path, monkeypatch, 
 
     from huismus.business import smtp
     from huismus.business.models import Settings
-    from huismus.devices import sync
     from huismus.contacts.models import Contact
+    from huismus.devices import sync
     from huismus.documents.models import Document
 
     page = app
