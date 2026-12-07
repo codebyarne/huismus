@@ -1,14 +1,16 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The list "Te doen" on the Overzicht page (#189): what waits for the
-user, the most urgent first. Overdue invoices, quotes without an answer,
-draft invoices, then receipts and expenses to check.
+user, the most urgent first. Bank lines, recorded VAT returns that changed,
+overdue invoices, quotes without an answer, draft invoices, then receipts
+and expenses to check.
 
-Nothing is stored and nothing is counted anew: current_todo() gathers what
-the overview already has (overview.dashboard.outstanding_invoices, the sent
-quotes, the drafts, expenses.stack.counts). Here they only become rows with
-a text and a place to go. The Overzicht and the AI connection's
-get_overview (#273) both read current_todo(), so they say the same."""
+Nothing is stored: current_todo() gathers what the overview already has
+(overview.dashboard.outstanding_invoices, the sent quotes, the drafts,
+expenses.stack.counts) and what reports.filing.changed_filings counts
+(#406). Here they only become rows with a text and a place to go. The
+Overzicht and the AI connection's get_overview (#273) both read
+current_todo(), so they say the same."""
 
 from dataclasses import dataclass
 
@@ -23,6 +25,7 @@ from huismus.documents.listing import contact_name, expiry_hint
 from huismus.documents.models import Document
 from huismus.documents.recurring import planned_on
 from huismus.expenses import stack
+from huismus.reports import filing
 
 # Rows per kind. What doesn't fit becomes one closing row ("Nog 4 facturen
 # te laat") that goes to the list (huismus-intern/besluiten.md, 2026-11-18).
@@ -31,8 +34,9 @@ MAX_PER_KIND = 3
 # the "Te laat" pill in the lists (huismus-intern/besluiten.md, 2026-11-15).
 DAYS_BECOME_A_DATE = 100
 
-BANK, OVERDUE, QUOTE, DRAFT, RECEIPTS, TO_CHECK, MORE = (
+BANK, FILING, OVERDUE, QUOTE, DRAFT, RECEIPTS, TO_CHECK, MORE = (
     "bank",
+    "aangifte",
     "te-laat",
     "offerte",
     "concept",
@@ -189,8 +193,27 @@ def _bank_item(count) -> TodoItem:
     )
 
 
+def _filing_item(period: str, name: str) -> TodoItem:
+    return TodoItem(
+        kind=FILING,
+        title=_("Veranderd sinds je aangifte: %(name)s") % {"name": name},
+        detail=_("De bedragen zijn anders dan toen je je aangifte vastlegde."),
+        action=_("Bekijken"),
+        action_url=reverse("reports:vat_return") + f"?periode={period}",
+        icon="alert",
+    )
+
+
 def build_todo(
-    *, overdue, waiting_quotes, drafts, tray_count, to_check_count, today, bank_count=0
+    *,
+    overdue,
+    waiting_quotes,
+    drafts,
+    tray_count,
+    to_check_count,
+    today,
+    bank_count=0,
+    changed_returns=(),
 ) -> Todo:
     """`overdue`: overdue invoices, the one that fell due last first: the
     order of overview.dashboard.outstanding_invoices, so years-old open
@@ -198,9 +221,27 @@ def build_todo(
     `waiting_quotes`: (quote, expiry hint) pairs. `drafts`: draft invoices.
     `bank_count`: bank lines to confirm or choose for (#77), first of all:
     who handles them sends no reminder for an invoice that was paid
-    (product-owner agent 2026-11-20)."""
+    (product-owner agent 2026-11-20). `changed_returns`: (period, name)
+    of each recorded VAT return that differs from what Huismus counts now
+    (#406), oldest first, right after the bank: that return no longer
+    matches (product-owner agent 2026-11-29)."""
     overdue, waiting_quotes, drafts = list(overdue), list(waiting_quotes), list(drafts)
+    changed_returns = list(changed_returns)
     items = [_bank_item(bank_count)] if bank_count else []
+    items += [_filing_item(*changed) for changed in changed_returns[:MAX_PER_KIND]]
+    rest = len(changed_returns) - MAX_PER_KIND
+    if rest > 0:
+        items.append(
+            _more(
+                ngettext(
+                    "Nog %(count)s aangifte veranderd", "Nog %(count)s aangiftes veranderd", rest
+                )
+                % {"count": rest},
+                _("Ze staan bij Rapporten onder Btw-aangifte."),
+                reverse("reports:vat_return"),
+                "alert",
+            )
+        )
     items += [_overdue_item(invoice) for invoice in overdue[:MAX_PER_KIND]]
     rest = len(overdue) - MAX_PER_KIND
     if rest > 0:
@@ -284,7 +325,8 @@ def build_todo(
         + len(drafts)
         + tray_count
         + to_check_count
-        + bank_count,
+        + bank_count
+        + len(changed_returns),
     )
 
 
@@ -308,4 +350,9 @@ def current_todo(today, outstanding) -> Todo:
         to_check_count=to_check_count,
         today=today,
         bank_count=bank_to_do_count(),
+        # Empty under the KOR or without VAT (reports.filing).
+        changed_returns=[
+            (changed.period, filing.filing_name(changed, today=today))
+            for changed in filing.changed_filings(today=today)
+        ],
     )
