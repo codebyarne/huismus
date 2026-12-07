@@ -494,8 +494,8 @@ def document_pdf_preview(request, pk=None, kind="invoice"):
         )
     form = document_form(document, request.POST)
     formset = line_formset(document, request.POST)
-    if not abilities.makes_files():
-        # The app for iPhone and iPad makes no PDF (issue #74, step 6b,
+    if not abilities.makes_pdf():
+        # A viewer that makes no PDF (issue #74, step 6b,
         # design P09): the page it is made of, in a sandboxed frame.
         response = render(
             request, "documents/preview_page.html", {"html": render_preview_html(form, formset)}
@@ -820,8 +820,8 @@ def document_pdf_page(request, pk, kind="invoice"):
     # one the PDF button used to download: the original, unless the invoice
     # was edited after the import ("Toch bewerken").
     version = request.GET.get("versie")
-    if not abilities.makes_files():
-        # The app for iPhone and iPad (issue #74, step 6b): the original, or
+    if not abilities.makes_pdf():
+        # A viewer that makes no PDF (issue #74, step 6b): the original, or
         # the PDF from the copy; nothing to choose between.
         if not has_original and copy_pdfs.find(document) is None:
             raise Http404
@@ -863,8 +863,8 @@ def _pdf_response(response, document, embed):
 @login_required
 def document_pdf(request, pk, embed=False):
     document = get_object_or_404(Document, pk=pk, status__in=PDF_STATUSES)
-    if not abilities.makes_files():
-        # The app for iPhone and iPad: the PDF its main device put in the
+    if not abilities.makes_pdf():
+        # A viewer that makes no PDF: the PDF its main device put in the
         # copy (issue #74, step 6b), never one made here.
         made = copy_pdfs.find(document)
         if made is None:
@@ -924,8 +924,8 @@ def _mail_page(request, document, *, reminder):
             )
         elif not configured:
             messages.error(request, _("Mailen is nog niet ingesteld."))
-        elif on_the_road and not abilities.makes_files() and form.is_valid():
-            # The app for iPhone and iPad makes no PDF: its main device
+        elif on_the_road and not abilities.makes_pdf() and form.is_valid():
+            # A viewer that makes no PDF (step 6b): its main device
             # mails it, also when this device is offline now (issue #74,
             # step 6b; design P03, P04).
             if not outbox.mail_asked(document):

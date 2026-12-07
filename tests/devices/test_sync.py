@@ -291,9 +291,9 @@ def test_a_viewer_without_pdf_gets_the_pdfs_in_the_copy(written, settings, monke
     state = device_state.load()
     Device.objects.create(letter="B", name="iPad")
     document = Document.objects.create(kind="invoice", status="issued", number="2026-001")
-    settings.HUISMUS_MAKES_FILES = False
+    settings.HUISMUS_MAKES_PDF = False
     pairing.say_seen(written, "B", state.identity)
-    settings.HUISMUS_MAKES_FILES = True
+    settings.HUISMUS_MAKES_PDF = True
 
     sync.main_round(force=True)
 

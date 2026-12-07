@@ -634,6 +634,7 @@ def test_without_files_the_main_device_makes_the_pdf_and_mails(app, cloud, setti
             identity=key,
         )
     )
+    settings.HUISMUS_MAKES_PDF = False
     settings.HUISMUS_MAKES_FILES = False
     try:
         page.goto(page.base + "/facturen/")
@@ -684,6 +685,7 @@ def test_without_files_the_main_device_makes_the_pdf_and_mails(app, cloud, setti
         outbox.upload(store, key, "B")
     finally:
         identity.become_unlinked()
+        settings.HUISMUS_MAKES_PDF = True
         settings.HUISMUS_MAKES_FILES = True
 
     # The main device, with its own database: it takes both in, and mails.

@@ -23,6 +23,7 @@ from .viewer_routes import (
     BEGUN_OWN,
     FIRST_START_WITHOUT_FILES,
     NEEDS_FILES,
+    NEEDS_PDF,
     NOT_IN_THE_APP,
     OWN,
     READ,
@@ -47,6 +48,8 @@ class ViewerMiddleware:
     def process_view(self, request, view_func, view_args, view_kwargs):
         name = route_name(request.resolver_match)
         if settings.IOS and name in NOT_IN_THE_APP:
+            raise Http404
+        if name in NEEDS_PDF and not abilities.makes_pdf():
             raise Http404
         if not abilities.makes_files():
             stop = _without_files(name)

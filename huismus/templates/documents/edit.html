@@ -208,7 +208,7 @@
         {% if is_quote and document.number %}<a class="btn btn-ghost" href="{% url 'quotes:mail' document.pk %}"><svg class="i" aria-hidden="true"><use href="#mail"></use></svg>{% translate "Mailen" %}</a>{% endif %}
         {% if is_quote and document.number %}<a class="btn btn-ghost" href="{% url 'quotes:pdf_page' document.pk %}"><svg class="i" aria-hidden="true"><use href="#file"></use></svg>PDF</a>{% endif %}
         {% comment %}Posts the unsaved form to the PDF preview in a new tab; nothing is saved. In the installed app app.js sends it to the frame in #voorbeeld-pdf instead.{% endcomment %}
-        {% if document.status == "draft" %}<button class="btn btn-ghost" type="submit" form="factuur" formaction="{{ pdf_preview_url }}" formtarget="_blank" data-preview-pdf="voorbeeld-pdf"><svg class="i" aria-hidden="true"><use href="#file"></use></svg>{% if makes_files %}{% translate "Voorbeeld-pdf" %}{% else %}{% translate "Voorbeeld" %}{% endif %}</button>{% endif %}
+        {% if document.status == "draft" %}<button class="btn btn-ghost" type="submit" form="factuur" formaction="{{ pdf_preview_url }}" formtarget="_blank" data-preview-pdf="voorbeeld-pdf"><svg class="i" aria-hidden="true"><use href="#file"></use></svg>{% if makes_pdf %}{% translate "Voorbeeld-pdf" %}{% else %}{% translate "Voorbeeld" %}{% endif %}</button>{% endif %}
     </div>
     <button class="btn btn-secondary" type="submit" form="factuur" name="actie" value="opslaan">{% if is_quote %}{% translate "Opslaan" %}{% else %}{% translate "Concept opslaan" %}{% endif %}<span class="spinner"></span></button>
     {% if is_quote and document.pk and not viewer %}

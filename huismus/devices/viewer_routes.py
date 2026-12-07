@@ -225,17 +225,19 @@ MAIN_ONLY = frozenset(
     }
 )
 
-# What needs WeasyPrint or lxml to make (issue #74, step 6b): on an
-# installation that makes no files (core.abilities, the app for iPhone and
-# iPad) these answer 404, and no page links to them. A document's PDF is
-# not here: there it comes from the copy (devices.copy_pdfs).
-NEEDS_FILES = frozenset(
+# What needs WeasyPrint to make (issue #74, step 6b): on an installation
+# that makes no PDF (core.abilities.makes_pdf) these answer 404, and no page
+# links to them. A document's PDF is not here: there it comes from the copy
+# (devices.copy_pdfs). The app for iPhone and iPad makes PDFs (step 6f).
+NEEDS_PDF = frozenset(
     {
         "documents:e_invoice",
         "reports:profit_and_loss_pdf",
-        "business:export_zip",
     }
 )
+# What needs lxml (the auditfile in the export): 404 where no files are made
+# (core.abilities.makes_files; the app for iPhone and iPad).
+NEEDS_FILES = frozenset({"business:export_zip"})
 
 # Before the first copy is in (K04), and once unlinked (K08): only what of
 # OWN has nothing to do with the copy.

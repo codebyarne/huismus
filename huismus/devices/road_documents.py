@@ -180,11 +180,11 @@ def editor_context(document, contact) -> dict:
 
 
 def without_files_state(document) -> dict | None:
-    """What the app for iPhone and iPad shows at Pdf and Mailen (step 6b,
+    """What a viewer without PDFs shows at Pdf and Mailen (step 6b,
     design ronde-74-ipad, P02 to P08): the PDF from the copy (or the
     original), a mail asked of the main device, and the last mail when it
     failed there. None where this installation makes its own files."""
-    if abilities.makes_files() or not identity.is_viewer():
+    if abilities.makes_pdf() or not identity.is_viewer():
         return None
     from . import copy_pdfs, outbox
 
@@ -234,7 +234,7 @@ def _on_the_road(document, act, pdf) -> Document:
             with sync.issuing_on_the_road():
                 act(document)
             made = None
-            if abilities.makes_files():
+            if abilities.makes_pdf():
                 content = pdf(document)
                 made = (f"{document.number}.pdf", content)
                 Attachment.objects.create(
