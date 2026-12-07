@@ -18,8 +18,10 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).parent
-# The first name weasyprint/text/ffi.py tries for each library. A name it
-# doesn't try first never reaches dlopen: the first one opens.
+# The first name weasyprint/text/ffi.py tries for each library: that one
+# opens here, so WeasyPrint never tries the others. Any other name goes to
+# cffi untouched. tests/ios/test_pdf_names.py checks these against the
+# WeasyPrint of uv.lock, so an update that renames one fails there.
 FIRST_NAMES = frozenset(
     {
         "libgobject-2.0-0",
@@ -34,6 +36,9 @@ FIRST_NAMES = frozenset(
 
 
 def library() -> Path | None:
+    # In the app: Briefcase moved pangostack.so into Frameworks/ and left a
+    # text file with its path from the app's folder, where sys.executable is
+    # (PEP 730, "Binary modules"). In a build folder: the .so itself.
     framework = HERE / "pangostack.fwork"
     if framework.exists():
         return Path(sys.executable).parent / framework.read_text().strip()

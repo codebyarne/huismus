@@ -98,6 +98,8 @@ assert old in text, "Pango's CoreText block moved"
 open(path, "w").write(text.replace(old, "has_core_text = false\nif false"))
 PY
 
+# In this order: our wraps in, GLib downloaded, patched, then meson setup
+# (which builds with what is there and downloads the rest).
 # GLib checks macOS's Carbon and Cocoa with a compile, which an iOS SDK can
 # pass without having what GLib then uses: off for iOS.
 (cd "$SRC" && meson subprojects download glib > /dev/null)
@@ -149,6 +151,9 @@ done
 # What GLib's checks find in the iOS SDK but its code can't use there: pipe2
 # links but has no declaration for iOS; libproc.h passes the check but is not
 # there for iOS when compiling.
+for define in HAVE_PIPE2 HAVE_LIBPROC_H; do
+  grep -q "$define" build/subprojects/glib/config.h || echo "GLib found no $define now"
+done
 sed -i '' -e '/HAVE_PIPE2/d' -e '/HAVE_LIBPROC_H/d' build/subprojects/glib/config.h
 ninja -C build
 meson install -C build --no-rebuild > /dev/null
@@ -182,7 +187,8 @@ clang -target "$TARGET" -isysroot "$SYSROOT" -dynamiclib -o "$OUT/pangostack.so"
   -framework CoreFoundation -framework Foundation
 strip -x "$OUT/pangostack.so"
 ls -la "$OUT/pangostack.so"
-for sym in _pango_ft2_font_map_new _g_type_init _hb_face_create _hb_subset_or_fail \
+# Each HarfBuzz function WeasyPrint calls, and a few of the others, must be in.
+for sym in ${used[@]#-Wl,-u,} _pango_ft2_font_map_new _g_type_init _hb_face_create \
   _FcConfigGetCurrent _pango_fc_font_map_set_config; do
   if ! nm -gU "$OUT/pangostack.so" | grep " $sym\$" > /dev/null; then
     echo "missing: $sym"

@@ -34,7 +34,9 @@ def configure(data: Path) -> None:
 
     data.mkdir(parents=True, exist_ok=True)
     # Outside the administration: the fonts' cache can always be made again.
-    pdf.prepare(Path(tempfile.gettempdir()) / "huismus-pdf")
+    if not pdf.prepare(Path(tempfile.gettempdir()) / "huismus-pdf") and sys.platform == "ios":
+        # A build without ios/pango: every PDF would fail.
+        logger.error("Geen pangostack.so in de app: pdf's maken lukt niet")
     os.environ["DJANGO_SETTINGS_MODULE"] = "huismus.config.settings"
     os.environ["HUISMUS_DESKTOP"] = "true"
     os.environ["HUISMUS_IOS"] = "true"
