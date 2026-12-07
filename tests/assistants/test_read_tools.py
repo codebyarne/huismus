@@ -92,6 +92,33 @@ def test_the_overview_says_what_waits_as_te_doen_does(tool, business, customer):
     assert row["path"].startswith("/facturen/")
 
 
+def test_the_overview_names_a_changed_vat_return(tool, business):
+    """#406: the row of Te doen, with the path to its period."""
+    from datetime import UTC, datetime
+
+    from huismus.expenses.lines import ExpenseLineInput, create_expense
+    from huismus.expenses.models import VatRate
+    from huismus.reports.filing import file_return
+    from huismus.reports.periods import Period
+
+    business.kor_enabled = False
+    business.save()
+    period = Period.parse("2024-Q3", today=timezone.localdate())
+    file_return(period, now=datetime(2024, 10, 14, tzinfo=UTC))
+    create_expense(
+        [ExpenseLineInput("Laptop", 12100, 2100, None, VatRate.HIGH)],
+        date=period.first_day,
+        supplier="Acme BV",
+    )
+
+    data, _text, _error = tool("get_overview")
+
+    [row] = data["to_do"]
+    assert row["kind"] == "aangifte"
+    assert row["title"] == "Veranderd sinds je aangifte: 3e kwartaal 2024"
+    assert row["path"] == "/rapporten/btw-aangifte/?periode=2024-Q3"
+
+
 def test_nothing_waits(tool, business):
     data, _text, _error = tool("get_overview")
     assert data["to_do"] == []

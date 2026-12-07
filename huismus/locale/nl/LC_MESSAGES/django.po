@@ -2832,6 +2832,18 @@ msgstr[1] "%(count)s betalingen uit je bankafschrift wachten op je"
 msgid "Bevestig of kies de factuur of uitgave."
 msgstr ""
 
+msgid "De bedragen zijn anders dan toen je je aangifte vastlegde."
+msgstr ""
+
+#, python-format
+msgid "Nog %(count)s aangifte veranderd"
+msgid_plural "Nog %(count)s aangiftes veranderd"
+msgstr[0] "Nog %(count)s aangifte veranderd"
+msgstr[1] "Nog %(count)s aangiftes veranderd"
+
+msgid "Ze staan bij Rapporten onder Btw-aangifte."
+msgstr ""
+
 #, python-format
 msgid "Nog %(count)s factuur te laat"
 msgid_plural "Nog %(count)s facturen te laat"

@@ -2998,6 +2998,18 @@ msgstr[1] "%(count)s payments from your bank statement are waiting for you"
 msgid "Bevestig of kies de factuur of uitgave."
 msgstr "Confirm or pick the invoice or expense."
 
+msgid "De bedragen zijn anders dan toen je je aangifte vastlegde."
+msgstr "The amounts differ from when you recorded your return."
+
+#, python-format
+msgid "Nog %(count)s aangifte veranderd"
+msgid_plural "Nog %(count)s aangiftes veranderd"
+msgstr[0] "%(count)s more return changed"
+msgstr[1] "%(count)s more returns changed"
+
+msgid "Ze staan bij Rapporten onder Btw-aangifte."
+msgstr "They are in Reports under VAT return."
+
 #, python-format
 msgid "Nog %(count)s factuur te laat"
 msgid_plural "Nog %(count)s facturen te laat"

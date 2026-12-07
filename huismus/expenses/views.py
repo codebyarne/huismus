@@ -26,7 +26,7 @@ from huismus.devices import identity as device_identity
 from huismus.reports import filing
 
 from . import adding, einvoice, einvoice_expense, inbox, reading, stack
-from .editing import all_valid, bind_forms, save_expense
+from .editing import all_valid, bind_forms, filing_notice, save_expense
 from .forms import (
     ExpenseCategoryForm,
     ExpenseForm,
@@ -288,15 +288,11 @@ def _expense_form(request, expense):
     # Not saved: the change touches a recorded return ("Toch opslaan").
     # Else, on an expense in a recorded period, a quiet notice at the top
     # (by before[0]: expense.date may hold the new date by now).
-    in_filing = closed or (expense and filing.filing_covering(before[0]))
     context = {
         "form": form,
         "formset": formset,
         "expense": expense,
-        "filing_warning": bool(closed),
-        "filing_name": (
-            filing.filing_name(in_filing, today=timezone.localdate()) if in_filing else ""
-        ),
+        **filing_notice(closed, expense, before),
         "bank_line": bank_line,
         "bank_back_url": _bank_url(request) if bank_line else "",
         # The bank line this expense was paid with, for "Afgeschreven op".
