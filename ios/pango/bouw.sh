@@ -98,6 +98,21 @@ assert old in text, "Pango's CoreText block moved"
 open(path, "w").write(text.replace(old, "has_core_text = false\nif false"))
 PY
 
+# GLib checks macOS's Carbon and Cocoa with a compile, which an iOS SDK can
+# pass without having what GLib then uses: off for iOS.
+(cd "$SRC" && meson subprojects download glib > /dev/null)
+python3 - "$SRC/subprojects/glib/meson.build" <<'PY'
+import sys
+
+path = sys.argv[1]
+text = open(path).read()
+for name in ("carbon", "cocoa"):
+    old = f"glib_have_{name} = objcc.compiles("
+    assert old in text, f"GLib's {name} check moved"
+    text = text.replace(old, f"glib_have_{name} = false and objcc.compiles(")
+open(path, "w").write(text)
+PY
+
 meson setup build "$SRC" --cross-file cross.ini --prefix "$WORK/prefix" \
   --buildtype release --wrap-mode=default \
   --force-fallback-for=glib,harfbuzz,fribidi,fontconfig,freetype2,libffi,pcre2,proxy-libintl \
@@ -132,11 +147,9 @@ for wrap in "$HERE"/wraps/*.wrap; do
 done
 
 # What GLib's checks find in the iOS SDK but its code can't use there: pipe2
-# links but has no declaration for iOS; Carbon's header compiles but has no
-# collation (UCCollationValue) on iOS; libproc.h passes the check but is not
+# links but has no declaration for iOS; libproc.h passes the check but is not
 # there for iOS when compiling.
-sed -i '' -e '/HAVE_PIPE2/d' -e '/HAVE_CARBON/d' -e '/HAVE_LIBPROC_H/d' \
-  build/subprojects/glib/config.h
+sed -i '' -e '/HAVE_PIPE2/d' -e '/HAVE_LIBPROC_H/d' build/subprojects/glib/config.h
 ninja -C build
 meson install -C build --no-rebuild > /dev/null
 
