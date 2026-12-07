@@ -92,8 +92,10 @@ meson setup build pango-$PANGO --cross-file cross.ini --prefix "$WORK/prefix" \
   -Dfreetype2:png=disabled -Dfreetype2:brotli=disabled -Dfreetype2:bzip2=disabled \
   -Dfreetype2:harfbuzz=disabled -Dfreetype2:zlib=enabled \
   2>&1 | tail -80
-# De SDK van iOS kent pipe2 bij het linken, maar niet in de headers.
+# De SDK van iOS kent pipe2 en getentropy bij het linken, maar niet in de
+# headers voor iOS; Meson denkt dan dat ze er zijn.
 sed -i '' '/HAVE_PIPE2/d' build/subprojects/glib/config.h
+for h in build/subprojects/expat-*/expat_config.h; do sed -i '' '/HAVE_GETENTROPY/d' "$h"; done
 ninja -C build
 meson install -C build --no-rebuild >/dev/null
 ls -la prefix/lib/*.a
