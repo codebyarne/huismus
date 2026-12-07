@@ -1259,7 +1259,7 @@ toestel of WordPress nodig heeft, doet de eigenaar; de rest staat vóór dat mom
   2. **Koppelen via WebDAV over HTTPS** (voorwaarde vóór de eerste TestFlight-build, besluit
      2026-12-06): `ios.yml` zet een WebDAV-server met TLS op de runner (`wsgidav`, alleen in
      CI, met een eigen certificaat). Het hoofdapparaat van de test schrijft zijn kopie
-     daarheen; de app koppelt via WebDAV, haalt de kopie op en zet een uitgave terug. Het
+     daarheen (de test zet de kopie over HTTPS op de server); de app koppelt via WebDAV, leest en schrijft er. Het
      eigen certificaat vertrouwt alleen de test (`SSL_CERT_FILE` naar certifi plus dat ene
      certificaat); punt 1 bewijst de echte certificaten.
   3. **Bouwen voor een toestel**: `ios.yml` bouwt `pangostack.so` ook voor `iphoneos`
@@ -1332,3 +1332,24 @@ app op Licenties staat. `test_every_page` krijgt de nieuwe hulppagina vanzelf (h
    Advies: ja; daarna bouwt `release.yml` hem bij elke tag.
 4. **Bundle-id `nl.mijnhuismus.huismus` en naam "Huismus"** gaan naar de eigenaar
    (besluit 2026-12-06); tot hij ja zegt blijft het script en de job op een instelling.
+
+### Besluit PO-agent over 6d (2026-12-07, `huismus-intern/besluiten.md`)
+
+6d-1 goedgekeurd met eisen; vraag 1 (de knop op T06) gaat naar de eigenaar, advies van de
+PO-agent: een link laten. Licenties komt in "Installeren en bijwerken", vóór
+`nieuwe-computer`; per platform eerlijk waar Pango vandaan komt; alleen licentienamen, de
+vermeldingen die licenties vragen, en links naar bron en licentietekst; een test over elk
+meegeleverd pakket uit `uv.lock`. Of LGPL-bibliotheken in één `pangostack.so` in de App
+Store mogen, gaat bij 6d-3 naar de eigenaar. TestFlight-job alleen handmatig, groen
+overslaan zonder secrets. Bundle-id en naam naar de eigenaar in 6d-2, op een instelling
+(`IOS_BUNDLE_ID`), niet vast in de code. Een server zonder vertrouwd certificaat geeft de
+foutmelding die het scherm al heeft (test in de app). Niet in 6d-1: `nieuw.*.md`,
+`FEATURES`, het formulier op de site, hulp over de app, een link naar de App Store,
+`release.yml`.
+
+**Gebouwd in 6d-1:** `certifi` in de app; tests in de app voor de certificaten, Dropbox over
+HTTPS, koppelen via WebDAV over TLS en een server die de app niet vertrouwt; de job
+`toestel`; `scripts/ios-ondertekenen.sh`; `ios/ios_builds.py`; de hulppagina Licenties.
+`cryptography` 47.0.0 (de iOS-build van BeeWare) heeft zeven bekende meldingen: drie over
+X.509 en PKCS#7 (gebruikt Huismus niet), één over de OpenSSL in het wiel. Ophogen zodra
+BeeWare een nieuwere iOS-build heeft, vóór de App Store; `ios_builds.py` faalt dan.
