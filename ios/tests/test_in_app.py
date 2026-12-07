@@ -225,6 +225,22 @@ def test_https_to_dropbox_works(app):
     assert 400 <= answer.value.code < 500
 
 
+def trust(monkeypatch, certificates: Path) -> None:
+    """Only these root certificates, from now on. Huismus's one way onto the
+    network (core.no_redirects) reads them once, when it is built: in the
+    app SSL_CERT_FILE is set before that (huismus_ios.start), so here it is
+    built again."""
+    import ssl
+    import urllib.request
+
+    from huismus.core import no_redirects
+
+    monkeypatch.setenv("SSL_CERT_FILE", str(certificates))
+    monkeypatch.setattr(no_redirects, "_opener", urllib.request.build_opener(no_redirects._Refuse))
+    expected = len(ssl.create_default_context(cafile=str(certificates)).get_ca_certs())
+    assert len(ssl.create_default_context().get_ca_certs()) == expected
+
+
 @pytest.fixture
 def webdav(app, monkeypatch, tmp_path):
     """The WebDAV server over HTTPS that ios.yml starts on the runner
@@ -242,12 +258,7 @@ def webdav(app, monkeypatch, tmp_path):
     given = json.loads(given_path.read_text())
     trusted = tmp_path / "vertrouwd.pem"
     trusted.write_text(Path(certifi.where()).read_text() + "\n" + given["certificaat"])
-    import ssl
-
-    before = ssl.create_default_context().cert_store_stats()["x509_ca"]
-    monkeypatch.setenv("SSL_CERT_FILE", str(trusted))
-    # The test's own authority is read, as every new connection reads it.
-    assert ssl.create_default_context().cert_store_stats()["x509_ca"] == before + 1
+    trust(monkeypatch, trusted)
     base = f"{given['url'].rstrip('/')}/{uuid.uuid4().hex}/"
     service = cloud_backups.WebDAV(base, given["gebruiker"], given["wachtwoord"])
     status, _body = service._request("MKCOL", base)
@@ -286,7 +297,7 @@ def test_an_untrusted_certificate_is_refused_with_the_screens_message(webdav, mo
     from huismus.core.cloud_views import webdav_error
 
     service, given = webdav
-    monkeypatch.setenv("SSL_CERT_FILE", certifi.where())
+    trust(monkeypatch, Path(certifi.where()))
     with pytest.raises(cloud_backups.CloudError) as refused:
         cloud_backups.WebDAV(given["url"], given["gebruiker"], given["wachtwoord"]).check()
     assert refused.value.reason == cloud_backups.UNREACHABLE
