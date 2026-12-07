@@ -63,25 +63,80 @@ UNIT_CODES = {
 DEFAULT_REASONS = {"AE": "Reverse charge", "K": "Intra-community supply", "E": "Exempt from VAT"}
 
 
-class _Maker:
-    """lxml's ElementMaker, made at first use: this module is imported by the
-    mail form everywhere, also in the app for iPhone and iPad, which has no
-    lxml and never writes an e-invoice (core/abilities.py)."""
+class Element:
+    """One element of the e-invoice: a tag with its prefix ("cbc:ID"), its
+    attributes in the order given, and text or children. Written by
+    to_bytes() with the standard library only, so the app for iPhone and
+    iPad (no lxml) makes the same file as Docker and the desktop apps
+    (issue #74, step 6f; tests/documents/test_ubl_bytes.py compares it with
+    lxml byte for byte)."""
 
-    def __init__(self, namespace: str):
-        self._namespace = namespace
-        self._maker = None
+    __slots__ = ("attrib", "children", "tag", "text")
+
+    def __init__(self, tag: str, *content, **attrib):
+        self.tag = tag
+        self.attrib = attrib
+        self.text: str | None = None
+        self.children: list[Element] = []
+        for part in content:
+            if isinstance(part, str):
+                self.text = (self.text or "") + part
+            else:
+                self.children.append(part)
+
+
+class _Maker:
+    """cbc.ID("1") is Element("cbc:ID", "1"), as lxml's ElementMaker."""
+
+    def __init__(self, prefix: str):
+        self._prefix = prefix
 
     def __getattr__(self, tag: str):
-        if self._maker is None:
-            from lxml.builder import ElementMaker
+        def make(*content, **attrib):
+            return Element(f"{self._prefix}:{tag}", *content, **attrib)
 
-            self._maker = ElementMaker(namespace=self._namespace, nsmap={"cac": CAC, "cbc": CBC})
-        return getattr(self._maker, tag)
+        return make
 
 
-cac = _Maker(CAC)
-cbc = _Maker(CBC)
+cac = _Maker("cac")
+cbc = _Maker("cbc")
+
+# What XML 1.0 can't hold at all; lxml refuses it the same way.
+_NOT_IN_XML = {*range(0x00, 0x09), 0x0B, 0x0C, *range(0x0E, 0x20), 0xFFFE, 0xFFFF}
+
+
+def _escaped(value: str, *, attribute: bool) -> str:
+    if any(ord(c) in _NOT_IN_XML or 0xD800 <= ord(c) <= 0xDFFF for c in value):
+        raise ValueError("All strings must be XML compatible")
+    value = value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    value = value.replace("\r", "&#13;")
+    if attribute:
+        value = value.replace('"', "&quot;").replace("\n", "&#10;").replace("\t", "&#9;")
+    return value
+
+
+def _write(element: Element, depth: int, out: list[str]) -> None:
+    """Two spaces per level, a leaf on one line: as lxml's pretty_print."""
+    pad = "  " * depth
+    attributes = "".join(
+        f' {name}="{_escaped(value, attribute=True)}"' for name, value in element.attrib.items()
+    )
+    if element.children:
+        out.append(f"{pad}<{element.tag}{attributes}>\n")
+        for child in element.children:
+            _write(child, depth + 1, out)
+        out.append(f"{pad}</{element.tag}>\n")
+    elif element.text is None:
+        out.append(f"{pad}<{element.tag}{attributes}/>\n")
+    else:
+        text = _escaped(element.text, attribute=False)
+        out.append(f"{pad}<{element.tag}{attributes}>{text}</{element.tag}>\n")
+
+
+def to_bytes(root: Element) -> bytes:
+    out = ["<?xml version='1.0' encoding='UTF-8'?>\n"]
+    _write(root, 0, out)
+    return "".join(out).encode("utf-8")
 
 
 class NoEInvoice(Exception):
@@ -420,10 +475,5 @@ def render_ubl(document, *, pdf: tuple[str, bytes]) -> bytes:
         ),
     ]
     children += [_line(document, root, line, net) for line, net in zip(lines, nets, strict=True)]
-    from lxml import etree
-    from lxml.builder import ElementMaker
-
-    tree = ElementMaker(namespace=namespace, nsmap={None: namespace, "cac": CAC, "cbc": CBC})(
-        root, *children
-    )
-    return etree.tostring(tree, xml_declaration=True, encoding="UTF-8", pretty_print=True)
+    tree = Element(root, *children, xmlns=namespace, **{"xmlns:cac": CAC, "xmlns:cbc": CBC})
+    return to_bytes(tree)
