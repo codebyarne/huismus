@@ -40,6 +40,9 @@ def test_every_file_in_docs_hulp_is_a_topic():
     assert files == expected
 
 
+LICENSES = "licenties"
+
+
 @pytest.mark.parametrize("language", help.LANGUAGES)
 @pytest.mark.parametrize("slug", help.TOPICS)
 def test_help_links_only_to_help_pages_and_headings_that_exist(slug, language):
@@ -48,6 +51,11 @@ def test_help_links_only_to_help_pages_and_headings_that_exist(slug, language):
     html = help.render(slug, language).html
     for href in re.findall(r'href="([^"]+)"', html):
         if href.startswith("https://") and "github.com" not in href:
+            continue
+        if slug == LICENSES and href.startswith("https://github.com/codebyarne/huismus"):
+            # Licenties links the source, as the licenses ask: Huismus's own
+            # (AGPL) and how the LGPL libraries are built (product-owner
+            # agent 2026-12-07). The repository is public. Only this page.
             continue
         target, _hash, anchor = href.partition("#")
         assert target in ("", *(help.url(other) for other in help.TOPICS)), href

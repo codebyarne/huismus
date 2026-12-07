@@ -106,6 +106,8 @@ GROUPS = (
             "docker",
             "vps",
             "telefoon",
+            # What is in an installation, under which license (issue #74, step 6d).
+            "licenties",
             # Last: a one-off job, after everything it refers to (issue #128).
             "nieuwe-computer",
         ),
