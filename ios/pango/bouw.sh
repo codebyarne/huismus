@@ -124,6 +124,7 @@ meson setup build "$SRC" --cross-file cross.ini --prefix "$WORK/prefix" \
   -Dglib:tests=false -Dglib:introspection=disabled -Dglib:nls=disabled \
   -Dglib:libmount=disabled -Dglib:selinux=disabled -Dglib:xattr=false \
   -Dglib:sysprof=disabled -Dglib:man-pages=disabled -Dglib:documentation=false \
+  -Dglib:dtrace=disabled -Dglib:systemtap=disabled \
   -Dharfbuzz:tests=disabled -Dharfbuzz:docs=disabled -Dharfbuzz:cairo=disabled \
   -Dharfbuzz:coretext=disabled -Dharfbuzz:icu=disabled -Dharfbuzz:freetype=enabled \
   -Dharfbuzz:glib=enabled -Dharfbuzz:gobject=disabled -Dharfbuzz:introspection=disabled \
