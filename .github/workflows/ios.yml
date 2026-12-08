@@ -261,12 +261,21 @@ jobs:
             xcrun simctl io "$udid" screenshot "schermen/K00-$kind.png"
             # To the background and back (a real iPhone does this at its
             # first start too): the app must still run, as the same process.
-            xcrun simctl launch "$udid" com.apple.Preferences > /dev/null
-            sleep 5
-            xcrun simctl launch "$udid" nl.mijnhuismus.huismus-ios > /dev/null
-            sleep 10
-            kill -0 "$pid" 2>/dev/null \
-              || { echo "::error::de app op $kind crashte na terugkomen uit de achtergrond"; exit 1; }
+            # Three times: a crash here came now and then, not every time.
+            for round in 1 2 3; do
+              xcrun simctl launch "$udid" com.apple.Preferences > /dev/null
+              sleep 5
+              xcrun simctl launch "$udid" nl.mijnhuismus.huismus-ios > /dev/null
+              sleep 10
+              kill -0 "$pid" 2>/dev/null || break
+            done
+            if ! kill -0 "$pid" 2>/dev/null; then
+              echo "::error::de app op $kind crashte na terugkomen uit de achtergrond"
+              # The crash report of the simulator, for whoever reads the log.
+              report=$(ls -t ~/Library/Logs/DiagnosticReports/Huismus*.ips 2>/dev/null | head -1)
+              [ -n "$report" ] && python3 ../ios/crashrapport.py "$report"
+              exit 1
+            fi
             # Linked, as a user sees it daily: the overview with the clock
             # above and the tab bar below, light and dark (ios/gekoppeld.py).
             xcrun simctl terminate "$udid" nl.mijnhuismus.huismus-ios || true
