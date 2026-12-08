@@ -53,7 +53,9 @@ def pair(request):
     """Koppelen met je hoofdapparaat, step 1: where the copy is (K01)."""
     if not _may_link():
         return redirect("home")
-    return choose_place(request, next_step="devices:pair_code", template="devices/pair_place.html")
+    return choose_place(
+        request, next_step="devices:pair_code", template="devices/pair_place.html", link_again=True
+    )
 
 
 # Under which field each refusal shows (K03, K03b, K03c).

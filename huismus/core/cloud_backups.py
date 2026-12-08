@@ -566,7 +566,9 @@ class Dropbox:
         return secrets.token_urlsafe(64)
 
     @classmethod
-    def authorize_url(cls, verifier: str) -> str:
+    def authorize_url(cls, verifier: str, *, choose_account: bool = False) -> str:
+        """choose_account: Dropbox asks to sign in even when the browser
+        still is, so another account can be chosen (linking a viewer)."""
         challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest())
         query = {
             "client_id": settings.DROPBOX_APP_KEY,
@@ -576,6 +578,8 @@ class Dropbox:
             # A refresh token, so the nightly upload needs no one to sign in.
             "token_access_type": "offline",
         }
+        if choose_account:
+            query["force_reauthentication"] = "true"
         return f"{cls.AUTHORIZE}?{urllib.parse.urlencode(query)}"
 
     @classmethod

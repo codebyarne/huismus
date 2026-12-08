@@ -324,3 +324,32 @@ def test_after_linking_the_copy_comes_in_and_the_viewer_reads_it(
 
     assert device_state.load().first_done
     assert copy.copies(FolderStore(cloud)) == [1]
+
+
+# -- Choosing the cloud again (TestFlight, #74 step 6d) ------------------------------
+
+
+def test_linking_asks_dropbox_again_also_when_it_is_linked(fresh):
+    """A viewer that linked the wrong Dropbox account before must be able to
+    choose another: choosing Dropbox again links again, not the old token."""
+    from huismus.core import cloud_backups
+
+    cloud_backups.link_dropbox("token-van-het-verkeerde-account")
+
+    response = fresh.post(reverse("devices:pair"), {"place": "dropbox"})
+
+    assert response.url == reverse("business:backups_dropbox")
+
+
+def test_linking_lets_dropbox_ask_which_account(fresh):
+    fresh.post(reverse("devices:pair"), {"place": "dropbox"})
+
+    page = fresh.get(reverse("business:backups_dropbox")).content.decode()
+
+    assert "force_reauthentication=true" in page
+
+
+def test_backups_on_a_main_device_do_not_force_a_new_login(fresh):
+    page = fresh.get(reverse("business:backups_dropbox")).content.decode()
+
+    assert "oauth2/authorize" in page and "force_reauthentication" not in page
