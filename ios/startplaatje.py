@@ -4,7 +4,8 @@
 #74, step 6d): the sparrow of huismus/templates/core/_bird.svg, still, in the
 light colours of huismus.css, on a transparent background. iOS lays it on
 the app's start colour (ios/maak.py, SPLASH); "Huismus start…" follows with
-the same sparrow, hopping. Without it Briefcase showed BeeWare's bee.
+the same sparrow, hopping, at the same size (on an iPhone iOS shows this
+picture smaller than it is). Without it Briefcase showed BeeWare's bee.
 
 Made once and kept in git as ios/startplaatje.png, as the Mac that builds the
 app has no browser to draw it; run again when the sparrow changes:
@@ -23,7 +24,7 @@ SIZE = 1920
 PAGE = """<!doctype html><html><head><style>
 html, body {{ margin: 0; background: transparent; }}
 body {{ width: {size}px; height: {size}px; display: grid; place-items: center; }}
-.bird {{ width: 34%; height: auto; overflow: visible; fill: #0D6B6E; }}
+.bird {{ width: 55%; height: auto; overflow: visible; fill: #0D6B6E; }}
 .bird .bird-wing {{ fill: #0A5659; }}
 .bird .bird-beak {{ fill: #F5A623; }}
 .bird .bird-eye {{ fill: #F1F5F4; }}
