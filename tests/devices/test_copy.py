@@ -353,3 +353,93 @@ def test_nothing_is_read_in_whole_without_a_bound(store, quick_code, tmp_path):
     manifest.db_size = 10  # a database that unpacks to more than it says
     with pytest.raises(copy.CopyError):
         copy.fetch(store, manifest, tmp_path / "binnen", have={})
+
+
+# -- Many files at once (TestFlight, #74 step 6d) ---------------------------------
+
+
+@pytest.fixture
+def receipts(data_dir):
+    paths = []
+    for number in range(20):
+        path = data_dir / "attachments" / "2026" / "11" / f"bon-{number}.jpg"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"\xff\xd8 bonnetje %d " % number + bytes(range(256)) * 20)
+        paths.append(path)
+    return paths
+
+
+class Flaky:
+    """A store whose every first get and put of a file fails once, as Dropbox
+    does with "too many requests" or a broken connection; and counts how many
+    run at the same time."""
+
+    def __init__(self, store):
+        import threading
+
+        self.store, self.failed, self.lock = store, set(), threading.Lock()
+        self.running = self.most = 0
+
+    def _once(self, kind, name):
+        import time
+
+        with self.lock:
+            self.running += 1
+            self.most = max(self.most, self.running)
+            first = name.startswith(copy.FILES_FOLDER) and (kind, name) not in self.failed
+            self.failed.add((kind, name))
+        time.sleep(0.01)
+        with self.lock:
+            self.running -= 1
+        if first:
+            raise cloud_backups.CloudError(cloud_backups.UNREACHABLE, "429")
+
+    def put(self, name, data, *, replace=False):
+        self._once("put", name)
+        self.store.put(name, data, replace=replace)
+
+    def get(self, name, limit):
+        self._once("get", name)
+        return self.store.get(name, limit)
+
+    def names(self, folder):
+        return self.store.names(folder)
+
+    def remove(self, name):
+        self.store.remove(name)
+
+
+@pytest.mark.django_db(transaction=True)
+def test_files_go_and_come_several_at_once_and_a_failed_one_is_tried_again(
+    store, receipts, quick_code, tmp_path, monkeypatch
+):
+    monkeypatch.setattr(copy, "RETRY_WAIT", 0)
+    flaky = Flaky(store)
+    seen = []
+
+    _write(flaky)
+    manifest = copy.newest(store, RECOVERY_CODE)
+    fetched = copy.fetch(
+        flaky, manifest, tmp_path / "binnen", have={}, progress=lambda d, t: seen.append(d)
+    )
+
+    assert flaky.most > 1
+    assert sorted(fetched.files) == sorted(f"attachments/2026/11/{p.name}" for p in receipts)
+    for path in receipts:
+        assert fetched.files[f"attachments/2026/11/{path.name}"].read_bytes() == path.read_bytes()
+    assert seen == sorted(seen) and seen[-1] == len(receipts)
+
+
+@pytest.mark.django_db(transaction=True)
+def test_a_file_that_keeps_failing_stops_the_round(store, receipts, quick_code, monkeypatch):
+    monkeypatch.setattr(copy, "RETRY_WAIT", 0)
+
+    class Broken(Flaky):
+        def put(self, name, data, *, replace=False):
+            if name.startswith(copy.FILES_FOLDER):
+                raise cloud_backups.CloudError(cloud_backups.UNREACHABLE, "weg")
+            self.store.put(name, data, replace=replace)
+
+    with pytest.raises(cloud_backups.CloudError):
+        _write(Broken(store))
+    assert copy.copies(store) == []

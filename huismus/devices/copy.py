@@ -42,8 +42,10 @@ import re
 import sqlite3
 import tarfile
 import tempfile
+import time
 import zlib
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path, PurePosixPath
@@ -94,6 +96,13 @@ MAX_MANIFEST = 64 * 1024 * 1024
 MAX_DATABASE = 4 * 1024 * 1024 * 1024
 MAX_FILE = 512 * 1024 * 1024
 MAX_FILES = 200_000
+# Files go and come several at once: one at a time, each waited for the round
+# trip to Dropbox before the next, and a first copy of a hundred receipts took
+# minutes (TestFlight, #74 step 6d). A file that fails (Dropbox's "too many
+# requests", a dropped connection) is tried again, a few seconds apart.
+WORKERS = 6
+TRIES = 4
+RETRY_WAIT = 1.0
 
 
 class CopyError(Exception):
@@ -292,6 +301,43 @@ class Written:
     db_sha256: str
 
 
+def _each(items: Iterable, work: Callable, progress: Callable[[int, int], None] | None) -> list:
+    """work(item) for each item, WORKERS at once; their results, in any
+    order. progress(done, total) from this thread only. A CloudError is tried
+    again, except what trying again can't change (gone, too big, taken);
+    still failing, it stops the rest and is raised."""
+    items = list(items)
+    total, done, results = len(items), 0, []
+
+    def tried(item):
+        for attempt in range(TRIES):
+            try:
+                return work(item)
+            except (Missing, TooBig, Taken, cloud_backups.NotFound):
+                raise
+            except cloud_backups.CloudError:
+                if attempt == TRIES - 1:
+                    raise
+                time.sleep(RETRY_WAIT * 2**attempt)
+        return None  # not reached
+
+    if progress:
+        progress(done, total)
+    with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+        futures = [pool.submit(tried, item) for item in items]
+        try:
+            for future in as_completed(futures):
+                results.append(future.result())
+                done += 1
+                if progress:
+                    progress(done, total)
+        except BaseException:
+            for future in futures:
+                future.cancel()
+            raise
+    return results
+
+
 def write(
     store,
     *,
@@ -332,14 +378,15 @@ def write(
         name = blob_name(identity, sha)
         if name not in present:
             missing.setdefault(name, path)
-    total, done = len(missing), 0
-    if progress:
-        progress(done, total)
-    for name, path in missing.items():
-        store.put(name, encrypt_for(identity, paths[path].read_bytes()))
-        done += 1
-        if progress:
-            progress(done, total)
+
+    def send(item):
+        name, path = item
+        try:
+            store.put(name, encrypt_for(identity, paths[path].read_bytes()))
+        except Taken:
+            pass  # a try before this one got it there: the name is its content
+
+    _each(missing.items(), send, progress)
 
     store.put(copy_name(seq, "db"), encrypt_for(identity, gzip.compress(db_data)))
     manifest = Manifest(
@@ -433,23 +480,22 @@ def fetch(
     database.write_bytes(data)
 
     wanted = {path: sha for path, sha in manifest.files.items() if have.get(path) != sha}
-    files, done = {}, 0
-    if progress:
-        progress(done, len(wanted))
-    for index, (path, sha) in enumerate(sorted(wanted.items())):
+    for path in wanted:
         check_path(path)
+    (scratch / "bestanden").mkdir(exist_ok=True)
+
+    def receive(item):
+        index, (path, sha) = item
         blob = store.get(blob_name(manifest.identity, sha), MAX_FILE)
         content = decrypt_with(manifest.identity, blob)
         if hashlib.sha256(content).hexdigest() != sha:
             raise CopyError(f"{path}: sha256 klopt niet")
         target = scratch / "bestanden" / str(index)
-        target.parent.mkdir(exist_ok=True)
         target.write_bytes(content)
-        files[path] = target
-        done += 1
-        if progress:
-            progress(done, len(wanted))
-    return Fetched(manifest=manifest, database=database, files=files)
+        return path, target
+
+    received = _each(enumerate(sorted(wanted.items())), receive, progress)
+    return Fetched(manifest=manifest, database=database, files=dict(received))
 
 
 def _gunzip(packed: bytes, size: int, seq: int) -> bytes:
