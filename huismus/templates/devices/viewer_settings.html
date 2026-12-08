@@ -45,10 +45,12 @@
     </form>
 </section>
 
-{% if not ios %}<ul class="card settings-list settings-section">
-    <li><a href="{% url 'business:updates' %}"><svg class="i settings-icon" aria-hidden="true"><use href="#refresh"></use></svg><span class="settings-text"><span class="settings-title">{% translate "Updates" %}</span></span><svg class="i i-sm settings-chevron" aria-hidden="true"><use href="#chevron-right"></use></svg></a></li>
-    {% if desktop %}<li><a href="{% url 'business:password' %}"><svg class="i settings-icon" aria-hidden="true"><use href="#lock"></use></svg><span class="settings-text"><span class="settings-title">{% translate "Wachtwoord" %}</span></span><svg class="i i-sm settings-chevron" aria-hidden="true"><use href="#chevron-right"></use></svg></a></li>{% endif %}
-</ul>{% endif %}
+{% comment %}Weergave (the theme) is this device's own (core_userpreferences stays when a copy comes in, devices.copy.KEPT_TABLES); the link was missing on a viewer (TestFlight, #74 step 6d).{% endcomment %}
+<ul class="card settings-list settings-section">
+    <li><a href="{% url 'business:appearance' %}"><svg class="i settings-icon" aria-hidden="true"><use href="#sun"></use></svg><span class="settings-text"><span class="settings-title">{% translate "Weergave" %}</span></span><svg class="i i-sm settings-chevron" aria-hidden="true"><use href="#chevron-right"></use></svg></a></li>
+    {% if not ios %}<li><a href="{% url 'business:updates' %}"><svg class="i settings-icon" aria-hidden="true"><use href="#refresh"></use></svg><span class="settings-text"><span class="settings-title">{% translate "Updates" %}</span></span><svg class="i i-sm settings-chevron" aria-hidden="true"><use href="#chevron-right"></use></svg></a></li>
+    {% if desktop %}<li><a href="{% url 'business:password' %}"><svg class="i settings-icon" aria-hidden="true"><use href="#lock"></use></svg><span class="settings-text"><span class="settings-title">{% translate "Wachtwoord" %}</span></span><svg class="i i-sm settings-chevron" aria-hidden="true"><use href="#chevron-right"></use></svg></a></li>{% endif %}{% endif %}
+</ul>
 
 <div class="hint-banner settings-section">
     <svg class="i" aria-hidden="true"><use href="#info"></use></svg>
