@@ -111,6 +111,16 @@ def test_k10_without_updates_and_password_with_the_version(ios, viewer):  # noqa
     assert f"Huismus {version} voor iPhone en iPad. Bijwerken gaat via de App Store." in page
 
 
+def test_k10_has_weergave_and_the_theme_is_kept(ios, viewer):  # noqa: F811
+    """Light or dark on this device too (TestFlight, #74 step 6d)."""
+    page = viewer.get(reverse("business:overview")).content.decode()
+    assert reverse("business:appearance") in page
+
+    viewer.post(reverse("business:appearance"), {"language": "nl", "theme": "dark"})
+
+    assert 'data-theme="dark"' in viewer.get(reverse("business:overview")).content.decode()
+
+
 def test_the_app_never_looks_for_an_update(ios):
     assert updates.by_store()
 
