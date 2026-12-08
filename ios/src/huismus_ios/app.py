@@ -39,6 +39,11 @@ NSLocale = ObjCClass("NSLocale")
 NSNotificationCenter = ObjCClass("NSNotificationCenter")
 UIApplication = ObjCClass("UIApplication")
 UIDevice = ObjCClass("UIDevice")
+UIColor = ObjCClass("UIColor")
+
+# --bg of huismus.css, light and dark: behind the clock and the battery,
+# where the page doesn't reach, so no band of another white or black shows.
+BACKGROUND = {"light": (0xF1, 0xF5, 0xF4), "dark": (0x06, 0x14, 0x15)}
 UIActivityViewController = ObjCClass("UIActivityViewController")
 WKUserScript = ObjCClass("WKUserScript")
 
@@ -110,9 +115,24 @@ class Huismus(toga.App):
         # window starts below the status bar by itself.
         self.main_window = toga.Window(title="Huismus")
         self.main_window.content = self.webview
+        self._colour_behind_the_page()
         self._wire_the_webview()
         self.main_window.show()
         self.boot()
+
+    def _colour_behind_the_page(self):
+        """The window's background in Huismus's own --bg, following light
+        and dark as iOS switches."""
+
+        def colour(traits):
+            red, green, blue = BACKGROUND["dark" if traits.userInterfaceStyle == 2 else "light"]
+            return UIColor.colorWithRed(red / 255, green=green / 255, blue=blue / 255, alpha=1.0)
+
+        self._background_provider = Block(colour, objc_id, objc_id)
+        background = UIColor.colorWithDynamicProvider(self._background_provider)
+        window = self.main_window._impl
+        window.native.backgroundColor = background
+        window.container.native.backgroundColor = background
 
     def _wire_the_webview(self):
         native = self.webview._impl.native
