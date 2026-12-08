@@ -225,3 +225,58 @@ def test_a_quote_s_pdf_page_sits_under_quotes_and_marks_quotes_in_the_menu(logge
     # Each kind at its own address only.
     assert logged_in.get(reverse("documents:pdf_page", args=[quote.pk])).status_code == 404
     assert logged_in.get(reverse("quotes:pdf_page", args=[invoice.pk])).status_code == 404
+
+
+# -- In the app for iPhone and iPad (TestFlight, #74 step 6d) ---------------------------
+# In a WebView the framed PDF is a small first page you can't zoom: the app
+# shows it in the viewer of iOS instead (core.ios_downloads, set_preview).
+
+
+@pytest.fixture
+def viewer_of_ios(settings, monkeypatch, tmp_path):
+    from huismus.core import ios_downloads
+
+    settings.IOS = True
+    monkeypatch.setattr(ios_downloads, "folder", lambda: tmp_path / "delen")
+    shown = []
+    monkeypatch.setattr(ios_downloads, "_preview", shown.append)
+    return shown
+
+
+@pytest.mark.parametrize("kind", ["invoice", "quote"])
+def test_in_the_app_the_pdf_opens_in_the_viewer_of_ios_and_the_page_stays(
+    logged_in, viewer_of_ios, kind
+):
+    document = _document(kind)
+    name = "quotes:pdf_page" if kind == "quote" else "documents:pdf_page"
+
+    response = logged_in.get(reverse(name, args=[document.pk]))
+
+    assert response.status_code == 204
+    (path,) = viewer_of_ios
+    assert path.name == f"{document.number}.pdf"
+    assert path.read_bytes().startswith(b"%PDF-")
+
+
+def test_in_the_app_the_original_too(logged_in, viewer_of_ios):
+    document = _with_original(_document())
+
+    logged_in.get(reverse("documents:pdf_page", args=[document.pk]) + "?versie=origineel")
+
+    (path,) = viewer_of_ios
+    assert path.read_bytes() == b"%PDF-1.4 het origineel"
+
+
+def test_without_a_viewer_it_fails_never_a_silent_204(logged_in, settings, monkeypatch):
+    from huismus.core import ios_downloads
+
+    settings.IOS = True
+    monkeypatch.setattr(ios_downloads, "_preview", None)
+    logged_in.raise_request_exception = True
+
+    with pytest.raises(RuntimeError):
+        logged_in.get(reverse("documents:pdf_page", args=[_document().pk]))
+
+
+def test_outside_the_app_the_pdf_page_stays_a_page(logged_in):
+    assert 'class="pdf-frame"' in _page(logged_in, _document())

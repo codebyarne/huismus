@@ -37,11 +37,21 @@ logger = logging.getLogger("huismus.ios")
 
 Share = Callable[[Path, Callable[[], None] | None], None]
 _share: Share | None = None
+# The viewer of iOS for a PDF (QuickLook): full screen, zoom, pages, share.
+# A response with `ios_preview` goes there instead of the share sheet
+# (documents.views.document_pdf_page; TestFlight, #74 step 6d).
+Preview = Callable[[Path], None]
+_preview: Preview | None = None
 
 
 def set_share(share: Share) -> None:
     global _share
     _share = share
+
+
+def set_preview(preview: Preview) -> None:
+    global _preview
+    _preview = preview
 
 
 def folder() -> Path:
@@ -80,6 +90,14 @@ class ShareDownloadMiddleware:
         response = self.get_response(request)
         if not settings.IOS or response.status_code != 200:
             return response
+        if getattr(response, "ios_preview", False):
+            if _preview is None:
+                raise RuntimeError("Geen pdf-viewer in deze app")
+            name = file_name(response.get("Content-Disposition", "")) or "huismus.pdf"
+            target = folder() / secrets.token_hex(8) / name
+            _save(response, target)
+            _preview(target)
+            return HttpResponse(status=204)
         disposition = response.get("Content-Disposition", "")
         if not disposition.lower().startswith("attachment"):
             return response

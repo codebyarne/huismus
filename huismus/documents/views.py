@@ -4,12 +4,13 @@ import json
 import uuid
 from urllib.parse import urlencode
 
+from django.conf import settings as django_settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Case, Q, When
 from django.http import FileResponse, Http404, HttpResponse, HttpResponseNotAllowed
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse
+from django.urls import resolve, reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
@@ -833,6 +834,14 @@ def document_pdf_page(request, pk, kind="invoice"):
     elif version not in (ORIGINAL, REGENERATED):
         version = ORIGINAL if document.primary_original_pdf() else REGENERATED
     url_name = "original_pdf" if version == ORIGINAL else "pdf"
+    if django_settings.IOS:
+        # In the app for iPhone and iPad the framed PDF is a small first page
+        # you can't zoom: the viewer of iOS shows it instead, full screen,
+        # and the page with the document stays (core.ios_downloads).
+        embed = resolve(reverse(f"documents:{url_name}_embed", args=[document.pk]))
+        response = embed.func(request, *embed.args, **embed.kwargs)
+        response.ios_preview = True
+        return response
     return render(
         request,
         "documents/pdf_page.html",
