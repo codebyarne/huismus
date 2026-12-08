@@ -166,3 +166,11 @@ def test_the_start_goes_back_to_a_page_of_huismus_only(client, settings, db, giv
     settings.WINDOW_TOKEN = "token-of-this-start"
     response = client.get("/desktop/start/", {"token": "token-of-this-start", "next": given})
     assert response.status_code == 302 and response["Location"] == expected
+
+
+def test_the_screens_fit_a_phone():
+    """In the app for iPhone and iPad the start screens are a page in a
+    WebView: without a viewport iOS draws them 980 px wide and shrinks
+    everything, the sparrow too (TestFlight, #74 step 6d)."""
+    for page in (screens.starting("nl"), screens.failed("nl", "x"), screens.updating("nl")):
+        assert '<meta name="viewport" content="width=device-width, initial-scale=1">' in page
