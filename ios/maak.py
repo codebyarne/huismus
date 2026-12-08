@@ -86,9 +86,11 @@ CAMERA = "Huismus gebruikt de camera voor een foto van je bonnetje."
 ICON = "icon-maskable-512.png"
 ICON_SIZES = (20, 29, 40, 58, 60, 76, 80, 87, 120, 152, 167, 180, 1024)
 # The picture while iOS starts the app: Briefcase takes it from the same
-# icon name, in these sizes. Without them it shows BeeWare's bee (6d).
+# icon name, in these sizes. Without them it shows BeeWare's bee; with a
+# sparrow there were two loading screens, a still one and the hopping one of
+# "Huismus start…" (TestFlight, #74 step 6d). So a clear picture: only the
+# start colour (SPLASH), then the sparrow hops.
 SPLASH_SIZES = (640, 1280, 1920)
-SPLASH_PICTURE = "startplaatje.png"
 
 
 def requirements(lock: dict) -> list[str]:
@@ -228,10 +230,8 @@ def icons() -> None:
     for size in ICON_SIZES:
         icon = source.convert("RGB").resize((size, size), Image.LANCZOS)
         icon.save(folder / f"huismus-{size}.png")
-    # The sparrow of "Huismus start…", still (ios/startplaatje.py).
-    splash = Image.open(HERE / SPLASH_PICTURE)
     for size in SPLASH_SIZES:
-        splash.resize((size, size), Image.LANCZOS).save(folder / f"huismus-{size}.png")
+        Image.new("RGBA", (size, size), (0, 0, 0, 0)).save(folder / f"huismus-{size}.png")
 
 
 def main() -> None:
