@@ -5,9 +5,11 @@ makes or changes an expense: the expense page (views), Verwerken
 (process_views) and a photo first (photo_views)."""
 
 from django.db import transaction
+from django.utils import timezone
 
 from huismus.bank.models import BankTransaction
 from huismus.core.models import Attachment
+from huismus.reports import filing
 
 from . import einvoice_expense
 from .forms import (
@@ -104,3 +106,17 @@ def save_expense(form, formset, *, receipt_form=None, tray_receipt=None) -> Expe
             # An e-invoice takes its PDFs along (#378).
             einvoice_expense.add_pdfs(saved, tray_receipt)
     return saved
+
+
+def filing_notice(closed, expense, before) -> dict:
+    """What expenses/_filing_notice.html shows: "Toch opslaan" when a save
+    stopped for a recorded return (`closed`), else a quiet notice on an
+    expense in a recorded period. By before[0], the date as saved:
+    validating may have put the new date on the expense by now."""
+    in_filing = closed or (expense and filing.filing_covering(before[0]))
+    return {
+        "filing_warning": bool(closed),
+        "filing_name": (
+            filing.filing_name(in_filing, today=timezone.localdate()) if in_filing else ""
+        ),
+    }

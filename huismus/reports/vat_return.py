@@ -174,12 +174,14 @@ class Row3b:
     tax_cents: int
 
 
-def rows_in_3b(period: Period) -> list[Row3b]:
+def rows_in_3b(period: Period, issued=None) -> list[Row3b]:
     """The VAT rows that box 3b adds up for the period. The VAT return and
     the summary for the ICP return (reports.icp) both read these, so the
-    ICP total is always that of 3b (docs/belastingregels.md, "Opgaaf ICP")."""
+    ICP total is always that of 3b (docs/belastingregels.md, "Opgaaf ICP").
+    `issued`: _issued_in(period) when the caller has it already, so it is
+    read from the database once (Te doen counts every recorded return, #406)."""
     found = []
-    for document in _issued_in(period):
+    for document in _issued_in(period) if issued is None else issued:
         if document.kor_text_snapshot:
             continue
         # 3b: the date that counts is the delivery date, and without one
@@ -199,7 +201,7 @@ def compute_vat_return(period: Period) -> VatReturn:
     sales = Document.objects.filter(kind__in=("invoice", "credit_note"))
     invoiced = Q(issue_date__gte=period.first_day, issue_date__lte=period.last_day)
     issued = _issued_in(period)
-    rows_3b = rows_in_3b(period)
+    rows_3b = rows_in_3b(period, issued)
     for row in rows_3b:
         boxes["3b"].revenue_cents += row.revenue_cents
         boxes["3b"].tax_cents += row.tax_cents

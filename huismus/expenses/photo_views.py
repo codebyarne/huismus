@@ -23,10 +23,11 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from huismus.core.models import Attachment
+from huismus.reports import filing
 
 from . import einvoice, einvoice_expense, reading, stack
 from .adding import RECEIPT_GONE
-from .editing import TrayReceiptGone, all_valid, save_expense
+from .editing import TrayReceiptGone, all_valid, filing_notice, save_expense
 from .forms import ExpenseForm, ExpenseLineFormSet, ReceiptUploadForm
 from .models import Expense
 from .receipts import sha256_of
@@ -102,17 +103,27 @@ def photo_expense(request, pk):
 
     # A new expense's amount 0 lasts only until save_lines() sets it.
     instance = Expense(amount_cents=0)
+    closed = None
     if request.method == "POST":
         form = ExpenseForm(request.POST, instance=instance)
         formset = ExpenseLineFormSet(request.POST, instance=instance, prefix="lines")
+        # A date in a recorded VAT return needs "Toch opslaan", as in
+        # Verwerken (issue #406; product-owner agent 2026-11-29).
         if all_valid(form, formset):
-            try:
-                save_expense(form, formset, tray_receipt=receipt)
-            except TrayReceiptGone:
-                messages.error(request, str(RECEIPT_GONE))
+            # The recorded return this save must stop for, or None: save.
+            closed = filing.needs_confirmation(
+                filing.NOTHING,
+                (form.cleaned_data["date"], formset.counted()),
+                confirmed="toch_opslaan" in request.POST,
+            )
+            if closed is None:
+                try:
+                    save_expense(form, formset, tray_receipt=receipt)
+                except TrayReceiptGone:
+                    messages.error(request, str(RECEIPT_GONE))
+                    return redirect("expenses:list")
+                messages.success(request, _("Uitgave opgeslagen."))
                 return redirect("expenses:list")
-            messages.success(request, _("Uitgave opgeslagen."))
-            return redirect("expenses:list")
     else:
         form = ExpenseForm(instance=instance, initial={"date": timezone.localdate()})
         formset = ExpenseLineFormSet(instance=instance, prefix="lines")
@@ -124,6 +135,7 @@ def photo_expense(request, pk):
             "form": form,
             "formset": formset,
             "line_form": formset.forms[0],
+            **filing_notice(closed, None, filing.NOTHING),
             # More lines or a description: the whole form, in Verwerken.
             "full_form_url": stack.Item(stack.RECEIPT, receipt.pk).url(),
             "upload_url": reverse("expenses:photo_upload"),
