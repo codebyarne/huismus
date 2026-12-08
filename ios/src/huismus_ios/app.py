@@ -36,7 +36,6 @@ logger = logging.getLogger("huismus.ios")
 
 NSURL = ObjCClass("NSURL")
 NSLocale = ObjCClass("NSLocale")
-NSNotificationCenter = ObjCClass("NSNotificationCenter")
 UIApplication = ObjCClass("UIApplication")
 UIDevice = ObjCClass("UIDevice")
 UIColor = ObjCClass("UIColor")
@@ -146,17 +145,12 @@ class Huismus(toga.App):
         # (viewport-fit=cover, .ios-app in huismus.css). Left to iOS, the
         # tab bar at the bottom moved while scrolling (TestFlight).
         native.scrollView.contentInsetAdjustmentBehavior = 2  # never
-        # Back from the background: a block, not an observer with a selector.
-        # The observer crashed the app on a real iPhone at its first start
-        # ("unrecognized selector", TestFlight build 38). Both the block and
-        # the token iOS returns are kept, or the block would be gone.
-        self._foreground_block = Block(lambda notification: self.back_in_front(), None, objc_id)
-        self._foreground = NSNotificationCenter.defaultCenter.addObserverForName(
-            "UIApplicationWillEnterForegroundNotification",
-            object=None,
-            queue=None,
-            usingBlock=self._foreground_block,
-        )
+        # Back from the background: Toga's own on_show (its scene delegate
+        # calls it when iOS brings the app to the front). No observer of our
+        # own at the notification centre: a selector crashed the app at its
+        # first start (TestFlight build 38), and a Python block now and then
+        # after coming back (the simulator, ios.yml).
+        self.main_window.on_show = lambda window, **kwargs: self.back_in_front()
 
     # -- Starting ----------------------------------------------------------------
 
