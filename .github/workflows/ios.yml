@@ -274,7 +274,9 @@ jobs:
             for look in light dark; do
               xcrun simctl ui "$udid" appearance "$look"
               xcrun simctl launch "$udid" nl.mijnhuismus.huismus-ios > /dev/null
-              sleep 30
+              # The first start of a linked app migrates and looks for a
+              # newer copy: give it time, or the picture is still blank.
+              sleep 60
               xcrun simctl io "$udid" screenshot "schermen/overzicht-$kind-$look.png"
               xcrun simctl terminate "$udid" nl.mijnhuismus.huismus-ios || true
             done
