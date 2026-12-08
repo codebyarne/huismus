@@ -238,7 +238,12 @@ jobs:
           uv run --no-sync python ios/pdf_vergelijk.py ios/tests/fixtures/pdf/thuis ios/telefoon-pdf ios/schermen/pdf | tee ios/pdf.txt
           { echo "## De pdf's van de telefoon naast die van Docker"; echo '```'; cat ios/pdf.txt; grep "PDF " ios/tests-iPhone.log | sed 's/.*PDF /PDF /'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: The first start, as a screenshot
+      - name: A linked app, for the screenshots
+        env:
+          SECRET_KEY: alleen-voor-de-schermen
+        run: uv run --no-sync python ios/gekoppeld.py ios/tests/fixtures "$RUNNER_TEMP/gekoppeld"
+
+      - name: The first start and the overview, as screenshots
         working-directory: ios
         run: |
           briefcase build iOS --no-input > /dev/null
@@ -259,6 +264,21 @@ jobs:
             sleep 10
             kill -0 "$pid" 2>/dev/null \
               || { echo "::error::de app op $kind crashte na terugkomen uit de achtergrond"; exit 1; }
+            # Linked, as a user sees it daily: the overview with the clock
+            # above and the tab bar below, light and dark (ios/gekoppeld.py).
+            xcrun simctl terminate "$udid" nl.mijnhuismus.huismus-ios || true
+            container=$(xcrun simctl get_app_container "$udid" nl.mijnhuismus.huismus-ios data)
+            mkdir -p "$container/Library/Application Support"
+            rm -rf "$container/Library/Application Support/Huismus"
+            cp -R "$RUNNER_TEMP/gekoppeld" "$container/Library/Application Support/Huismus"
+            for look in light dark; do
+              xcrun simctl ui "$udid" appearance "$look"
+              xcrun simctl launch "$udid" nl.mijnhuismus.huismus-ios > /dev/null
+              sleep 30
+              xcrun simctl io "$udid" screenshot "schermen/overzicht-$kind-$look.png"
+              xcrun simctl terminate "$udid" nl.mijnhuismus.huismus-ios || true
+            done
+            xcrun simctl ui "$udid" appearance light
             xcrun simctl shutdown "$udid"
           done
           {
