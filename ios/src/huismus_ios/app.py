@@ -124,9 +124,16 @@ class Huismus(toga.App):
         """The window's background in Huismus's own --bg, following light
         and dark as iOS switches."""
 
+        # Both colours made once and kept: iOS asks for one again and again
+        # (switching apps, light and dark), and a colour made in the
+        # provider was gone before iOS used it, which crashed the app.
+        self._backgrounds = {
+            look: UIColor.colorWithRed(red / 255, green=green / 255, blue=blue / 255, alpha=1.0)
+            for look, (red, green, blue) in BACKGROUND.items()
+        }
+
         def colour(traits):
-            red, green, blue = BACKGROUND["dark" if traits.userInterfaceStyle == 2 else "light"]
-            return UIColor.colorWithRed(red / 255, green=green / 255, blue=blue / 255, alpha=1.0)
+            return self._backgrounds["dark" if traits.userInterfaceStyle == 2 else "light"]
 
         self._background_provider = Block(colour, objc_id, objc_id)
         background = UIColor.colorWithDynamicProvider(self._background_provider)
