@@ -1404,7 +1404,7 @@ def test_an_overdue_invoice_gets_a_reminder_from_its_page(app, contact, settings
     expect(app.locator(".timeline")).to_contain_text(
         "Herinnering gestuurd naar bakker@example.invalid"
     )
-    expect(app.get_by_text("Laatste herinnering:")).to_be_visible()
+    expect(app.get_by_text("1 herinnering gestuurd op")).to_be_visible()
     [message] = mail.outbox
     assert message.attachments[0][0] == f"{invoice.number}.pdf"
 
