@@ -165,6 +165,9 @@ class Huismus(toga.App):
         # (viewport-fit=cover, .ios-app in huismus.css). Left to iOS, the
         # tab bar at the bottom moved while scrolling (TestFlight).
         native.scrollView.contentInsetAdjustmentBehavior = 2  # never
+        # Back by swiping from the left edge, as in every iPhone app, with
+        # the page sliding along (TestFlight, #74 step 6d).
+        native.allowsBackForwardNavigationGestures = True
         # Back from the background: Toga's own on_show (its scene delegate
         # calls it when iOS brings the app to the front). No observer of our
         # own at the notification centre: a selector crashed the app at its
