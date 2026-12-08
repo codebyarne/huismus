@@ -288,6 +288,21 @@ jobs:
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
+      - name: The screenshots in the log, smaller
+        # For a session that reads the log but can't download artifacts:
+        # each picture as base64 between two marker lines (ios/README.md).
+        if: always()
+        working-directory: ios
+        run: |
+          shopt -s nullglob
+          for picture in schermen/*.png; do
+            small="$RUNNER_TEMP/klein-$(basename "$picture")"
+            sips -Z 900 "$picture" --out "$small" > /dev/null
+            echo "=== SCHERM $(basename "$picture") ==="
+            base64 -i "$small" -b 76
+            echo "=== EINDE ==="
+          done
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
