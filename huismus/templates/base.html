@@ -1,9 +1,10 @@
 {% load i18n static money %}<!DOCTYPE html>
 {% get_current_language as LANGUAGE_CODE %}
-<html lang="{{ LANGUAGE_CODE }}"{% if theme %} data-theme="{{ theme }}"{% endif %}>
+<html lang="{{ LANGUAGE_CODE }}"{% if theme %} data-theme="{{ theme }}"{% endif %}{% if ios %} class="ios-app"{% endif %}>
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {# In the app for iPhone and iPad the page runs to the edges, under the clock and the home bar; huismus.css keeps clear of them (.ios-app). #}
+    <meta name="viewport" content="width=device-width, initial-scale=1{% if ios %}, viewport-fit=cover{% endif %}">
     <title>{% block title %}Huismus{% endblock %}</title>
     {% block extra_head %}{% endblock %}
     <link rel="icon" href="{% static 'core/favicon.svg' %}" type="image/svg+xml">

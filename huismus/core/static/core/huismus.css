@@ -238,6 +238,11 @@ a:hover { color: var(--primary-hover); }
 
 /* Mobiel: topbalk + onderbalk */
 .mtop, .tabbar { display: none; }
+/* The app for iPhone and iPad: every page keeps clear of the clock, the
+   battery and, sideways, the camera (viewport-fit=cover, base.html). */
+.ios-app body {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
 @media (max-width: 760px) {
   .app { grid-template-columns: 1fr; }
   .sidebar { display: none; }
@@ -251,6 +256,9 @@ a:hover { color: var(--primary-hover); }
     backdrop-filter: blur(10px);
   }
   .mtop .brand { padding: 0; font-size: var(--fs-lg); }
+  /* The app for iPhone and iPad: the page runs under the clock and the
+     battery (viewport-fit=cover), so the head starts below them. */
+  .ios-app .mtop { height: calc(56px + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); }
   .mtop .spacer { flex: 1; }
   .tabbar {
     display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;

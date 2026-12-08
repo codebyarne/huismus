@@ -130,6 +130,10 @@ class Huismus(toga.App):
         controller.addUserScript(script)
         self._links = HuismusLinks.alloc().init()
         native.UIDelegate = self._links
+        # The page keeps clear of the clock and the home bar itself
+        # (viewport-fit=cover, .ios-app in huismus.css). Left to iOS, the
+        # tab bar at the bottom moved while scrolling (TestFlight).
+        native.scrollView.contentInsetAdjustmentBehavior = 2  # never
         # Back from the background: a block, not an observer with a selector.
         # The observer crashed the app on a real iPhone at its first start
         # ("unrecognized selector", TestFlight build 38). Both the block and
