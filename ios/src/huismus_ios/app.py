@@ -104,22 +104,15 @@ class Huismus(toga.App):
         self.server = Server()
         self.url = None
         self.webview = toga.WebView(on_webview_load=None)
-        self.main_window = toga.MainWindow(title="Huismus")
+        # A plain window, not a MainWindow: that one has a title bar that
+        # only says "Huismus" (every page has its own head), and hiding it
+        # put the page under the clock (TestFlight, #74 step 6d). A plain
+        # window starts below the status bar by itself.
+        self.main_window = toga.Window(title="Huismus")
         self.main_window.content = self.webview
         self._wire_the_webview()
         self.main_window.show()
-        self._hide_the_title_bar()
         self.boot()
-
-    def _hide_the_title_bar(self):
-        """Toga puts the window in a navigation controller with a bar that
-        only says "Huismus"; every page of Huismus has its own head
-        (TestFlight, #74 step 6d)."""
-        controller = self.main_window._impl.native.rootViewController
-        try:
-            controller.setNavigationBarHidden(True, animated=False)
-        except AttributeError:
-            logging.getLogger("huismus.ios").warning("geen titelbalk om te verbergen")
 
     def _wire_the_webview(self):
         native = self.webview._impl.native
