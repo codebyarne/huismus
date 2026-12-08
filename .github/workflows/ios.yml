@@ -233,7 +233,10 @@ jobs:
       - name: The PDFs of the phone beside those of Docker
         # From the repository: in ios/ uv would take Briefcase's pyproject.toml.
         run: |
-          brew install poppler
+          # Homebrew on GitHub's Macs sometimes says "could not be checked
+          # inside the macOS sandbox" once; the second try installs it.
+          export HOMEBREW_NO_AUTO_UPDATE=1
+          brew install poppler || { sleep 20; brew install poppler; }
           set -o pipefail
           uv run --no-sync python ios/pdf_vergelijk.py ios/tests/fixtures/pdf/thuis ios/telefoon-pdf ios/schermen/pdf | tee ios/pdf.txt
           { echo "## De pdf's van de telefoon naast die van Docker"; echo '```'; cat ios/pdf.txt; grep "PDF " ios/tests-iPhone.log | sed 's/.*PDF /PDF /'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
