@@ -7,6 +7,7 @@ Linking only starts on an empty installation (K00): an administration is
 never replaced without asking (product-owner agent 2026-12-01). Until the
 first copy is in, the viewer shows only K04 (devices.middleware)."""
 
+import os
 import socket
 from types import SimpleNamespace
 
@@ -40,7 +41,12 @@ def _may_link() -> bool:
 def default_name() -> str:
     """This device's name for the main device's list: the computer's name
     in the desktop app; in Docker "Huismus in Docker" (a container's own
-    name is a number). The main device can change it (H15)."""
+    name is a number). The main device can change it (H15). In the app for
+    iPhone and iPad: "iPhone" or "iPad", which the app says
+    (HUISMUS_DEVICE_KIND); its host name is "localhost" (TestFlight, #74
+    step 6d)."""
+    if settings.IOS:
+        return os.environ.get("HUISMUS_DEVICE_KIND", "").strip()[:100] or "iPhone"
     if settings.DESKTOP:
         name = socket.gethostname().removesuffix(".local").strip()
         if name:
@@ -165,7 +171,15 @@ def _become_viewer(request, chosen, recovery: str, linked) -> None:
 
 def _fetch_in_background() -> None:
     if not sync.busy():
-        sync.run_in_background(sync.viewer_round)
+        sync.run_in_background(_first_fetch)
+
+
+def _first_fetch() -> None:
+    """The first copy, with the screen on in the app (core.ios_awake)."""
+    from huismus.core import ios_awake
+
+    with ios_awake.awake():
+        sync.viewer_round()
 
 
 @login_required

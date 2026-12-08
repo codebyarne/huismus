@@ -38,6 +38,7 @@ NSURL = ObjCClass("NSURL")
 NSLocale = ObjCClass("NSLocale")
 NSNotificationCenter = ObjCClass("NSNotificationCenter")
 UIApplication = ObjCClass("UIApplication")
+UIDevice = ObjCClass("UIDevice")
 UIActivityViewController = ObjCClass("UIActivityViewController")
 WKUserScript = ObjCClass("WKUserScript")
 
@@ -88,11 +89,15 @@ class Huismus(toga.App):
         self.data.mkdir(parents=True, exist_ok=True)
         start.exclude_from_backup(self.data)
         _log_to_file()
+        # "iPhone" or "iPad": the name the main device lists (devices.viewer_views).
+        os.environ["HUISMUS_DEVICE_KIND"] = str(UIDevice.currentDevice.model)
         start.configure(self.data)
-        from huismus.core import ios_downloads
+        from huismus.core import ios_awake, ios_downloads
 
         ios_downloads.clean()
         ios_downloads.set_share(self.share)
+        self._background_task = None
+        ios_awake.set_keep_awake(self.keep_awake)
 
         from desktop.server import Server
 
@@ -157,6 +162,30 @@ class Huismus(toga.App):
         page = current[len(self.url) :] if current.startswith(self.url) else ""
         if not start.server_answers(self.url):
             self.boot(page)
+
+    # -- Keeping going while the first copy comes in (core.ios_awake) --------------
+
+    def keep_awake(self, on: bool):
+        """From any thread: the screen on and a little time in the
+        background (iOS gives about half a minute), or no longer."""
+        self.loop.call_soon_threadsafe(self._keep_awake, on)
+
+    def _keep_awake(self, on: bool):
+        application = UIApplication.sharedApplication
+        application.idleTimerDisabled = on
+        if on and self._background_task is None:
+            # iOS calls this when the time is up; the copy goes on at the next start.
+            self._time_up = Block(self._end_background_task, None)
+            self._background_task = application.beginBackgroundTaskWithName(
+                "Kopie ophalen", expirationHandler=self._time_up
+            )
+        elif not on:
+            self._end_background_task()
+
+    def _end_background_task(self):
+        if self._background_task is not None:
+            UIApplication.sharedApplication.endBackgroundTask(self._background_task)
+            self._background_task = None
 
     # -- The share sheet -----------------------------------------------------------
 
