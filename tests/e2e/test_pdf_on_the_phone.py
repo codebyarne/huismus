@@ -75,6 +75,13 @@ def test_issue_open_and_mail_on_the_phone(app, settings, tmp_path, monkeypatch, 
         )
     )
     settings.IOS = True
+    # In the app the PDF goes to the viewer of iOS (core.ios_downloads); here
+    # a stand-in keeps what it was given, and the page stays.
+    from huismus.core import ios_downloads
+
+    monkeypatch.setattr(ios_downloads, "folder", lambda: tmp_path / "delen")
+    shown = []
+    monkeypatch.setattr(ios_downloads, "_preview", shown.append)
     settings.HUISMUS_OWN_AGE = True
     settings.HUISMUS_MAKES_PDF = True
     settings.HUISMUS_MAKES_FILES = False
@@ -105,9 +112,9 @@ def test_issue_open_and_mail_on_the_phone(app, settings, tmp_path, monkeypatch, 
         shot("uitgegeven")
 
         page.get_by_role("link", name="PDF").first.click()
-        expect(page.locator("iframe")).to_be_visible()
-        shot("pdf")
-        page.go_back()
+        expect(page.get_by_role("heading", name=f"Factuur B-{year}-")).to_be_visible()
+        expect(page.locator(".htmx-request")).to_have_count(0)
+        assert shown[-1].read_bytes().startswith(b"%PDF")
 
         page.get_by_role("link", name="Mailen").click()
         expect(page.locator("body")).not_to_contain_text("maakt de pdf en verstuurt deze mail")
@@ -131,7 +138,9 @@ def test_issue_open_and_mail_on_the_phone(app, settings, tmp_path, monkeypatch, 
         # An invoice of home without a PDF in the copy: made here, from its snapshot.
         page.goto(page.base + f"/facturen/{home.pk}/")
         page.get_by_role("link", name="PDF").first.click()
-        expect(page.locator("iframe")).to_be_visible()
+        expect(page.locator(".htmx-request")).to_have_count(0)
+        assert shown[-1].name == f"{home.number}.pdf"
+        assert shown[-1].read_bytes().startswith(b"%PDF")
         shot("factuur-van-thuis")
     finally:
         identity.become_unlinked()
