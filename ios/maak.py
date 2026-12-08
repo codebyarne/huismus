@@ -80,6 +80,8 @@ IOS = {
 # Pango for the simulator (CI) or a device (6d): HUISMUS_IOS_SDK=iphoneos.
 SDK = os.environ.get("HUISMUS_IOS_SDK", "iphonesimulator")
 # The sizes Briefcase wants for the icon of an iOS app.
+# What iOS shows when the app first asks for the camera (docs/schrijfwijzer.md).
+CAMERA = "Huismus gebruikt de camera voor een foto van je bonnetje."
 # Full bleed (maskable): iOS rounds the corners itself.
 ICON = "icon-maskable-512.png"
 ICON_SIZES = (20, 29, 40, 58, 60, 76, 80, 87, 120, 152, 167, 180, 1024)
@@ -139,6 +141,9 @@ sources = [
     "src/pyphen",
 ]
 test_sources = ["tests"]
+# Without it iOS stops the app the moment the camera opens (a photo of a
+# receipt, TestFlight #74 step 6d). The photo picker needs no permission.
+permission.camera = "{CAMERA}"
 requires = [
 {listed},
 ]

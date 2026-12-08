@@ -142,3 +142,18 @@ def test_the_app_brings_root_certificates():
         sys.path.remove(str(ROOT / "ios"))
     lock = tomllib.loads((ROOT / "uv.lock").read_text())
     assert any(r.startswith("certifi==") for r in maak.requirements(lock))
+
+
+def test_the_app_says_why_it_uses_the_camera():
+    """Without NSCameraUsageDescription iOS stops the app when the camera
+    opens for a photo of a receipt (TestFlight, #74 step 6d)."""
+    import tomllib
+
+    sys.path.insert(0, str(ROOT / "ios"))
+    try:
+        import maak
+    finally:
+        sys.path.remove(str(ROOT / "ios"))
+    config = tomllib.loads(maak.pyproject("1.0", ["pillow==13.0.0"]))
+    app = config["tool"]["briefcase"]["app"]["huismus_ios"]
+    assert app["permission"]["camera"] == maak.CAMERA
