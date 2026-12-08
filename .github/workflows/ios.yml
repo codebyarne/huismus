@@ -95,6 +95,11 @@ jobs:
     needs: pdf-thuis
     runs-on: macos-26
     timeout-minutes: 75
+    env:
+      # BeeWare's iOS packages (pypi.anaconda.org) sometimes answer slowly:
+      # pip's 15 s and five tries failed the build three times on 2026-12-08.
+      PIP_DEFAULT_TIMEOUT: "60"
+      PIP_RETRIES: "10"
     steps:
       - uses: actions/checkout@v4
 
@@ -340,6 +345,8 @@ jobs:
     timeout-minutes: 75
     env:
       HUISMUS_IOS_SDK: iphoneos
+      PIP_DEFAULT_TIMEOUT: "60"
+      PIP_RETRIES: "10"
     steps:
       - uses: actions/checkout@v4
 
