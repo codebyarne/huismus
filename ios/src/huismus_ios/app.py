@@ -27,7 +27,7 @@ from pathlib import Path
 
 import toga
 from rubicon.objc import Block, NSObject, ObjCClass, objc_method
-from rubicon.objc.runtime import objc_id
+from rubicon.objc.runtime import load_library, objc_id
 
 from desktop import paths, screens
 from huismus_ios import start
@@ -39,6 +39,8 @@ NSLocale = ObjCClass("NSLocale")
 UIApplication = ObjCClass("UIApplication")
 UIDevice = ObjCClass("UIDevice")
 UIColor = ObjCClass("UIColor")
+# UIUserInterfaceIdiomPad.
+IPAD = 1
 
 # --bg of huismus.css, light and dark: behind the clock and the battery,
 # where the page doesn't reach, so no band of another white or black shows.
@@ -73,6 +75,23 @@ class HuismusMessages(NSObject):
             app.share(paths.log_file(), None)
 
 
+load_library("QuickLook")
+QLPreviewController = ObjCClass("QLPreviewController")
+
+
+class HuismusPreview(NSObject):
+    """QLPreviewControllerDataSource: the one PDF the app shows
+    (Huismus.preview)."""
+
+    @objc_method
+    def numberOfPreviewItemsInPreviewController_(self, controller) -> int:
+        return 1
+
+    @objc_method
+    def previewController_previewItemAtIndex_(self, controller, index: int) -> objc_id:
+        return toga.App.app._preview_url
+
+
 class HuismusLinks(NSObject):
     """WKUIDelegate: a link to a new window (target="_blank") opens in Safari."""
 
@@ -100,6 +119,7 @@ class Huismus(toga.App):
 
         ios_downloads.clean()
         ios_downloads.set_share(self.share)
+        ios_downloads.set_preview(self.preview)
         self._background_task = None
         ios_awake.set_keep_awake(self.keep_awake)
 
@@ -208,6 +228,24 @@ class Huismus(toga.App):
             UIApplication.sharedApplication.endBackgroundTask(self._background_task)
             self._background_task = None
 
+    # -- The viewer of iOS for a PDF (core.ios_downloads) -----------------------------
+
+    def preview(self, path: Path):
+        """From any thread: the PDF full screen, to zoom, page and share
+        (QuickLook). In a WebView a framed PDF was a small first page."""
+        self.loop.call_soon_threadsafe(self._show_preview, path)
+
+    def _show_preview(self, path: Path):
+        # Kept on the app while the viewer is open: it asks for the file
+        # again (paging, sharing), and a source gone by then crashes it.
+        self._preview_url = NSURL.fileURLWithPath(str(path))
+        self._preview_source = HuismusPreview.alloc().init()
+        viewer = QLPreviewController.alloc().init()
+        viewer.dataSource = self._preview_source
+        self._preview_viewer = viewer
+        root = self.main_window._impl.native.rootViewController
+        root.presentViewController(viewer, animated=True, completion=None)
+
     # -- The share sheet -----------------------------------------------------------
 
     def share(self, path: Path, saved):
@@ -224,8 +262,10 @@ class Huismus(toga.App):
         )
         root = self.main_window._impl.native.rootViewController
         popover = sheet.popoverPresentationController
-        if popover is not None:
-            # On an iPad the sheet points at something: the middle of the window.
+        # Only on an iPad does the sheet point at something (the middle of
+        # the window). On an iPhone that made it a small floating panel
+        # (iOS 26, TestFlight): there it rises from the bottom, as usual.
+        if popover is not None and UIDevice.currentDevice.userInterfaceIdiom == IPAD:
             popover.sourceView = root.view
             frame = root.view.bounds
             popover.sourceRect = ((frame.size.width / 2, frame.size.height / 2), (1, 1))
