@@ -178,7 +178,13 @@ def dropbox(request):
         request,
         "business/cloud_dropbox.html",
         {
-            "authorize_url": cloud_backups.Dropbox.authorize_url(request.session[VERIFIER]),
+            # Linking a viewer (K01): the account must be the main
+            # device's, so Dropbox asks which, even when Safari is still
+            # signed in with another (TestFlight, #74 step 6d).
+            "authorize_url": cloud_backups.Dropbox.authorize_url(
+                request.session[VERIFIER],
+                choose_account=request.session.get("after_cloud_link") == "devices:pair_code",
+            ),
             "error": error,
             "typed": request.POST.get("code", "") if error else "",
         },

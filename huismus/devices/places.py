@@ -70,7 +70,9 @@ def copy_line(at) -> str:
     return _("Kopie bijgewerkt %(moment)s") % {"moment": moment(at)}
 
 
-def choose_place(request, *, next_step: str, template: str, no_folder: bool = False):
+def choose_place(
+    request, *, next_step: str, template: str, no_folder: bool = False, link_again: bool = False
+):
     """The choice of H03 and K01: Dropbox or WebDAV through the link of
     Back-ups (linked there first when it isn't yet), or a folder. Not in
     the app, and not on a computer that links a phone that began (no_folder,
@@ -83,7 +85,9 @@ def choose_place(request, *, next_step: str, template: str, no_folder: bool = Fa
     if request.method == "POST":
         if chosen in (DROPBOX, WEBDAV):
             request.session[PLACE] = {"place": chosen, "folder": ""}
-            if cloud.service != chosen:
+            # link_again (a viewer linking, K01): never the cloud linked
+            # before, which may be another account than the main device's.
+            if cloud.service != chosen or link_again:
                 request.session[AFTER_LINK] = next_step
                 if chosen == DROPBOX:
                     return redirect("business:backups_dropbox")
