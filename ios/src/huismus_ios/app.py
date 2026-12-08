@@ -121,25 +121,17 @@ class Huismus(toga.App):
         self.boot()
 
     def _colour_behind_the_page(self):
-        """The window's background in Huismus's own --bg, following light
-        and dark as iOS switches."""
-
-        # Both colours made once and kept: iOS asks for one again and again
-        # (switching apps, light and dark), and a colour made in the
-        # provider was gone before iOS used it, which crashed the app.
-        self._backgrounds = {
-            look: UIColor.colorWithRed(red / 255, green=green / 255, blue=blue / 255, alpha=1.0)
-            for look, (red, green, blue) in BACKGROUND.items()
-        }
-
-        def colour(traits):
-            return self._backgrounds["dark" if traits.userInterfaceStyle == 2 else "light"]
-
-        self._background_provider = Block(colour, objc_id, objc_id)
-        background = UIColor.colorWithDynamicProvider(self._background_provider)
-        window = self.main_window._impl
-        window.native.backgroundColor = background
-        window.container.native.backgroundColor = background
+        """The window's background in Huismus's own --bg, light or dark as
+        iOS is at the start. A colour that follows iOS while the app runs
+        (colorWithDynamicProvider, a Python block) crashed the app when it
+        came back from the background (the simulator, ios.yml); a fixed one
+        only looks a shade off after switching until the next start."""
+        native = self.main_window._impl.native
+        look = "dark" if native.traitCollection.userInterfaceStyle == 2 else "light"
+        red, green, blue = BACKGROUND[look]
+        background = UIColor.colorWithRed(red / 255, green=green / 255, blue=blue / 255, alpha=1.0)
+        native.backgroundColor = background
+        self.main_window._impl.container.native.backgroundColor = background
 
     def _wire_the_webview(self):
         native = self.webview._impl.native
