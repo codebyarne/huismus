@@ -11722,3 +11722,9 @@ msgstr ""
 
 msgid "Je administratie staat op je eigen computer of je eigen server. Mailen, een back-up naar je eigen cloud en een AI-assistent staan uit tot jij ze aanzet. De maker krijgt je administratie niet te zien: er is geen account en geen server van Huismus."
 msgstr ""
+
+msgid "of kies een bestand · JPG, PNG of PDF"
+msgstr ""
+
+msgid "of kies een bestand · JPG, PNG, HEIC of PDF"
+msgstr ""
