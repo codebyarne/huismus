@@ -137,7 +137,10 @@ class Huismus(toga.App):
         self._colour_behind_the_page()
         self._wire_the_webview()
         self.main_window.show()
-        self.boot()
+        # The page to open first: only the simulator of ios.yml sets it, for
+        # the screenshots of the iPad (issue #74, step 6d). A user can't set
+        # it, and start_url only goes to a page of Huismus.
+        self.boot(os.environ.get("HUISMUS_EERSTE_PAGINA", ""))
 
     def _colour_behind_the_page(self):
         """The window's background in Huismus's own --bg, light or dark as
