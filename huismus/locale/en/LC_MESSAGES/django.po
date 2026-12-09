@@ -14176,3 +14176,9 @@ msgstr "Where is my data and who can see it?"
 
 msgid "Je administratie staat op je eigen computer of je eigen server. Mailen, een back-up naar je eigen cloud en een AI-assistent staan uit tot jij ze aanzet. De maker krijgt je administratie niet te zien: er is geen account en geen server van Huismus."
 msgstr "Your records are on your own computer or your own server. Mailing, a backup to your own cloud and an AI assistant are off until you switch them on. The maker never sees your records: there is no account and no Huismus server."
+
+msgid "of kies een bestand · JPG, PNG of PDF"
+msgstr "or choose a file · JPG, PNG or PDF"
+
+msgid "of kies een bestand · JPG, PNG, HEIC of PDF"
+msgstr "or choose a file · JPG, PNG, HEIC or PDF"
