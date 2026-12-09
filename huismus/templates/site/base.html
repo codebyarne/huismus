@@ -75,6 +75,7 @@
                 <a href="{{ features_url }}">{% translate "Functies" %}</a>
                 <a href="{{ examples_url }}"{% if nav == "examples" %} aria-current="page"{% endif %}>{% translate "Voorbeelden" %}</a>
                 <a href="{{ install_url }}">{% translate "Installeren" %}</a>
+                {% if app_store_url %}<a href="{{ app_store_url }}">{% translate "App voor iPhone en iPad" %}</a>{% endif %}
                 <a href="{{ repository }}/releases">{% translate "Alle versies" %}</a>
             </div>
             <div class="foot-group">

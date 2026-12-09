@@ -1,6 +1,12 @@
-{% load i18n %}{% comment %}The two download buttons: always the newest release (site.download_url). on_petrol: on the deep petrol band, where the buttons are white. try_hint: the line about looking around first. Which systems it runs on is said on the install page and on the page a button leads to, not under every pair of buttons (the owner, 2026-11-19). On a narrow screen, most likely a phone, you can't install Huismus: there the first step is the film of one minute on a page that has it, or the list of what Huismus does, and the download buttons are second.{% endcomment %}
+{% load i18n %}{% comment %}The two download buttons: always the newest release (site.download_url). on_petrol: on the deep petrol band, where the buttons are white. try_hint: the line about looking around first. Which systems it runs on is said on the install page and on the page a button leads to, not under every pair of buttons (the owner, 2026-11-19). On a narrow screen, most likely a phone, you can't install Huismus: there the first step is the film of one minute on a page that has it, or the list of what Huismus does, and the download buttons are second.
+
+With app_store_url (pages.APP_STORE_URL, once Apple approved the app; design docs/design/ronde-74-appstore/): on an iPhone or iPad Apple's badge comes first (.downloads-ios, shown by site.css only where Safari of iOS is), elsewhere a line under the buttons (.downloads-app), and on Installeren the badge as a third route.{% endcomment %}
+{% if app_store_url %}<div class="downloads-ios">
+    {% include "site/_app_store_badge.html" %}
+    <p class="downloads-note">{% translate "Voor iPhone en iPad. Begin hier, je computer koppel je later." %}</p>
+</div>{% endif %}
 {% if nav != "install" %}<div class="downloads-phone">
-    <p class="downloads-note">{% translate "Huismus installeer je op je Mac of pc." %}</p>
+    <p class="downloads-note{% if app_store_url %} not-on-ios{% endif %}">{% translate "Huismus installeer je op je Mac of pc." %}</p>
     {% if nav == "home" and film %}<a class="btn btn-lg {% if on_petrol %}btn-on-petrol{% else %}btn-primary{% endif %}" href="#film-kop"><svg class="i" width="18" height="18" aria-hidden="true"><use href="#play"></use></svg>{% translate "Bekijk Huismus in één minuut" %}</a>
     {% elif nav != "features" %}<a class="btn btn-lg {% if on_petrol %}btn-on-petrol{% else %}btn-primary{% endif %}" href="{{ features_url }}">{% translate "Bekijk wat Huismus kan" %}</a>{% endif %}
 </div>{% endif %}
@@ -8,5 +14,7 @@
     <a class="btn btn-lg {% if on_petrol %}btn-on-petrol{% else %}btn-primary{% endif %}" href="{{ mac_url }}"><svg class="i os" width="18" height="18" aria-hidden="true"><use href="#os-apple"></use></svg>{% translate "Download voor Mac" %}</a>
     <a class="btn btn-lg {% if on_petrol %}btn-on-petrol-quiet{% else %}btn-secondary{% endif %}" href="{{ windows_url }}"><svg class="i os" width="18" height="18" aria-hidden="true"><use href="#os-windows"></use></svg>{% translate "Download voor Windows" %}</a>
 </div>
+{% if app_store_url %}{% if nav == "install" %}<div class="downloads-app-badge not-on-ios">{% include "site/_app_store_badge.html" %}</div>
+{% else %}<p class="downloads-app not-on-ios">{% translate "Ook voor iPhone en iPad:" %} <a href="{{ app_store_url }}">{% translate "Huismus in de App Store" %} <span aria-hidden="true">→</span></a></p>{% endif %}{% endif %}
 {% if nav == "install" %}<p class="downloads-note small">{% translate "macOS 15 of nieuwer met een Apple-chip · Windows 10 of nieuwer" %}</p>{% endif %}
 {% if try_hint %}{% include "site/_try_hint.html" %}{% endif %}
