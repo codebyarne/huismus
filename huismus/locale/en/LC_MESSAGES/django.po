@@ -7010,8 +7010,8 @@ msgstr "Archived"
 msgid "Zoek klanten"
 msgstr "Search customers"
 
-msgid "Zoek op naam, klantnummer of plaats"
-msgstr "Search by name, number or city"
+msgid "Naam, klantnummer of plaats"
+msgstr "Name, number or city"
 
 msgid "Sorteren"
 msgstr "Sort"

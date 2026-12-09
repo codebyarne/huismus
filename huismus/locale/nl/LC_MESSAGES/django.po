@@ -6501,7 +6501,7 @@ msgstr ""
 msgid "Zoek klanten"
 msgstr ""
 
-msgid "Zoek op naam, klantnummer of plaats"
+msgid "Naam, klantnummer of plaats"
 msgstr ""
 
 msgid "Sorteren"
