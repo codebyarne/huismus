@@ -11737,3 +11737,9 @@ msgstr ""
 
 msgid "App voor iPhone en iPad"
 msgstr ""
+
+msgid "of kies een bestand · JPG, PNG of PDF"
+msgstr ""
+
+msgid "of kies een bestand · JPG, PNG, HEIC of PDF"
+msgstr ""

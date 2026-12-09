@@ -682,3 +682,26 @@ def test_turning_off_takes_over_what_is_in_the_cloud_first(
 
     assert Expense.objects.get().onderweg_id == uuid.UUID(item["id"])
     assert not device_state.load().is_on
+
+
+def test_a_viewer_is_not_told_it_can_read_in_an_e_invoice(client, on_viewer):
+    """A viewer refuses an e-invoice and has no Verwerken, so Nieuwe uitgave
+    doesn't offer either (seen on the iPad in the simulator, #74 6d-3)."""
+    _login(client)
+
+    page = client.get(reverse("expenses:create")).content.decode()
+
+    assert "of kies een bestand · JPG, PNG, HEIC of PDF" in page
+    assert "e-factuur (XML)" not in page
+    assert "Verwerken" not in page.split('id="uitgave-form"')[1].split("</form>")[0]
+
+
+def test_in_the_app_the_receipt_is_a_jpg_png_or_pdf(client, on_viewer, settings):
+    """The app for iPhone and iPad takes no HEIC or XML as a file (6b)."""
+    settings.HUISMUS_MAKES_FILES = False
+    _login(client)
+
+    page = client.get(reverse("expenses:create")).content.decode()
+
+    assert "of kies een bestand · JPG, PNG of PDF" in page
+    assert "HEIC" not in page.split('id="uitgave-form"')[1].split("</form>")[0]
