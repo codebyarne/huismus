@@ -9386,8 +9386,8 @@ msgstr ""
 msgid "Zoek in uitgaven"
 msgstr "Search expenses"
 
-msgid "Zoek op leverancier of omschrijving"
-msgstr "Search by supplier or description"
+msgid "Leverancier of omschrijving"
+msgstr "Supplier or description"
 
 msgid "Alle categorieën"
 msgstr "All categories"
