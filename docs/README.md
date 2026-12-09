@@ -39,6 +39,18 @@ de app, maak ze dan opnieuw en commit ze:
 ./scripts/site-beelden.sh
 ```
 
+[`site/app/`](site/app/): de beelden van de app voor iPhone en iPad. In
+`appstore/` de schermafbeeldingen voor de App Store, in de maten die Apple vraagt
+(iPhone 6,9": 1320 × 2868, iPad 13": 2064 × 2752, PNG zonder doorzichtigheid), zes
+per toestel, genummerd in de volgorde van de store. Daarnaast `liggend` (1200 × 630)
+en `vierkant` (1080 × 1080) voor de site en social media. Het zijn echte schermen van de app, zoals een gekoppelde iPhone of iPad ze
+toont, op dezelfde verzonnen administratie (met btw). Design: Claude Design, "Huismus
+App Store-beelden", gekeurd door de product-owner-agent op 2026-12-09. Opnieuw maken, nakijken en committen:
+
+```
+./scripts/app-store-beelden.sh
+```
+
 [`site/voorbeelden/`](site/voorbeelden/): de voorbeelden die je op de site kunt
 downloaden (een factuur met en zonder btw, een offerte en een urenstaat, elk als
 Word, Excel en pdf, in het Nederlands en Engels) en een plaatje van elke eerste
