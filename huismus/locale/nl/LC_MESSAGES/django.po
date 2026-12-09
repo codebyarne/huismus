@@ -8681,7 +8681,7 @@ msgstr ""
 msgid "Zoek in uitgaven"
 msgstr ""
 
-msgid "Zoek op leverancier of omschrijving"
+msgid "Leverancier of omschrijving"
 msgstr ""
 
 msgid "Alle categorieën"
