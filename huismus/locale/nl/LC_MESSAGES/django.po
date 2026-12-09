@@ -11722,3 +11722,18 @@ msgstr ""
 
 msgid "Je administratie staat op je eigen computer of je eigen server. Mailen, een back-up naar je eigen cloud en een AI-assistent staan uit tot jij ze aanzet. De maker krijgt je administratie niet te zien: er is geen account en geen server van Huismus."
 msgstr ""
+
+msgid "Voor iPhone en iPad. Begin hier, je computer koppel je later."
+msgstr ""
+
+msgid "Ook voor iPhone en iPad:"
+msgstr ""
+
+msgid "Huismus in de App Store"
+msgstr ""
+
+msgid "Download in de App Store"
+msgstr ""
+
+msgid "App voor iPhone en iPad"
+msgstr ""
