@@ -106,6 +106,29 @@ Elk apparaat krijgt een letter: de eerste meekijker B, de volgende C. Een koppel
 letter komt later vooraan in de nummers van dat apparaat (`B-2026-001`) en
 wordt nooit opnieuw uitgedeeld.
 
+## De app voor iPhone en iPad
+
+De app voor iPhone en iPad is altijd een meekijker. Je administratie blijft op je
+hoofdapparaat, de app heeft hem bij zich.
+
+- **Koppelen:** open de app en kies **Koppelen met je hoofdapparaat**. Daarna gaat
+  het zoals hierboven, met Dropbox of WebDAV. Een map kan de app niet gebruiken.
+- **Beginnen in de app:** nog geen Huismus op een computer? Kies onderaan **Hier
+  beginnen**. Na een paar vragen voeg je meteen uitgaven, klanten, uren, ritten en
+  concepten toe. Alles blijft op je iPhone of iPad, niet in iCloud, tot je je computer
+  koppelt. Een factuur uitgeven of een offerte verzenden kan pas als je computer je
+  hoofdapparaat is.
+- **Een bonnetje:** bij **Nieuwe uitgave** maak je een foto of kies je er een uit je
+  foto's.
+- **De pdf** opent over het hele scherm. Met de deelknop bewaar je hem in Bestanden,
+  stuur je hem door of druk je hem af. De app maakt hem zelf, ook zonder internet.
+- **Mailen** gaat via dezelfde mailserver als op je hoofdapparaat. Die instelling komt
+  mee in de kopie; je vult hem in de app niet opnieuw in.
+- **Bijwerken** doet de App Store. Heeft je hoofdapparaat een nieuwere Huismus, dan
+  zegt de app dat je hem bijwerkt.
+- Niet in de app: importeren, een back-up terugzetten en de voorbeeldadministratie.
+  Dat doe je op je hoofdapparaat.
+
 ## Een map in Docker
 
 Huismus in Docker ziet alleen mappen die je eraan koppelt. Gebruik een map
