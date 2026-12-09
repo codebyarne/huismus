@@ -137,6 +137,8 @@ Bij elke release zet `.github/workflows/pages.yml` hem online, en met de hand
 
 - [`architectuur.md`](architectuur.md): de projectkaart: apps, modellen
   en hun relaties, wat doet welke map, en waar de harde regels wonen.
+- [`app-store.md`](app-store.md): wat je invult in App Store Connect voor de app
+  voor iPhone en iPad (teksten, privacy, leeftijd, notitie voor de reviewer).
 - [`desktop.md`](desktop.md): hoe de desktop-app werkt, gebouwd en
   uitgebracht wordt.
 - [`desloppify.md`](desloppify.md): de code gezond houden: wat de poort

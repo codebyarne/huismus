@@ -104,6 +104,28 @@ Every device gets a letter: the first viewer B, the next C. A link code only wor
 later goes in front of that device's numbers (`B-2026-001`) and is never
 given out again.
 
+## The app for iPhone and iPad
+
+The app for iPhone and iPad is always a viewer. Your records stay on your main device;
+the app takes them along.
+
+- **Linking:** open the app and choose **Link with your main device**. Then it goes as
+  above, with Dropbox or WebDAV. The app can't use a folder.
+- **Starting in the app:** no Huismus on a computer yet? Choose **Start here** at the
+  bottom. After a few questions you add expenses, customers, hours, trips and drafts
+  straight away. Everything stays on your iPhone or iPad, not in iCloud, until you link
+  your computer. You can issue an invoice or send a quote once your computer is your
+  main device.
+- **A receipt:** at **New expense** you take a photo or pick one from your photos.
+- **The PDF** opens full screen. With the share button you save it in Files, send it on
+  or print it. The app makes it itself, also without internet.
+- **Email** goes through the same mail server as on your main device. That setting comes
+  along in the copy; you don't fill it in again in the app.
+- **Updating** is done by the App Store. If your main device has a newer Huismus, the
+  app tells you to update it.
+- Not in the app: importing, restoring a backup and the sample records. You do those on
+  your main device.
+
 ## A folder in Docker
 
 Huismus in Docker only sees folders you link into it. Use a folder on the
