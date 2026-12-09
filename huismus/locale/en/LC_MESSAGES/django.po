@@ -14191,3 +14191,9 @@ msgstr "Download on the App Store"
 
 msgid "App voor iPhone en iPad"
 msgstr "App for iPhone and iPad"
+
+msgid "of kies een bestand · JPG, PNG of PDF"
+msgstr "or choose a file · JPG, PNG or PDF"
+
+msgid "of kies een bestand · JPG, PNG, HEIC of PDF"
+msgstr "or choose a file · JPG, PNG, HEIC or PDF"

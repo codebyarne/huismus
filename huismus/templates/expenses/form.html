@@ -135,10 +135,11 @@ expense.pk.{% endcomment %}
             <input type="file" name="{{ field.html_name }}" id="{{ field.auto_id }}" accept="{% if makes_files %}image/png,image/jpeg,image/heic,image/heif,.heic,.heif,application/pdf,.xml,application/xml,text/xml{% else %}image/png,image/jpeg,application/pdf{% endif %}" aria-label="{% translate 'Bonnetje toevoegen' %}" data-file-summary="gekozen-bonnetje" data-einvoice-submit{% if field.errors %} aria-invalid="true" aria-describedby="{{ field.auto_id }}-fout"{% endif %}>
             <span class="dz-icon"><svg class="i" aria-hidden="true"><use href="#upload"></use></svg></span>
             <strong class="small">{% translate "Sleep een bonnetje hierheen" %}</strong>
-            <span class="small">{% translate "of kies een bestand · JPG, PNG, HEIC, PDF of e-factuur (XML)" %}</span>
+            {% comment %}A viewer reads in no e-invoice and has no Verwerken (issue #74, M46); the app for iPhone and iPad also takes no HEIC as a file (makes_files off, 6b).{% endcomment %}
+            <span class="small">{% if not makes_files %}{% translate "of kies een bestand · JPG, PNG of PDF" %}{% elif viewer %}{% translate "of kies een bestand · JPG, PNG, HEIC of PDF" %}{% else %}{% translate "of kies een bestand · JPG, PNG, HEIC, PDF of e-factuur (XML)" %}{% endif %}</span>
             <span class="small" id="gekozen-bonnetje"></span>
         </label>
-        <p class="small muted" id="e-factuur-uitleg">{% translate "Een e-factuur vult Huismus zelf in. Je kijkt hem daarna na in Verwerken." %}</p>
+        {% if makes_files and not viewer %}<p class="small muted" id="e-factuur-uitleg">{% translate "Een e-factuur vult Huismus zelf in. Je kijkt hem daarna na in Verwerken." %}</p>{% endif %}
         {% for error in field.errors %}<p class="error" id="{{ field.auto_id }}-fout"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg>{{ error }}</p>{% endfor %}
         {% if choose_receipt_again %}<p class="small muted">{% translate "Kies het bonnetje opnieuw: je browser bewaart het niet als er nog iets ontbrak." %}</p>{% endif %}
     </div>
