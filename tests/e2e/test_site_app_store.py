@@ -48,13 +48,15 @@ def test_off_ios_the_line_shows_and_the_badge_on_top_does_not(page, site_base, w
     line = hero.locator(".downloads-app")
     expect(line).to_be_visible()
     expect(line.get_by_role("link", name="Huismus in de App Store")).to_have_attribute("href", APP)
-    expect(page.locator("footer").get_by_role("link", name="App voor iPhone en iPad")).to_be_visible()
+    foot = page.locator("footer")
+    expect(foot.get_by_role("link", name="App voor iPhone en iPad")).to_be_visible()
 
 
 def test_installeren_shows_the_badge_as_a_third_route(page, site_base):
     page.set_viewport_size({"width": 1280, "height": 900})
     page.goto(site_base + "/installeren/")
-    badge = page.locator(".downloads-app-badge").get_by_role("link", name="Download in de App Store")
+    route = page.locator(".downloads-app-badge")
+    badge = route.get_by_role("link", name="Download in de App Store")
     expect(badge).to_be_visible()
     expect(badge).to_have_attribute("href", APP)
     box = badge.bounding_box()
