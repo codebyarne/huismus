@@ -14176,3 +14176,18 @@ msgstr "Where is my data and who can see it?"
 
 msgid "Je administratie staat op je eigen computer of je eigen server. Mailen, een back-up naar je eigen cloud en een AI-assistent staan uit tot jij ze aanzet. De maker krijgt je administratie niet te zien: er is geen account en geen server van Huismus."
 msgstr "Your records are on your own computer or your own server. Mailing, a backup to your own cloud and an AI assistant are off until you switch them on. The maker never sees your records: there is no account and no Huismus server."
+
+msgid "Voor iPhone en iPad. Begin hier, je computer koppel je later."
+msgstr "For iPhone and iPad. Start here, link your computer later."
+
+msgid "Ook voor iPhone en iPad:"
+msgstr "Also for iPhone and iPad:"
+
+msgid "Huismus in de App Store"
+msgstr "Huismus on the App Store"
+
+msgid "Download in de App Store"
+msgstr "Download on the App Store"
+
+msgid "App voor iPhone en iPad"
+msgstr "App for iPhone and iPad"

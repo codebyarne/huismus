@@ -119,6 +119,21 @@ html { scroll-behavior: smooth; scroll-padding-top: calc(68px + var(--s-4)); }
 .downloads { display: flex; gap: var(--s-3); flex-wrap: wrap; }
 .downloads-note { color: var(--text-muted); text-wrap: balance; }
 .phone-only, .downloads-phone { display: none; }
+/* The app in the App Store (docs/design/ronde-74-appstore/): Apple's badge first on an
+   iPhone or iPad, a line under the buttons everywhere else. Only Safari of iOS and iPadOS
+   knows -webkit-touch-callout, also with "Desktop website" on; Safari on a Mac and
+   Android don't, and get the line. No script: the site has none. */
+.downloads-ios { display: none; flex-direction: column; align-items: inherit; gap: var(--s-2); }
+.app-store-badge { display: inline-flex; border-radius: 10px; }
+.app-store-badge img { display: block; width: auto; height: 48px; }
+.app-store-badge:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.downloads-app { margin-top: calc(var(--s-1) * -1); font-size: var(--fs-sm); color: var(--text-muted); }
+.hero-text .downloads-app, .band .downloads-app { color: var(--hero-muted); }
+.hero-text .downloads-app a, .band .downloads-app a { color: #FFFFFF; font-weight: var(--fw-semibold); }
+@supports (-webkit-touch-callout: none) {
+  .downloads-ios { display: flex; }
+  .not-on-ios { display: none !important; }
+}
 .counter { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 
 /* Een foto tussen de tekst van een gewone pagina; drie kleine naast elkaar in een rij. */
