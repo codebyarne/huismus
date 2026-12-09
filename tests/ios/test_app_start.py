@@ -157,3 +157,19 @@ def test_the_app_says_why_it_uses_the_camera():
     config = tomllib.loads(maak.pyproject("1.0", ["pillow==13.0.0"]))
     app = config["tool"]["briefcase"]["app"]["huismus_ios"]
     assert app["permission"]["camera"] == maak.CAMERA
+
+
+def test_the_app_tells_apple_its_encryption_is_exempt():
+    """App Store Connect asks at every build whether the app uses
+    encryption beyond what Apple exempts; only HTTPS and the age format of
+    the user's own copy, so the Info.plist says no (issue #74, step 6d-3)."""
+    import tomllib
+
+    sys.path.insert(0, str(ROOT / "ios"))
+    try:
+        import maak
+    finally:
+        sys.path.remove(str(ROOT / "ios"))
+    config = tomllib.loads(maak.pyproject("1.0", ["pillow==13.0.0"]))
+    ios = config["tool"]["briefcase"]["app"]["huismus_ios"]["iOS"]
+    assert ios["info"]["ITSAppUsesNonExemptEncryption"] is False

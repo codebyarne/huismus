@@ -154,6 +154,11 @@ test_requires = ["pytest"]
 [tool.briefcase.app.huismus_ios.iOS]
 requires = ["toga-iOS~=0.5.0", "std-nslog~=1.0.3"]
 splash_background_color = "{SPLASH}"
+# Apple asks at every upload whether the app uses encryption beyond what
+# iOS exempts. Huismus only uses HTTPS (Dropbox, WebDAV, mail) and the open
+# age format for the user's own copy: exempt, so App Store Connect asks no
+# more (issue #74, step 6d-3).
+info."ITSAppUsesNonExemptEncryption" = false
 '''
 
 
