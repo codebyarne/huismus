@@ -155,6 +155,18 @@ def test_the_bar_says_the_time_of_the_copy(viewer):
     assert "Stand van" in page and "Je kijkt mee met je hoofdapparaat." in page
 
 
+@pytest.mark.parametrize("name", ["documents:list", "home"])
+def test_the_footer_of_a_viewer_says_its_shortcuts_once_without_n(viewer, name):
+    """A viewer adds nothing with N (_shortcut_search.html); the footer said
+    "Sneltoetsen: N nieuwSneltoetsen: / zoeken" (App Store pictures, 2026-12-09)."""
+    page = viewer.get(reverse(name)).content.decode()
+    footer = page[page.index('<footer class="app-footer">') :]
+    footer = footer[: footer.index("</footer>")]
+
+    assert footer.count("Sneltoetsen:") <= 1
+    assert '<span class="kbd">N</span>' not in footer
+
+
 def test_offline_and_not_today_the_bar_has_the_date(viewer):
     two_days = timezone.now() - timedelta(days=2)
     device_state.update(offline=True, copy_at=two_days.isoformat())
