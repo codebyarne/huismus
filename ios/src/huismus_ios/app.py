@@ -39,8 +39,6 @@ NSLocale = ObjCClass("NSLocale")
 UIApplication = ObjCClass("UIApplication")
 UIDevice = ObjCClass("UIDevice")
 UIColor = ObjCClass("UIColor")
-# UIUserInterfaceIdiomPad.
-IPAD = 1
 
 # --bg of huismus.css, light and dark: behind the clock and the battery,
 # where the page doesn't reach, so no band of another white or black shows.
@@ -271,7 +269,10 @@ class Huismus(toga.App):
         # Only on an iPad does the sheet point at something (the middle of
         # the window). On an iPhone that made it a small floating panel
         # (iOS 26, TestFlight): there it rises from the bottom, as usual.
-        if popover is not None and UIDevice.currentDevice.userInterfaceIdiom == IPAD:
+        # By the model's name, as HUISMUS_DEVICE_KIND: comparing
+        # userInterfaceIdiom with 1 didn't hold on the iPad, and an iPad without a
+        # source for the sheet stops the app (the simulator, #74 step 6d-3).
+        if popover is not None and str(UIDevice.currentDevice.model).startswith("iPad"):
             popover.sourceView = root.view
             frame = root.view.bounds
             popover.sourceRect = ((frame.size.width / 2, frame.size.height / 2), (1, 1))

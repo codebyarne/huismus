@@ -299,7 +299,7 @@ jobs:
               # The iPad, which the owner can't test on (issue #74, step 6d):
               # the main screens, each as the first page of a new start.
               if [ "$kind" = iPad ]; then
-                for page in facturen:/facturen/ factuur:/facturen/1/ pdf:/facturen/1/pdf/ \
+                for page in facturen:/facturen/ factuur:/facturen/1/ pdf:/facturen/1/pdf/bekijken/ delen:/facturen/1/pdf/ \
                     uitgave:/uitgaven/nieuw/ instellingen:/instellingen/; do
                   SIMCTL_CHILD_HUISMUS_EERSTE_PAGINA="${page#*:}" \
                     xcrun simctl launch "$udid" nl.mijnhuismus.huismus-ios > /dev/null
