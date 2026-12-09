@@ -41,7 +41,7 @@ Huismus rekent met de Nederlandse btw en KOR.
 Je facturen, bonnetjes, uren en ritten onderweg bij je. Gratis en zonder account. Je administratie blijft van jou: op je eigen apparaten en in je eigen cloud.
 
 **Trefwoorden** (100, komma's zonder spaties; de naam en de ondertitel tellen al mee):
-facturen,factuur,btw,kor,offerte,bonnetjes,uitgaven,uren,kilometers,administratie,zzp,moneybird
+facturen,factuur,btw,kor,offerte,bonnetjes,uitgaven,uren,kilometers,administratie,zzp,eenmanszaak
 
 **Beschrijving** (4000):
 
@@ -50,7 +50,7 @@ Huismus is boekhouding voor zzp'ers, met of zonder KOR. Gratis, zonder account e
 
 Met de app heb je je administratie onderweg bij je:
 • Je facturen, offertes, klanten, uitgaven en rapporten, zoals ze op je computer staan.
-• Een foto van een bonnetje, en de uitgave staat erin.
+• Maak een foto van een bonnetje en voeg de uitgave toe.
 • Uren en ritten opschrijven, en een klant toevoegen.
 • Een offerte of factuur maken, als pdf met je logo, en hem mailen vanaf je iPhone of iPad.
 • Ook zonder internet: wat je toevoegt, gaat mee zodra je weer online bent.
@@ -58,7 +58,7 @@ Met de app heb je je administratie onderweg bij je:
 Zo werkt het
 Huismus staat op je Mac, je Windows-pc of je eigen server. Daar staat je hele administratie. De app koppel je eraan via je eigen Dropbox of WebDAV. De kopie is versleuteld met een herstelcode die alleen jij hebt.
 
-Nog geen Huismus op een computer? Begin dan in de app. Alles blijft op je iPhone of iPad tot je je computer koppelt. Huismus voor Mac en Windows download je gratis op mijnhuismus.nl.
+Nog geen Huismus op een computer? Begin dan in de app. Alles blijft op je iPhone of iPad tot je je computer koppelt. Een factuur uitgeven en mailen kan zodra je computer gekoppeld is. Huismus voor Mac en Windows download je gratis op mijnhuismus.nl.
 
 Huismus is open source (AGPL-3.0). De broncode staat op GitHub.
 ```
@@ -76,7 +76,7 @@ De eerste versie van Huismus voor iPhone en iPad.
 Your invoices, receipts, hours and trips with you on the road. Free, no account. Your records stay yours: on your own devices and in your own cloud.
 
 **Keywords** (100):
-invoices,invoice,vat,kor,quotes,receipts,expenses,hours,mileage,zzp,dutch,freelancer,moneybird
+invoices,invoice,vat,kor,quotes,receipts,expenses,hours,mileage,zzp,dutch,self-employed
 
 **Description** (4000):
 
@@ -85,7 +85,7 @@ Huismus is bookkeeping for Dutch freelancers (zzp'ers), with or without the smal
 
 The app takes your records on the road:
 • Your invoices, quotes, clients, expenses and reports, as they are on your computer.
-• Take a photo of a receipt and the expense is in.
+• Take a photo of a receipt and add the expense.
 • Write down hours and trips, and add a client.
 • Make a quote or invoice, as a PDF with your logo, and email it from your iPhone or iPad.
 • Works offline too: what you add goes along as soon as you're back online.
@@ -93,7 +93,7 @@ The app takes your records on the road:
 How it works
 Huismus runs on your Mac, your Windows PC or your own server. That's where all your records are. You link the app through your own Dropbox or WebDAV. The copy is encrypted with a recovery code only you have.
 
-No Huismus on a computer yet? Start in the app. Everything stays on your iPhone or iPad until you link your computer. Huismus for Mac and Windows is a free download at mijnhuismus.nl.
+No Huismus on a computer yet? Start in the app. Everything stays on your iPhone or iPad until you link your computer. Issuing and emailing an invoice works once your computer is linked. Huismus for Mac and Windows is a free download at mijnhuismus.nl.
 
 Huismus is open source (AGPL-3.0). The source code is on GitHub.
 ```
@@ -117,29 +117,30 @@ Beantwoord elke vraag met **Nee** of **Geen**. Uitkomst: 4+.
 
 ## App Privacy (Privacy van de app)
 
-Antwoord: **Data Not Collected / Geen gegevens verzameld.**
+**Advies: niet "Data Not Collected"**, maar dit opgeven (de eigenaar beslist):
 
-Waarom dat klopt, volgens Apples eigen uitleg: "verzamelen" is gegevens van het toestel
-sturen op een manier dat de maker (of een partner) er langer bij kan dan nodig is om het
-verzoek meteen af te handelen. Bij Huismus:
+| Gegevenstype | Gekoppeld aan de gebruiker | Tracking | Doel |
+|---|---|---|---|
+| Contactgegevens → E-mailadres | Ja | Nee | App-functionaliteit |
+| Gebruikersinhoud → Andere gebruikersinhoud | Ja | Nee | App-functionaliteit |
+| Andere gegevens → Andere gegevenstypen | Ja | Nee | App-functionaliteit |
 
-- **Je administratie** gaat alleen naar je eigen Dropbox of WebDAV, versleuteld met jouw
-  herstelcode. De maker kan er niet bij.
-- **Mail** gaat via je eigen mailserver naar je klant. De maker ziet hem niet.
+Waarom: "Hoe gebruik je Huismus?" en Feedback geven sturen naar de maker, als je op
+Versturen drukt: je e-mailadres (verplicht en al ingevuld), je bericht, de pagina, bij
+Feedback geven een afbeelding als je die toevoegt, en de versie, het platform, de taal,
+je rechtsvorm, of je btw rekent, of je een tekst voor btw verlegd hebt en de taal van je
+facturen. Apple stelt een feedbackformulier alleen vrij als je naam of accountnaam in het
+formulier staat; Huismus heeft geen account. Dus opgeven is het eerlijke antwoord.
+
+Niet opgeven hoeft:
+
+- **Je administratie**: die gaat alleen naar je eigen Dropbox of WebDAV, versleuteld met
+  jouw herstelcode. De maker kan er niet bij.
+- **Mail** gaat via je eigen mailserver naar je klant.
 - **Camera en foto's** komen alleen in je administratie.
-- **Geen updatecheck, geen statistiek, geen advertenties, geen tracking**, en in de app
-  geen AI-dienst.
-- **"Hoe gebruik je Huismus?" en Feedback geven** gaan wel naar de maker, maar alleen als
-  je op Versturen drukt, na het zien van alles wat meegaat. Apple noemt zo'n
-  feedbackformulier als voorbeeld van wat je niet hoeft op te geven ("optional
-  disclosure"), zolang het niet bij de hoofdtaak van de app hoort, je het zelf elke keer
-  kiest en ziet wat er meegaat. Eén voorwaarde van Apple is dat je naam of accountnaam
-  in het formulier staat; Huismus heeft geen account, en je naam staat er alleen als je
-  hem zelf invult. Wil je op zeker spelen, geef dan op: **Andere gegevens → Feedback
-  (Other User Content)**, niet gekoppeld aan je identiteit, niet voor tracking, doel
-  **App-functionaliteit** (antwoorden op je vraag).
-- **Crashrapporten** stuurt Apple, alleen als je dat op je iPhone aanzet ("Deel met
-  appontwikkelaars"). Dat is Apples eigen dienst; Huismus voegt geen crashrapportage toe.
+- **Crashrapporten** stuurt Apple zelf, alleen als je dat op je iPhone aanzet.
+- Geen updatecheck, geen statistiek, geen advertenties, geen tracking, en in de app geen
+  AI-dienst.
 
 ## Versleuteling (Export Compliance)
 
@@ -164,7 +165,7 @@ To try the app without a computer:
 2. Answer the three questions (a business name, whether you charge VAT, what you keep track of) and tap "Start".
 3. You now have an empty administration on this device. Try: Expenses → New expense (take or choose a photo of a receipt), Hours, Mileage, Customers → New customer, and Invoices → New invoice (a draft with a PDF preview).
 
-Issuing an invoice with a number is done on the user's computer, which keeps the numbering; the app says so on the draft. That is by design: Dutch invoices need numbers without gaps, so one device hands them out.
+Without a linked computer, invoices stay drafts. Once linked, the app issues invoices from its own number series, so numbers never clash (Dutch invoices need numbers without gaps).
 
 Nothing is sent to us. Data stays on the device, and goes only to the user's own Dropbox, WebDAV or mail server when they link one.
 
