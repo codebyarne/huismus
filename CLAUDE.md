@@ -24,6 +24,7 @@ uv run python manage.py compilemessages --ignore=.venv           # to see transl
 uv run python manage.py demo_data --yes --history  # lege database: 9 jaar nepdata (~130 facturen, met btw), voor handmatig kijken; --rommelig erbij voor de uitersten
 ./scripts/site-beelden.sh                    # schermafbeeldingen voor de site opnieuw maken (docs/site/)
 ./scripts/site-voorbeelden.sh                # voorbeelden voor de site opnieuw maken: factuur, offerte, urenstaat als Word, Excel en pdf (docs/site/voorbeelden/)
+./scripts/app-store-beelden.sh               # App Store-beelden en marketingplaatjes van de app voor iPhone en iPad (docs/site/app/)
 ./scripts/promo-film.sh                      # promofilms (bonnetjes 29 s, overzicht 63 s met stem) naar ~/Downloads/huismus-films
 ./scripts/demo-server.sh                     # app met 9 jaar nepdata in een tijdelijke map, los van data/ (:8790, demo / demo-wachtwoord-123)
 ./scripts/verify.sh                          # de poort: draait alle checks hierboven
