@@ -94,7 +94,7 @@ jobs:
   simulator:
     needs: pdf-thuis
     runs-on: macos-26
-    timeout-minutes: 75
+    timeout-minutes: 85
     env:
       # BeeWare's iOS packages (pypi.anaconda.org) sometimes answer slowly:
       # pip's 15 s and five tries failed the build three times on 2026-12-08.
@@ -296,6 +296,25 @@ jobs:
               sleep 60
               xcrun simctl io "$udid" screenshot "schermen/overzicht-$kind-$look.png"
               xcrun simctl terminate "$udid" nl.mijnhuismus.huismus-ios || true
+              # The iPad, which the owner can't test on (issue #74, step 6d):
+              # the main screens, each as the first page of a new start.
+              if [ "$kind" = iPad ]; then
+                for page in facturen:/facturen/ factuur:/facturen/1/ pdf:/facturen/1/pdf/bekijken/ delen:/facturen/1/pdf/ \
+                    uitgave:/uitgaven/nieuw/ instellingen:/instellingen/; do
+                  SIMCTL_CHILD_HUISMUS_EERSTE_PAGINA="${page#*:}" \
+                    xcrun simctl launch "$udid" nl.mijnhuismus.huismus-ios > /dev/null
+                  sleep 30
+                  xcrun simctl io "$udid" screenshot "schermen/${page%%:*}-$kind-$look.png"
+                  # Not running any more: the app crashed on this page. Say so,
+                  # with the crash report, for whoever reads the log.
+                  if ! xcrun simctl spawn "$udid" launchctl list | grep -q nl.mijnhuismus.huismus-ios; then
+                    echo "::warning::de app op $kind draait niet meer na ${page#*:}"
+                    report=$(ls -t ~/Library/Logs/DiagnosticReports/Huismus*.ips 2>/dev/null | head -1)
+                    [ -n "$report" ] && python3 ../ios/crashrapport.py "$report"
+                  fi
+                  xcrun simctl terminate "$udid" nl.mijnhuismus.huismus-ios || true
+                done
+              fi
             done
             xcrun simctl ui "$udid" appearance light
             xcrun simctl shutdown "$udid"
