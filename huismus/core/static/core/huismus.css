@@ -791,6 +791,8 @@ body.is-dragging { cursor: grabbing; user-select: none; }
   .line > .line-actions { grid-area: actions; }
   .line > .line-error { grid-column: 2 / -1; grid-row: 4; }
   .line .line-qty::placeholder, .line .line-unit::placeholder { color: var(--text-muted); }
+  /* 16px text on a phone (see the end of this file): a little less padding keeps "1.250,00" in view. */
+  .line .input { padding-left: 8px; padding-right: 8px; }
 }
 @container (max-width: 520px) {
   .doc-head, .doc-foot { grid-template-columns: 1fr; gap: var(--s-5); }
@@ -1737,3 +1739,11 @@ th.r .th-sort { flex-direction: row-reverse; }
 .standalone { min-height: 100dvh; padding: var(--s-3); background: var(--bg); }
 .standalone > .main { margin: 0; min-height: calc(100dvh - 2 * var(--s-3)); }
 @media (max-width: 760px) { .standalone { padding: 0; } .standalone > .main { padding-top: 0; } }
+/* Safari on an iPhone zooms in on a field with text under 16px when you tap it, and the
+   page stays zoomed (the app on an iPhone, the owner 2026-12-09). On a touch screen or a
+   phone-wide one every field is 16px; the check is in tests/e2e/test_every_page.py. */
+@media (pointer: coarse), (max-width: 760px) {
+  /* Higher than .input, .input-sm and .input.mono; lower than the big amount (.amount-xl .input). */
+  :is(input, select, textarea):not([type=checkbox], [type=radio], [type=range]),
+  .input.mono { font-size: 16px; }
+}

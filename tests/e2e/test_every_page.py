@@ -367,6 +367,18 @@ INVISIBLE_FIELDS = """() => [...document.querySelectorAll(
     .map(el => el.name || el.outerHTML.slice(0, 60))"""
 
 
+# A field with text smaller than 16px makes Safari on an iPhone zoom in when
+# you tap it, and the page stays zoomed in (the app on an iPhone, the owner
+# 2026-12-09). On a phone-wide screen every field you type in is 16px or more.
+ZOOMING_FIELDS = """() => [...document.querySelectorAll(
+        ':is(textarea, select, '
+        + 'input:not([type=hidden], [type=checkbox], [type=radio], [type=file], '
+        + '[type=submit], [type=button], [type=range], [type=color]))'
+    )].filter(el => el.checkVisibility() && !el.closest('.sr-only')
+        && parseFloat(getComputedStyle(el).fontSize) < 16)
+    .map(el => el.name || el.outerHTML.slice(0, 60))"""
+
+
 # The line under a row of Instellingen or Apparaten breaks onto a next line,
 # never ends in "…": "1 meekijker · kopie bijgewerkt o…" at 390 px
 # (verify-e2e, issue #74). Any such line whose text is wider than its box.
@@ -546,6 +558,10 @@ def _problems_on(page, path, language, dutch, data):
         problems.append(
             f"leeg veld zonder rand, achtergrond of placeholder: {sorted(set(invisible))}"
         )
+    if page.viewport_size["width"] <= 760:
+        zooming = page.evaluate(ZOOMING_FIELDS)
+        if zooming:
+            problems.append(f"veld kleiner dan 16px, iOS zoomt in: {sorted(set(zooming))}")
     cut_off_lines = page.evaluate(CUT_OFF_LINES)
     if cut_off_lines:
         problems.append(f"regel afgekapt: {sorted(set(cut_off_lines))[:5]}")
@@ -627,6 +643,19 @@ def test_the_field_check_reports_an_empty_field_you_cannot_see_and_only_that(pag
         "</main>"
     )
     assert sorted(page.evaluate(INVISIBLE_FIELDS)) == ["invisible", "quiet-textarea"]
+
+
+def test_the_zoom_check_reports_a_field_smaller_than_16px_and_only_that(page):
+    page.set_content(
+        "<main>"
+        '<input name="small" style="font-size: 15px">'
+        '<input name="big" style="font-size: 16px">'
+        '<select name="small-select" style="font-size: 13px"><option>a</option></select>'
+        '<input type="checkbox" name="box" style="font-size: 10px">'
+        '<input name="hidden" style="font-size: 10px; display: none">'
+        "</main>"
+    )
+    assert sorted(page.evaluate(ZOOMING_FIELDS)) == ["small", "small-select"]
 
 
 def test_the_tab_check_reports_a_row_that_cuts_tabs_off_and_not_one_that_breaks(page):
