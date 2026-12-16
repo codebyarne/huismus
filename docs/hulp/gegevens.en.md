@@ -45,8 +45,8 @@ everything that can be.
   the app.
 - **Crash reports:** if **Share With App Developers** is on on your iPhone
   (**Settings → Privacy & Security → Analytics & Improvements**), Apple sends
-  the app's maker a report when the app crashes. Nothing from your records
-  is in it. You turn that on or off, not Huismus.
+  the app's maker a report when the app crashes. You turn that on or off, not
+  Huismus.
 
 ## What Huismus never does
 
