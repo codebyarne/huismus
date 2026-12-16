@@ -310,6 +310,10 @@ jobs:
                   if ! xcrun simctl spawn "$udid" launchctl list | grep -q nl.mijnhuismus.huismus-ios; then
                     report=$(ls -t ~/Library/Logs/DiagnosticReports/Huismus*.ips 2>/dev/null | head -1)
                     [ -n "$report" ] && python3 ../ios/crashrapport.py "$report"
+                    # The exception's own message, which the crash report leaves out.
+                    xcrun simctl spawn "$udid" log show --last 2m --style compact \
+                      --predicate 'eventMessage CONTAINS "Terminating app" OR eventMessage CONTAINS "reason:"' \
+                      2>/dev/null | tail -20 || true
                     echo "Het eind van het logbestand van de app:"
                     tail -30 "$container/Library/Logs/Huismus/huismus.log" 2>/dev/null || true
                     echo "::error::de app op $kind crashte na ${page#*:}"
