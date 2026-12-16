@@ -18,6 +18,9 @@ def main(path: Path) -> None:
     report = json.loads(body)
     print("Crashrapport:", json.loads(header).get("app_version"), report.get("exception"))  # noqa: T201
     print("Reden:", report.get("exceptionReason", {}).get("composed_message"))  # noqa: T201
+    # What iOS itself says about the abort (often the exception's message).
+    for line in report.get("asi", {}).values():
+        print("Uitleg van iOS:", line)  # noqa: T201
     images = report.get("usedImages", [])
 
     def frames(stack):
