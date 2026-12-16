@@ -281,6 +281,8 @@ class Huismus(toga.App):
         # popover exists only once the sheet asks for one, so ask first. On an
         # iPhone a source made it a small floating panel (iOS 26, TestFlight):
         # there it rises from the bottom, as usual.
+        device = UIDevice.currentDevice
+        logger.info("Deelvenster: idiom %s, model %s", device.userInterfaceIdiom, device.model)
         if _is_ipad():
             sheet.modalPresentationStyle = POPOVER
             popover = sheet.popoverPresentationController
@@ -292,6 +294,11 @@ class Huismus(toga.App):
             frame = root.view.bounds
             popover.sourceRect = CGRect(
                 CGPoint(frame.size.width / 2, frame.size.height / 2), CGSize(1, 1)
+            )
+            logger.info(
+                "Deelvenster als popover: bron %s, stijl %s",
+                popover.sourceView,
+                sheet.modalPresentationStyle,
             )
 
         def done(activity, completed, returned, error):
