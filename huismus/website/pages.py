@@ -224,8 +224,11 @@ def photo_files() -> list[Path]:
 
 
 def app_store_badge(language: str) -> Path:
-    """Apple's badge "Download in de App Store" in this language."""
-    return APP_STORE_BADGES / f"app-store.{language}.svg"
+    """Apple's badge "Download in de App Store" in this language, or the
+    English one while there is none in it (the owner, 2026-12-16: Apple's
+    site with the Dutch badge was out of reach)."""
+    own = APP_STORE_BADGES / f"app-store.{language}.svg"
+    return own if own.is_file() else APP_STORE_BADGES / "app-store.en.svg"
 
 
 def social_image(language: str) -> Path:
@@ -632,7 +635,7 @@ def build(out: Path) -> list[str]:
         shutil.copy(path, example_files / path.name)
     if APP_STORE_URL:
         for language in help.LANGUAGES:
-            shutil.copy(app_store_badge(language), out / "beelden" / app_store_badge(language).name)
+            shutil.copy(app_store_badge(language), out / "beelden" / f"app-store.{language}.svg")
     shutil.copy(_STATIC / "huismus.css", out / "huismus.css")
     shutil.copy(_SITE_CSS, out / "site.css")
     # huismus.css loads its letters from fonts/, next to itself.
