@@ -26,7 +26,7 @@ from ctypes import c_bool
 from pathlib import Path
 
 import toga
-from rubicon.objc import Block, NSObject, ObjCClass, objc_method
+from rubicon.objc import Block, CGPoint, CGRect, CGSize, NSObject, ObjCClass, objc_method
 from rubicon.objc.runtime import load_library, objc_id
 
 from desktop import paths, screens
@@ -39,6 +39,16 @@ NSLocale = ObjCClass("NSLocale")
 UIApplication = ObjCClass("UIApplication")
 UIDevice = ObjCClass("UIDevice")
 UIColor = ObjCClass("UIColor")
+# UIUserInterfaceIdiomPad and UIModalPresentationPopover.
+IPAD = 1
+POPOVER = 7
+
+
+def _is_ipad() -> bool:
+    """By the idiom, or the model's name as HUISMUS_DEVICE_KIND does."""
+    device = UIDevice.currentDevice
+    return device.userInterfaceIdiom == IPAD or str(device.model).startswith("iPad")
+
 
 # --bg of huismus.css, light and dark: behind the clock and the battery,
 # where the page doesn't reach, so no band of another white or black shows.
@@ -265,17 +275,24 @@ class Huismus(toga.App):
             [url], applicationActivities=None
         )
         root = self.main_window._impl.native.rootViewController
-        popover = sheet.popoverPresentationController
-        # Only on an iPad does the sheet point at something (the middle of
-        # the window). On an iPhone that made it a small floating panel
-        # (iOS 26, TestFlight): there it rises from the bottom, as usual.
-        # By the model's name, as HUISMUS_DEVICE_KIND: comparing
-        # userInterfaceIdiom with 1 didn't hold on the iPad, and an iPad without a
-        # source for the sheet stops the app (the simulator, #74 step 6d-3).
-        if popover is not None and str(UIDevice.currentDevice.model).startswith("iPad"):
+        # On an iPad the sheet is a popover that points at something (the
+        # middle of the window); without that, iOS stops the app (SIGABRT in
+        # UIPopoverPresentationController, the simulator, #74 step 6d-3). The
+        # popover exists only once the sheet asks for one, so ask first. On an
+        # iPhone a source made it a small floating panel (iOS 26, TestFlight):
+        # there it rises from the bottom, as usual.
+        if _is_ipad():
+            sheet.modalPresentationStyle = POPOVER
+            popover = sheet.popoverPresentationController
+            if popover is None:
+                logger.error("Geen popover voor het deelvenster op een iPad")
+                ios_downloads.forget(path)
+                return
             popover.sourceView = root.view
             frame = root.view.bounds
-            popover.sourceRect = ((frame.size.width / 2, frame.size.height / 2), (1, 1))
+            popover.sourceRect = CGRect(
+                CGPoint(frame.size.width / 2, frame.size.height / 2), CGSize(1, 1)
+            )
 
         def done(activity, completed, returned, error):
             if completed and saved is not None:
