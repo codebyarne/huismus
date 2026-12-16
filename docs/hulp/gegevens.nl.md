@@ -47,8 +47,8 @@ staat alles wat dat kan zijn.
   in de app.
 - **Crashrapporten:** staat op je iPhone **Deel met appontwikkelaars** aan
   (**Instellingen → Privacy en beveiliging → Analyse en verbeteringen**), dan
-  stuurt Apple een rapport naar de appbouwer als de app vastloopt. Daar staat
-  niets uit je administratie in. Dat zet jij aan of uit, niet Huismus.
+  stuurt Apple een rapport naar de appbouwer als de app vastloopt. Dat zet jij
+  aan of uit, niet Huismus.
 
 ## Wat Huismus nooit doet
 
