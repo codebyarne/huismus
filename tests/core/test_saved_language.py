@@ -87,3 +87,35 @@ def test_saving_keeps_the_theme(user):
 
     preferences = UserPreferences.objects.get(user=user)
     assert (preferences.language, preferences.theme) == ("en", "dark")
+
+
+def test_the_saved_language_wins_over_another_devices_cookie(user):
+    # The choice follows the user, like the theme: a phone that still has
+    # "nl" from before gets the language chosen on the desktop.
+    UserPreferences.objects.create(user=user, language="en")
+    phone = _signed_in(user)
+    phone.cookies["django_language"] = "nl"
+
+    response = phone.get(APPEARANCE)
+
+    assert '<html lang="en"' in _lang(response)
+    assert response.cookies["django_language"].value == "en"
+
+
+def test_after_logging_out_the_login_page_speaks_the_saved_language(user):
+    UserPreferences.objects.create(user=user, language="en")
+    window = _signed_in(user)
+
+    response = window.post("/logout/")
+
+    assert response.status_code == 302
+    assert response.cookies["django_language"].value == "en"
+
+
+def test_a_language_huismus_doesnt_speak_is_never_saved_or_used(user):
+    UserPreferences.objects.create(user=user, language="fr")
+    window = _signed_in(user, HTTP_ACCEPT_LANGUAGE="nl")
+
+    assert '<html lang="nl"' in _lang(window.get(APPEARANCE))
+    window.post("/i18n/setlang/", {"language": "xx", "next": "/"})
+    assert UserPreferences.objects.get(user=user).language == "fr"
