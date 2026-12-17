@@ -111,6 +111,8 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "huismus.core.desktop.WindowTokenMiddleware",
+    # The language chosen by a signed-in user, also without its cookie (#494).
+    "huismus.core.saved_language.SavedLanguageMiddleware",
     # A viewer only reads (issue #74, devices.viewer_routes).
     "huismus.devices.middleware.ViewerMiddleware",
     # The app for iPhone and iPad: a download opens the share sheet of iOS.

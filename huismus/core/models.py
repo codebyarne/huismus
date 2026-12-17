@@ -152,14 +152,20 @@ THEME_CHOICES = [
 class UserPreferences(TimestampedModel):
     """What one user chose for how the app looks, on every device they use
     (huismus-intern/besluiten.md, 2026-10-31). Not in business.Settings: that holds
-    the business, this the person. The language stays a cookie, because
-    the login page needs it before anyone is known."""
+    the business, this the person. The language is also a cookie, because
+    the login page needs it before anyone is known (core.saved_language)."""
 
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="preferences"
     )
     # Empty: follow the system's light or dark setting (the default).
     theme = models.CharField(_("thema"), max_length=5, choices=THEME_CHOICES, blank=True)
+    # Empty: no choice yet, the cookie and the system's language decide.
+    # Kept here too because the desktop app's window forgets its cookies at
+    # every start (issue #494).
+    language = models.CharField(
+        _("taal"), max_length=5, choices=settings.LANGUAGES, blank=True, default=""
+    )
 
     class Meta:
         verbose_name = _("voorkeuren")
