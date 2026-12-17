@@ -322,7 +322,7 @@ class Huismus(toga.App):
             )
             logger.info(
                 "Deelvenster als popover %s: bron %s, stijl %s",
-                popover.ptr,
+                str(popover),
                 popover.sourceView,
                 sheet.modalPresentationStyle,
             )
@@ -339,7 +339,7 @@ class Huismus(toga.App):
             presented = sheet.popoverPresentationController
             logger.info(
                 "Deelvenster getoond, popover %s, al iets getoond: %s",
-                presented.ptr if presented is not None else None,
+                str(presented),
                 root.presentedViewController,
             )
 
