@@ -83,3 +83,59 @@ def test_the_download_check_sees_an_expect_inside_the_block():
     )
     assert _expects_while_downloading(source) == [3]
     assert _expects_while_downloading("with app.expect_download():\n    button.click()\n") == []
+
+
+# A click that sends a form is answered by the server later. A test that
+# reads the database on the very next line reads it before the save, and
+# passes only while the browser is fast: WebKit on CI wasn't, and
+# test_private_paid and test_begun_own failed with DoesNotExist (#519).
+# Wait for what the page says first ("Uitgave opgeslagen."), then read.
+def _database_read_right_after_a_click(source: str) -> list[int]:
+    def calls(node, name):
+        return any(
+            isinstance(call, ast.Call)
+            and isinstance(call.func, ast.Attribute)
+            and call.func.attr == name
+            for call in ast.walk(node)
+        )
+
+    def reads_database(node):
+        return any(
+            isinstance(attribute, ast.Attribute) and attribute.attr == "objects"
+            for attribute in ast.walk(node)
+        )
+
+    found = []
+    for node in ast.walk(ast.parse(source)):
+        for field in ("body", "orelse", "finalbody"):
+            statements = getattr(node, field, None)
+            if not isinstance(statements, list):
+                continue
+            for click, after in zip(statements, statements[1:], strict=False):
+                if (
+                    isinstance(click, ast.Expr)
+                    and calls(click, "click")
+                    and not isinstance(after, (ast.FunctionDef, ast.ClassDef))
+                    and reads_database(after)
+                ):
+                    found.append(after.lineno)
+    return found
+
+
+def test_no_browser_test_reads_the_database_right_after_a_click():
+    found = [
+        f"{path.name}:{line}"
+        for path in sorted(E2E.glob("*.py"))
+        if path.name != Path(__file__).name
+        for line in _database_read_right_after_a_click(path.read_text())
+    ]
+    assert found == []
+
+
+def test_the_check_sees_a_database_read_right_after_a_click():
+    source = "def test_x(app):\n    app.get_by_role('button').click()\n    Expense.objects.get()\n"
+    assert _database_read_right_after_a_click(source) == [3]
+    waited = source.replace(
+        "    Expense", "    expect(app.get_by_text('Opgeslagen.')).to_be_visible()\n    Expense"
+    )
+    assert _database_read_right_after_a_click(waited) == []
