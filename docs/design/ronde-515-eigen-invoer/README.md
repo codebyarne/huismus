@@ -32,4 +32,6 @@ Na het koppelen met je computer is alles weer alleen lezen, zoals op elke meekij
 
 ## Keuring
 
-Goedgekeurd door de PO-agent op 2026-12-17.
+Goedgekeurd door de PO-agent op 2026-12-17, met twee teksten zoals op E05: de dialoog heet
+"Deze klant verwijderen?" (zoals die van uitgave, uren en rit), en onder Klant verwijderen staat
+"Er staan nog geen uren of concepten op."

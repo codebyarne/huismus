@@ -11743,3 +11743,18 @@ msgstr ""
 
 msgid "of kies een bestand · JPG, PNG, HEIC of PDF"
 msgstr ""
+
+msgid "Deze klant staat op uren of een concept. Verwijder die eerst."
+msgstr ""
+
+msgid "Klant verwijderd."
+msgstr ""
+
+msgid "Klant verwijderen"
+msgstr ""
+
+msgid "Er staan nog geen uren of concepten op."
+msgstr ""
+
+msgid "Deze klant verwijderen?"
+msgstr ""

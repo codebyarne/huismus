@@ -23,6 +23,7 @@ from huismus.core.models import Attachment
 from huismus.core.query_params import LIST_PAGE_SIZE, int_param, shown_rows
 from huismus.core.sorting import chosen_sort, sort_headers
 from huismus.devices import identity as device_identity
+from huismus.devices import outbox
 from huismus.reports import filing
 
 from . import adding, einvoice, einvoice_expense, inbox, reading, stack
@@ -228,6 +229,11 @@ def _expense_form(request, expense):
         request, instance, upload=expense is None, bank_line=bank_line
     )
     on_road = expense is None and device_identity.is_viewer()
+    # On a phone that began, an expense you added there (issue #515): you
+    # change it like at home, and its item changes with it.
+    own_here = expense is not None and (
+        outbox.changing_here(expense) if request.method == "POST" else outbox.only_here(expense)
+    )
     if new_receipt_form and bank_line is None and _chose_einvoice(new_receipt_form):
         if on_road:
             # An e-invoice goes to Verwerken, which is the main device's.
@@ -270,7 +276,10 @@ def _expense_form(request, expense):
             request, save_expense(form, formset, receipt_form=new_receipt_form)
         )
     if valid:
-        saved = save_expense(form, formset, receipt_form=new_receipt_form)
+        with transaction.atomic():
+            saved = save_expense(form, formset, receipt_form=new_receipt_form)
+            if own_here:
+                outbox.rewrite(saved)
         if "klopt" in request.POST and current is not None:
             # "Klopt" in the notice saves the form too, so nothing the user
             # just changed is lost; then on to the next one in Verwerken.
@@ -293,6 +302,8 @@ def _expense_form(request, expense):
         "form": form,
         "formset": formset,
         "expense": expense,
+        "own_here": own_here,
+        "read_only": expense is not None and device_identity.is_viewer() and not own_here,
         "filing_warning": bool(closed),
         "filing_name": (
             filing.filing_name(in_filing, today=timezone.localdate()) if in_filing else ""
@@ -339,8 +350,6 @@ def _with_empty_line(request, instance):
 def _saved_on_the_road(request, saved):
     """A new expense on a viewer (issue #74, step 5; design O01, O01b):
     an item for the main device, sent at once in the background."""
-    from huismus.devices import outbox
-
     if outbox.add_and_send(saved, outbox.add_expense):
         messages.success(request, _("Uitgave bewaard. Hij gaat mee zodra je online bent."))
     else:
@@ -403,7 +412,11 @@ def expense_edit(request, pk):
 def expense_delete(request, pk):
     expense = get_object_or_404(Expense, pk=pk)
     if request.method == "POST":
-        adding.delete_expense(expense)
+        own_here = outbox.changing_here(expense)
+        with transaction.atomic():
+            adding.delete_expense(expense)
+            if own_here:
+                outbox.withdraw(expense)
         messages.success(request, _("Uitgave verwijderd."))
     return redirect("expenses:list")
 
@@ -415,13 +428,21 @@ def receipt_upload(request, pk):
         form = ReceiptUploadForm(request.POST, request.FILES)
         if form.is_valid():
             uploaded = form.cleaned_data["file"]
+            own_here = outbox.changing_here(expense)
             if einvoice.is_xml(uploaded.name):
+                if own_here:
+                    # Reading an e-invoice is the main device's (Verwerken).
+                    messages.error(request, _("Een e-factuur lees je in op je hoofdapparaat."))
+                    return redirect("expenses:edit", pk=expense.pk)
                 # The .xml and its PDFs; the fields stay as they are (#378).
                 einvoice_expense.attach_to(expense, uploaded)
             else:
-                Attachment.objects.create(
-                    expense=expense, file=uploaded, kind="receipt", sha256=sha256_of(uploaded)
-                )
+                with transaction.atomic():
+                    Attachment.objects.create(
+                        expense=expense, file=uploaded, kind="receipt", sha256=sha256_of(uploaded)
+                    )
+                    if own_here:
+                        outbox.rewrite(expense)
             messages.success(request, _("Bonnetje toegevoegd."))
         else:
             # The form's own reason: "Dit bonnetje is groter dan 10 MB. …"
@@ -438,6 +459,7 @@ def receipt_delete(request, pk, attachment_pk):
     expense = get_object_or_404(Expense, pk=pk)
     attachment = get_object_or_404(Attachment, pk=attachment_pk, expense=expense)
     if request.method == "POST":
+        own_here = outbox.changing_here(expense)
         # Storage delete first: if it fails, the row (and the file) stay
         # around to try again, rather than losing track of an orphaned
         # file with no Attachment row left pointing at it.
@@ -446,6 +468,9 @@ def receipt_delete(request, pk, attachment_pk):
             einvoice_expense.remove_pdfs(attachment)
             attachment.file.delete(save=False)
             attachment.delete()
+            if own_here:
+                # The receipt goes out of its item too (issue #515).
+                outbox.rewrite(expense)
         messages.success(request, _("Bonnetje verwijderd."))
     return redirect("expenses:edit", pk=expense.pk)
 

@@ -80,11 +80,11 @@ expense.pk.{% endcomment %}
             </a>
             <div class="r-row">
                 <span class="r-name" title="{{ attachment.filename }}">{{ attachment.filename }}</span>
-                {% if not viewer %}<button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label="{% if attachment.is_xml %}{% translate 'E-factuur verwijderen' %}{% else %}{% translate 'Bonnetje verwijderen' %}{% endif %}" command="show-modal" commandfor="verwijder-bon-{{ attachment.pk }}"><svg class="i i-sm" aria-hidden="true"><use href="#trash"></use></svg></button>{% endif %}
+                {% if not read_only %}<button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label="{% if attachment.is_xml %}{% translate 'E-factuur verwijderen' %}{% else %}{% translate 'Bonnetje verwijderen' %}{% endif %}" command="show-modal" commandfor="verwijder-bon-{{ attachment.pk }}"><svg class="i i-sm" aria-hidden="true"><use href="#trash"></use></svg></button>{% endif %}
             </div>
             <span class="muted">{% if attachment.is_pdf %}PDF{% elif attachment.is_xml %}{% translate "E-factuur (xml)" %}{% else %}{% translate "Foto" %}{% endif %}</span>
         </div>
-        {% if not viewer %}
+        {% if not read_only %}
         <dialog class="dialog" id="verwijder-bon-{{ attachment.pk }}" aria-labelledby="verwijder-bon-{{ attachment.pk }}-titel">
             <form method="post" action="{% url 'expenses:receipt_delete' expense.pk attachment.pk %}">
                 {% csrf_token %}
@@ -103,13 +103,13 @@ expense.pk.{% endcomment %}
         </dialog>
         {% endif %}
         {% endfor %}
-        {% if not viewer %}
+        {% if not read_only %}
         <form method="post" action="{% url 'expenses:receipt_upload' expense.pk %}" enctype="multipart/form-data" class="dropzone" data-dropzone>
             {% csrf_token %}
             <input type="file" name="file" accept="{% if makes_files %}image/png,image/jpeg,image/heic,image/heif,.heic,.heif,application/pdf,.xml,application/xml,text/xml{% else %}image/png,image/jpeg,application/pdf{% endif %}" aria-label="{% translate 'Bonnetje toevoegen' %}" data-autosubmit required>
             <span class="dz-icon"><svg class="i" aria-hidden="true"><use href="#upload"></use></svg></span>
             <strong class="small">{% translate "Sleep een bonnetje hierheen" %}</strong>
-            <span class="small">{% translate "of kies een bestand · JPG, PNG, HEIC, PDF of e-factuur (XML)" %}</span>
+            <span class="small">{% if not makes_files %}{% translate "of kies een bestand · JPG, PNG of PDF" %}{% elif viewer %}{% translate "of kies een bestand · JPG, PNG, HEIC of PDF" %}{% else %}{% translate "of kies een bestand · JPG, PNG, HEIC, PDF of e-factuur (XML)" %}{% endif %}</span>
             <noscript><button type="submit" class="btn btn-sm" style="position:relative;z-index:1">{% translate "Bonnetje toevoegen" %}</button></noscript>
         </form>
         {% endif %}
@@ -121,10 +121,11 @@ expense.pk.{% endcomment %}
 {% include "devices/_road_banner.html" %}
 {% if road_receipt %}<p class="small muted" id="bonnetje-van-onderweg" style="margin-bottom:var(--s-4);overflow-wrap:anywhere"><svg class="i i-sm" aria-hidden="true"><use href="#paperclip"></use></svg> {% blocktranslate with name=road_receipt %}Bonnetje {{ name }} gaat mee.{% endblocktranslate %}</p>{% endif %}
 {% endif %}
-{% if viewer and expense %}{% comment %}A viewer reads an expense with its receipt above, never changes it (issue #74; product-owner agent 2026-12-02), also one it added itself (step 5): that item is on its way. A new one it adds (design O01).{% endcomment %}{% if expense.onderweg_id %}<p style="margin-bottom:var(--s-3)">{% include "devices/_road_state.html" with item_id=expense.onderweg_id %}</p>{% endif %}{% blocktranslate with name=main_device_name asvar on_main %}Wijzigen doe je op je hoofdapparaat, {{ name }}.{% endblocktranslate %}{% include "devices/_on_main_device.html" with text=on_main %}{% endif %}
-<{% if viewer and expense %}div{% else %}form method="post"{% endif %} class="card card-pad stack" id="uitgave-form"{% if new_receipt_form %} enctype="multipart/form-data"{% endif %} style="gap:var(--s-5)">
+{% if own_here %}<p style="margin-bottom:var(--s-3)">{% include "devices/_road_state.html" with item_id=expense.onderweg_id %}</p>{% endif %}
+{% if read_only %}{% comment %}A viewer reads an expense with its receipt above, never changes it (issue #74; product-owner agent 2026-12-02), also one it added itself (step 5): that item is on its way. A new one it adds (design O01). On a phone that began, one it added itself it changes (own_here, issue #515).{% endcomment %}{% if expense.onderweg_id %}<p style="margin-bottom:var(--s-3)">{% include "devices/_road_state.html" with item_id=expense.onderweg_id %}</p>{% endif %}{% blocktranslate with name=main_device_name asvar on_main %}Wijzigen doe je op je hoofdapparaat, {{ name }}.{% endblocktranslate %}{% include "devices/_on_main_device.html" with text=on_main %}{% endif %}
+<{% if read_only %}div{% else %}form method="post"{% endif %} class="card card-pad stack" id="uitgave-form"{% if new_receipt_form %} enctype="multipart/form-data"{% endif %} style="gap:var(--s-5)">
     {% csrf_token %}
-    {% if viewer and expense %}<fieldset disabled style="display:contents">{% endif %}
+    {% if read_only %}<fieldset disabled style="display:contents">{% endif %}
     {% comment %}The receipt first: it's what the rest is typed from. A new
     expense takes it along when it's saved; an existing one has the
     Bonnetjes section above the form, with its own upload.{% endcomment %}
@@ -145,13 +146,13 @@ expense.pk.{% endcomment %}
     </div>
     {% endwith %}{% endif %}
     {% include "expenses/_fields.html" %}
-    {% if viewer and expense %}</fieldset>{% else %}
+    {% if read_only %}</fieldset>{% else %}
     <div class="row" style="justify-content:flex-end"><button class="btn btn-primary" type="submit">{% translate "Opslaan" %}<span class="spinner"></span></button></div>
     {% endif %}
-</{% if viewer and expense %}div{% else %}form{% endif %}>
+</{% if read_only %}div{% else %}form{% endif %}>
 
 {% comment %}Delete needs a saved expense: the URL below takes expense.pk.{% endcomment %}
-{% if expense and not viewer %}
+{% if expense and not read_only %}
 <section class="card card-pad row" style="margin-top:var(--s-5);justify-content:space-between">
     <div class="stack" style="gap:2px"><strong>{% translate "Uitgave verwijderen" %}</strong><span class="small muted">{% translate "Ook de bonnetjes gaan weg." %}</span></div>
     <button class="btn btn-danger-quiet" type="button" command="show-modal" commandfor="verwijder-uitgave"><svg class="i" aria-hidden="true"><use href="#trash"></use></svg>{% translate "Verwijderen…" %}</button>

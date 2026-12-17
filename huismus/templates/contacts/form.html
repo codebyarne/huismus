@@ -5,8 +5,8 @@
 {% block content_class %}content-wide{% endblock %}
 
 {% block content %}
-{% comment %}A viewer reads a customer, never changes one (issue #74); a new one it adds (step 5b), as an item for the main device.{% endcomment %}
-<{% if viewer and contact %}div{% else %}form method="post"{% endif %} id="contact-form"{% if back_to %} action="?terug={{ back_to|urlencode }}"{% endif %}>
+{% comment %}A viewer reads a customer, never changes one (issue #74); a new one it adds (step 5b), as an item for the main device. On a phone that began, one it added itself it changes and deletes (read_only off, own_here; issue #515).{% endcomment %}
+<{% if read_only %}div{% else %}form method="post"{% endif %} id="contact-form"{% if back_to %} action="?terug={{ back_to|urlencode }}"{% endif %}>
     {% csrf_token %}
     <div class="page-head">
         <div class="titles">
@@ -16,9 +16,9 @@
             <span class="small muted">{% if contact.customer_number %}{% translate "Klantnummer" %} {{ contact.customer_number }} · {% endif %}{% blocktranslate with since=contact.created_at|date:"F Y" %}sinds {{ since }}{% endblocktranslate %}{% if contact.archived %} · {% translate "gearchiveerd" %}{% endif %}</span>
             {% endif %}
         </div>
-        {% if not viewer or not contact %}
+        {% if not read_only %}
         <div class="actions">
-            {% if contact %}
+            {% if contact and not viewer %}
             <button class="btn btn-ghost" type="submit" formaction="{% url 'contacts:archive_toggle' contact.pk %}">
                 {% if contact.archived %}<svg class="i" aria-hidden="true"><use href="#undo"></use></svg>{% translate "Dearchiveren" %}
                 {% else %}<svg class="i" aria-hidden="true"><use href="#archive"></use></svg>{% translate "Archiveren" %}{% endif %}
@@ -28,7 +28,8 @@
         </div>
         {% endif %}
     </div>
-    {% if viewer and contact %}{% if contact.onderweg_id %}<p style="margin-bottom:var(--s-3)">{% include "devices/_road_state.html" with item_id=contact.onderweg_id %}</p>{% endif %}{% blocktranslate with name=main_device_name asvar on_main %}Wijzigen doe je op je hoofdapparaat, {{ name }}.{% endblocktranslate %}{% include "devices/_on_main_device.html" with text=on_main %}<fieldset disabled style="display:contents">{% endif %}
+    {% if own_here %}<p style="margin-bottom:var(--s-3)">{% include "devices/_road_state.html" with item_id=contact.onderweg_id %}</p>{% endif %}
+    {% if read_only %}{% if contact.onderweg_id %}<p style="margin-bottom:var(--s-3)">{% include "devices/_road_state.html" with item_id=contact.onderweg_id %}</p>{% endif %}{% blocktranslate with name=main_device_name asvar on_main %}Wijzigen doe je op je hoofdapparaat, {{ name }}.{% endblocktranslate %}{% include "devices/_on_main_device.html" with text=on_main %}<fieldset disabled style="display:contents">{% endif %}
 
     {% if road_item %}{% include "devices/_road_banner.html" %}{% endif %}
     {% form_errors form formset %}
@@ -123,6 +124,28 @@
         </aside>
         {% endif %}
     </div>
-{% if viewer and contact %}</fieldset>{% endif %}
-</{% if viewer and contact %}div{% else %}form{% endif %}>
+{% if read_only %}</fieldset>{% endif %}
+</{% if read_only %}div{% else %}form{% endif %}>
+{% if own_here %}{% comment %}Design E05, E06 (docs/design/ronde-515-eigen-invoer/): only on a phone that began; at home a customer is archived.{% endcomment %}
+<section class="card card-pad row" id="klant-verwijderen" style="margin-top:var(--s-5);justify-content:space-between">
+    <div class="stack" style="gap:2px"><strong>{% translate "Klant verwijderen" %}</strong><span class="small muted">{% if in_use %}{% translate "Deze klant staat op uren of een concept. Verwijder die eerst." %}{% else %}{% translate "Er staan nog geen uren of concepten op." %}{% endif %}</span></div>
+    {% if not in_use %}<button class="btn btn-danger-quiet" type="button" command="show-modal" commandfor="verwijder-klant"><svg class="i" aria-hidden="true"><use href="#trash"></use></svg>{% translate "Verwijderen…" %}</button>{% endif %}
+</section>
+{% if not in_use %}
+<dialog class="dialog" id="verwijder-klant" aria-labelledby="verwijder-klant-titel">
+    <form method="post" action="{% url 'contacts:delete' contact.pk %}">
+        {% csrf_token %}
+        <div class="dialog-body">
+            <div class="dialog-icon is-danger"><svg class="i" aria-hidden="true"><use href="#trash"></use></svg></div>
+            <h2 id="verwijder-klant-titel">{% translate "Deze klant verwijderen?" %}</h2>
+            <p class="muted">{% translate "Dat kun je niet ongedaan maken." %}</p>
+        </div>
+        <div class="dialog-foot">
+            <button type="button" class="btn" command="close" commandfor="verwijder-klant">{% translate "Annuleren" %}</button>
+            <button type="submit" class="btn btn-danger">{% translate "Verwijderen" %}</button>
+        </div>
+    </form>
+</dialog>
+{% endif %}
+{% endif %}
 {% endblock %}

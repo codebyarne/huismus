@@ -31,6 +31,13 @@ def _app_routes() -> set[str]:
     return named_and_unnamed()
 
 
+def test_begun_edit_names_real_models():
+    from django.apps import apps
+
+    for label in viewer_routes.BEGUN_EDIT.values():
+        apps.get_model(label)
+
+
 def test_every_address_says_what_a_viewer_may_do_there():
     lists = (
         viewer_routes.OWN,
@@ -41,14 +48,19 @@ def test_every_address_says_what_a_viewer_may_do_there():
         viewer_routes.BEGUN_OWN,
     )
     routes = _app_routes()
-    missing = sorted(routes - set().union(*lists))
+    # BEGUN_EDIT (issue #515) is on top of these lists: what a phone that
+    # began also changes, if it is its own. Deleting a customer is only there.
+    missing = sorted(routes - set().union(*lists, viewer_routes.BEGUN_EDIT))
     assert not missing, (
         f"Geen keuze voor een meekijker: {missing}. Zet elk adres in precies één lijst van "
-        "huismus/devices/viewer_routes.py: OWN, READ, ROAD, ROAD_OWN, BEGUN_OWN of MAIN_ONLY."
+        "huismus/devices/viewer_routes.py: OWN, READ, ROAD, ROAD_OWN, BEGUN_OWN of MAIN_ONLY "
+        "(of alleen BEGUN_EDIT, voor een begonnen telefoon)."
     )
     for first, second in itertools.combinations(range(len(lists)), 2):
         assert not lists[first] & lists[second]
-    gone = sorted(set().union(*lists, viewer_routes.WHILE_LINKING) - routes)
+    gone = sorted(
+        set().union(*lists, viewer_routes.WHILE_LINKING, viewer_routes.BEGUN_EDIT) - routes
+    )
     assert not gone, f"Staat in viewer_routes.py maar bestaat niet: {gone}"
 
 

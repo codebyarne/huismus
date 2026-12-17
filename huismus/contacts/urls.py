@@ -11,4 +11,5 @@ urlpatterns = [
     path("nieuw/", views.contact_create, name="create"),
     path("<int:pk>/", views.contact_edit, name="edit"),
     path("<int:pk>/archiveren/", views.contact_archive_toggle, name="archive_toggle"),
+    path("<int:pk>/verwijderen/", views.contact_delete, name="delete"),
 ]

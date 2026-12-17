@@ -116,7 +116,9 @@ hoofdapparaat, de app heeft hem bij zich.
 - **Beginnen in de app:** nog geen Huismus op een computer? Kies onderaan **Hier
   beginnen**. Na een paar vragen voeg je meteen uitgaven, klanten, uren, ritten en
   concepten toe. Alles blijft op je iPhone of iPad, niet in iCloud, tot je je computer
-  koppelt. Een factuur uitgeven of een offerte verzenden kan pas als je computer je
+  koppelt. Tot dan wijzig en verwijder je wat je toevoegde zoals thuis; daarna doe je
+  dat op je computer. Een klant verwijder je alleen als er nog geen uren of concept op
+  staan. Een factuur uitgeven of een offerte verzenden kan pas als je computer je
   hoofdapparaat is.
 - **Een bonnetje:** bij **Nieuwe uitgave** maak je een foto of kies je er een uit je
   foto's.

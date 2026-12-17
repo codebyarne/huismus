@@ -9,6 +9,7 @@ from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -124,19 +125,37 @@ def trip_list(request):
 @login_required
 def trip_edit(request, pk):
     trip = get_object_or_404(Trip, pk=pk)
+    # On a phone that began, a trip you added there (issue #515).
+    own_here = outbox.changing_here(trip) if request.method == "POST" else outbox.only_here(trip)
     form = TripForm(request.POST or None, instance=trip)
     if request.method == "POST" and form.is_valid():
-        form.save()
+        with transaction.atomic():
+            form.save()
+            if own_here:
+                outbox.rewrite(trip)
         messages.success(request, _("Rit opgeslagen."))
         return redirect(_back_to_list(trip, timezone.localdate().year))
     return render(
-        request, "mileage/edit.html", {"form": form, "trip": trip, "places": earlier_places()}
+        request,
+        "mileage/edit.html",
+        {
+            "form": form,
+            "trip": trip,
+            "places": earlier_places(),
+            "own_here": own_here,
+            "read_only": device_identity.is_viewer() and not own_here,
+        },
     )
 
 
 @login_required
 @require_POST
 def trip_delete(request, pk):
-    get_object_or_404(Trip, pk=pk).delete()
+    trip = get_object_or_404(Trip, pk=pk)
+    own_here = outbox.changing_here(trip)
+    with transaction.atomic():
+        trip.delete()
+        if own_here:
+            outbox.withdraw(trip)
     messages.success(request, _("Rit verwijderd."))
     return redirect("mileage:list")

@@ -20,6 +20,7 @@ from huismus.core import abilities
 from . import identity, outbox
 from . import state as device_state
 from .viewer_routes import (
+    BEGUN_EDIT,
     BEGUN_OWN,
     FIRST_START_WITHOUT_FILES,
     NEEDS_FILES,
@@ -44,6 +45,13 @@ class ViewerMiddleware:
 
     def __call__(self, request):
         return self.get_response(request)
+
+    def process_exception(self, request, exception):
+        """Linking began between the check below and the change (issue
+        #515): nothing was changed (the view's transaction rolled back)."""
+        if isinstance(exception, outbox.NotOnlyHere):
+            return refused(request, device_state.State())
+        return None
 
     def process_view(self, request, view_func, view_args, view_kwargs):
         name = route_name(request.resolver_match)
@@ -105,11 +113,21 @@ def _begun(request, name, view_kwargs):
     Huismus op je computer"."""
     if name in OWN or name in ROAD or name in BEGUN_OWN:
         return None
+    if name in BEGUN_EDIT and _only_here(BEGUN_EDIT[name], view_kwargs.get("pk")):
+        return None
     if name in READ and request.method in SAFE_METHODS:
         return None
     if name in ROAD_OWN and (request.method in SAFE_METHODS or own_draft(view_kwargs.get("pk"))):
         return None
     return redirect("devices:to_computer")
+
+
+def _only_here(model_label: str, pk) -> bool:
+    """A row this phone added itself and is still only here (issue #515)."""
+    from django.apps import apps
+
+    made = apps.get_model(model_label).objects.filter(pk=pk).first()
+    return made is not None and outbox.only_here(made)
 
 
 def own_draft(pk) -> bool:

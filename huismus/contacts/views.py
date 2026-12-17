@@ -4,7 +4,9 @@ from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.db.models import Q
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
@@ -139,12 +141,19 @@ def contact_create(request):
 @login_required
 def contact_edit(request, pk):
     contact = get_object_or_404(Contact, pk=pk)
+    # On a phone that began, a customer you added there (issue #515).
+    own_here = (
+        outbox.changing_here(contact) if request.method == "POST" else outbox.only_here(contact)
+    )
     if request.method == "POST":
         form = ContactForm(request.POST, instance=contact)
         formset = ContactPersonFormSet(request.POST, instance=contact, prefix="persons")
         if form.is_valid() and formset.is_valid():
-            form.save()
-            formset.save()
+            with transaction.atomic():
+                form.save()
+                formset.save()
+                if own_here:
+                    outbox.rewrite(contact)
             messages.success(request, _("Klant opgeslagen."))
             return redirect("contacts:edit", pk=contact.pk)
     else:
@@ -170,6 +179,9 @@ def contact_edit(request, pk):
             "form": form,
             "formset": formset,
             "contact": contact,
+            "read_only": device_identity.is_viewer() and not own_here,
+            "own_here": own_here,
+            "in_use": own_here and _in_use(contact),
             "documents": documents,
             "invoiced_cents": invoiced_cents,
             "default_terms": Settings.load().default_payment_terms_days,
@@ -187,4 +199,31 @@ def contact_archive_toggle(request, pk):
             request,
             _("Klant gearchiveerd.") if contact.archived else _("Klant gedearchiveerd."),
         )
+    return redirect("contacts:list")
+
+
+def _in_use(contact) -> bool:
+    """Hours or a document name this customer (both PROTECT)."""
+    return contact.time_entries.exists() or contact.documents.exists()
+
+
+@login_required
+def contact_delete(request, pk):
+    """Only on a phone that began, for a customer added there that nothing
+    uses (issue #515; product-owner agent 2026-12-17). At home a customer
+    is archived, never deleted: there it is not found."""
+    contact = get_object_or_404(Contact, pk=pk)
+    if not outbox.only_here(contact):
+        raise Http404
+    if request.method != "POST":
+        # As Verwijderen of an expense: the dialog asks, without JS too
+        # (the HTML dialog with command=, no script).
+        return redirect("contacts:edit", pk=contact.pk)
+    if _in_use(contact):
+        messages.error(request, _("Deze klant staat op uren of een concept. Verwijder die eerst."))
+        return redirect("contacts:edit", pk=contact.pk)
+    with transaction.atomic():
+        contact.delete()
+        outbox.withdraw(contact)
+    messages.success(request, _("Klant verwijderd."))
     return redirect("contacts:list")
