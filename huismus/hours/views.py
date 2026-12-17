@@ -11,6 +11,7 @@ from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import formats, timezone
@@ -167,13 +168,35 @@ def hours_edit(request, pk):
         # On an invoice (#81): shown, not changed; the page says why.
         if request.method == "POST":
             return redirect("hours:edit", pk=entry.pk)
-        return render(request, "hours/edit.html", {"entry": entry})
+        return render(
+            request,
+            "hours/edit.html",
+            {
+                "entry": entry,
+                # A phone that began has no main device to send you to (#515).
+                "read_only": device_identity.is_viewer() and not outbox.only_here(entry),
+            },
+        )
+    # On a phone that began, hours you added there (issue #515).
+    own_here = outbox.changing_here(entry) if request.method == "POST" else outbox.only_here(entry)
     form = TimeEntryForm(request.POST or None, instance=entry)
     if request.method == "POST" and form.is_valid():
-        form.save()
+        with transaction.atomic():
+            form.save()
+            if own_here:
+                outbox.rewrite(entry)
         messages.success(request, _("Uren opgeslagen."))
         return redirect(_back_to_list(entry, timezone.localdate().replace(day=1)))
-    return render(request, "hours/edit.html", {"form": form, "entry": entry})
+    return render(
+        request,
+        "hours/edit.html",
+        {
+            "form": form,
+            "entry": entry,
+            "own_here": own_here,
+            "read_only": device_identity.is_viewer() and not own_here,
+        },
+    )
 
 
 @login_required
@@ -182,7 +205,11 @@ def hours_delete(request, pk):
     entry = get_object_or_404(TimeEntry, pk=pk)
     if entry.locked:
         return redirect("hours:edit", pk=entry.pk)
-    entry.delete()
+    own_here = outbox.changing_here(entry)
+    with transaction.atomic():
+        entry.delete()
+        if own_here:
+            outbox.withdraw(entry)
     messages.success(request, _("Uren verwijderd."))
     return redirect("hours:list")
 

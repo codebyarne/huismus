@@ -61,6 +61,28 @@ OWN = frozenset(
 # READ allow (devices.middleware). Begun or linked, these stay its own.
 BEGUN_OWN = frozenset({"devices:begin", "devices:to_computer"})
 
+# Issue #515 (the owner, 2026-12-17): on a phone that began, what you added
+# yourself you change and delete like at home, until you link a computer.
+# A POST only for a row whose item is still only here (outbox.only_here),
+# by the pk in the address; the model it names, per address. Deleting a
+# customer is only here: at home a customer is archived, never deleted.
+# The view asks only_here again: should linking begin in between, the
+# change raises outbox.NotOnlyHere, rolls back, and the middleware shows
+# the refusal (devices.middleware, process_exception).
+# tests/devices/test_viewer.py checks each model name.
+BEGUN_EDIT = {
+    "expenses:edit": "expenses.Expense",
+    "expenses:delete": "expenses.Expense",
+    "expenses:receipt_upload": "expenses.Expense",
+    "expenses:receipt_delete": "expenses.Expense",
+    "contacts:edit": "contacts.Contact",
+    "contacts:delete": "contacts.Contact",
+    "hours:edit": "hours.TimeEntry",
+    "hours:delete": "hours.TimeEntry",
+    "mileage:edit": "mileage.Trip",
+    "mileage:delete": "mileage.Trip",
+}
+
 ROAD = frozenset(
     {
         "expenses:create",

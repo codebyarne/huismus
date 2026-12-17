@@ -125,24 +125,57 @@ def _add(made, build) -> dict:
     return item
 
 
+def builder(made):
+    """How the item of what was saved on a viewer is made, by its kind:
+    build(letter=, seq=, item_id=). One place for adding (add_*) and for
+    changing it on a phone that began (rewrite). An expense takes its
+    receipts along as they are now."""
+    from huismus.contacts.models import Contact
+    from huismus.expenses.models import Expense
+    from huismus.hours.models import TimeEntry
+    from huismus.mileage.models import Trip
+
+    if isinstance(made, Expense):
+        files = []
+        for attachment in made.attachments.all():
+            with attachment.file.open("rb") as file:
+                files.append((attachment.filename, file.read()))
+        return lambda **where: items.expense_item(
+            made, files=files, known_categories=known_categories(), **where
+        )
+    if isinstance(made, Contact):
+        return lambda **where: items.contact_item(made, **where)
+    if isinstance(made, TimeEntry):
+        return lambda **where: items.hours_item(made, **where)
+    if isinstance(made, Trip):
+        return lambda **where: items.trip_item(made, **where)
+    raise TypeError(f"Geen item voor {type(made).__name__}")
+
+
+def _remember_receipts(made) -> None:
+    from huismus.expenses.models import Expense
+
+    if isinstance(made, Expense):
+        _remember_local([a.file.name for a in made.attachments.all()])
+
+
 def add_expense(expense) -> dict:
     """An expense just saved on this viewer, with its receipts."""
-    files = []
-    for attachment in expense.attachments.all():
-        with attachment.file.open("rb") as file:
-            files.append((attachment.filename, file.read()))
-    item = _add(
-        expense,
-        lambda **where: items.expense_item(
-            expense, files=files, known_categories=known_categories(), **where
-        ),
-    )
-    _remember_local([a.file.name for a in expense.attachments.all()])
+    item = _add(expense, builder(expense))
+    _remember_receipts(expense)
     return item
 
 
 def add_contact(contact) -> dict:
-    return _add(contact, lambda **where: items.contact_item(contact, **where))
+    return _add(contact, builder(contact))
+
+
+def add_hours(entry) -> dict:
+    return _add(entry, builder(entry))
+
+
+def add_trip(trip) -> dict:
+    return _add(trip, builder(trip))
 
 
 # -- Your own input on a phone that began (issue #515) ---------------------------------
@@ -171,24 +204,17 @@ def only_here(made) -> bool:
     return _own_entry(made) is not None
 
 
-def _build(made):
-    from huismus.contacts.models import Contact
-    from huismus.expenses.models import Expense
-    from huismus.hours.models import TimeEntry
-
-    if isinstance(made, Expense):
-        files = []
-        for attachment in made.attachments.all():
-            with attachment.file.open("rb") as file:
-                files.append((attachment.filename, file.read()))
-        return lambda **where: items.expense_item(
-            made, files=files, known_categories=known_categories(), **where
-        )
-    if isinstance(made, Contact):
-        return lambda **where: items.contact_item(made, **where)
-    if isinstance(made, TimeEntry):
-        return lambda **where: items.hours_item(made, **where)
-    return lambda **where: items.trip_item(made, **where)
+def changing_here(made) -> bool:
+    """For a POST that changes or deletes made: whether its item changes
+    with it. On a viewer the middleware let the POST through only for its
+    own (only_here); not so any more means linking began in between, and
+    nothing may change: NotOnlyHere, which the middleware shows as the
+    refusal. On a main device False."""
+    if only_here(made):
+        return True
+    if identity.is_viewer():
+        raise NotOnlyHere(made.onderweg_id)
+    return False
 
 
 def rewrite(made) -> None:
@@ -196,31 +222,26 @@ def rewrite(made) -> None:
     content, with its place in the order and its id. Receipts are in the
     item, so one added or taken away changes it too. NotOnlyHere once
     linking began."""
-    build = _build(made)
+    build = builder(made)
     with _lock:
         entry = _own_entry(made)
         if entry is None:
             raise NotOnlyHere(made.onderweg_id)
         item = build(letter=identity.BEGUN, seq=entry["seq"], item_id=entry["id"])
         write_owner_only(entry["path"], items.encode(item).decode())
+    _remember_receipts(made)
 
 
 def withdraw(made) -> None:
     """Deleted on a phone that began: its item goes, receipts and all.
-    NotOnlyHere once linking began."""
+    NotOnlyHere once linking began. Called last, inside the transaction of
+    the delete: refused, the delete rolls back; a delete that fails never
+    gets here, so the item stays."""
     with _lock:
         entry = _own_entry(made)
         if entry is None:
             raise NotOnlyHere(made.onderweg_id)
         entry["path"].unlink()
-
-
-def add_hours(entry) -> dict:
-    return _add(entry, lambda **where: items.hours_item(entry, **where))
-
-
-def add_trip(trip) -> dict:
-    return _add(trip, lambda **where: items.trip_item(trip, **where))
 
 
 # An invoice or quote's item while its number isn't committed yet: never

@@ -14197,3 +14197,18 @@ msgstr "or choose a file · JPG, PNG or PDF"
 
 msgid "of kies een bestand · JPG, PNG, HEIC of PDF"
 msgstr "or choose a file · JPG, PNG, HEIC or PDF"
+
+msgid "Deze klant staat op uren of een concept. Verwijder die eerst."
+msgstr "This customer is on hours or a draft. Delete those first."
+
+msgid "Klant verwijderd."
+msgstr "Customer deleted."
+
+msgid "Klant verwijderen"
+msgstr "Delete customer"
+
+msgid "Er staan nog geen uren of concepten op."
+msgstr "No hours or drafts use it yet."
+
+msgid "Deze klant verwijderen?"
+msgstr "Delete this customer?"

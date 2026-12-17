@@ -114,8 +114,10 @@ the app takes them along.
 - **Starting in the app:** no Huismus on a computer yet? Choose **Start here** at the
   bottom. After a few questions you add expenses, customers, hours, trips and drafts
   straight away. Everything stays on your iPhone or iPad, not in iCloud, until you link
-  your computer. You can issue an invoice or send a quote once your computer is your
-  main device.
+  your computer. Until then you change and delete what you added, as at home; after
+  that you do it on your computer. You only delete a customer while no hours or draft
+  use it. You can issue an invoice or send a quote once your computer is your main
+  device.
 - **A receipt:** at **New expense** you take a photo or pick one from your photos.
 - **The PDF** opens full screen. With the share button you save it in Files, send it on
   or print it. The app makes it itself, also without internet.

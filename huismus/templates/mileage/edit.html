@@ -20,10 +20,11 @@
 {% form_errors form %}
 
 {% if road_item %}{% include "devices/_road_banner.html" %}{% endif %}
-{% if viewer %}{% comment %}A viewer reads a trip, never changes it (issue #74).{% endcomment %}{% if trip.onderweg_id %}<p style="margin-bottom:var(--s-3)">{% include "devices/_road_state.html" with item_id=trip.onderweg_id %}</p>{% endif %}{% blocktranslate with name=main_device_name asvar on_main %}Wijzigen doe je op je hoofdapparaat, {{ name }}.{% endblocktranslate %}{% include "devices/_on_main_device.html" with text=on_main %}{% endif %}
-<{% if viewer %}div{% else %}form method="post"{% endif %} class="card card-pad stack" style="gap:var(--s-6)">
+{% if own_here %}<p style="margin-bottom:var(--s-3)">{% include "devices/_road_state.html" with item_id=trip.onderweg_id %}</p>{% endif %}
+{% if read_only %}{% comment %}A viewer reads a trip, never changes it (issue #74), unless it is a phone that began and the trip its own (own_here, issue #515).{% endcomment %}{% if trip.onderweg_id %}<p style="margin-bottom:var(--s-3)">{% include "devices/_road_state.html" with item_id=trip.onderweg_id %}</p>{% endif %}{% blocktranslate with name=main_device_name asvar on_main %}Wijzigen doe je op je hoofdapparaat, {{ name }}.{% endblocktranslate %}{% include "devices/_on_main_device.html" with text=on_main %}{% endif %}
+<{% if read_only %}div{% else %}form method="post"{% endif %} class="card card-pad stack" style="gap:var(--s-6)">
     {% csrf_token %}
-    {% if viewer %}<fieldset disabled style="display:contents">{% endif %}
+    {% if read_only %}<fieldset disabled style="display:contents">{% endif %}
     <div class="fieldset">
         {% field form.date span=2 %}
         {% field form.origin span=2 %}
@@ -32,7 +33,7 @@
         {% field form.distance_km span=3 %}
     </div>
     {% include "mileage/_places.html" %}
-    {% if viewer %}</fieldset>{% else %}
+    {% if read_only %}</fieldset>{% else %}
     <div class="row" style="flex-wrap:wrap">
         <button type="submit" class="btn btn-primary">{% translate "Opslaan" %}<span class="spinner"></span></button>
         {% if trip %}
@@ -44,9 +45,9 @@
         {% endif %}
     </div>
     {% endif %}
-</{% if viewer %}div{% else %}form{% endif %}>
+</{% if read_only %}div{% else %}form{% endif %}>
 
-{% if trip and not viewer %}
+{% if trip and not read_only %}
 <dialog class="dialog" id="verwijder-rit" aria-labelledby="verwijder-rit-titel">
     <form method="post" action="{% url 'mileage:delete' trip.pk %}">
         {% csrf_token %}
