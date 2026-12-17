@@ -239,12 +239,13 @@ def _pages():
     for status in quotes.order_by().values_list("status", flat=True).distinct():
         pages.append(f"/offertes/{_first(quotes.filter(status=status), 'quote').pk}/")
     # The extremes (huismus/demo/messy.py) on their own page, not only
-    # in the lists: a name without spaces scrolled an expense sideways (#433).
+    # in the lists: a name without spaces scrolled the page of an expense,
+    # a customer and an invoice sideways (#433).
     extremes = [messy.LONG, messy.NO_SPACES, messy.HTML]
-    # Not yet their quote: € 49.999,00 is wider than the price field on a
-    # phone, a layout question of its own.
     for contact in Contact.objects.filter(company_name__in=extremes):
         pages.append(f"/contacten/{contact.pk}/")
+        # On purpose no quote of theirs yet: € 49.999,00 is wider than the
+        # price field on a phone (#520).
         invoice = documents.filter(contact=contact, kind="invoice").order_by("pk").first()
         if invoice:
             pages.append(f"/facturen/{invoice.pk}/")
