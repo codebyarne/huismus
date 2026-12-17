@@ -36,7 +36,7 @@ from rubicon.objc import (
     ObjCInstance,
     objc_method,
 )
-from rubicon.objc.runtime import load_library, objc_id
+from rubicon.objc.runtime import SEL, load_library, objc_id
 
 from desktop import paths, screens
 from huismus_ios import start
@@ -204,6 +204,12 @@ class Huismus(toga.App):
         # Back by swiping from the left edge, as in every iPhone app, with
         # the page sliding along (TestFlight, #74 step 6d).
         native.allowsBackForwardNavigationGestures = True
+        # Safari on a Mac may look inside the app on a phone on its cable
+        # (Ontwikkel → the iPhone → Huismus), to find what the photo chooser
+        # does on a real device (#74 step 6d-3). iOS 16.4 and newer only;
+        # through its setter, as rubicon doesn't set this property itself.
+        if native.respondsToSelector_(SEL("setInspectable:")):
+            native.setInspectable_(True)
         # Back from the background: Toga's own on_show (its scene delegate
         # calls it when iOS brings the app to the front). No observer of our
         # own at the notification centre: a selector crashed the app at its
