@@ -300,31 +300,25 @@ class Huismus(toga.App):
             [url], applicationActivities=None
         )
         root = self.main_window._impl.native.rootViewController
-        # On an iPad the sheet is a popover that points at something (the
-        # middle of the window); without that, iOS stops the app (SIGABRT in
-        # UIPopoverPresentationController, the simulator, #74 step 6d-3). The
-        # popover exists only once the sheet asks for one, so ask first. On an
-        # iPhone a source made it a small floating panel (iOS 26, TestFlight):
-        # there it rises from the bottom, as usual.
-        device = UIDevice.currentDevice
-        logger.info("Deelvenster: idiom %s, model %s", device.userInterfaceIdiom, device.model)
+        # UIActivityViewController's properties come through rubicon as bound
+        # methods, not values: reading one gave the method, and setting one
+        # set nothing in iOS. So these go through their methods and setters.
+        # On an iPad the sheet is a popover that must point at something (the
+        # middle of the window), or iOS stops the app ("should have a non-nil
+        # sourceView", the simulator, #74 step 6d-3). On an iPhone a source
+        # made it a small floating panel (iOS 26, TestFlight): there it rises
+        # from the bottom, as usual.
         if _is_ipad():
-            sheet.modalPresentationStyle = POPOVER
-            popover = sheet.popoverPresentationController
+            sheet.setModalPresentationStyle_(POPOVER)
+            popover = sheet.popoverPresentationController()
             if popover is None:
                 logger.error("Geen popover voor het deelvenster op een iPad")
                 ios_downloads.forget(path)
                 return
-            popover.sourceView = root.view
             frame = root.view.bounds
-            popover.sourceRect = CGRect(
-                CGPoint(frame.size.width / 2, frame.size.height / 2), CGSize(1, 1)
-            )
-            logger.info(
-                "Deelvenster als popover %s: bron %s, stijl %s",
-                str(popover),
-                popover.sourceView,
-                sheet.modalPresentationStyle,
+            popover.setSourceView_(root.view)
+            popover.setSourceRect_(
+                CGRect(CGPoint(frame.size.width / 2, frame.size.height / 2), CGSize(1, 1))
             )
 
         def done(activity, completed, returned, error):
@@ -333,18 +327,8 @@ class Huismus(toga.App):
             ios_downloads.forget(path)
 
         self._done = Block(done, None, objc_id, c_bool, objc_id, objc_id)
-        sheet.completionWithItemsHandler = self._done
-
-        def shown():
-            presented = sheet.popoverPresentationController
-            logger.info(
-                "Deelvenster getoond, popover %s, al iets getoond: %s",
-                str(presented),
-                root.presentedViewController,
-            )
-
-        self._shown = Block(shown, None)
-        logger.info("Deelvenster tonen; root toont al: %s", root.presentedViewController)
+        sheet.setCompletionWithItemsHandler_(self._done)
+        self._shown = Block(lambda: logger.info("Deelvenster getoond"), None)
         root.presentViewController(sheet, animated=True, completion=self._shown)
 
 
