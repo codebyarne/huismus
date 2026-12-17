@@ -350,8 +350,13 @@ jobs:
         if: always()
         working-directory: ios
         run: |
-          brew tap facebook/fb > /dev/null && brew install idb-companion > /dev/null || true
+          export HOMEBREW_NO_AUTO_UPDATE=1
+          brew tap facebook/fb > /dev/null
+          brew trust facebook/fb > /dev/null 2>&1 || true
+          brew install facebook/fb/idb-companion > /dev/null || true
           python3 -m pip install --quiet fb-idb || true
+          echo "idb: $(command -v idb) $(command -v idb_companion)"
+          idb list-targets 2>&1 | head -5 || true
           udid=$(xcrun simctl list devices available -j | python3 ../ios/simulator.py iPhone)
           xcrun simctl boot "$udid" || true
           (cd .. && uv run --no-sync python -c "from PIL import Image, ImageDraw; i = Image.new('RGB', (1200, 1600), 'white'); ImageDraw.Draw(i).text((100, 100), 'Bonnetje', fill='black'); i.save('$RUNNER_TEMP/bonnetje.jpg')")
