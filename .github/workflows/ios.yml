@@ -303,8 +303,15 @@ jobs:
                     uitgave:/uitgaven/nieuw/ instellingen:/instellingen/; do
                   SIMCTL_CHILD_HUISMUS_EERSTE_PAGINA="${page#*:}" \
                     xcrun simctl launch "$udid" nl.mijnhuismus.huismus-ios > /dev/null
-                  sleep 30
+                  sleep 45
                   xcrun simctl io "$udid" screenshot "schermen/${page%%:*}-$kind-$look.png"
+                  # The share sheet must really have been shown: a slow start
+                  # that never got there is no pass.
+                  if [ "${page%%:*}" = delen ] && ! grep -q "Deelvenster getoond" "$container/Library/Logs/Huismus/huismus.log" 2>/dev/null; then
+                    echo "::error::het deelvenster op $kind verscheen niet"
+                    tail -30 "$container/Library/Logs/Huismus/huismus.log" 2>/dev/null || true
+                    crashed=1
+                  fi
                   # Not running any more: the app crashed on this page. Say so,
                   # with the crash report, for whoever reads the log.
                   if ! xcrun simctl spawn "$udid" launchctl list | grep -q nl.mijnhuismus.huismus-ios; then
