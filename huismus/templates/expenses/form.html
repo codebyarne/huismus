@@ -11,6 +11,7 @@
         {% else %}<a class="back" href="{% url 'expenses:list' %}"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{% translate "Uitgaven" %}</a>{% endif %}
         <h1>{% if expense %}{{ expense.description|default:expense.supplier|default:_("Uitgave")|truncatechars:60 }}{% else %}{% translate "Nieuwe uitgave" %}{% endif %}</h1>
         {% if expense %}<span class="small muted">{% if expense.supplier %}{{ expense.supplier }} · {% endif %}{{ expense.date|date:"SHORT_DATE_FORMAT" }}</span>{% endif %}
+        {% if own_here %}{% include "devices/_road_state.html" with item_id=expense.onderweg_id %}{% endif %}
     </div>
 </div>
 
@@ -121,7 +122,6 @@ expense.pk.{% endcomment %}
 {% include "devices/_road_banner.html" %}
 {% if road_receipt %}<p class="small muted" id="bonnetje-van-onderweg" style="margin-bottom:var(--s-4);overflow-wrap:anywhere"><svg class="i i-sm" aria-hidden="true"><use href="#paperclip"></use></svg> {% blocktranslate with name=road_receipt %}Bonnetje {{ name }} gaat mee.{% endblocktranslate %}</p>{% endif %}
 {% endif %}
-{% if own_here %}<p style="margin-bottom:var(--s-3)">{% include "devices/_road_state.html" with item_id=expense.onderweg_id %}</p>{% endif %}
 {% if read_only %}{% comment %}A viewer reads an expense with its receipt above, never changes it (issue #74; product-owner agent 2026-12-02), also one it added itself (step 5): that item is on its way. A new one it adds (design O01). On a phone that began, one it added itself it changes (own_here, issue #515).{% endcomment %}{% if expense.onderweg_id %}<p style="margin-bottom:var(--s-3)">{% include "devices/_road_state.html" with item_id=expense.onderweg_id %}</p>{% endif %}{% blocktranslate with name=main_device_name asvar on_main %}Wijzigen doe je op je hoofdapparaat, {{ name }}.{% endblocktranslate %}{% include "devices/_on_main_device.html" with text=on_main %}{% endif %}
 <{% if read_only %}div{% else %}form method="post"{% endif %} class="card card-pad stack" id="uitgave-form"{% if new_receipt_form %} enctype="multipart/form-data"{% endif %} style="gap:var(--s-5)">
     {% csrf_token %}
