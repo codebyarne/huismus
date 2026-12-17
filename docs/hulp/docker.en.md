@@ -77,6 +77,46 @@ throw it away and start a new one, as long as you give it the same
 `huismus-data` and the same backup folder. That's exactly what happens when
 you update.
 
+## Two administrations on one server
+
+Do you have two businesses, for example yours and your partner's? One
+Huismus keeps one administration. Run two Huismuses side by side, one per
+business. They share nothing: each has its own login, its own invoice
+numbers and its own backups.
+
+Make a new folder for the second business, for example `huismus-tweede`, and
+put this `compose.yaml` in it:
+
+```yaml
+services:
+  huismus:
+    image: ghcr.io/codebyarne/huismus:0.1
+    restart: unless-stopped
+    environment:
+      ALLOWED_HOSTS: tweede.local
+      DJANGO_SUPERUSER_USERNAME: <username>
+      DJANGO_SUPERUSER_PASSWORD: <password>
+    volumes:
+      - tweede-data:/app/data
+      - /path/to/second/backup-folder:/backups
+    ports:
+      - "127.0.0.1:8002:8000"
+volumes:
+  tweede-data:
+```
+
+Start it in that folder with `docker compose up -d`. You update each folder
+on its own, as under [Updating](#updating).
+
+What differs from your first Huismus:
+
+- `tweede-data` is its own place for the second business's data.
+- `ALLOWED_HOSTS` is a different name, not just a different port. With the
+  same name, signing in to one signs you out of the other.
+- The backup folder is a different folder. That way you always know which
+  business a backup belongs to.
+- `8002` is its own port. Have your reverse proxy send the new name there.
+
 ## Updating
 
 Huismus checks once a day for a new version and tells you on the

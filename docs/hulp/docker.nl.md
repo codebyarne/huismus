@@ -77,6 +77,47 @@ bonnetjes en je logo. De container zelf bewaart niets. Je kunt hem dus
 gewoon weggooien en opnieuw starten, zolang je dezelfde `huismus-data` en
 dezelfde back-upmap meegeeft. Dat is precies wat er bij bijwerken gebeurt.
 
+## Twee administraties op één server
+
+Heb je twee bedrijven, bijvoorbeeld van jou en van je partner? Eén Huismus
+houdt één administratie bij. Draai dan twee Huismussen naast elkaar, één per
+bedrijf. Ze delen niets: elk heeft een eigen login, eigen factuurnummers en
+eigen back-ups.
+
+Maak voor het tweede bedrijf een nieuwe map, bijvoorbeeld `huismus-tweede`,
+en zet daar dit `compose.yaml` in:
+
+```yaml
+services:
+  huismus:
+    image: ghcr.io/codebyarne/huismus:0.1
+    restart: unless-stopped
+    environment:
+      ALLOWED_HOSTS: tweede.local
+      DJANGO_SUPERUSER_USERNAME: <gebruikersnaam>
+      DJANGO_SUPERUSER_PASSWORD: <wachtwoord>
+    volumes:
+      - tweede-data:/app/data
+      - /pad/naar/tweede/backupmap:/backups
+    ports:
+      - "127.0.0.1:8002:8000"
+volumes:
+  tweede-data:
+```
+
+Start hem in die map met `docker compose up -d`. Bijwerken doe je per map,
+zoals bij [Bijwerken](#bijwerken).
+
+Wat anders is dan bij je eerste Huismus:
+
+- `tweede-data` is een eigen plek voor de gegevens van het tweede bedrijf.
+- `ALLOWED_HOSTS` is een andere naam, niet alleen een andere poort. Met
+  dezelfde naam logt de een je uit zodra je bij de ander inlogt.
+- De back-upmap is een andere map. Zo weet je altijd van welk bedrijf een
+  back-up is.
+- `8002` is een eigen poort. Laat je reverse proxy de nieuwe naam daarheen
+  sturen.
+
 ## Bijwerken
 
 Huismus kijkt elke dag of er een nieuwe versie is en zegt het dan op het
