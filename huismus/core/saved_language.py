@@ -23,6 +23,7 @@ which signs the window in. A viewer (#74) keeps its own preferences
 from django.conf import settings
 from django.utils import translation
 
+from .appearance import preferences_of
 from .models import UserPreferences
 
 KNOWN = dict(settings.LANGUAGES)
@@ -51,7 +52,7 @@ class SavedLanguageMiddleware:
 
 
 def _saved(user) -> str:
-    language = UserPreferences.objects.filter(user=user).values_list("language", flat=True).first()
+    language = preferences_of(user)[1]
     return language if language in KNOWN else ""
 
 
