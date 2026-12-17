@@ -321,7 +321,8 @@ class Huismus(toga.App):
                 CGPoint(frame.size.width / 2, frame.size.height / 2), CGSize(1, 1)
             )
             logger.info(
-                "Deelvenster als popover: bron %s, stijl %s",
+                "Deelvenster als popover %s: bron %s, stijl %s",
+                popover.ptr,
                 popover.sourceView,
                 sheet.modalPresentationStyle,
             )
@@ -333,7 +334,18 @@ class Huismus(toga.App):
 
         self._done = Block(done, None, objc_id, c_bool, objc_id, objc_id)
         sheet.completionWithItemsHandler = self._done
-        root.presentViewController(sheet, animated=True, completion=None)
+
+        def shown():
+            presented = sheet.popoverPresentationController
+            logger.info(
+                "Deelvenster getoond, popover %s, al iets getoond: %s",
+                presented.ptr if presented is not None else None,
+                root.presentedViewController,
+            )
+
+        self._shown = Block(shown, None)
+        logger.info("Deelvenster tonen; root toont al: %s", root.presentedViewController)
+        root.presentViewController(sheet, animated=True, completion=self._shown)
 
 
 def _log_to_file():
