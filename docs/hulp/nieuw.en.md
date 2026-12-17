@@ -5,6 +5,56 @@ version, what you can do with it now. The newest is at the top.
 
 After a new version, a notice on the overview points you here.
 
+## 0.2.1, 17 December 2026
+
+- **Huismus on a second device.** Put your administration on a second
+  computer too, or on Huismus in Docker. One device is your main device.
+  Another you link as a viewer: it sees the latest state, through an
+  encrypted copy in your own Dropbox, WebDAV or folder. On the go you add
+  expenses, customers, hours and trips on a viewer, and make quotes and
+  invoices, also without internet. Your main device takes them in. Start at
+  **Settings → Devices**. See [Devices](apparaten.en.md).
+- **Numbers per device.** Each device gives out its own numbers, without
+  gaps. A viewer puts its letter in front, such as B-2026-0003. On
+  **Invoices** and **Quotes**, **Series** shows the numbers of one device.
+  See [Invoices](facturen.en.md#numbers-with-a-letter-in-front).
+- **Private on Bank.** Taking money from the business account for yourself,
+  or putting your own money in? Click **Process** on that line, then
+  **Private**. It doesn't count as revenue or costs. Your accountant sees it
+  in the audit file. See
+  [Import bank statement](bankafschrift.en.md#what-huismus-does).
+- **Paid privately and received privately.** Paid for something for your
+  business with your own money, or in cash? Tick **Paid privately** on the
+  expense. Did a customer pay into your own account, or in cash? Choose
+  **Received privately** under **Record payment**. See
+  [Expenses](uitgaven.en.md#adding-an-expense) and
+  [Invoices](facturen.en.md#payments).
+- **A private account.** Does a customer sometimes pay into your own
+  account? Read in that statement too, click **Private account?** at its
+  balance and tick it. From that account Huismus only shows what fits an
+  open invoice or expense. The rest stays out of your records. See
+  [Import bank statement](bankafschrift.en.md#what-huismus-does).
+- **One transfer for several invoices.** When a customer pays several
+  invoices at once, each invoice gets its own payment. If the customer
+  didn't name the numbers, click **Process** on the line and then **Several
+  invoices at once**. See
+  [Import bank statement](bankafschrift.en.md#one-transfer-for-several-invoices).
+- **A personal ING account.** Huismus now also reads the CSV of a personal
+  ING account. See
+  [Import bank statement](bankafschrift.en.md#where-to-find-the-statement).
+- **Your supplier's e-invoice.** Choose the xml file under **New expense**,
+  or put it in your receipts folder. Huismus fills in the expense itself, to
+  the cent and without an AI service. You choose the category and click
+  **Looks right**. See [Expenses](uitgaven.en.md#an-e-invoice).
+- **A follow-up reminder.** After the first reminder, the mail form starts
+  with the **Follow-up reminder** text. The invoice shows how many reminders
+  went out. When the last one is 14 days ago, Huismus asks under **To do**
+  whether it's time for another. You send it yourself. See
+  [Mail](mailen.en.md#sending-a-reminder).
+- **Lines and categories in order.** Drag a line of an invoice or quote by
+  its grip to another place, or use the arrows. **Categories** works the
+  same way. See [Invoices](facturen.en.md#making-an-invoice).
+
 ## 0.2.0, 30 November 2026
 
 - **Track your hours.** Keep track of how many hours you work for a client,

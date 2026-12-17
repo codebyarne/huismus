@@ -109,6 +109,11 @@ FEATURES = (
                 _("Een AI-dienst die jij kiest vult de uitgave alvast in. Jij kijkt na."),
                 "bonnetjes",
             ),
+            Feature(
+                _("E-facturen van leveranciers"),
+                _("Huismus vult de uitgave zelf in, tot op de cent."),
+                "uitgaven",
+            ),
             Feature(_("Categorieën"), _("Je deelt je kosten in zoals jij dat wilt.")),
             Feature(_("Kilometers"), _("Je ritten bij je administratie."), "kilometers"),
         ),
@@ -157,6 +162,11 @@ FEATURES = (
                     "Je ziet welke factuur betaald is en welke uitgave bij een afschrijving "
                     "hoort. Zonder verbinding met je bank."
                 ),
+                "bankafschrift",
+            ),
+            Feature(
+                _("Privé-opnames en -stortingen"),
+                _("Wat je uit je zaak haalt of erin stopt, apart bijgehouden."),
                 "bankafschrift",
             ),
             Feature(_("Winst-en-verliesrekening"), _("Per jaar."), "boekhouder"),
@@ -222,6 +232,14 @@ FEATURES = (
                 "docker",
             ),
             Feature(
+                _("Op een tweede computer of server"),
+                _(
+                    "Een meekijker ziet de laatste stand en voegt onderweg toe. "
+                    "Versleuteld, via je eigen cloud."
+                ),
+                "apparaten",
+            ),
+            Feature(
                 _("Proberen met nepdata"),
                 _("Een verzonnen administratie van negen jaar. Met één knop is hij weer leeg."),
                 "beginnen",
@@ -267,8 +285,8 @@ COMING = (
         _("Het saldo in Huismus klopt met je bank en je kas, op elke dag."),
     ),
     Feature(
-        _("Privé-opnames en eigen vermogen"),
-        _("Wat je uit je zaak haalt of erin stopt, apart bijgehouden."),
+        _("Eigen vermogen"),
+        _("Wat je in je zaak hebt zitten, over de jaren bijgehouden."),
     ),
     Feature(
         _("Jaarrekening: balans en winst-en-verliesrekening"),

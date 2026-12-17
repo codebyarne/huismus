@@ -2511,6 +2511,12 @@ msgstr ""
 msgid "Een AI-dienst die jij kiest vult de uitgave alvast in. Jij kijkt na."
 msgstr ""
 
+msgid "E-facturen van leveranciers"
+msgstr ""
+
+msgid "Huismus vult de uitgave zelf in, tot op de cent."
+msgstr ""
+
 msgid "Categorieën"
 msgstr ""
 
@@ -2637,6 +2643,14 @@ msgstr ""
 msgid "Met Docker, op een Raspberry Pi, een NAS of een VPS."
 msgstr ""
 
+msgid "Op een tweede computer of server"
+msgstr ""
+
+msgid ""
+"Een meekijker ziet de laatste stand en voegt onderweg toe. Versleuteld, via "
+"je eigen cloud."
+msgstr ""
+
 msgid "Proberen met nepdata"
 msgstr ""
 
@@ -2682,10 +2696,13 @@ msgstr ""
 msgid "Het saldo in Huismus klopt met je bank en je kas, op elke dag."
 msgstr ""
 
-msgid "Privé-opnames en eigen vermogen"
+msgid "Privé-opnames en -stortingen"
 msgstr ""
 
 msgid "Wat je uit je zaak haalt of erin stopt, apart bijgehouden."
+msgstr ""
+
+msgid "Wat je in je zaak hebt zitten, over de jaren bijgehouden."
 msgstr ""
 
 msgid "Jaarrekening: balans en winst-en-verliesrekening"
