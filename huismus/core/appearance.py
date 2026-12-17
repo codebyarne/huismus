@@ -1,7 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""What a user sees Huismus in: the language (a cookie per device) and the
-theme (per user, core.models.UserPreferences). Used by the page
+"""What a user sees Huismus in: the language (a cookie, and per user once
+signed in, core.saved_language) and the theme (per user,
+core.models.UserPreferences). Used by the page
 Instellingen → Weergave, its card on the overview and the theme on <html>."""
 
 from .models import UserPreferences

@@ -1,8 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Instellingen → Weergave: the language of Huismus (a cookie per device)
-and the theme (per user), in one form (huismus-intern/besluiten.md, 2026-10-31,
-"Taal en thema naar Instellingen")."""
+"""Instellingen → Weergave: the language of Huismus (a cookie, and per
+user since #494: tests/core/test_saved_language.py) and the theme (per
+user), in one form (huismus-intern/besluiten.md, 2026-10-31, "Taal en thema
+naar Instellingen")."""
 
 from datetime import timedelta
 
@@ -87,8 +88,8 @@ def test_back_to_system(client, user):
 
 
 def test_saving_a_language_sets_the_language_cookie_for_a_year(client, user):
-    # The language stays a choice per device, like the switch on the login
-    # page (huismus-intern/besluiten.md, "Taalkeuze een jaar onthouden").
+    # The cookie, like the switch on the login page (huismus-intern/besluiten.md,
+    # "Taalkeuze een jaar onthouden"); kept per user too (#494).
     response = client.post(URL, {"language": "en", "theme": ""})
 
     cookie = response.cookies["django_language"]
