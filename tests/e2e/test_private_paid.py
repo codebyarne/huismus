@@ -24,6 +24,8 @@ def test_an_expense_paid_privately_and_a_payment_received_privately(app, history
     expect(app.get_by_text("Huismus zoekt er dan geen afschrijving bij.")).to_be_visible()
     app.get_by_label("Privé betaald").check()
     app.get_by_role("button", name="Opslaan").click()
+    # The page answers first: only then is the expense in the database (WebKit is slower).
+    expect(app.get_by_text("Uitgave opgeslagen.")).to_be_visible()
 
     expense = Expense.objects.get(supplier="Papierwinkel Zuid")
     assert expense.paid_privately

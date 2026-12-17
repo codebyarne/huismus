@@ -6,6 +6,8 @@ a phone does it. Begin here, add an expense and a customer, change both,
 delete both. The pages in both languages without a known kind of UI bug.
 (tests/e2e/test_ios_app.py puts its expense straight into the outbox.)"""
 
+import re
+
 import pytest
 from playwright.sync_api import expect
 
@@ -40,6 +42,9 @@ def test_your_own_expense_and_customer_change_and_go(app, width):
         page.get_by_label("Leverancier").fill("Drukkerij Inkt")
         page.get_by_label("Bedrag").first.fill("48,40")
         page.get_by_role("button", name="Opslaan").click()
+        # The message, not the chip: the chip may be on the form already, and
+        # the expense is only in the database once the page answered.
+        expect(page.get_by_text("Uitgave opgeslagen.")).to_be_visible()
         expect(page.get_by_text("Alleen op dit apparaat").first).to_be_visible()
         expense = Expense.objects.get()
         page.get_by_role("link", name="Drukkerij Inkt").click()
@@ -72,6 +77,7 @@ def test_your_own_expense_and_customer_change_and_go(app, width):
         page.goto(page.base + "/contacten/nieuw/")
         page.get_by_label("Bedrijfsnaam").fill("Studio Veldkamp")
         page.get_by_role("button", name="Opslaan").first.click()
+        expect(page.get_by_text(re.compile(r"^Klant (toegevoegd|bewaard)"))).to_be_visible()
         contact = Contact.objects.get()
         page.goto(page.base + f"/contacten/{contact.pk}/")
         expect(page.get_by_text("Er staan nog geen uren of concepten op.")).to_be_visible()
