@@ -75,9 +75,10 @@ def main() -> None:
     shot("3-kiezer")
     print("In de kiezer:", labels()[:40])  # noqa: T201
     # The picker of iOS runs in its own process: its photos may not be in
-    # the list. Then the first photo in the grid, top left.
+    # the list. Then the first photo in the grid, top left, below the
+    # banner about private access (in points, from the screenshot).
     if not tap_label("Photo, ", "Foto, "):
-        idb("ui", "tap", "60", "220")
+        idb("ui", "tap", "66", "380")
     time.sleep(3)
     tap_label("Add", "Toevoegen", "Done", "Gereed")
     time.sleep(6)
