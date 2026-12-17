@@ -22,11 +22,20 @@ Only runs on iOS (Toga, rubicon-objc); start.py holds what the tests run.
 import logging
 import os
 import threading
-from ctypes import c_bool
+from ctypes import CFUNCTYPE, c_bool, c_void_p, cast
 from pathlib import Path
 
 import toga
-from rubicon.objc import Block, CGPoint, CGRect, CGSize, NSObject, ObjCClass, objc_method
+from rubicon.objc import (
+    Block,
+    CGPoint,
+    CGRect,
+    CGSize,
+    NSObject,
+    ObjCClass,
+    ObjCInstance,
+    objc_method,
+)
 from rubicon.objc.runtime import load_library, objc_id
 
 from desktop import paths, screens
@@ -84,6 +93,21 @@ class HuismusMessages(NSObject):
 
 
 load_library("QuickLook")
+foundation = load_library("Foundation")
+
+
+@CFUNCTYPE(None, objc_id)
+def _last_words(exception):
+    """An Objective-C exception that stops the app: its name and reason in
+    the log first. The crash report of iOS leaves the reason out (the
+    share sheet on an iPad, the simulator, #74 step 6d-3)."""
+    error = ObjCInstance(exception)
+    logger.critical("Huismus stopt: %s: %s", error.name, error.reason)
+    logging.shutdown()
+
+
+foundation.NSSetUncaughtExceptionHandler.argtypes = [c_void_p]
+foundation.NSSetUncaughtExceptionHandler.restype = None
 QLPreviewController = ObjCClass("QLPreviewController")
 
 
@@ -120,6 +144,7 @@ class Huismus(toga.App):
         self.data.mkdir(parents=True, exist_ok=True)
         start.exclude_from_backup(self.data)
         _log_to_file()
+        foundation.NSSetUncaughtExceptionHandler(cast(_last_words, c_void_p))
         # "iPhone" or "iPad": the name the main device lists (devices.viewer_views).
         os.environ["HUISMUS_DEVICE_KIND"] = str(UIDevice.currentDevice.model)
         start.configure(self.data)
