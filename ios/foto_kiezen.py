@@ -9,15 +9,19 @@ standard library and the idb command; it runs on the Mac of GitHub.
 """
 
 import json
+import shutil
 import subprocess
 import sys
 import time
 from pathlib import Path
 
+XCRUN = shutil.which("xcrun") or "/usr/bin/xcrun"
+IDB = shutil.which("idb") or "idb"
+
 
 def idb(*args: str) -> str:
     return subprocess.run(
-        ["idb", *args, "--udid", UDID], capture_output=True, text=True, check=False
+        [IDB, *args, "--udid", UDID], capture_output=True, text=True, check=False
     ).stdout
 
 
@@ -48,7 +52,7 @@ def tap_label(*wanted: str) -> bool:
 
 def shot(name: str) -> None:
     subprocess.run(
-        ["xcrun", "simctl", "io", UDID, "screenshot", str(FOLDER / f"foto-{name}.png")],
+        [XCRUN, "simctl", "io", UDID, "screenshot", str(FOLDER / f"foto-{name}.png")],
         capture_output=True,
         check=False,
     )
