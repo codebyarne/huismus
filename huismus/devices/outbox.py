@@ -145,6 +145,76 @@ def add_contact(contact) -> dict:
     return _add(contact, lambda **where: items.contact_item(contact, **where))
 
 
+# -- Your own input on a phone that began (issue #515) ---------------------------------
+
+
+class NotOnlyHere(Exception):
+    """Not an item of a phone that began, or linking has begun: the main
+    device may have it already, so it is never changed here."""
+
+
+def _own_entry(made) -> dict | None:
+    """The entry of what was added on this phone and is still only here:
+    its item has no letter yet (link_begun gives it one, under _lock)."""
+    if made.onderweg_id is None or not identity.has_begun():
+        return None
+    for entry in entries():
+        if entry["id"] == str(made.onderweg_id):
+            return entry if load(entry).get("letter") == identity.BEGUN else None
+    return None
+
+
+def only_here(made) -> bool:
+    """An expense, customer, hours or trip added on this phone before it
+    was linked: you change and delete it like at home (the owner,
+    2026-12-17)."""
+    return _own_entry(made) is not None
+
+
+def _build(made):
+    from huismus.contacts.models import Contact
+    from huismus.expenses.models import Expense
+    from huismus.hours.models import TimeEntry
+
+    if isinstance(made, Expense):
+        files = []
+        for attachment in made.attachments.all():
+            with attachment.file.open("rb") as file:
+                files.append((attachment.filename, file.read()))
+        return lambda **where: items.expense_item(
+            made, files=files, known_categories=known_categories(), **where
+        )
+    if isinstance(made, Contact):
+        return lambda **where: items.contact_item(made, **where)
+    if isinstance(made, TimeEntry):
+        return lambda **where: items.hours_item(made, **where)
+    return lambda **where: items.trip_item(made, **where)
+
+
+def rewrite(made) -> None:
+    """After a change on a phone that began: its item holds the new
+    content, with its place in the order and its id. Receipts are in the
+    item, so one added or taken away changes it too. NotOnlyHere once
+    linking began."""
+    build = _build(made)
+    with _lock:
+        entry = _own_entry(made)
+        if entry is None:
+            raise NotOnlyHere(made.onderweg_id)
+        item = build(letter=identity.BEGUN, seq=entry["seq"], item_id=entry["id"])
+        write_owner_only(entry["path"], items.encode(item).decode())
+
+
+def withdraw(made) -> None:
+    """Deleted on a phone that began: its item goes, receipts and all.
+    NotOnlyHere once linking began."""
+    with _lock:
+        entry = _own_entry(made)
+        if entry is None:
+            raise NotOnlyHere(made.onderweg_id)
+        entry["path"].unlink()
+
+
 def add_hours(entry) -> dict:
     return _add(entry, lambda **where: items.hours_item(entry, **where))
 
