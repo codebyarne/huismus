@@ -76,8 +76,11 @@ jobs:
         browser: ${{ fromJSON(needs.browsers.outputs.list) }}
     name: verify (${{ matrix.browser }})
     runs-on: ubuntu-latest
-    # A hung browser test shouldn't burn minutes: a normal run takes ~8.
-    timeout-minutes: 20
+    # A hung browser test shouldn't burn minutes, but the whole gate must
+    # fit: since December a normal run takes 13 to 19 minutes in Chromium
+    # and Firefox, and longer in WebKit, so 20 cancelled every WebKit run
+    # on main and with it every release (#519).
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
