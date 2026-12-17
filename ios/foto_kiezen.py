@@ -80,8 +80,13 @@ def main() -> None:
     if not tap_label("Photo, ", "Foto, "):
         idb("ui", "tap", "66", "380")
     time.sleep(3)
-    tap_label("Add", "Toevoegen", "Done", "Gereed")
-    time.sleep(6)
+    shot("3b-foto")
+    # iOS 26 opens the photo large, with a blue check mark at the top right
+    # that confirms the choice (in points, from the screenshot).
+    if not tap_label("Add", "Toevoegen", "Done", "Gereed"):
+        print("Tik op het vinkje (363, 110)")  # noqa: T201
+        idb("ui", "tap", "363", "110")
+    time.sleep(8)
     shot("4-terug")
     print("Terug in Huismus:", labels()[:60])  # noqa: T201
 
