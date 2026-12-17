@@ -56,5 +56,7 @@ def test_make_recurring_get_the_draft_and_stop(app, history, width):
     app.get_by_role("dialog", name="Periodieke factuur stoppen?").get_by_role(
         "button", name="Stoppen"
     ).click()
-    expect(app.get_by_text("Er komen geen nieuwe concepten meer.").first).to_be_visible()
+    # The message after stopping, not the dialog's own line with the same words:
+    # only after the answer is the series stopped in the database.
+    expect(app.get_by_text("Gestopt. Er komen geen nieuwe concepten meer.")).to_be_visible()
     assert RecurringInvoice.objects.get(pk=series.pk).stopped_on is not None

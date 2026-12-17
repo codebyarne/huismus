@@ -124,7 +124,7 @@ def test_without_js_the_arrows_still_work_and_there_is_no_grip(browser, app, cat
     expect(page.locator("[data-sortable-grip]").first).to_be_hidden()
     page.get_by_role("button", name="Kantoor omhoog").click()
 
-    assert page.url.endswith(f"#categorie-{categories[3].pk}")
+    expect(page).to_have_url(app.base + f"/uitgaven/categorieen/#categorie-{categories[3].pk}")
     assert _stored() == ["Software", "Hosting", "Kantoor", "Reiskosten"]
     context.close()
 

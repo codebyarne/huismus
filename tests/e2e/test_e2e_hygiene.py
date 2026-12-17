@@ -90,6 +90,8 @@ def test_the_download_check_sees_an_expect_inside_the_block():
 # passes only while the browser is fast: WebKit on CI wasn't, and
 # test_private_paid and test_begun_own failed with DoesNotExist (#519).
 # Wait for what the page says first ("Uitgave opgeslagen."), then read.
+# The same for an assert on page.url right after a click: use
+# expect(page).to_have_url, which waits (test_sorting, #519).
 def _database_read_right_after_a_click(source: str) -> list[int]:
     def calls(node, name):
         return any(
@@ -105,6 +107,14 @@ def _database_read_right_after_a_click(source: str) -> list[int]:
             for attribute in ast.walk(node)
         )
 
+    def asserts_on_the_address(node):
+        # assert page.url.endswith(...): read once, before the page moved;
+        # expect(page).to_have_url(...) waits instead.
+        return isinstance(node, ast.Assert) and any(
+            isinstance(attribute, ast.Attribute) and attribute.attr == "url"
+            for attribute in ast.walk(node)
+        )
+
     found = []
     for node in ast.walk(ast.parse(source)):
         for field in ("body", "orelse", "finalbody"):
@@ -116,7 +126,7 @@ def _database_read_right_after_a_click(source: str) -> list[int]:
                     isinstance(click, ast.Expr)
                     and calls(click, "click")
                     and not isinstance(after, (ast.FunctionDef, ast.ClassDef))
-                    and reads_database(after)
+                    and (reads_database(after) or asserts_on_the_address(after))
                 ):
                     found.append(after.lineno)
     return found
@@ -139,3 +149,12 @@ def test_the_check_sees_a_database_read_right_after_a_click():
         "    Expense", "    expect(app.get_by_text('Opgeslagen.')).to_be_visible()\n    Expense"
     )
     assert _database_read_right_after_a_click(waited) == []
+
+
+def test_the_check_sees_an_address_read_right_after_a_click():
+    source = (
+        "def test_x(page):\n"
+        "    page.get_by_role('button').click()\n"
+        "    assert page.url.endswith('#x')\n"
+    )
+    assert _database_read_right_after_a_click(source) == [3]
