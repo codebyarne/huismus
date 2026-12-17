@@ -61,7 +61,12 @@ def shot(name: str) -> None:
 def main() -> None:
     shot("1-formulier")
     print("Op het scherm:", labels()[:60])  # noqa: T201
-    tap_label("Bonnetje toevoegen", "Sleep een bonnetje", "Drop a receipt")
+    # idb sees the window but not the page inside it: then the receipt
+    # field by its place on an iPhone (the middle of the dashed box, in
+    # points, from the screenshot of the form).
+    if not tap_label("Bonnetje toevoegen", "Sleep een bonnetje", "Drop a receipt"):
+        print("Tik op het bonnetjesvak (200, 450)")  # noqa: T201
+        idb("ui", "tap", "200", "450")
     time.sleep(4)
     shot("2-keuze")
     print("Na de tik:", labels()[:40])  # noqa: T201
