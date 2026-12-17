@@ -5,6 +5,56 @@ wat je er nu mee kunt. De nieuwste staat bovenaan.
 
 Na een nieuwe versie wijst een melding op het overzicht je hierheen.
 
+## 0.2.1, 17 december 2026
+
+- **Huismus op een tweede apparaat.** Zet je administratie ook op een tweede
+  computer, of op Huismus in Docker. Eén apparaat is je hoofdapparaat. Een
+  ander koppel je als meekijker: dat ziet de laatste stand, via een
+  versleutelde kopie in je eigen Dropbox, WebDAV of map. Onderweg voeg je op
+  een meekijker uitgaven, klanten, uren en ritten toe, en maak je offertes en
+  facturen, ook zonder internet. Je hoofdapparaat neemt ze over. Begin bij
+  **Instellingen → Apparaten**. Zie [Apparaten](apparaten.nl.md).
+- **Nummers per apparaat.** Elk apparaat geeft zijn eigen nummers uit, zonder
+  gaten. Een meekijker zet zijn letter vooraan, zoals B-2026-0003. Bij
+  **Facturen** en **Offertes** kies je met **Reeks** de nummers van één
+  apparaat. Zie [Facturen](facturen.nl.md#nummers-met-een-letter-vooraan).
+- **Privé op Bank.** Haal je geld van de zakelijke rekening voor jezelf, of
+  stop je er eigen geld in? Klik bij die regel op **Verwerken** en dan op
+  **Privé**. Het telt niet als omzet of kosten. Je boekhouder ziet het in de
+  auditfile. Zie [Bankafschrift inlezen](bankafschrift.nl.md#wat-huismus-doet).
+- **Privé betaald en privé ontvangen.** Betaalde je iets voor de zaak met je
+  eigen geld, of contant? Vink bij de uitgave **Privé betaald** aan. Kwam een
+  betaling van een klant op je eigen rekening, of kreeg je hem contant? Kies
+  bij **Betaling registreren** **Privé ontvangen**. Zie
+  [Uitgaven](uitgaven.nl.md#een-uitgave-toevoegen) en
+  [Facturen](facturen.nl.md#betalingen).
+- **Een privérekening.** Betaalt een klant soms op je eigen rekening? Lees dat
+  afschrift ook in, klik bij het saldo op **Privérekening?** en vink het aan.
+  Huismus toont van die rekening alleen wat bij een open factuur of uitgave
+  past. De rest blijft buiten je boekhouding. Zie
+  [Bankafschrift inlezen](bankafschrift.nl.md#wat-huismus-doet).
+- **Eén overboeking voor meer facturen.** Betaalt een klant meer facturen in
+  één keer, dan krijgt elke factuur een eigen betaling. Noemt de klant de
+  nummers niet, klik dan bij de regel op **Verwerken** en **Meer facturen
+  tegelijk**. Zie
+  [Bankafschrift inlezen](bankafschrift.nl.md#een-overboeking-voor-meer-facturen).
+- **Een particuliere rekening bij ING.** Huismus leest nu ook de
+  kommagescheiden CSV van een particuliere ING-rekening. Zie
+  [Bankafschrift inlezen](bankafschrift.nl.md#waar-je-het-afschrift-vindt).
+- **De e-factuur van je leverancier.** Kies het xml-bestand bij **Nieuwe
+  uitgave**, of zet het in je bonnetjesmap. Huismus vult de uitgave zelf in,
+  tot op de cent en zonder AI-dienst. Jij kiest de categorie en klikt op
+  **Klopt**. Zie [Uitgaven](uitgaven.nl.md#een-e-factuur).
+- **Een volgende herinnering.** Na de eerste herinnering begint het
+  mailformulier met de tekst van **Volgende herinnering**. Op de factuur zie
+  je hoeveel herinneringen er gingen. Is de laatste 14 dagen geleden, dan
+  vraagt Huismus bij **Te doen** of het tijd is voor een volgende. Versturen
+  doe je zelf. Zie [Mailen](mailen.nl.md#een-herinnering-sturen).
+- **Regels en categorieën op volgorde.** Sleep een regel van een factuur of
+  offerte aan de greep naar een andere plek, of gebruik de pijltjes. Bij
+  **Categorieën** werkt het net zo. Zie
+  [Facturen](facturen.nl.md#een-factuur-maken).
+
 ## 0.2.0, 30 november 2026
 
 - **Uren bijhouden.** Houd bij hoeveel uur je voor een klant werkt, en

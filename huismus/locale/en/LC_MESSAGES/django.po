@@ -2651,6 +2651,12 @@ msgstr "Put a photo in a folder that syncs. Huismus picks it up."
 msgid "Een AI-dienst die jij kiest vult de uitgave alvast in. Jij kijkt na."
 msgstr "An AI service you choose fills in the expense for you to check."
 
+msgid "E-facturen van leveranciers"
+msgstr "E-invoices from suppliers"
+
+msgid "Huismus vult de uitgave zelf in, tot op de cent."
+msgstr "Huismus fills in the expense itself, to the cent."
+
 msgid "Categorieën"
 msgstr "Categories"
 
@@ -2794,6 +2800,16 @@ msgstr "Also on your own server, and then on your phone too"
 msgid "Met Docker, op een Raspberry Pi, een NAS of een VPS."
 msgstr "With Docker, on a Raspberry Pi, a NAS or a VPS."
 
+msgid "Op een tweede computer of server"
+msgstr "On a second computer or server"
+
+msgid ""
+"Een meekijker ziet de laatste stand en voegt onderweg toe. Versleuteld, via "
+"je eigen cloud."
+msgstr ""
+"A viewer sees the latest state and adds on the go. Encrypted, through your "
+"own cloud."
+
 msgid "Proberen met nepdata"
 msgstr "Try with sample data"
 
@@ -2847,11 +2863,14 @@ msgstr "Bank and cash balance"
 msgid "Het saldo in Huismus klopt met je bank en je kas, op elke dag."
 msgstr "The balance in Huismus matches your bank and your cash, on every day."
 
-msgid "Privé-opnames en eigen vermogen"
-msgstr "Private withdrawals and equity"
+msgid "Privé-opnames en -stortingen"
+msgstr "Private withdrawals and deposits"
 
 msgid "Wat je uit je zaak haalt of erin stopt, apart bijgehouden."
 msgstr "What you take out of your business or put into it, kept separately."
+
+msgid "Wat je in je zaak hebt zitten, over de jaren bijgehouden."
+msgstr "What you have in your business, kept over the years."
 
 msgid "Jaarrekening: balans en winst-en-verliesrekening"
 msgstr "Annual accounts: balance sheet and profit and loss"
