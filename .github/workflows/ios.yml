@@ -344,9 +344,12 @@ jobs:
           [ -z "${crashed:-}" ]
 
       - name: A photo for a new expense, tapped as a person does
-        # On a real iPhone the photo chooser gave the form no file (#74,
-        # step 6d-3). idb taps; ios/foto_kiezen.py says what happened, with
-        # screenshots. For now it only reports.
+        # On a real iPhone iOS reloaded the page right after the photo
+        # chooser, and the expense was saved without its receipt (#74, step
+        # 6d-3). idb taps the photo (ios/foto_kiezen.py); the app's probe
+        # (HUISMUS_FOTO_PROEF, ios/src/huismus_ios/app.py) reloads the page as
+        # iOS did, fills in the form and saves it. Red when the receipt
+        # doesn't reach Huismus.
         if: always()
         working-directory: ios
         run: |
@@ -370,13 +373,12 @@ jobs:
           rm -rf "$container/Library/Application Support/Huismus"
           cp -R "$RUNNER_TEMP/gekoppeld" "$container/Library/Application Support/Huismus"
           mkdir -p schermen
-          # Twice: with the app's own UIDelegate, and with Toga's (proef "toga").
-          for probe in eigen toga; do
+          for probe in eigen; do
             SIMCTL_CHILD_HUISMUS_EERSTE_PAGINA=/uitgaven/nieuw/ SIMCTL_CHILD_HUISMUS_FOTO_PROEF=$probe \
               xcrun simctl launch "$udid" nl.mijnhuismus.huismus-ios > /dev/null
             sleep 50
             python3 ../ios/foto_kiezen.py "$udid" schermen "$probe-" || true
-            # The probe fills in the form and saves it 8 seconds after a file came in.
+            # The probe reloads after 3 seconds, then saves 8 seconds later.
             sleep 25
             xcrun simctl io "$udid" screenshot "schermen/foto-$probe-5-opgeslagen.png" || true
             echo "Het logbestand van de app, proef $probe:"
@@ -384,9 +386,15 @@ jobs:
             xcrun simctl spawn "$udid" log show --last 3m --style compact \
               --predicate 'subsystem == "com.apple.WebKit" AND (eventMessage CONTAINS[c] "upload" OR eventMessage CONTAINS[c] "file" OR eventMessage CONTAINS[c] "picker")' \
               2>/dev/null | tail -40 || true
+            log="$container/Library/Logs/Huismus/huismus.log"
+            if ! grep -q "Proef herladen" "$log"; then
+              echo "::error::de foto kwam niet in het formulier"; failed=1
+            elif ! grep "Proef POST" "$log" | grep -vq "bonnetje=geen"; then
+              echo "::error::na het opnieuw laden ging de uitgave zonder bonnetje naar Huismus"; failed=1
+            fi
             xcrun simctl terminate "$udid" nl.mijnhuismus.huismus-ios || true
-            : > "$container/Library/Logs/Huismus/huismus.log" || true
           done
+          [ -z "${failed:-}" ]
 
       - name: The screenshots in the log, smaller
         # For a session that reads the log but can't download artifacts:

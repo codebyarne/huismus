@@ -282,8 +282,7 @@ class Huismus(toga.App):
                 "Proef pagina geladen %s", self.webview.url
             )
         self._links = HuismusLinks.alloc().init()
-        if probe != "toga":
-            native.UIDelegate = self._links
+        native.UIDelegate = self._links
         if probe:
             logger.info("Proef UIDelegate %s", native.UIDelegate)
         # The page keeps clear of the clock and the home bar itself
