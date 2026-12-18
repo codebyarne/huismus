@@ -369,13 +369,22 @@ jobs:
           mkdir -p "$container/Library/Application Support"
           rm -rf "$container/Library/Application Support/Huismus"
           cp -R "$RUNNER_TEMP/gekoppeld" "$container/Library/Application Support/Huismus"
-          SIMCTL_CHILD_HUISMUS_EERSTE_PAGINA=/uitgaven/nieuw/ \
-            xcrun simctl launch "$udid" nl.mijnhuismus.huismus-ios > /dev/null
-          sleep 60
           mkdir -p schermen
-          python3 ../ios/foto_kiezen.py "$udid" schermen || true
-          echo "Het eind van het logbestand van de app:"
-          tail -20 "$container/Library/Logs/Huismus/huismus.log" 2>/dev/null || true
+          # Twice: with the app's own UIDelegate, and with Toga's (proef "toga").
+          for probe in eigen toga; do
+            SIMCTL_CHILD_HUISMUS_EERSTE_PAGINA=/uitgaven/nieuw/ SIMCTL_CHILD_HUISMUS_FOTO_PROEF=$probe \
+              xcrun simctl launch "$udid" nl.mijnhuismus.huismus-ios > /dev/null
+            sleep 50
+            python3 ../ios/foto_kiezen.py "$udid" schermen "$probe-" || true
+            sleep 6
+            echo "Het logbestand van de app, proef $probe:"
+            grep -E "Proef|Terug op|ERROR|CRITICAL|Traceback|uitgaven" "$container/Library/Logs/Huismus/huismus.log" | tail -60 || true
+            xcrun simctl spawn "$udid" log show --last 3m --style compact \
+              --predicate 'subsystem == "com.apple.WebKit" AND (eventMessage CONTAINS[c] "upload" OR eventMessage CONTAINS[c] "file" OR eventMessage CONTAINS[c] "picker")' \
+              2>/dev/null | tail -40 || true
+            xcrun simctl terminate "$udid" nl.mijnhuismus.huismus-ios || true
+            : > "$container/Library/Logs/Huismus/huismus.log" || true
+          done
 
       - name: The screenshots in the log, smaller
         # For a session that reads the log but can't download artifacts:

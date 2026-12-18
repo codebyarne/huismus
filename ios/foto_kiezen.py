@@ -52,7 +52,7 @@ def tap_label(*wanted: str) -> bool:
 
 def shot(name: str) -> None:
     subprocess.run(
-        [XCRUN, "simctl", "io", UDID, "screenshot", str(FOLDER / f"foto-{name}.png")],
+        [XCRUN, "simctl", "io", UDID, "screenshot", str(FOLDER / f"foto-{PREFIX}{name}.png")],
         capture_output=True,
         check=False,
     )
@@ -94,4 +94,5 @@ def main() -> None:
 if __name__ == "__main__":
     UDID = sys.argv[1]
     FOLDER = Path(sys.argv[2])
+    PREFIX = sys.argv[3] if len(sys.argv) > 3 else ""
     main()
