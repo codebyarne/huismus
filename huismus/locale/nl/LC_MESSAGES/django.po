@@ -11834,3 +11834,11 @@ msgstr ""
 
 msgid "Deze klant verwijderen?"
 msgstr ""
+
+msgid ""
+"Werkt iets niet? Bewaar het logbestand en stuur het mee als je om hulp "
+"vraagt."
+msgstr ""
+
+msgid "Logbestand bewaren"
+msgstr ""

@@ -41,5 +41,5 @@
         <div class="row"><span class="spacer"></span><button type="submit" class="btn btn-secondary">{% translate "Opslaan" %}</button></div>
     </form>
 </section>
-<p class="small muted settings-section" id="app-versie">{% blocktranslate %}Huismus {{ version }} voor iPhone en iPad. Bijwerken gaat via de App Store.{% endblocktranslate %}</p>
+{% include "devices/_app_version.html" %}
 {% endblock %}

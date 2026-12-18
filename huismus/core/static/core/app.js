@@ -1171,3 +1171,17 @@ document.addEventListener("click", (event) => {
         .share({ title, text: `${title}:`, url: button.dataset.shareLink })
         .catch(() => {}); // Annuleren in the share sheet: nothing to do.
 });
+
+// "Logbestand bewaren" under Instellingen in the app for iPhone and iPad
+// (devices/_app_version.html): the app's bridge shares its log. Without
+// the bridge (a browser) the line stays hidden.
+const saveLog = () => window.pywebview?.api?.save_log;
+function showSaveLog(root) {
+  if (!saveLog()) return;
+  for (const row of root.querySelectorAll("[data-save-log-row]")) row.hidden = false;
+}
+if (window.htmx) window.htmx.onLoad(showSaveLog);
+else showSaveLog(document);
+document.addEventListener("click", (event) => {
+  if (event.target.closest("[data-save-log]") && saveLog()) saveLog()();
+});
