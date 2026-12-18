@@ -323,19 +323,26 @@ const EndCard: React.FC = () => {
           );
         })}
       </div>
+      {/* Not Apple's badge: the app is not in the App Store yet (as on the site). */}
       <div
         style={{
-          marginTop: 50,
-          padding: "14px 30px",
+          marginTop: 46,
+          padding: "16px 34px",
           borderRadius: 999,
           background: C.primarySoft,
           color: C.primaryInk,
-          fontSize: 32,
-          fontWeight: 650,
+          fontFamily: DISPLAY,
+          fontSize: 40,
+          fontWeight: 700,
+          letterSpacing: -0.4,
           opacity: at(frame, [46, 60], [0, 1]),
+          transform: `translateY(${at(frame, [46, 62], [14, 0])}px)`,
         }}
       >
-        Mac en Windows nu · iPhone en iPad binnenkort
+        Binnenkort in de App Store
+      </div>
+      <div style={{ marginTop: 14, fontSize: 28, color: C.muted, opacity: at(frame, [52, 64], [0, 1]) }}>
+        Voor iPhone en iPad · nu al voor Mac en Windows
       </div>
       <div
         style={{
