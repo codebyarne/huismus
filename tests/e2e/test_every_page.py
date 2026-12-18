@@ -480,7 +480,10 @@ def _problems_on(page, path, language, dutch, data):
     response = page.goto(page.base + path)
     if response.status != 200:
         problems.append(f"HTTP {response.status}")
-    page.wait_for_load_state("networkidle")
+    # goto waited for the load event; the checks measure text, so the web
+    # fonts must be in too. No networkidle: that waits half a second of
+    # silence on every page, while no page fetches anything after loading.
+    page.evaluate("document.fonts.ready.then(() => true)")
     lang = page.locator("html").get_attribute("lang")
     if lang != language:
         problems.append(f"lang={lang!r}, verwacht {language!r}")
