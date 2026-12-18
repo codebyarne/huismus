@@ -67,7 +67,7 @@
 {% if devices_stopped %}
 <a class="hint-banner is-bad" id="ander-apparaat" href="{% url 'help:page' 'apparaten' %}" style="margin-bottom:var(--s-4);flex-wrap:wrap">
     <svg class="i" aria-hidden="true"><use href="#alert"></use></svg>
-    <span style="flex:1 1 220px">{% lead %}{% translate "Je administratie staat nu op een ander apparaat." %} {% blocktranslate with name=main_device_name %}{{ name }} zet geen kopie meer weg en geeft niets meer uit.{% endblocktranslate %}{% if stopped_since %} {% blocktranslate with day=stopped_since|date:"j M" %}Je ziet hier de stand van {{ day }}.{% endblocktranslate %}{% endif %}{% endlead %}</span>
+    <span style="flex:1 1 220px">{% lead %}{% translate "Je administratie staat nu op een ander apparaat." %} {% blocktranslate with name=main_device_name %}{{ name }} zet geen kopie meer weg en geeft niets meer uit.{% endblocktranslate %}{% if stopped_since %} {% blocktranslate with day=stopped_since|date:"MONTH_DAY_FORMAT" %}Je ziet hier de stand van {{ day }}.{% endblocktranslate %}{% endif %}{% endlead %}</span>
     <span>{% translate "Zo werkt het" %} →</span>
 </a>
 {% elif devices_warning %}

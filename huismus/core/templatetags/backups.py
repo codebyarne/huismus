@@ -6,7 +6,7 @@ year (as the timeline does)."""
 
 from django import template
 from django.utils import timezone
-from django.utils.dateformat import format as date_format
+from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 
 from huismus.core import auto_backups
@@ -16,7 +16,7 @@ register = template.Library()
 
 @register.filter
 def moment(value, today=None):
-    if value is None:
+    if not value:  # None, or "" for a variable the template doesn't have
         return ""
     if timezone.is_aware(value):
         value = timezone.localtime(value)

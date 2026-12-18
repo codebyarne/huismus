@@ -5,7 +5,7 @@ installation, the bar "Stand van", and only reading: the server refuses
 what changes something, per address (huismus/devices/viewer_routes.py)."""
 
 import itertools
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 import pytest
 from django.urls import reverse
@@ -187,6 +187,25 @@ def test_offline_and_not_today_the_bar_has_the_date(viewer):
 
     assert "Je bent offline; wat je toevoegt, gaat later mee." in page
     assert timezone.localtime(two_days).strftime("%H:%M") in page
+
+
+@pytest.mark.parametrize(
+    ("language", "expected"),
+    [("nl", "Stand van 9 dec {year} 09:38."), ("en", "As of 9 Dec {year} 09:38.")],
+)
+def test_a_copy_from_another_day_writes_the_month_as_the_rest_of_the_app(
+    viewer, language, expected
+):
+    """The bar said "Stand van 9 Dec, 09:38": `date:"j M"` writes the month
+    with a capital in Dutch too (iPhone pictures of promo_koppelen.py,
+    2026-12-18). It names the moment as Back-ups does (`moment`)."""
+    year = timezone.localdate().year - 1
+    at = timezone.make_aware(datetime(year, 12, 9, 9, 38))
+    device_state.update(copy_at=at.isoformat())
+
+    page = viewer.get(reverse("contacts:list"), HTTP_ACCEPT_LANGUAGE=language)
+
+    assert expected.format(year=year) in page.content.decode()
 
 
 def test_a_copy_from_a_newer_huismus_says_update(viewer):
