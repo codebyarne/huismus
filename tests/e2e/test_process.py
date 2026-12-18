@@ -216,6 +216,9 @@ def test_in_the_app_for_iphone_a_receipt_opens_over_the_page(app, settings):
     settings.IOS = True
     photo = _to_check("Bouwmarkt", 5, "kassabon.png", receipt_photo(["BOUWMARKT"], "PNG"))
     pdf = _to_check("NS", 4, "reis.pdf", receipt_pdf([["NS", "blad 1"]]))
+    photo_url = photo.attachments.get().file.url
+    pdf_url = pdf.attachments.get().file.url
+    pdf_page = f"/uitgaven/{pdf.pk}/"
     pages = []
     app.context.on("page", lambda page: pages.append(page))
     asked = []
@@ -228,18 +231,17 @@ def test_in_the_app_for_iphone_a_receipt_opens_over_the_page(app, settings):
     app.set_viewport_size({"width": 390, "height": 800})
 
     app.goto(app.base + f"/uitgaven/{photo.pk}/")
-    receipt = photo.attachments.get()
-    app.locator(f"a.thumb[href='{receipt.file.url}']").click()
+    app.locator(f"a.thumb[href='{photo_url}']").click()
     dialog = app.locator("#bonnetje-bekijken")
     expect(dialog.get_by_role("img", name="Bonnetje kassabon.png")).to_be_visible()
     dialog.get_by_role("button", name="Sluiten").click()
+    expect(dialog).to_be_hidden()
 
-    app.goto(app.base + f"/uitgaven/{pdf.pk}/")
+    app.goto(app.base + pdf_page)
     url = app.url
-    receipt = pdf.attachments.get()
-    app.locator(f"a.thumb[href='{receipt.file.url}']").click()
+    app.locator(f"a.thumb[href='{pdf_url}']").click()
     expect(dialog).to_be_hidden()
     app.wait_for_timeout(300)
-    assert asked == [app.base + receipt.file.url + "?bekijken"]
+    assert asked == [app.base + pdf_url + "?bekijken"]
     assert app.url == url
     assert pages == []
