@@ -192,6 +192,14 @@ document.addEventListener("change", (event) => {
 // or the frame of the editor's preview dialog (formTarget set by its click
 // handler below, before the submit).
 const opensElsewhere = (button) => !["", "_self"].includes(button?.formTarget ?? "");
+// The app for iPhone and iPad (html.ios-app, base.html).
+const inTheIosApp = () => document.documentElement.classList.contains("ios-app");
+// A POST in the app for iPhone and iPad whose answer is a file: the app
+// shows it (the viewer of iOS or the share sheet) and the page gets 204, so
+// the page is not left (core.ios_downloads).
+const staysInTheIosApp = (event) =>
+  inTheIosApp() &&
+  (event.submitter?.matches("[data-preview-pdf]") || event.target.matches("form[data-download]"));
 
 function markBusy(event) {
   const button = event.submitter;
@@ -302,8 +310,8 @@ document.addEventListener(
       );
       return;
     }
-    // Every POST here leaves the page (downloads are GET links).
-    leaving = true;
+    // Every other POST here leaves the page (downloads are GET links).
+    if (!staysInTheIosApp(event)) leaving = true;
   },
   true,
 );
@@ -810,9 +818,23 @@ document.addEventListener("click", async (event) => {
 // command, with the fallback at the top of this file). In a browser tab, in
 // the desktop app and without JS it still opens in a new tab. The click
 // comes before the submit, so the form already goes to the frame.
+//
+// The app for iPhone and iPad (html.ios-app): a new tab there opens Safari,
+// which can't open Huismus at all (owner, TestFlight 2026-12-18). So there
+// the form posts here, the server hands the PDF to the viewer of iOS and
+// answers 204, and the editor stays as it is (documents.views,
+// core.ios_downloads).
 let pdfOpener = null;
 document.addEventListener("click", (event) => {
   const button = event.target.closest("[data-preview-pdf]");
+  if (button && inTheIosApp()) {
+    button.formTarget = "_self";
+    // On a phone it sits in the "Meer" menu, which would still be open
+    // over the editor when the viewer closes.
+    const menu = button.closest("[popover]");
+    if (menu) setTimeout(() => menu.hidePopover());
+    return;
+  }
   const dialog = button && document.getElementById(button.dataset.previewPdf);
   if (!dialog || !window.matchMedia("(display-mode: standalone)").matches) return;
   const template = dialog.querySelector("template");
@@ -836,7 +858,6 @@ document.addEventListener("click", (event) => {
 // TestFlight 2026-12-18). So there a photo opens in the dialog too, and a
 // PDF in the viewer of iOS: "?bekijken" asks the server for that
 // (core.views.media), and the page stays as it is.
-const inTheIosApp = () => document.documentElement.classList.contains("ios-app");
 document.addEventListener("click", (event) => {
   const link = event.target.closest("a[data-view-receipt]");
   const dialog = link && document.getElementById(link.dataset.viewReceipt);

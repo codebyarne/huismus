@@ -509,6 +509,10 @@ def document_pdf_preview(request, pk=None, kind="invoice"):
     # In the installed app it opens in a frame over the editor (app.js),
     # only on Huismus's own pages.
     response["X-Frame-Options"] = "SAMEORIGIN"
+    if django_settings.IOS:
+        # In the app for iPhone and iPad: the viewer of iOS, full screen,
+        # and the editor stays with what was typed (core.ios_downloads).
+        response.ios_preview = True
     return response
 
 
