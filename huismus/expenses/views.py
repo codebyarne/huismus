@@ -28,13 +28,14 @@ from huismus.devices import identity as device_identity
 from huismus.devices import outbox
 from huismus.reports import filing
 
-from . import adding, einvoice, einvoice_expense, inbox, reading, stack
+from . import adding, einvoice, einvoice_expense, inbox, payment, reading, stack
 from .editing import all_valid, bind_forms, filing_notice, save_expense
 from .forms import (
     ExpenseCategoryForm,
     ExpenseForm,
     ExpenseLineFormSet,
     NewExpenseReceiptForm,
+    PaidForm,
     ReceiptUploadForm,
 )
 from .models import Expense, ExpenseCategory, ExpenseLine
@@ -46,10 +47,14 @@ def expense_list(request):
     """Expenses with a year filter (default this year, or "alle"), a
     category filter, search on supplier or description, "Meer laden", and
     the total of everything that matches (not just the rows shown).
-    ?nakijken=1 shows only what an AI assistant filled in, of every year."""
-    this_year = timezone.localdate().year
+    ?nakijken=1 shows only what an AI assistant filled in, of every year.
+    ?betaling=open only what is still to pay (#398), always of every year: a
+    bill from last year that is still open is never hidden by the year."""
+    today = timezone.localdate()
+    this_year = today.year
     to_check = request.GET.get("nakijken") == "1"
-    if request.GET.get("jaar") == "alle" or (to_check and "jaar" not in request.GET):
+    only_open = request.GET.get("betaling") == "open"
+    if only_open or request.GET.get("jaar") == "alle" or (to_check and "jaar" not in request.GET):
         year = None
     else:
         year = int_param(request.GET, "jaar", this_year)
@@ -65,6 +70,8 @@ def expense_list(request):
         expenses = expenses.filter(needs_review=True)
         # What the overview called new to check is seen now.
         reading.mark_seen()
+    if only_open:
+        expenses = expenses.filter(pk__in=payment.open_expenses().values("pk"))
     if year is not None:
         expenses = expenses.filter(date__year=year)
     if category_pk is not None:
@@ -98,13 +105,19 @@ def expense_list(request):
         .annotate(shown_cents=_shown_cents(category_pk))
         # Paid from a private account counts as paid privately (#160, part 3).
         .annotate(bank_iban=F("bank_transaction__account_iban"))
+        .select_related("bank_transaction")
         .order_by(*_expense_order(sort))[:shown]
     )
+    rows = list(rows)
+    for row in rows:
+        # Open or Te laat on the row (#398); paid shows nothing, as before.
+        row.payment_state = payment.status(row, today)
     params = {
         "q": query,
         "jaar": year or "alle",
         "categorie": category_pk or "",
         "nakijken": "1" if to_check else "",
+        "betaling": "open" if only_open else "",
         "sorteer": sort,
     }
 
@@ -138,6 +151,10 @@ def expense_list(request):
             "tray_count": Attachment.objects.in_tray().count(),
             "receipts_folder_on": inbox.is_on(),
             "to_check": to_check,
+            "only_open": only_open,
+            # The choice Alle uitgaven / Nog te betalen: once something is
+            # still to pay, and while it is chosen.
+            "offers_open": only_open or payment.open_expenses().exists(),
             # "Verwerken (24)": the whole stack, whatever the filters
             # (huismus/expenses/stack.py).
             "process_count": stack.count(),
@@ -161,8 +178,11 @@ def _chose_einvoice(receipt_form) -> bool:
 def _typed(form, formset) -> bool:
     """Whether the user filled in anything besides the receipt: a field
     that differs from how the page came (the date aside, which the user
-    fills in for the browser without JS)."""
-    return any(name != "date" for name in form.changed_data) or formset.has_changed()
+    fills in for the browser without JS, and the payment unless the user
+    chose Nog te betalen: Al betaald is how the page comes)."""
+    to_pay = form.data.get(form.add_prefix("payment")) == form.TO_PAY
+    ignored = {"date"} if to_pay else {"date", "payment"}
+    return any(name not in ignored for name in form.changed_data) or formset.has_changed()
 
 
 def _from_einvoice(request, form, formset, uploaded):
@@ -330,6 +350,10 @@ def _expense_form(request, expense):
             and request.FILES.get("receipt-file")
         ),
     }
+    if expense and expense.to_pay and context["paid_with"] is None:
+        # Nog te betalen (#398): the card at the top, with Betaald.
+        context["payment_state"] = payment.status(expense, timezone.localdate())
+        context["paid_form"] = PaidForm(initial={"paid_on": timezone.localdate()})
     if expense:
         context["receipt_form"] = ReceiptUploadForm()
         # "Huismus las dit bonnetje met Mistral." (SPEC.md M20, part 3): the
@@ -414,6 +438,46 @@ def expense_create(request):
 @login_required
 def expense_edit(request, pk):
     return _expense_form(request, get_object_or_404(Expense, pk=pk))
+
+
+def _payable(pk) -> Expense:
+    """An expense still to pay and not paid by bank: what Betaald and its
+    undo act on. Anything else is not found (#398)."""
+    return get_object_or_404(
+        Expense.objects.select_related("bank_transaction"),
+        pk=pk,
+        to_pay=True,
+        bank_transaction__isnull=True,
+    )
+
+
+@login_required
+def expense_paid(request, pk):
+    """Betaald (#398, design ronde-398-nog-te-betalen): with JS a dialog on
+    the expense page posts here; without JS the button is a link to this
+    page with the same form."""
+    expense = _payable(pk)
+    if request.method == "POST":
+        form = PaidForm(request.POST)
+        if form.is_valid():
+            payment.mark_paid(
+                expense, form.cleaned_data["paid_on"], privately=form.cleaned_data["privately"]
+            )
+            messages.success(request, _("Uitgave betaald."))
+            return redirect("expenses:edit", pk=expense.pk)
+    else:
+        form = PaidForm(initial={"paid_on": expense.paid_on or timezone.localdate()})
+    return render(request, "expenses/paid.html", {"expense": expense, "paid_form": form})
+
+
+@login_required
+@require_POST
+def expense_paid_undo(request, pk):
+    """Terugdraaien: paid by hand undone, the expense open again."""
+    expense = _payable(pk)
+    payment.mark_open(expense)
+    messages.success(request, _("Uitgave staat weer open."))
+    return redirect("expenses:edit", pk=expense.pk)
 
 
 @login_required

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Uitgave betaald" %} — Huismus{% endblock %}
+{% block content_class %}content-narrow{% endblock %}
+
+{% block content %}
+{% comment %}Betaald without JS (#398): the dialog of the expense page as a page.{% endcomment %}
+<div class="page-head">
+    <div class="titles">
+        <a class="back" href="{% url 'expenses:edit' expense.pk %}"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{{ expense.description|default:expense.supplier|default:_("Uitgave")|truncatechars:60 }}</a>
+    </div>
+</div>
+<form method="post" class="card card-pad stack">
+    {% csrf_token %}
+    {% include "expenses/_paid_fields.html" with title_id="betaald-titel" %}
+    <div class="row"><button type="submit" class="btn btn-primary">{% translate "Bewaren" %}</button><a class="btn" href="{% url 'expenses:edit' expense.pk %}">{% translate "Annuleren" %}</a></div>
+</form>
+{% endblock %}

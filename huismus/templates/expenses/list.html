@@ -49,7 +49,8 @@
             <svg class="i" aria-hidden="true"><use href="#search"></use></svg>
             <input class="input input-sm" type="search" name="q" value="{{ query }}" autocomplete="off" placeholder="{% translate 'Leverancier of omschrijving' %}">
         </label>
-        <select class="select input-sm" style="width:auto" aria-label="{% translate 'Jaar' %}" name="jaar">
+        {% comment %}Nog te betalen looks at every year (#398): the year choice says so and waits.{% endcomment %}
+        <select class="select input-sm" style="width:auto" aria-label="{% translate 'Jaar' %}" name="jaar"{% if only_open %} disabled{% endif %}>
             {% for y in years %}<option value="{{ y }}"{% if y == year %} selected{% endif %}>{{ y }}</option>{% endfor %}
             <option value="alle"{% if year is None %} selected{% endif %}>{% translate "Alle jaren" %}</option>
         </select>
@@ -57,6 +58,10 @@
             <option value="">{% translate "Alle categorieën" %}</option>
             {% for category in categories %}<option value="{{ category.pk }}"{% if category.pk == category_pk %} selected{% endif %}>{{ category.name }}</option>{% endfor %}
         </select>
+        {% if offers_open %}<select class="select input-sm" style="width:auto" aria-label="{% translate 'Betaling' %}" name="betaling" id="betaling-keuze">
+            <option value="">{% translate "Alle uitgaven" %}</option>
+            <option value="open"{% if only_open %} selected{% endif %}>{% translate "Nog te betalen" %}</option>
+        </select>{% endif %}
         {% if to_check %}<input type="hidden" name="nakijken" value="1">{% endif %}
         {% if sorted_by %}<input type="hidden" name="sorteer" value="{{ sorted_by }}">{% endif %}
         {% comment %}Stacked (phone) the list has no column headings: the same sort links sit in this menu.{% endcomment %}
@@ -66,6 +71,7 @@
     </form>
     <div id="uitgaven-resultaat">
         {% if to_check %}<p class="small muted" id="filter-nakijken" style="padding:var(--s-3) var(--s-4) 0">{% translate "Alleen uitgaven om na te kijken." %} <a href="?">{% translate "Alle uitgaven" %}</a></p>{% endif %}
+        {% if only_open %}<p class="small muted" id="filter-nog-te-betalen" style="padding:var(--s-3) var(--s-4) 0">{% translate "Alleen uitgaven die je nog moet betalen, van alle jaren." %} <a href="?">{% translate "Alle uitgaven" %}</a></p>{% endif %}
         {% if expenses %}
         <div class="table-wrap">
             <table class="table stackable">
@@ -85,6 +91,7 @@
                             <a class="row-link" href="{% url 'expenses:edit' expense.pk %}">{{ expense.supplier|default:expense.description|default:_("Uitgave") }}</a>
                             {% if expense.has_receipt %}<svg class="i i-sm muted" role="img" aria-label="{% translate 'Met bonnetje' %}"><use href="#paperclip"></use></svg>{% endif %}
                             {% if expense.needs_review %}<span class="pill pill-check">{% translate "Nakijken" %}</span>{% endif %}
+                            {% if expense.payment_state == "late" %}<span class="pill pill-overdue">{% translate "Te laat" %}</span>{% elif expense.payment_state == "open" %}<span class="pill pill-unpaid">{% translate "Open" context "uitgave nog te betalen" %}</span>{% endif %}
                             {% if expense.paid_privately or expense.bank_iban in private_ibans %}<span class="pill no-dot">{% translate "Privé betaald" %}</span>{% endif %}
                             {% if viewer and expense.onderweg_id %}<span class="onderweg-line">{% include "devices/_road_state.html" with item_id=expense.onderweg_id %}</span>{% endif %}
                         </td>
@@ -106,6 +113,11 @@
                 {% else %}{% blocktranslate count total=total %}Totaal van {{ total }} uitgave{% plural %}Totaal van {{ total }} uitgaven{% endblocktranslate %}{% endif %}
             </span>
             <span class="amount">{{ total_cents|money }}</span>
+        </div>
+        {% elif only_open and not query and not category_pk and not to_check %}
+        <div class="empty" id="alles-betaald">
+            <h2>{% translate "Alles betaald" %}</h2>
+            <p>{% translate "Je hebt geen uitgaven meer die je nog moet betalen." %}</p>
         </div>
         {% else %}
         <div class="empty">

@@ -1,0 +1,8 @@
+{% load i18n forms money %}
+{% comment %}The fields of Betaald (#398): in the dialog on the expense page and on its own page without JS.{% endcomment %}
+<div class="dialog-icon"><svg class="i" aria-hidden="true"><use href="#check"></use></svg></div>
+<h2 id="{{ title_id }}">{% translate "Uitgave betaald" %}</h2>
+<p class="muted">{% if expense.supplier %}{{ expense.supplier }} · {% endif %}{{ expense.amount_cents|money }}</p>
+{% field paid_form.paid_on %}
+{% field paid_form.privately %}
+<p class="small muted">{% translate "Betaalde je van de zakelijke rekening? Dan koppelt Huismus de afschrijving later aan deze uitgave, als je je afschrift inleest." %}</p>

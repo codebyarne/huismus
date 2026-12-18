@@ -9,6 +9,7 @@ from django.utils import timezone
 
 from huismus.bank.models import BankTransaction
 from huismus.core.models import Attachment
+from huismus.devices import identity as device_identity
 from huismus.reports import filing
 
 from . import einvoice_expense
@@ -41,14 +42,20 @@ def bind_forms(request, instance, *, upload: bool, bank_line=None):
         instance.pk is not None and BankTransaction.objects.filter(expense=instance).exists()
     )
     show_private = not on_bank_line
+    # Nog te betalen (#398): not on a bank line, and not on a viewer, where
+    # an expense added on the road is paid (product-owner agent 2026-12-18).
+    shown = {
+        "show_private": show_private,
+        "show_to_pay": show_private and not device_identity.is_viewer(),
+    }
     if request.method == "POST":
-        form = ExpenseForm(request.POST, instance=instance, show_private=show_private)
+        form = ExpenseForm(request.POST, instance=instance, **shown)
         formset = ExpenseLineFormSet(request.POST, instance=instance, prefix="lines")
         receipt_form = NewExpenseReceiptForm(request.POST, request.FILES) if upload else None
     elif bank_line is not None:
         form = ExpenseForm(
             instance=instance,
-            show_private=show_private,
+            **shown,
             initial={
                 "date": bank_line.booked_on,
                 "supplier": bank_line.counterparty_name[
@@ -62,7 +69,7 @@ def bind_forms(request, instance, *, upload: bool, bank_line=None):
         )
         receipt_form = NewExpenseReceiptForm() if upload else None
     else:
-        form = ExpenseForm(instance=instance, show_private=show_private)
+        form = ExpenseForm(instance=instance, **shown)
         formset_class = (
             ExpenseLineFormSetWithEmptyLine if request.GET.get("regel") else ExpenseLineFormSet
         )
