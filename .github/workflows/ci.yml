@@ -63,24 +63,23 @@ jobs:
             echo 'list=["chromium"]' >> "$GITHUB_OUTPUT"
           fi
 
-  verify:
-    # One job per browser engine, side by side: each runs the whole gate
-    # with its own engine (the list comes from the browsers job above). The
-    # workflow on main is only green when every engine in it is, and a
-    # release is only made from a green main (CLAUDE.md, "Releases"), so a
-    # WebKit- or Firefox-only bug stops the release instead of reaching users.
+  tests:
+    # One job per browser engine and part of the tests, side by side: each
+    # runs the whole gate with its own engine on a quarter of the tests
+    # (HUISMUS_SHARD, tests/shards.py). On one runner the tests took 13 to
+    # 20 minutes: four cores for some 5700 tests, about 300 of them in a
+    # browser. The list of engines comes from the browsers job above.
     needs: browsers
     strategy:
       fail-fast: false
       matrix:
         browser: ${{ fromJSON(needs.browsers.outputs.list) }}
-    name: verify (${{ matrix.browser }})
+        shard: [1, 2, 3, 4]
+    name: tests (${{ matrix.browser }}, ${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
-    # A hung browser test shouldn't burn minutes, but the whole gate must
-    # fit: since December a normal run takes 13 to 19 minutes in Chromium
-    # and Firefox, and longer in WebKit, so 20 cancelled every WebKit run
-    # on main and with it every release (#519).
-    timeout-minutes: 40
+    # A hung browser test shouldn't burn minutes; a part normally takes
+    # under 10 (#519 gave the whole gate on one runner 40).
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -108,6 +107,7 @@ jobs:
           # Locally the gate uses Chromium only; CI also covers Safari's and
           # Firefox's engines, one per job.
           PYTEST_ADDOPTS: "--browser ${{ matrix.browser }}"
+          HUISMUS_SHARD: "${{ matrix.shard }}/4"
         run: ./scripts/verify.sh
 
       # A test worker that dies without a crash report (tests/conftest.py) was
@@ -115,6 +115,29 @@ jobs:
       - name: Processes the kernel stopped
         if: failure()
         run: sudo dmesg -T | grep -iE "killed process|out of memory|oom-kill" | tail -20 || true
+
+  verify:
+    # Green when every part of this engine's tests is: the check main
+    # requires (`verify (chromium)`) and that a release waits for. The
+    # workflow on main is only green when every engine in it is, and a
+    # release is only made from a green main (CLAUDE.md, "Releases"), so a
+    # WebKit- or Firefox-only bug stops the release instead of reaching users.
+    # `needs` sees all parts of all engines together: one red part makes
+    # every engine's verify red, and the tests jobs say which.
+    needs: [browsers, tests]
+    if: always()
+    strategy:
+      matrix:
+        browser: ${{ fromJSON(needs.browsers.outputs.list) }}
+    name: verify (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every part green
+        env:
+          RESULT: ${{ needs.tests.result }}
+        run: |
+          echo "tests: $RESULT"
+          [ "$RESULT" = success ]
 
   voorproef:
     # The preview image, ghcr.io/codebyarne/huismus:main: what is on main
