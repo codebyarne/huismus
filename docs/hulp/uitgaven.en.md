@@ -44,7 +44,8 @@ Belastingdienst's [explanation of the VAT return
 ## Receipts
 
 Drop a receipt on the expense, or choose a file: a photo (JPG, PNG or HEIC),
-a PDF or an e-invoice (xml). Huismus keeps a HEIC photo as a JPG. For a new expense you can do this at the top of the form, before you click
+a PDF or an e-invoice (xml). Huismus keeps a HEIC photo as a JPG, and a big photo smaller: at most
+2000 pixels on the long side, which still reads well. For a new expense you can do this at the top of the form, before you click
 **Save**. An expense can have more than one receipt: add the others after
 saving.
 

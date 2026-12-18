@@ -43,7 +43,8 @@ OneDrive, Dropbox of Nextcloud, en kies de map.
 
 Huismus haalt pdf's, JPG's, PNG's, HEIC-foto's van de iPhone en e-facturen
 (xml) op, tot
-10 MB per bestand. Huismus bewaart een HEIC-foto als JPG. Het origineel
+10 MB per bestand. Huismus bewaart een HEIC-foto als JPG, en een grote foto
+kleiner: hooguit 2000 pixels aan de lange kant, dat leest nog goed. Het origineel
 staat in de map **Opgehaald**. Een e-factuur (xml) vult Huismus meteen zelf
 in als uitgave om na te kijken: zie [Een e-factuur](uitgaven.nl.md#een-e-factuur).
 

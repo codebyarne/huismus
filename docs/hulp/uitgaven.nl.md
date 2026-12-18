@@ -43,7 +43,8 @@ van de Belastingdienst.
 ## Bonnetjes
 
 Sleep een bonnetje op de uitgave, of kies een bestand: een foto (JPG, PNG of
-HEIC), een pdf of een e-factuur (xml). Een HEIC-foto bewaart Huismus als JPG. Bij een nieuwe uitgave kan dat al bovenaan het formulier, voordat je op
+HEIC), een pdf of een e-factuur (xml). Een HEIC-foto bewaart Huismus als JPG, en een grote foto kleiner: hooguit 2000
+pixels aan de lange kant, dat leest nog goed. Bij een nieuwe uitgave kan dat al bovenaan het formulier, voordat je op
 **Opslaan** klikt. Een uitgave kan meer bonnetjes hebben: de rest voeg je toe
 na het opslaan.
 
