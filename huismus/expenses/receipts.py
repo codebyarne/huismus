@@ -110,7 +110,10 @@ def validate_receipt(uploaded_file):
             _("Huismus kan deze afbeelding niet openen. Kies een ander bestand.")
         ) from exc
 
-    if image.format != expected_format:
+    # An iPhone's HDR photo is a JPG with a second picture in it (its gain
+    # map); Pillow calls that MPO, every browser shows it as a JPG (owner,
+    # TestFlight 2026-12-18).
+    if {"MPO": "JPEG"}.get(image.format, image.format) != expected_format:
         raise ValidationError(
             _(
                 "De naam eindigt op .%(extension)s, maar het bestand is iets anders. "
