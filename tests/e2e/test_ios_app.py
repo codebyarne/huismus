@@ -225,3 +225,52 @@ def test_t08_waits_and_fills_in_without_a_known_kind_of_ui_bug(app, width, monke
         dutch = _dutch_ui_texts() if language == "en" else None
         for step in ("/welkom/bedrijf/?kor=later", "/welkom/werk/?kor=later"):
             assert _problems_on(page, step, language, dutch, _data()) == [], (language, step)
+
+
+def test_a_chosen_receipt_comes_back_when_ios_reloads_the_page(app, ios, tmp_path):
+    """TestFlight build 102 (#74 step 6d-3): right after the photo chooser
+    iOS reloaded the app's page, the name of the photo went away and
+    Opslaan saved the expense without it. Now the chosen file comes back
+    after such a reload, and Opslaan saves it; once sent it is forgotten."""
+    from io import BytesIO
+
+    from PIL import Image
+
+    from huismus.expenses.models import Expense
+
+    buffer = BytesIO()
+    Image.new("RGB", (4, 4), color="red").save(buffer, format="JPEG")
+    photo = tmp_path / "IMG_0001.jpg"
+    photo.write_bytes(buffer.getvalue())
+
+    page = app
+    page.set_viewport_size({"width": 375, "height": 800})
+    page.context.add_cookies([{"name": "django_language", "value": "nl", "url": page.base}])
+    try:
+        page.goto(page.base + "/")
+        page.get_by_role("link", name="Hier beginnen").click()
+        page.get_by_label("Naam van je bedrijf").fill("Studio Mus")
+        page.get_by_text("Nee, ik gebruik de KOR").click()
+        page.get_by_role("button", name="Beginnen").click()
+        expect(page.locator("#stand")).to_be_visible()
+
+        page.goto(page.base + "/uitgaven/nieuw/")
+        page.set_input_files("input[name=receipt-file]", str(photo))
+        expect(page.locator("#gekozen-bonnetje")).to_have_text("IMG_0001.jpg")
+        # What iOS did: the same page again, empty.
+        page.wait_for_timeout(300)
+        page.reload()
+        expect(page.locator("#gekozen-bonnetje")).to_have_text("IMG_0001.jpg")
+        page.get_by_label("Datum").fill("2026-03-01")
+        page.get_by_label("Leverancier").fill("Bakkerij Zoet")
+        page.locator("[name=lines-0-amount_cents]").fill("12,10")
+        page.get_by_role("button", name="Opslaan").click()
+        expect(page).to_have_url(page.base + "/uitgaven/")
+        assert Expense.objects.get().attachments.count() == 1
+
+        # Sent: a new expense starts without it.
+        page.goto(page.base + "/uitgaven/nieuw/")
+        page.wait_for_timeout(500)
+        expect(page.locator("#gekozen-bonnetje")).to_have_text("")
+    finally:
+        identity.become_unlinked()

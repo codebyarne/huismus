@@ -362,6 +362,84 @@ document.addEventListener("change", (event) => {
   if (summary) summary.textContent = [...input.files].map((file) => file.name).join(", ");
 });
 
+// A field with data-keep-file (a new expense's receipt, only in the app for
+// iPhone and iPad, expenses/form.html): the chosen file is kept in this
+// browser until the form is sent, and put back when the page comes back
+// empty. iOS sometimes reloads the app's page right after the photo
+// chooser, and the photo was gone (TestFlight, #74 step 6d-3). Only for a few minutes, only on the same
+// page; sending the form forgets it. Without IndexedDB nothing is kept.
+const KEPT_FILE_MINUTES = 10;
+
+function keptFiles(mode, work) {
+  return new Promise((resolve) => {
+    let opening;
+    try {
+      opening = indexedDB.open("huismus-bestanden", 1);
+    } catch {
+      resolve(null);
+      return;
+    }
+    opening.onupgradeneeded = () => opening.result.createObjectStore("gekozen");
+    opening.onerror = () => resolve(null);
+    opening.onsuccess = () => {
+      const database = opening.result;
+      const transaction = database.transaction("gekozen", mode);
+      const request = work(transaction.objectStore("gekozen"));
+      transaction.oncomplete = () => {
+        database.close();
+        resolve(request?.result ?? null);
+      };
+      transaction.onerror = transaction.onabort = () => {
+        database.close();
+        resolve(null);
+      };
+    };
+  });
+}
+
+const keptKey = (input) => `${location.pathname}#${input.name}`;
+
+document.addEventListener("change", (event) => {
+  const input = event.target;
+  if (!input.matches?.("input[type=file][data-keep-file]") || input.dataset.restored) return;
+  const file = input.files[0];
+  keptFiles("readwrite", (store) =>
+    file ? store.put({ file, at: Date.now() }, keptKey(input)) : store.delete(keptKey(input)),
+  );
+});
+
+// Capture: the POST handler below stops the submit event on its way up.
+document.addEventListener(
+  "submit",
+  (event) => {
+    for (const input of event.target.querySelectorAll?.("input[type=file][data-keep-file]") ?? []) {
+      keptFiles("readwrite", (store) => store.delete(keptKey(input)));
+    }
+  },
+  true,
+);
+
+async function restoreKeptFiles(root) {
+  for (const input of root.querySelectorAll("input[type=file][data-keep-file]")) {
+    if (input.files.length) continue;
+    const kept = await keptFiles("readonly", (store) => store.get(keptKey(input)));
+    if (!kept || Date.now() - kept.at > KEPT_FILE_MINUTES * 60000 || input.files.length) continue;
+    try {
+      const transfer = new DataTransfer();
+      transfer.items.add(kept.file);
+      input.files = transfer.files;
+    } catch {
+      continue;
+    }
+    // The name under the field again (data-file-summary), without keeping it twice.
+    input.dataset.restored = "1";
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    delete input.dataset.restored;
+  }
+}
+if (window.htmx) window.htmx.onLoad(restoreKeptFiles);
+else restoreKeptFiles(document);
+
 // A select with data-shows-group="<name>": the elements with
 // data-group="<name>" show only while something is chosen (e.g. the mail
 // fields while "Mailen via" is not "Niet ingesteld"). Without JS they are
