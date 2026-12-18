@@ -26,6 +26,7 @@ from huismus.contacts.models import Contact
 from huismus.core.updates import current_version
 from huismus.ledger.accounts import (
     BANK_SUSPENSE,
+    CREDITORS,
     DEBTORS,
     INPUT_VAT,
     OPENING_SUSPENSE,
@@ -260,15 +261,19 @@ def auditfile(year: int) -> bytes:
 
 
 def _opening_lines(first_day: date, owed: int) -> list[tuple[str, int]]:
-    """The opening balance: what customers owed, and the bank of each IBAN
-    and the bank lines still to process as they were at the end of the
-    year before (#397, part 3), against "Beginbalans, nog in te delen"."""
+    """The opening balance: what customers owed, what was still to pay to
+    suppliers (#398), and the bank of each IBAN and the bank lines still to
+    process as they were at the end of the year before (#397, part 3),
+    against "Beginbalans, nog in te delen"."""
     before = balances(journal(date.min, first_day - timedelta(days=1)))
     carried = [(DEBTORS, owed)]
     carried += [
         (account.number, before.get(account.number, 0)) for account in bank_accounts().values()
     ]
     carried.append((BANK_SUSPENSE, before.get(BANK_SUSPENSE, 0)))
+    # What was still to pay to suppliers (#398): its payment this year
+    # books against it.
+    carried.append((CREDITORS, before.get(CREDITORS, 0)))
     lines = [(account, cents) for account, cents in carried if cents]
     total = sum(cents for _account, cents in lines)
     return lines + [(OPENING_SUSPENSE, -total)] if lines else []

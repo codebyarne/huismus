@@ -7,7 +7,9 @@ auditfile, and for the ledger on 2026-11-29):
 - an invoice: Debiteuren to revenue and VAT per box; a credit note the
   other way round;
 - a payment: Bank to Debiteuren;
-- an expense: costs per category and input VAT to Bank.
+- an expense: costs per category and input VAT to Bank; one still to pay
+  (#398) to Crediteuren, and its payment Crediteuren to Bank on the day it
+  was paid.
 
 Derived, because an expense can still change and "Toch bewerken" can take
 an invoice back to draft: bookings stored next to them could drift apart.
@@ -27,17 +29,20 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import date
 
+from django.db.models import Q
 from django.utils.translation import gettext as _
 
 from huismus.bank.models import BankBalance, BankTransaction
 from huismus.bank.private_accounts import private_ibans
 from huismus.business.models import Settings
 from huismus.documents.models import Document, Payment
+from huismus.expenses import payment as expense_payment
 from huismus.expenses.models import INPUT_VAT_RATES, Expense, ExpenseCategory, VatRate
 
 from .accounts import (
     BANK,
     BANK_SUSPENSE,
+    CREDITORS,
     DEBTORS,
     INPUT_VAT,
     NO_CATEGORY,
@@ -223,8 +228,27 @@ def _purchase(expense, cost_account: dict, no_vat: bool, private: set[str]) -> T
     rest = expense.amount_cents - sum(line.amount_cents for line in expense_lines)
     if rest:
         lines.append(Line(NO_CATEGORY, rest, _("Bedrag zonder uitgaveregel")))
-    lines.append(Line(_paid_through(expense, private), -expense.amount_cents))
+    # Still to pay (#398): owed to the supplier until it is paid
+    # (_expense_payment). Paid at once: straight from the bank, as before.
+    paid_from = CREDITORS if expense.to_pay else _paid_through(expense, private)
+    lines.append(Line(paid_from, -expense.amount_cents))
     return transaction
+
+
+def _expense_payment(expense, private: set[str]) -> Transaction:
+    """The payment of an expense still to pay (#398): Crediteuren against
+    the bank, the bank line's suspense account or the private account, on
+    the day it was paid."""
+    return Transaction(
+        BANK_JOURNAL,
+        expense_payment.paid_on(expense) or expense.date,
+        _("Betaling %(name)s") % {"name": expense.supplier or _("uitgave")},
+        f"uitgave-{expense.pk}",
+        lines=[
+            Line(CREDITORS, expense.amount_cents),
+            Line(_paid_through(expense, private), -expense.amount_cents),
+        ],
+    )
 
 
 def _bank_line(line, bank_account: dict[str, str]) -> Transaction:
@@ -310,6 +334,16 @@ def journal(first_day: date, last_day: date) -> list[Transaction]:
         .prefetch_related("lines")
         .order_by("date", "pk")
     )
+    # Paid in the period: by hand, or by a bank line (which wins, as in
+    # expenses.payment.paid_on).
+    paid_by_bank = Q(bank_transaction__booked_on__range=(first_day, last_day))
+    paid_by_hand = Q(bank_transaction__isnull=True, paid_on__range=(first_day, last_day))
+    expense_payments = (
+        Expense.objects.filter(to_pay=True)
+        .filter(paid_by_bank | paid_by_hand)
+        .select_related("bank_transaction")
+        .order_by("pk")
+    )
     cost_account = {c.pk: category_account(c) for c in ExpenseCategory.objects.all()}
     no_vat = Settings.load().no_vat
 
@@ -317,6 +351,10 @@ def journal(first_day: date, last_day: date) -> list[Transaction]:
     private = private_ibans()
     transactions += [_payment(payment, private) for payment in payments]
     transactions += [_purchase(expense, cost_account, no_vat, private) for expense in expenses]
+    transactions += sorted(
+        (_expense_payment(expense, private) for expense in expense_payments),
+        key=lambda t: t.day,
+    )
     bank_account = {iban: account.number for iban, account in bank_accounts().items()}
     transactions += [
         _opening_balance(balance, bank_account[balance.account_iban])
