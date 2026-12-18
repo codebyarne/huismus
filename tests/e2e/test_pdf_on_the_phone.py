@@ -99,6 +99,23 @@ def test_issue_open_and_mail_on_the_phone(app, settings, tmp_path, monkeypatch, 
         expect(page.locator("[data-preview-pdf]").first).to_contain_text("Voorbeeld-pdf")
         expect(page.locator(".htmx-request")).to_have_count(0)
         shot("concept")
+        # Voorbeeld-pdf opens in the viewer of iOS, never in a new window:
+        # that is Safari, which can't open Huismus (owner, TestFlight
+        # 2026-12-18). The editor stays as it was.
+        windows = []
+        page.context.on("page", lambda opened: windows.append(opened))
+        editor = page.url
+        preview = page.locator("[data-preview-pdf]").first
+        if not preview.is_visible():
+            page.locator(".actionbar-more-toggle").click()
+        preview.click()
+        expect(page.locator(".htmx-request")).to_have_count(0)
+        page.wait_for_timeout(500)
+        assert [path.name for path in shown] == ["voorbeeld.pdf"]
+        assert shown[0].read_bytes().startswith(b"%PDF")
+        assert page.url == editor
+        assert windows == []
+        expect(line.locator("textarea[name$=-description]")).to_have_value("Fotografie interieur")
         page.get_by_role("button", name="Uitgeven…").click()
         dialog = page.locator("#uitgeven")
         expect(dialog).to_be_visible()

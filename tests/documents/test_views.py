@@ -726,3 +726,26 @@ def test_a_line_with_errors_says_what_to_fill_in(client, language, fill_in, numb
     assert fill_in in content
     assert number in content
     assert not document.lines.exists()
+
+
+@pytest.mark.parametrize("url", ["documents:pdf_preview_new", "quotes:pdf_preview_new"])
+def test_in_the_iphone_app_the_preview_goes_to_the_viewer_of_ios(
+    client, settings, monkeypatch, tmp_path, url
+):
+    """A new window in the app for iPhone and iPad is Safari, which can't open
+    Huismus (owner, TestFlight 2026-12-18): the preview goes to the viewer of
+    iOS, and the editor gets 204 and stays."""
+    from huismus.core import ios_downloads
+
+    settings.IOS = True
+    monkeypatch.setattr(ios_downloads, "folder", lambda: tmp_path / "delen")
+    shown = []
+    monkeypatch.setattr(ios_downloads, "_preview", shown.append)
+    _login(client)
+    _configure_settings()
+
+    response, _ = _preview_post(client, reverse(url), Contact.objects.create(company_name="K"))
+
+    assert response.status_code == 204
+    assert [path.name for path in shown] == ["voorbeeld.pdf"]
+    assert shown[0].read_bytes().startswith(b"%PDF-")
