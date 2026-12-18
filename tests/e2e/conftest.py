@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pytest
 from django.contrib.auth import get_user_model
+from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import expect
 
@@ -175,6 +176,30 @@ def app(live_server, page, transactional_db, settings, browser_name):
     # (pytest_runtest_makereport above).
     page.add_init_script(path=PAGE_LOG)
     page.on("pageerror", lambda error: record(str(error)))
+
+    # In the app for iPhone and iPad a new window is Safari, which can't open
+    # Huismus: "Open Huismus met de app op deze computer." (owner, TestFlight
+    # 2026-12-18). So there any new window fails the test.
+    # Chromium makes no window for an answer without a page (204, the
+    # viewer of iOS), but the app asks iOS for the window before any answer:
+    # so a navigation that belongs to no frame of this page counts too.
+    def new_window(request):
+        if not settings.IOS or not request.is_navigation_request():
+            return
+        try:
+            request.frame.page  # noqa: B018 (raises for a window not made yet)
+        except PlaywrightError:
+            errors.append(f"Nieuw venster in de iOS-app (Safari): {request.url}")
+
+    page.context.on("request", new_window)
+    page.context.on(
+        "page",
+        lambda opened: (
+            errors.append(f"Nieuw venster in de iOS-app (Safari): {opened.url}")
+            if settings.IOS
+            else None
+        ),
+    )
     page.on("console", lambda message: record(message.text) if message.type == "error" else None)
     timeout = WEBKIT_TIMEOUT if browser_name == "webkit" else TIMEOUT
     page.set_default_timeout(timeout)
