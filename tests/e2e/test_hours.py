@@ -192,6 +192,7 @@ def test_an_invoice_from_the_hours(app, customers, width):
     dialog = app.get_by_role("dialog", name="Conceptfactuur verwijderen?")
     expect(dialog).to_contain_text("De uren komen weer vrij op Uren.")
     dialog.get_by_role("button", name="Verwijderen").click()
+    expect(app.locator("#toasts")).to_contain_text("Concept verwijderd.")
     app.goto(app.base + f"/uren/?maand={month:%Y-%m}")
     expect(app.get_by_role("link", name="Factuur maken…")).to_be_visible()
     assert not TimeEntry.objects.exclude(invoice=None).exists()
