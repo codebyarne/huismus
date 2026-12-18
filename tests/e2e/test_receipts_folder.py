@@ -217,6 +217,8 @@ def test_new_receipts_appear_on_the_overview_without_reloading(app, tmp_path):
     folder.mkdir()
     inbox.choose_folder(folder)
 
+    # The browser's clock jumps the 30 seconds instead of sitting them out.
+    app.clock.install()
     app.goto(app.base + "/")
     expect(app.locator("#nieuwe-bonnetjes")).to_be_attached()
     expect(app.locator("#nieuwe-bonnetjes")).to_have_text("")
@@ -225,8 +227,9 @@ def test_new_receipts_appear_on_the_overview_without_reloading(app, tmp_path):
     (folder / "twee.pdf").write_bytes(PDF + b"2")
     inbox.fetch()
 
+    app.clock.run_for("00:31")
     notice = app.locator("#nieuwe-bonnetjes")
-    expect(notice).to_contain_text("2 nieuwe bonnetjes.", timeout=40_000)
+    expect(notice).to_contain_text("2 nieuwe bonnetjes.")
     notice.get_by_role("link").click()
     expect(app.locator("h1")).to_have_text("Bonnetjes zonder uitgave")
 
