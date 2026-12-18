@@ -90,6 +90,14 @@ class Expense(TimestampedModel):
     # the ledger books it against Privé-stortingen, and no bank line waits
     # for it. Amounts and VAT don't change (CLAUDE.md rule 7).
     paid_privately = models.BooleanField(_("privé betaald"), default=False)
+    # Still to pay (#398): a bill with a payment term. Off for every expense
+    # paid at once, which is paid on its date as before. On, it is paid on
+    # the date of its bank line, or on `paid_on` when the user marked it
+    # paid by hand; until then it is open, or late past `due_date`.
+    # huismus/expenses/payment.py reads the three together.
+    to_pay = models.BooleanField(_("nog te betalen"), default=False)
+    due_date = models.DateField(_("vervaldatum"), null=True, blank=True)
+    paid_on = models.DateField(_("betaald op"), null=True, blank=True)
 
     # Set only for expenses that came in through an import; blank for
     # anything entered by hand in this UI — same pattern as Contact and
@@ -119,7 +127,13 @@ class Expense(TimestampedModel):
                 fields=["source", "external_id"],
                 condition=~Q(source="") & ~Q(external_id=""),
                 name="expenses_unique_source_external_id",
-            )
+            ),
+            # A due date and a date paid by hand belong to an expense still
+            # to pay (#398); one paid at once is paid on its own date.
+            models.CheckConstraint(
+                condition=Q(to_pay=True) | (Q(due_date__isnull=True) & Q(paid_on__isnull=True)),
+                name="expenses_due_and_paid_on_only_to_pay",
+            ),
         ]
 
     @property
