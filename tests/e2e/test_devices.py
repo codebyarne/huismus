@@ -6,6 +6,8 @@ the link code is claimed, linking as a viewer on an empty installation, a
 viewer that only reads, and every new page in both languages and three
 widths."""
 
+import re
+
 import pytest
 from django.conf import settings as django_settings
 from playwright.sync_api import expect
@@ -32,6 +34,11 @@ def _no_recovery_code():
     yield
     for name in (cloud_backups.CODE_FILE_NAME, cloud_backups.CONFIG_FILE_NAME):
         (django_settings.DATA_DIR / name).unlink(missing_ok=True)
+
+
+# A regular expression, because get_by_text with a string ignores case and
+# didn't see "28 Nov" (BUGS-BY-HAND.md, 2026-12-18). From 2027 with the year.
+STAND_28_NOV = re.compile(r"Stand van 28 nov (2026 )?14:32\.")
 
 
 def test_adding_a_device_until_it_is_linked(app, cloud):
@@ -121,7 +128,7 @@ def test_linking_as_a_viewer_on_an_empty_installation(app, cloud, monkeypatch):
 
     device_state.update(first_done=True, copy_at="2026-11-28T14:32:00+01:00")
     expect(page).to_have_url(page.base + "/", timeout=15000)
-    expect(page.get_by_text("Stand van 28 nov, 14:32.")).to_be_visible()
+    expect(page.get_by_text(STAND_28_NOV)).to_be_visible()
 
 
 @pytest.fixture
@@ -147,7 +154,7 @@ def test_a_viewer_only_reads(history, as_viewer):
 
     page.goto(page.base + f"/facturen/{invoice.pk}/")
 
-    expect(page.get_by_text("Stand van 28 nov, 14:32.")).to_be_visible()
+    expect(page.get_by_text(STAND_28_NOV)).to_be_visible()
     expect(
         page.get_by_text(
             "Bewerken, een creditnota of een betaling doe je op je hoofdapparaat, Huismus thuis."
