@@ -376,9 +376,11 @@ jobs:
               xcrun simctl launch "$udid" nl.mijnhuismus.huismus-ios > /dev/null
             sleep 50
             python3 ../ios/foto_kiezen.py "$udid" schermen "$probe-" || true
-            sleep 6
+            # The probe fills in the form and saves it 8 seconds after a file came in.
+            sleep 25
+            xcrun simctl io "$udid" screenshot "schermen/foto-$probe-5-opgeslagen.png" || true
             echo "Het logbestand van de app, proef $probe:"
-            grep -E "Proef|Terug op|ERROR|CRITICAL|Traceback|uitgaven" "$container/Library/Logs/Huismus/huismus.log" | tail -60 || true
+            grep -E "Proef|Terug op|webinhoud|ERROR|CRITICAL|Traceback|uitgaven" "$container/Library/Logs/Huismus/huismus.log" | tail -60 || true
             xcrun simctl spawn "$udid" log show --last 3m --style compact \
               --predicate 'subsystem == "com.apple.WebKit" AND (eventMessage CONTAINS[c] "upload" OR eventMessage CONTAINS[c] "file" OR eventMessage CONTAINS[c] "picker")' \
               2>/dev/null | tail -40 || true

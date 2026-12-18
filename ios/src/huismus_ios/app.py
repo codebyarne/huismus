@@ -36,7 +36,7 @@ from rubicon.objc import (
     ObjCInstance,
     objc_method,
 )
-from rubicon.objc.runtime import load_library, objc_id
+from rubicon.objc.runtime import SEL, load_library, objc_id
 
 from desktop import paths, screens
 from huismus_ios import start
@@ -93,6 +93,29 @@ PROBE = """
     window.addEventListener(type, (e) =>
       say(type + " " + location.pathname + " " + (e.message || "")));
   }
+  const nav = performance.getEntriesByType("navigation")[0];
+  say("geladen " + location.pathname + " " + (nav ? nav.type : "?") + " " +
+    [...document.querySelectorAll(".error, .flash")].map((e) => e.textContent.trim()).join(" / "));
+  document.addEventListener("submit", (e) => {
+    const input = e.target.querySelector("input[type=file]");
+    say("submit " + (input ? input.files.length + " " + files(input) : "zonder bestandsveld"));
+  }, true);
+  // Fill in what Opslaan needs, then save, as a person would after choosing.
+  document.addEventListener("change", (e) => {
+    if (!isFile(e) || !e.target.files.length) return;
+    setTimeout(() => {
+      const set = (id, value) => {
+        const field = document.getElementById(id);
+        if (field) field.value = value;
+      };
+      set("id_date", new Date().toISOString().slice(0, 10));
+      set("id_supplier", "Proef");
+      set("id_lines-0-description", "Proef");
+      set("id_lines-0-amount_cents", "12,34");
+      say("opslaan, nog " + e.target.files.length + " " + files(e.target));
+      e.target.form.querySelector("button.btn-primary[type=submit]").click();
+    }, 8000);
+  });
   document.addEventListener("visibilitychange", () =>
     say("zichtbaar " + document.visibilityState));
   setInterval(() => {
@@ -168,6 +191,14 @@ class HuismusLinks(NSObject):
         return None
 
 
+def _content_stopped(self, webview) -> None:
+    """WKNavigationDelegate: iOS stopped the page's process (memory, the
+    photo chooser). Said in the log, then the page again, as WebKit does
+    by itself when nobody answers this."""
+    logger.warning("iOS stopte de webinhoud; de pagina laadt opnieuw")
+    webview.reload()
+
+
 class Huismus(toga.App):
     def startup(self):
         self.lang = screens.language([str(code) for code in NSLocale.preferredLanguages])
@@ -221,6 +252,12 @@ class Huismus(toga.App):
 
     def _wire_the_webview(self):
         native = self.webview._impl.native
+        # Toga's WebView is its own navigation delegate; this one method is
+        # added to its class, once.
+        if not native.respondsToSelector_(SEL("webViewWebContentProcessDidTerminate:")):
+            objc_method(_content_stopped).class_register(
+                native.objc_class, "webViewWebContentProcessDidTerminate_"
+            )
         controller = native.configuration.userContentController
         self._messages = HuismusMessages.alloc().init()
         controller.addScriptMessageHandler(self._messages, name="huismus")

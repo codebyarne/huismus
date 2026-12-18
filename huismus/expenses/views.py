@@ -1,5 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
+import logging
+import os
 from urllib.parse import urlencode
 
 from django.contrib import messages
@@ -208,6 +210,16 @@ def _back_to_bank(request):
 
 def _expense_form(request, expense):
     """The new and edit page: the expense and its lines."""
+    if request.method == "POST" and os.environ.get("HUISMUS_FOTO_PROEF"):
+        # Temporary: what the app's WebView sent (ios.yml, the photo step).
+        upload = request.FILES.get("receipt-file")
+        logging.getLogger("huismus.ios").info(
+            "Proef POST lengte=%s chunked=%s velden=%d bonnetje=%s",
+            request.META.get("CONTENT_LENGTH"),
+            request.META.get("HTTP_TRANSFER_ENCODING"),
+            len(request.POST),
+            f"{upload.name} {upload.size}" if upload else "geen",
+        )
     # "Uitgave maken" from the tray used to open this page with
     # ?bonnetje=<pk>; it is Verwerken now (huismus/expenses/process_views.py).
     if expense is None and request.GET.get("bonnetje", "").isdigit():
