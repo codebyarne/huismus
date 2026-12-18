@@ -35,6 +35,8 @@
 </section>
 {% endwith %}{% endif %}
 
+{% if payment_state %}{% include "expenses/_payment_card.html" %}{% endif %}
+
 {% if expense.needs_review and not viewer %}
 {% comment %}An AI assistant filled it in (add_expense), or Huismus read
 the receipt with the user's AI service (expenses.reading, read_by). "Klopt" submits the

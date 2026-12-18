@@ -16,30 +16,83 @@ from .receipts import stored_receipt, validate_receipt
 
 class ExpenseForm(forms.ModelForm):
     """The expense itself; its amount is the sum of its lines
-    (ExpenseLineFormSet, huismus/expenses/lines.py)."""
+    (ExpenseLineFormSet, huismus/expenses/lines.py).
+
+    The block Betaling (#398; product-owner agent 2026-12-18): already paid
+    (with Privé betaald) or still to pay (with a due date). Without JS both
+    fields show; Privé betaald with Nog te betalen is refused, as paying
+    privately happens when you pay (expenses/payment.py, Betaald)."""
+
+    PAID, TO_PAY = "betaald", "te_betalen"
+    payment = forms.ChoiceField(
+        label=_("Betaling"),
+        choices=[(PAID, _("Al betaald")), (TO_PAY, _("Nog te betalen"))],
+        widget=forms.RadioSelect,
+        initial=PAID,
+        # Not sent (a form from before #398): the expense stays as it is.
+        required=False,
+    )
 
     class Meta:
         model = Expense
-        fields = ["date", "supplier", "description", "paid_privately"]
-        labels = {"paid_privately": _("Privé betaald")}
+        fields = ["date", "supplier", "description", "paid_privately", "due_date"]
+        labels = {"paid_privately": _("Privé betaald"), "due_date": _("Vervaldatum")}
         help_texts = {
             "paid_privately": _(
                 "Met je eigen geld, niet van de zakelijke rekening. Huismus zoekt er dan "
                 "geen afschrijving bij."
-            )
+            ),
+            "due_date": _("Huismus zet hem bij Te doen als hij bijna vervalt."),
         }
         widgets = {
             "date": HTML5DateInput(),
+            "due_date": HTML5DateInput(),
             "description": forms.Textarea(attrs={"rows": 2}),
         }
 
-    def __init__(self, *args, show_private=False, **kwargs):
+    def __init__(self, *args, show_private=False, show_to_pay=False, **kwargs):
         """`show_private`: the page offers Privé betaald (#160); bind_forms
         decides. Elsewhere (a photo, the AI connection) the field isn't there,
-        so a posted value is ignored and the expense stays as it was."""
+        so a posted value is ignored and the expense stays as it was.
+        `show_to_pay`: the page offers the block Betaling (#398): never on a
+        bank line, nor on a viewer (an expense on the road is paid)."""
         super().__init__(*args, **kwargs)
+        self.show_to_pay = show_to_pay
+        if not show_to_pay:
+            del self.fields["payment"]
+            del self.fields["due_date"]
+        elif self.instance.to_pay:
+            self.initial["payment"] = self.TO_PAY
+            # Paid privately belongs to its payment (Betaald), not to this
+            # choice: the box under Al betaald starts empty.
+            self.initial["paid_privately"] = False
         if not show_private:
             del self.fields["paid_privately"]
+
+    def clean(self):
+        cleaned = super().clean()
+        if not self.show_to_pay:
+            return cleaned
+        was_to_pay = self.instance.to_pay
+        chosen = cleaned.get("payment")
+        to_pay = chosen == self.TO_PAY if chosen else was_to_pay
+        if to_pay and cleaned.get("paid_privately"):
+            self.add_error("paid_privately", _("Privé betaald hoort bij Al betaald."))
+        # Set here, before the model is checked: a due date and paid_on
+        # belong to an expense still to pay (Expense.Meta.constraints).
+        self.instance.to_pay = to_pay
+        if to_pay:
+            if was_to_pay:
+                # Paid by hand stays as it was: Betaald and Terugdraaien
+                # change it, not this form.
+                cleaned["paid_privately"] = self.instance.paid_privately
+            else:
+                cleaned["paid_privately"] = False
+                self.instance.paid_on = None
+        else:
+            cleaned["due_date"] = None
+            self.instance.paid_on = None
+        return cleaned
 
 
 class ExpenseLineForm(forms.ModelForm):
@@ -263,3 +316,14 @@ class NewExpenseReceiptForm(ReceiptUploadForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, prefix="receipt", **kwargs)
         self.fields["file"].required = False
+
+
+class PaidForm(forms.Form):
+    """Betaald (#398): the day, and whether it was the owner's own money."""
+
+    paid_on = forms.DateField(label=_("Betaald op"), widget=HTML5DateInput())
+    privately = forms.BooleanField(
+        label=_("Privé betaald"),
+        required=False,
+        help_text=_("Met je eigen geld, niet van de zakelijke rekening."),
+    )

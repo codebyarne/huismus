@@ -22,5 +22,24 @@ their sum, computed when saving (huismus/expenses/lines.py).{% endcomment %}
 </div>
 {% comment %}Without the KOR the VAT counts (SPEC.md M21): no "ter info" then (#96).{% endcomment %}
 <div class="kor-note"><svg class="i" aria-hidden="true"><use href="#info"></use></svg><span>{% if "vat_rate" in formset.empty_form.fields %}{% translate "Vul het bruto bedrag in: wat je echt betaald hebt. Btw: zoals op het bonnetje. Staat er geen btw op, vul dan 0 in en kies 0% of geen btw." %}{% else %}{% translate "Vul het bruto bedrag in: wat je echt betaald hebt. Het btw-bedrag is alleen ter informatie en telt nergens mee." %}{% endif %}</span></div>
-{% comment %}How you paid, last before saving (#160, design ronde-160-prive-deel-2). Not there for an expense on a bank line.{% endcomment %}
-{% if form.paid_privately %}{% field form.paid_privately %}{% endif %}
+{% comment %}How you paid, last before saving (#160, design ronde-160-prive-deel-2). Not there for an expense on a bank line.
+The block Betaling (#398, design ronde-398-nog-te-betalen): already paid, with Privé betaald under it, or
+still to pay, with Vervaldatum under it. app.js (data-shows-group) shows the field of the chosen answer;
+without JS both show, and the form refuses Privé betaald with Nog te betalen.{% endcomment %}
+{% if form.payment %}
+<fieldset class="stack" id="betaling" style="gap:var(--s-3);border:0;padding:0;margin:0;min-width:0">
+    <legend style="padding:0;margin-bottom:var(--s-3)"><h2>{% translate "Betaling" %}</h2></legend>
+    {% for error in form.payment.errors %}<p class="error"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg>{{ error }}</p>{% endfor %}
+    <div class="file-list">
+        {% for choice in form.payment %}
+        <div>
+            <label class="file-item" for="{{ choice.id_for_label }}"><span class="f-icon"><input type="radio" id="{{ choice.id_for_label }}" name="{{ form.payment.html_name }}" value="{{ choice.data.value }}"{% if choice.data.selected %} checked{% endif %} data-shows-group="betaling-{{ choice.data.value }}"></span><span class="f-text" style="grid-column:2;grid-row:1 / span 2;align-self:center"><span class="f-name">{{ choice.choice_label }}</span></span></label>
+            <div data-group="betaling-{{ choice.data.value }}" style="margin:var(--s-2) 0 0 var(--s-6)">
+                {% if choice.data.value == "betaald" %}{% if form.paid_privately %}{% field form.paid_privately %}{% endif %}
+                {% else %}<div style="max-width:22rem">{% field form.due_date optional=True %}</div>{% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</fieldset>
+{% elif form.paid_privately %}{% field form.paid_privately %}{% endif %}

@@ -40,6 +40,9 @@ urlpatterns = [
     ),
     path("<int:pk>/", views.expense_edit, name="edit"),
     path("<int:pk>/verwijderen/", views.expense_delete, name="delete"),
+    # Nog te betalen (#398): paid by hand, and undoing that.
+    path("<int:pk>/betaald/", views.expense_paid, name="paid"),
+    path("<int:pk>/betaald/terug/", views.expense_paid_undo, name="paid_undo"),
     path("<int:pk>/bonnetje/", views.receipt_upload, name="receipt_upload"),
     path(
         "<int:pk>/bonnetje/<int:attachment_pk>/verwijderen/",

@@ -21,6 +21,17 @@ document.addEventListener("click", (event) => {
   if (command === "close") target?.close();
 });
 
+// A link that opens a dialog with JS (<a href="…" data-show-modal="id">):
+// without JS it goes to a page with the same form (Betaald on an expense,
+// #398).
+document.addEventListener("click", (event) => {
+  const link = event.target.closest("a[data-show-modal]");
+  const dialog = link && document.getElementById(link.dataset.showModal);
+  if (!dialog) return;
+  event.preventDefault();
+  dialog.showModal();
+});
+
 // "Sorteren" on a stacked list opens under its button with CSS anchor
 // positioning (huismus.css). Where that is missing (the Mac app on macOS 15,
 // older Safari and Firefox) the menu would sit in a corner of the window,

@@ -25,6 +25,7 @@ from huismus.documents.listing import contact_name, expiry_hint
 from huismus.documents.models import Document
 from huismus.documents.recurring import planned_on
 from huismus.documents.reminders import sent_reminders
+from huismus.expenses import payment as expense_payment
 from huismus.expenses import stack
 from huismus.reports import filing
 
@@ -35,10 +36,11 @@ MAX_PER_KIND = 3
 # the "Te laat" pill in the lists (huismus-intern/besluiten.md, 2026-11-15).
 DAYS_BECOME_A_DATE = 100
 
-BANK, FILING, OVERDUE, QUOTE, DRAFT, RECEIPTS, TO_CHECK, MORE = (
+BANK, FILING, OVERDUE, TO_PAY, QUOTE, DRAFT, RECEIPTS, TO_CHECK, MORE = (
     "bank",
     "aangifte",
     "te-laat",
+    "betalen",
     "offerte",
     "concept",
     "bonnetjes",
@@ -62,11 +64,14 @@ class TodoItem:
     # button is the wide raspberry one. Just after a reminder it isn't.
     # _overdue_item sets action and action_url from the same answer.
     wants_reminder: bool = False
+    # Expenses to pay of which one is past its due date (#398).
+    late: bool = False
 
     @property
     def is_late(self) -> bool:
-        """The only rows in raspberry: an invoice past its due date."""
-        return self.kind == OVERDUE
+        """The only rows in raspberry: an invoice past its due date, and
+        the expenses to pay when one of them is (#398)."""
+        return self.kind == OVERDUE or self.late
 
 
 @dataclass(frozen=True)
@@ -196,6 +201,27 @@ def _draft_item(draft) -> TodoItem:
     )
 
 
+def _to_pay_item(to_pay) -> TodoItem:
+    """One row for the expenses still to pay (#398; product-owner agent
+    2026-12-18, point 3): late, due within a week, or without a due date.
+    The amount is gross, as stored; no term is named."""
+    detail = money(to_pay.cents)
+    if to_pay.late:
+        detail += " · " + ngettext("%(late)s te laat", "%(late)s te laat", to_pay.late) % {
+            "late": to_pay.late
+        }
+    return TodoItem(
+        kind=TO_PAY,
+        title=ngettext("%(count)s uitgave betalen", "%(count)s uitgaven betalen", to_pay.count)
+        % {"count": to_pay.count},
+        detail=detail,
+        action=_("Bekijken"),
+        action_url=reverse("expenses:list") + "?betaling=open",
+        icon="euro",
+        late=bool(to_pay.late),
+    )
+
+
 def _bank_item(count) -> TodoItem:
     return TodoItem(
         kind=BANK,
@@ -233,6 +259,7 @@ def build_todo(
     today,
     bank_count=0,
     changed_returns=(),
+    to_pay=None,
 ) -> Todo:
     """`overdue`: overdue invoices, the one that fell due last first: the
     order of overview.dashboard.outstanding_invoices, so years-old open
@@ -243,7 +270,9 @@ def build_todo(
     (product-owner agent 2026-11-20). `changed_returns`: (period, name)
     of each recorded VAT return that differs from what Huismus counts now
     (#406), oldest first, right after the bank: that return no longer
-    matches (product-owner agent 2026-11-29)."""
+    matches (product-owner agent 2026-11-29). `to_pay`: the expenses still
+    to pay (expenses.payment.to_do), one row after the overdue invoices
+    (#398)."""
     overdue, waiting_quotes, drafts = list(overdue), list(waiting_quotes), list(drafts)
     changed_returns = list(changed_returns)
     items = [_bank_item(bank_count)] if bank_count else []
@@ -273,6 +302,8 @@ def build_todo(
                 "clock",
             )
         )
+    if to_pay is not None:
+        items.append(_to_pay_item(to_pay))
 
     items += [_quote_item(quote, hint, today) for quote, hint in waiting_quotes[:MAX_PER_KIND]]
     rest = len(waiting_quotes) - MAX_PER_KIND
@@ -345,7 +376,8 @@ def build_todo(
         + tray_count
         + to_check_count
         + bank_count
-        + len(changed_returns),
+        + len(changed_returns)
+        + (to_pay.count if to_pay is not None else 0),
     )
 
 
@@ -374,4 +406,5 @@ def current_todo(today, outstanding) -> Todo:
             (changed.period, filing.filing_name(changed, today=today))
             for changed in filing.changed_filings(today=today)
         ],
+        to_pay=expense_payment.to_do(today),
     )
