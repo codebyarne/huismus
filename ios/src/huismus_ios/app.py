@@ -100,9 +100,15 @@ PROBE = """
     const input = e.target.querySelector("input[type=file]");
     say("submit " + (input ? input.files.length + " " + files(input) : "zonder bestandsveld"));
   }, true);
-  // Fill in what Opslaan needs, then save, as a person would after choosing.
+  // First the page again, as iOS did on a real iPhone (TestFlight build
+  // 102); then fill in what Opslaan needs and save, as a person would.
   document.addEventListener("change", (e) => {
     if (!isFile(e) || !e.target.files.length) return;
+    if (!e.target.dataset.restored && !sessionStorage.getItem("proef-herladen")) {
+      sessionStorage.setItem("proef-herladen", "1");
+      setTimeout(() => { say("herladen"); location.reload(); }, 3000);
+      return;
+    }
     setTimeout(() => {
       const set = (id, value) => {
         const field = document.getElementById(id);
