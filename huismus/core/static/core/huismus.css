@@ -218,8 +218,8 @@ a:hover { color: var(--primary-hover); }
 .sidebar .btn-new { height: 44px; border-radius: 14px; }
 .sidebar .btn-quiet { --btn-bg: var(--surface); --btn-fg: var(--panel-text); --btn-bd: var(--panel-line); }
 .sidebar .btn-quiet:hover { background: var(--panel-hover); }
-#plus-menu { inset: auto 0 calc(72px + env(safe-area-inset-bottom)); margin: 0 auto; }
-#meer-menu { inset: auto 12px calc(72px + env(safe-area-inset-bottom)) auto; max-height: calc(100dvh - 140px); overflow-y: auto; }
+#plus-menu { inset: auto 0 calc(72px + var(--safe-bottom)); margin: 0 auto; }
+#meer-menu { inset: auto 12px calc(72px + var(--safe-bottom)) auto; max-height: calc(100dvh - 140px); overflow-y: auto; }
 
 /* De inhoud ligt op één wit vel met ronde hoeken, het menu staat ernaast op de achtergrond */
 .main { min-width: 0; display: flex; flex-direction: column; margin: var(--s-3) var(--s-3) var(--s-3) 0; background: var(--surface); border-radius: var(--r-xl); box-shadow: var(--sh-1); overflow: clip; min-height: calc(100vh - 2 * var(--s-3)); }
@@ -237,6 +237,10 @@ a:hover { color: var(--primary-hover); }
 .lede { color: var(--text-muted); max-width: 62ch; }
 
 /* Mobiel: topbalk + onderbalk */
+/* The home indicator under an iPhone's screen (viewport-fit=cover); 0 in a
+   browser. One property, so a test can give it an iPhone's 34px (owner,
+   TestFlight 2026-12-18: the last line of a page fell behind the tab bar). */
+:root { --safe-bottom: env(safe-area-inset-bottom, 0px); }
 .mtop, .tabbar { display: none; }
 /* The app for iPhone and iPad: every page keeps clear of the clock, the
    battery and, sideways, the camera (viewport-fit=cover, base.html). */
@@ -246,8 +250,9 @@ a:hover { color: var(--primary-hover); }
 @media (max-width: 760px) {
   .app { grid-template-columns: 1fr; }
   .sidebar { display: none; }
-  .content { padding: var(--s-5) var(--s-4) 112px; }
-  .app-footer { padding: var(--s-4) var(--s-4) 96px; }
+  /* Clear of the tab bar, which grows by the home indicator of an iPhone. */
+  .content { padding: var(--s-5) var(--s-4) calc(112px + var(--safe-bottom)); }
+  .app-footer { padding: var(--s-4) var(--s-4) calc(96px + var(--safe-bottom)); }
   h1 { font-size: 1.5rem; }
   .main { padding-top: 56px; margin: 0; background: transparent; border-radius: 0; box-shadow: none; overflow: visible; min-height: 0; }
   .mtop {
@@ -262,7 +267,7 @@ a:hover { color: var(--primary-hover); }
   .mtop .spacer { flex: 1; }
   .tabbar {
     display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
-    padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--border);
+    padding: 6px 6px calc(6px + var(--safe-bottom)); background: var(--surface); border-top: 1px solid var(--border);
   }
   .tabbar a, .tabbar button {
     border: 0; background: none; font-family: inherit; cursor: pointer;
@@ -821,7 +826,7 @@ body.is-dragging { cursor: grabbing; user-select: none; }
 /* Het totaal in de balk: alleen op de telefoon, daar staat het rijtje totalen vaak buiten beeld. */
 .actionbar-total { display: none; }
 @media (max-width: 760px) {
-  .actionbar { bottom: calc(67px + env(safe-area-inset-bottom)); padding: 10px var(--s-4); }
+  .actionbar { bottom: calc(67px + var(--safe-bottom)); padding: 10px var(--s-4); }
   .actionbar { flex-wrap: nowrap; }
   .actionbar .status { display: none; }
   .actionbar .btn { flex: 1; padding: 0 10px; }
@@ -845,7 +850,7 @@ body.is-dragging { cursor: grabbing; user-select: none; }
   .actionbar .actionbar-more-toggle { display: inline-flex; flex: none; }
   .actionbar-more:not(:popover-open) { display: none; }
   .actionbar-more:popover-open {
-    inset: auto 12px calc(136px + env(safe-area-inset-bottom)) auto; display: flex; flex-direction: column; gap: 2px;
+    inset: auto 12px calc(136px + var(--safe-bottom)) auto; display: flex; flex-direction: column; gap: 2px;
     margin: 0; padding: 6px; min-width: 220px; border: 1px solid var(--border); border-radius: var(--r-md);
     background: var(--surface); color: var(--text); box-shadow: var(--sh-pop);
   }
@@ -1576,7 +1581,7 @@ th.r .th-sort { flex-direction: row-reverse; }
 .list-card > .tabs { padding-inline: var(--s-3); }
 @container list (min-width: 721px) { .sort-menu-btn { display: none; } }
 /* Without anchor positioning app.js puts the menu under its button; without JS too it sits bottom right. */
-#sorteer-menu { inset: auto 12px calc(84px + env(safe-area-inset-bottom)) auto; }
+#sorteer-menu { inset: auto 12px calc(84px + var(--safe-bottom)) auto; }
 .sort-menu-btn.is-active { --btn-bg: var(--primary-soft); --btn-fg: var(--primary-ink); --btn-bd: transparent; }
 /* Under the button, right edges in line; where the button is at the left (Klanten, Offertes) the
    menu would leave the screen there, so it turns round and lines up on the left. Where there is no
@@ -1643,15 +1648,15 @@ th.r .th-sort { flex-direction: row-reverse; }
 .fb-vink { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--r-pill); background: var(--primary-soft); color: var(--primary-ink); }
 .fb-pagina .fb-kop { margin-bottom: var(--s-5); }
 @media (max-width: 760px) {
-  :root { --fb-rust: calc(84px + env(safe-area-inset-bottom)); }
+  :root { --fb-rust: calc(84px + var(--safe-bottom)); }
   .fb-knop { right: 14px; width: 44px; padding: 0; justify-content: center; }
   .fb-knop span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .app:has(.actionbar) ~ .fb-knop { bottom: var(--fb-onder, calc(150px + env(safe-area-inset-bottom))); }
+  .app:has(.actionbar) ~ .fb-knop { bottom: var(--fb-onder, calc(150px + var(--safe-bottom))); }
   /* De balk van de editor heeft twee rijen: het totaal boven de knoppen. */
-  .app:has(.actionbar-editor) ~ .fb-knop { bottom: var(--fb-onder, calc(190px + env(safe-area-inset-bottom))); }
+  .app:has(.actionbar-editor) ~ .fb-knop { bottom: var(--fb-onder, calc(190px + var(--safe-bottom))); }
   .fb-paneel:popover-open, .app:has(.actionbar) ~ .fb-paneel:popover-open {
     inset: auto 0 0 0; width: 100%; max-height: 88vh; border-radius: var(--r-xl) var(--r-xl) 0 0;
-    padding: var(--s-4) var(--s-4) calc(var(--s-6) + env(safe-area-inset-bottom));
+    padding: var(--s-4) var(--s-4) calc(var(--s-6) + var(--safe-bottom));
   }
   .fb-paneel::backdrop { background: var(--overlay); }
   .fb-soort { align-self: stretch; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }

@@ -140,3 +140,51 @@ def test_a_chosen_file_is_still_there_after_ios_reloads_the_page(ios_app, tmp_pa
                 lost.append(f"{path} {field.get_attribute('name')}")
     assert "/uitgaven/nieuw/" in checked, checked
     assert lost == []
+
+
+# An iPhone with a home indicator: 34px under the screen (viewport-fit=cover).
+# Chromium has none, so the page gets it through --safe-bottom (huismus.css).
+HOME_INDICATOR = """
+document.addEventListener("DOMContentLoaded", () => {
+  const style = document.createElement("style");
+  style.textContent = ":root { --safe-bottom: 34px !important; }";
+  document.head.append(style);
+});
+"""
+
+
+def test_nothing_ends_up_behind_the_tab_bar_on_an_iphone(ios_app):
+    """The last line of a page fell behind the tab bar on an iPhone (owner,
+    TestFlight 2026-12-18): the tab bar grows by the home indicator, the room
+    under the page didn't."""
+    page = ios_app
+    page.add_init_script(HOME_INDICATOR)
+    page.set_viewport_size({"width": 390, "height": 844})
+    behind = []
+    for path in list(_app_pages(page)):
+        page.goto(page.base + path)
+        expect(page.locator(".htmx-request")).to_have_count(0)
+        # To the very bottom, again until the page stops growing (parts that
+        # load themselves, pictures).
+        page.wait_for_function(
+            """() => {
+                window.scrollTo(0, document.documentElement.scrollHeight);
+                const bottom = window.scrollY + window.innerHeight;
+                const reached = bottom >= document.documentElement.scrollHeight - 1;
+                const same = window.lastBottom === bottom;
+                window.lastBottom = bottom;
+                return reached && same;
+            }""",
+            polling=200,
+        )
+        tab_bar = page.locator(".tabbar").bounding_box()
+        # What sits lowest on the page: the footer's line, or the last thing
+        # in the content when there is no footer.
+        for last in (".app-footer > span:first-child", "main > :last-child"):
+            element = page.locator(last).first
+            if not element.count() or not element.is_visible():
+                continue
+            box = element.bounding_box()
+            if box["y"] + box["height"] > tab_bar["y"] + 1:
+                behind.append(f"{path} {last}")
+    assert behind == [], "\n".join(behind)
