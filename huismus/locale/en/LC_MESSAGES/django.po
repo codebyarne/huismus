@@ -14294,13 +14294,3 @@ msgstr "No hours or drafts use it yet."
 
 msgid "Deze klant verwijderen?"
 msgstr "Delete this customer?"
-
-msgid ""
-"Werkt iets niet? Bewaar het logbestand en stuur het mee als je om hulp "
-"vraagt."
-msgstr ""
-"Something not working? Save the log file and send it along when you ask for "
-"help."
-
-msgid "Logbestand bewaren"
-msgstr "Save log file"

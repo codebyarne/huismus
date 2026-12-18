@@ -79,18 +79,6 @@ def test_the_version_in_settings_is_above_the_tab_bar(app, ios, settings, tmp_pa
             tab_bar = page.locator(".tabbar").bounding_box()["y"]
             assert bottom <= tab_bar, (language, bottom, tab_bar)
             expect(page.locator("a[href='/instellingen/updates/']")).to_have_count(0)
-        # Logbestand bewaren (owner, 2026-12-18): hidden in a browser,
-        # shown where the app's bridge is, and it asks the app for the log.
-        expect(page.locator("#logbestand")).to_be_hidden()
-        page.add_init_script(
-            "window.pywebview = {api: {save_log: () => { window.logAsked = true; }}};"
-        )
-        page.goto(page.base + "/instellingen/")
-        page.get_by_role("button", name="Save log file").click()
-        assert page.evaluate("window.logAsked") is True
-        page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
-        row = page.locator("#logbestand").bounding_box()
-        assert row["y"] + row["height"] <= page.locator(".tabbar").bounding_box()["y"]
     finally:
         identity.become_unlinked()
 

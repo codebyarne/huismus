@@ -57,7 +57,7 @@
     <span>{% blocktranslate with name=main_name %}Je andere instellingen wijzig je op je hoofdapparaat, {{ name }}.{% endblocktranslate %}</span>
 </div>
 {% if ios %}{% comment %}In the app for iPhone and iPad, in the place of Updates and Wachtwoord (design K10 in the app, product-owner agent 2026-12-06): the App Store updates it, the iPhone's lock is its lock.{% endcomment %}
-{% include "devices/_app_version.html" %}{% endif %}
+<p class="small muted settings-section" id="app-versie">{% blocktranslate %}Huismus {{ version }} voor iPhone en iPad. Bijwerken gaat via de App Store.{% endblocktranslate %}</p>{% endif %}
 
 <dialog class="dialog" id="ontkoppelen" aria-labelledby="ontkoppelen-titel">
     <form method="post" action="{% url 'devices:unlink_self' %}">
