@@ -6,6 +6,10 @@
  * through your own cloud, a receipt added on the road that turns up on the
  * computer, and the App Store as what comes next.
  *
+ * One grid for every scene: an 80 px margin, the headline always in the same
+ * place at the top, the devices in the stage under it, and nothing on top of
+ * the headline. One thing moves at a time.
+ *
  * The screens are real: scripts/promo_koppelen.py takes them from Huismus on
  * the site's made-up data (public/opname/koppelen/, with koppelen.json saying
  * where the receipt's row is). This file only edits them.
@@ -13,25 +17,44 @@
 import React from "react";
 import { AbsoluteFill, Img, interpolate, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import data from "../public/opname/koppelen/koppelen.json";
-import { at, BACKGROUND, Box, Check, fadeInOut, Logo, Ring, Tegel } from "./delen";
+import { at, BACKGROUND, Box, Check, fadeInOut, Ring, Tegel } from "./delen";
 import { C, DISPLAY, FONT, SHADOW } from "./huismus";
 
 const scherm = (file: string) => staticFile(`opname/koppelen/${file}`);
 
 // -- The timeline, in frames (30 a second) ------------------------------------
 const T = {
-  linked: 70, // computer and iPhone come in, linked through your cloud
-  road: 250, // the iPhone comes forward: a receipt on the road
-  send: 400, // the receipt goes to the computer
-  arrived: 470, // it is there
-  end: 570, // the closing card
+  linked: 75, // computer and iPhone, linked through your cloud
+  road: 255, // the iPhone alone: a receipt on the road
+  back: 390, // both again, the receipt goes along the line
+  arrived: 480, // the computer alone, the receipt's row
+  end: 600, // the closing card
 };
-export const DURATION = 720;
+export const DURATION = 735;
 
 const PC = data.computer; // the computer's screen in CSS pixels
 const PHONE = data.iphone;
+const M = 80; // the margin
 
+// -- The stage: where the devices stand, as the left, top and width of their screens.
 type Rect = { x: number; y: number; w: number };
+const BASELINE = 830; // both devices stand on it
+const LAPTOP_W = 480;
+const LAPTOP_H = (PC.height / PC.width) * LAPTOP_W;
+const LAPTOP_RIM = 10;
+const LAPTOP: Rect = { x: M + LAPTOP_RIM, y: BASELINE - LAPTOP_H - LAPTOP_RIM - 16, w: LAPTOP_W };
+const LAPTOP_BIG: Rect = { x: M + 14, y: 330, w: 1080 - 2 * (M + 14) };
+const PHONE_W = 205;
+const PHONE_H = (PHONE.height / PHONE.width) * PHONE_W;
+const PHONE_SIDE: Rect = { x: 1080 - M - PHONE_W - PHONE_W * 0.045, y: BASELINE - PHONE_H - PHONE_W * 0.045, w: PHONE_W };
+const PHONE_BIG_W = 315;
+const PHONE_BIG: Rect = { x: 540 - PHONE_BIG_W / 2, y: 318, w: PHONE_BIG_W };
+// The cloud sits on the line between them, at the height of the computer's screen's middle.
+const LINE_Y = LAPTOP.y + LAPTOP_H / 2;
+const LAPTOP_RIGHT = LAPTOP.x + LAPTOP_W + LAPTOP_RIM;
+const PHONE_LEFT = PHONE_SIDE.x - PHONE_W * 0.045;
+const CLOUD = { x: (LAPTOP_RIGHT + PHONE_LEFT) / 2, y: LINE_Y, r: 46 };
+
 const lerp = (frame: number, keys: [number, Rect][]): Rect => {
   const f = keys.map((k) => k[0]);
   return {
@@ -40,16 +63,6 @@ const lerp = (frame: number, keys: [number, Rect][]): Rect => {
     w: at(frame, f, keys.map((k) => k[1].w)),
   };
 };
-
-// Where the devices stand, as the left, top and width of their screens.
-const LAPTOP_SIDE: Rect = { x: 70, y: 470, w: 600 };
-const LAPTOP_BIG: Rect = { x: 90, y: 300, w: 900 };
-// Close on the receipt's row: wider than the frame, the row across it.
-const LAPTOP_ROW: Rect = { x: -260, y: 300, w: 1300 };
-const PHONE_SIDE: Rect = { x: 770, y: 400, w: 230 };
-const PHONE_BIG: Rect = { x: 560, y: 250, w: 340 };
-const PHONE_AWAY: Rect = { x: 860, y: 520, w: 170 };
-const CLOUD = { x: 540, y: 330 }; // the centre of the cloud pill
 
 /** One screen after the other, each fading in over the last. */
 const Screens: React.FC<{ shots: { f: number; file: string }[]; width: number; height: number }> = ({
@@ -78,11 +91,12 @@ const Screens: React.FC<{ shots: { f: number; file: string }[]; width: number; h
   );
 };
 
-/** A laptop: the screen in a dark rim, a base under it. */
+/** A laptop: the screen in a dark rim, a thin base under it. */
 const Laptop: React.FC<{ rect: Rect; opacity: number; children: React.ReactNode }> = ({ rect, opacity, children }) => {
   const s = rect.w / PC.width;
   const h = PC.height * s;
-  const rim = 12 * (rect.w / 600);
+  const rim = LAPTOP_RIM * (rect.w / LAPTOP_W) ** 0.5;
+  const base = 2 * rim;
   return (
     <div style={{ position: "absolute", left: rect.x - rim, top: rect.y - rim, opacity }}>
       <div
@@ -90,12 +104,12 @@ const Laptop: React.FC<{ rect: Rect; opacity: number; children: React.ReactNode 
           width: rect.w + 2 * rim,
           height: h + 2 * rim,
           background: "#10191A",
-          borderRadius: 2 * rim,
+          borderRadius: 1.6 * rim,
           boxShadow: SHADOW,
           position: "relative",
         }}
       >
-        <div style={{ position: "absolute", left: rim, top: rim, width: rect.w, height: h, overflow: "hidden", borderRadius: 4 }}>
+        <div style={{ position: "absolute", left: rim, top: rim, width: rect.w, height: h, overflow: "hidden", borderRadius: 3 }}>
           <div style={{ width: PC.width, height: PC.height, transform: `scale(${s})`, transformOrigin: "0 0", position: "relative" }}>
             {children}
           </div>
@@ -103,11 +117,11 @@ const Laptop: React.FC<{ rect: Rect; opacity: number; children: React.ReactNode 
       </div>
       <div
         style={{
-          width: rect.w + 2 * rim + 8 * rim,
-          marginLeft: -4 * rim,
-          height: 1.6 * rim,
-          background: "linear-gradient(#C9D3D2, #A9B6B5)",
-          borderRadius: `0 0 ${2 * rim}px ${2 * rim}px`,
+          width: rect.w + 6 * rim,
+          marginLeft: -2 * rim,
+          height: base,
+          background: "linear-gradient(#D3DCDB, #AEBBBA)",
+          borderRadius: `0 0 ${base}px ${base}px`,
         }}
       />
     </div>
@@ -133,17 +147,7 @@ const Phone: React.FC<{ rect: Rect; opacity: number; children: React.ReactNode }
         opacity,
       }}
     >
-      <div
-        style={{
-          position: "absolute",
-          left: rim,
-          top: rim,
-          width: rect.w,
-          height: h,
-          overflow: "hidden",
-          borderRadius: rect.w * 0.13,
-        }}
-      >
+      <div style={{ position: "absolute", left: rim, top: rim, width: rect.w, height: h, overflow: "hidden", borderRadius: rect.w * 0.13 }}>
         <div style={{ width: PHONE.width, height: PHONE.height, transform: `scale(${s})`, transformOrigin: "0 0", position: "relative" }}>
           {children}
         </div>
@@ -152,70 +156,75 @@ const Phone: React.FC<{ rect: Rect; opacity: number; children: React.ReactNode }
   );
 };
 
-/** The cloud in the middle: your own Dropbox or WebDAV, locked. */
-const Cloud: React.FC<{ opacity: number }> = ({ opacity }) => (
-  <div
-    style={{
-      position: "absolute",
-      left: CLOUD.x,
-      top: CLOUD.y,
-      transform: "translate(-50%, -50%)",
-      display: "flex",
-      alignItems: "center",
-      gap: 14,
-      padding: "16px 26px",
-      background: C.surface,
-      border: `1px solid ${C.borderStrong}`,
-      borderRadius: 999,
-      boxShadow: SHADOW,
-      fontSize: 26,
-      fontWeight: 600,
-      color: C.text,
-      whiteSpace: "nowrap",
-      opacity,
-    }}
-  >
-    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke={C.primary} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="5" y="11" width="14" height="10" rx="2" />
-      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-    </svg>
-    Je eigen cloud, versleuteld
-  </div>
-);
-
-/** Dashed lines from the computer and the iPhone to the cloud, flowing. */
-const Lines: React.FC<{ opacity: number }> = ({ opacity }) => {
+/** The link: two short dotted lines into a round cloud with a lock, its label under the devices. */
+const Link: React.FC<{ opacity: number }> = ({ opacity }) => {
   const frame = useCurrentFrame();
-  const flow = -frame * 1.6;
-  const line = { stroke: C.primary, strokeWidth: 4, strokeDasharray: "2 14", strokeLinecap: "round" as const, fill: "none" };
+  const flow = -frame * 1.2;
+  const dots = { stroke: C.primary, strokeWidth: 5, strokeDasharray: "0.1 13", strokeLinecap: "round" as const };
   return (
-    <svg width={1080} height={1080} style={{ position: "absolute", left: 0, top: 0, opacity }}>
-      <path d={`M ${LAPTOP_SIDE.x + 300} ${LAPTOP_SIDE.y - 20} C 370 380, 420 ${CLOUD.y}, ${CLOUD.x - 180} ${CLOUD.y}`} {...line} strokeDashoffset={flow} />
-      <path d={`M ${CLOUD.x + 180} ${CLOUD.y} C 780 ${CLOUD.y}, 870 350, ${PHONE_SIDE.x + 115} ${PHONE_SIDE.y - 20}`} {...line} strokeDashoffset={flow} />
-    </svg>
+    <div style={{ position: "absolute", inset: 0, opacity }}>
+      <svg width={1080} height={1080} style={{ position: "absolute", left: 0, top: 0 }}>
+        <line x1={LAPTOP_RIGHT + 12} y1={LINE_Y} x2={CLOUD.x - CLOUD.r - 8} y2={LINE_Y} {...dots} strokeDashoffset={flow} />
+        <line x1={CLOUD.x + CLOUD.r + 8} y1={LINE_Y} x2={PHONE_LEFT - 12} y2={LINE_Y} {...dots} strokeDashoffset={flow} />
+      </svg>
+      <div
+        style={{
+          position: "absolute",
+          left: CLOUD.x - CLOUD.r,
+          top: CLOUD.y - CLOUD.r,
+          width: 2 * CLOUD.r,
+          height: 2 * CLOUD.r,
+          borderRadius: "50%",
+          background: C.surface,
+          border: `1px solid ${C.borderStrong}`,
+          boxShadow: SHADOW,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke={C.primary} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="5" y="11" width="14" height="10" rx="2" />
+          <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+        </svg>
+      </div>
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          width: 1080,
+          top: BASELINE + 56,
+          textAlign: "center",
+          fontSize: 30,
+          fontWeight: 600,
+          color: C.muted,
+        }}
+      >
+        Via je eigen cloud, versleuteld
+      </div>
+    </div>
   );
 };
 
-/** A big headline at the top, rising in line by line. */
-const Title: React.FC<{ lines: string[]; from: number; to: number }> = ({ lines, from, to }) => {
+/** The headline: always at the top left, two lines, the second in petrol. */
+const Title: React.FC<{ lines: [string, string]; from: number; to: number }> = ({ lines, from, to }) => {
   const frame = useCurrentFrame();
   return (
-    <div style={{ position: "absolute", left: 80, top: 80, width: 920 }}>
+    <div style={{ position: "absolute", left: M, top: 84, width: 1080 - 2 * M }}>
       {lines.map((line, i) => {
-        const start = from + i * 8;
-        const y = at(frame, [start, start + 18], [24, 0]);
+        const start = from + i * 6;
         return (
           <div
             key={line}
             style={{
               fontFamily: DISPLAY,
-              fontSize: 76,
-              lineHeight: 1.06,
+              fontSize: 70,
+              lineHeight: 1.08,
               fontWeight: 700,
-              letterSpacing: -1.5,
-              color: i === lines.length - 1 && lines.length > 1 ? C.primary : C.text,
-              opacity: fadeInOut(frame, start, to),
-              transform: `translateY(${y}px)`,
+              letterSpacing: -1.4,
+              color: i === 1 ? C.primary : C.text,
+              opacity: fadeInOut(frame, start, to, 10),
+              transform: `translateY(${at(frame, [start, start + 16], [18, 0])}px)`,
             }}
           >
             {line}
@@ -226,98 +235,109 @@ const Title: React.FC<{ lines: string[]; from: number; to: number }> = ({ lines,
   );
 };
 
-/** A small caption under the headline. */
-const Sub: React.FC<{ text: string; from: number; to: number; top?: number }> = ({ text, from, to, top = 270 }) => {
-  const frame = useCurrentFrame();
-  return (
-    <div
-      style={{
-        position: "absolute",
-        left: 80,
-        top,
-        fontSize: 32,
-        fontWeight: 500,
-        color: C.muted,
-        opacity: fadeInOut(frame, from, to),
-        transform: `translateY(${at(frame, [from, from + 16], [16, 0])}px)`,
-      }}
-    >
-      {text}
-    </div>
-  );
-};
-
-/** The receipt on its way: a small card from the iPhone, over the cloud, to the computer. */
+/** The receipt on its way: a round token along the line, from the iPhone through the cloud to the computer. */
 const Travel: React.FC = () => {
   const frame = useCurrentFrame();
-  const t = at(frame, [T.send, T.arrived - 10], [0, 1]);
-  if (frame < T.send - 4 || frame > T.arrived + 8) return null;
-  const from = { x: PHONE_BIG.x + 120, y: 640 };
-  const to = { x: 360, y: 560 };
-  // Up over the cloud, then down onto the computer.
-  const x = interpolate(t, [0, 0.5, 1], [from.x, CLOUD.x, to.x]);
-  const y = interpolate(t, [0, 0.5, 1], [from.y, CLOUD.y + 70, to.y]);
-  const opacity = Math.min(at(frame, [T.send - 4, T.send + 6], [0, 1]), at(frame, [T.arrived - 6, T.arrived + 8], [1, 0]));
+  const go = T.back + 34;
+  const there = T.arrived - 12;
+  if (frame < go - 6 || frame > there + 8) return null;
+  const t = at(frame, [go, there], [0, 1]);
+  const from = PHONE_LEFT - 12;
+  const to = LAPTOP_RIGHT + 12;
+  const x = interpolate(t, [0, 0.5, 1], [from, CLOUD.x, to]);
+  // Small where it leaves and arrives, full size between.
+  const size = 60 * Math.min(at(frame, [go - 6, go + 6], [0.4, 1]), at(frame, [there - 6, there + 6], [1, 0.4]));
+  const opacity = Math.min(at(frame, [go - 6, go + 4], [0, 1]), at(frame, [there - 2, there + 8], [1, 0]));
   return (
     <div
       style={{
         position: "absolute",
-        left: x,
-        top: y,
-        transform: "translate(-50%, -50%)",
+        left: x - size / 2,
+        top: LINE_Y - size / 2,
+        width: size,
+        height: size,
+        borderRadius: "50%",
+        background: C.primary,
+        boxShadow: "0 0 0 8px rgba(13, 107, 110, 0.16)",
         display: "flex",
         alignItems: "center",
-        gap: 16,
-        padding: "14px 22px",
-        background: C.surface,
-        border: `1px solid ${C.border}`,
-        borderLeft: `6px solid ${C.primary}`,
-        borderRadius: 16,
-        boxShadow: SHADOW,
-        whiteSpace: "nowrap",
+        justifyContent: "center",
         opacity,
       }}
     >
-      <div style={{ fontSize: 24, fontWeight: 650, color: C.text }}>Kantoorcentrum Zuid</div>
-      <div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 700, color: C.text }}>€ 69,30</div>
+      <svg width={size * 0.5} height={size * 0.5} viewBox="0 0 24 24" fill="none" stroke={C.onPrimary} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" />
+        <path d="M9 8h6M9 12h6" />
+      </svg>
     </div>
   );
 };
 
-// -- The closing card -------------------------------------------------------------
+// -- The opening and the closing card ------------------------------------------
 
-const EndCard: React.FC = () => {
-  const frame = useCurrentFrame(); // 0 is T.end
+const Opening: React.FC = () => {
+  const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const pop = spring({ frame: frame - 6, fps, config: { damping: 14 } });
-  const points = ["Gratis, zonder account", "Je eigen apparaten", "Je eigen cloud"];
+  const pop = spring({ frame: frame - 2, fps, config: { damping: 15 } });
+  const out = at(frame, [T.linked - 12, T.linked], [1, 0]);
   return (
-    <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column" }}>
-      <div style={{ opacity: Math.min(pop, 1), transform: `scale(${0.6 + 0.4 * pop})` }}>
-        <Tegel size={150} />
+    <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column", opacity: out }}>
+      <div style={{ opacity: Math.min(pop, 1), transform: `scale(${0.7 + 0.3 * pop})` }}>
+        <Tegel size={112} />
+      </div>
+      <div style={{ marginTop: 40, fontSize: 34, fontWeight: 600, color: C.primary, opacity: at(frame, [8, 20], [0, 1]) }}>
+        Nieuw in Huismus 0.2.1
       </div>
       <div
         style={{
           fontFamily: DISPLAY,
           fontSize: 104,
           fontWeight: 700,
+          letterSpacing: -2.2,
+          color: C.text,
+          marginTop: 6,
+          opacity: at(frame, [14, 28], [0, 1]),
+          transform: `translateY(${at(frame, [14, 30], [18, 0])}px)`,
+        }}
+      >
+        Koppel je apparaten
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+const EndCard: React.FC = () => {
+  const frame = useCurrentFrame(); // 0 is T.end
+  const { fps } = useVideoConfig();
+  const pop = spring({ frame: frame - 4, fps, config: { damping: 15 } });
+  const points = ["Gratis, zonder account", "Je eigen apparaten", "Je eigen cloud"];
+  return (
+    <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column" }}>
+      <div style={{ opacity: Math.min(pop, 1), transform: `scale(${0.7 + 0.3 * pop})` }}>
+        <Tegel size={128} />
+      </div>
+      <div
+        style={{
+          fontFamily: DISPLAY,
+          fontSize: 96,
+          fontWeight: 700,
           letterSpacing: -2,
           color: C.text,
-          marginTop: 18,
-          opacity: at(frame, [12, 26], [0, 1]),
+          marginTop: 16,
+          opacity: at(frame, [10, 22], [0, 1]),
         }}
       >
         Huismus
       </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 14, marginTop: 30 }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 28 }}>
         {points.map((point, i) => {
-          const t = at(frame, [24 + i * 6, 38 + i * 6], [0, 1]);
+          const t = at(frame, [20 + i * 5, 32 + i * 5], [0, 1]);
           return (
             <div
               key={point}
-              style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 34, fontWeight: 550, color: C.text, opacity: t, transform: `translateY(${(1 - t) * 14}px)` }}
+              style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 32, fontWeight: 550, color: C.text, opacity: t, transform: `translateY(${(1 - t) * 12}px)` }}
             >
-              <Check size={38} />
+              <Check size={36} />
               {point}
             </div>
           );
@@ -326,36 +346,32 @@ const EndCard: React.FC = () => {
       {/* Not Apple's badge: the app is not in the App Store yet (as on the site). */}
       <div
         style={{
-          marginTop: 46,
-          padding: "16px 34px",
-          borderRadius: 999,
-          background: C.primarySoft,
-          color: C.primaryInk,
+          marginTop: 44,
           fontFamily: DISPLAY,
-          fontSize: 40,
+          fontSize: 44,
           fontWeight: 700,
-          letterSpacing: -0.4,
-          opacity: at(frame, [46, 60], [0, 1]),
-          transform: `translateY(${at(frame, [46, 62], [14, 0])}px)`,
+          letterSpacing: -0.6,
+          color: C.primary,
+          opacity: at(frame, [40, 52], [0, 1]),
         }}
       >
         Binnenkort in de App Store
       </div>
-      <div style={{ marginTop: 14, fontSize: 28, color: C.muted, opacity: at(frame, [52, 64], [0, 1]) }}>
-        Voor iPhone en iPad · nu al voor Mac en Windows
+      <div style={{ marginTop: 6, fontSize: 28, color: C.muted, opacity: at(frame, [44, 56], [0, 1]) }}>
+        Voor iPhone en iPad. Nu al voor Mac en Windows.
       </div>
       <div
         style={{
-          marginTop: 26,
+          marginTop: 34,
           padding: "14px 40px",
           borderRadius: 999,
           background: C.primary,
           color: C.onPrimary,
           fontFamily: DISPLAY,
-          fontSize: 48,
+          fontSize: 44,
           fontWeight: 700,
           letterSpacing: -0.6,
-          opacity: at(frame, [56, 70], [0, 1]),
+          opacity: at(frame, [52, 64], [0, 1]),
         }}
       >
         mijnhuismus.nl
@@ -366,91 +382,83 @@ const EndCard: React.FC = () => {
 
 // -- The film ----------------------------------------------------------------------
 
+const ROW = data.row as Box;
+// Closer on the list itself: the sidebar and the panel's rounded corner (222 px) goes out of view, the head stays.
+const SIDEBAR = 222;
+const ZOOM = PC.width / (PC.width - SIDEBAR);
+
 export const Koppelen: React.FC = () => {
   const frame = useCurrentFrame();
+
   const laptop = lerp(frame, [
-    [T.linked, { ...LAPTOP_SIDE, y: LAPTOP_SIDE.y + 200 }],
-    [T.linked + 24, LAPTOP_SIDE],
-    [T.send + 30, LAPTOP_SIDE],
-    [T.arrived + 10, LAPTOP_BIG],
-    [T.arrived + 30, LAPTOP_BIG],
-    [T.arrived + 60, LAPTOP_ROW],
+    [T.arrived, LAPTOP],
+    [T.arrived + 24, LAPTOP_BIG],
   ]);
   const phone = lerp(frame, [
-    [T.linked + 10, { ...PHONE_SIDE, y: PHONE_SIDE.y + 300 }],
-    [T.linked + 34, PHONE_SIDE],
     [T.road, PHONE_SIDE],
-    [T.road + 26, PHONE_BIG],
-    [T.send + 30, PHONE_BIG],
-    [T.arrived + 10, PHONE_AWAY],
+    [T.road + 22, PHONE_BIG],
+    [T.back, PHONE_BIG],
+    [T.back + 22, PHONE_SIDE],
   ]);
-  const scene = (from: number, to: number) => fadeInOut(frame, from, to, 14);
-  const devices = Math.min(at(frame, [T.linked, T.linked + 14], [0, 1]), at(frame, [T.end - 10, T.end + 4], [1, 0]));
-  const phoneOpacity = Math.min(devices, at(frame, [T.arrived, T.arrived + 16], [1, 0]));
-  const linkOpacity = Math.min(scene(T.linked + 30, T.road + 10), 1);
-  const cloudOpacity = Math.min(scene(T.linked + 30, T.road + 10) + scene(T.send - 10, T.arrived + 6), 1);
-  const row = data.row as Box;
+  // The computer steps aside while the iPhone has the stage, and the iPhone while the computer has it.
+  const laptopOpacity = Math.min(
+    at(frame, [T.linked, T.linked + 16], [0, 1]),
+    at(frame, [T.road, T.road + 12, T.back, T.back + 12], [1, 0, 0, 1]),
+    at(frame, [T.end - 12, T.end], [1, 0]),
+  );
+  const phoneOpacity = Math.min(at(frame, [T.linked + 6, T.linked + 22], [0, 1]), at(frame, [T.arrived, T.arrived + 12], [1, 0]));
+  const linkOpacity = Math.min(
+    at(frame, [T.linked + 16, T.linked + 30, T.road, T.road + 10, T.back + 14, T.back + 26], [0, 1, 1, 0, 0, 1]),
+    at(frame, [T.arrived, T.arrived + 10], [1, 0]),
+  );
+  const devicesIn = at(frame, [T.linked, T.linked + 20], [40, 0]);
+
+  // Inside the computer's screen: closer on the receipt's row.
+  const z = at(frame, [T.arrived + 34, T.arrived + 62], [1, ZOOM]);
+  const k = (z - 1) / (ZOOM - 1);
+  const tx = k * -SIDEBAR * ZOOM;
+  const ty = k * -20 * ZOOM;
+
   return (
     <AbsoluteFill style={{ fontFamily: FONT, background: BACKGROUND }}>
-      {/* 1. What is new. */}
-      <Logo height={56} style={{ position: "absolute", left: 80, top: 80, opacity: fadeInOut(frame, 0, T.linked + 6) }} />
-      <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column", opacity: fadeInOut(frame, 4, T.linked + 6) }}>
-        <div style={{ fontSize: 40, fontWeight: 600, color: C.primary, transform: `translateY(${at(frame, [4, 22], [20, 0])}px)` }}>
-          Nieuw in Huismus 0.2.1
-        </div>
-        <div
-          style={{
-            fontFamily: DISPLAY,
-            fontSize: 112,
-            fontWeight: 700,
-            letterSpacing: -2.4,
-            color: C.text,
-            marginTop: 10,
-            transform: `translateY(${at(frame, [12, 30], [24, 0])}px)`,
-            opacity: at(frame, [12, 26], [0, 1]),
-          }}
-        >
-          Koppel je apparaten
-        </div>
-      </AbsoluteFill>
+      <Sequence durationInFrames={T.linked + 2}>
+        <Opening />
+      </Sequence>
 
-      {/* 2. Linked. */}
-      <Title lines={["Je computer heeft alles.", "Je telefoon kijkt mee."]} from={T.linked + 10} to={T.road + 6} />
-      <Lines opacity={linkOpacity} />
+      <Title lines={["Je computer heeft alles.", "Je telefoon kijkt mee."]} from={T.linked + 8} to={T.road + 2} />
+      <Title lines={["Onderweg een bonnetje?", "Foto erbij, klaar."]} from={T.road + 10} to={T.back + 2} />
+      <Title lines={["Ook zonder internet.", "Het gaat vanzelf mee."]} from={T.back + 10} to={T.arrived + 2} />
+      <Title lines={["En thuis staat hij", "op je computer."]} from={T.arrived + 10} to={T.end} />
 
-      {/* 3. On the road. */}
-      <Title lines={["Onderweg een bonnetje?", "Foto erbij, klaar."]} from={T.road + 12} to={T.send + 4} />
-      <Sub text="Ook zonder internet." from={T.road + 40} to={T.send + 4} />
+      <div style={{ position: "absolute", inset: 0, transform: `translateY(${devicesIn}px)` }}>
+        <Link opacity={linkOpacity} />
+        <Laptop rect={laptop} opacity={laptopOpacity}>
+          <div style={{ position: "absolute", inset: 0, transformOrigin: "0 0", transform: `translate(${tx}px, ${ty}px) scale(${z})` }}>
+            <Screens
+              shots={[
+                { f: T.linked, file: "computer-overzicht.png" },
+                { f: T.arrived - 10, file: "computer-uitgaven.png" },
+              ]}
+              width={PC.width}
+              height={PC.height}
+            />
+            <Ring box={ROW} from={T.arrived + 56} to={T.end} pad={4} radius={10} />
+          </div>
+        </Laptop>
+        <Phone rect={phone} opacity={phoneOpacity}>
+          <Screens
+            shots={[
+              { f: T.linked, file: "iphone-overzicht.png" },
+              { f: T.road + 16, file: "iphone-bonnetje.png" },
+            ]}
+            width={PHONE.width}
+            height={PHONE.height}
+          />
+        </Phone>
+        <Travel />
+      </div>
 
-      {/* 4. On the computer. */}
-      <Title lines={["En thuis staat hij", "op je computer."]} from={T.send + 10} to={T.end + 2} />
-
-      <Laptop rect={laptop} opacity={devices}>
-        <Screens
-          shots={[
-            { f: T.linked, file: "computer-overzicht.png" },
-            { f: T.send + 40, file: "computer-uitgaven.png" },
-          ]}
-          width={PC.width}
-          height={PC.height}
-        />
-        <Ring box={row} from={T.arrived} to={T.end} pad={4} radius={10} />
-      </Laptop>
-      <Phone rect={phone} opacity={phoneOpacity}>
-        <Screens
-          shots={[
-            { f: T.linked, file: "iphone-overzicht.png" },
-            { f: T.road + 20, file: "iphone-bonnetje.png" },
-          ]}
-          width={PHONE.width}
-          height={PHONE.height}
-        />
-      </Phone>
-      {/* Over the devices: the receipt passes it on its way. */}
-      <Cloud opacity={cloudOpacity} />
-      <Travel />
-
-      <Sequence from={T.end - 6}>
+      <Sequence from={T.end - 4}>
         <EndCard />
       </Sequence>
     </AbsoluteFill>

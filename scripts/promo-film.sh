@@ -7,7 +7,7 @@
 #   ./scripts/promo-film.sh              # bonnetjes en overzicht
 #   ./scripts/promo-film.sh bonnetjes    # bonnetjes naar je cloudmap, Huismus leest ze, jij zegt Klopt (29 s)
 #   ./scripts/promo-film.sh overzicht    # wat Huismus is en wat je ermee doet, met stem (63 s)
-#   ./scripts/promo-film.sh koppelen     # computer en iPhone gekoppeld, een bonnetje van onderweg; vierkant, zonder geluid (24 s)
+#   ./scripts/promo-film.sh koppelen     # computer en iPhone gekoppeld, een bonnetje van onderweg; vierkant, zonder geluid (24,5 s)
 #   ./scripts/promo-film.sh overzicht ergens/anders
 #   ./scripts/promo-film.sh site         # allebei, en de bonnetjesfilm op de site (docs/site/film-bonnetjes.*) opnieuw, zonder geluid: commit die
 #   ./scripts/promo-film.sh site-met-geluid   # hetzelfde, met het geluid erbij (pas als de eigenaar het gehoord heeft)
