@@ -89,3 +89,12 @@ def test_rejects_a_heic_photo_named_png():
 
     with pytest.raises(ValidationError):
         validate_and_sanitize_logo(SimpleUploadedFile("logo.png", buffer.getvalue()))
+
+
+def test_accepts_an_iphone_photo_with_a_second_picture_in_it():
+    """An iPhone's HDR photo: a JPG that Pillow calls MPO."""
+    out = BytesIO()
+    Image.new("RGB", (40, 30), "red").save(
+        out, format="MPO", save_all=True, append_images=[Image.new("RGB", (20, 15))]
+    )
+    validate_and_sanitize_logo(SimpleUploadedFile("logo.jpeg", out.getvalue()))

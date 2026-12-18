@@ -53,7 +53,10 @@ def validate_and_sanitize_logo(uploaded_file):
             _("Huismus kan dit bestand niet als afbeelding openen. Kies een ander bestand.")
         ) from exc
 
-    if image.format != expected_format:
+    # An iPhone's HDR photo is a JPG with a second picture in it (its gain
+    # map); Pillow calls that MPO, every browser shows it as a JPG (owner,
+    # TestFlight 2026-12-18).
+    if {"MPO": "JPEG"}.get(image.format, image.format) != expected_format:
         raise ValidationError(
             _(
                 "Dit bestand eindigt op .%(extension)s, maar is geen %(extension)s-bestand. "

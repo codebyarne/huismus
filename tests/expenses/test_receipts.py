@@ -215,3 +215,25 @@ def test_an_xml_bomb_is_refused():
     bomb = b'<!DOCTYPE x [<!ENTITY a "a">]><x>&a;</x>'
     with pytest.raises(ValidationError):
         validate_receipt(SimpleUploadedFile("factuur.xml", bomb))
+
+
+def _mpo_bytes(size=(40, 30)) -> bytes:
+    """A JPG with a second picture behind it, as an iPhone's HDR photo with
+    its gain map: Pillow calls that MPO, a browser shows it as a JPG."""
+    out = BytesIO()
+    first = Image.new("RGB", size, "red")
+    first.save(out, format="MPO", save_all=True, append_images=[Image.new("RGB", (20, 15))])
+    return out.getvalue()
+
+
+@pytest.mark.parametrize("name", ["IMG_0001.jpeg", "IMG_0001.jpg"])
+def test_accepts_an_iphone_photo_with_a_second_picture_in_it(name):
+    # From the photo library on a real iPhone (owner, TestFlight 2026-12-18):
+    # "De naam eindigt op .jpeg, maar het bestand is iets anders."
+    validate_receipt(SimpleUploadedFile(name, _mpo_bytes()))  # must not raise
+
+
+def test_a_big_iphone_photo_with_a_second_picture_is_stored_as_a_smaller_jpg():
+    stored = stored_receipt(SimpleUploadedFile("IMG_0001.jpeg", _mpo_bytes((4032, 3024))))
+    with Image.open(BytesIO(stored.read())) as image:
+        assert (image.format, image.size) == ("JPEG", (2000, 1500))
