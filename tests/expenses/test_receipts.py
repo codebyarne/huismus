@@ -127,16 +127,61 @@ def test_the_jpg_is_upright_and_carries_no_location():
     assert dict(image.getexif()) == {}
 
 
-def test_a_big_heic_photo_becomes_at_most_4032_pixels():
-    stored = stored_receipt(SimpleUploadedFile("bon.heic", _heic_bytes(size=(6000, 4500))))
-
-    assert Image.open(BytesIO(stored.read())).size == (4032, 3024)
-
-
-def test_a_normal_iphone_photo_keeps_its_size():
+def test_a_heic_photo_becomes_at_most_2000_pixels():
     stored = stored_receipt(SimpleUploadedFile("bon.heic", _heic_bytes(size=(4032, 3024))))
 
-    assert Image.open(BytesIO(stored.read())).size == (4032, 3024)
+    assert Image.open(BytesIO(stored.read())).size == (2000, 1500)
+
+
+def _photo_bytes(size=(4032, 3024), orientation=None, gps=False):
+    """A photo as a phone takes it: big, with noise so JPEG can't squeeze
+    it to nothing, and with the camera's EXIF."""
+    exif = Image.Exif()
+    if orientation:
+        exif[0x0112] = orientation
+    if gps:
+        exif[0x8825] = {2: (52.0, 1.0, 1.0)}
+    buffer = BytesIO()
+    Image.effect_noise(size, 60).convert("RGB").save(
+        buffer, format="JPEG", quality=95, exif=exif.tobytes()
+    )
+    return buffer.getvalue()
+
+
+def test_a_big_jpg_photo_is_stored_smaller():
+    """A phone's photo of a receipt is 3 to 5 MB; at 2000 pixels it still
+    reads well (owner, 2026-12-18)."""
+    data = _photo_bytes()
+    stored = stored_receipt(SimpleUploadedFile("IMG_0001.jpeg", data))
+
+    assert stored.name == "IMG_0001.jpeg"
+    assert Image.open(BytesIO(stored.read())).size == (2000, 1500)
+    assert stored.size < len(data) / 2
+
+
+def test_the_smaller_jpg_is_upright_and_carries_no_location():
+    stored = stored_receipt(
+        SimpleUploadedFile("bon.jpg", _photo_bytes(size=(4000, 2400), orientation=6, gps=True))
+    )
+
+    image = Image.open(BytesIO(stored.read()))
+    assert image.size == (1200, 2000)
+    assert dict(image.getexif()) == {}
+
+
+def test_a_jpg_of_at_most_2000_pixels_is_stored_as_it_is():
+    upload = SimpleUploadedFile("bon.jpg", _photo_bytes(size=(2000, 1200)))
+
+    assert stored_receipt(upload) is upload
+
+
+def test_the_same_jpg_gives_the_same_smaller_jpg_every_time():
+    data = _photo_bytes(size=(2400, 1800))
+
+    first = stored_receipt(SimpleUploadedFile("a.jpg", data)).read()
+    second = stored_receipt(SimpleUploadedFile("b.jpg", data)).read()
+
+    assert first == second
 
 
 def test_the_same_heic_gives_the_same_jpg_every_time():

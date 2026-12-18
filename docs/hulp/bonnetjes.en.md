@@ -44,7 +44,8 @@ Drive, OneDrive, Dropbox or Nextcloud, and choose the folder.
 
 Huismus picks up PDFs, JPGs, PNGs, HEIC photos from an iPhone and e-invoices
 (xml), up to
-10 MB per file. Huismus keeps a HEIC photo as a JPG. The original is in the
+10 MB per file. Huismus keeps a HEIC photo as a JPG, and a big photo
+smaller: at most 2000 pixels on the long side, which still reads well. The original is in the
 **Picked up** folder. Huismus fills in an e-invoice (xml) at once as an
 expense to check: see [An e-invoice](uitgaven.en.md#an-e-invoice).
 

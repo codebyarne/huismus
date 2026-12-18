@@ -50,8 +50,9 @@ RASTER_FORMATS = {"png": "PNG", "jpg": "JPEG", "jpeg": "JPEG"} | {
 # A HEIC becomes a JPG of at most this many pixels on the long side: an
 # iPhone's ordinary 12 MP photo keeps its size, a 24 or 48 MP one shrinks
 # and stays readable.
-HEIF_LONG_SIDE = 4032
-JPEG_QUALITY = 90
+# A photo's long side and its JPG quality, as app.js's photo-first upload.
+PHOTO_LONG_SIDE = 2000
+JPEG_QUALITY = 80
 
 
 def sha256_of(uploaded_file) -> str:
@@ -124,27 +125,39 @@ def _extension(name: str) -> str:
 
 
 def stored_receipt(uploaded_file):
-    """The file Huismus keeps for a receipt that passed validate_receipt:
-    a HEIC as an upright JPG without its metadata (such as where the photo
-    was taken), anything else as it is. With the same versions of Pillow
-    and pillow-heif the same HEIC gives the same JPG, so fetching it twice
-    is seen as the same receipt; after an update of either, a HEIC fetched
-    again may come in twice. Nothing is lost then, so that is accepted
+    """The file Huismus keeps for a receipt that passed validate_receipt.
+    A photo is kept at most PHOTO_LONG_SIDE pixels on its long side: a
+    phone's photo of a receipt is 3 to 5 MB, and at 2000 pixels it still
+    reads well (owner, 2026-12-18; the same size as the photo-first upload
+    in app.js). So a HEIC always becomes a JPG, and a JPG bigger than that
+    a smaller one; both upright and without their metadata (such as where
+    the photo was taken). A smaller JPG, a PNG (often a screenshot) and a
+    PDF are kept as they are. With the same versions of Pillow and
+    pillow-heif the same photo gives the same JPG, so fetching it twice is
+    seen as the same receipt; after an update of either, it may come in
+    twice. Nothing is lost then, so that is accepted
     (huismus-intern/besluiten.md, "HEIC-foto's", point 2)."""
-    if _extension(uploaded_file.name) not in HEIF_EXTENSIONS:
+    extension = _extension(uploaded_file.name)
+    if extension not in HEIF_EXTENSIONS and extension not in ("jpg", "jpeg"):
         return uploaded_file
     data = uploaded_file.read()
     uploaded_file.seek(0)
     try:
-        with Image.open(BytesIO(data)) as heif:
-            image = ImageOps.exif_transpose(heif)
-            icc_profile = heif.info.get("icc_profile")
+        with Image.open(BytesIO(data)) as photo:
+            if extension not in HEIF_EXTENSIONS and max(photo.size) <= PHOTO_LONG_SIDE:
+                return uploaded_file
+            image = ImageOps.exif_transpose(photo)
+            icc_profile = photo.info.get("icc_profile")
             image = image.convert("RGB")
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
         raise ValidationError(
             _("Huismus kan deze afbeelding niet openen. Kies een ander bestand.")
         ) from exc
-    image.thumbnail((HEIF_LONG_SIDE, HEIF_LONG_SIDE))
+    image.thumbnail((PHOTO_LONG_SIDE, PHOTO_LONG_SIDE))
     out = BytesIO()
     image.save(out, format="JPEG", quality=JPEG_QUALITY, icc_profile=icc_profile)
-    return ContentFile(out.getvalue(), name=f"{PurePath(uploaded_file.name).stem}.jpg")
+    if extension in HEIF_EXTENSIONS:
+        return ContentFile(out.getvalue(), name=f"{PurePath(uploaded_file.name).stem}.jpg")
+    if out.tell() >= len(data):
+        return uploaded_file
+    return ContentFile(out.getvalue(), name=uploaded_file.name)
