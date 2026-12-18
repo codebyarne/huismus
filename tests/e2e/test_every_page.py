@@ -14,6 +14,7 @@ See BUGS-BY-HAND.md.
 JavaScript errors are caught by the `app` fixture (conftest.py).
 """
 
+import functools
 import re
 from collections import Counter
 from pathlib import Path
@@ -475,6 +476,16 @@ INHERITING_LINKS = """() => {
 }"""
 
 
+@functools.cache
+def _any_of(snippets):
+    """One pattern for all snippets, each as a whole word or phrase. A
+    search per snippet took most of an English test's time: about a
+    thousand texts, on every page. The longest first, so a phrase is found
+    as itself rather than as a word inside it."""
+    by_length = sorted(snippets, key=len, reverse=True)
+    return re.compile(rf"(?<!\w)(?:{'|'.join(map(re.escape, by_length))})(?!\w)")
+
+
 def _problems_on(page, path, language, dutch, data):
     problems = []
     response = page.goto(page.base + path)
@@ -506,9 +517,8 @@ def _problems_on(page, path, language, dutch, data):
         if re.search(rf"(?<!\w){re.escape(snippet)}(?!\w)", text):
             problems.append(f"zichtbaar: {snippet!r}")
     if dutch:
-        for snippet in dutch:
-            if re.search(rf"(?<!\w){re.escape(snippet)}(?!\w)", text):
-                problems.append(f"Nederlands op de Engelse pagina: {snippet!r}")
+        for snippet in sorted(set(_any_of(tuple(dutch)).findall(text))):
+            problems.append(f"Nederlands op de Engelse pagina: {snippet!r}")
     menu = Counter(label.strip() for label in page.locator(".sidebar .nav > a").all_inner_texts())
     doubles = sorted(label for label, times in menu.items() if times > 1)
     if doubles:
@@ -774,19 +784,23 @@ UNDER_THE_FEEDBACK_BUTTON = """async () => {
 }"""
 
 
+# One test per language and width, not one per width: each visits every
+# page, and six shorter tests spread over the cores (pytest -n auto) where
+# three long ones kept the gate waiting for the last.
+@pytest.mark.parametrize("language", ["nl", "en"])
 @pytest.mark.parametrize("width", WIDTHS)
-def test_every_page_in_both_languages_has_no_known_kind_of_ui_bug(app, history, width):
+def test_every_page_in_both_languages_has_no_known_kind_of_ui_bug(app, history, width, language):
     app.set_viewport_size({"width": width, "height": 800})
+    # First the pages: _pages() reads in a bank statement, whose texts
+    # _data_texts() must then know.
     pages = _pages()
-    dutch = _dutch_ui_texts()
+    check = _dutch_ui_texts() if language == "en" else []
     data = sorted(_data_texts(), key=len, reverse=True)
     found = []
-    for language in ["nl", "en"]:
-        app.context.add_cookies([{"name": "django_language", "value": language, "url": app.base}])
-        for path in pages:
-            check = dutch if language == "en" else []
-            for problem in _problems_on(app, path, language, check, data):
-                found.append(f"{language} {path} @ {width}px — {problem}")
+    app.context.add_cookies([{"name": "django_language", "value": language, "url": app.base}])
+    for path in pages:
+        for problem in _problems_on(app, path, language, check, data):
+            found.append(f"{language} {path} @ {width}px — {problem}")
     assert found == [], "\n".join(found)
 
 
