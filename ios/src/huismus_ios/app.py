@@ -75,6 +75,35 @@ window.pywebview = {api: {
 """
 
 
+# Only the photo step of ios.yml sets HUISMUS_FOTO_PROEF: what the page
+# hears around choosing a file, in the app's log (#74 step 6d-3).
+PROBE = """
+(function () {
+  const say = (text) =>
+    window.webkit.messageHandlers.huismus.postMessage("proef:" + text);
+  const files = (input) =>
+    [...(input.files || [])].map((f) => [f.name, f.size, f.type].join(" ")).join("; ");
+  const isFile = (e) => e.target.matches?.("input[type=file]");
+  for (const type of ["click", "input", "change", "cancel"]) {
+    document.addEventListener(type, (e) => {
+      if (isFile(e)) say(type + " " + e.target.files.length + " " + files(e.target));
+    }, true);
+  }
+  for (const type of ["pageshow", "pagehide", "focus", "blur", "beforeunload", "error"]) {
+    window.addEventListener(type, (e) =>
+      say(type + " " + location.pathname + " " + (e.message || "")));
+  }
+  document.addEventListener("visibilitychange", () =>
+    say("zichtbaar " + document.visibilityState));
+  setInterval(() => {
+    const input = document.querySelector("#uitgave-form input[type=file]");
+    const shown = document.getElementById("gekozen-bonnetje")?.textContent || "";
+    if (input && input.files.length) say("bestanden " + files(input) + " | " + shown);
+  }, 5000);
+})();
+"""
+
+
 class HuismusMessages(NSObject):
     """WKScriptMessageHandler for the buttons of the start screens."""
 
@@ -90,6 +119,8 @@ class HuismusMessages(NSObject):
             app.boot()
         elif name == "save_log":
             app.share(paths.log_file(), None)
+        elif name.startswith("proef:"):
+            logger.info("Proef %s", name[6:])
 
 
 load_library("QuickLook")
@@ -195,8 +226,23 @@ class Huismus(toga.App):
         controller.addScriptMessageHandler(self._messages, name="huismus")
         script = WKUserScript.alloc().initWithSource(BRIDGE, injectionTime=0, forMainFrameOnly=True)
         controller.addUserScript(script)
+        probe = os.environ.get("HUISMUS_FOTO_PROEF", "")
+        if probe:
+            controller.addUserScript(
+                WKUserScript.alloc().initWithSource(PROBE, injectionTime=1, forMainFrameOnly=True)
+            )
+            self.main_window.on_gain_focus = lambda window, **kw: logger.info(
+                "Proef focus terug, venster %s", native.window is not None
+            )
+            self.main_window.on_lose_focus = lambda window, **kw: logger.info("Proef focus weg")
+            self.webview.on_webview_load = lambda widget, **kw: logger.info(
+                "Proef pagina geladen %s", self.webview.url
+            )
         self._links = HuismusLinks.alloc().init()
-        native.UIDelegate = self._links
+        if probe != "toga":
+            native.UIDelegate = self._links
+        if probe:
+            logger.info("Proef UIDelegate %s", native.UIDelegate)
         # The page keeps clear of the clock and the home bar itself
         # (viewport-fit=cover, .ios-app in huismus.css). Left to iOS, the
         # tab bar at the bottom moved while scrolling (TestFlight).
@@ -236,6 +282,7 @@ class Huismus(toga.App):
     def back_in_front(self):
         """iOS may have stopped the server while the app was in the
         background: then start again, on the same page."""
+        logger.info("Terug op de voorgrond")
         if self.url is None:
             return
         current = self.webview.url or ""
