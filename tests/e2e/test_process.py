@@ -205,3 +205,41 @@ def test_in_a_browser_tab_a_receipt_still_opens_in_a_new_tab(app):
         app.get_by_role("link", name="Bonnetje openen ↗").click()
     expect(app.locator("#bonnetje-bekijken")).to_be_hidden()
     opened.value.close()
+
+
+def test_in_the_app_for_iphone_a_receipt_opens_over_the_page(app, settings):
+    """A new window in the app for iPhone and iPad opens Safari, which shows
+    only "Open Huismus met de app op deze computer." (owner, TestFlight
+    2026-12-18). A photo opens in the dialog; a PDF is asked with ?bekijken,
+    which the server answers with 204 and the viewer of iOS
+    (tests/core/test_media.py; the live server here serves files itself)."""
+    settings.IOS = True
+    photo = _to_check("Bouwmarkt", 5, "kassabon.png", receipt_photo(["BOUWMARKT"], "PNG"))
+    pdf = _to_check("NS", 4, "reis.pdf", receipt_pdf([["NS", "blad 1"]]))
+    pages = []
+    app.context.on("page", lambda page: pages.append(page))
+    asked = []
+
+    def viewer_of_ios(route):
+        asked.append(route.request.url)
+        route.fulfill(status=204)
+
+    app.route("**/*?bekijken", viewer_of_ios)
+    app.set_viewport_size({"width": 390, "height": 800})
+
+    app.goto(app.base + f"/uitgaven/{photo.pk}/")
+    receipt = photo.attachments.get()
+    app.locator(f"a.thumb[href='{receipt.file.url}']").click()
+    dialog = app.locator("#bonnetje-bekijken")
+    expect(dialog.get_by_role("img", name="Bonnetje kassabon.png")).to_be_visible()
+    dialog.get_by_role("button", name="Sluiten").click()
+
+    app.goto(app.base + f"/uitgaven/{pdf.pk}/")
+    url = app.url
+    receipt = pdf.attachments.get()
+    app.locator(f"a.thumb[href='{receipt.file.url}']").click()
+    expect(dialog).to_be_hidden()
+    app.wait_for_timeout(300)
+    assert asked == [app.base + receipt.file.url + "?bekijken"]
+    assert app.url == url
+    assert pages == []

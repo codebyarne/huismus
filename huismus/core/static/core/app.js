@@ -830,10 +830,23 @@ document.addEventListener("click", (event) => {
 // So it opens in the dialog (expenses/_receipt_dialog.html): a PDF in a
 // frame, a photo as itself. In a browser tab, in the desktop app and
 // without JS the link still opens the file in a new tab.
+//
+// The app for iPhone and iPad (html.ios-app) is no installed web app, but a
+// new window there opens Safari, which can't open Huismus at all (owner,
+// TestFlight 2026-12-18). So there a photo opens in the dialog too, and a
+// PDF in the viewer of iOS: "?bekijken" asks the server for that
+// (core.views.media), and the page stays as it is.
+const inTheIosApp = () => document.documentElement.classList.contains("ios-app");
 document.addEventListener("click", (event) => {
   const link = event.target.closest("a[data-view-receipt]");
   const dialog = link && document.getElementById(link.dataset.viewReceipt);
-  if (!dialog || !window.matchMedia("(display-mode: standalone)").matches) return;
+  if (!dialog) return;
+  if (inTheIosApp() && link.hasAttribute("data-pdf")) {
+    event.preventDefault();
+    window.location.assign(`${link.getAttribute("href")}?bekijken`);
+    return;
+  }
+  if (!inTheIosApp() && !window.matchMedia("(display-mode: standalone)").matches) return;
   event.preventDefault();
   const template = dialog.querySelector(link.hasAttribute("data-pdf") ? "template[data-pdf]" : "template[data-photo]");
   const shown = template.content.firstElementChild.cloneNode();

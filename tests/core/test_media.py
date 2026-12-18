@@ -110,3 +110,20 @@ def test_a_pdf_is_served_without_the_sandbox_so_the_browser_shows_it(client):
 
     assert response["X-Content-Type-Options"] == "nosniff"
     assert "Content-Security-Policy" not in response
+
+
+def test_in_the_iphone_app_a_pdf_to_view_goes_to_the_viewer_of_ios(client, settings, monkeypatch):
+    """In the app for iPhone and iPad, "Bonnetje openen" asks with ?bekijken:
+    the viewer of iOS gets the PDF by its own name, the page gets 204."""
+    from huismus.core import ios_downloads
+
+    settings.IOS = True
+    shown = []
+    monkeypatch.setattr(ios_downloads, "_preview", lambda path: shown.append(path.name))
+    default_storage.save("attachments/test-media-probe/bon.pdf", ContentFile(b"%PDF-1.4 bytes"))
+    _logged_in(client)
+
+    assert client.get("/data/attachments/test-media-probe/bon.pdf?bekijken").status_code == 204
+    assert shown == ["bon.pdf"]
+    # Without ?bekijken (the frame in Verwerken on an iPad) it stays the file.
+    assert client.get("/data/attachments/test-media-probe/bon.pdf").status_code == 200
