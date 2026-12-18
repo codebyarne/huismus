@@ -90,7 +90,8 @@ def test_the_download_check_sees_an_expect_inside_the_block():
 # passes only while the browser is fast: WebKit on CI wasn't, and
 # test_private_paid and test_begun_own failed with DoesNotExist (#519).
 # Wait for what the page says first ("Uitgave opgeslagen."), then read.
-# The same for an assert on page.url right after a click: use
+# The same for page.goto right after a click: the new page can break off
+# the request the click sent. And for an assert on page.url right after a click: use
 # expect(page).to_have_url, which waits (test_sorting, #519).
 def _database_read_right_after_a_click(source: str) -> list[int]:
     def calls(node, name):
@@ -115,6 +116,11 @@ def _database_read_right_after_a_click(source: str) -> list[int]:
             for attribute in ast.walk(node)
         )
 
+    def leaves_the_page(node):
+        # page.goto right after a click: the new page can break off the
+        # request the click sent (test_hours, WebKit on CI, 2026-12-18).
+        return isinstance(node, ast.Expr) and calls(node, "goto")
+
     found = []
     for node in ast.walk(ast.parse(source)):
         for field in ("body", "orelse", "finalbody"):
@@ -126,7 +132,11 @@ def _database_read_right_after_a_click(source: str) -> list[int]:
                     isinstance(click, ast.Expr)
                     and calls(click, "click")
                     and not isinstance(after, (ast.FunctionDef, ast.ClassDef))
-                    and (reads_database(after) or asserts_on_the_address(after))
+                    and (
+                        reads_database(after)
+                        or asserts_on_the_address(after)
+                        or leaves_the_page(after)
+                    )
                 ):
                     found.append(after.lineno)
     return found
@@ -147,6 +157,16 @@ def test_the_check_sees_a_database_read_right_after_a_click():
     assert _database_read_right_after_a_click(source) == [3]
     waited = source.replace(
         "    Expense", "    expect(app.get_by_text('Opgeslagen.')).to_be_visible()\n    Expense"
+    )
+    assert _database_read_right_after_a_click(waited) == []
+
+
+def test_the_check_sees_leaving_the_page_right_after_a_click():
+    source = "def test_x(page):\n    page.get_by_role('button').click()\n    page.goto('/')\n"
+    assert _database_read_right_after_a_click(source) == [3]
+    waited = source.replace(
+        "    page.goto",
+        "    expect(page.get_by_text('Verwijderd.')).to_be_visible()\n    page.goto",
     )
     assert _database_read_right_after_a_click(waited) == []
 
