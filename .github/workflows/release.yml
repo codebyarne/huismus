@@ -381,6 +381,13 @@ jobs:
           uv sync --locked --group desktop
           uv run playwright install chromium
 
+      - name: Pango, for the previous release's demo_data
+        # From 0.2.0 on, demo_data loads WeasyPrint (through the mail code),
+        # and outside the app this runner has no Pango (2026-12-18).
+        run: |
+          brew install pango
+          echo "PANGO_LIB=$(brew --prefix)/lib" >> "$GITHUB_ENV"
+
       - name: Open, use and update the app with its window
         run: ./scripts/window-test-mac.sh "$new" "$version" "$previous_dmg" "$previous" "$RUNNER_TEMP/screenshots"
 
