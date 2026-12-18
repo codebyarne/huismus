@@ -433,7 +433,19 @@ jobs:
         # No browser of its own: it drives the app's WebView2.
         run: uv sync --locked
 
+      - name: Pango, for the previous release's demo_data
+        # From 0.2.0 on, demo_data loads WeasyPrint (through the mail code),
+        # and outside the app this runner has no Pango (2026-12-18).
+        id: msys2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: false
+          install: mingw-w64-ucrt-x86_64-pango
+
       - name: Open, use and update the app with its window
+        env:
+          PANGO_BIN: ${{ steps.msys2.outputs.msys2-location }}\ucrt64\bin
         run: ./scripts/window-test-windows.sh "$new" "$version" "$previous_installer" "$previous" "$RUNNER_TEMP/screenshots"
 
       - uses: actions/upload-artifact@v4

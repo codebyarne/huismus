@@ -74,8 +74,14 @@ git worktree add --quiet --detach "$previous" "$previous_tag"
 (
     cd "$previous"
     export HUISMUS_DATA_DIR="$data" HUISMUS_DESKTOP=true
-    # Without Django's checks: they load every page, the PDF too, and this
-    # runner has no Pango outside the app. Making records needs no PDF.
+    # Pango from MSYS2 (release.yml): the app has its own, this code doesn't,
+    # and from 0.2.0 on demo_data loads WeasyPrint through the mail code.
+    if [ -n "${PANGO_BIN:-}" ]; then
+        export WEASYPRINT_DLL_DIRECTORIES="$PANGO_BIN"
+        PATH="$(cygpath -u "$PANGO_BIN"):$PATH"
+    fi
+    # Without Django's checks: they load every page, and making records
+    # needs none of them.
     uv run --no-dev python manage.py migrate --verbosity 0 --skip-checks
     uv run --no-dev python manage.py demo_data --yes --skip-checks
 )
