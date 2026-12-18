@@ -8,6 +8,7 @@ from django.contrib.auth.decorators import login_required
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.templatetags.static import static
+from django.utils.http import content_disposition_header
 from django.utils.translation import gettext_lazy as _
 from django.views.static import serve as static_serve
 
@@ -82,6 +83,18 @@ def media(request, path):
         # needs to run, so a PDF goes without.
         response["Content-Security-Policy"] = "sandbox"
     response["X-Content-Type-Options"] = "nosniff"
+    if (
+        settings.IOS
+        and "bekijken" in request.GET
+        and response.get("Content-Type", "").startswith("application/pdf")
+    ):
+        # A PDF receipt in the app for iPhone and iPad: the viewer of iOS
+        # shows it full screen, and the page stays (core.ios_downloads;
+        # app.js asks with "?bekijken" when you tap "Bonnetje openen").
+        response["Content-Disposition"] = content_disposition_header(
+            False, posixpath.basename(normalized)
+        )
+        response.ios_preview = True
     return response
 
 
