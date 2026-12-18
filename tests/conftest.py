@@ -28,6 +28,19 @@ def pytest_configure(config):
         os.environ["HUISMUS_CRASH_DIR"] = tempfile.mkdtemp(prefix="huismus-crash-")
 
 
+def pytest_collection_modifyitems(config, items):
+    """On CI, one runner's part of the tests (tests/shards.py)."""
+    value = os.environ.get("HUISMUS_SHARD")
+    if not value:
+        return
+    from tests.shards import in_shard, parse
+
+    shard, shards = parse(value)
+    keep = [item for item in items if in_shard(item.nodeid, shard, shards)]
+    config.hook.pytest_deselected(items=[item for item in items if item not in keep])
+    items[:] = keep
+
+
 def pytest_sessionstart(session):
     """In a worker, after pytest's own faulthandler plugin (which points it
     at stderr, lost when the worker dies): a crash in C code (faulthandler),
