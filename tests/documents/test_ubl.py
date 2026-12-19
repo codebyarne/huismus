@@ -323,6 +323,37 @@ def test_0_percent_with_vat_is_zero_rated(validation):
     assert validation(etree.tostring(tree)) == []
 
 
+def test_exempt_work_next_to_work_with_vat_is_exempt_with_its_own_text(validation):
+    # #282, SPEC.md M52: an exempt line is E with the text for exempt work,
+    # a 0% line beside it stays Z, a line with 21% stays S.
+    _settings(vat_mixed=True)
+    document = Document.objects.create(kind="invoice", status="draft", contact=_contact())
+    for position, (rate, exempt) in enumerate([(2100, False), (0, True), (0, False)]):
+        DocumentLine.objects.create(
+            document=document,
+            position=position,
+            description="Werk",
+            quantity="1",
+            unit_price_cents=10000,
+            tax_rate_bp=rate,
+            vat_exempt=exempt,
+        )
+    tree = _xml(issue(document))
+    assert sorted(_categories(tree)) == [("E", "0"), ("S", "21"), ("Z", "0")]
+    reasons = [
+        _text(sub, "cac:TaxCategory/cbc:TaxExemptionReason")
+        for sub in tree.iterfind("cac:TaxTotal/cac:TaxSubtotal", NS)
+        if _text(sub, "cac:TaxCategory/cbc:ID") == "E"
+    ]
+    assert reasons == [EXEMPT_TEXT]
+    lines = [
+        _text(line, "cac:Item/cac:ClassifiedTaxCategory/cbc:ID")
+        for line in tree.iterfind("cac:InvoiceLine", NS)
+    ]
+    assert lines == ["S", "E", "Z"]
+    assert validation(etree.tostring(tree)) == []
+
+
 def test_reverse_charge_in_the_netherlands(validation):
     _settings()
     invoice = _issued(_line(10000, 0, reverse=True))
