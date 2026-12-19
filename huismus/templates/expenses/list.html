@@ -91,7 +91,7 @@
                             <a class="row-link" href="{% url 'expenses:edit' expense.pk %}">{{ expense.supplier|default:expense.description|default:_("Uitgave") }}</a>
                             {% if expense.has_receipt %}<svg class="i i-sm muted" role="img" aria-label="{% translate 'Met bonnetje' %}"><use href="#paperclip"></use></svg>{% endif %}
                             {% if expense.needs_review %}<span class="pill pill-check">{% translate "Nakijken" %}</span>{% endif %}
-                            {% if expense.payment_label == "late" %}<span class="pill pill-overdue">{% translate "Te laat" %}</span>{% elif expense.payment_label == "open" %}<span class="pill pill-unpaid">{% translate "Open" context "uitgave nog te betalen" %}</span>{% endif %}
+                            {% if expense.payment_label == "late" %}<span class="pill pill-overdue">{% translate "Te laat" %}</span>{% elif expense.payment_label == "partly" %}<span class="pill pill-partial">{% translate "Deels betaald" %}</span>{% elif expense.payment_label == "open" %}<span class="pill pill-unpaid">{% translate "Open" context "uitgave nog te betalen" %}</span>{% endif %}
                             {% if expense.shows_private %}<span class="pill no-dot">{% translate "Privé betaald" %}</span>{% endif %}
                             {% if viewer and expense.onderweg_id %}<span class="onderweg-line">{% include "devices/_road_state.html" with item_id=expense.onderweg_id %}</span>{% endif %}
                         </td>

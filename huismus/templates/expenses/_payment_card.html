@@ -1,29 +1,42 @@
 {% load i18n money %}
-{% comment %}Nog te betalen (#398, design ronde-398-nog-te-betalen): at the top of an expense still to
-pay that no bank line paid. Open or late with Betaald (a link to its page; with JS the dialog
-below), or paid by hand with Terugdraaien. A viewer sees the state without buttons. `bill` is the expense as stored (views._expense_form).
-Paid by a bank line: the card "Afgeschreven op" in form.html instead.{% endcomment %}
+{% comment %}Nog te betalen (#398, designs ronde-398-nog-te-betalen and ronde-398-deelbetalingen): at the top
+of an expense still to pay. Open, partly paid or late with Betaald (a link to its page; with JS the
+dialog below), or paid on the day of its last payment. Under it its payments, oldest first: by hand
+(privately or not) with Terugdraaien, or by a bank line with Terugdraaien on that line, as the card
+"Afgeschreven op" has it. A viewer sees it all without buttons. `bill` is the expense as stored
+(views._expense_form).{% endcomment %}
 <section class="card" id="nog-te-betalen" style="margin-bottom:var(--s-5)">
     <ul class="list">
         <li style="flex-wrap:wrap">
             {% if payment_state == "paid" %}
             <span class="list-icon is-ok"><svg class="i i-sm" aria-hidden="true"><use href="#check"></use></svg></span>
-            <div class="grow" style="min-width:12rem"><strong>{% blocktranslate with date=paid_by_hand.paid_on|date:"SHORT_DATE_FORMAT" %}Betaald op {{ date }}{% endblocktranslate %}</strong><div class="small muted">{% if paid_by_hand.privately %}{% translate "privé" %}{% else %}{% translate "met de hand" %}{% endif %} · {{ bill.amount_cents|money }}</div></div>
-            {% if can_pay %}<form method="post" action="{% url 'expenses:paid_undo' bill.pk %}">{% csrf_token %}<button type="submit" class="btn btn-ghost btn-sm">{% translate "Terugdraaien" %}</button></form>{% endif %}
+            <div class="grow" style="min-width:12rem"><strong>{% blocktranslate with date=bill_paid_on|date:"SHORT_DATE_FORMAT" %}Betaald op {{ date }}{% endblocktranslate %}</strong><div class="small muted">{{ bill.amount_cents|money }}</div></div>
             {% else %}
             <span class="list-icon"><svg class="i i-sm" aria-hidden="true"><use href="#clock"></use></svg></span>
-            <div class="grow" style="min-width:12rem"><strong>{% if bill.due_date %}{% blocktranslate with date=bill.due_date|date:"SHORT_DATE_FORMAT" %}Nog te betalen, uiterlijk {{ date }}{% endblocktranslate %}{% else %}{% translate "Nog te betalen" %}{% endif %}</strong>{% if payment_state == "late" %} <span class="pill pill-overdue">{% translate "Te laat" %}</span>{% endif %}<div class="small muted">{{ bill.amount_cents|money }}</div></div>
+            <div class="grow" style="min-width:12rem"><strong>{% if bill_paid_cents %}{% if bill.due_date %}{% blocktranslate with open=bill_open_cents|money amount=bill.amount_cents|money date=bill.due_date|date:"SHORT_DATE_FORMAT" %}Nog te betalen: {{ open }} van {{ amount }}, uiterlijk {{ date }}{% endblocktranslate %}{% else %}{% blocktranslate with open=bill_open_cents|money amount=bill.amount_cents|money %}Nog te betalen: {{ open }} van {{ amount }}{% endblocktranslate %}{% endif %}{% elif bill.due_date %}{% blocktranslate with date=bill.due_date|date:"SHORT_DATE_FORMAT" %}Nog te betalen, uiterlijk {{ date }}{% endblocktranslate %}{% else %}{% translate "Nog te betalen" %}{% endif %}</strong>{% if payment_state == "late" %} <span class="pill pill-overdue">{% translate "Te laat" %}</span>{% endif %}<div class="small muted">{% if bill_paid_cents %}{% blocktranslate with paid=bill_paid_cents|money %}{{ paid }} betaald{% endblocktranslate %}{% else %}{{ bill.amount_cents|money }}{% endif %}</div></div>
             {% if can_pay %}<a class="btn btn-primary btn-sm" id="betaald-knop" hx-boost="false" href="{% url 'expenses:paid' bill.pk %}" data-show-modal="betaald-dialoog">{% translate "Betaald" context "knop: uitgave betaald" %}</a>{% endif %}
             {% endif %}
         </li>
     </ul>
+    {% if bill_payments %}
+    <h3 class="small muted" id="betalingen" style="margin:var(--s-2) var(--s-4) 0;font-weight:var(--fw-semibold)">{% translate "Betalingen" %}</h3>
+    <ul class="list" aria-labelledby="betalingen">
+        {% for paid in bill_payments %}
+        <li>
+            <span class="list-icon is-ok"><svg class="i i-sm" aria-hidden="true"><use href="#{% if paid.bank_line %}building{% elif paid.privately %}wallet{% else %}check{% endif %}"></use></svg></span>
+            <div class="grow"><span class="num">{{ paid.paid_on|date:"SHORT_DATE_FORMAT" }}</span> · <strong class="amount">{{ paid.amount_cents|money }}</strong><div class="small muted">{% if paid.bank_line %}{% translate "bankregel" %}{% elif paid.privately %}{% translate "privé" %}{% else %}{% translate "met de hand" %}{% endif %}</div></div>
+            {% if can_pay %}{% if paid.bank_line %}{% if paid.bank_line.can_undo %}<form method="post" action="{% url 'bank:undo' paid.bank_line.pk %}">{% csrf_token %}<input type="hidden" name="terug" value="{{ request.get_full_path }}"><button type="submit" class="btn btn-ghost btn-sm">{% translate "Terugdraaien" %}</button></form>{% endif %}{% else %}<form method="post" action="{% url 'expenses:paid_undo' bill.pk paid.pk %}">{% csrf_token %}<button type="submit" class="btn btn-ghost btn-sm">{% translate "Terugdraaien" %}</button></form>{% endif %}{% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
 </section>
 {% if payment_state != "paid" and can_pay %}
 <dialog class="dialog" id="betaald-dialoog" aria-labelledby="betaald-dialoog-titel">
     <form method="post" action="{% url 'expenses:paid' bill.pk %}">
         {% csrf_token %}
         <div class="dialog-body">
-            {% include "expenses/_paid_fields.html" with title_id="betaald-dialoog-titel" %}
+            {% include "expenses/_paid_fields.html" with title_id="betaald-dialoog-titel" expense=bill %}
         </div>
         <div class="dialog-foot">
             <button type="button" class="btn" command="close" commandfor="betaald-dialoog">{% translate "Annuleren" %}</button>

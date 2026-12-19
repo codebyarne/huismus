@@ -162,8 +162,16 @@ class Expense(TimestampedModel):
         # Here, not at the top: bank imports this module.
         from huismus.bank.private_accounts import is_private
 
-        line = getattr(self, "bank_transaction", None)
-        return line is not None and is_private(line.account_iban)
+        return any(is_private(line.account_iban) for line in self.bank_lines.all())
+
+    @property
+    def bank_line(self):
+        """The bank line it was paid with, for an expense paid at once: at
+        most one. One still to pay can have several, one per payment (#398,
+        part 2): read its payments for those. Prefetch "bank_lines" for a
+        list."""
+        lines = list(self.bank_lines.all())
+        return lines[0] if lines else None
 
 
 class ExpensePayment(TimestampedModel):

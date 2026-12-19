@@ -213,3 +213,36 @@ def test_deleting_the_expense_makes_the_line_wait_again():
     hosting.delete()
     line = BankTransaction.objects.get()
     assert (line.state, line.expense) == (State.OPEN, None)
+
+
+def test_a_sure_line_for_an_expense_still_to_pay_pays_it():
+    """#398: linked by Huismus itself, the line is a payment too."""
+    from huismus.expenses import payment
+
+    hosting = _expense(2420)
+    Expense.objects.filter(pk=hosting.pk).update(to_pay=True)
+
+    _read(_camt(("24.20", "Hosting Noord B.V.", "2026-09-26")))
+
+    hosting.refresh_from_db()
+    assert payment.paid_on(hosting) == date(2026, 9, 26)
+    assert hosting.payments.get().bank_line == BankTransaction.objects.get()
+
+
+def test_two_lines_pay_an_expense_in_parts():
+    from huismus.expenses import payment
+
+    hosting = _expense(10000)
+    Expense.objects.filter(pk=hosting.pk).update(to_pay=True)
+    hosting.refresh_from_db()
+    _read(_camt(("40.00", "Hosting Noord B.V.", "2026-09-26")))
+    reading.link_expense(BankTransaction.objects.get(), hosting)  # chosen: a part
+
+    reading.read_statement("afschrift2.xml", _camt(("60.00", "Hosting Noord B.V.", "2026-10-26")))
+
+    # What is open now, by name: proposed (Klopt dit?).
+    second = BankTransaction.objects.get(booked_on=date(2026, 10, 26))
+    assert second.proposed_expense == hosting
+    reading.link_expense(second, hosting)
+    assert payment.open_cents(hosting) == 0
+    assert hosting.bank_lines.count() == 2
