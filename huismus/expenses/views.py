@@ -100,7 +100,7 @@ def expense_list(request):
 
     sort = chosen_sort(request, EXPENSE_SORT_FIELDS)
     rows = (
-        expenses.prefetch_related("lines__category")
+        expenses.prefetch_related("lines__category", "payments")
         .annotate(has_receipt=Exists(Attachment.objects.filter(expense=OuterRef("pk"))))
         .annotate(shown_cents=_shown_cents(category_pk))
         # Paid from a private account counts as paid privately (#160, part 3).

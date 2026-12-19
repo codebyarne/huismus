@@ -177,8 +177,18 @@ def test_paid_by_hand_not_privately_still_waits_for_its_bank_line():
     assert expense.pk in {open_one.pk for open_one in reading.open_expenses()}
 
 
-def test_a_payment_is_never_zero():
-    expense = _expense(to_pay=True)
+def test_a_bill_below_zero_is_paid_like_any_other():
+    # A supplier's credit note still to settle: its payment is below zero too.
+    expense = _expense(to_pay=True, cents=-5000)
 
-    with pytest.raises(IntegrityError):
-        expense.payments.create(paid_on=TODAY, amount_cents=0)
+    payment.mark_paid(expense, date(2026, 12, 16), privately=False)
+
+    assert payment.status(expense, TODAY) == payment.PAID
+    assert expense.payments.get().amount_cents == -5000
+
+
+def test_paid_privately_by_hand_counts_as_paid_privately():
+    expense = _expense(to_pay=True)
+    payment.mark_paid(expense, date(2026, 12, 16), privately=True)
+
+    assert expense.counts_as_paid_privately
