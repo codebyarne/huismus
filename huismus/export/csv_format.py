@@ -179,6 +179,18 @@ EXPENSE_LINE_COLUMNS = (
     Column("category", gettext_noop("categorie")),
 )
 
+# The payments of expenses still to pay (#398, part 2): a row per payment.
+# "bankregel" says it came from a bank line; it comes back as paid by hand
+# (the statement isn't in the export), which that line can take the place
+# of again (bank.reading). Without this file, "betaald op" of the expense.
+EXPENSE_PAYMENT_COLUMNS = (
+    Column("expense_id", gettext_noop("uitgavenummer"), required=True),
+    Column("paid_on", gettext_noop("betaald op"), required=True),
+    Column("amount", gettext_noop("bedrag"), required=True),
+    Column("privately", gettext_noop("privé betaald")),
+    Column("bank_line", gettext_noop("bankregel")),
+)
+
 # The names of several receipts in one cell of "bonnetjes".
 RECEIPT_SEPARATOR = " | "
 

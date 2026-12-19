@@ -303,8 +303,7 @@ def _receipt_name(expense, attachment) -> str:
 
 def _expenses(year):
     expenses = (
-        Expense.objects.select_related("bank_transaction")
-        .prefetch_related("payments")
+        Expense.objects.prefetch_related("bank_lines", "payments")
         .prefetch_related("lines__category", Prefetch("attachments", to_attr="all_attachments"))
         .order_by("date", "pk")
     )
@@ -349,6 +348,23 @@ def _expenses(year):
         for position, line in enumerate(expense.lines.all(), 1)
     )
     return expenses, (header, table), (line_header, line_table)
+
+
+def _expense_payments(expenses):
+    """uitgavebetalingen.csv (#398, part 2): every payment of the expenses
+    in the export, oldest first per expense."""
+    table = [
+        [
+            expense.pk,
+            paid.paid_on,
+            Amount(paid.amount_cents),
+            _yes_no(paid.privately),
+            _yes_no(paid.bank_line_id is not None),
+        ]
+        for expense in expenses
+        for paid in expense.payments.all()
+    ]
+    return labels(csv_format.EXPENSE_PAYMENT_COLUMNS), table
 
 
 def _hours(year):
@@ -466,6 +482,11 @@ def write_zip(file, year: int | None) -> None:
         (pgettext("export file", "uitgaven"), *expense_csv),
         (pgettext("export file", "uitgaveregels"), *expense_line_csv),
     ]
+    payments_header, payments_table = _expense_payments(expenses)
+    if payments_table:
+        tables.append(
+            (pgettext("export file", "uitgavebetalingen"), payments_header, payments_table)
+        )
     hours_header, hours_table = _hours(year)
     if hours_table:
         tables.append((pgettext("export file", "uren"), hours_header, hours_table))
