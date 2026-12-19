@@ -29,6 +29,7 @@
 "devices:to_computer" = "ronde-74-telefoon"
 "devices:from_phone" = "ronde-74-telefoon"
 "expenses:category_list" = "ronde-427-slepen"
+"expenses:paid" = "ronde-398-nog-te-betalen"
 
 [geen_scherm]
 "app_store_notice_closed" = "actie (POST): het kruisje van de melding over de app op het Overzicht (B03, ronde-539-app-store); gaat terug naar het Overzicht, met htmx alleen de melding weg"
@@ -43,6 +44,7 @@
 "bank:private" = "Een actie (POST) op de pagina Bank: een bankregel privé maken. Het design van de knop staat in docs/design/ronde-160-prive/ (#160)."
 "expenses:category_move" = "actie: een pijltje zonder JS verplaatst een categorie en gaat terug naar Categorieën"
 "expenses:category_order" = "actie: core/sortable.js bewaart de volgorde na slepen; antwoordt zonder pagina"
+"expenses:paid_undo" = "actie (POST): Terugdraaien op de kaart Betaald op (#398, design ronde-398-nog-te-betalen); gaat terug naar de uitgave"
 
 [bestaand]
 adressen = [

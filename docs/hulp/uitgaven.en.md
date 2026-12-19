@@ -29,6 +29,21 @@ cash. The expense counts in
 your costs as usual. Huismus won't look for it in your bank statement and
 books it as a private deposit. Your accountant sees it in the audit file.
 
+## Still to pay
+
+Got a bill you'll pay later? Under **Payment**, choose **Still to pay** and
+fill in the **Due date**, if the bill has one. Huismus shows it under **To do**
+when it's almost due, and the expenses list shows it as **Open**, or as
+**Overdue** after the due date. Choose **Still to pay** on the expenses list to
+see only those, from every year.
+
+Paid it? If Huismus reads your bank statement, it finds the payment itself.
+Otherwise click **Mark as paid** on the expense and fill in the date. Paid with
+your own money? Tick **Paid privately**. Got it wrong? **Undo** opens it again.
+
+The costs count on the date of the expense, even if you pay later. Until you
+pay, your books show the amount under creditors: what you still owe.
+
 ### Reverse charge
 
 If a receipt or e-invoice says the VAT is reverse charged, your supplier
