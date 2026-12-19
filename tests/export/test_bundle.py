@@ -495,3 +495,16 @@ def test_an_einvoice_and_its_pdf_are_both_in_the_export():
     names = _zip(2025).namelist()
     assert f"bonnetjes/{expense.pk}-wolk.xml" in names
     assert f"bonnetjes/{expense.pk}-wolk.pdf" in names
+
+
+@pytest.mark.django_db
+def test_the_export_has_the_investments():
+    """investeringen.csv (#124): name, kind, expense and its lines, cost."""
+    from tests.export.test_xaf import _set_no_vat
+    from tests.ledger.test_assets import _laptop
+
+    _set_no_vat(False)
+    expense, _asset = _laptop()
+    rows = _zip().read("investeringen.csv").decode("utf-8-sig").splitlines()
+    assert rows[0].startswith("naam;soort;uitgavenummer;regels;aanschafwaarde")
+    assert rows[1] == f"Laptop met scherm;Inventaris;{expense.pk};1 | 2;1480,00;2026-03-04;5;0,00"

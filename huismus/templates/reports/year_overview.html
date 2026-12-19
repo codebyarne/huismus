@@ -82,6 +82,7 @@
         <div class="hbar"><span>{{ row.category.name }}</span><div class="hbar-track"><div class="hbar-fill" style="--v:{{ row.percent }}"></div></div><span class="amount">{{ row.category.amount_cents|money }}</span></div>
         {% endfor %}
     </div>
+    {% if overview.depreciation_cents %}<div class="row" id="afschrijvingen" style="justify-content:space-between;margin-top:var(--s-4)"><span>{% translate "Afschrijvingen" %} <a class="small" href="{% url 'reports:assets' %}?jaar={{ overview.year }}">{% translate "Investeringen" %}</a></span><span class="amount">{{ overview.depreciation_cents|money }}</span></div>{% endif %}
     <div class="row" style="justify-content:space-between;margin-top:var(--s-5);padding-top:var(--s-4);border-top:1px solid var(--border)"><strong>{% translate "Totaal" %}</strong><strong class="amount">{{ overview.expenses_cents|money }}</strong></div>
     {% else %}
     <p class="muted small">{% translate "Je hebt dit jaar geen uitgaven." %}</p>

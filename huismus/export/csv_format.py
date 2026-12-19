@@ -191,6 +191,19 @@ EXPENSE_PAYMENT_COLUMNS = (
     Column("bank_line", gettext_noop("bankregel")),
 )
 
+# Investments (#124): a row per investment, with the positions of its
+# lines in uitgaveregels.csv.
+ASSET_COLUMNS = (
+    Column("name", gettext_noop("naam"), required=True),
+    Column("kind", gettext_noop("soort")),
+    Column("expense_id", gettext_noop("uitgavenummer"), required=True),
+    Column("lines", gettext_noop("regels")),
+    Column("cost", gettext_noop("aanschafwaarde")),
+    Column("in_use_from", gettext_noop("in gebruik vanaf"), required=True),
+    Column("life_years", gettext_noop("gebruiksduur in jaren"), required=True),
+    Column("residual", gettext_noop("restwaarde")),
+)
+
 # The names of several receipts in one cell of "bonnetjes".
 RECEIPT_SEPARATOR = " | "
 

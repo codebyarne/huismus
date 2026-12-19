@@ -6,6 +6,12 @@ only the headings Huismus knows; the notes say what isn't in it.{% endcomment %}
         <tr><th scope="rowgroup" colspan="2" style="text-align:left;font-weight:var(--fw-bold)">{% translate "Opbrengsten" %}</th></tr>
         <tr><td style="padding-left:var(--s-6)">{% translate "Omzet" %}</td><td class="r amount">{{ statement.revenue_cents|money }}</td></tr>
     </tbody>
+    {% if statement.depreciation_cents %}{% comment %}Investments (#124): only with an amount, where the return has it.{% endcomment %}
+    <tbody>
+        <tr><th scope="rowgroup" colspan="2" style="text-align:left;font-weight:var(--fw-bold)">{% translate "Afschrijvingen" %}</th></tr>
+        <tr><td style="padding-left:var(--s-6)">{% translate "Afschrijvingen" %}</td><td class="r amount">{{ statement.depreciation_cents|money }}</td></tr>
+    </tbody>
+    {% endif %}
     <tbody>
         <tr><th scope="rowgroup" colspan="2" style="text-align:left;font-weight:var(--fw-bold)">{% translate "Bedrijfskosten" %} <span class="muted small" style="font-weight:normal">{% if statement.costs_without_vat %}{% translate "zonder btw" %}{% else %}{% translate "met btw" %}{% endif %}</span></th></tr>
         {% for line in statement.cost_lines %}

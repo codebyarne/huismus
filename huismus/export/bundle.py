@@ -303,7 +303,7 @@ def _receipt_name(expense, attachment) -> str:
 
 def _expenses(year):
     expenses = (
-        Expense.objects.prefetch_related("bank_lines", "payments")
+        Expense.objects.prefetch_related("bank_lines", "payments", "assets")
         .prefetch_related("lines__category", Prefetch("attachments", to_attr="all_attachments"))
         .order_by("date", "pk")
     )
@@ -365,6 +365,34 @@ def _expense_payments(expenses):
         for paid in expense.payments.all()
     ]
     return labels(csv_format.EXPENSE_PAYMENT_COLUMNS), table
+
+
+def _assets(expenses):
+    """investeringen.csv (#124): every investment of the expenses in the
+    export, with the positions of its lines (as in uitgaveregels.csv) and
+    its cost as the ledger counts it."""
+    from huismus.ledger.journal import asset_cost_cents
+
+    no_vat = Settings.load().no_vat
+    table = []
+    for expense in expenses:
+        positions = {line.pk: position for position, line in enumerate(expense.lines.all(), 1)}
+        for asset in expense.assets.all():
+            table.append(
+                [
+                    asset.name,
+                    asset.get_kind_display(),
+                    expense.pk,
+                    csv_format.RECEIPT_SEPARATOR.join(
+                        str(positions[line.pk]) for line in asset.lines.order_by("position")
+                    ),
+                    Amount(asset_cost_cents(asset, no_vat)),
+                    asset.in_use_from,
+                    asset.life_years,
+                    Amount(asset.residual_cents),
+                ]
+            )
+    return labels(csv_format.ASSET_COLUMNS), table
 
 
 def _hours(year):
@@ -487,6 +515,9 @@ def write_zip(file, year: int | None) -> None:
         tables.append(
             (pgettext("export file", "uitgavebetalingen"), payments_header, payments_table)
         )
+    assets_header, assets_table = _assets(expenses)
+    if assets_table:
+        tables.append((pgettext("export file", "investeringen"), assets_header, assets_table))
     hours_header, hours_table = _hours(year)
     if hours_table:
         tables.append((pgettext("export file", "uren"), hours_header, hours_table))
