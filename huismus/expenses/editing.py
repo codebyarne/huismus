@@ -12,7 +12,7 @@ from huismus.core.models import Attachment
 from huismus.devices import identity as device_identity
 from huismus.reports import filing
 
-from . import einvoice_expense
+from . import einvoice_expense, payment
 from .forms import (
     ExpenseForm,
     ExpenseLineFormSet,
@@ -97,10 +97,13 @@ def save_expense(form, formset, *, receipt_form=None, tray_receipt=None) -> Expe
     form.instance.needs_review = False
     with transaction.atomic():
         saved = form.save()
+        # Not a form field: still the amount as stored, until save_lines.
+        old_amount_cents = saved.amount_cents
         save_lines(saved, formset.line_inputs())
         if saved.to_pay:
-            # Its one payment (#398, part 1) pays what it costs now.
-            saved.payments.update(amount_cents=saved.amount_cents)
+            # The payments stay; a typo fixed keeps it paid (#398, part 2;
+            # the formset refused an amount below what was paid).
+            payment.follow_amount(saved, old_amount_cents)
         else:
             # Al betaald: paid on its own date, no payments of its own.
             saved.payments.all().delete()

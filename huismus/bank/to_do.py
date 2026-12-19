@@ -51,6 +51,12 @@ class Waiting:
     private_account: bool = False
 
     @property
+    def offers_to_pay(self) -> bool:
+        """Money out, with an expense still to pay to choose: a line lower
+        than what is open on it pays a part (#398, part 2)."""
+        return any(getattr(choice, "still_to_pay", False) for choice in self.choices)
+
+    @property
     def short_cents(self) -> int:
         return -self.difference_cents
 
@@ -91,7 +97,7 @@ def _expense_choices(line, first, open_expenses) -> list[OpenExpense]:
     gross = -line.amount_cents
     choices = list(first)
     by_date = sorted(open_expenses, key=lambda e: abs((line.booked_on - e.date).days))
-    choices += [e for e in by_date if e.gross_cents == gross and e not in choices]
+    choices += [e for e in by_date if gross in e.amounts and e not in choices]
     others = [e for e in by_date if e not in choices]
     return choices + others[:OTHER_EXPENSE_CHOICES]
 

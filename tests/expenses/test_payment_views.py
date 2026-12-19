@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The block Betaling, the card on an expense still to pay, and Betaald
-(#398, part 1; design docs/design/ronde-398-nog-te-betalen/, product-owner
-agent 2026-12-18)."""
+(#398; designs docs/design/ronde-398-nog-te-betalen/ and
+ronde-398-deelbetalingen/, product-owner agent 2026-12-18 and 2026-12-19)."""
 
 from datetime import date, timedelta
 
@@ -108,9 +108,11 @@ def test_betaald_without_js_is_a_page_and_saves(client):
 
     page = client.get(reverse("expenses:paid", args=[expense.pk])).content.decode()
     assert "Uitgave betaald" in page and "Betaald op" in page
+    assert 'value="412,50"' in page  # Bedrag: what is open
 
     response = client.post(
-        reverse("expenses:paid", args=[expense.pk]), {"paid_on": "2026-12-17", "privately": "on"}
+        reverse("expenses:paid", args=[expense.pk]),
+        {"amount_cents": "412,50", "paid_on": "2026-12-17", "privately": "on"},
     )
 
     assert response.status_code == 302
@@ -124,33 +126,53 @@ def test_betaald_without_js_is_a_page_and_saves(client):
 def test_terugdraaien_opens_it_again(client):
     _login(client)
     expense = _expense(to_pay=True)
-    payment.mark_paid(expense, date(2026, 12, 17), privately=True)
+    paid = payment.mark_paid(expense, date(2026, 12, 17), privately=True)
 
-    client.post(reverse("expenses:paid_undo", args=[expense.pk]))
+    client.post(reverse("expenses:paid_undo", args=[expense.pk, paid.pk]))
 
     expense.refresh_from_db()
     assert not expense.payments.exists()
 
 
-def test_betaald_is_not_there_for_an_expense_paid_at_once_or_by_bank(client):
+def test_betaald_is_not_there_for_an_expense_paid_at_once(client):
     _login(client)
     at_once = _expense()
+
+    assert client.get(reverse("expenses:paid", args=[at_once.pk])).status_code == 404
+
+
+def test_betaald_with_nothing_open_goes_back_to_the_expense(client):
+    _login(client)
     by_bank = _expense(to_pay=True)
     _bank_line(by_bank, date(2026, 12, 5))
 
-    for expense in (at_once, by_bank):
-        assert client.get(reverse("expenses:paid", args=[expense.pk])).status_code == 404
-        assert client.post(reverse("expenses:paid_undo", args=[expense.pk])).status_code == 404
+    response = client.get(reverse("expenses:paid", args=[by_bank.pk]))
+
+    assert response.status_code == 302
+    assert by_bank.payments.count() == 1
 
 
-def test_an_expense_paid_by_bank_shows_afgeschreven_not_the_card(client):
+def test_a_bank_lines_payment_is_not_undone_on_the_expense(client):
+    _login(client)
+    expense = _expense(to_pay=True)
+    _bank_line(expense, date(2026, 12, 5))
+    paid = expense.payments.get()
+
+    response = client.post(reverse("expenses:paid_undo", args=[expense.pk, paid.pk]))
+
+    assert response.status_code == 404
+    assert expense.payments.exists()
+
+
+def test_an_expense_paid_by_bank_shows_its_payment_on_the_card(client):
     _login(client)
     expense = _expense(to_pay=True)
     _bank_line(expense, date(2026, 12, 5))
 
     page = client.get(reverse("expenses:edit", args=[expense.pk])).content.decode()
 
-    assert 'id="afgeschreven"' in page and 'id="nog-te-betalen"' not in page
+    assert 'id="nog-te-betalen"' in page and 'id="afgeschreven"' not in page
+    assert "Betaald op" in page and "bankregel" in page
     assert "<h2>Betaling</h2>" not in page
 
 
@@ -211,7 +233,7 @@ def test_te_doen_has_one_row_after_the_overdue_invoices():
 
     assert [item.kind for item in todo.items] == ["te-laat", "betalen"]
     item = todo.items[1]
-    assert (item.title, item.detail) == ("2 uitgaven betalen", "€\xa080,50 · 1 te laat")
+    assert (item.title, item.detail) == ("2 uitgaven betalen", "nog €\xa080,50 open · 1 te laat")
     assert item.action_url == reverse("expenses:list") + "?betaling=open"
     assert item.is_late and item.icon == "euro"
     assert todo.count == 3
@@ -226,7 +248,11 @@ def test_te_doen_is_quiet_when_nothing_is_late():
 
     (item,) = current_todo(TODAY, {"overdue": []}).items
 
-    assert (item.title, item.detail, item.is_late) == ("1 uitgave betalen", "€\xa020,00", False)
+    assert (item.title, item.detail, item.is_late) == (
+        "1 uitgave betalen",
+        "nog €\xa020,00 open",
+        False,
+    )
 
 
 def test_after_a_form_error_the_card_shows_the_expense_as_stored(client):
@@ -276,3 +302,153 @@ def test_the_list_says_privé_betaald_for_a_bill_paid_privately(client):
     page = client.get(reverse("expenses:list") + "?jaar=alle").content.decode()
 
     assert '<span class="pill no-dot">Privé betaald</span>' in page
+
+
+# Part 2: in parts (design ronde-398-deelbetalingen).
+
+
+def _pay(client, expense, amount, **extra):
+    data = {"amount_cents": amount, "paid_on": "2026-12-17"} | extra
+    return client.post(reverse("expenses:paid", args=[expense.pk]), data)
+
+
+def test_betaald_with_less_leaves_the_rest_open(client):
+    _login(client)
+    expense = _expense(to_pay=True, due_date=date(2099, 1, 15))
+
+    _pay(client, expense, "200,00")
+
+    assert payment.open_cents(expense) == 21250
+    page = client.get(reverse("expenses:edit", args=[expense.pk])).content.decode()
+    assert "Nog te betalen: €\xa0212,50 van €\xa0412,50, uiterlijk" in page
+    assert "€\xa0200,00 betaald" in page and "met de hand" in page
+    assert 'value="212,50"' in page  # the dialog starts at what is open
+    assert "nog €\xa0212,50 open" in page
+
+
+def test_a_point_works_as_well_as_a_comma(client):
+    _login(client)
+    expense = _expense(to_pay=True)
+
+    _pay(client, expense, "200.50")
+
+    assert expense.payments.get().amount_cents == 20050
+
+
+def test_more_than_is_open_is_refused_where_it_was_typed(client):
+    _login(client)
+    expense = _expense(to_pay=True)
+    payment.mark_paid(expense, date(2026, 12, 1), privately=False, amount_cents=20000)
+
+    page = _pay(client, expense, "300,00").content.decode()
+
+    assert "Er staat nog €\xa0212,50 open." in page
+    assert 'value="300,00"' in page and 'aria-invalid="true"' in page
+    assert 'aria-describedby="id_amount_cents-err' in page
+    assert expense.payments.count() == 1
+
+
+@pytest.mark.parametrize("amount", ["0,00", "-5,00"])
+def test_nothing_is_refused(client, amount):
+    _login(client)
+    expense = _expense(to_pay=True)
+
+    page = _pay(client, expense, amount).content.decode()
+
+    assert "Vul een bedrag hoger dan nul in." in page
+    assert not expense.payments.exists()
+
+
+def test_the_payments_oldest_first_each_with_terugdraaien(client):
+    _login(client)
+    expense = _expense(to_pay=True)
+    payment.mark_paid(expense, date(2026, 12, 10), privately=True, amount_cents=5000)
+    first = payment.mark_paid(expense, date(2026, 12, 2), privately=False, amount_cents=5000)
+    _bank_line(expense, date(2026, 12, 5), cents=10000)
+
+    page = client.get(reverse("expenses:edit", args=[expense.pk])).content.decode()
+
+    listed = page[page.index('id="betalingen"') :]
+    assert listed.index("met de hand") < listed.index("bankregel") < listed.index("privé")
+    assert reverse("expenses:paid_undo", args=[expense.pk, first.pk]) in page
+    assert listed.count("Terugdraaien") == 3  # the bank line's on Bank's own undo
+
+
+def test_all_paid_in_parts_has_no_betaald_but_keeps_the_list(client):
+    _login(client)
+    expense = _expense(to_pay=True)
+    payment.mark_paid(expense, date(2026, 12, 2), privately=False, amount_cents=10000)
+    payment.mark_paid(expense, date(2026, 12, 9), privately=False)
+
+    page = client.get(reverse("expenses:edit", args=[expense.pk])).content.decode()
+
+    assert "Betaald op" in page and 'id="betaald-knop"' not in page
+    assert page.count("met de hand") == 2
+
+
+def test_a_viewer_sees_the_payments_without_buttons():
+    """The card as the expense page fills it on a viewer: can_pay off
+    (views._expense_form; viewer_routes keeps Betaald on the main device)."""
+    from django.template.loader import render_to_string
+
+    expense = _expense(to_pay=True)
+    payment.mark_paid(expense, date(2026, 12, 2), privately=False, amount_cents=10000)
+    _bank_line(expense, date(2026, 12, 5), cents=20000)
+
+    card = render_to_string(
+        "expenses/_payment_card.html",
+        {
+            "bill": expense,
+            "bill_payments": list(expense.payments.all()),
+            "bill_paid_cents": payment.paid_cents(expense),
+            "bill_open_cents": payment.open_cents(expense),
+            "payment_state": payment.status(expense, date(2026, 12, 18)),
+            "can_pay": False,
+        },
+    )
+
+    assert "bankregel" in card and "met de hand" in card
+    assert "Terugdraaien" not in card and "betaald-knop" not in card
+    assert "<dialog" not in card
+
+
+def test_the_list_says_deels_betaald(client):
+    _login(client)
+    expense = _expense(day=timezone.localdate(), to_pay=True)
+    payment.mark_paid(expense, date(2026, 12, 2), privately=False, amount_cents=10000)
+
+    page = client.get(reverse("expenses:list")).content.decode()
+
+    assert '<span class="pill pill-partial">Deels betaald</span>' in page
+
+
+def _edit_amount(client, expense, amount):
+    data = {"date": "2026-12-01", "supplier": expense.supplier, "description": ""}
+    line = expense.lines.get()
+    data |= _lines(("Flyers", amount, "0,00", ""), ids=(line.pk,))
+    data |= {"lines-0-vat_rate": "0", "lines-0-id": str(line.pk), "payment": "te_betalen"}
+    return client.post(reverse("expenses:edit", args=[expense.pk]), data)
+
+
+def test_a_higher_amount_after_a_part_leaves_more_open(client):
+    _login(client)
+    expense = _expense(to_pay=True)
+    payment.mark_paid(expense, date(2026, 12, 2), privately=False, amount_cents=10000)
+
+    _edit_amount(client, expense, "500,00")
+
+    expense.refresh_from_db()
+    assert expense.payments.get().amount_cents == 10000
+    assert payment.open_cents(expense) == 40000
+
+
+def test_an_amount_below_what_was_paid_is_refused(client):
+    _login(client)
+    expense = _expense(to_pay=True)
+    payment.mark_paid(expense, date(2026, 12, 2), privately=False, amount_cents=10000)
+
+    page = _edit_amount(client, expense, "50,00").content.decode()
+
+    assert "Er is al €\xa0100,00 betaald. Draai eerst een betaling terug." in page
+    expense.refresh_from_db()
+    assert expense.amount_cents == 41250
