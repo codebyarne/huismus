@@ -16,14 +16,15 @@ from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.templatetags.static import static
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import get_language, gettext_lazy, ngettext
 from django.utils.translation import gettext as _
-from django.utils.translation import gettext_lazy, ngettext
 from django.views.decorators.http import require_POST
 
 from huismus.business.models import Settings
-from huismus.core import cloud_backups, help
+from huismus.core import app_store, cloud_backups, help
 from huismus.core.backup import sample_data_in_use
 
 from . import begin_views, identity, intake, items, letters, pairing, road_forms, sync
@@ -119,8 +120,20 @@ def index(request):
         # Off, but a letter was ever given out: its page still reads in a
         # file it kept (product-owner agent 2026-12-01, eis 8).
         "former": [] if state.is_on else Device.objects.exclude(letter=MAIN_LETTER),
+        "app_store": None if state.is_on else _app_store(),
     }
     return render(request, "devices/index.html", context)
+
+
+def _app_store() -> dict | None:
+    """Huismus voor iPhone en iPad under the empty Apparaten (#539): the link,
+    Apple's badge in this language and a QR code with the same link. None
+    until Apple approved the app, and in the app itself."""
+    url = app_store.link_on_this_device()
+    if not url:
+        return None
+    badge = app_store.badge(get_language() or "nl").name
+    return {"url": url, "badge": static(f"core/app-store/{badge}"), "qr": _qr_svg(url)}
 
 
 # Per kind of step 5b: its page, the name of what it shows there, and where

@@ -1,0 +1,9 @@
+{% load i18n %}{% comment %}Huismus voor iPhone en iPad on Apparaten, nothing linked yet (#539, design docs/design/ronde-539-app-store/ A01 to A03). Only once Apple approved the app (core.app_store.URL), never in the app itself. The QR code repeats the badge's link, so a screen reader skips it; huismus.css shows it only on a wide screen with a mouse.{% endcomment %}
+<div class="app-store" id="app-store">
+    <div class="qr-code app-store-qr" aria-hidden="true">{{ app_store.qr|safe }}</div>
+    <div class="app-store-text">
+        <h3>{% translate "Huismus voor iPhone en iPad" %}</h3>
+        <p class="small muted app-store-qr">{% translate "Scan met de camera van je iPhone of iPad." %}</p>
+        <a class="app-store-badge" href="{{ app_store.url }}" target="_blank" rel="noopener"><img src="{{ app_store.badge }}" alt="{% translate 'Download in de App Store' %}" width="135" height="45"></a>
+    </div>
+</div>

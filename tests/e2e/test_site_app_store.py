@@ -14,8 +14,7 @@ import pytest
 from django.core.management import call_command
 from playwright.sync_api import expect
 
-from huismus.core import help
-from huismus.website import pages
+from huismus.core import app_store, help
 
 APP = "https://apps.apple.com/nl/app/huismus/id0000000000"
 
@@ -28,8 +27,8 @@ def site_base(tmp_path_factory):
             '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="40"/>', encoding="utf-8"
         )
     with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(pages, "APP_STORE_URL", APP)
-        patch.setattr(pages, "APP_STORE_BADGES", badges)
+        patch.setattr(app_store, "URL", APP)
+        patch.setattr(app_store, "BADGES", badges)
         out = tmp_path_factory.mktemp("site")
         call_command("build_site", str(out))
     handler = functools.partial(SimpleHTTPRequestHandler, directory=str(out))

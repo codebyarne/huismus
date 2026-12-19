@@ -11834,3 +11834,12 @@ msgstr ""
 
 msgid "Deze klant verwijderen?"
 msgstr ""
+
+msgid "Huismus voor iPhone en iPad"
+msgstr ""
+
+msgid "Scan met de camera van je iPhone of iPad."
+msgstr ""
+
+msgid "Nog geen app op je iPhone of iPad?"
+msgstr ""
