@@ -66,7 +66,7 @@ class ParsedExpense:
     reference: str  # the supplier's own invoice number
     # Every status becomes an expense (huismus-intern/besluiten.md); with
     # "betaald op" it says whether one is still to pay (#398,
-    # commit.expense_payment).
+    # commit.payment_fields_from_import).
     status: str
     date: date
     supplier: str

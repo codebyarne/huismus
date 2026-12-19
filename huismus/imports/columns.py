@@ -257,7 +257,7 @@ COLUMNS: dict[FileKind, SheetColumns] = {
                 "contact",
                 "valuta",
                 "btw",
-                # Still to pay (#398): imports.commit.expense_payment.
+                # Still to pay (#398): imports.commit.payment_fields_from_import.
                 "vervaldatum",
                 "betaald op",
             }

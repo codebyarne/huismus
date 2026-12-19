@@ -90,7 +90,7 @@ def test_on_a_phone_nieuw_rit_opens_the_form_and_says_what_is_wrong(app):
     app.goto(app.base + "/")
     app.locator("nav.tabbar").get_by_role("button", name="Nieuw").click()
     app.locator("#plus-menu").get_by_role("link", name="Rit").click()
-    expect(app.get_by_label("Datum")).to_be_focused()
+    expect(app.get_by_label("Datum", exact=True)).to_be_focused()
 
     app.get_by_label("Van").fill("Utrecht")
     app.get_by_label("Naar").fill("Zwolle")

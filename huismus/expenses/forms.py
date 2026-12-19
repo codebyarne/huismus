@@ -70,6 +70,18 @@ class ExpenseForm(forms.ModelForm):
             del self.fields["paid_privately"]
 
     def clean(self):
+        """The block Betaling. What the expense becomes:
+
+        was        chosen          becomes
+        paid       Al betaald      paid; no due date (Privé betaald as ticked)
+        paid       Nog te betalen  to pay, open; Privé betaald refused
+        to pay     Al betaald      paid; no due date, paid_on cleared
+        to pay     Nog te betalen  to pay; paid_on and Privé betaald as they
+                                   were (Betaald and Terugdraaien set them)
+
+        Nothing chosen keeps what it was. Sets `instance.to_pay` before the
+        model is checked; the page shows the card from the stored expense
+        (views._expense_form), so an error doesn't show the choice as saved."""
         cleaned = super().clean()
         if not self.show_to_pay:
             return cleaned

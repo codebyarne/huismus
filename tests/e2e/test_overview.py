@@ -31,7 +31,9 @@ def test_te_doen_lists_what_waits_and_each_row_goes_where_you_solve_it(app, hist
     _open_overview(app, width)
 
     todo = app.locator(".todo")
-    late = todo.locator(".todo-item.is-late")
+    late = todo.locator(".todo-item.is-late", has_text="Factuur")
+    # The bills still to pay are one row of their own, late too (#398).
+    expect(todo.locator(".todo-item.is-late", has_text="uitgaven betalen")).to_have_count(1)
     # Three per kind, the invoice that fell due last first; the rest is one row.
     expect(late).to_have_count(3)
     expect(late.first).to_contain_text(overdue[0].number)

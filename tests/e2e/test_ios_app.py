@@ -261,7 +261,7 @@ def test_a_chosen_receipt_comes_back_when_ios_reloads_the_page(app, ios, tmp_pat
         page.wait_for_timeout(300)
         page.reload()
         expect(page.locator("#gekozen-bonnetje")).to_have_text("IMG_0001.jpg")
-        page.get_by_label("Datum").fill("2026-03-01")
+        page.get_by_label("Datum", exact=True).fill("2026-03-01")
         page.get_by_label("Leverancier").fill("Bakkerij Zoet")
         page.locator("[name=lines-0-amount_cents]").fill("12,10")
         page.get_by_role("button", name="Opslaan").click()

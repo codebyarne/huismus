@@ -62,7 +62,7 @@ def test_set_up_a_folder_pick_up_now_and_make_an_expense(app, tmp_path):
 
     expect(app.locator("h1")).to_have_text("Verwerken")
     expect(app.locator(".process-receipt")).to_contain_text("bouwmarkt.pdf")
-    app.get_by_label("Datum").fill("2026-11-05")
+    app.get_by_label("Datum", exact=True).fill("2026-11-05")
     app.get_by_label("Leverancier").fill("Bouwmarkt")
     app.locator("[name='lines-0-description']").fill("Schroeven")
     app.locator("[name='lines-0-amount_cents']").fill("12,50")
@@ -98,7 +98,7 @@ def test_make_expenses_of_three_receipts_one_after_the_other(app, tmp_path):
     count = app.locator("#verwerken-teller")
 
     def fill(supplier):
-        app.get_by_label("Datum").fill("2026-11-05")
+        app.get_by_label("Datum", exact=True).fill("2026-11-05")
         app.get_by_label("Leverancier").fill(supplier)
         app.locator("[name='lines-0-amount_cents']").fill("12,50")
         app.locator("[name=lines-0-vat_info_cents]").fill("0")
@@ -192,7 +192,7 @@ def test_after_a_failure_a_look_that_works_turns_the_pill_green(app, tmp_path):
 def test_without_the_kor_the_vat_must_be_filled_in(app):
     """Decision of the owner, 2026-11-05: € 0,00 is fine, empty is not."""
     app.goto(app.base + "/uitgaven/nieuw/")
-    app.get_by_label("Datum").fill("2026-11-05")
+    app.get_by_label("Datum", exact=True).fill("2026-11-05")
     app.get_by_label("Leverancier").fill("Bouwmarkt")
     app.locator("[name=lines-0-amount_cents]").fill("12,10")
     app.get_by_role("button", name="Opslaan").click()

@@ -36,7 +36,7 @@ without JS both show, and the form refuses Privé betaald with Nog te betalen.{%
             <label class="file-item" for="{{ choice.id_for_label }}"><span class="f-icon"><input type="radio" id="{{ choice.id_for_label }}" name="{{ form.payment.html_name }}" value="{{ choice.data.value }}"{% if choice.data.selected %} checked{% endif %} data-shows-group="betaling-{{ choice.data.value }}"></span><span class="f-text" style="grid-column:2;grid-row:1 / span 2;align-self:center"><span class="f-name">{{ choice.choice_label }}</span></span></label>
             <div data-group="betaling-{{ choice.data.value }}" style="margin:var(--s-2) 0 0 var(--s-6)">
                 {% if choice.data.value == "betaald" %}{% if form.paid_privately %}{% field form.paid_privately %}{% endif %}
-                {% else %}<div style="max-width:22rem">{% field form.due_date optional=True %}</div>{% endif %}
+                {% elif choice.data.value == "te_betalen" %}<div style="max-width:22rem">{% field form.due_date optional=True %}</div>{% endif %}
             </div>
         </div>
         {% endfor %}

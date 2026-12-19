@@ -423,3 +423,12 @@ def test_the_fixtures_read_due_date_and_paid_on():
 
     assert all(expense.paid_on is not None for expense in parsed)
     assert any(expense.due_date is not None for expense in parsed)
+
+
+def test_a_status_huismus_does_not_know_is_paid_at_once():
+    # Only Moneybird's statuses of a document not paid yet make it still to
+    # pay; another one isn't guessed (CLAUDE.md rule 6).
+    report = import_expenses([_expense(status="uncollectible")], {}, write_attachments=True)
+
+    assert not Expense.objects.get().to_pay
+    assert report.still_to_pay == []

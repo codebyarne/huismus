@@ -1,26 +1,26 @@
 {% load i18n money %}
 {% comment %}Nog te betalen (#398, design ronde-398-nog-te-betalen): at the top of an expense still to
 pay that no bank line paid. Open or late with Betaald (a link to its page; with JS the dialog
-below), or paid by hand with Terugdraaien. A viewer sees the state without buttons.
+below), or paid by hand with Terugdraaien. A viewer sees the state without buttons. `bill` is the expense as stored (views._expense_form).
 Paid by a bank line: the card "Afgeschreven op" in form.html instead.{% endcomment %}
 <section class="card" id="nog-te-betalen" style="margin-bottom:var(--s-5)">
     <ul class="list">
         <li style="flex-wrap:wrap">
             {% if payment_state == "paid" %}
             <span class="list-icon is-ok"><svg class="i i-sm" aria-hidden="true"><use href="#check"></use></svg></span>
-            <div class="grow" style="min-width:12rem"><strong>{% blocktranslate with date=expense.paid_on|date:"SHORT_DATE_FORMAT" %}Betaald op {{ date }}{% endblocktranslate %}</strong><div class="small muted">{% if expense.paid_privately %}{% translate "privé" %}{% else %}{% translate "met de hand" %}{% endif %} · {{ expense.amount_cents|money }}</div></div>
-            {% if not read_only %}<form method="post" action="{% url 'expenses:paid_undo' expense.pk %}">{% csrf_token %}<button type="submit" class="btn btn-ghost btn-sm">{% translate "Terugdraaien" %}</button></form>{% endif %}
+            <div class="grow" style="min-width:12rem"><strong>{% blocktranslate with date=bill.paid_on|date:"SHORT_DATE_FORMAT" %}Betaald op {{ date }}{% endblocktranslate %}</strong><div class="small muted">{% if bill.paid_privately %}{% translate "privé" %}{% else %}{% translate "met de hand" %}{% endif %} · {{ bill.amount_cents|money }}</div></div>
+            {% if can_pay %}<form method="post" action="{% url 'expenses:paid_undo' bill.pk %}">{% csrf_token %}<button type="submit" class="btn btn-ghost btn-sm">{% translate "Terugdraaien" %}</button></form>{% endif %}
             {% else %}
             <span class="list-icon"><svg class="i i-sm" aria-hidden="true"><use href="#clock"></use></svg></span>
-            <div class="grow" style="min-width:12rem"><strong>{% if expense.due_date %}{% blocktranslate with date=expense.due_date|date:"SHORT_DATE_FORMAT" %}Nog te betalen, uiterlijk {{ date }}{% endblocktranslate %}{% else %}{% translate "Nog te betalen" %}{% endif %}</strong>{% if payment_state == "late" %} <span class="pill pill-overdue">{% translate "Te laat" %}</span>{% endif %}<div class="small muted">{{ expense.amount_cents|money }}</div></div>
-            {% if not read_only %}<a class="btn btn-primary btn-sm" id="betaald-knop" hx-boost="false" href="{% url 'expenses:paid' expense.pk %}" data-show-modal="betaald-dialoog">{% translate "Betaald" context "knop: uitgave betaald" %}</a>{% endif %}
+            <div class="grow" style="min-width:12rem"><strong>{% if bill.due_date %}{% blocktranslate with date=bill.due_date|date:"SHORT_DATE_FORMAT" %}Nog te betalen, uiterlijk {{ date }}{% endblocktranslate %}{% else %}{% translate "Nog te betalen" %}{% endif %}</strong>{% if payment_state == "late" %} <span class="pill pill-overdue">{% translate "Te laat" %}</span>{% endif %}<div class="small muted">{{ bill.amount_cents|money }}</div></div>
+            {% if can_pay %}<a class="btn btn-primary btn-sm" id="betaald-knop" hx-boost="false" href="{% url 'expenses:paid' bill.pk %}" data-show-modal="betaald-dialoog">{% translate "Betaald" context "knop: uitgave betaald" %}</a>{% endif %}
             {% endif %}
         </li>
     </ul>
 </section>
-{% if payment_state != "paid" and not read_only %}
+{% if payment_state != "paid" and can_pay %}
 <dialog class="dialog" id="betaald-dialoog" aria-labelledby="betaald-dialoog-titel">
-    <form method="post" action="{% url 'expenses:paid' expense.pk %}">
+    <form method="post" action="{% url 'expenses:paid' bill.pk %}">
         {% csrf_token %}
         <div class="dialog-body">
             {% include "expenses/_paid_fields.html" with title_id="betaald-dialoog-titel" %}

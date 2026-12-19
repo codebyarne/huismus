@@ -8,7 +8,7 @@
 {% comment %}Betaald without JS (#398): the dialog of the expense page as a page.{% endcomment %}
 <div class="page-head">
     <div class="titles">
-        <a class="back" href="{% url 'expenses:edit' expense.pk %}"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{{ expense.description|default:expense.supplier|default:_("Uitgave")|truncatechars:60 }}</a>
+        <a class="back" href="{% url 'expenses:edit' expense.pk %}"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{{ expense.supplier|default:expense.description|default:_("Uitgave")|truncatechars:60 }}</a>
     </div>
 </div>
 <form method="post" class="card card-pad stack">
