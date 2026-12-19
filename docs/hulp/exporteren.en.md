@@ -26,6 +26,8 @@ its own date. All customers are always included, archived ones too.
 - **contact-persons.csv**: the contact persons at your customers.
 - **expenses.csv** and **expense-lines.csv**: your expenses, and the
   category per line.
+- **expense-payments.csv**: each payment of an expense you still had to pay,
+  in parts too. Only when there are any.
 - **hours.csv**: your hours, with the customer, the rate and the amount.
   Only if you have hours in that period.
 - **mileage.csv**: your trips, with from, to, purpose and kilometres. Only

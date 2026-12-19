@@ -364,11 +364,12 @@ class PaidForm(forms.Form):
         """Above zero and at most what is open: payment.mark_paid's rules,
         said where the user typed it (product-owner agent 2026-12-19)."""
         amount = self.cleaned_data["amount_cents"]
-        sign = -1 if self.open_cents < 0 else 1
-        if amount * sign <= 0:
-            raise forms.ValidationError(_("Vul een bedrag hoger dan nul in."))
-        if amount * sign > self.open_cents * sign:
+        try:
+            payment.check_amount(self.open_cents, amount)
+        except payment.PaymentRefused as refused:
+            if refused.reason == payment.PaymentRefused.NOT_ABOVE_ZERO:
+                raise forms.ValidationError(_("Vul een bedrag hoger dan nul in.")) from None
             raise forms.ValidationError(
                 _("Er staat nog %(amount)s open."), params={"amount": money(self.open_cents)}
-            )
+            ) from None
         return amount

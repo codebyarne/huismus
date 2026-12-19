@@ -343,3 +343,24 @@ def test_a_dry_run_writes_no_files(tmp_path, settings):
     run_import(_write(tmp_path, content), commit=False)
 
     assert (sorted(attachments.rglob("*")) if attachments.exists() else []) == before
+
+
+def test_an_export_from_before_expense_payments_reads_betaald_op(tmp_path):
+    """#398, part 2: a ZIP without uitgavebetalingen.csv reads as before:
+    "betaald op" of the expense is one payment for its whole amount."""
+    content, _before = _exported_and_gone(_with_vat)
+    source = zipfile.ZipFile(io.BytesIO(content))
+    stripped = io.BytesIO()
+    with zipfile.ZipFile(stripped, "w") as archive:
+        for name in source.namelist():
+            if "uitgavebetalingen" not in name:
+                archive.writestr(name, source.read(name))
+    _vat_settings()
+
+    run_import(_write(tmp_path, stripped.getvalue()), commit=True)
+
+    hosting = Expense.objects.get(supplier="Hosting Noord")
+    assert [(p.paid_on, p.amount_cents) for p in hosting.payments.all()] == [
+        (date(2025, 3, 20), 1210)
+    ]
+    assert not Expense.objects.get(supplier="Drukkerij").payments.exists()

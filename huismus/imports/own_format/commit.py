@@ -495,7 +495,12 @@ def _expense_refusal(parsed: CsvExpense) -> str:
     the sum of its lines (expenses.lines), so a file that says otherwise
     can't be stored as it is."""
     paid = sum(cents for _day, cents, _private in parsed.payments)
-    if parsed.payments and abs(paid) > abs(parsed.stated_amount_cents):
+    sign = -1 if parsed.stated_amount_cents < 0 else 1
+    if parsed.payments and not parsed.to_pay:
+        return _("er staan betalingen bij, maar hij is niet nog te betalen.")
+    if any(cents * sign <= 0 for _day, cents, _private in parsed.payments):
+        return _("een betaling is nul of heeft het andere teken dan het bedrag.")
+    if paid * sign > parsed.stated_amount_cents * sign:
         return _("de betalingen tellen op tot € %(paid)s, meer dan het bedrag € %(stated)s.") % {
             "paid": euros(paid),
             "stated": euros(parsed.stated_amount_cents),

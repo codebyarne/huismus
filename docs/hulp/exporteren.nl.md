@@ -25,6 +25,8 @@ op haar eigen datum. Klanten gaan altijd allemaal mee, ook gearchiveerde.
 - **contactpersonen.csv**: de contactpersonen bij je klanten.
 - **uitgaven.csv** en **uitgaveregels.csv**: je uitgaven, en per regel de
   categorie.
+- **uitgavebetalingen.csv**: elke betaling van een uitgave die je nog moest
+  betalen, ook in delen. Alleen als die er zijn.
 - **uren.csv**: je uren, met de klant, het tarief en het bedrag. Alleen als
   je in die periode uren hebt.
 - **kilometers.csv**: je ritten, met van, naar, doel en kilometers. Alleen
