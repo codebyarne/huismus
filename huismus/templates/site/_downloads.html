@@ -1,6 +1,6 @@
 {% load i18n %}{% comment %}The two download buttons: always the newest release (site.download_url). on_petrol: on the deep petrol band, where the buttons are white. try_hint: the line about looking around first. Which systems it runs on is said on the install page and on the page a button leads to, not under every pair of buttons (the owner, 2026-11-19). On a narrow screen, most likely a phone, you can't install Huismus: there the first step is the film of one minute on a page that has it, or the list of what Huismus does, and the download buttons are second.
 
-With app_store_url (pages.APP_STORE_URL, once Apple approved the app; design docs/design/ronde-74-appstore/): on an iPhone or iPad Apple's badge comes first (.downloads-ios, shown by site.css only where Safari of iOS is), elsewhere a line under the buttons (.downloads-app), and on Installeren the badge as a third route.{% endcomment %}
+With app_store_url (core.app_store.URL, once Apple approved the app; design docs/design/ronde-74-appstore/): on an iPhone or iPad Apple's badge comes first (.downloads-ios, shown by site.css only where Safari of iOS is), elsewhere a line under the buttons (.downloads-app), and on Installeren the badge as a third route.{% endcomment %}
 {% if app_store_url %}<div class="downloads-ios">
     {% include "site/_app_store_badge.html" %}
     <p class="downloads-note">{% translate "Voor iPhone en iPad. Begin hier, je computer koppel je later." %}</p>

@@ -1736,6 +1736,21 @@ th.r .th-sort { flex-direction: row-reverse; }
 .qr-code { justify-self: center; align-self: center; background: #fff; padding: var(--s-3); border: 1px solid var(--border); border-radius: var(--r-lg); line-height: 0; }
 .qr-code svg { width: 180px; height: 180px; }
 .qr-code.is-expired { opacity: .3; }
+/* Huismus voor iPhone en iPad onder Apparaten (#539, docs/design/ronde-539-app-store/). De
+   QR-code alleen op een breed scherm met een muis: een telefoon of iPad scant zijn eigen
+   scherm niet. Dan alleen Apples badge. */
+.app-store { display: flex; gap: var(--s-5); align-items: center; justify-content: center; margin-top: var(--s-2); padding-top: var(--s-5); border-top: 1px solid var(--border); }
+.app-store .qr-code { padding: var(--s-2); }
+.app-store .qr-code svg { width: 104px; height: 104px; }
+.app-store-text { display: flex; flex-direction: column; gap: var(--s-2); align-items: center; }
+.app-store-text h3, .app-store-text p { margin: 0; }
+.app-store-badge { display: inline-flex; border-radius: 8px; }
+.app-store-badge img { display: block; width: auto; height: 45px; }
+.app-store-qr { display: none; }
+@media (min-width: 980px) and (hover: hover) and (pointer: fine) {
+  .app-store-qr { display: block; }
+  .app-store-text { align-items: flex-start; text-align: left; }
+}
 .link-code { font-family: var(--font-mono); font-size: var(--fs-2xl); font-weight: var(--fw-semibold); letter-spacing: .08em; overflow-wrap: anywhere; }
 .link-code.is-expired { text-decoration: line-through; color: var(--text-muted); }
 /* "Hoe het werkt" (H02): genummerde zinnen onder elkaar. */

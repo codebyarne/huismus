@@ -14294,3 +14294,12 @@ msgstr "No hours or drafts use it yet."
 
 msgid "Deze klant verwijderen?"
 msgstr "Delete this customer?"
+
+msgid "Huismus voor iPhone en iPad"
+msgstr "Huismus for iPhone and iPad"
+
+msgid "Scan met de camera van je iPhone of iPad."
+msgstr "Scan with the camera on your iPhone or iPad."
+
+msgid "Nog geen app op je iPhone of iPad?"
+msgstr "No app on your iPhone or iPad yet?"

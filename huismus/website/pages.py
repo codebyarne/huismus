@@ -46,7 +46,7 @@ from django.template.loader import render_to_string
 from django.utils import translation
 from PIL import Image
 
-from huismus.core import guides, help, updates
+from huismus.core import app_store, guides, help, updates
 from huismus.core.site_urls import (
     DOMAIN,
     EXAMPLE_FILES_URL,
@@ -77,14 +77,6 @@ PLATFORMS = {"mac": "darwin", "windows": "win32"}
 
 # Huismus in the Microsoft Store (docs/desktop.md, "Microsoft Store").
 STORE_URL = "https://apps.microsoft.com/detail/9NKWHBHSFMHN"
-# The app for iPhone and iPad in the App Store (issue #74, step 6d-3; design
-# docs/design/ronde-74-appstore/). Empty until Apple approved the app: then
-# the site shows nothing of it. Filled in, a visitor on an iPhone or iPad
-# sees the badge first, a computer a line under the download buttons, and
-# the foot a link. The badges are Apple's own, one per language
-# (APP_STORE_BADGES).
-APP_STORE_URL = ""
-APP_STORE_BADGES = Path(settings.BASE_DIR) / "docs" / "site" / "app-store"
 # GoatCounter, a visitor counter without cookies: the code of the account
 # (<code>.goatcounter.com), set by pages.yml from a repository variable.
 # Empty: the site counts nothing (besluit 2026-11-03).
@@ -221,14 +213,6 @@ def photo_files() -> list[Path]:
                 parts = (name, language, str(width), "webp")
                 files.append(MEDIA_DIR / "fotos" / ".".join(p for p in parts if p))
     return files
-
-
-def app_store_badge(language: str) -> Path:
-    """Apple's badge "Download in de App Store" in this language, or the
-    English one while there is none in it (the owner, 2026-12-16: Apple's
-    site with the Dutch badge was out of reach)."""
-    own = APP_STORE_BADGES / f"app-store.{language}.svg"
-    return own if own.is_file() else APP_STORE_BADGES / "app-store.en.svg"
 
 
 def social_image(language: str) -> Path:
@@ -552,7 +536,7 @@ def _links(language: str) -> dict[str, str]:
         # (huismus-intern/besluiten.md, 2026-11-25).
         "windows_url": STORE_URL,
         "store_url": STORE_URL,
-        "app_store_url": APP_STORE_URL,
+        "app_store_url": app_store.URL,
         "windows_installer_url": download_page_url(language, "windows"),
         "home_url": home_url(language),
         "switching_url": switching_url(language),
@@ -633,9 +617,9 @@ def build(out: Path) -> list[str]:
     example_files.mkdir(parents=True)
     for path in examples.files():
         shutil.copy(path, example_files / path.name)
-    if APP_STORE_URL:
+    if app_store.URL:
         for language in help.LANGUAGES:
-            shutil.copy(app_store_badge(language), out / "beelden" / f"app-store.{language}.svg")
+            shutil.copy(app_store.badge(language), out / "beelden" / f"app-store.{language}.svg")
     shutil.copy(_STATIC / "huismus.css", out / "huismus.css")
     shutil.copy(_SITE_CSS, out / "site.css")
     # huismus.css loads its letters from fonts/, next to itself.

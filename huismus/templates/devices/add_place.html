@@ -21,4 +21,5 @@
         <div class="row"><a class="btn btn-ghost" href="{% if no_folder %}{% url 'home' %}{% else %}{% url 'devices:index' %}{% endif %}">{% translate "Annuleren" %}</a><span class="spacer"></span><button type="submit" class="btn btn-primary"><span class="spinner" aria-hidden="true"></span>{% translate "Volgende" %}</button></div>
     </div>
 </form>
+{% if app_store_url %}{% comment %}Not after "Ik ben op mijn iPhone of iPad begonnen": that one has the app (#539, design A04 and A05).{% endcomment %}<p class="small muted" id="app-store-regel" style="margin-top:var(--s-4)">{% translate "Nog geen app op je iPhone of iPad?" %} <a href="{{ app_store_url }}" target="_blank" rel="noopener">{% translate "Huismus in de App Store" %} →</a></p>{% endif %}
 {% endblock %}

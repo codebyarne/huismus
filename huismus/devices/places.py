@@ -11,7 +11,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from huismus.core import auto_backups, cloud_backups, help
+from huismus.core import app_store, auto_backups, cloud_backups, help
 
 from . import state as device_state
 from .store import DROPBOX, FOLDER, WEBDAV
@@ -125,6 +125,8 @@ def choose_place(
             "site_help_url": _site_help_url(),
             "ios": settings.IOS,
             "no_folder": no_folder,
+            # Where you get the app (#539); not for one that began on it.
+            "app_store_url": "" if no_folder else app_store.link_on_this_device(),
         },
     )
 

@@ -9,7 +9,7 @@ met eisen; de link in de voet kwam van de eigenaar zelf.
   "Huismus — App Store-knop op de site" (de link staat in `huismus-intern/werkwijze.md`).
 - De foto in de kop is een vlak met "Foto: werkplaats": die bestaat al op de site. De badge
   op het canvas is nagetekend; de site gebruikt de officiële van Apple
-  (`docs/site/app-store/`).
+  (`huismus/core/static/core/app-store/`).
 
 ## Artboards
 

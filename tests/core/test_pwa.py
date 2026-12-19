@@ -91,6 +91,10 @@ _ELSEWHERE = (
     "{{ site_help_url }}",
     # The install page of the site, from the app that began (T05; #74, 6e).
     "{{ install_link }}",
+    # Huismus in the App Store, under the empty Apparaten and on step 1 of
+    # Apparaat toevoegen (#539).
+    "{{ app_store.url }}",
+    "{{ app_store_url }}",
 )
 
 

@@ -24,6 +24,7 @@
         <p>{% translate "Huismus zet een versleutelde kopie van je administratie in je eigen cloud. Een ander apparaat haalt die op met een koppelcode." %}</p>
         <div class="row" style="justify-content:center"><a class="btn btn-primary" href="{% url 'devices:add' %}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Apparaat toevoegen" %}</a></div>
         <p><a href="{{ help_url }}">{% translate "Zo werkt het" %} →</a></p>
+        {% if app_store %}{% include "devices/_app_store.html" %}{% endif %}
     </div>
 </section>
 {% endif %}
