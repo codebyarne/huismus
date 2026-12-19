@@ -98,6 +98,7 @@ _LINE_FIELDS = (
     "unit_price_cents",
     "tax_rate_bp",
     "reverse_charge",
+    "vat_exempt",
     "line_total_cents",
 )
 

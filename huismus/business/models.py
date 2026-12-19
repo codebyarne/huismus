@@ -76,6 +76,11 @@ class Settings(TimestampedModel):
     # (docs/belastingregels.md section 6), nothing is filled in.
     vat_exempt = models.BooleanField(_("geen btw om een andere reden"), default=False)
     exempt_text = models.TextField(_("tekst bij geen btw"), blank=True)
+    # Exempt work next to work with VAT (issue #282, SPEC.md M52): VAT as
+    # with vat_exempt off, plus "vrijgesteld" per document line and, per
+    # expense line, which work it is for (huismus/expenses/deduction.py).
+    # The text under a document with an exempt line is exempt_text.
+    vat_mixed = models.BooleanField(_("deels vrijgesteld werk"), default=False)
     # Under every document with a "verlegd" line (SPEC.md M18). The user's
     # own words: Huismus suggests no legal text.
     reverse_charge_text = models.TextField(_("tekst bij btw verlegd"), blank=True)
@@ -248,6 +253,8 @@ class Settings(TimestampedModel):
         # this guards every other way in (a form, the shell, a future import).
         if self.kor_enabled and self.vat_exempt:
             raise ValidationError(_("Kies de KOR of geen btw om een andere reden, niet allebei."))
+        if self.vat_mixed and (self.kor_enabled or self.vat_exempt):
+            raise ValidationError(_("Kies één antwoord op de vraag of je btw rekent."))
         if self.country == "NL" and self.postal_code:
             validate_dutch_postal_code(self.postal_code)
 

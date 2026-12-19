@@ -41,6 +41,7 @@ flowchart TB
         ExpensePayment --> |expense| Expense
         Asset --> |expense| Expense
         ExpenseLine --> |asset| Asset
+        VatDeductionPercentage["VatDeductionPercentage<br/>(eigen aftrekpercentage per jaar)"]
     end
     subgraph hours
         TimeEntry["TimeEntry<br/>(uren)"]

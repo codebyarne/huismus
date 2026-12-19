@@ -120,6 +120,8 @@ class CsvLine:
     reverse_charge: bool
     # "bedrag excl. btw" of the line as the file states it, if it does.
     stated_total_cents: int | None = None
+    # Exempt work (#282), "vrijgesteld".
+    vat_exempt: bool = False
 
 
 @dataclass(frozen=True)
@@ -285,6 +287,12 @@ def lines_by_document(table: Table | None) -> dict[tuple[str, str], list[tuple[R
         rate = _tax_rate_bp(row)
         if reverse_charge and rate:
             row.fail("tax_rate", _("een regel met btw verlegd heeft 0% btw."))
+        # Exempt work (#282): at 0% too, and not also reverse charged.
+        vat_exempt = bool(row.choice("vat_exempt", _yes_no(), examples=_("ja, nee")))
+        if vat_exempt and rate:
+            row.fail("tax_rate", _("een vrijgestelde regel heeft 0% btw."))
+        if vat_exempt and reverse_charge:
+            row.fail("vat_exempt", _("een regel is vrijgesteld of verlegd, niet allebei."))
         price = row.required_amount("unit_price")
         stated = row.amount("line_total")
         line = CsvLine(
@@ -295,6 +303,7 @@ def lines_by_document(table: Table | None) -> dict[tuple[str, str], list[tuple[R
             tax_rate_bp=rate,
             reverse_charge=reverse_charge,
             stated_total_cents=None if stated is None else sign * stated,
+            vat_exempt=vat_exempt,
         )
         found.setdefault((kind, number), []).append((row.whole_number("position"), row, line))
     return {
@@ -313,6 +322,8 @@ def _stated_split(table: Table, row: Row, sign: int) -> dict | None:
     cells = {key: row.amount_of("tax", text) for key, text in row.rates.items()}
     if table.has("reverse_charge_revenue"):
         cells[(None, "revenue")] = row.amount("reverse_charge_revenue")
+    if table.has("exempt_revenue"):
+        cells[(None, "exempt_revenue")] = row.amount("exempt_revenue")
     if all(cents is None for cents in cells.values()):
         return None
     return {key: sign * (cents or 0) for key, cents in cells.items()}

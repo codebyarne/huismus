@@ -1,0 +1,150 @@
+# SPDX-FileCopyrightText: 2026 Huismus contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Exempt work next to work with VAT (#282, SPEC.md M52): a line may be
+"vrijgesteld", at 0%, with the text for exempt work under the document."""
+
+import pytest
+
+from huismus.business.models import Settings
+from huismus.contacts.models import Contact
+from huismus.documents.drafts import copy_document, create_credit_note
+from huismus.documents.issuing import IssueError, issue
+from huismus.documents.models import Document, DocumentLine
+from huismus.documents.quoting import send_quote
+from huismus.documents.reopening import reopen
+from huismus.documents.vat import EXEMPT, editor_value, exempt_allowed, line_choices
+
+pytestmark = pytest.mark.django_db
+
+TEXT = "Vrijgesteld van btw (voorbeeldtekst)."
+
+
+def _settings(*, mixed=True, text=TEXT):
+    settings = Settings.load()
+    for key, value in {
+        "business_name": "Voorbeeld Praktijk",
+        "address_line1": "Hoofdstraat 1",
+        "postal_code": "1234 AB",
+        "city": "Amsterdam",
+        "kvk_number": "12345678",
+        "iban": "NL91ABNA0417164300",
+        "email": "info@example.invalid",
+        "vat_number": "NL000099998B57",
+        "vat_mixed": mixed,
+        "exempt_text": text,
+    }.items():
+        setattr(settings, key, value)
+    settings.save()
+    return settings
+
+
+def _draft(*, kind="invoice", exempt=True):
+    document = Document.objects.create(
+        kind=kind, status="draft", contact=Contact.objects.create(company_name="Klant")
+    )
+    DocumentLine.objects.create(
+        document=document,
+        position=0,
+        description="Coaching",
+        quantity="1",
+        unit_price_cents=10000,
+        tax_rate_bp=2100,
+    )
+    DocumentLine.objects.create(
+        document=document,
+        position=1,
+        description="Therapie",
+        quantity="1",
+        unit_price_cents=8000,
+        tax_rate_bp=0,
+        vat_exempt=exempt,
+    )
+    return document
+
+
+def test_exempt_is_offered_only_with_exempt_work():
+    settings = _settings()
+    document = _draft()
+    assert EXEMPT in line_choices(document, settings)
+    assert editor_value(document.lines.get(position=1)) == EXEMPT
+
+    settings = _settings(mixed=False)
+    assert not exempt_allowed(Document.objects.create(kind="invoice"), settings)
+
+
+def test_issuing_keeps_the_text_for_exempt_work_and_a_row_of_its_own():
+    _settings()
+    issued = issue(_draft())
+
+    assert issued.exempt_text_snapshot == TEXT
+    assert issued.kor_text_snapshot == ""
+    assert issued.tax_cents == 2100
+    assert {(row.rate_bp, row.vat_exempt): row.revenue_cents for row in issued.vat_rows.all()} == {
+        (2100, False): 10000,
+        (0, True): 8000,
+    }
+
+
+def test_without_an_exempt_line_there_is_no_text():
+    _settings()
+    assert issue(_draft(exempt=False)).exempt_text_snapshot == ""
+
+
+def test_issuing_without_the_text_is_refused():
+    _settings(text=" ")
+    with pytest.raises(IssueError, match="tekst bij vrijgesteld werk"):
+        issue(_draft())
+
+
+def test_issuing_an_exempt_line_without_exempt_work_is_refused():
+    _settings(mixed=False)
+    with pytest.raises(IssueError, match="geen vrijgesteld werk"):
+        issue(_draft())
+
+
+def test_a_credit_note_keeps_the_exempt_line_also_without_exempt_work_now():
+    _settings()
+    invoice = issue(_draft())
+    _settings(mixed=False)
+    credit_note = create_credit_note(Document.objects.with_payment_totals().get(pk=invoice.pk))
+
+    assert credit_note.lines.get(position=1).vat_exempt
+    assert issue(credit_note).exempt_text_snapshot == TEXT
+
+
+def test_a_copy_without_exempt_work_any_more_is_plain_zero_percent():
+    _settings()
+    invoice = issue(_draft())
+    _settings(mixed=False)
+    line = copy_document(invoice).lines.get(position=1)
+    assert (line.tax_rate_bp, line.vat_exempt) == (0, False)
+
+
+def test_a_reopened_document_keeps_its_text():
+    settings = _settings()
+    invoice = issue(_draft())
+    reopened = reopen(invoice)
+    settings.exempt_text = "Andere tekst."
+    settings.save()
+
+    assert issue(reopened).exempt_text_snapshot == TEXT
+
+
+def test_a_quote_gets_the_text_when_sent():
+    _settings()
+    assert send_quote(_draft(kind="quote")).exempt_text_snapshot == TEXT
+
+
+def test_the_answer_goes_with_no_other_and_is_its_own_profile():
+    from django.core.exceptions import ValidationError
+
+    from huismus.overview.feedback import VAT_WORDS
+    from huismus.overview.profile import MIXED, profile
+
+    settings = _settings()
+    assert profile(settings).vat == MIXED
+    assert MIXED in VAT_WORDS
+    settings.kor_enabled = True
+    settings.kor_text = "KOR."
+    with pytest.raises(ValidationError):
+        settings.clean()

@@ -72,7 +72,11 @@ def test_a_new_line_starts_at_zero_and_only_zero_is_allowed():
 def test_a_copy_gets_zero_percent():
     settings = _settings()
     line = _draft(2100).lines.get()
-    assert vat_for_copy(line, settings) == {"tax_rate_bp": 0, "reverse_charge": False}
+    assert vat_for_copy(line, settings) == {
+        "tax_rate_bp": 0,
+        "reverse_charge": False,
+        "vat_exempt": False,
+    }
 
 
 def test_issuing_puts_the_users_own_text_under_the_invoice():

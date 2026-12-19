@@ -22,7 +22,13 @@ from .models import Document
 from .numbering import NumberingError, check_may_issue, number_for
 from .snapshots import business_snapshot, contact_snapshot
 from .totals import compute_totals
-from .vat import allowed_rates, lines_have_reverse_charge, reverse_charge_allowed
+from .vat import (
+    allowed_rates,
+    exempt_allowed,
+    lines_have_exempt,
+    lines_have_reverse_charge,
+    reverse_charge_allowed,
+)
 from .vat_snapshot import store_vat_rows
 
 
@@ -100,6 +106,8 @@ def issue(document: Document) -> Document:
         # Also for a reopened document: it may have got its first "verlegd"
         # line; one that had one keeps its old text (reverse_charge_text_for).
         document.reverse_charge_text_snapshot = reverse_charge_text_for(document, lines, settings)
+        # The same for exempt work (#282).
+        document.exempt_text_snapshot = exempt_text_for(document, lines, settings)
         # No `if document.contact else None`: the check above already
         # rejects issuing without a contact, so this is always non-None.
         # A reopened document keeps the customer as it was on the invoice
@@ -171,6 +179,15 @@ def _refuse_against_vat_rules(document, lines, settings, *, was_issued: bool) ->
                 )
             )
     missing = missing_reverse_charge_text(document, lines, settings)
+    if missing:
+        raise IssueError(missing)
+    # Exempt work (#282): only with exempt work next to work with VAT, or
+    # in a correction of a document that had it; and with its text.
+    if lines_have_exempt(lines) and not exempt_allowed(document, settings):
+        raise IssueError(
+            str(_("Je hebt geen vrijgesteld werk: een regel kan niet vrijgesteld zijn."))
+        )
+    missing = missing_exempt_text(document, lines, settings)
     if missing:
         raise IssueError(missing)
 
@@ -290,6 +307,23 @@ def missing_reverse_charge_text(document, lines, settings) -> str | None:
     if lines_have_reverse_charge(lines) and not text.strip():
         return str(_("Vul eerst de tekst bij btw verlegd in, bij Instellingen → Btw."))
     return None
+
+
+def missing_exempt_text(document, lines, settings) -> str | None:
+    """A "vrijgesteld" line needs the text for exempt work (#282), like a
+    "verlegd" line its text: the message when there is none."""
+    text = document.exempt_text_snapshot or settings.exempt_text
+    if lines_have_exempt(lines) and not text.strip():
+        return str(_("Vul eerst de tekst bij vrijgesteld werk in, bij Instellingen → Btw."))
+    return None
+
+
+def exempt_text_for(document, lines, settings) -> str:
+    """The text for exempt work a document keeps: only with a "vrijgesteld"
+    line. A reopened document keeps the text it was issued with."""
+    if not lines_have_exempt(lines):
+        return ""
+    return document.exempt_text_snapshot or settings.exempt_text
 
 
 def reverse_charge_text_for(document, lines, settings) -> str:

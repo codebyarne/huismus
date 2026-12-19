@@ -29,6 +29,17 @@ class VatRate(models.TextChoices):
 INPUT_VAT_RATES = (VatRate.HIGH, VatRate.LOW, VatRate.ZERO)
 
 
+class UsedFor(models.TextChoices):
+    """Which work an expense line is for, when there is exempt work next to
+    work with VAT (#282, SPEC.md M52; docs/belastingregels.md section 6,
+    "Gedeeltelijk aftrekbaar"). Decides how much of its VAT is input VAT:
+    huismus/expenses/deduction.py."""
+
+    TAXED = "taxed", _("Werk met btw")
+    EXEMPT = "exempt", _("Vrijgesteld werk")
+    BOTH = "both", _("Allebei")
+
+
 class ExpenseCategory(TimestampedModel):
     """SPEC.md section 4. No `archived` flag: `category` PROTECTs any
     ExpenseLine that references it, so a category actually in use simply
@@ -232,6 +243,12 @@ class ExpenseLine(TimestampedModel):
     # without the KOR (huismus/expenses/forms.py); never used to compute
     # the VAT, which is always what the user entered.
     vat_rate = models.CharField(_("btw-tarief"), max_length=20, choices=VatRate, blank=True)
+    # Exempt work (#282): only the VAT for work with VAT is input VAT; for
+    # both, a part (huismus/expenses/deduction.py). The stored amounts never
+    # change for it (hard rule 7).
+    used_for = models.CharField(
+        _("voor welk werk"), max_length=10, choices=UsedFor, default=UsedFor.TAXED
+    )
     # PROTECT, as before on Expense: a category in use can't be deleted.
     category = models.ForeignKey(
         ExpenseCategory,
@@ -306,3 +323,28 @@ class Asset(TimestampedModel):
 
     def __str__(self):
         return self.name
+
+
+class VatDeductionPercentage(TimestampedModel):
+    """The user's own percentage of the VAT on costs for both kinds of work
+    that is input VAT, for one year, instead of the one from the revenue
+    (#282; decided by the owner on 2026-12-19). The source allows it only
+    when it fits better than the revenue (docs/belastingregels.md section 6)."""
+
+    year = models.PositiveIntegerField(_("jaar"), unique=True)
+    # Basis points, 0 to 10000 (CLAUDE.md, hard rule 1).
+    percent_bp = models.PositiveIntegerField(_("percentage (basispunten)"))
+
+    class Meta:
+        verbose_name = _("eigen aftrekpercentage")
+        verbose_name_plural = _("eigen aftrekpercentages")
+        ordering = ["year"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(percent_bp__lte=10000),
+                name="expenses_deduction_percent_at_most_100",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.year}: {self.percent_bp} bp"
