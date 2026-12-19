@@ -29,6 +29,23 @@ betaalde. De uitgave telt gewoon
 mee in je kosten. Huismus zoekt er geen afschrijving bij en boekt het als
 privéstorting. Je boekhouder ziet het in de auditfile.
 
+## Nog te betalen
+
+Kreeg je een rekening die je later betaalt? Kies bij **Betaling** voor
+**Nog te betalen** en vul de **Vervaldatum** in, als die op de rekening staat.
+Huismus zet hem bij **Te doen** als hij bijna vervalt, en bij de uitgaven staat
+hij als **Open**, of als **Te laat** na de vervaldatum. Kies bij de uitgaven
+**Nog te betalen** om alleen die te zien, van alle jaren.
+
+Betaald? Leest Huismus je bankafschrift, dan vindt het de afschrijving zelf.
+Anders klik je op de uitgave op **Betaald** en vul je de datum in. Betaalde je
+met je eigen geld, vink dan **Privé betaald** aan. Klopt het niet, dan zet
+**Terugdraaien** hem weer open.
+
+De kosten tellen op de datum van de uitgave, ook als je pas later betaalt. Tot
+je betaalt, staat het bedrag in je boekhouding bij crediteuren: wat je nog moet
+betalen.
+
 ### Btw verlegd
 
 Staat er op een bonnetje of e-factuur "btw verlegd", dan rekende je leverancier

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 06:43+0100\n"
+"POT-Creation-Date: 2026-12-19 07:01+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -14313,3 +14313,93 @@ msgstr "Take a look"
 
 msgid "melding over de app gesloten"
 msgstr "app notice closed"
+
+msgid "Betaling"
+msgstr "Payment"
+
+msgid "Al betaald"
+msgstr "Already paid"
+
+msgid "Nog te betalen"
+msgstr "Still to pay"
+
+msgid "Huismus zet hem bij Te doen als hij bijna vervalt."
+msgstr "Huismus shows it under To do when it's almost due."
+
+msgid "Privé betaald hoort bij Al betaald."
+msgstr "Paid privately goes with Already paid."
+
+msgid "Betaald op"
+msgstr "Paid on"
+
+msgid "Met je eigen geld, niet van de zakelijke rekening."
+msgstr "With your own money, not from the business account."
+
+msgid "nog te betalen"
+msgstr "still to pay"
+
+msgid "Uitgave betaald."
+msgstr "Expense paid."
+
+msgid "Uitgave staat weer open."
+msgstr "Expense is open again."
+
+#, python-format
+msgid "Betaling %(name)s"
+msgstr "Payment %(name)s"
+
+#, python-format
+msgid "%(late)s te laat"
+msgid_plural "%(late)s te laat"
+msgstr[0] "%(late)s overdue"
+msgstr[1] "%(late)s overdue"
+
+#, python-format
+msgid "%(count)s uitgave betalen"
+msgid_plural "%(count)s uitgaven betalen"
+msgstr[0] "Pay %(count)s expense"
+msgstr[1] "Pay %(count)s expenses"
+
+msgid "Uitgave betaald"
+msgstr "Expense paid"
+
+msgid ""
+"Betaalde je van de zakelijke rekening? Dan koppelt Huismus de afschrijving "
+"later aan deze uitgave, als je je afschrift inleest."
+msgstr "Paid from the business account? Then Huismus links the payment to this expense later, when you read in your statement."
+
+#, python-format
+msgid "Betaald op %(date)s"
+msgstr "Paid on %(date)s"
+
+msgid "met de hand"
+msgstr "by hand"
+
+#, python-format
+msgid "Nog te betalen, uiterlijk %(date)s"
+msgstr "Still to pay, by %(date)s"
+
+msgctxt "knop: uitgave betaald"
+msgid "Betaald"
+msgstr "Mark as paid"
+
+msgid "Bewaren"
+msgstr "Save"
+
+msgid "Alleen uitgaven die je nog moet betalen, van alle jaren."
+msgstr "Only expenses you still have to pay, from every year."
+
+msgctxt "uitgave nog te betalen"
+msgid "Open"
+msgstr "Open"
+
+msgid "Alles betaald"
+msgstr "All paid"
+
+msgid "Je hebt geen uitgaven meer die je nog moet betalen."
+msgstr "You have no expenses left to pay."
+
+msgid ""
+"Deze uitgaven zijn in Moneybird nog niet betaald. Huismus zet ze op Nog te "
+"betalen, met de vervaldatum uit Moneybird."
+msgstr "These expenses aren't paid yet in Moneybird. Huismus sets them to Still to pay, with the due date from Moneybird."

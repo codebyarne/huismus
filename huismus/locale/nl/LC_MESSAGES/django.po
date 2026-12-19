@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 06:43+0100\n"
+"POT-Creation-Date: 2026-12-19 07:01+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -11328,7 +11328,6 @@ msgid ""
 "com\">arnekrijnsen.com</a>."
 msgstr ""
 
-#, python-format
 msgid "Kies een PDF-, PNG- of JPG-bestand."
 msgstr ""
 
@@ -11852,4 +11851,94 @@ msgid "Bekijken"
 msgstr ""
 
 msgid "melding over de app gesloten"
+msgstr ""
+
+msgid "Betaling"
+msgstr ""
+
+msgid "Al betaald"
+msgstr ""
+
+msgid "Nog te betalen"
+msgstr ""
+
+msgid "Huismus zet hem bij Te doen als hij bijna vervalt."
+msgstr ""
+
+msgid "Privé betaald hoort bij Al betaald."
+msgstr ""
+
+msgid "Betaald op"
+msgstr ""
+
+msgid "Met je eigen geld, niet van de zakelijke rekening."
+msgstr ""
+
+msgid "nog te betalen"
+msgstr ""
+
+msgid "Uitgave betaald."
+msgstr ""
+
+msgid "Uitgave staat weer open."
+msgstr ""
+
+#, python-format
+msgid "Betaling %(name)s"
+msgstr ""
+
+#, python-format
+msgid "%(late)s te laat"
+msgid_plural "%(late)s te laat"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(count)s uitgave betalen"
+msgid_plural "%(count)s uitgaven betalen"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Uitgave betaald"
+msgstr ""
+
+msgid ""
+"Betaalde je van de zakelijke rekening? Dan koppelt Huismus de afschrijving "
+"later aan deze uitgave, als je je afschrift inleest."
+msgstr ""
+
+#, python-format
+msgid "Betaald op %(date)s"
+msgstr ""
+
+msgid "met de hand"
+msgstr ""
+
+#, python-format
+msgid "Nog te betalen, uiterlijk %(date)s"
+msgstr ""
+
+msgctxt "knop: uitgave betaald"
+msgid "Betaald"
+msgstr ""
+
+msgid "Bewaren"
+msgstr ""
+
+msgid "Alleen uitgaven die je nog moet betalen, van alle jaren."
+msgstr ""
+
+msgctxt "uitgave nog te betalen"
+msgid "Open"
+msgstr ""
+
+msgid "Alles betaald"
+msgstr ""
+
+msgid "Je hebt geen uitgaven meer die je nog moet betalen."
+msgstr ""
+
+msgid ""
+"Deze uitgaven zijn in Moneybird nog niet betaald. Huismus zet ze op Nog te "
+"betalen, met de vervaldatum uit Moneybird."
 msgstr ""
