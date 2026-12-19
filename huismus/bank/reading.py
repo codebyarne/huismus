@@ -30,6 +30,7 @@ from pathlib import Path
 
 from django.conf import settings
 from django.db import transaction
+from django.db.models import Exists, OuterRef, Q
 
 from huismus.documents.listing import contact_name
 from huismus.documents.models import Document, Payment
@@ -82,6 +83,7 @@ class BookingRefused(Exception):
     NOT_OPEN = "not an open invoice"
     EXPENSE_HAS_LINE = "expense already has a bank line"
     PAID_PRIVATELY = "expense paid privately"
+    NOTHING_OPEN = "nothing open on the expense"
     NOTHING_TO_UNDO = "nothing to undo"
     NOT_WAITING = "not waiting"
     NOT_SKIPPED = "not skipped"
@@ -460,28 +462,46 @@ def as_statement_line(transaction_: BankTransaction) -> StatementLine:
 
 
 def open_expenses() -> list[expense_matching.OpenExpense]:
-    """Every expense without a bank line that waits for one, newest first:
-    one paid privately never comes from the business account (#160), nor
-    one still to pay that was paid privately by hand (#398)."""
+    """Every expense that waits for a bank line, newest first. Paid at
+    once: without a line, and not paid privately (#160: that money never
+    left the business account). Still to pay (#398): with something open,
+    or a payment by hand, not privately, that its line can take the place
+    of (product-owner agent 2026-12-19)."""
+    has_line = Exists(BankTransaction.objects.filter(expense=OuterRef("pk")))
     rows = (
-        Expense.objects.filter(bank_transaction__isnull=True, paid_privately=False)
-        .exclude(payments__privately=True)
+        Expense.objects.filter(
+            Q(to_pay=True) | (Q(to_pay=False, paid_privately=False) & ~Q(has_line))
+        )
         .prefetch_related("lines__category", "attachments", "payments")
         .order_by("-date", "-pk")
     )
-    return [
-        expense_matching.OpenExpense(
-            pk=expense.pk,
-            date=expense.date,
-            supplier=expense.supplier,
-            gross_cents=expense.amount_cents,
-            description=expense.description,
-            categories=expense.category_names,
-            has_receipt=any(a.kind == "receipt" for a in expense.attachments.all()),
-            still_to_pay=expense_payment.paid_on(expense) is None,
+    found = []
+    for expense in rows:
+        # A payment privately is in open_cents, not in by_hand: no line
+        # comes for it (#160), so a bill paid privately in full waits for none.
+        open_cents = expense_payment.open_cents(expense)
+        by_hand = tuple(
+            p.amount_cents
+            for p in expense.payments.all()
+            if p.bank_line_id is None and not p.privately
         )
-        for expense in rows
-    ]
+        if expense.to_pay and open_cents <= 0 and not by_hand:
+            continue
+        found.append(
+            expense_matching.OpenExpense(
+                pk=expense.pk,
+                date=expense.date,
+                supplier=expense.supplier,
+                gross_cents=expense.amount_cents,
+                description=expense.description,
+                categories=expense.category_names,
+                has_receipt=any(a.kind == "receipt" for a in expense.attachments.all()),
+                still_to_pay=expense.to_pay,
+                open_cents=open_cents if expense.to_pay else None,
+                by_hand_cents=by_hand,
+            )
+        )
+    return found
 
 
 def _waiting_going_out() -> list[BankTransaction]:
@@ -507,6 +527,10 @@ def _match_going_out(lines: list[BankTransaction], result: ReadResult):
             expenses.remove(found.expense)
             waiting.remove(transaction_)
             result.booked.append(transaction_)
+            if found.expense.still_to_pay:
+                transaction_.save()  # before its payment, which points to it
+                expense = Expense.objects.get(pk=found.expense.pk)
+                _pay_expense(transaction_, expense, _by_hand_it_replaces(transaction_, expense))
         elif found.kind == expense_matching.LIKELY:
             transaction_.state = State.PROPOSED
             transaction_.proposed_expense_id = found.expense.pk
@@ -604,27 +628,55 @@ def link_expense(line: BankTransaction, expense: Expense):
         raise BookingRefused(BookingRefused.ALREADY_BOOKED)
     if not line.is_outgoing:
         raise BookingRefused(BookingRefused.WRONG_DIRECTION)
-    if BankTransaction.objects.filter(expense=expense).exists():
-        raise BookingRefused(BookingRefused.EXPENSE_HAS_LINE)
-    if expense.paid_privately or expense.payments.filter(privately=True).exists():
+    if expense.paid_privately:
         # Paid with the owner's own money: it never left the business
         # account (#160). Only a POST made by hand gets here.
         raise BookingRefused(BookingRefused.PAID_PRIVATELY)
+    # Paid at once: one line. Still to pay: a line per payment (#398).
+    if not expense.to_pay and BankTransaction.objects.filter(expense=expense).exists():
+        raise BookingRefused(BookingRefused.EXPENSE_HAS_LINE)
+    replaces = _by_hand_it_replaces(line, expense) if expense.to_pay else None
+    if expense.to_pay and replaces is None and expense_payment.open_cents(expense) <= 0:
+        raise BookingRefused(BookingRefused.NOTHING_OPEN)
     line.expense = expense
     line.proposed_expense = None
     line.state = State.CONFIRMED
-    line.save()
+    line.save()  # before its payment, which points to it
     if expense.to_pay:
-        # Still to pay (#398): the line pays it on its day, and wins over a
-        # payment by hand (product-owner agent 2026-12-18, point 6).
-        expense_payment.mark_open(expense)
-        ExpensePayment.objects.create(
-            expense=expense,
-            paid_on=line.booked_on,
-            amount_cents=expense.amount_cents,
-            bank_line=line,
-        )
+        _pay_expense(line, expense, replaces)
     return line
+
+
+def _by_hand_it_replaces(line: BankTransaction, expense: Expense) -> ExpensePayment | None:
+    """The payment by hand, not privately, that this line is the bank's
+    side of: the oldest with exactly its amount (product-owner agent
+    2026-12-19). The dialog Betaald promises it: "Dan koppelt Huismus de
+    afschrijving later aan deze uitgave"."""
+    return (
+        expense.payments.filter(
+            bank_line__isnull=True, privately=False, amount_cents=-line.amount_cents
+        )
+        .order_by("paid_on", "pk")
+        .first()
+    )
+
+
+def _pay_expense(
+    line: BankTransaction, expense: Expense, replaces: ExpensePayment | None
+) -> ExpensePayment:
+    """An expense still to pay, paid by this line on its day (#398): in
+    place of its payment by hand with the same amount, so what is open
+    stays the same; else for what is open, at most. A line larger than
+    what is open pays what is open; the rest stays on Bankregels nog te
+    verwerken (ledger.journal)."""
+    if replaces is not None:
+        replaces.delete()
+    # Read after the delete: what is open now, its place included. A line
+    # going out pays a bill above zero (open_cents > 0, link_expense).
+    cents = min(-line.amount_cents, expense_payment.open_cents(expense))
+    return ExpensePayment.objects.create(
+        expense=expense, paid_on=line.booked_on, amount_cents=cents, bank_line=line
+    )
 
 
 @transaction.atomic

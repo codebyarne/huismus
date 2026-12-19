@@ -42,6 +42,11 @@ Anders klik je op de uitgave op **Betaald** en vul je de datum in. Betaalde je
 met je eigen geld, vink dan **Privé betaald** aan. Klopt het niet, dan zet
 **Terugdraaien** hem weer open.
 
+Betaal je in delen? Vul bij **Betaald** het **Bedrag** in dat je nu betaalt. De
+rest blijft open, en de uitgave staat als **Deels betaald**. Elke betaling staat
+op de uitgave, met **Terugdraaien**. Een afschrijving die lager is dan wat
+openstaat, boekt Huismus ook als deelbetaling.
+
 De kosten tellen op de datum van de uitgave, ook als je pas later betaalt. Tot
 je betaalt, staat het bedrag in je boekhouding bij crediteuren: wat je nog moet
 betalen.

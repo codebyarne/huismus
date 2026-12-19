@@ -7,8 +7,10 @@ from django.utils.translation import gettext_lazy as _
 
 from huismus.business.models import Settings
 from huismus.core.forms import EuroCentsField, HTML5DateInput
+from huismus.core.templatetags.money import money
 from huismus.ledger import rgs
 
+from . import payment
 from .lines import ExpenseLineInput
 from .models import Expense, ExpenseCategory, ExpenseLine, VatRate
 from .receipts import stored_receipt, validate_receipt
@@ -201,6 +203,23 @@ class BaseExpenseLineFormSet(forms.BaseInlineFormSet):
         # Not line_inputs(): that makes a new category, and this is checking.
         if not any(self.errors) and not self._filled_forms():
             raise forms.ValidationError(_("Vul minstens één regel in met een bedrag."))
+        if not any(self.errors):
+            self._check_paid_part()
+
+    def _check_paid_part(self):
+        """Still to pay with payments (#398, part 2): never below what was
+        paid (product-owner agent 2026-12-19). ExpenseForm.clean set
+        `to_pay` on the instance before this runs."""
+        expense = self.instance
+        if expense.pk is None or not expense.to_pay:
+            return
+        total = sum(form.cleaned_data["amount_cents"] for form in self._filled_forms())
+        paid = payment.refused_amount_change(expense, total)
+        if paid is not None:
+            raise forms.ValidationError(
+                _("Er is al %(amount)s betaald. Draai eerst een betaling terug."),
+                params={"amount": money(paid)},
+            )
 
     def _filled_forms(self) -> list:
         """Every filled-in line not marked to delete. The empty line to fill
@@ -322,11 +341,35 @@ class NewExpenseReceiptForm(ReceiptUploadForm):
 
 
 class PaidForm(forms.Form):
-    """Betaald (#398): the day, and whether it was the owner's own money."""
+    """Betaald (#398): how much, the day, and whether it was the owner's own
+    money. The amount starts at what is open; less leaves the rest open
+    (part 2). `open_cents`: what is open on the expense now."""
 
+    amount_cents = EuroCentsField(
+        label=_("Bedrag"), help_text=_("Minder dan wat openstaat? Dan blijft de rest open.")
+    )
     paid_on = forms.DateField(label=_("Betaald op"), widget=HTML5DateInput())
     privately = forms.BooleanField(
         label=_("Privé betaald"),
         required=False,
         help_text=_("Met je eigen geld, niet van de zakelijke rekening."),
     )
+
+    def __init__(self, *args, open_cents: int, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.open_cents = open_cents
+        self.fields["amount_cents"].initial = open_cents
+
+    def clean_amount_cents(self):
+        """Above zero and at most what is open: payment.mark_paid's rules,
+        said where the user typed it (product-owner agent 2026-12-19)."""
+        amount = self.cleaned_data["amount_cents"]
+        try:
+            payment.check_amount(self.open_cents, amount)
+        except payment.PaymentRefused as refused:
+            if refused.reason == payment.PaymentRefused.NOT_ABOVE_ZERO:
+                raise forms.ValidationError(_("Vul een bedrag hoger dan nul in.")) from None
+            raise forms.ValidationError(
+                _("Er staat nog %(amount)s open."), params={"amount": money(self.open_cents)}
+            ) from None
+        return amount

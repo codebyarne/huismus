@@ -107,13 +107,15 @@ class BankTransaction(TimestampedModel):
         related_name="+",
         verbose_name=_("voorgestelde uitgave"),
     )
-    # Deleting the expense makes the line wait again (signals.py).
-    expense = models.OneToOneField(
+    # Deleting the expense makes the line wait again (signals.py). An
+    # expense paid at once has at most one line; one still to pay can be
+    # paid in parts, a line each (#398, part 2; its ExpensePayment rows).
+    expense = models.ForeignKey(
         Expense,
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
-        related_name="bank_transaction",
+        related_name="bank_lines",
         verbose_name=_("uitgave"),
     )
     payment = models.OneToOneField(

@@ -5,7 +5,10 @@
 "afschrijvingen in richting D" points 1 and 2).
 
 Only expenses without a bank line count, and only with exactly the line's
-amount: the expense's gross amount (CLAUDE.md rule 7), to the cent.
+amount: the expense's gross amount (CLAUDE.md rule 7), to the cent. One
+still to pay (#398) waits for a line per payment: what is still open, or
+the amount of a payment by hand the line takes the place of
+(OpenExpense.amounts).
 
 - **Sure**: exactly one such expense in the window below, its supplier's name fits the bank's,
   its date is at most 7 days from the bank's, and no other waiting line
@@ -52,6 +55,19 @@ class OpenExpense:
     # Still to pay (#398): a bill with a term can be paid long after its
     # date, so any day before the bank's fits it.
     still_to_pay: bool = False
+    # Still to pay, in parts (#398, part 2): what is open, and the payments
+    # by hand (not privately) a line of the same amount takes the place of.
+    # None for an expense paid at once: its gross amount counts.
+    open_cents: int | None = None
+    by_hand_cents: tuple[int, ...] = ()
+
+    @property
+    def amounts(self) -> set[int]:
+        """The amounts a line for it can have: its gross amount; still to
+        pay, what is open and each payment by hand it replaces."""
+        if self.open_cents is None:
+            return {self.gross_cents}
+        return {c for c in (self.open_cents, *self.by_hand_cents) if c > 0}
 
 
 @dataclass(frozen=True)
@@ -83,7 +99,7 @@ def _within_a_week(line: StatementLine, expense: OpenExpense) -> bool:
 
 
 def _same_amount(line: StatementLine, expense: OpenExpense) -> bool:
-    return line.amount_cents < 0 and expense.gross_cents == -line.amount_cents
+    return line.amount_cents < 0 and -line.amount_cents in expense.amounts
 
 
 def fits(line: StatementLine, expense: OpenExpense) -> bool:

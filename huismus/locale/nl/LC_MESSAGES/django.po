@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 08:34+0100\n"
+"POT-Creation-Date: 2026-12-19 12:31+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -11947,4 +11947,61 @@ msgid "betaling van een uitgave"
 msgstr ""
 
 msgid "betalingen van uitgaven"
+msgstr ""
+
+#, python-format
+msgid "Er is al %(amount)s betaald. Draai eerst een betaling terug."
+msgstr ""
+
+msgid "Minder dan wat openstaat? Dan blijft de rest open."
+msgstr ""
+
+msgid "Vul een bedrag hoger dan nul in."
+msgstr ""
+
+#, python-format
+msgid "Er staat nog %(amount)s open."
+msgstr ""
+
+msgid "Betaling bewaard. De rest staat nog open."
+msgstr ""
+
+msgctxt "export file"
+msgid "uitgavebetalingen"
+msgstr ""
+
+#, python-format
+msgid ""
+"de betalingen tellen op tot € %(paid)s, meer dan het bedrag € %(stated)s."
+msgstr ""
+
+#, python-format
+msgid "nog %(amount)s open"
+msgstr ""
+
+#, python-format
+msgid "nog %(open)s open"
+msgstr ""
+
+msgid ""
+"Is de afschrijving lager dan wat openstaat? Dan boekt Huismus hem als "
+"deelbetaling en blijft de rest open."
+msgstr ""
+
+#, python-format
+msgid "Nog te betalen: %(open)s van %(amount)s, uiterlijk %(date)s"
+msgstr ""
+
+#, python-format
+msgid "Nog te betalen: %(open)s van %(amount)s"
+msgstr ""
+
+#, python-format
+msgid "%(paid)s betaald"
+msgstr ""
+
+msgid "er staan betalingen bij, maar hij is niet nog te betalen."
+msgstr ""
+
+msgid "een betaling is nul of heeft het andere teken dan het bedrag."
 msgstr ""

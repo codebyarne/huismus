@@ -28,7 +28,7 @@ from huismus.documents.snapshots import imported_business_snapshot
 from huismus.documents.totals import compute_totals, vat_rows
 from huismus.documents.vat_snapshot import store_vat_rows
 from huismus.expenses.lines import ExpenseLineInput, create_expense
-from huismus.expenses.models import Expense
+from huismus.expenses.models import Expense, ExpensePayment
 from huismus.export.bundle import percent
 from huismus.imports.commit import (
     category_named,
@@ -460,8 +460,14 @@ def import_expenses(
             external_id=parsed.external_id,
             to_pay=parsed.to_pay,
             due_date=parsed.due_date,
-            paid_on=parsed.paid_on,
+            # A file from before uitgavebetalingen.csv: one payment.
+            paid_on=None if parsed.payments else parsed.paid_on,
         )
+        if parsed.to_pay:
+            ExpensePayment.objects.bulk_create(
+                ExpensePayment(expense=expense, paid_on=day, amount_cents=cents, privately=private)
+                for day, cents, private in parsed.payments
+            )
         report.new += 1
         if (parsed.date, parsed.stated_amount_cents) in others:
             report.possible_duplicates.append(
@@ -488,6 +494,17 @@ def _expense_refusal(parsed: CsvExpense) -> str:
     """Why this expense can't come in, or "". Huismus keeps an expense as
     the sum of its lines (expenses.lines), so a file that says otherwise
     can't be stored as it is."""
+    paid = sum(cents for _day, cents, _private in parsed.payments)
+    sign = -1 if parsed.stated_amount_cents < 0 else 1
+    if parsed.payments and not parsed.to_pay:
+        return _("er staan betalingen bij, maar hij is niet nog te betalen.")
+    if any(cents * sign <= 0 for _day, cents, _private in parsed.payments):
+        return _("een betaling is nul of heeft het andere teken dan het bedrag.")
+    if paid * sign > parsed.stated_amount_cents * sign:
+        return _("de betalingen tellen op tot € %(paid)s, meer dan het bedrag € %(stated)s.") % {
+            "paid": euros(paid),
+            "stated": euros(parsed.stated_amount_cents),
+        }
     if not parsed.lines:
         return ""
     lines_amount = sum(line.amount_cents for line in parsed.lines)

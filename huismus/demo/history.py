@@ -902,6 +902,28 @@ def _expenses(rng: random.Random, first_year: int, last_day: date) -> None:
         paid_on=date(last_day.year, 1, 12),
     )
     create_expenses(expenses)
+    # Paid in parts (#398, part 2): the printer a part by hand and a part
+    # privately, the web agency a part before it was late.
+    from huismus.expenses.models import Expense, ExpensePayment
+
+    printer = Expense.objects.get(supplier="Drukkerij Van Wijk", to_pay=True)
+    agency = Expense.objects.get(supplier="Webbureau Pixel", to_pay=True)
+    ExpensePayment.objects.bulk_create(
+        [
+            ExpensePayment(
+                expense=printer, paid_on=last_day - timedelta(days=8), amount_cents=10000
+            ),
+            ExpensePayment(
+                expense=printer,
+                paid_on=last_day - timedelta(days=3),
+                amount_cents=10000,
+                privately=True,
+            ),
+            ExpensePayment(
+                expense=agency, paid_on=last_day - timedelta(days=20), amount_cents=2000
+            ),
+        ]
+    )
 
 
 def _private_account() -> None:

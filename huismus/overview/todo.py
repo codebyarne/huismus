@@ -203,8 +203,9 @@ def _draft_item(draft) -> TodoItem:
 def _to_pay_item(summary: payment.ToPaySummary) -> TodoItem:
     """One row for the expenses still to pay (#398; product-owner agent
     2026-12-18, point 3): late, due within a week, or without a due date.
-    The amount is gross, as stored; no term is named."""
-    detail = money(summary.cents)
+    The amount is what is still open (part 2), gross as stored; no term is
+    named."""
+    detail = _("nog %(amount)s open") % {"amount": money(summary.cents)}
     if summary.late:
         detail += " · " + ngettext("%(late)s te laat", "%(late)s te laat", summary.late) % {
             "late": summary.late

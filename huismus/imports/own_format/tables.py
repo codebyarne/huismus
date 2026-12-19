@@ -40,6 +40,7 @@ class CsvKind(Enum):
     LINES = "lines"
     EXPENSES = "expenses"
     EXPENSE_LINES = "expense_lines"
+    EXPENSE_PAYMENTS = "expense_payments"
 
 
 COLUMNS: dict[CsvKind, tuple[Column, ...]] = {
@@ -50,6 +51,7 @@ COLUMNS: dict[CsvKind, tuple[Column, ...]] = {
     CsvKind.LINES: csv_format.LINE_COLUMNS,
     CsvKind.EXPENSES: csv_format.EXPENSE_COLUMNS,
     CsvKind.EXPENSE_LINES: csv_format.EXPENSE_LINE_COLUMNS,
+    CsvKind.EXPENSE_PAYMENTS: csv_format.EXPENSE_PAYMENT_COLUMNS,
 }
 
 # A file is one of ours from this many known column names on: one name

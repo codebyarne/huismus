@@ -77,6 +77,10 @@ required column is missing, the import stops and says which one.
   (gross)**. You choose the expense number yourself, for example 1, 2, 3.
 - **expense-lines.csv**: only needed when an expense has more lines, or a
   category or VAT rate. Required: **expense number** and **amount (gross)**.
+- **expense-payments.csv**: only for an expense you paid in parts. Required:
+  **expense number**, **paid on** and **amount**. A bank payment comes back as
+  paid by hand; read in the statement again and the bank payment takes its
+  place.
 
 If you fill in **paid** and **last paid on** for an invoice, Huismus makes
 one payment of it. Without a date Huismus makes no payment: the invoice is
