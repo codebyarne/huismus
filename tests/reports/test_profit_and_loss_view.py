@@ -200,7 +200,8 @@ def test_the_notes_say_what_is_not_in_it_and_nothing_without_a_source(logged_in)
     notes = _notes(logged_in)
 
     assert "Alle uitgaven staan onder bedrijfskosten" in notes
-    assert "Afschrijvingen houdt Huismus nog niet bij." in notes
+    # Without investments nothing about depreciation (#124).
+    assert "Afschrijving" not in notes
     assert "fiscale regels" in notes
     # docs/belastingregels.md, section 7: not asked, or no source.
     for unsourced in ("450", "5.700", "baten en lasten", "vrijstelling"):
@@ -212,7 +213,7 @@ def test_the_pdf_has_the_notes(logged_in, year):
 
     text = _text(logged_in.get(reverse("reports:profit_and_loss_pdf"), {"jaar": "2026"}))
 
-    assert "Afschrijvingen houdt Huismus nog niet bij." in text
+    assert "Cijfers voor je aangifte" in text
     assert "zonder btw" in text
 
 
@@ -222,3 +223,25 @@ def test_with_the_kor_the_csv_total_is_called_costs(logged_in, year):
     response = logged_in.get(reverse("reports:profit_and_loss_csv"), {"jaar": "2026"})
 
     assert "Totaal bedrijfskosten;Kosten;126,00" in response.content.decode("utf-8-sig")
+
+
+def test_with_an_investment_the_statement_has_depreciation(logged_in, year):
+    """#124: its own heading on the page, in the PDF and in the CSV, and the
+    notes say how it counts."""
+    from huismus.expenses.models import Asset, Expense
+
+    _kor(False)
+    expense = Expense.objects.filter(date__year=2026).first()
+    asset = Asset.objects.create(
+        expense=expense, name="Laptop", in_use_from=date(2026, 1, 1), life_years=5
+    )
+    expense.lines.update(asset=asset)
+
+    page = logged_in.get(reverse("reports:profit_and_loss"), {"jaar": "2026"}).content.decode()
+    assert "Afschrijvingen" in page
+    assert "Uitgaven die geen investering zijn" in page
+    assert "Wat is afschrijven?" in page
+    csv = logged_in.get(reverse("reports:profit_and_loss_csv"), {"jaar": "2026"}).content.decode()
+    assert "Afschrijvingen;Afschrijvingen;" in csv
+    pdf = _text(logged_in.get(reverse("reports:profit_and_loss_pdf"), {"jaar": "2026"}))
+    assert "Afschrijvingen" in pdf

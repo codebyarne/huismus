@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load i18n money %}
+
+{% block title %}{% blocktranslate %}Investeringen {{ year }}{% endblocktranslate %} — Huismus{% endblock %}
+
+{% block content %}
+{% comment %}The schedule of investments of a year (#124, design ronde-124-investeringen).{% endcomment %}
+<div class="page-head">
+    <div class="titles"><span class="small muted">{% translate "Rapporten" %}</span><h1>{% blocktranslate %}Investeringen {{ year }}{% endblocktranslate %}</h1></div>
+    <div class="actions">
+        <nav class="year-nav" aria-label="{% translate 'Jaar' %}">
+            <a href="?jaar={{ year|add:'-1' }}" aria-label="{% translate 'Vorig jaar' %}"><svg class="i i-sm" aria-hidden="true"><use href="#chevron-left"></use></svg></a>
+            <a href="?jaar={{ year|add:'-1' }}">{{ year|add:"-1" }}</a>
+            <a href="?jaar={{ year }}" aria-current="page">{{ year }}</a>
+            {% if year < this_year %}<a href="?jaar={{ year|add:'1' }}">{{ year|add:"1" }}</a>{% endif %}
+            <a href="?jaar={{ year|add:'1' }}" aria-label="{% translate 'Volgend jaar' %}"><svg class="i i-sm" aria-hidden="true"><use href="#chevron-right"></use></svg></a>
+        </nav>
+        {% if schedule.rows %}<a class="btn btn-secondary" href="{% url 'reports:assets_csv' %}?jaar={{ year }}" hx-boost="false" data-file download><svg class="i" aria-hidden="true"><use href="#download"></use></svg>{% translate "CSV downloaden" %}</a>{% endif %}
+    </div>
+</div>
+
+{% include "reports/_tabs.html" with current="assets" %}
+
+<section class="card" style="margin-bottom:var(--s-5)">
+    {% if schedule.rows %}
+    <div class="table-wrap"><table class="table" id="investeringen">
+        <caption class="sr-only">{% blocktranslate %}Investeringen {{ year }}{% endblocktranslate %}</caption>
+        <thead><tr><th scope="col">{% translate "Investering" %}</th><th scope="col">{% translate "In gebruik vanaf" %}</th><th scope="col" class="r">{% translate "Aanschafwaarde" %}</th><th scope="col" class="r">{% translate "Boekwaarde 1 januari" %}</th><th scope="col" class="r">{% translate "Gekocht" %}</th><th scope="col" class="r">{% translate "Afschrijving" %}</th><th scope="col" class="r">{% translate "Boekwaarde 31 december" %}</th></tr></thead>
+        <tbody>
+        {% for row in schedule.rows %}
+        <tr>
+            <td style="overflow-wrap:anywhere"><a href="{% url 'expenses:edit' row.asset.expense_id %}">{{ row.asset.name }}</a><div class="small muted">{{ row.asset.get_kind_display }} · {% blocktranslate count years=row.asset.life_years %}{{ years }} jaar{% plural %}{{ years }} jaar{% endblocktranslate %} · {% if row.without_vat %}{% translate "zonder btw" %}{% else %}{% translate "met btw" %}{% endif %}</div></td>
+            <td class="num">{{ row.asset.in_use_from|date:"m-Y" }}</td>
+            <td class="r amount">{{ row.cost_cents|money }}</td>
+            <td class="r amount">{% if row.opening_cents is None %}<span class="muted">—</span>{% else %}{{ row.opening_cents|money }}{% endif %}</td>
+            <td class="r amount">{% if row.bought_cents is None %}<span class="muted">—</span>{% else %}{{ row.bought_cents|money }}{% endif %}</td>
+            <td class="r amount">{{ row.depreciation_cents|money }}</td>
+            <td class="r amount">{{ row.closing_cents|money }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+        <tfoot><tr><td>{% translate "Totaal" %}</td><td></td><td class="r amount">{{ schedule.cost_cents|money }}</td><td class="r amount">{{ schedule.opening_cents|money }}</td><td class="r amount">{{ schedule.bought_cents|money }}</td><td class="r amount">{{ schedule.depreciation_cents|money }}</td><td class="r amount">{{ schedule.closing_cents|money }}</td></tr></tfoot>
+    </table></div>
+    {% else %}
+    <p class="card-pad muted" style="margin:0">{% blocktranslate %}In {{ year }} had je geen investeringen.{% endblocktranslate %}</p>
+    {% endif %}
+</section>
+<p class="small muted">{% translate "Huismus verdeelt het bedrag gelijk over de maanden, vanaf de maand dat je het in gebruik nam." %} <a href="{{ how_much_url }}" target="_blank" rel="noopener">{% translate "Hoe berekent u het bedrag van de afschrijving?" %}</a></p>
+{% endblock %}

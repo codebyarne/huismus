@@ -34,6 +34,10 @@ from .icp import compute_icp
 from .icp_csv import header as icp_header
 from .icp_csv import rows as icp_rows
 from .periods import MONTH, QUARTER, YEAR, Period, period_name
+from huismus.expenses.assets import HOW_MUCH
+from huismus.expenses.models import Asset
+
+from .assets import compute_asset_schedule
 from .profit_and_loss import compute_profit_and_loss
 from .vat_return import EXEMPT_NOTE, KOR_NOTE, NOT_COUNTED_TITLES, compute_vat_return
 from .vat_return_csv import header as vat_return_header
@@ -109,6 +113,7 @@ def year_overview(request):
             "credit_note_count": invoices.filter(kind="credit_note").count(),
             "expense_count": Expense.objects.filter(date__year=year).count(),
             "show_icp": profile().shows_icp,
+            "show_assets": Asset.objects.exists(),
             # Kilometers (#125): the distance, the trips, and what you may
             # deduct as information, never in the profit.
             "mileage": year_mileage(year),
@@ -167,6 +172,7 @@ def profit_and_loss(request):
     context = _profit_and_loss_context(year)
     context["this_year"] = timezone.localdate().year
     context["show_icp"] = profile().shows_icp
+    context["show_assets"] = Asset.objects.exists()
     return render(request, "reports/profit_and_loss.html", context)
 
 
@@ -194,6 +200,9 @@ def profit_and_loss_csv(request):
     statement = compute_profit_and_loss(year)
     revenue, costs = _("Opbrengsten"), _("Bedrijfskosten")
     rows = [[revenue, _("Omzet"), Amount(statement.revenue_cents)]]
+    if statement.depreciation_cents:
+        depreciation = _("Afschrijvingen")
+        rows.append([depreciation, depreciation, Amount(statement.depreciation_cents)])
     rows += [[costs, line.name, Amount(line.amount_cents)] for line in statement.cost_lines]
     # Its own heading, so adding up a heading in a spreadsheet never counts
     # the costs twice.
@@ -201,6 +210,57 @@ def profit_and_loss_csv(request):
     rows.append([_("Winst"), "", Amount(statement.profit_cents)])
     header = [_("rubriek"), _("regel"), _("bedrag")]
     return csv_response(f"winst-en-verlies-{year}.csv", header, rows)
+
+
+@login_required
+def assets(request):
+    """Rapporten › Investeringen (#124, design ronde-124-investeringen): the
+    schedule of a year. The tab is there once you have an investment."""
+    year = _requested_year(request)
+    return render(
+        request,
+        "reports/assets.html",
+        {
+            "schedule": compute_asset_schedule(year),
+            "year": year,
+            "this_year": timezone.localdate().year,
+            "show_icp": profile().shows_icp,
+            "show_assets": True,
+            "how_much_url": HOW_MUCH,
+        },
+    )
+
+
+@login_required
+def assets_csv(request):
+    year = _requested_year(request)
+    schedule = compute_asset_schedule(year)
+    header = [
+        _("investering"),
+        _("soort"),
+        _("in gebruik vanaf"),
+        _("gebruiksduur in jaren"),
+        _("aanschafwaarde"),
+        _("boekwaarde 1 januari"),
+        _("gekocht"),
+        _("afschrijving"),
+        _("boekwaarde 31 december"),
+    ]
+    rows = [
+        [
+            row.asset.name,
+            row.asset.get_kind_display(),
+            row.asset.in_use_from.isoformat(),
+            row.asset.life_years,
+            Amount(row.cost_cents),
+            Amount(row.opening_cents) if row.opening_cents is not None else "",
+            Amount(row.bought_cents) if row.bought_cents is not None else "",
+            Amount(row.depreciation_cents),
+            Amount(row.closing_cents),
+        ]
+        for row in schedule.rows
+    ]
+    return csv_response(f"investeringen-{year}.csv", header, rows)
 
 
 # The quarters as the VAT return under the KOR names them.
@@ -246,6 +306,7 @@ def vat_return(request):
             "kor_note": EXEMPT_NOTE if Settings.load().vat_exempt else KOR_NOTE,
             "titles": NOT_COUNTED_TITLES,
             "show_icp": profile().shows_icp,
+            "show_assets": Asset.objects.exists(),
             "kinds": [
                 (period.as_kind(QUARTER), _("Kwartaal")),
                 (period.as_kind(MONTH), _("Maand")),
@@ -367,6 +428,7 @@ def icp(request):
             "kor_note": EXEMPT_NOTE_ICP if Settings.load().vat_exempt else KOR_NOTE_ICP,
             "belastingdienst_url": ICP_SOURCE,
             "show_icp": profile().shows_icp,
+            "show_assets": Asset.objects.exists(),
             "kinds": [
                 (period.as_kind(QUARTER), _("Kwartaal")),
                 (period.as_kind(MONTH), _("Maand")),
