@@ -37,12 +37,14 @@ from huismus.bank.private_accounts import private_ibans
 from huismus.business.models import Settings
 from huismus.documents.models import Document, Payment
 from huismus.expenses.depreciation import Plan
+from huismus.expenses.deduction import Share, Shares, input_vat_cents, year_corrections, year_share
 from huismus.expenses.models import (
     INPUT_VAT_RATES,
     Asset,
     Expense,
     ExpenseCategory,
     ExpensePayment,
+    UsedFor,
     VatRate,
 )
 
@@ -67,6 +69,9 @@ from .accounts import (
 from .vat_boxes import PURCHASE_BOX_BY_RATE, customer_country, sales_box
 
 SALES, BANK_JOURNAL, PURCHASES, GENERAL = "VK", "BNK", "IK", "MEM"
+# The reference of a correction for the year of the VAT on shared costs
+# (#282), followed by the year.
+YEAR_CORRECTION = "correctie-btw-"
 
 
 # The VAT code of input VAT: box 5b of the VAT return.
@@ -142,7 +147,8 @@ def _sale(document) -> Transaction:
     if rows:
         country = customer_country(document)
         for row in rows:
-            code = sales_box(row.rate_bp, row.reverse_charge, country)
+            # Exempt revenue (#282) is in no box of the VAT return.
+            code = None if row.vat_exempt else sales_box(row.rate_bp, row.reverse_charge, country)
             vat = VatInfo(code, _percent(row.rate_bp), -sign * row.tax_cents) if code else None
             transaction.lines.append(
                 Line(REVENUE.get(code, REVENUE_ELSEWHERE), -sign * row.revenue_cents, vat=vat)
@@ -209,12 +215,24 @@ def _input_vat_counts(line, no_vat: bool) -> bool:
     return not no_vat and line.vat_info_cents is not None
 
 
-def line_cost_cents(line, no_vat: bool) -> int:
-    """What _purchase books for an expense line as costs (or, for an
-    investment, as its cost): gross minus the input VAT that is claimed
-    back, else gross (hard rule 7, docs/belastingregels.md section 9)."""
-    if _input_vat_counts(line, no_vat) and line.vat_rate in INPUT_VAT_RATES:
-        return line.amount_cents - line.vat_info_cents
+def line_cost_cents(line, no_vat: bool, share: Share | None = None) -> int:
+    """What an expense line costs (or, for an investment, its cost): gross
+    minus the input VAT that is claimed back (hard rule 7,
+    docs/belastingregels.md section 9). With exempt work next to it only
+    the part that is input VAT (#282, expenses.deduction): for a line for
+    both, `share` is that of its quarter (_purchase) or else of its year.
+    Reverse charged VAT that isn't input VAT is a cost too."""
+    if not _input_vat_counts(line, no_vat):
+        return line.amount_cents
+    if share is None and line.used_for == UsedFor.BOTH:
+        # The year: after the correction of 31 December, the ledger books
+        # every line for both at the share of its year (_year_corrections).
+        share = year_share(line.expense.date.year)
+    deductible = input_vat_cents(line, share)
+    if line.vat_rate in INPUT_VAT_RATES:
+        return line.amount_cents - deductible
+    if line.vat_rate in PURCHASE_BOX_BY_RATE:
+        return line.amount_cents + line.vat_info_cents - deductible
     return line.amount_cents
 
 
@@ -261,7 +279,12 @@ def _last_day(month: date) -> date:
 
 
 def _purchase(
-    expense, cost_account: dict, no_vat: bool, private: set[str], asset_kind: dict[int, str]
+    expense,
+    cost_account: dict,
+    no_vat: bool,
+    private: set[str],
+    asset_kind: dict[int, str],
+    shares: Shares,
 ) -> Transaction:
     transaction = Transaction(
         PURCHASES,
@@ -277,21 +300,29 @@ def _purchase(
             # An investment (#124): its cost is on the asset account and
             # reaches costs month by month (_depreciation).
             account = ASSET_ACCOUNTS[asset_kind[line.asset_id]].cost
-        gross, vat = line.amount_cents, line.vat_info_cents
+        vat = line.vat_info_cents
         counts = _input_vat_counts(line, no_vat)
-        if counts and line.vat_rate in INPUT_VAT_RATES:
-            info = VatInfo(INPUT_VAT_CODE, PERCENT_BY_RATE[line.vat_rate], vat)
-            lines.append(Line(account, gross - vat, line.description, vat=info))
-            lines.append(Line(INPUT_VAT, vat, line.description))
+        # Only the part that is input VAT (#282, expenses.deduction): for
+        # exempt work none, for both the share of the quarter. The rest
+        # stays in the costs (line_cost_cents).
+        share = shares.on(expense.date) if line.used_for == UsedFor.BOTH else None
+        deductible = input_vat_cents(line, share) if counts else 0
+        cost = line_cost_cents(line, no_vat, share)
+        if counts and line.vat_rate in INPUT_VAT_RATES and line.used_for != UsedFor.EXEMPT:
+            info = VatInfo(INPUT_VAT_CODE, PERCENT_BY_RATE[line.vat_rate], deductible)
+            lines.append(Line(account, cost, line.description, vat=info))
+            lines.append(Line(INPUT_VAT, deductible, line.description))
         elif counts and line.vat_rate in PURCHASE_BOX_BY_RATE:
             # Reverse charged: what was paid has no VAT in it. The VAT is
-            # owed and claimed back at once, as the VAT return counts it.
+            # owed and what is input VAT claimed back at once, as the VAT
+            # return counts it; VAT that isn't input VAT is a cost.
             box = PURCHASE_BOX_BY_RATE[line.vat_rate]
-            lines.append(Line(account, gross, line.description))
-            lines.append(Line(INPUT_VAT, vat, line.description))
+            lines.append(Line(account, cost, line.description))
+            if deductible:
+                lines.append(Line(INPUT_VAT, deductible, line.description))
             lines.append(Line(VAT_TO_PAY[box], -vat, line.description))
         else:
-            lines.append(Line(account, gross, line.description))
+            lines.append(Line(account, cost, line.description))
     # The expense's own amount is what left the bank, as the year overview
     # counts it; lines that don't add up to it leave the rest uncategorised.
     rest = expense.amount_cents - sum(line.amount_cents for line in expense_lines)
@@ -302,6 +333,43 @@ def _purchase(
     paid_from = CREDITORS if expense.to_pay else _paid_through(expense, private)
     lines.append(Line(paid_from, -expense.amount_cents))
     return transaction
+
+
+def _year_corrections(
+    first_day: date, last_day: date, cost_account: dict, asset_kind: dict[int, str]
+) -> list[Transaction]:
+    """The correction for the year of the VAT on costs for both kinds of
+    work (#282, expenses.deduction), on 31 December of each year in the
+    range: from or to the costs of each category, or the cost of an
+    investment (so it is what line_cost_cents says), against input VAT."""
+    found = []
+    for year in range(first_day.year, last_day.year + 1):
+        day = date(year, 12, 31)
+        if not first_day <= day <= last_day:
+            continue
+        per_account: dict[str, int] = defaultdict(int)
+        for line, cents in year_corrections(year):
+            if line.asset_id is not None:
+                account = ASSET_ACCOUNTS[asset_kind[line.asset_id]].cost
+            else:
+                account = cost_account.get(line.category_id, NO_CATEGORY)
+            per_account[account] += cents
+        # No VatInfo on these lines: the auditfile asks a percentage, and a
+        # correction has none. The year overview finds them by reference.
+        lines = [Line(account, -cents) for account, cents in sorted(per_account.items()) if cents]
+        if not lines:
+            continue
+        lines.append(Line(INPUT_VAT, sum(per_account.values())))
+        found.append(
+            Transaction(
+                PURCHASES,
+                day,
+                _("Correctie btw op gedeelde kosten %(year)s") % {"year": year},
+                f"{YEAR_CORRECTION}{year}",
+                lines=lines,
+            )
+        )
+    return found
 
 
 def _expense_payment(paid: ExpensePayment, private: set[str]) -> Transaction:
@@ -424,9 +492,13 @@ def journal(first_day: date, last_day: date) -> list[Transaction]:
     private = private_ibans()
     transactions += [_payment(payment, private) for payment in payments]
     asset_kind = dict(Asset.objects.values_list("pk", "kind"))
+    shares = Shares()
     transactions += [
-        _purchase(expense, cost_account, no_vat, private, asset_kind) for expense in expenses
+        _purchase(expense, cost_account, no_vat, private, asset_kind, shares)
+        for expense in expenses
     ]
+    if not no_vat:
+        transactions += _year_corrections(first_day, last_day, cost_account, asset_kind)
     # Only what was in use by the end of the period can have a month in it.
     for asset in Asset.objects.filter(in_use_from__lte=last_day).prefetch_related("lines"):
         transactions += _depreciation(asset, asset_plan(asset, no_vat), first_day, last_day)

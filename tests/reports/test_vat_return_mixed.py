@@ -1,0 +1,201 @@
+# SPDX-FileCopyrightText: 2026 Huismus contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""The VAT return, the ledger and the year overview with exempt work next
+to work with VAT (#282, SPEC.md M52). Exempt revenue is in no box; of the
+VAT on costs only the part for work with VAT is input VAT, and all three
+count the same cents (huismus/expenses/deduction.py)."""
+
+from datetime import date
+
+import pytest
+
+from huismus.business.models import Settings
+from huismus.contacts.models import Contact
+from huismus.documents.issuing import issue
+from huismus.documents.models import Document, DocumentLine
+from huismus.expenses.lines import ExpenseLineInput, create_expense
+from huismus.expenses.models import ExpenseCategory, UsedFor, VatDeductionPercentage, VatRate
+from huismus.ledger.accounts import INPUT_VAT, REVENUE_ELSEWHERE
+from huismus.ledger.journal import UnbalancedBooking, balances, year_journal
+from huismus.reports.periods import Period
+from huismus.reports.vat_return import compute_vat_return
+from huismus.reports.year_overview import compute_year_overview
+
+pytestmark = pytest.mark.django_db
+
+TODAY = date(2027, 2, 1)
+
+
+def _period(text):
+    return Period.parse(text, today=TODAY)
+
+
+@pytest.fixture(autouse=True)
+def mixed():
+    settings = Settings.load()
+    for key, value in {
+        "business_name": "Voorbeeld Praktijk",
+        "address_line1": "Hoofdstraat 1",
+        "postal_code": "1234 AB",
+        "city": "Amsterdam",
+        "kvk_number": "12345678",
+        "iban": "NL91ABNA0417164300",
+        "email": "info@example.invalid",
+        "vat_number": "NL000099998B57",
+        "vat_mixed": True,
+        "exempt_text": "Vrijgesteld van btw (voorbeeldtekst).",
+    }.items():
+        setattr(settings, key, value)
+    settings.save()
+
+
+def _invoice(day, *, with_vat=0, exempt=0):
+    document = Document.objects.create(
+        kind="invoice",
+        status="draft",
+        issue_date=day,
+        contact=Contact.objects.create(company_name="Klant", country="NL"),
+    )
+    for position, (price, rate, vat_exempt) in enumerate(
+        ((with_vat, 2100, False), (exempt, 0, True))
+    ):
+        if price:
+            DocumentLine.objects.create(
+                document=document,
+                position=position,
+                description="Werk",
+                quantity="1",
+                unit_price_cents=price,
+                tax_rate_bp=rate,
+                vat_exempt=vat_exempt,
+            )
+    return issue(document)
+
+
+def _expense(day, vat, used_for, *, rate=VatRate.HIGH, gross=None):
+    category, _new = ExpenseCategory.objects.get_or_create(name="Praktijk")
+    return create_expense(
+        [ExpenseLineInput("Kosten", gross or vat * 6, vat, category, rate, used_for)],
+        date=day,
+        supplier="Leverancier",
+    )
+
+
+def _box(report, code):
+    box = next(box for box in report.boxes if box.code == code)
+    return box.revenue_cents, box.tax_cents
+
+
+def test_exempt_revenue_is_in_no_box_and_named_apart():
+    _invoice(date(2026, 7, 1), with_vat=30000, exempt=10000)
+
+    report = compute_vat_return(_period("2026-Q3"))
+
+    assert _box(report, "1a") == (30000, 6300)
+    assert _box(report, "1e") == (0, 0)
+    assert report.exempt_revenue_cents == 10000
+    assert not report.not_counted
+
+
+def test_input_vat_is_whole_none_or_the_share():
+    _invoice(date(2026, 7, 1), with_vat=30000, exempt=10000)  # 75%
+    _expense(date(2026, 7, 2), 1000, UsedFor.TAXED)
+    _expense(date(2026, 7, 3), 1000, UsedFor.EXEMPT)
+    _expense(date(2026, 7, 4), 1000, UsedFor.BOTH)
+
+    report = compute_vat_return(_period("2026-Q3"))
+
+    assert report.input_vat_cents == 1000 + 0 + 750
+    assert report.share.value == 0.75
+    assert report.shared_vat_cents == 1000
+    assert report.shared_input_vat_cents == 750
+    assert report.not_deductible_cents == 1000 + 250
+    assert report.year_correction_cents == 0
+
+
+def test_reverse_charged_vat_is_owed_whole_and_input_vat_only_for_work_with_vat():
+    _invoice(date(2026, 7, 1), with_vat=10000, exempt=10000)  # 50%
+    _expense(date(2026, 7, 2), 2100, UsedFor.BOTH, rate=VatRate.REVERSE_EU, gross=10000)
+
+    report = compute_vat_return(_period("2026-Q3"))
+
+    assert _box(report, "4b") == (10000, 2100)
+    assert report.input_vat_cents == 1050
+    assert report.reverse_charged_input_vat_cents == 1050
+
+
+def test_the_last_quarter_has_the_correction_in_5b():
+    _invoice(date(2026, 2, 1), with_vat=10000)
+    _invoice(date(2026, 11, 1), exempt=30000)
+    _expense(date(2026, 2, 2), 1000, UsedFor.BOTH)  # Q1: 100%, deducts 1000
+
+    q4 = compute_vat_return(_period("2026-Q4"))
+
+    # The year: 25%, so 250; Q1 deducted 1000.
+    assert q4.year_correction_cents == -750
+    assert q4.input_vat_cents == -750
+
+
+def test_an_own_percentage_is_used_all_year():
+    _invoice(date(2026, 7, 1), with_vat=10000, exempt=10000)
+    VatDeductionPercentage.objects.create(year=2026, percent_bp=9800)
+    _expense(date(2026, 7, 2), 1000, UsedFor.BOTH)
+
+    report = compute_vat_return(_period("2026-Q3"))
+
+    assert report.share.own_percent_bp == 9800
+    assert report.input_vat_cents == 980
+
+
+def test_under_the_kor_nothing_counts_even_with_stored_choices():
+    _expense(date(2026, 7, 2), 1000, UsedFor.BOTH)
+    settings = Settings.load()
+    settings.vat_mixed = False
+    settings.kor_enabled = True
+    settings.kor_text = "KOR."
+    settings.save()
+
+    report = compute_vat_return(_period("2026-Q3"))
+
+    assert report.input_vat_cents == 0
+    assert report.share is None
+
+
+def test_with_plain_vat_stored_choices_still_count():
+    # The data wins (product-owner agent 2026-12-19): back to "Ja", a line
+    # for exempt work stays no input VAT, or earlier returns would change.
+    _expense(date(2026, 7, 2), 1000, UsedFor.EXEMPT)
+    settings = Settings.load()
+    settings.vat_mixed = False
+    settings.save()
+
+    assert compute_vat_return(_period("2026-Q3")).input_vat_cents == 0
+
+
+def test_the_ledger_and_the_year_overview_count_the_same_cents_as_the_returns():
+    _invoice(date(2026, 2, 1), with_vat=10000)
+    _invoice(date(2026, 5, 1), with_vat=10000, exempt=30000)
+    _invoice(date(2026, 11, 1), exempt=10000)
+    _expense(date(2026, 2, 2), 1000, UsedFor.BOTH)
+    _expense(date(2026, 5, 2), 777, UsedFor.BOTH)
+    _expense(date(2026, 8, 2), 500, UsedFor.BOTH)  # Q3: no revenue
+    _expense(date(2026, 11, 2), 1000, UsedFor.EXEMPT)
+    _expense(date(2026, 12, 2), 1210, UsedFor.TAXED)
+
+    returns = sum(compute_vat_return(_period(f"2026-Q{q}")).input_vat_cents for q in range(1, 5))
+    try:
+        transactions = year_journal(2026)
+    except UnbalancedBooking as error:  # pragma: no cover - the failure itself
+        pytest.fail(str(error))
+    totals = balances(transactions)
+    overview = compute_year_overview(2026)
+
+    assert totals[INPUT_VAT] == returns
+    assert overview.input_vat_cents == returns
+    # Costs are what was paid less the input VAT.
+    paid = (1000 + 777 + 500 + 1000 + 1210) * 6
+    assert overview.expenses_cents == paid - returns
+    # Exempt revenue is revenue, in no box.
+    assert totals[REVENUE_ELSEWHERE] == -(30000 + 10000)
+    # Over the year the share is 20000 / 60000, per line half-up.
+    assert returns == 1210 + 333 + 259 + 167
