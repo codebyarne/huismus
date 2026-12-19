@@ -16,12 +16,12 @@ from huismus.core.csv_files import Amount, csv_response
 from huismus.core.query_params import int_param
 from huismus.documents.models import Document
 from huismus.expenses.assets import HOW_MUCH
-from huismus.expenses.models import Asset, Expense
+from huismus.expenses.models import Expense
 from huismus.mileage.listing import year_mileage
 from huismus.mileage.trips import DEDUCTION_SOURCE
 from huismus.overview.profile import profile
 
-from .assets import compute_asset_schedule
+from .assets import candidates, compute_asset_schedule
 from .filing import (
     FilingError,
     changed_filings,
@@ -111,7 +111,6 @@ def year_overview(request):
             "credit_note_count": invoices.filter(kind="credit_note").count(),
             "expense_count": Expense.objects.filter(date__year=year).count(),
             "show_icp": profile().shows_icp,
-            "show_assets": Asset.objects.exists(),
             # Kilometers (#125): the distance, the trips, and what you may
             # deduct as information, never in the profit.
             "mileage": year_mileage(year),
@@ -170,7 +169,6 @@ def profit_and_loss(request):
     context = _profit_and_loss_context(year)
     context["this_year"] = timezone.localdate().year
     context["show_icp"] = profile().shows_icp
-    context["show_assets"] = Asset.objects.exists()
     return render(request, "reports/profit_and_loss.html", context)
 
 
@@ -220,10 +218,10 @@ def assets(request):
         "reports/assets.html",
         {
             "schedule": compute_asset_schedule(year),
+            "candidates": candidates(year),
             "year": year,
             "this_year": timezone.localdate().year,
             "show_icp": profile().shows_icp,
-            "show_assets": True,
             "how_much_url": HOW_MUCH,
         },
     )
@@ -304,7 +302,6 @@ def vat_return(request):
             "kor_note": EXEMPT_NOTE if Settings.load().vat_exempt else KOR_NOTE,
             "titles": NOT_COUNTED_TITLES,
             "show_icp": profile().shows_icp,
-            "show_assets": Asset.objects.exists(),
             "kinds": [
                 (period.as_kind(QUARTER), _("Kwartaal")),
                 (period.as_kind(MONTH), _("Maand")),
@@ -426,7 +423,6 @@ def icp(request):
             "kor_note": EXEMPT_NOTE_ICP if Settings.load().vat_exempt else KOR_NOTE_ICP,
             "belastingdienst_url": ICP_SOURCE,
             "show_icp": profile().shows_icp,
-            "show_assets": Asset.objects.exists(),
             "kinds": [
                 (period.as_kind(QUARTER), _("Kwartaal")),
                 (period.as_kind(MONTH), _("Maand")),

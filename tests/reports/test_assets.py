@@ -52,9 +52,8 @@ def test_written_off_before_the_year_it_is_not_there():
 
 def test_the_page_the_tab_and_the_csv(admin_client):
     _set_no_vat(False)
-    assert (
-        "Investeringen" not in admin_client.get(reverse("reports:year_overview")).content.decode()
-    )
+    # The tab is always there (owner 2026-12-19): where you start.
+    assert "Investeringen" in admin_client.get(reverse("reports:year_overview")).content.decode()
     _laptop()
     page = admin_client.get(reverse("reports:assets"), {"jaar": "2026"}).content.decode()
     assert "Laptop met scherm" in page and "246,67" in page
@@ -67,3 +66,26 @@ def test_the_page_the_tab_and_the_csv(admin_client):
         "Laptop met scherm;Inventaris;2026-03-04;5;1480,00;;1480,00;246,67;1233,33"
         in csv.content.decode()
     )
+
+
+def test_expenses_from_450_without_an_investment_are_offered(admin_client):
+    from huismus.expenses.lines import ExpenseLineInput, create_expense
+    from huismus.expenses.models import VatRate
+    from huismus.reports.assets import candidates
+
+    _set_no_vat(False)
+    _laptop()  # an investment already: not offered
+    big = create_expense(
+        [ExpenseLineInput("Bureau", 60_500, 10_500, None, VatRate.HIGH)], date=date(2026, 5, 1)
+    )
+    # € 544,50 with VAT is € 450 without: offered; less is not.
+    edge = create_expense(
+        [ExpenseLineInput("Stoel", 54_450, 9_450, None, VatRate.HIGH)], date=date(2026, 5, 2)
+    )
+    create_expense(
+        [ExpenseLineInput("Lamp", 54_329, 9_429, None, VatRate.HIGH)], date=date(2026, 5, 3)
+    )
+    assert [c.expense for c in candidates(2026)] == [big, edge]
+    page = admin_client.get(reverse("reports:assets"), {"jaar": "2026"}).content.decode()
+    assert "Mogelijke investeringen" in page
+    assert reverse("expenses:asset", args=[big.pk, big.lines.get().pk]) in page

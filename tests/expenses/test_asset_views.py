@@ -231,3 +231,17 @@ def test_the_ai_connection_cannot_delete_an_expense_with_an_investment(admin_cli
     with pytest.raises(ToolError, match="Geen investering meer"):
         delete_expense_tool({"id": expense.pk})
     assert expense.__class__.objects.filter(pk=expense.pk).exists()
+
+
+def test_the_link_at_a_line_only_from_450(admin_client, expense):
+    small = create_expense(
+        [ExpenseLineInput("Muis", 2_420, 420, None, VatRate.HIGH)], date=date(2026, 3, 4)
+    )
+    assert (
+        "Maak er een investering van"
+        in admin_client.get(reverse("expenses:edit", args=[expense.pk])).content.decode()
+    )
+    assert (
+        "Maak er een investering van"
+        not in admin_client.get(reverse("expenses:edit", args=[small.pk])).content.decode()
+    )

@@ -901,6 +901,14 @@ def _expenses(rng: random.Random, first_year: int, last_day: date) -> None:
         due_date=date(last_day.year, 1, 19),
         paid_on=date(last_day.year, 1, 12),
     )
+    # A desk and its chair, from € 450: under Mogelijke investeringen (#124).
+    add(
+        date(last_day.year, 2, 10),
+        "Kantoorplein",
+        "Bureau en bureaustoel",
+        _line(69900, VatRate.HIGH, office, "Bureau"),
+        _line(34900, VatRate.HIGH, office, "Bureaustoel"),
+    )
     create_expenses(expenses)
     _investments(first_year)
     # Paid in parts (#398, part 2): the printer a part by hand and a part
