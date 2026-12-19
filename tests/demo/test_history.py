@@ -153,6 +153,15 @@ def test_history_shows_every_kind_of_thing_huismus_keeps():
     from huismus.expenses.models import Expense
 
     assert Expense.objects.filter(paid_privately=True).count() == 1
+    # Still to pay (#398): open, late, without a due date, paid by hand,
+    # and paid in the year after its date.
+    from huismus.expenses import payment
+
+    to_pay = Expense.objects.filter(to_pay=True)
+    assert to_pay.count() == 5
+    assert payment.open_expenses().count() == 3
+    assert to_pay.filter(due_date__isnull=True, paid_on__isnull=True).count() == 1
+    assert any(e.paid_on and e.paid_on.year > e.date.year for e in to_pay)
     assert Payment.objects.filter(received_privately=True).count() == 1
 
     # A private account (#160, part 3).
