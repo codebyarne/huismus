@@ -148,3 +148,31 @@ def test_the_answer_goes_with_no_other_and_is_its_own_profile():
     settings.kor_text = "KOR."
     with pytest.raises(ValidationError):
         settings.clean()
+
+
+def test_the_editor_reads_and_saves_an_exempt_line():
+    # A reopened or credited document with an exempt line: the editor
+    # offers "vrijgesteld" and saving keeps the flag (no int("vrijgesteld")).
+    from huismus.documents.forms import DocumentLineForm
+
+    settings = _settings()
+    line = _draft().lines.get(position=1)
+    choices = line_choices(line.document, settings)
+    form = DocumentLineForm(
+        {
+            "description": "Therapie",
+            "quantity": "1",
+            "unit": "",
+            "unit_price_cents": "80,00",
+            "tax_rate_bp": EXEMPT,
+        },
+        instance=line,
+        choices=choices,
+        default_rate=2100,
+    )
+
+    assert form.initial["tax_rate_bp"] == EXEMPT
+    assert "vrijgesteld" in dict(form.fields["tax_rate_bp"].choices).values()
+    assert form.is_valid(), form.errors
+    saved = form.save()
+    assert (saved.tax_rate_bp, saved.vat_exempt, saved.reverse_charge) == (0, True, False)

@@ -19,7 +19,7 @@ from .models import (
     RecurringInvoice,
 )
 from .quantities import plain_quantity
-from .vat import REVERSE_CHARGE, default_rate, editor_value, line_choices, rate_label
+from .vat import EXEMPT, REVERSE_CHARGE, default_rate, editor_value, line_choices, rate_label
 
 
 def default_attention(contact) -> str:
@@ -166,8 +166,10 @@ class DocumentLineForm(forms.ModelForm):
         cleaned = super().clean()
         choice = cleaned.get("tax_rate_bp")
         if choice is not None:
+            # "verlegd" and "vrijgesteld" are 0% with a flag (documents.vat).
             cleaned["reverse_charge"] = choice == REVERSE_CHARGE
-            cleaned["tax_rate_bp"] = 0 if choice == REVERSE_CHARGE else int(choice)
+            cleaned["vat_exempt"] = choice == EXEMPT
+            cleaned["tax_rate_bp"] = 0 if choice in (REVERSE_CHARGE, EXEMPT) else int(choice)
         return cleaned
 
     def _post_clean(self):
@@ -176,8 +178,9 @@ class DocumentLineForm(forms.ModelForm):
         # field keeps its name so the editor, the AI connection and every
         # posted form stay the same.
         super()._post_clean()
-        # Not a field of the form: it comes with the choice (clean above).
+        # Not fields of the form: they come with the choice (clean above).
         self.instance.reverse_charge = self.cleaned_data.get("reverse_charge", False)
+        self.instance.vat_exempt = self.cleaned_data.get("vat_exempt", False)
 
     def has_changed(self):
         # Django skips an extra (new) form that is unchanged from its
@@ -195,6 +198,8 @@ class DocumentLineForm(forms.ModelForm):
 def _choice_label(choice: str) -> str:
     if choice == REVERSE_CHARGE:
         return str(_("verlegd"))
+    if choice == EXEMPT:
+        return str(_("vrijgesteld"))
     return rate_label(int(choice))
 
 
