@@ -777,7 +777,7 @@ def main(name: str, out: Path, music: Path | None) -> None:
     scene, prepare, height = (None, prepare_receipts, 1240) if capture else FILMS[name]
     with tempfile.TemporaryDirectory() as work, sync_playwright() as playwright:
         work = Path(work)
-        administration, empty, releases = _prepare(work)
+        administration, _with_vat, empty, releases = _prepare(work)
         env = _env(administration, releases)
         # The site's KOR line says "(voorbeeldtekst)"; in a promo it should read as real.
         _manage(
