@@ -188,7 +188,8 @@ def to_do(today: date) -> ToPaySummary | None:
     due = open_expenses().filter(
         Q(due_date__isnull=True) | Q(due_date__lte=today + timedelta(days=SOON_DAYS))
     )
-    rows = list(due.values_list("due_date", "open_cents"))
+    # `open_cents` is an annotation of with_open_cents(), unknown to the stubs.
+    rows = list(due.values_list("due_date", "open_cents"))  # type: ignore[misc]
     if not rows:
         return None
     late = sum(1 for due_date, _ in rows if due_date is not None and due_date < today)

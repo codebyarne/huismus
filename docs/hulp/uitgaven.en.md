@@ -41,6 +41,11 @@ Paid it? If Huismus reads your bank statement, it finds the payment itself.
 Otherwise click **Mark as paid** on the expense and fill in the date. Paid with
 your own money? Tick **Paid privately**. Got it wrong? **Undo** opens it again.
 
+Paying in parts? Under **Mark as paid**, fill in the **Amount** you pay now. The
+rest stays open, and the expense shows **Partly paid**. Each payment is on the
+expense, with **Undo**. A bank payment lower than what's still to pay is booked
+as a part payment too.
+
 The costs count on the date of the expense, even if you pay later. Until you
 pay, your books show the amount under creditors: what you still owe.
 
