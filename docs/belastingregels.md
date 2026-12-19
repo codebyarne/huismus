@@ -3,12 +3,12 @@
 Naslag voor de `product-owner`-agent (`.claude/agents/product-owner.md`,
 "Boekhouden in Nederland") en voor wie aan bedragen, btw of uitgaven in deze
 codebase werkt. Hier staat wat de Belastingdienst over de btw publiceert, en sinds
-sectie 7 over de winst voor de inkomstenbelasting, met de bronpagina erbij. **Dit is geen boekhoudkundig of fiscaal advies.** Regels
+sectie 7 over de winst voor de inkomstenbelasting (en sectie 9 over afschrijving), met de bronpagina erbij. **Dit is geen boekhoudkundig of fiscaal advies.** Regels
 kunnen wijzigen na het nakijken. Controleer bij twijfel de bronpagina's zelf
 of vraag een boekhouder.
 
 Nagekeken op 6 november 2026; sectie 6 op 22 november 2026; sectie 7 op 23
-november 2026; sectie 8 op 28 november 2026. Op 22 november
+november 2026; sectie 8 op 28 november 2026; sectie 9 op 19 december 2026. Op 22 november
 2026 ook opnieuw nagekeken, voor de pagina's van Uitleg op de site
 (`docs/uitleg/`, issue #308): de bronpagina's van sectie 1 (voorwaarden,
 meedoen, aanmelden, afmelden), sectie 4 (de eerste twee bronpagina's) en
@@ -872,3 +872,95 @@ Bron: [Hoelang moet u gegevens bewaren?](https://www.belastingdienst.nl/wps/wcm/
 (Belastingdienst), [Hoe bewaart u uw administratie?](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/administratie_bijhouden/administratie_bewaren/hoe_bewaart_u_uw_administratie)
 (Belastingdienst), [Uw geautomatiseerde administratie en de fiscale bewaarplicht](https://download.belastingdienst.nl/belastingdienst/docs/geautomatiseerde_administratie_en_fiscale_bewaarplicht_al0401z14fd.pdf)
 (Belastingdienst, pdf, juli 2026)
+
+## 9. Investeringen en afschrijving
+
+Voor issue #124. Nagekeken op 19 december 2026. Wat hieronder tussen
+aanhalingstekens staat, is letterlijk; de rest is in eigen woorden
+samengevat van dezelfde pagina's.
+
+### Wat een bedrijfsmiddel is
+
+- "Bedrijfsmiddelen zijn zaken die u gebruikt in uw onderneming en die u
+  niet wilt verkopen." Voorbeelden op de pagina: machines, transportmiddelen,
+  gereedschappen, inventaris. "Maar ook goodwill of vergunningen kunt u
+  beschouwen als bedrijfsmiddelen."
+- Wat bij elkaar hoort, telt samen: computer € 350, beeldscherm € 150, muis
+  € 15 en toetsenbord € 25 "vormt dit samen 1 bedrijfsmiddel van € 540."
+- Huismus beslist niet wat een investering is: de gebruiker markeert het zelf.
+
+### De grens van € 450
+
+- "Koopt u een bedrijfsmiddel voor minder dan € 450? Dan mag u het bedrag in
+  1 keer aftrekken als kosten." Met en zonder recht op btw-aftrek: sectie 7,
+  "Kleine kosten en bedragen".
+- "Omdat bedrijfsmiddelen een aantal jaren meegaan, mag u niet alle kosten
+  aftrekken in het jaar van aanschaf." Je verdeelt de kosten over de jaren
+  dat je het gebruikt.
+
+### Aanschafkosten en btw
+
+- Aanschafkosten zijn de aanschafprijs plus aankoop-, installatiekosten en
+  de kosten van het bedrijfsklaar maken. "Ontvangen kortingen en subsidies
+  verminderen de aanschafprijs, ook als u de korting of subsidie achteraf
+  krijgt."
+- "Hebt u recht op aftrek van btw bij de aanschaf van het bedrijfsmiddel? Dan
+  schrijft u voor uw winstberekening af over de aanschafkosten exclusief
+  btw." "Hebt u geen recht op btw-aftrek? Dan schrijft u af over de
+  aanschafkosten inclusief btw."
+- "Als u de btw niet kunt verrekenen, moet u de investering nemen inclusief
+  btw." Met de KOR kun je geen btw terugvragen "over uw kosten en
+  investeringen" (sectie 7). Zo telt Huismus het al (harde regel 7).
+
+### Het bedrag per jaar
+
+- "afschrijving per jaar = (aanschafkosten - restwaarde) : vermoedelijke
+  gebruiksduur." Voorbeeld op de pagina: "(€ 30.000 - € 5.000) : 10 =
+  € 2.500 per jaar."
+- Restwaarde: "Dat is de waarde die het bedrijfsmiddel vermoedelijk nog zal
+  hebben" aan het eind van de gebruiksduur. Een standaard restwaarde:
+  **Bron ontbreekt**.
+- Gebruiksduur: "In principe is dat de technische levensduur van het
+  bedrijfsmiddel"; een kortere economische levensduur mag. De gebruiksduur
+  is in hele jaren. Een standaard gebruiksduur per soort (zoals 5 jaar):
+  **Bron ontbreekt**.
+- "De afschrijving is per jaar maximaal 20% van de aanschafkosten van het
+  bedrijfsmiddel." "Voor goodwill geldt een percentage van maximaal 10%."
+- Deel van het jaar: "Als u een bedrijfsmiddel maar een deel van het jaar
+  hebt gebruikt, dan mag u alleen over dat deel afschrijven." Voorbeeld op
+  de pagina: "3/12 x € 2.500 = € 625." De pagina rekent in maanden; rekenen
+  in dagen: **Bron ontbreekt**.
+- "De afschrijving op bedrijfspanden wijkt af van de afschrijving op andere
+  bedrijfsmiddelen." Hoe: niet nagekeken, **Bron ontbreekt**. Grond: **Bron
+  ontbreekt**.
+- Degressief of willekeurig afschrijven: **Bron ontbreekt**.
+
+### Verkopen
+
+- Verkoop je een bedrijfsmiddel voor een ander bedrag dan de boekwaarde,
+  dan "geeft u het verschil tussen de verkoopprijs en de boekwaarde op als
+  winst of verlies."
+- Buiten gebruik (kapot, gestolen) zonder verkoop: **Bron ontbreekt**.
+
+### Kleinschaligheidsinvesteringsaftrek (KIA) 2026
+
+Alleen ter naslag; Huismus rekent de KIA niet uit (issue #124, "Later").
+
+- Je komt ervoor in aanmerking als je "een bedrag tussen € 2.901 en
+  € 398.236 investeren in bedrijfsmiddelen voor uw onderneming."
+- Tabel 2026: tot en met € 2.900: 0%; € 2.901 t/m € 71.683: 28% van het
+  investeringsbedrag; € 71.684 t/m € 132.746: € 20.072; € 132.747 t/m
+  € 398.236: € 20.072 verminderd met 7,56% van het deel boven € 132.746;
+  meer dan € 398.236: 0%.
+- Bedrijfsmiddelen onder € 450 tellen niet mee voor de KIA (pagina
+  "Investeren in bedrijfsmiddelen").
+- "Soms moet u investeringsaftrek terugbetalen, via de
+  desinvesteringsbijtelling." De berekening: **Bron ontbreekt** (niet
+  nagekeken).
+
+Bron: [Hoe berekent u het bedrag van de afschrijving?](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/inkomstenbelasting_voor_ondernemers/afschrijving/hoe_berekent_u_het_bedrag_van_de_afschrijving)
+(Belastingdienst), [Wat is afschrijven?](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/inkomstenbelasting_voor_ondernemers/afschrijving/wat_is_afschrijven)
+(Belastingdienst), [Investeren in bedrijfsmiddelen](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/inkomstenbelasting_voor_ondernemers/investeren_in_bedrijfsmiddelen)
+(Belastingdienst), [Kleinschaligheidsinvesteringsaftrek 2026](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/veranderingen-inkomstenbelasting-2026/investeringsaftrek-2026/kleinschaligheidsinvesteringsaftrek-2026)
+(Belastingdienst), [Investeringsaftrek en desinvesteringsbijtelling](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/inkomstenbelasting_voor_ondernemers/investeringsaftrek_en_desinvesteringsbijtelling/investeringsaftrek_en_desinvesteringsbijtelling)
+(Belastingdienst)
