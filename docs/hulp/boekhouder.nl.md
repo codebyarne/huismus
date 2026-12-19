@@ -17,9 +17,10 @@ jij downloadt.
 - **De winst-en-verliesrekening**: je omzet, je bedrijfskosten per categorie
   en je winst, zoals een boekhouder hem kent. Open **Rapporten → Winst en
   verlies**, kies het jaar en klik op **Pdf downloaden** of **CSV
-  downloaden**. Inkoop van voorraad, afschrijvingen en rente staan er niet
-  apart in: alle uitgaven staan onder bedrijfskosten, in je eigen
-  categorieën.
+  downloaden**. Heb je een [investering](uitgaven.nl.md#investeringen), dan
+  staat wat in dat jaar valt onder **Afschrijvingen**. Inkoop van voorraad en
+  rente staan er niet apart in: de andere uitgaven staan onder
+  bedrijfskosten, in je eigen categorieën.
 - **De btw-aangifte**, als je btw rekent: de bedragen per rubriek. Open
   **Rapporten → Btw-aangifte**, kies de periode en klik op **CSV downloaden**.
   Zie [Kleineondernemersregeling (KOR) en btw](kor-en-btw.nl.md#btw-aangifte).

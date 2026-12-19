@@ -9617,15 +9617,6 @@ msgid ""
 "vraagt ook geen btw terug: kosten zijn wat je betaald hebt, met btw."
 msgstr ""
 
-msgid ""
-"Alle uitgaven staan onder bedrijfskosten, ingedeeld in je eigen categorieën. "
-"Kocht je grondstoffen of voorraad in, of betaalde je rente op een lening? "
-"Dan hoort dat in je aangifte bij een andere rubriek."
-msgstr ""
-
-msgid "Afschrijvingen houdt Huismus nog niet bij."
-msgstr ""
-
 msgid "zonder btw"
 msgstr ""
 
@@ -12037,4 +12028,243 @@ msgid "er staan betalingen bij, maar hij is niet nog te betalen."
 msgstr ""
 
 msgid "een betaling is nul of heeft het andere teken dan het bedrag."
+msgstr ""
+
+msgid "Investering bewaard."
+msgstr ""
+
+msgid "Geen investering meer. De regels tellen weer als kosten."
+msgstr ""
+
+msgid "Restwaarde"
+msgstr ""
+
+msgid "Hoort erbij"
+msgstr ""
+
+msgid ""
+"Regels die samen één ding zijn, zoals een computer en zijn beeldscherm."
+msgstr ""
+
+msgid "In gebruik vanaf"
+msgstr ""
+
+msgid "Gebruiksduur in jaren"
+msgstr ""
+
+msgid "Huismus rekent per maand, vanaf deze maand."
+msgstr ""
+
+msgid ""
+"Hoe lang je het denkt te gebruiken, in hele jaren. Zonder restwaarde "
+"minstens 5 jaar, goodwill minstens 10."
+msgstr ""
+
+msgid "Wat het aan het eind nog waard is."
+msgstr ""
+
+msgid "De restwaarde moet lager zijn dan de aanschafwaarde."
+msgstr ""
+
+#, python-format
+msgid ""
+"Per jaar mag het hoogstens %(percent)s%% van de aanschafwaarde zijn. Kies "
+"meer jaren of een hogere restwaarde."
+msgstr ""
+
+msgid "Hier hoort een investering bij. Klik eerst op Geen investering meer."
+msgstr ""
+
+msgid "investering"
+msgstr ""
+
+msgid "Inventaris"
+msgstr ""
+
+msgid "Machines en installaties"
+msgstr ""
+
+msgid "Auto's en andere vervoermiddelen"
+msgstr ""
+
+msgid "Goodwill"
+msgstr ""
+
+msgid "in gebruik vanaf"
+msgstr ""
+
+msgid "gebruiksduur in jaren"
+msgstr ""
+
+msgid "restwaarde (cent)"
+msgstr ""
+
+msgid "investeringen"
+msgstr ""
+
+msgctxt "export file"
+msgid "investeringen"
+msgstr ""
+
+msgid "regels"
+msgstr ""
+
+msgid "aanschafwaarde"
+msgstr ""
+
+msgid "restwaarde"
+msgstr ""
+
+msgid "Memoriaal"
+msgstr ""
+
+msgid "Goodwill, afgeschreven"
+msgstr ""
+
+msgid "Machines en installaties, afgeschreven"
+msgstr ""
+
+msgid "Auto's en andere vervoermiddelen, afgeschreven"
+msgstr ""
+
+msgid "Inventaris, afgeschreven"
+msgstr ""
+
+msgid "Afschrijving goodwill"
+msgstr ""
+
+msgid "Afschrijving machines en installaties"
+msgstr ""
+
+msgid "Afschrijving auto's en andere vervoermiddelen"
+msgstr ""
+
+msgid "Afschrijving inventaris"
+msgstr ""
+
+#, python-format
+msgid "Afschrijving %(name)s"
+msgstr ""
+
+msgid "Afschrijvingen"
+msgstr ""
+
+msgid "boekwaarde 1 januari"
+msgstr ""
+
+msgid "gekocht"
+msgstr ""
+
+msgid "afschrijving"
+msgstr ""
+
+msgid "boekwaarde 31 december"
+msgstr ""
+
+#, python-format
+msgid "Investering: %(name)s, %(years)s jaar"
+msgid_plural "Investering: %(name)s, %(years)s jaar"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "samen met “%(name)s”"
+msgstr ""
+
+msgid "Geen investering meer"
+msgstr ""
+
+#, python-format
+msgid "Hoort bij de investering “%(name)s”."
+msgstr ""
+
+msgid "Als investering"
+msgstr ""
+
+msgid "Investering"
+msgstr ""
+
+msgid ""
+"Iets wat je een paar jaar gebruikt, zoals een laptop, trek je niet in één "
+"keer af. Je verdeelt de kosten over de jaren."
+msgstr ""
+
+msgid "Wat is afschrijven?"
+msgstr ""
+
+msgid "Aanschafwaarde"
+msgstr ""
+
+msgid "met btw, want je trekt geen btw af."
+msgstr ""
+
+msgid "zonder btw, want je trekt de btw af."
+msgstr ""
+
+msgid "Bron"
+msgstr ""
+
+msgid "Onder € 450 mag je het bedrag in 1 keer als kosten nemen."
+msgstr ""
+
+msgid "Geen investering meer?"
+msgstr ""
+
+msgid "De regels tellen weer als kosten."
+msgstr ""
+
+msgid ""
+"Uitgaven die geen investering zijn, staan onder bedrijfskosten, ingedeeld in"
+" je eigen categorieën."
+msgstr ""
+
+msgid ""
+"Alle uitgaven staan onder bedrijfskosten, ingedeeld in je eigen categorieën."
+msgstr ""
+
+msgid ""
+"Kocht je grondstoffen of voorraad in, of betaalde je rente op een lening? "
+"Dan hoort dat in je aangifte bij een andere rubriek."
+msgstr ""
+
+msgid ""
+"Een investering verdeel je over de jaren dat je hem gebruikt. Wat in dit "
+"jaar valt, staat onder Afschrijvingen."
+msgstr ""
+
+msgid "Investeringen"
+msgstr ""
+
+#, python-format
+msgid "Investeringen %(year)s"
+msgstr ""
+
+msgid "Boekwaarde 1 januari"
+msgstr ""
+
+msgid "Gekocht"
+msgstr ""
+
+msgid "Afschrijving"
+msgstr ""
+
+msgid "Boekwaarde 31 december"
+msgstr ""
+
+#, python-format
+msgid "%(years)s jaar"
+msgid_plural "%(years)s jaar"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "In %(year)s had je geen investeringen."
+msgstr ""
+
+msgid ""
+"Huismus verdeelt het bedrag gelijk over de maanden, vanaf de maand dat je "
+"het in gebruik nam."
+msgstr ""
+
+msgid "Afschrijving berekenen"
 msgstr ""

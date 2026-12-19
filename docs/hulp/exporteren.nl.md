@@ -70,10 +70,11 @@ aan het btw-aangifterapport. Elke uitgavencategorie krijgt een eigen
 rekening met de naam van de categorie, een vast nummer en de soort kosten die
 je bij de categorie koos (zie [Categorieën](uitgaven.nl.md#categorieen)).
 
-Wat er niet in staat, omdat Huismus het niet bijhoudt:
+Een [investering](uitgaven.nl.md#investeringen) staat erin met de
+afschrijving per maand, en in de beginbalans van het jaar erna. In de export
+staat ook `investeringen.csv`.
 
-- je eigen vermogen;
-- investeringen en afschrijving.
+Wat er niet in staat, omdat Huismus het niet bijhoudt: je eigen vermogen.
 
 Las je bankafschriften in, dan staat elke rekening er met zijn saldo in, zoals
 op het afschrift. Een bankregel die je oversloeg of die Huismus niet herkende,

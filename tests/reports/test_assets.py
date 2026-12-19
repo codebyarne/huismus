@@ -23,7 +23,10 @@ def test_the_year_it_was_bought_and_the_year_after():
     first, second = compute_asset_schedule(2026), compute_asset_schedule(2027)
     row = first.rows[0]
     assert (row.opening_cents, row.bought_cents, row.depreciation_cents, row.closing_cents) == (
-        None, 148_000, 24_667, 123_333,
+        None,
+        148_000,
+        24_667,
+        123_333,
     )
     row = second.rows[0]
     assert (row.opening_cents, row.bought_cents, row.depreciation_cents) == (123_333, None, 29_600)
@@ -49,7 +52,9 @@ def test_written_off_before_the_year_it_is_not_there():
 
 def test_the_page_the_tab_and_the_csv(admin_client):
     _set_no_vat(False)
-    assert "Investeringen" not in admin_client.get(reverse("reports:year_overview")).content.decode()
+    assert (
+        "Investeringen" not in admin_client.get(reverse("reports:year_overview")).content.decode()
+    )
     _laptop()
     page = admin_client.get(reverse("reports:assets"), {"jaar": "2026"}).content.decode()
     assert "Laptop met scherm" in page and "246,67" in page
@@ -58,4 +63,7 @@ def test_the_page_the_tab_and_the_csv(admin_client):
     assert "In 2024 had je geen investeringen." in empty
     csv = admin_client.get(reverse("reports:assets_csv"), {"jaar": "2026"})
     assert "investeringen-2026.csv" in csv["Content-Disposition"]
-    assert "Laptop met scherm;Inventaris;2026-03-04;5;1480,00;;1480,00;246,67;1233,33" in csv.content.decode()
+    assert (
+        "Laptop met scherm;Inventaris;2026-03-04;5;1480,00;;1480,00;246,67;1233,33"
+        in csv.content.decode()
+    )

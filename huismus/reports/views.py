@@ -15,11 +15,13 @@ from huismus.business.models import Settings
 from huismus.core.csv_files import Amount, csv_response
 from huismus.core.query_params import int_param
 from huismus.documents.models import Document
-from huismus.expenses.models import Expense
+from huismus.expenses.assets import HOW_MUCH
+from huismus.expenses.models import Asset, Expense
 from huismus.mileage.listing import year_mileage
 from huismus.mileage.trips import DEDUCTION_SOURCE
 from huismus.overview.profile import profile
 
+from .assets import compute_asset_schedule
 from .filing import (
     FilingError,
     changed_filings,
@@ -34,10 +36,6 @@ from .icp import compute_icp
 from .icp_csv import header as icp_header
 from .icp_csv import rows as icp_rows
 from .periods import MONTH, QUARTER, YEAR, Period, period_name
-from huismus.expenses.assets import HOW_MUCH
-from huismus.expenses.models import Asset
-
-from .assets import compute_asset_schedule
 from .profit_and_loss import compute_profit_and_loss
 from .vat_return import EXEMPT_NOTE, KOR_NOTE, NOT_COUNTED_TITLES, compute_vat_return
 from .vat_return_csv import header as vat_return_header

@@ -205,3 +205,23 @@ maken niet uit. Niets gevonden: Algemene kosten (WBedAlkOal).
 | kantoor office | WBedKanKan |
 | uitbesteed onderaannemer subcontract | WKprKuw |
 | inkoop materiaal materials purchase | WKprInh |
+
+## 7. Investeringen (#124)
+
+Elke soort investering heeft drie rekeningen: wat hij kostte, wat er al op is
+afgeschreven, en de afschrijving als kosten. De codes komen uit het blad
+`MKB-RGS3.8-def` van RGS 3.8 (sectie 1), selectie EZ/VOF, nagekeken op
+19 december 2026.
+
+| Soort | Aanschafwaarde | Afgeschreven | Afschrijving |
+|---|---|---|---|
+| Goodwill | 0100 BIvaGooVvp | 0109 BIvaGooCae | 4910 WAfsAivGoo |
+| Machines en installaties | 0200 BMvaMeiVvp | 0209 BMvaMeiCae | 4920 WAfsAmvMei |
+| Auto's en andere vervoermiddelen | 0300 BMvaTevVvp | 0309 BMvaTevCae | 4930 WAfsAmvTev |
+| Inventaris | 0400 BMvaBeiVvp | 0409 BMvaBeiCae | 4940 WAfsAmvBei |
+
+Omschrijvingen in RGS: "Verkrijgings- of vervaardigingsprijs", "Cumulatieve
+afschrijvingen en waardeverminderingen", en "Afschrijvingen goodwill - fiscaal
+aftrekbaar", "Afschrijvingen Machines en installaties", "Afschrijvingen
+Automobielen en overige transportmiddelen", "Afschrijvingen Inventaris". De
+maandelijkse afschrijving staat in het memoriaal (MEM).

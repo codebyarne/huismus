@@ -231,9 +231,9 @@ het eindsaldo van Debiteuren in de auditfile van het jaar ervoor.
 
 ## 5. Wat er niet in staat
 
-Eigen vermogen, privé-opnames en -stortingen, investeringen en afschrijving:
-Huismus kent ze nog niet (`huismus-intern/besluiten.md`, 2026-11-13). Het
+Eigen vermogen en privé-opnames en -stortingen: Huismus kent ze nog niet (`huismus-intern/besluiten.md`, 2026-11-13). Het
 banksaldo staat er wel in voor elke rekening waarvan je afschriften inlas (#397);
 zonder afschriften niet. Huismus weet ook niet of je een uitgave privé betaalde;
-een uitgave zonder bankregel staat tegenover Bank. Een echte beginstand komt met #126, investeringen
-met #124.
+een uitgave zonder bankregel staat tegenover Bank. Een echte beginstand komt met #126. Investeringen (#124) staan erin: de
+aanschaf op de rekening van de soort, de afschrijving per maand in het memoriaal
+(MEM), en beide in de beginbalans (`docs/rgs.md`, sectie 7).

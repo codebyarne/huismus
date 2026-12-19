@@ -69,10 +69,11 @@ same as on the VAT return report. Each expense category gets an account of
 its own, with the category's name, a fixed number and the type of cost you
 chose for it (see [Categories](uitgaven.en.md#categories)).
 
-What isn't in it, because Huismus doesn't keep track of it:
+An [investment](uitgaven.en.md#investments) is in it with its depreciation
+per month, and in the opening balance of the next year. The export also has
+`investeringen.csv`.
 
-- your equity;
-- investments and depreciation.
+What isn't in it, because Huismus doesn't keep track of it: your equity.
 
 Did you import bank statements? Then each account is in it with its balance,
 as on the statement. A bank line you skipped or Huismus didn't recognise is on

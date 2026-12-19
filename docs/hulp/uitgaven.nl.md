@@ -120,6 +120,33 @@ de naam, zoals Telefoonkosten bij "Telefoon". Je boekhouder ziet die code (uit
 het Referentie Grootboekschema, RGS) in de [auditfile](exporteren.nl.md#de-auditfile).
 Kies je niets, dan verandert het voorstel mee als je de naam verandert.
 
+## Investeringen
+
+Iets wat je een paar jaar gebruikt, zoals een laptop, trek je niet in één
+keer af. Je verdeelt de kosten over de jaren
+([Wat is afschrijven?](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/inkomstenbelasting_voor_ondernemers/afschrijving/wat_is_afschrijven)).
+
+1. Open de uitgave en klik bij de regel op **Als investering**. Huismus
+   bewaart eerst wat je veranderde.
+2. Horen andere regels van de uitgave erbij, zoals een computer en zijn
+   beeldscherm? Vink ze aan bij **Hoort erbij**.
+3. Kies de soort, de maand dat je het in gebruik nam, hoeveel jaar je het
+   denkt te gebruiken en wat het aan het eind nog waard is.
+
+De aanschafwaarde komt van de regels: zonder btw als je de btw aftrekt, met
+btw als je dat niet doet, zoals met de KOR
+([Afschrijving berekenen](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/inkomstenbelasting_voor_ondernemers/afschrijving/hoe_berekent_u_het_bedrag_van_de_afschrijving)).
+Per jaar mag je hoogstens 20% van de aanschafwaarde afschrijven, bij goodwill
+10%. Onder € 450 mag je het bedrag in 1 keer als kosten nemen
+([Investeren in bedrijfsmiddelen](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/inkomstenbelasting_voor_ondernemers/investeren_in_bedrijfsmiddelen)).
+
+Huismus verdeelt het bedrag gelijk over de maanden, vanaf de maand dat je het
+in gebruik nam. Wat in een jaar valt, staat in de
+**Winst-en-verliesrekening** onder **Afschrijvingen**. Per investering zie je
+het onder **Rapporten → Investeringen**, met de boekwaarde aan het begin en
+eind van het jaar. Een uitgave of regel met een investering verwijder je pas
+na **Geen investering meer**.
+
 ## Zoeken en het jaaroverzicht
 
 Bovenaan de lijst zoek je op leverancier of omschrijving, en filter je op

@@ -10428,18 +10428,6 @@ msgstr ""
 "You charge no VAT, so revenue is your total revenue, on the invoice date. "
 "You don't reclaim VAT either: costs are what you paid, VAT included."
 
-msgid ""
-"Alle uitgaven staan onder bedrijfskosten, ingedeeld in je eigen categorieën."
-" Kocht je grondstoffen of voorraad in, of betaalde je rente op een lening? "
-"Dan hoort dat in je aangifte bij een andere rubriek."
-msgstr ""
-"All expenses are under business costs, sorted into your own categories. Did "
-"you buy raw materials or stock, or pay interest on a loan? Then that goes "
-"under another heading in your tax return."
-
-msgid "Afschrijvingen houdt Huismus nog niet bij."
-msgstr "Huismus doesn't keep track of depreciation yet."
-
 msgid "zonder btw"
 msgstr "without VAT"
 
@@ -14499,3 +14487,256 @@ msgstr "it has payments, but it isn't still to pay."
 
 msgid "een betaling is nul of heeft het andere teken dan het bedrag."
 msgstr "a payment is zero or has the other sign than the amount."
+
+msgid "Investering bewaard."
+msgstr "Investment saved."
+
+msgid "Geen investering meer. De regels tellen weer als kosten."
+msgstr "No longer an investment. The lines count as costs again."
+
+msgid "Restwaarde"
+msgstr "Residual value"
+
+msgid "Hoort erbij"
+msgstr "Belongs with it"
+
+msgid ""
+"Regels die samen één ding zijn, zoals een computer en zijn beeldscherm."
+msgstr "Lines that together are one thing, like a computer and its screen."
+
+msgid "In gebruik vanaf"
+msgstr "In use from"
+
+msgid "Gebruiksduur in jaren"
+msgstr "Useful life in years"
+
+msgid "Huismus rekent per maand, vanaf deze maand."
+msgstr "Huismus counts per month, starting this month."
+
+msgid ""
+"Hoe lang je het denkt te gebruiken, in hele jaren. Zonder restwaarde "
+"minstens 5 jaar, goodwill minstens 10."
+msgstr ""
+"How long you think you'll use it, in whole years. Without residual value at "
+"least 5 years, goodwill at least 10."
+
+msgid "Wat het aan het eind nog waard is."
+msgstr "What it's still worth at the end."
+
+msgid "De restwaarde moet lager zijn dan de aanschafwaarde."
+msgstr "The residual value must be lower than the purchase cost."
+
+#, python-format
+msgid ""
+"Per jaar mag het hoogstens %(percent)s%% van de aanschafwaarde zijn. Kies "
+"meer jaren of een hogere restwaarde."
+msgstr ""
+"Per year it can be at most %(percent)s%% of the purchase cost. Choose more "
+"years or a higher residual value."
+
+msgid "Hier hoort een investering bij. Klik eerst op Geen investering meer."
+msgstr "This has an investment. Click Not an investment first."
+
+msgid "investering"
+msgstr "investment"
+
+msgid "Inventaris"
+msgstr "Furniture and equipment"
+
+msgid "Machines en installaties"
+msgstr "Machinery and installations"
+
+msgid "Auto's en andere vervoermiddelen"
+msgstr "Cars and other vehicles"
+
+msgid "Goodwill"
+msgstr "Goodwill"
+
+msgid "in gebruik vanaf"
+msgstr "in use from"
+
+msgid "gebruiksduur in jaren"
+msgstr "useful life in years"
+
+msgid "restwaarde (cent)"
+msgstr "residual value (cents)"
+
+msgid "investeringen"
+msgstr "investments"
+
+msgctxt "export file"
+msgid "investeringen"
+msgstr "investments"
+
+msgid "regels"
+msgstr "lines"
+
+msgid "aanschafwaarde"
+msgstr "purchase cost"
+
+msgid "restwaarde"
+msgstr "residual value"
+
+msgid "Memoriaal"
+msgstr "General journal"
+
+msgid "Goodwill, afgeschreven"
+msgstr "Goodwill, written off"
+
+msgid "Machines en installaties, afgeschreven"
+msgstr "Machinery and installations, written off"
+
+msgid "Auto's en andere vervoermiddelen, afgeschreven"
+msgstr "Cars and other vehicles, written off"
+
+msgid "Inventaris, afgeschreven"
+msgstr "Furniture and equipment, written off"
+
+msgid "Afschrijving goodwill"
+msgstr "Depreciation goodwill"
+
+msgid "Afschrijving machines en installaties"
+msgstr "Depreciation machinery and installations"
+
+msgid "Afschrijving auto's en andere vervoermiddelen"
+msgstr "Depreciation cars and other vehicles"
+
+msgid "Afschrijving inventaris"
+msgstr "Depreciation furniture and equipment"
+
+#, python-format
+msgid "Afschrijving %(name)s"
+msgstr "Depreciation %(name)s"
+
+msgid "Afschrijvingen"
+msgstr "Depreciation"
+
+msgid "boekwaarde 1 januari"
+msgstr "book value 1 January"
+
+msgid "gekocht"
+msgstr "bought"
+
+msgid "afschrijving"
+msgstr "depreciation"
+
+msgid "boekwaarde 31 december"
+msgstr "book value 31 December"
+
+#, python-format
+msgid "Investering: %(name)s, %(years)s jaar"
+msgid_plural "Investering: %(name)s, %(years)s jaar"
+msgstr[0] "Investment: %(name)s, %(years)s year"
+msgstr[1] "Investment: %(name)s, %(years)s years"
+
+#, python-format
+msgid "samen met “%(name)s”"
+msgstr "together with “%(name)s”"
+
+msgid "Geen investering meer"
+msgstr "Not an investment"
+
+#, python-format
+msgid "Hoort bij de investering “%(name)s”."
+msgstr "Part of the investment “%(name)s”."
+
+msgid "Als investering"
+msgstr "As an investment"
+
+msgid "Investering"
+msgstr "Investment"
+
+msgid ""
+"Iets wat je een paar jaar gebruikt, zoals een laptop, trek je niet in één "
+"keer af. Je verdeelt de kosten over de jaren."
+msgstr ""
+"Something you use for a few years, like a laptop, isn't deducted all at "
+"once. You spread the cost over the years."
+
+msgid "Wat is afschrijven?"
+msgstr "What is depreciation?"
+
+msgid "Aanschafwaarde"
+msgstr "Purchase cost"
+
+msgid "met btw, want je trekt geen btw af."
+msgstr "including VAT, because you don't deduct VAT."
+
+msgid "zonder btw, want je trekt de btw af."
+msgstr "without VAT, because you deduct the VAT."
+
+msgid "Bron"
+msgstr "Source"
+
+msgid "Onder € 450 mag je het bedrag in 1 keer als kosten nemen."
+msgstr "Under € 450 you can deduct the amount all at once."
+
+msgid "Geen investering meer?"
+msgstr "Not an investment any more?"
+
+msgid "De regels tellen weer als kosten."
+msgstr "The lines count as costs again."
+
+msgid ""
+"Uitgaven die geen investering zijn, staan onder bedrijfskosten, ingedeeld in"
+" je eigen categorieën."
+msgstr ""
+"Expenses that aren't investments are under business costs, in your own "
+"categories."
+
+msgid ""
+"Alle uitgaven staan onder bedrijfskosten, ingedeeld in je eigen categorieën."
+msgstr "All expenses are under business costs, in your own categories."
+
+msgid ""
+"Kocht je grondstoffen of voorraad in, of betaalde je rente op een lening? "
+"Dan hoort dat in je aangifte bij een andere rubriek."
+msgstr ""
+"Did you buy raw materials or stock, or pay interest on a loan? Then that "
+"belongs under another heading in your tax return."
+
+msgid ""
+"Een investering verdeel je over de jaren dat je hem gebruikt. Wat in dit "
+"jaar valt, staat onder Afschrijvingen."
+msgstr ""
+"You spread an investment over the years you use it. The part for this year "
+"is under Depreciation."
+
+msgid "Investeringen"
+msgstr "Investments"
+
+#, python-format
+msgid "Investeringen %(year)s"
+msgstr "Investments %(year)s"
+
+msgid "Boekwaarde 1 januari"
+msgstr "Book value 1 January"
+
+msgid "Gekocht"
+msgstr "Bought"
+
+msgid "Afschrijving"
+msgstr "Depreciation"
+
+msgid "Boekwaarde 31 december"
+msgstr "Book value 31 December"
+
+#, python-format
+msgid "%(years)s jaar"
+msgid_plural "%(years)s jaar"
+msgstr[0] "%(years)s year"
+msgstr[1] "%(years)s years"
+
+#, python-format
+msgid "In %(year)s had je geen investeringen."
+msgstr "You had no investments in %(year)s."
+
+msgid ""
+"Huismus verdeelt het bedrag gelijk over de maanden, vanaf de maand dat je "
+"het in gebruik nam."
+msgstr ""
+"Huismus spreads the amount evenly over the months, starting the month you "
+"put it into use."
+
+msgid "Afschrijving berekenen"
+msgstr "Calculating depreciation"
