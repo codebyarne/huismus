@@ -21,13 +21,16 @@ the document has one (issue #113).
 
 from dataclasses import dataclass, field
 from datetime import date
+from fractions import Fraction
 
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
 from huismus.business.models import Settings
 from huismus.documents.models import Document
-from huismus.expenses.models import INPUT_VAT_RATES, ExpenseLine
+from huismus.expenses.deduction import Share, has_vat, input_vat_cents, share_of
+from huismus.expenses.deduction import year_correction_cents as year_correction
+from huismus.expenses.models import INPUT_VAT_RATES, ExpenseLine, UsedFor
 from huismus.ledger.vat_boxes import (
     BOX_LABELS,
     BOX_ORDER,
@@ -116,6 +119,18 @@ class VatReturn:
     kor_documents: list[DocumentAmount] = field(default_factory=list)
     back_in_draft: list[Document] = field(default_factory=list)
     lines_missing: list[ExpenseLine] = field(default_factory=list)
+    # Exempt work (#282, huismus/expenses/deduction.py). Exempt revenue is
+    # in no box; it is only named.
+    exempt_revenue_cents: int = 0
+    # The share for lines for both kinds of work, when the period has one.
+    share: Share | None = None
+    shared_vat_cents: int = 0
+    shared_input_vat_cents: int = 0
+    # VAT on expense lines that is no input VAT: for exempt work, and the
+    # rest of the lines for both. It stays in the costs.
+    not_deductible_cents: int = 0
+    # In the last quarter or month of the year; in input_vat_cents too.
+    year_correction_cents: int = 0
 
     @property
     def owed_cents(self) -> int:
@@ -191,6 +206,8 @@ def rows_in_3b(period: Period, issued=None) -> list[Row3b]:
         sign = -1 if document.kind == "credit_note" else 1
         country = customer_country(document)
         for row in document.vat_rows.all():
+            if row.vat_exempt:
+                continue
             if sales_box(row.rate_bp, row.reverse_charge, country) == "3b":
                 found.append(Row3b(document, sign * row.revenue_cents, sign * row.tax_cents))
     return found
@@ -210,6 +227,7 @@ def compute_vat_return(period: Period) -> VatReturn:
     # or a document invoiced in it.
     found_any = bool(rows_3b)
     without_rows, other_rates, elsewhere, kor_documents = [], [], [], []
+    exempt_revenue = 0
     for document in issued:
         sign = -1 if document.kind == "credit_note" else 1
         invoiced_here = _in(period, document.issue_date)
@@ -234,6 +252,13 @@ def compute_vat_return(period: Period) -> VatReturn:
         country = customer_country(document)
         for row in rows:
             revenue, tax = sign * row.revenue_cents, sign * row.tax_cents
+            if row.vat_exempt:
+                # Exempt revenue goes in no box ("Over vrijgestelde omzet
+                # hoeft u geen btw-aangifte te doen", docs/belastingregels.md
+                # section 6); it counts on the invoice date.
+                if invoiced_here:
+                    exempt_revenue += revenue
+                continue
             code = sales_box(row.rate_bp, row.reverse_charge, country)
             if code == "3b":
                 # Added up by rows_in_3b() above, on its own date.
@@ -265,24 +290,41 @@ def compute_vat_return(period: Period) -> VatReturn:
         .select_related("expense")
         .order_by("expense__date", "expense_id", "position")
     )
+    # Lines for exempt work, or for both (#282), are only partly input VAT
+    # (huismus/expenses/deduction.py); a line for work with VAT is whole.
+    share = (
+        share_of(period)
+        if any(line.used_for == UsedFor.BOTH and has_vat(line) for line in lines)
+        else None
+    )
+    shared_vat = shared_input_vat = not_deductible = 0
     for line in lines:
         if not line.vat_rate or line.vat_info_cents is None:
             lines_missing.append(line)
-        elif line.vat_rate in PURCHASE_BOX_BY_RATE:
+            continue
+        deductible = input_vat_cents(line, share or Share(Fraction(0)))
+        if has_vat(line):
+            not_deductible += line.vat_info_cents - deductible
+            if line.used_for == UsedFor.BOTH:
+                shared_vat += line.vat_info_cents
+                shared_input_vat += deductible
+        if line.vat_rate in PURCHASE_BOX_BY_RATE:
             box = boxes[PURCHASE_BOX_BY_RATE[line.vat_rate]]
             # Reverse charged: the supplier charged no VAT, so what was
-            # paid is the value without VAT.
+            # paid is the value without VAT. It is owed whole; only what is
+            # input VAT comes back in 5b.
             box.revenue_cents += line.amount_cents
             box.tax_cents += line.vat_info_cents
-            reverse_charged += line.vat_info_cents
+            reverse_charged += deductible
         elif line.vat_rate in INPUT_VAT_RATES:
-            input_vat += line.vat_info_cents
+            input_vat += deductible
+    correction = 0 if kor_on else year_correction(period)
 
     return VatReturn(
         period=period,
         kor_on=kor_on,
         boxes=[boxes[code] for code in BOX_ORDER],
-        input_vat_cents=input_vat + reverse_charged,
+        input_vat_cents=input_vat + reverse_charged + correction,
         reverse_charged_input_vat_cents=reverse_charged,
         is_empty=not found_any and not lines,
         without_rows=without_rows,
@@ -295,4 +337,10 @@ def compute_vat_return(period: Period) -> VatReturn:
             .order_by("issue_date", "number")
         ),
         lines_missing=lines_missing,
+        exempt_revenue_cents=exempt_revenue,
+        share=share,
+        shared_vat_cents=shared_vat,
+        shared_input_vat_cents=shared_input_vat,
+        not_deductible_cents=not_deductible,
+        year_correction_cents=correction,
     )
