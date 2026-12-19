@@ -113,3 +113,74 @@ def test_both_pages_in_both_languages_and_three_widths(with_link, width):
             for problem in _problems_on(page, path, language, check, data):
                 found.append(f"{language} {path} @ {width}px — {problem}")
     assert not found, "\n".join(found)
+
+
+# The notice on the overview (B01 to B06, product-owner agent 2026-12-19).
+NOTICE = "Huismus is er ook voor iPhone en iPad."
+
+
+@pytest.fixture
+def overview(with_link, contact):
+    # A customer: the overview, not the welcome of a new administration.
+    return with_link
+
+
+def test_the_notice_goes_to_apparaten_and_closes_for_good(overview):
+    page = overview
+    page.goto(page.base + "/")
+    notice = page.locator("#app-store-melding")
+    expect(notice).to_contain_text(NOTICE)
+
+    notice.get_by_role("link", name="Bekijken →").click()
+    expect(page.get_by_role("heading", name="Apparaten", exact=True)).to_be_visible()
+    # Opening Apparaten doesn't close it: only the button and linking do.
+    page.goto(page.base + "/")
+    expect(page.locator("#app-store-melding")).to_be_visible()
+
+    page.locator("#app-store-melding").get_by_role("button", name="Sluiten").click()
+    expect(page.locator("#app-store-melding")).to_have_count(0)
+    page.reload()
+    expect(page.get_by_text(NOTICE)).to_have_count(0)
+
+
+def test_the_notice_closes_without_javascript(browser, overview):
+    context = browser.new_context(
+        java_script_enabled=False, storage_state=overview.context.storage_state()
+    )
+    page = context.new_page()
+    page.goto(overview.base + "/")
+    page.locator("#app-store-melding").get_by_role("button", name="Sluiten").click()
+    page.wait_for_url(overview.base + "/")
+    expect(page.get_by_text(NOTICE)).to_have_count(0)
+    context.close()
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_the_notice_on_a_phone_and_its_focus(overview, scheme):
+    page = overview
+    page.emulate_media(color_scheme=scheme)
+    page.set_viewport_size({"width": 360, "height": 800})
+    page.goto(page.base + "/")
+
+    notice = page.locator("#app-store-melding")
+    expect(notice).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    button = notice.get_by_role("button", name="Sluiten")
+    box = button.bounding_box()
+    assert box["width"] >= 44 and box["height"] >= 44
+    assert _focus_ring(page, notice.get_by_role("link", name="Bekijken →")) != "none"
+    page.keyboard.press("Tab")
+    assert button.evaluate("element => element === document.activeElement")
+    assert button.evaluate("element => getComputedStyle(element).boxShadow") != "none" or (
+        button.evaluate("element => getComputedStyle(element).outlineStyle") != "none"
+    )
+
+
+def test_the_notice_in_english(overview):
+    page = overview
+    page.context.add_cookies([{"name": "django_language", "value": "en", "url": page.base}])
+    page.goto(page.base + "/")
+    notice = page.locator("#app-store-melding")
+    expect(notice).to_contain_text("Huismus is also on iPhone and iPad.")
+    expect(notice.get_by_role("link", name="Take a look →")).to_be_visible()
+    expect(notice.get_by_role("button", name="Close")).to_be_visible()

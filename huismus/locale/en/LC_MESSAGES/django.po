@@ -14303,3 +14303,13 @@ msgstr "Scan with the camera on your iPhone or iPad."
 
 msgid "Nog geen app op je iPhone of iPad?"
 msgstr "No app on your iPhone or iPad yet?"
+
+msgid "Huismus is er ook voor iPhone en iPad."
+msgstr "Huismus is also on iPhone and iPad."
+
+msgctxt "de app voor iPhone en iPad"
+msgid "Bekijken"
+msgstr "Take a look"
+
+msgid "melding over de app gesloten"
+msgstr "app notice closed"

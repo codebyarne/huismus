@@ -107,6 +107,19 @@
     </form>
 </div>
 {% endif %}
+{% if app_store_notice %}
+{% comment %}Once Apple approved the app, on a main device with nothing linked, until closed (overview.views._app_store_notice; issue #539, design docs/design/ronde-539-app-store/ B01 to B06). Bekijken goes to Apparaten, where the badge and the QR code are. Without JS the button posts and comes back here.{% endcomment %}
+<div class="hint-banner is-info" id="app-store-melding" style="margin-bottom:var(--s-4)">
+    <svg class="i" aria-hidden="true"><use href="#devices"></use></svg>
+    <span>{% translate "Huismus is er ook voor iPhone en iPad." %}</span>
+    <span class="spacer"></span>
+    <a href="{% url 'devices:index' %}">{% translate "Bekijken" context "de app voor iPhone en iPad" %} →</a>
+    <form method="post" action="{% url 'app_store_notice_closed' %}" hx-post="{% url 'app_store_notice_closed' %}" hx-target="#app-store-melding" hx-swap="outerHTML">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-ghost btn-sm btn-icon" aria-label="{% translate 'Sluiten' %}"><svg class="i i-sm" aria-hidden="true"><use href="#x"></use></svg></button>
+    </form>
+</div>
+{% endif %}
 {% if not viewer %}{% include "expenses/_new_receipts.html" %}{% endif %}
 {% if new_release %}
 {% comment %}The desktop app only (SPEC.md M11): below red and amber, not dismissable.{% endcomment %}

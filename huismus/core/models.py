@@ -166,6 +166,11 @@ class UserPreferences(TimestampedModel):
     language = models.CharField(
         _("taal"), max_length=5, choices=settings.LANGUAGES, blank=True, default=""
     )
+    # The notice on the overview "Huismus is er ook voor iPhone en iPad" was
+    # closed: never again (issue #539, product-owner agent 2026-12-19).
+    app_store_notice_closed = models.BooleanField(
+        _("melding over de app gesloten"), default=False
+    )
 
     class Meta:
         verbose_name = _("voorkeuren")

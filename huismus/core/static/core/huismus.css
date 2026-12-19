@@ -1474,6 +1474,8 @@ form > div > .settings-section .card-head { border-bottom: 0; padding-bottom: 0;
   .hint-banner .spacer { display: none; }
   .hint-banner > form, div.hint-banner > form { position: absolute; top: 2px; right: 2px; margin: 0; }
   .hint-banner:has(> form) { padding-right: 44px; }
+  /* Het kruisje: een vlak van 44 px voor een duim (#539). */
+  .hint-banner > form .btn-icon { width: 44px; height: 44px; }
   a.hint-banner:hover, div.hint-banner:has(> a):hover { background: var(--surface); }
 }
 }
