@@ -22,7 +22,7 @@ from huismus.business.models import Settings
 from huismus.contacts.models import Contact, ContactPerson
 from huismus.core.models import Attachment
 from huismus.core.templatetags.money import euros
-from huismus.documents.issuing import no_vat_text_for, reverse_charge_text_for
+from huismus.documents.issuing import exempt_text_for, no_vat_text_for, reverse_charge_text_for
 from huismus.documents.models import Document, Payment
 from huismus.documents.snapshots import imported_business_snapshot
 from huismus.documents.totals import compute_totals, vat_rows
@@ -203,7 +203,10 @@ def _split_mismatches(parsed: CsvDocument, totals) -> list[str]:
     )
     computed: dict = {}
     for row in rows or []:
-        if row.reverse_charge:
+        if row.vat_exempt:
+            key = (None, "exempt_revenue")
+            computed[key] = computed.get(key, 0) + row.revenue_cents
+        elif row.reverse_charge:
             computed[(None, "revenue")] = computed.get((None, "revenue"), 0) + row.revenue_cents
         else:
             computed[(row.rate_bp, "revenue")] = row.revenue_cents
@@ -215,7 +218,9 @@ def _split_mismatches(parsed: CsvDocument, totals) -> list[str]:
         expected = computed.get((rate_bp, part), 0)
         if stated == expected:
             continue
-        if rate_bp is None:
+        if part == "exempt_revenue":
+            column = _("omzet vrijgesteld")
+        elif rate_bp is None:
             column = _("omzet btw verlegd")
         else:
             template = _("omzet %(rate)s%%") if part == "revenue" else _("btw %(rate)s%%")
@@ -357,11 +362,14 @@ def _create(parsed: CsvDocument, contact, settings, related) -> Document:
     document.declined_on = parsed.declined_on
     document.business_snapshot = imported_business_snapshot(settings)
     document.contact_snapshot = snapshot_as_stated(contact, parsed.customer)
-    # No KOR text beside VAT or a "verlegd" line: that document was not
-    # made under the KOR, whatever the settings say now.
-    under_kor = parsed.stated_tax_cents == 0 and not any(line.reverse_charge for line in lines)
+    # No KOR text beside VAT or a "verlegd" or "vrijgesteld" line: that
+    # document was not made under the KOR, whatever the settings say now.
+    under_kor = parsed.stated_tax_cents == 0 and not any(
+        line.reverse_charge or line.vat_exempt for line in lines
+    )
     document.kor_text_snapshot = no_vat_text_for(document, settings) if under_kor else ""
     document.reverse_charge_text_snapshot = reverse_charge_text_for(document, lines, settings)
+    document.exempt_text_snapshot = exempt_text_for(document, lines, settings)
     document.subtotal_cents = parsed.stated_subtotal_cents
     document.tax_cents = parsed.stated_tax_cents
     document.total_cents = parsed.stated_total_cents

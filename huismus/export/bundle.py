@@ -115,13 +115,13 @@ def _invoices(year):
     revenue_of = {document.pk: revenue_by_rate(document, document.lines.all()) for document in rows}
     # Every rate on a line in the export, also of a document whose split
     # stays empty (revenue_by_rate() is None); reverse charge has a column
-    # of its own.
+    # of its own, and so does exempt work (#282).
     rates = sorted(
         {
             line.tax_rate_bp
             for document in rows
             for line in document.lines.all()
-            if not line.reverse_charge
+            if not line.reverse_charge and not line.vat_exempt
         }
     )
 
@@ -171,6 +171,9 @@ def _invoices(year):
                 Amount(sign * revenue.reverse_charge_cents)
                 if revenue and revenue.reverse_charge_cents
                 else None
+            )
+            row.append(
+                Amount(sign * revenue.exempt_cents) if revenue and revenue.exempt_cents else None
             )
             if document.kind == "invoice":
                 paid_on = [payment.paid_on for payment in document.payments.all()]
@@ -243,6 +246,7 @@ def _lines(documents):
                     Amount(sign * line.unit_price_cents),
                     percent(line.tax_rate_bp),
                     _yes_no(line.reverse_charge),
+                    _yes_no(line.vat_exempt),
                     Amount(sign * cents),
                 ]
 
