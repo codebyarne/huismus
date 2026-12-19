@@ -111,7 +111,7 @@ def expense_list(request):
     rows = list(rows)
     for row in rows:
         # Open or Te laat on the row (#398); paid shows nothing, as before.
-        row.payment_state = payment.status(row, today)
+        row.payment_label = payment.status(row, today)
     params = {
         "q": query,
         "jaar": year or "alle",
@@ -350,10 +350,16 @@ def _expense_form(request, expense):
             and request.FILES.get("receipt-file")
         ),
     }
-    if expense and expense.to_pay and context["paid_with"] is None:
-        # Nog te betalen (#398): the card at the top, with Betaald.
-        context["payment_state"] = payment.status(expense, timezone.localdate())
+    # Nog te betalen (#398): the card at the top, with Betaald. From the
+    # expense as stored: after a form error `expense` holds what was posted.
+    bill = Expense.objects.get(pk=expense.pk) if expense else None
+    if bill and bill.to_pay and context["paid_with"] is None:
+        context["bill"] = bill
+        context["payment_state"] = payment.status(bill, timezone.localdate())
         context["paid_form"] = PaidForm(initial={"paid_on": timezone.localdate()})
+        # Betaald and Terugdraaien are for the main device only
+        # (viewer_routes.MAIN_ONLY), also on a phone that began on its own.
+        context["can_pay"] = not device_identity.is_viewer()
     if expense:
         context["receipt_form"] = ReceiptUploadForm()
         # "Huismus las dit bonnetje met Mistral." (SPEC.md M20, part 3): the

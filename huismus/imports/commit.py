@@ -644,7 +644,7 @@ def import_expenses(
                 )
                 if given and not line.vat_rate:
                     report.unknown_vat_rates.append(f"{label}: {given}")
-            payment = expense_payment(parsed)
+            payment = payment_fields_from_import(parsed)
             if payment["to_pay"] and payment["paid_on"] is None:
                 report.still_to_pay.append(label)
             expense = create_expense(
@@ -676,17 +676,24 @@ def import_expenses(
     return report
 
 
-def expense_payment(parsed) -> dict:
+# Moneybird's statuses of a document not paid yet (product-owner agent
+# 2026-12-18, point 1).
+UNPAID_STATUSES = {"new", "open", "late", "pending_payment"}
+
+
+def payment_fields_from_import(parsed) -> dict:
     """Whether Moneybird's document is still to pay (#398; product-owner
     agent 2026-12-18, point 1): paid after its date ("betaald op") is
     still to pay, paid on that day, so the balance sheet sees what was
     owed in between; paid on or before its date is paid at once. Without
-    "betaald op", Moneybird's "paid" is paid at once and any other status
-    (new, open, late, pending_payment) still to pay, with its due date."""
+    "betaald op", a status of UNPAID_STATUSES is still to pay, with its
+    due date; "paid", or a status Huismus doesn't know, is paid at once,
+    as every imported expense was before #398 (no guessing, CLAUDE.md
+    rule 6)."""
     if parsed.paid_on is not None:
         if parsed.paid_on > parsed.date:
             return {"to_pay": True, "due_date": parsed.due_date, "paid_on": parsed.paid_on}
-    elif parsed.status != "paid":
+    elif parsed.status in UNPAID_STATUSES:
         return {"to_pay": True, "due_date": parsed.due_date, "paid_on": None}
     return {"to_pay": False, "due_date": None, "paid_on": None}
 

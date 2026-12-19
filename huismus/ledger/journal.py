@@ -29,15 +29,15 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import date
 
-from django.db.models import Q
+from django.db.models.functions import Coalesce
 from django.utils.translation import gettext as _
 
 from huismus.bank.models import BankBalance, BankTransaction
 from huismus.bank.private_accounts import private_ibans
 from huismus.business.models import Settings
 from huismus.documents.models import Document, Payment
-from huismus.expenses import payment as expense_payment
 from huismus.expenses.models import INPUT_VAT_RATES, Expense, ExpenseCategory, VatRate
+from huismus.expenses.payment import paid_on as expense_paid_on
 
 from .accounts import (
     BANK,
@@ -238,10 +238,13 @@ def _purchase(expense, cost_account: dict, no_vat: bool, private: set[str]) -> T
 def _expense_payment(expense, private: set[str]) -> Transaction:
     """The payment of an expense still to pay (#398): Crediteuren against
     the bank, the bank line's suspense account or the private account, on
-    the day it was paid."""
+    the day it was paid. Only for one that is paid (build's query)."""
+    paid_on = expense_paid_on(expense)
+    if paid_on is None:
+        raise ValueError(f"expense {expense.pk} is not paid")
     return Transaction(
         BANK_JOURNAL,
-        expense_payment.paid_on(expense) or expense.date,
+        paid_on,
         _("Betaling %(name)s") % {"name": expense.supplier or _("uitgave")},
         f"uitgave-{expense.pk}",
         lines=[
@@ -334,15 +337,14 @@ def journal(first_day: date, last_day: date) -> list[Transaction]:
         .prefetch_related("lines")
         .order_by("date", "pk")
     )
-    # Paid in the period: by hand, or by a bank line (which wins, as in
-    # expenses.payment.paid_on).
-    paid_by_bank = Q(bank_transaction__booked_on__range=(first_day, last_day))
-    paid_by_hand = Q(bank_transaction__isnull=True, paid_on__range=(first_day, last_day))
+    # Paid in the period, on the day expenses.payment.paid_on gives: the
+    # bank line's, which wins, or else paid_on.
     expense_payments = (
         Expense.objects.filter(to_pay=True)
-        .filter(paid_by_bank | paid_by_hand)
+        .annotate(paid_day=Coalesce("bank_transaction__booked_on", "paid_on"))
+        .filter(paid_day__range=(first_day, last_day))
         .select_related("bank_transaction")
-        .order_by("pk")
+        .order_by("paid_day", "pk")
     )
     cost_account = {c.pk: category_account(c) for c in ExpenseCategory.objects.all()}
     no_vat = Settings.load().no_vat
@@ -351,10 +353,7 @@ def journal(first_day: date, last_day: date) -> list[Transaction]:
     private = private_ibans()
     transactions += [_payment(payment, private) for payment in payments]
     transactions += [_purchase(expense, cost_account, no_vat, private) for expense in expenses]
-    transactions += sorted(
-        (_expense_payment(expense, private) for expense in expense_payments),
-        key=lambda t: t.day,
-    )
+    transactions += [_expense_payment(expense, private) for expense in expense_payments]
     bank_account = {iban: account.number for iban, account in bank_accounts().items()}
     transactions += [
         _opening_balance(balance, bank_account[balance.account_iban])

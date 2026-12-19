@@ -38,8 +38,8 @@ from huismus.documents.models import Document
 from huismus.documents.payment_link import payment_link_for
 from huismus.documents.pdf import render_pdf
 from huismus.documents.totals import compute_totals, revenue_by_rate
-from huismus.expenses import payment as expense_payment
 from huismus.expenses.models import Expense
+from huismus.expenses.payment import paid_on as expense_paid_on
 from huismus.hours.models import TimeEntry
 from huismus.ledger.vat_boxes import BOX_LABELS, BOX_ORDER
 from huismus.mileage.models import Trip
@@ -328,7 +328,7 @@ def _expenses(year):
             ),
             _yes_no(expense.to_pay),
             expense.due_date,
-            expense_payment.paid_on(expense) if expense.to_pay else None,
+            expense_paid_on(expense) if expense.to_pay else None,
         ]
         for expense in expenses
     )

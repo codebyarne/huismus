@@ -59,7 +59,7 @@ def save_lines(expense, lines: list[ExpenseLineInput]) -> None:
 
 def create_expense(lines: list[ExpenseLineInput], **fields):
     """A new expense with these lines; `fields`: date, supplier, description,
-    source, external_id."""
+    source, external_id, and to_pay, due_date and paid_on (#398)."""
     with transaction.atomic():
         expense = Expense.objects.create(amount_cents=0, **fields)
         save_lines(expense, lines)

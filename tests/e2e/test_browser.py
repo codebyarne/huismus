@@ -1807,7 +1807,7 @@ def test_an_expense_gets_a_second_line_in_another_category(app):
     ExpenseCategory.objects.create(name="Software", sort_order=0)
     ExpenseCategory.objects.create(name="Reiskosten", sort_order=1)
     app.goto(app.base + "/uitgaven/nieuw/")
-    app.get_by_label("Datum").fill("2026-03-01")
+    app.get_by_label("Datum", exact=True).fill("2026-03-01")
     app.get_by_label("Leverancier").fill("Hosting BV")
     app.locator("[name=lines-0-amount_cents]").fill("12,10")
     app.locator("[name=lines-0-vat_info_cents]").fill("2,10")
@@ -1848,7 +1848,7 @@ def test_a_new_expense_gets_its_receipt_in_one_go(app, tmp_path):
     receipt.write_bytes(buffer.getvalue())
 
     app.goto(app.base + "/uitgaven/nieuw/")
-    app.get_by_label("Datum").fill("2026-03-01")
+    app.get_by_label("Datum", exact=True).fill("2026-03-01")
     app.get_by_label("Leverancier").fill("Hosting BV")
     app.locator("[name=lines-0-amount_cents]").fill("12,10")
     app.locator("[name=lines-0-vat_info_cents]").fill("2,10")

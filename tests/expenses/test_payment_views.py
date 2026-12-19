@@ -223,3 +223,29 @@ def test_te_doen_is_quiet_when_nothing_is_late():
     (item,) = current_todo(TODAY, {"overdue": []}).items
 
     assert (item.title, item.detail, item.is_late) == ("1 uitgave betalen", "€\xa020,00", False)
+
+
+def test_after_a_form_error_the_card_shows_the_expense_as_stored(client):
+    _login(client)
+    expense = _expense()
+    data = {"date": "", "supplier": expense.supplier, "description": ""}
+    line = expense.lines.get()
+    data |= _lines(("Flyers", "412,50", "0,00", ""), ids=(line.pk,))
+    data |= {"lines-0-vat_rate": "0", "lines-0-id": str(line.pk), "payment": "te_betalen"}
+
+    page = client.post(reverse("expenses:edit", args=[expense.pk]), data).content.decode()
+
+    # The date is missing, so nothing was saved: no card for a choice not kept.
+    assert 'id="nog-te-betalen"' not in page
+    expense.refresh_from_db()
+    assert not expense.to_pay
+
+
+def test_verwerken_has_the_block(client):
+    _login(client)
+    expense = _expense(needs_review=True)
+
+    url = reverse("expenses:process_item", args=["uitgave", expense.pk])
+    page = client.get(url).content.decode()
+
+    assert "<h2>Betaling</h2>" in page and 'value="te_betalen"' in page

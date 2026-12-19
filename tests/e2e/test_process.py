@@ -80,7 +80,7 @@ def test_process_a_stack_on_a_wide_screen(app):
 
     expect(count).to_have_text("3 van 3")
     expect(app.get_by_role("img", name="Bonnetje IMG_2050.jpg")).to_be_visible()
-    app.get_by_label("Datum").fill("2026-11-05")
+    app.get_by_label("Datum", exact=True).fill("2026-11-05")
     app.get_by_label("Leverancier").fill("Kantoorwinkel")
     # "Regel toevoegen" adds a line on the spot, nothing sent.
     app.get_by_role("button", name="Regel toevoegen").click()

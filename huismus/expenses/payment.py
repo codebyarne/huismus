@@ -17,7 +17,6 @@ change for it (CLAUDE.md rule 7).
 from dataclasses import dataclass
 from datetime import date, timedelta
 
-from django.db import transaction
 from django.db.models import Q, QuerySet, Sum
 
 from .models import Expense
@@ -30,6 +29,8 @@ SOON_DAYS = 7
 
 
 def _bank_line(expense: Expense):
+    # Without a line Django raises RelatedObjectDoesNotExist, an
+    # AttributeError. A list selects it (select_related) to ask per row.
     return getattr(expense, "bank_transaction", None)
 
 
@@ -51,22 +52,28 @@ def status(expense: Expense, today: date) -> str:
     return OPEN
 
 
+def unpaid(day: date | None = None) -> Q:
+    """paid_on() as a query: still to pay, with no bank line and no
+    paid_on (by the end of `day`, when given). The one place outside
+    paid_on() that says what paid is; the ledger asks it too."""
+    if day is None:
+        return Q(to_pay=True, paid_on__isnull=True, bank_transaction__isnull=True)
+    not_by_hand = Q(paid_on__isnull=True) | Q(paid_on__gt=day)
+    not_by_bank = Q(bank_transaction__isnull=True) | Q(bank_transaction__booked_on__gt=day)
+    return Q(to_pay=True) & not_by_hand & not_by_bank
+
+
 def open_expenses() -> QuerySet[Expense]:
     """Every expense still to pay today, oldest due first."""
-    return Expense.objects.filter(
-        to_pay=True, paid_on__isnull=True, bank_transaction__isnull=True
-    ).order_by("due_date", "date", "pk")
+    return Expense.objects.filter(unpaid()).order_by("due_date", "date", "pk")
 
 
 def open_on(day: date) -> QuerySet[Expense]:
     """What was still to pay at the end of `day`: entered by then, and not
     paid by then, by hand or by bank (for the balance sheet, #110)."""
-    not_by_hand = Q(paid_on__isnull=True) | Q(paid_on__gt=day)
-    not_by_bank = Q(bank_transaction__isnull=True) | Q(bank_transaction__booked_on__gt=day)
-    return Expense.objects.filter(to_pay=True, date__lte=day).filter(not_by_hand, not_by_bank)
+    return Expense.objects.filter(unpaid(day), date__lte=day)
 
 
-@transaction.atomic
 def mark_paid(expense: Expense, day: date, *, privately: bool) -> None:
     """Paid by hand on `day`, privately or not. Not privately, a bank line
     can still come and take over its date (point 6)."""
@@ -75,7 +82,6 @@ def mark_paid(expense: Expense, day: date, *, privately: bool) -> None:
     expense.save(update_fields=["paid_on", "paid_privately", "updated_at"])
 
 
-@transaction.atomic
 def mark_open(expense: Expense) -> None:
     """Undo paid by hand: open again, as it was entered."""
     expense.paid_on = None
@@ -84,13 +90,13 @@ def mark_open(expense: Expense) -> None:
 
 
 @dataclass(frozen=True)
-class ToDo:
+class ToPaySummary:
     count: int
     late: int
     cents: int  # gross, as stored
 
 
-def to_do(today: date) -> ToDo | None:
+def to_do(today: date) -> ToPaySummary | None:
     """The one row on Te doen: what is late, due within SOON_DAYS, or open
     without a due date. None when there is nothing to pay."""
     due = open_expenses().filter(
@@ -101,4 +107,4 @@ def to_do(today: date) -> ToDo | None:
         return None
     late = due.filter(due_date__lt=today).count()
     cents = due.aggregate(total=Sum("amount_cents"))["total"] or 0
-    return ToDo(count=count, late=late, cents=cents)
+    return ToPaySummary(count=count, late=late, cents=cents)
