@@ -165,4 +165,4 @@ def test_lines_with_the_same_gross_and_no_vat_compare_without_failing():
         date=date(2026, 8, 1),
     )
 
-    assert counted(expense)[1] == [(1000, 174, "21"), (1000, None, "")]
+    assert counted(expense)[1] == [(1000, 174, "21", "taxed"), (1000, None, "", "taxed")]

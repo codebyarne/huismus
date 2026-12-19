@@ -111,21 +111,26 @@ def undo_filing(period: Period) -> None:
 NOTHING: tuple[date | None, list] = (None, [])
 
 
-def line_order(line: tuple[int, int | None, str]):
-    """A fixed order for (gross, VAT, rate) per line, also when a VAT is
-    None: comparing None with a number would fail."""
-    gross, vat, rate = line
-    return gross, vat is None, vat or 0, rate
+def line_order(line: tuple[int, int | None, str, str]):
+    """A fixed order for (gross, VAT, rate, used for) per line, also when a
+    VAT is None: comparing None with a number would fail."""
+    gross, vat, rate, used_for = line
+    return gross, vat is None, vat or 0, rate, used_for
 
 
 def counted(expense) -> tuple[date | None, list]:
     """What of an expense counts in a VAT return: its date, and gross, VAT
-    and rate per line in a fixed order. NOTHING for a new one. Read it
-    before a form validates: validating puts the new date on the expense."""
+    and rate per line in a fixed order, and which work the line is for
+    (SPEC.md M52: it decides how much VAT counts). NOTHING for a new one.
+    Read it before a form validates: validating puts the new date on the
+    expense."""
     if expense is None or expense.pk is None:
         return NOTHING
     lines = sorted(
-        ((line.amount_cents, line.vat_info_cents, line.vat_rate) for line in expense.lines.all()),
+        (
+            (line.amount_cents, line.vat_info_cents, line.vat_rate, line.used_for)
+            for line in expense.lines.all()
+        ),
         key=line_order,
     )
     return expense.date, lines
@@ -141,7 +146,7 @@ def needs_confirmation(before, after, *, confirmed: bool) -> VatFiling | None:
 def expense_warning(before: tuple[date | None, list], after: tuple[date | None, list]):
     """The recorded return a change to an expense touches, or None: only
     when something it counts changes (the date, a line more or less, a
-    line's gross, VAT or rate), not a receipt, category or description
+    line's gross, VAT, rate or the work it is for), not a receipt, category or description
     (product-owner agent 2026-11-29). Either date may fall in it."""
     if before == after:
         return None
