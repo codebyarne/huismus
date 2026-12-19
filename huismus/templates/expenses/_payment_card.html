@@ -13,7 +13,7 @@ Paid by a bank line: the card "Afgeschreven op" in form.html instead.{% endcomme
             {% else %}
             <span class="list-icon"><svg class="i i-sm" aria-hidden="true"><use href="#clock"></use></svg></span>
             <div class="grow" style="min-width:12rem"><strong>{% if expense.due_date %}{% blocktranslate with date=expense.due_date|date:"SHORT_DATE_FORMAT" %}Nog te betalen, uiterlijk {{ date }}{% endblocktranslate %}{% else %}{% translate "Nog te betalen" %}{% endif %}</strong>{% if payment_state == "late" %} <span class="pill pill-overdue">{% translate "Te laat" %}</span>{% endif %}<div class="small muted">{{ expense.amount_cents|money }}</div></div>
-            {% if not read_only %}<a class="btn btn-primary btn-sm" id="betaald-knop" href="{% url 'expenses:paid' expense.pk %}" data-show-modal="betaald-dialoog">{% translate "Betaald" context "knop: uitgave betaald" %}</a>{% endif %}
+            {% if not read_only %}<a class="btn btn-primary btn-sm" id="betaald-knop" hx-boost="false" href="{% url 'expenses:paid' expense.pk %}" data-show-modal="betaald-dialoog">{% translate "Betaald" context "knop: uitgave betaald" %}</a>{% endif %}
             {% endif %}
         </li>
     </ul>
