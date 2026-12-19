@@ -355,6 +355,7 @@ def _expense_form(request, expense):
     bill = Expense.objects.get(pk=expense.pk) if expense else None
     if bill and bill.to_pay and context["paid_with"] is None:
         context["bill"] = bill
+        context["paid_by_hand"] = payment.hand_payment(bill)
         context["payment_state"] = payment.status(bill, timezone.localdate())
         context["paid_form"] = PaidForm(initial={"paid_on": timezone.localdate()})
         # Betaald and Terugdraaien are for the main device only
@@ -472,7 +473,7 @@ def expense_paid(request, pk):
             messages.success(request, _("Uitgave betaald."))
             return redirect("expenses:edit", pk=expense.pk)
     else:
-        form = PaidForm(initial={"paid_on": expense.paid_on or timezone.localdate()})
+        form = PaidForm(initial={"paid_on": timezone.localdate()})
     return render(request, "expenses/paid.html", {"expense": expense, "paid_form": form})
 
 

@@ -39,7 +39,7 @@ def test_a_bill_to_pay_later_paid_by_hand_and_undone(app, history):
     expect(app.get_by_text("Uitgave opgeslagen.")).to_be_visible()
 
     expense = Expense.objects.get(supplier="Lijstenmaker Oost")
-    assert expense.to_pay and expense.due_date == due and expense.paid_on is None
+    assert expense.to_pay and expense.due_date == due and not expense.payments.exists()
     app.goto(app.base + f"/uitgaven/{expense.pk}/")
     card = app.locator("#nog-te-betalen")
     expect(card).to_contain_text("Nog te betalen, uiterlijk")
@@ -54,14 +54,12 @@ def test_a_bill_to_pay_later_paid_by_hand_and_undone(app, history):
     expect(app.get_by_text("Uitgave betaald.")).to_be_visible()
     expect(card).to_contain_text("Betaald op")
     expect(card).to_contain_text("met de hand")
-    expense.refresh_from_db()
-    assert expense.paid_on == LAST_DAY
+    assert expense.payments.get().paid_on == LAST_DAY
 
     card.get_by_role("button", name="Terugdraaien").click()
     expect(app.get_by_text("Uitgave staat weer open.")).to_be_visible()
     expect(card).to_contain_text("Nog te betalen, uiterlijk")
-    expense.refresh_from_db()
-    assert expense.paid_on is None
+    assert not expense.payments.exists()
 
 
 def test_the_list_filters_on_still_to_pay_and_te_doen_leads_there(app, history):

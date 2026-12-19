@@ -75,9 +75,10 @@ class ExpenseForm(forms.ModelForm):
         was        chosen          becomes
         paid       Al betaald      paid; no due date (Privé betaald as ticked)
         paid       Nog te betalen  to pay, open; Privé betaald refused
-        to pay     Al betaald      paid; no due date, paid_on cleared
-        to pay     Nog te betalen  to pay; paid_on and Privé betaald as they
-                                   were (Betaald and Terugdraaien set them)
+        to pay     Al betaald      paid; no due date; its payments go
+                                   (editing.save_expense)
+        to pay     Nog te betalen  to pay; its payments stay (Betaald and
+                                   Terugdraaien change them)
 
         Nothing chosen keeps what it was. Sets `instance.to_pay` before the
         model is checked; the page shows the card from the stored expense
@@ -85,25 +86,15 @@ class ExpenseForm(forms.ModelForm):
         cleaned = super().clean()
         if not self.show_to_pay:
             return cleaned
-        was_to_pay = self.instance.to_pay
         chosen = cleaned.get("payment")
-        to_pay = chosen == self.TO_PAY if chosen else was_to_pay
+        to_pay = chosen == self.TO_PAY if chosen else self.instance.to_pay
         if to_pay and cleaned.get("paid_privately"):
             self.add_error("paid_privately", _("Privé betaald hoort bij Al betaald."))
-        # Set here, before the model is checked: a due date and paid_on
-        # belong to an expense still to pay (Expense.Meta.constraints).
+        # Set here, before the model is checked: a due date belongs to an
+        # expense still to pay (Expense.Meta.constraints).
         self.instance.to_pay = to_pay
-        if to_pay:
-            if was_to_pay:
-                # Paid by hand stays as it was: Betaald and Terugdraaien
-                # change it, not this form.
-                cleaned["paid_privately"] = self.instance.paid_privately
-            else:
-                cleaned["paid_privately"] = False
-                self.instance.paid_on = None
-        else:
+        if not to_pay:
             cleaned["due_date"] = None
-            self.instance.paid_on = None
         return cleaned
 
 

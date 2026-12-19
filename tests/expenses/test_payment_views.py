@@ -10,6 +10,7 @@ import pytest
 from django.urls import reverse
 from django.utils import timezone
 
+from huismus.expenses import payment
 from huismus.expenses.models import Expense
 
 from .test_payment import _bank_line, _expense
@@ -70,7 +71,8 @@ def test_back_to_already_paid_forgets_paid_by_hand(client):
     client.post(reverse("expenses:edit", args=[expense.pk]), data)
 
     expense.refresh_from_db()
-    assert (expense.to_pay, expense.due_date, expense.paid_on) == (False, None, None)
+    assert (expense.to_pay, expense.due_date) == (False, None)
+    assert not expense.payments.exists()
 
 
 def test_the_card_open_late_and_paid(client):
@@ -113,19 +115,21 @@ def test_betaald_without_js_is_a_page_and_saves(client):
 
     assert response.status_code == 302
     expense.refresh_from_db()
-    assert expense.paid_on == date(2026, 12, 17) and expense.paid_privately
+    paid = expense.payments.get()
+    assert paid.paid_on == date(2026, 12, 17) and paid.privately
     page = client.get(reverse("expenses:edit", args=[expense.pk])).content.decode()
     assert "Betaald op 17" in page and "met de hand" not in page and "Terugdraaien" in page
 
 
 def test_terugdraaien_opens_it_again(client):
     _login(client)
-    expense = _expense(to_pay=True, paid_on=date(2026, 12, 17), paid_privately=True)
+    expense = _expense(to_pay=True)
+    payment.mark_paid(expense, date(2026, 12, 17), privately=True)
 
     client.post(reverse("expenses:paid_undo", args=[expense.pk]))
 
     expense.refresh_from_db()
-    assert expense.paid_on is None and not expense.paid_privately
+    assert not expense.payments.exists()
 
 
 def test_betaald_is_not_there_for_an_expense_paid_at_once_or_by_bank(client):
@@ -249,3 +253,16 @@ def test_verwerken_has_the_block(client):
     page = client.get(url).content.decode()
 
     assert "<h2>Betaling</h2>" in page and 'value="te_betalen"' in page
+
+
+def test_a_new_amount_is_the_amount_of_its_payment(client):
+    _login(client)
+    expense = _expense(to_pay=True, paid_on=date(2026, 12, 18))
+    data = {"date": "2026-12-01", "supplier": expense.supplier, "description": ""}
+    line = expense.lines.get()
+    data |= _lines(("Flyers", "500,00", "0,00", ""), ids=(line.pk,))
+    data |= {"lines-0-vat_rate": "0", "lines-0-id": str(line.pk), "payment": "te_betalen"}
+
+    client.post(reverse("expenses:edit", args=[expense.pk]), data)
+
+    assert expense.payments.get().amount_cents == 50000

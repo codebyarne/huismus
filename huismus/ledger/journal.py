@@ -29,15 +29,19 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import date
 
-from django.db.models.functions import Coalesce
 from django.utils.translation import gettext as _
 
 from huismus.bank.models import BankBalance, BankTransaction
 from huismus.bank.private_accounts import private_ibans
 from huismus.business.models import Settings
 from huismus.documents.models import Document, Payment
-from huismus.expenses.models import INPUT_VAT_RATES, Expense, ExpenseCategory, VatRate
-from huismus.expenses.payment import paid_on as expense_paid_on
+from huismus.expenses.models import (
+    INPUT_VAT_RATES,
+    Expense,
+    ExpenseCategory,
+    ExpensePayment,
+    VatRate,
+)
 
 from .accounts import (
     BANK,
@@ -235,21 +239,27 @@ def _purchase(expense, cost_account: dict, no_vat: bool, private: set[str]) -> T
     return transaction
 
 
-def _expense_payment(expense, private: set[str]) -> Transaction:
-    """The payment of an expense still to pay (#398): Crediteuren against
-    the bank, the bank line's suspense account or the private account, on
-    the day it was paid. Only for one that is paid (build's query)."""
-    paid_on = expense_paid_on(expense)
-    if paid_on is None:
-        raise ValueError(f"expense {expense.pk} is not paid")
+def _expense_payment(paid: ExpensePayment, private: set[str]) -> Transaction:
+    """A payment of an expense still to pay (#398): Crediteuren against
+    the bank line's suspense account (or the private account, for a line of
+    one), the private account when paid privately by hand, or else the
+    bank, on the day it was paid."""
+    line = paid.bank_line
+    if line is not None:
+        through = PRIVATE_DEPOSITS if line.account_iban in private else BANK_SUSPENSE
+    elif paid.privately:
+        through = PRIVATE_DEPOSITS
+    else:
+        through = BANK
+    expense = paid.expense
     return Transaction(
         BANK_JOURNAL,
-        paid_on,
+        paid.paid_on,
         _("Betaling %(name)s") % {"name": expense.supplier or _("uitgave")},
         f"uitgave-{expense.pk}",
         lines=[
-            Line(CREDITORS, expense.amount_cents),
-            Line(_paid_through(expense, private), -expense.amount_cents),
+            Line(CREDITORS, paid.amount_cents),
+            Line(through, -paid.amount_cents),
         ],
     )
 
@@ -337,14 +347,11 @@ def journal(first_day: date, last_day: date) -> list[Transaction]:
         .prefetch_related("lines")
         .order_by("date", "pk")
     )
-    # Paid in the period, on the day expenses.payment.paid_on gives: the
-    # bank line's, which wins, or else paid_on.
+    # The payments of expenses still to pay, in the period (#398).
     expense_payments = (
-        Expense.objects.filter(to_pay=True)
-        .annotate(paid_day=Coalesce("bank_transaction__booked_on", "paid_on"))
-        .filter(paid_day__range=(first_day, last_day))
-        .select_related("bank_transaction")
-        .order_by("paid_day", "pk")
+        ExpensePayment.objects.filter(paid_on__range=(first_day, last_day), expense__to_pay=True)
+        .select_related("expense", "bank_line")
+        .order_by("paid_on", "pk")
     )
     cost_account = {c.pk: category_account(c) for c in ExpenseCategory.objects.all()}
     no_vat = Settings.load().no_vat
@@ -353,7 +360,7 @@ def journal(first_day: date, last_day: date) -> list[Transaction]:
     private = private_ibans()
     transactions += [_payment(payment, private) for payment in payments]
     transactions += [_purchase(expense, cost_account, no_vat, private) for expense in expenses]
-    transactions += [_expense_payment(expense, private) for expense in expense_payments]
+    transactions += [_expense_payment(paid, private) for paid in expense_payments]
     bank_account = {iban: account.number for iban, account in bank_accounts().items()}
     transactions += [
         _opening_balance(balance, bank_account[balance.account_iban])

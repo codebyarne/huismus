@@ -33,7 +33,8 @@ from django.db import transaction
 
 from huismus.documents.listing import contact_name
 from huismus.documents.models import Document, Payment
-from huismus.expenses.models import Expense
+from huismus.expenses import payment as expense_payment
+from huismus.expenses.models import Expense, ExpensePayment
 
 from . import camt, expense_matching, ing_csv, mt940
 from .lines import Statement, StatementLine, StatementReadError, clean_iban
@@ -460,10 +461,12 @@ def as_statement_line(transaction_: BankTransaction) -> StatementLine:
 
 def open_expenses() -> list[expense_matching.OpenExpense]:
     """Every expense without a bank line that waits for one, newest first:
-    one paid privately never comes from the business account (#160)."""
+    one paid privately never comes from the business account (#160), nor
+    one still to pay that was paid privately by hand (#398)."""
     rows = (
         Expense.objects.filter(bank_transaction__isnull=True, paid_privately=False)
-        .prefetch_related("lines__category", "attachments")
+        .exclude(payments__privately=True)
+        .prefetch_related("lines__category", "attachments", "payments")
         .order_by("-date", "-pk")
     )
     return [
@@ -475,7 +478,7 @@ def open_expenses() -> list[expense_matching.OpenExpense]:
             description=expense.description,
             categories=expense.category_names,
             has_receipt=any(a.kind == "receipt" for a in expense.attachments.all()),
-            still_to_pay=expense.to_pay and expense.paid_on is None,
+            still_to_pay=expense_payment.paid_on(expense) is None,
         )
         for expense in rows
     ]
@@ -603,7 +606,7 @@ def link_expense(line: BankTransaction, expense: Expense):
         raise BookingRefused(BookingRefused.WRONG_DIRECTION)
     if BankTransaction.objects.filter(expense=expense).exists():
         raise BookingRefused(BookingRefused.EXPENSE_HAS_LINE)
-    if expense.paid_privately:
+    if expense.paid_privately or expense.payments.filter(privately=True).exists():
         # Paid with the owner's own money: it never left the business
         # account (#160). Only a POST made by hand gets here.
         raise BookingRefused(BookingRefused.PAID_PRIVATELY)
@@ -611,6 +614,16 @@ def link_expense(line: BankTransaction, expense: Expense):
     line.proposed_expense = None
     line.state = State.CONFIRMED
     line.save()
+    if expense.to_pay:
+        # Still to pay (#398): the line pays it on its day, and wins over a
+        # payment by hand (product-owner agent 2026-12-18, point 6).
+        expense_payment.mark_open(expense)
+        ExpensePayment.objects.create(
+            expense=expense,
+            paid_on=line.booked_on,
+            amount_cents=expense.amount_cents,
+            bank_line=line,
+        )
     return line
 
 
@@ -631,7 +644,9 @@ def undo(line: BankTransaction):
         line.save(update_fields=["state", "updated_at"])
         return line
     if line.expense_id is not None:
-        # Money out: only the link goes, the expense stays.
+        # Money out: only the link goes, the expense stays (still to pay:
+        # open again, #398).
+        ExpensePayment.objects.filter(bank_line=line).delete()
         line.proposed_expense = line.expense
         line.expense = None
         line.state = State.OPEN

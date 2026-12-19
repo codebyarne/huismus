@@ -79,8 +79,11 @@ def _pages():
     assert overdue is not None, "huismus/demo/history.py has no overdue invoice"
     statement = _bank_statement()
     to_pay = Expense.objects.filter(to_pay=True)
-    bill = _first(to_pay.filter(paid_on__isnull=True), "expense still to pay")
-    paid_by_hand = _first(to_pay.filter(paid_on__isnull=False), "expense paid by hand")
+    bill = _first(to_pay.filter(payments__isnull=True), "expense still to pay")
+    paid_by_hand = _first(
+        to_pay.filter(payments__bank_line__isnull=True, payments__isnull=False),
+        "expense paid by hand",
+    )
     pages = [
         "/",
         "/facturen/",
