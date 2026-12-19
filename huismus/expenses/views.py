@@ -319,7 +319,7 @@ def _expense_form(request, expense):
             if own_here:
                 outbox.rewrite(saved)
         if "investering" in request.POST:
-            # "Als investering" or "Wijzigen" at a line (#124): saved first,
+            # "Maak er een investering van" or "Wijzigen" at a line (#124): saved first,
             # then its page. save_lines() gave the lines new ids, so the line
             # is found again by its place among the saved ones.
             line = _saved_line(saved, formset, request.POST["investering"])

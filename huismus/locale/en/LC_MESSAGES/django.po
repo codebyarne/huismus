@@ -14640,9 +14640,6 @@ msgstr "Not an investment"
 msgid "Hoort bij de investering “%(name)s”."
 msgstr "Part of the investment “%(name)s”."
 
-msgid "Als investering"
-msgstr "As an investment"
-
 msgid "Investering"
 msgstr "Investment"
 
@@ -14746,3 +14743,9 @@ msgstr "Fill in a useful life of at least 1 year."
 
 msgid "Inventaris, Goodwill"
 msgstr "Furniture and equipment, Goodwill"
+
+msgid "Gebruik je dit een paar jaar?"
+msgstr "Will you use this for a few years?"
+
+msgid "Maak er een investering van"
+msgstr "Make it an investment"
