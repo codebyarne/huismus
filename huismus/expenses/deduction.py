@@ -92,7 +92,8 @@ def input_vat_cents(line, share: Share | None) -> int:
     if line.used_for == UsedFor.EXEMPT:
         return 0
     if line.used_for == UsedFor.BOTH:
-        assert share is not None, "a line for both needs the share of its period"
+        if share is None:
+            raise ValueError("A line for both kinds of work needs the share of its period.")
         return _part(line.vat_info_cents, share.value)
     return line.vat_info_cents
 

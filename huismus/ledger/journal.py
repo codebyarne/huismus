@@ -36,8 +36,8 @@ from huismus.bank.models import BankBalance, BankTransaction
 from huismus.bank.private_accounts import private_ibans
 from huismus.business.models import Settings
 from huismus.documents.models import Document, Payment
-from huismus.expenses.depreciation import Plan
 from huismus.expenses.deduction import Share, Shares, input_vat_cents, year_corrections, year_share
+from huismus.expenses.depreciation import Plan
 from huismus.expenses.models import (
     INPUT_VAT_RATES,
     Asset,
