@@ -4,7 +4,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("core", "0006_userpreferences_language"),
     ]
@@ -13,8 +12,6 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name="userpreferences",
             name="app_store_notice_closed",
-            field=models.BooleanField(
-                default=False, verbose_name="melding over de app gesloten"
-            ),
+            field=models.BooleanField(default=False, verbose_name="melding over de app gesloten"),
         ),
     ]
