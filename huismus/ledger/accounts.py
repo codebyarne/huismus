@@ -14,7 +14,7 @@ from django.utils.translation import gettext_lazy
 
 from huismus.bank.models import BankBalance, BankTransaction
 from huismus.bank.private_accounts import private_ibans
-from huismus.expenses.models import ExpenseCategory
+from huismus.expenses.models import AssetKind, ExpenseCategory
 
 from . import rgs as category_codes
 
@@ -95,6 +95,27 @@ PRIVATE_DEPOSITS = "0520"
 RESULT = "0590"
 REVENUE_ELSEWHERE = "8090"
 NO_CATEGORY = "4999"
+
+
+@dataclass(frozen=True)
+class AssetAccounts:
+    """The accounts of one kind of investment (#124): what it cost, what
+    is written off so far, and the depreciation as costs. RGS 3.8, EZ/VOF
+    selection (docs/rgs.md, section 7)."""
+
+    cost: str
+    written_off: str
+    depreciation: str
+
+
+ASSET_ACCOUNTS = {
+    AssetKind.GOODWILL: AssetAccounts("0100", "0109", "4910"),
+    AssetKind.MACHINES: AssetAccounts("0200", "0209", "4920"),
+    AssetKind.VEHICLES: AssetAccounts("0300", "0309", "4930"),
+    AssetKind.INVENTORY: AssetAccounts("0400", "0409", "4940"),
+}
+DEPRECIATION_ACCOUNTS = {accounts.depreciation for accounts in ASSET_ACCOUNTS.values()}
+
 # The VAT to pay and the revenue per box of the VAT return.
 VAT_TO_PAY = {"1a": "1510", "1b": "1520", "2a": "1530", "4a": "1540", "4b": "1550"}
 REVENUE = {"1a": "8010", "1b": "8020", "1e": "8050", "3b": "8080"}
@@ -106,6 +127,15 @@ BANK_RGS = "BLimBanRba"
 # book on them. A private bank line books on private withdrawals or
 # deposits (#160).
 FIXED_ACCOUNTS = [
+    # Investments (#124), per kind: the cost, then what is written off.
+    ("0100", gettext_lazy("Goodwill"), "BIvaGooVvp"),
+    ("0109", gettext_lazy("Goodwill, afgeschreven"), "BIvaGooCae"),
+    ("0200", gettext_lazy("Machines en installaties"), "BMvaMeiVvp"),
+    ("0209", gettext_lazy("Machines en installaties, afgeschreven"), "BMvaMeiCae"),
+    ("0300", gettext_lazy("Auto's en andere vervoermiddelen"), "BMvaTevVvp"),
+    ("0309", gettext_lazy("Auto's en andere vervoermiddelen, afgeschreven"), "BMvaTevCae"),
+    ("0400", gettext_lazy("Inventaris"), "BMvaBeiVvp"),
+    ("0409", gettext_lazy("Inventaris, afgeschreven"), "BMvaBeiCae"),
     (EQUITY, gettext_lazy("Eigen vermogen"), "BEivKapOnd"),
     (PRIVATE_WITHDRAWALS, gettext_lazy("Privé-opnamen"), "BEivKapPro"),
     (PRIVATE_DEPOSITS, gettext_lazy("Privé-stortingen"), "BEivKapPrs"),
@@ -124,6 +154,10 @@ FIXED_ACCOUNTS = [
     (INPUT_VAT, gettext_lazy("Voorbelasting"), "BSchBepBtwVoo"),
     (VAT_ELSEWHERE, gettext_lazy("Btw, niet in een rubriek"), "BSchBepBtwOvm"),
     (CREDITORS, gettext_lazy("Crediteuren"), "BSchCreHac"),
+    ("4910", gettext_lazy("Afschrijving goodwill"), "WAfsAivGoo"),
+    ("4920", gettext_lazy("Afschrijving machines en installaties"), "WAfsAmvMei"),
+    ("4930", gettext_lazy("Afschrijving auto's en andere vervoermiddelen"), "WAfsAmvTev"),
+    ("4940", gettext_lazy("Afschrijving inventaris"), "WAfsAmvBei"),
     ("8010", gettext_lazy("Omzet 1a hoog tarief"), "WOmzNodOdh"),
     ("8020", gettext_lazy("Omzet 1b laag tarief"), "WOmzNodOdl"),
     ("8050", gettext_lazy("Omzet 1e 0% of niet bij jou belast"), "WOmzNodOdg"),

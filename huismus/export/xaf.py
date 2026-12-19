@@ -25,6 +25,7 @@ from huismus.business.models import Settings
 from huismus.contacts.models import Contact
 from huismus.core.updates import current_version
 from huismus.ledger.accounts import (
+    ASSET_ACCOUNTS,
     BANK_SUSPENSE,
     CREDITORS,
     DEBTORS,
@@ -36,6 +37,7 @@ from huismus.ledger.accounts import (
 )
 from huismus.ledger.journal import (
     BANK_JOURNAL,
+    GENERAL,
     PURCHASES,
     SALES,
     Line,
@@ -70,6 +72,8 @@ JOURNALS = [
     (SALES, gettext_lazy("Verkoop"), "S"),
     (BANK_JOURNAL, gettext_lazy("Bank"), "B"),
     (PURCHASES, gettext_lazy("Inkoop"), "P"),
+    # Depreciation of investments (#124); "M" is a general journal.
+    (GENERAL, gettext_lazy("Memoriaal"), "M"),
 ]
 
 
@@ -262,7 +266,7 @@ def auditfile(year: int) -> bytes:
 
 def _opening_lines(first_day: date, owed: int) -> list[tuple[str, int]]:
     """The opening balance: what customers owed, what was still to pay to
-    suppliers (#398), and the bank of each IBAN and the bank lines still to
+    suppliers (#398), investments (#124), and the bank of each IBAN and the bank lines still to
     process as they were at the end of the year before (#397, part 3),
     against "Beginbalans, nog in te delen"."""
     before = balances(journal(date.min, first_day - timedelta(days=1)))
@@ -274,6 +278,11 @@ def _opening_lines(first_day: date, owed: int) -> list[tuple[str, int]]:
     # What was still to pay to suppliers (#398): its payment this year
     # books against it.
     carried.append((CREDITORS, before.get(CREDITORS, 0)))
+    # Investments (#124): what they cost and what was written off, as they
+    # ended the year before.
+    for accounts in ASSET_ACCOUNTS.values():
+        carried.append((accounts.cost, before.get(accounts.cost, 0)))
+        carried.append((accounts.written_off, before.get(accounts.written_off, 0)))
     lines = [(account, cents) for account, cents in carried if cents]
     total = sum(cents for _account, cents in lines)
     return lines + [(OPENING_SUSPENSE, -total)] if lines else []

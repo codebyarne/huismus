@@ -28,6 +28,9 @@ class ExpenseLineInput:
     vat_info_cents: int | None
     category: ExpenseCategory | None
     vat_rate: str = ""  # a VatRate, or "" (see ExpenseLine.vat_rate)
+    # The investment the line is part of (#124), kept when the lines are
+    # replaced.
+    asset_id: int | None = None
 
 
 def expense_totals(lines) -> tuple[int, int | None]:
@@ -51,6 +54,7 @@ def save_lines(expense, lines: list[ExpenseLineInput]) -> None:
                 vat_info_cents=line.vat_info_cents,
                 vat_rate=line.vat_rate,
                 category=line.category,
+                asset_id=line.asset_id,
             )
             for position, line in enumerate(lines)
         )

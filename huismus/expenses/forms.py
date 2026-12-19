@@ -205,6 +205,18 @@ class BaseExpenseLineFormSet(forms.BaseInlineFormSet):
             raise forms.ValidationError(_("Vul minstens één regel in met een bedrag."))
         if not any(self.errors):
             self._check_paid_part()
+        self._check_investments()
+
+    def _check_investments(self):
+        """A line of an investment (#124) isn't deleted or emptied while
+        it is one (product-owner agent 2026-12-19): "Geen investering meer"
+        first."""
+        filled = self._filled_forms()
+        for form in self.forms:
+            if form.instance.pk and form.instance.asset_id and form not in filled:
+                raise forms.ValidationError(
+                    _("Hier hoort een investering bij. Klik eerst op Geen investering meer.")
+                )
 
     def _check_paid_part(self):
         """Still to pay with payments (#398, part 2): never below what was
@@ -256,6 +268,7 @@ class BaseExpenseLineFormSet(forms.BaseInlineFormSet):
                 vat_info_cents=form.cleaned_data.get("vat_info_cents"),
                 category=form.category_to_save(),
                 vat_rate=form.rate_to_save(),
+                asset_id=form.instance.asset_id if form.instance.pk else None,
             )
             for form in self._filled_forms()
         ]

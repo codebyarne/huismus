@@ -20,7 +20,9 @@ MAX_PERCENT = 20
 MAX_PERCENT_GOODWILL = 10
 
 
-def max_percent_exceeded(cost_cents: int, residual_cents: int, life_years: int, *, goodwill: bool) -> bool:
+def max_percent_exceeded(
+    cost_cents: int, residual_cents: int, life_years: int, *, goodwill: bool
+) -> bool:
     """True if a year's depreciation is more than the source allows."""
     limit = MAX_PERCENT_GOODWILL if goodwill else MAX_PERCENT
     return (cost_cents - residual_cents) * 100 > limit * cost_cents * life_years

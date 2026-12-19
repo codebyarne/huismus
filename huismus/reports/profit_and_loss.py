@@ -10,9 +10,9 @@ the profit. Nothing is counted here, and the auditfile reads the same
 ledger, so the statement, the auditfile and the year overview agree to the
 cent (CLAUDE.md, hard rule 4).
 
-Huismus doesn't know purchases of stock, depreciation (#124), or financial
-and extraordinary income and expenses, so those headings aren't shown; the
-page says so instead of showing a zero.
+Depreciation of investments (#124) has its own heading, shown only when
+there is any. Huismus doesn't know purchases of stock, or financial and
+extraordinary income and expenses, so those headings aren't shown.
 """
 
 from dataclasses import dataclass
@@ -30,6 +30,7 @@ class ProfitAndLoss:
     # The costs are without their input VAT: the user charges VAT
     # (`Settings.no_vat` is off). Else they are what was paid.
     costs_without_vat: bool
+    depreciation_cents: int = 0
 
     @property
     def costs_cents(self) -> int:
@@ -37,7 +38,7 @@ class ProfitAndLoss:
 
     @property
     def profit_cents(self) -> int:
-        return self.revenue_cents - self.costs_cents
+        return self.revenue_cents - self.depreciation_cents - self.costs_cents
 
     @property
     def costs_label(self):
@@ -54,4 +55,5 @@ def compute_profit_and_loss(year: int) -> ProfitAndLoss:
             key=lambda line: (line.uncategorised, -line.amount_cents),
         ),
         costs_without_vat=overview.shows_input_vat,
+        depreciation_cents=overview.depreciation_cents,
     )
