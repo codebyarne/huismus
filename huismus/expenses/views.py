@@ -318,6 +318,13 @@ def _expense_form(request, expense):
             saved = save_expense(form, formset, receipt_form=new_receipt_form)
             if own_here:
                 outbox.rewrite(saved)
+        if "investering" in request.POST:
+            # "Als investering" or "Wijzigen" at a line (#124): saved first,
+            # then its page. save_lines() gave the lines new ids, so the line
+            # is found again by its place among the saved ones.
+            line = _saved_line(saved, formset, request.POST["investering"])
+            if line is not None:
+                return redirect("expenses:asset", pk=saved.pk, line_pk=line.pk)
         if "klopt" in request.POST and current is not None:
             # "Klopt" in the notice saves the form too, so nothing the user
             # just changed is lost; then on to the next one in Verwerken.
@@ -341,6 +348,8 @@ def _expense_form(request, expense):
         "expense": expense,
         "own_here": own_here,
         "read_only": expense is not None and device_identity.is_viewer() and not own_here,
+        # An investment from a line (#124): on the main device's edit page.
+        "can_invest": expense is not None and not device_identity.is_viewer(),
         **filing_notice(closed, expense, before),
         "bank_line": bank_line,
         "bank_back_url": _bank_url(request) if bank_line else "",
@@ -388,6 +397,16 @@ def _expense_form(request, expense):
         context["skip_to"] = skip_to.url() if skip_to else None
         context["left_after"] = len(waiting) - 1
     return render(request, "expenses/form.html", context)
+
+
+def _saved_line(saved, formset, old_pk: str):
+    """The saved line that was line `old_pk` in the form: the filled-in
+    lines are saved in order (save_lines)."""
+    filled = formset._filled_forms()
+    for index, form in enumerate(filled):
+        if str(form.instance.pk) == old_pk:
+            return saved.lines.order_by("position", "pk")[index]
+    return None
 
 
 def _with_empty_line(request, instance):
@@ -510,6 +529,12 @@ def expense_paid_undo(request, pk, payment_pk):
 @login_required
 def expense_delete(request, pk):
     expense = get_object_or_404(Expense, pk=pk)
+    if request.method == "POST" and expense.assets.exists():
+        # Nothing lost by accident (#124): the investment goes first.
+        messages.error(
+            request, _("Hier hoort een investering bij. Klik eerst op Geen investering meer.")
+        )
+        return redirect("expenses:edit", pk=expense.pk)
     if request.method == "POST":
         own_here = outbox.changing_here(expense)
         with transaction.atomic():

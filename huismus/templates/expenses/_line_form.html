@@ -11,5 +11,21 @@ empty_form (with __prefix__) for "Regel toevoegen".{% endcomment %}
     {% if line_form.fields.vat_info_cents.required %}{% field line_form.vat_info_cents span=2 money=True %}{% else %}{% field line_form.vat_info_cents span=2 money=True optional=True %}{% endif %}
     {% comment %}Only without the KOR (ExpenseLineForm), SPEC.md M21.{% endcomment %}
     {% if "vat_rate" in line_form.fields %}{% field line_form.vat_rate span=2 %}{% endif %}
-    {% if line_form.instance.pk %}{% translate "Regel verwijderen" as delete_label %}{% field line_form.DELETE span=2 label=delete_label %}{% endif %}
+    {% with asset=line_form.instance.asset %}
+    {% if line_form.instance.pk and not asset %}{% translate "Regel verwijderen" as delete_label %}{% field line_form.DELETE span=2 label=delete_label %}{% endif %}
+    {% comment %}An investment (#124, design ronde-124-investeringen): only on a saved
+    line of the edit page. The buttons submit this form (it saves first, nothing typed
+    is lost) and then open the page Investering (views._expense_form).{% endcomment %}
+    {% if asset and asset.lines.first.pk == line_form.instance.pk %}
+    <div class="investering" id="investering-{{ asset.pk }}" style="grid-column:1 / -1;display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2) var(--s-3);padding:10px 12px;border-radius:var(--r-sm);background:var(--surface-2)">
+        <svg class="i i-sm" aria-hidden="true" style="color:var(--text-muted)"><use href="#archive"></use></svg>
+        <span class="grow" style="min-width:12rem"><strong>{% blocktranslate count years=asset.life_years with name=asset.name %}Investering: {{ name }}, {{ years }} jaar{% plural %}Investering: {{ name }}, {{ years }} jaar{% endblocktranslate %}</strong>{% for other in asset.lines.all %}{% if other.pk != line_form.instance.pk %} <span class="small muted">· {% blocktranslate with name=other.description|default:_("regel") %}samen met “{{ name }}”{% endblocktranslate %}</span>{% endif %}{% endfor %}</span>
+        {% if can_invest %}<span class="row" style="gap:var(--s-2)"><button type="submit" class="btn btn-ghost btn-sm" name="investering" value="{{ line_form.instance.pk }}">{% translate "Wijzigen" %}</button><button type="button" class="btn btn-ghost btn-sm" command="show-modal" commandfor="investering-weg-{{ asset.pk }}">{% translate "Geen investering meer" %}</button></span>{% endif %}
+    </div>
+    {% elif asset %}
+    <p class="small muted" style="grid-column:1 / -1;margin:0">{% blocktranslate with name=asset.name %}Hoort bij de investering “{{ name }}”.{% endblocktranslate %}</p>
+    {% elif can_invest and line_form.instance.pk %}
+    <div style="grid-column:1 / -1"><button type="submit" class="btn btn-ghost btn-sm" name="investering" value="{{ line_form.instance.pk }}"><svg class="i i-sm" aria-hidden="true"><use href="#archive"></use></svg>{% translate "Als investering" %}</button></div>
+    {% endif %}
+    {% endwith %}
 </fieldset>

@@ -3,7 +3,7 @@
 from django.urls import path
 from django.views.generic import RedirectView
 
-from . import attach_views, inbox_views, photo_views, process_views, views
+from . import asset_views, attach_views, inbox_views, photo_views, process_views, views
 
 app_name = "expenses"
 
@@ -40,6 +40,12 @@ urlpatterns = [
     ),
     path("<int:pk>/", views.expense_edit, name="edit"),
     path("<int:pk>/verwijderen/", views.expense_delete, name="delete"),
+    path("<int:pk>/regels/<int:line_pk>/investering/", asset_views.asset_edit, name="asset"),
+    path(
+        "<int:pk>/investering/<int:asset_pk>/weg/",
+        asset_views.asset_delete,
+        name="asset_delete",
+    ),
     # Nog te betalen (#398): paid by hand, and undoing one such payment.
     path("<int:pk>/betaald/", views.expense_paid, name="paid"),
     path(

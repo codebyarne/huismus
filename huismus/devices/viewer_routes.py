@@ -217,6 +217,8 @@ MAIN_ONLY = frozenset(
         "expenses:delete",
         "expenses:new_receipts_notice",
         "expenses:paid",
+        "expenses:asset",
+        "expenses:asset_delete",
         "expenses:paid_undo",
         "expenses:photo",
         "expenses:photo_upload",

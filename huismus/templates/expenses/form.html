@@ -147,6 +147,21 @@ expense.pk.{% endcomment %}
     {% endif %}
 </{% if read_only %}div{% else %}form{% endif %}>
 
+{% if can_invest %}{% for asset in expense.assets.all %}
+<dialog class="dialog" id="investering-weg-{{ asset.pk }}" aria-labelledby="investering-weg-{{ asset.pk }}-titel">
+    <form method="post" action="{% url 'expenses:asset_delete' expense.pk asset.pk %}">
+        {% csrf_token %}
+        <div class="dialog-body">
+            <h2 id="investering-weg-{{ asset.pk }}-titel">{% translate "Geen investering meer?" %}</h2>
+            <p class="muted">{% translate "De regels tellen weer als kosten." %}</p>
+        </div>
+        <div class="dialog-foot">
+            <button type="button" class="btn" command="close" commandfor="investering-weg-{{ asset.pk }}">{% translate "Annuleren" %}</button>
+            <button type="submit" class="btn btn-primary">{% translate "Geen investering meer" %}</button>
+        </div>
+    </form>
+</dialog>
+{% endfor %}{% endif %}
 {% comment %}Delete needs a saved expense: the URL below takes expense.pk.{% endcomment %}
 {% if expense and not read_only %}
 <section class="card card-pad row" style="margin-top:var(--s-5);justify-content:space-between">
