@@ -220,7 +220,7 @@ def test_a_viewer_sees_the_investment_without_buttons(admin_client, expense, mon
     monkeypatch.setattr(views, "device_identity", SimpleNamespace(is_viewer=lambda: True))
     html = admin_client.get(reverse("expenses:edit", args=[expense.pk])).content.decode()
     assert "Investering: Laptop met scherm, 5 jaar" in html
-    assert "Geen investering meer" not in html and "Als investering" not in html
+    assert "Geen investering meer" not in html and "Maak er een investering van" not in html
 
 
 def test_the_ai_connection_cannot_delete_an_expense_with_an_investment(admin_client, expense):

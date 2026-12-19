@@ -19,7 +19,7 @@ def test_two_lines_as_one_investment_and_the_reports(app, history):
         .first()
     )
     app.goto(app.base + f"/uitgaven/{expense.pk}/")
-    app.get_by_role("button", name="Als investering").first.click()
+    app.get_by_role("button", name="Maak er een investering van").first.click()
 
     expect(app.get_by_role("heading", name="Investering")).to_be_visible()
     expect(app.get_by_text("zonder btw, want je trekt de btw af.")).to_be_visible()

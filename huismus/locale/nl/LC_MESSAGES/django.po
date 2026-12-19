@@ -12178,9 +12178,6 @@ msgstr ""
 msgid "Hoort bij de investering “%(name)s”."
 msgstr ""
 
-msgid "Als investering"
-msgstr ""
-
 msgid "Investering"
 msgstr ""
 
@@ -12273,4 +12270,10 @@ msgid "Vul een gebruiksduur in van minstens 1 jaar."
 msgstr ""
 
 msgid "Inventaris, Goodwill"
+msgstr ""
+
+msgid "Gebruik je dit een paar jaar?"
+msgstr ""
+
+msgid "Maak er een investering van"
 msgstr ""

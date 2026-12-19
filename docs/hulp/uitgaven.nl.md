@@ -126,7 +126,8 @@ Iets wat je een paar jaar gebruikt, zoals een laptop, trek je niet in één
 keer af. Je verdeelt de kosten over de jaren
 ([Wat is afschrijven?](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/inkomstenbelasting_voor_ondernemers/afschrijving/wat_is_afschrijven)).
 
-1. Open de uitgave en klik bij de regel op **Als investering**. Huismus
+1. Open de uitgave. Onder de regel staat "Gebruik je dit een paar jaar?"; klik op
+   **Maak er een investering van**. Huismus
    bewaart eerst wat je veranderde.
 2. Horen andere regels van de uitgave erbij, zoals een computer en zijn
    beeldscherm? Vink ze aan bij **Hoort erbij**.
