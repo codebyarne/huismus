@@ -233,6 +233,12 @@ class BaseExpenseLineFormSet(forms.BaseInlineFormSet):
                 params={"amount": money(paid)},
             )
 
+    def saved_line_ids(self) -> list[int | None]:
+        """Per line that save_lines() saves, in its order, the id the line
+        had (None for a new one): line_inputs() and this read the same
+        forms in the same order."""
+        return [form.instance.pk for form in self._filled_forms()]
+
     def _filled_forms(self) -> list:
         """Every filled-in line not marked to delete. The empty line to fill
         in is left out (Django leaves its cleaned_data empty)."""

@@ -28,7 +28,7 @@ from huismus.documents.snapshots import imported_business_snapshot
 from huismus.documents.totals import compute_totals, vat_rows
 from huismus.documents.vat_snapshot import store_vat_rows
 from huismus.expenses.lines import ExpenseLineInput, create_expense
-from huismus.expenses.models import Expense, ExpensePayment
+from huismus.expenses.models import Asset, Expense, ExpenseLine, ExpensePayment
 from huismus.export.bundle import percent
 from huismus.imports.commit import (
     category_named,
@@ -380,6 +380,24 @@ def _create(parsed: CsvDocument, contact, settings, related) -> Document:
     return document
 
 
+def _import_assets(parsed, expense: Expense) -> None:
+    """The investments of an expense (#124), on its lines by position."""
+    lines = list(expense.lines.order_by("position", "pk"))
+    for csv_asset in parsed.assets:
+        chosen = [lines[p - 1].pk for p in csv_asset.positions if 0 < p <= len(lines)]
+        if not chosen:
+            continue
+        asset = Asset.objects.create(
+            expense=expense,
+            name=csv_asset.name[:200],
+            kind=csv_asset.kind,
+            in_use_from=csv_asset.in_use_from,
+            life_years=csv_asset.life_years,
+            residual_cents=csv_asset.residual_cents,
+        )
+        ExpenseLine.objects.filter(pk__in=chosen, asset__isnull=True).update(asset=asset)
+
+
 def _import_payment(parsed: CsvDocument, document: Document, report: DocumentReport) -> None:
     """One payment for what the file says was paid, on "laatst betaald
     op". Without that date no payment is made up: the invoice stays open
@@ -468,6 +486,7 @@ def import_expenses(
                 ExpensePayment(expense=expense, paid_on=day, amount_cents=cents, privately=private)
                 for day, cents, private in parsed.payments
             )
+        _import_assets(parsed, expense)
         report.new += 1
         if (parsed.date, parsed.stated_amount_cents) in others:
             report.possible_duplicates.append(

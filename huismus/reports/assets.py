@@ -22,7 +22,8 @@ class AssetRow:
     bought_cents: int | None
     depreciation_cents: int
     closing_cents: int
-    without_vat: bool
+    # The cost is without VAT: its VAT is claimed back (hard rule 7).
+    vat_deducted: bool
 
 
 @dataclass
@@ -75,7 +76,7 @@ def compute_asset_schedule(year: int) -> AssetSchedule:
                 bought_cents=plan.cost_cents if bought else None,
                 depreciation_cents=depreciation,
                 closing_cents=plan.book_value_end(year),
-                without_vat=not no_vat,
+                vat_deducted=not no_vat,
             )
         )
     return AssetSchedule(year=year, rows=rows)

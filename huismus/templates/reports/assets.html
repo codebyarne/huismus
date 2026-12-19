@@ -29,7 +29,7 @@
         <tbody>
         {% for row in schedule.rows %}
         <tr>
-            <td style="overflow-wrap:anywhere"><a href="{% url 'expenses:edit' row.asset.expense_id %}">{{ row.asset.name }}</a><div class="small muted">{{ row.asset.get_kind_display }} · {% blocktranslate count years=row.asset.life_years %}{{ years }} jaar{% plural %}{{ years }} jaar{% endblocktranslate %} · {% if row.without_vat %}{% translate "zonder btw" %}{% else %}{% translate "met btw" %}{% endif %}</div></td>
+            <td style="overflow-wrap:anywhere"><a href="{% url 'expenses:edit' row.asset.expense_id %}">{{ row.asset.name }}</a><div class="small muted">{{ row.asset.get_kind_display }} · {% blocktranslate count years=row.asset.life_years %}{{ years }} jaar{% plural %}{{ years }} jaar{% endblocktranslate %} · {% if row.vat_deducted %}{% translate "zonder btw" %}{% else %}{% translate "met btw" %}{% endif %}</div></td>
             <td class="num">{{ row.asset.in_use_from|date:"m-Y" }}</td>
             <td class="r amount">{{ row.cost_cents|money }}</td>
             <td class="r amount">{% if row.opening_cents is None %}<span class="muted">—</span>{% else %}{{ row.opening_cents|money }}{% endif %}</td>

@@ -39,6 +39,8 @@ flowchart TB
         ExpenseLine --> |expense| Expense
         ExpenseLine --> |category| ExpenseCategory
         ExpensePayment --> |expense| Expense
+        Asset --> |expense| Expense
+        ExpenseLine --> |asset| Asset
     end
     subgraph hours
         TimeEntry["TimeEntry<br/>(uren)"]

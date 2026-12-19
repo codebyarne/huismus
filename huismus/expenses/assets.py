@@ -7,6 +7,8 @@ section 9. Huismus doesn't decide what an investment is: the user does.
 The cost is never typed: it is what the ledger books for the chosen lines
 (ledger.journal.line_cost_cents), so it follows the expense."""
 
+from typing import cast
+
 from django import forms
 from django.db import transaction
 from django.utils.translation import gettext_lazy as _
@@ -37,7 +39,18 @@ def free_lines(expense, asset: Asset | None):
 
 
 class AssetForm(forms.ModelForm):
-    residual_cents = EuroCentsField(label=_("Restwaarde"), initial=0)
+    residual_cents = EuroCentsField(
+        label=_("Restwaarde"), initial=0, help_text=_("Wat het aan het eind nog waard is.")
+    )
+    life_years = forms.IntegerField(
+        label=_("Gebruiksduur in jaren"),
+        min_value=1,
+        max_value=100,
+        help_text=_(
+            "Hoe lang je het denkt te gebruiken, in hele jaren. "
+            "Zonder restwaarde minstens 5 jaar, goodwill minstens 10."
+        ),
+    )
     lines = forms.ModelMultipleChoiceField(
         label=_("Hoort erbij"),
         queryset=ExpenseLine.objects.none(),
@@ -53,28 +66,18 @@ class AssetForm(forms.ModelForm):
             "name": _("Naam"),
             "kind": _("Soort"),
             "in_use_from": _("In gebruik vanaf"),
-            "life_years": _("Gebruiksduur in jaren"),
         }
-        help_texts = {
-            "in_use_from": _("Huismus rekent per maand, vanaf deze maand."),
-            "life_years": _(
-                "Hoe lang je het denkt te gebruiken, in hele jaren. "
-                "Zonder restwaarde minstens 5 jaar, goodwill minstens 10."
-            ),
-            "residual_cents": _("Wat het aan het eind nog waard is."),
-        }
+        help_texts = {"in_use_from": _("Huismus rekent per maand, vanaf deze maand.")}
         widgets = {"in_use_from": HTML5DateInput()}
 
     def __init__(self, *args, line: ExpenseLine, no_vat: bool, **kwargs):
         super().__init__(*args, **kwargs)
         self.line, self.no_vat = line, no_vat
-        self.fields["residual_cents"].help_text = self.Meta.help_texts["residual_cents"]
-        self.fields["life_years"].min_value = 1
-        self.fields["life_years"].widget.attrs["min"] = 1
         # The clicked line is always part of it (shown checked and fixed);
         # the other free lines of the expense can be added.
         others = free_lines(line.expense, self.instance).exclude(pk=line.pk)
-        self.fields["lines"].queryset = others
+        lines_field = cast(forms.ModelMultipleChoiceField, self.fields["lines"])
+        lines_field.queryset = others
         if not others.exists():
             del self.fields["lines"]
         elif not self.is_bound and self.instance.pk:
@@ -126,6 +129,8 @@ class AssetForm(forms.ModelForm):
         return cleaned
 
     def save(self, commit=True):
+        """Always saves (`commit` is ModelForm's): the investment and which
+        lines are part of it go together."""
         with transaction.atomic():
             asset = super().save()
             asset.lines.exclude(pk__in=[line.pk for line in self.chosen_lines()]).update(asset=None)
