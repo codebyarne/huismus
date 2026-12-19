@@ -8,7 +8,7 @@ kunnen wijzigen na het nakijken. Controleer bij twijfel de bronpagina's zelf
 of vraag een boekhouder.
 
 Nagekeken op 6 november 2026; sectie 6 op 22 november 2026; sectie 7 op 23
-november 2026; sectie 8 op 28 november 2026; sectie 9 op 19 december 2026. Op 22 november
+november 2026; sectie 8 op 28 november 2026; sectie 9 op 19 december 2026; in sectie 6 "Gedeeltelijk aftrekbaar" op 19 december 2026. Op 22 november
 2026 ook opnieuw nagekeken, voor de pagina's van Uitleg op de site
 (`docs/uitleg/`, issue #308): de bronpagina's van sectie 1 (voorwaarden,
 meedoen, aanmelden, afmelden), sectie 4 (de eerste twee bronpagina's) en
@@ -503,6 +503,47 @@ Bron: [Vrijgestelde goederen of diensten leveren](https://www.belastingdienst.nl
 Bron: [Vrijgestelde goederen of diensten leveren](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/administratie_bijhouden/wie_moeten_een_btw_administratie_bijhouden/vrijgestelde_goederen_of_diensten_leveren)
 (Belastingdienst), [Btw aftrekken bij belaste en vrijgestelde omzet](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/btw_aftrekken/belaste_en_vrijgestelde_omzet/belaste_en_vrijgestelde_omzet)
 (Belastingdienst), [Vrijstelling in de gezondheidszorg](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/tarieven_en_vrijstellingen/vrijstellingen/gezondheidszorg/vrijstelling_in_de_gezondheidszorg)
+(Belastingdienst)
+
+### Gedeeltelijk aftrekbaar: het percentage en de correctie
+
+Nagekeken op 19 december 2026 (issue #282).
+
+- Niet aftrekbaar: "Alleen de btw voor kosten die u maakt voor belaste omzet is
+  aftrekbaar." Over kosten voor vrijgestelde omzet: "De btw die u hierover
+  betaalt, is niet aftrekbaar."
+- Welke omzet aftrek geeft: kosten die u gebruikt "voor omzet die belast is met
+  21%, 9% of 0% btw", of "waarbij de heffing van btw is verlegd naar uw
+  afnemer". Huismus telt omzet tegen 0% en verlegde omzet daarom mee als omzet
+  met btw in het percentage hieronder (besluit product-owner 2026-12-19, #282).
+- Het percentage, voor goederen en diensten die geen investeringsgoed zijn: "U
+  doet dit op basis van uw omzetcijfers van het aangiftetijdvak waarin de btw aan
+  u in rekening is gebracht." Verkoopt u in die periode bedrijfsmiddelen: "Dan
+  laat u die opbrengst buiten beschouwing."
+- Voorlopig aftrekken: "In het tijdvak waarin u de aanschaf doet, trekt u voor
+  het belaste deel de btw af als voorbelasting."
+- Werkelijk gebruik in plaats van de omzet: alleen als dat "een betere
+  verdeelsleutel van de voorbelasting dan de omzetverhoudingen" is. "Dan moet u
+  de btw splitsen op basis van het werkelijke gebruik." "Neem dan contact op met
+  uw belastingkantoor." Een formule: **Bron ontbreekt**.
+- Aan het eind van het jaar: "bekijkt u aan het einde van het jaar of de bij
+  aankoop afgetrokken btw ook juist is". "In uw btw-aangifte geeft u dan een
+  extra bedrag aan btw aan, of u trekt een extra bedrag af als voorbelasting."
+  Het voorbeeld: "U trekt dan in uw laatste btw-aangifte van het jaar € 175 extra
+  af." En: "De aftrek zoals die in het laatste aangiftetijdvak is vast komen te
+  staan, is definitief."
+- Investeringsgoederen hebben een eigen herziening over meer jaren ("Voor
+  roerende investeringsgoederen en -diensten doet u dat 4 jaar.", "Voor
+  onroerende zaken doet u dat in de 9 jaar"); niet in deze sectie uitgewerkt.
+- Afronding van het percentage of van het bedrag: **Bron ontbreekt** (de
+  voorbeelden rekenen met breuken als 2/3).
+- Of niet-aftrekbare btw bij de kosten hoort: **Bron ontbreekt** op deze pagina's.
+
+Bron: [Btw aftrekken bij belaste en vrijgestelde omzet](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/btw_aftrekken/belaste_en_vrijgestelde_omzet/belaste_en_vrijgestelde_omzet)
+(Belastingdienst), [Welke btw mag u aftrekken?](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/btw_aftrekken/welke_btw_is_aftrekbaar/welke_btw_mag_u_aftrekken)
+(Belastingdienst), [Inschatting van het gebruik](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/btw_aftrekken/belaste_en_vrijgestelde_omzet/inschatting_van_het_gebruik2/inschatting_van_het_gebruik)
+(Belastingdienst), [Herziening aftrek niet-investeringsgoederen en -diensten](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/btw_aftrekken/belaste_en_vrijgestelde_omzet/inschatting_van_het_gebruik2/herziening_aftrek_niet_investeringsgoederen_en_diensten)
+(Belastingdienst), [Herziening aftrek bij investeringsgoederen](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/btw_aftrekken/belaste_en_vrijgestelde_omzet/inschatting_van_het_gebruik2/herziening_aftrek_bij_investeringsgoederen2/herziening_aftrek_bij_investeringsgoederen)
 (Belastingdienst)
 
 ### Vrijstelling en de KOR
