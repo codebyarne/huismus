@@ -503,6 +503,7 @@ def _make_lines(document, raw) -> list[DocumentLine]:
             unit_price_cents=_cents(entry.get("unit_price_cents")),
             tax_rate_bp=rate,
             reverse_charge=entry.get("reverse_charge") is True,
+            vat_exempt=entry.get("vat_exempt") is True,
         )
         line.save()
         lines.append(line)

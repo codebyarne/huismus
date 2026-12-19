@@ -89,6 +89,7 @@ DOCUMENT_FIELDS = (
     "business_snapshot",
     "kor_text_snapshot",
     "reverse_charge_text_snapshot",
+    "exempt_text_snapshot",
     "language",
     "currency",
     "intro_text",
@@ -107,6 +108,7 @@ LINE_FIELDS = (
     "unit_price_cents",
     "tax_rate_bp",
     "reverse_charge",
+    "vat_exempt",
     "line_total_cents",
 )
 MAIL_FIELDS = (

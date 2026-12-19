@@ -254,8 +254,12 @@ def _vat_rows(document):
     )
 
 
-def _category(document, rate_bp: int, reverse_charge: bool) -> str:
+def _category(document, rate_bp: int, reverse_charge: bool, vat_exempt: bool) -> str:
     """The VAT category of EN 16931 (docs/invoice-requirements.md)."""
+    if vat_exempt:
+        # Exempt work next to work with VAT (SPEC.md M52): exempt, with
+        # the user's own text as the reason.
+        return "E"
     if reverse_charge:
         return "AE" if _country(document.contact_snapshot) == "NL" else "K"
     if rate_bp:
@@ -269,7 +273,11 @@ def _reason(document, category: str) -> str:
     if category in ("AE", "K"):
         return document.reverse_charge_text_snapshot or DEFAULT_REASONS[category]
     if category == "E":
-        return document.kor_text_snapshot or DEFAULT_REASONS[category]
+        # A document under the KOR has no exempt lines (issuing refuses
+        # them), so at most one of the two texts is there.
+        return (
+            document.kor_text_snapshot or document.exempt_text_snapshot or DEFAULT_REASONS[category]
+        )
     return ""
 
 
@@ -338,7 +346,7 @@ def _line(document, root: str, line, net_cents: int):
     quantity = Decimal(1) if line.quantity is None else Decimal(line.quantity)
     sign = -1 if net_cents < 0 else 1
     shown = abs(quantity) * sign
-    category = _category(document, line.tax_rate_bp, line.reverse_charge)
+    category = _category(document, line.tax_rate_bp, line.reverse_charge, line.vat_exempt)
     quantity_tag = cbc.InvoicedQuantity if root == "Invoice" else cbc.CreditedQuantity
     line_tag = cac.InvoiceLine if root == "Invoice" else cac.CreditNoteLine
     unit = UNIT_CODES.get((line.unit or "").strip().lower(), "C62")
@@ -458,7 +466,7 @@ def render_ubl(document, *, pdf: tuple[str, bytes]) -> bytes:
             _tax_category(
                 cac.TaxCategory,
                 document,
-                _category(document, row.rate_bp, row.reverse_charge),
+                _category(document, row.rate_bp, row.reverse_charge, row.vat_exempt),
                 row.rate_bp,
                 with_reason=True,
             ),

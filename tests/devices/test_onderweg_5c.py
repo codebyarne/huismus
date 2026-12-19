@@ -316,6 +316,41 @@ def test_with_the_kor_on_the_road_the_invoice_has_no_vat_here_either(main):
     assert (document.tax_cents, document.kor_text_snapshot) == (0, "Vrijgesteld van btw (KOR).")
 
 
+def test_exempt_work_of_the_road_stays_exempt_with_its_text(main):
+    # #282, SPEC.md M52: the flag and the text go along, the row too.
+    item = _road_invoice(
+        main,
+        exempt_text_snapshot="Vrijgesteld van btw (voorbeeld).",
+        subtotal_cents=48000,
+        total_cents=56400,
+        lines=[
+            *_road_invoice(main)["invoice"]["lines"],
+            {
+                "position": 1,
+                "description": "Therapie",
+                "quantity": "1.000",
+                "unit": "",
+                "unit_price_cents": 8000,
+                "tax_rate_bp": 0,
+                "reverse_charge": False,
+                "vat_exempt": True,
+                "line_total_cents": 8000,
+            },
+        ],
+    )
+
+    intake.take_in(item)
+
+    document = Document.objects.get(onderweg_id=item["id"])
+    assert document.exempt_text_snapshot == "Vrijgesteld van btw (voorbeeld)."
+    assert [line.vat_exempt for line in document.lines.order_by("position")] == [False, True]
+    assert list(
+        DocumentVatRow.objects.filter(document=document).values_list(
+            "rate_bp", "vat_exempt", "revenue_cents"
+        )
+    ) == [(0, True, 8000), (2100, False, 40000)]
+
+
 def test_a_sent_quote_of_the_road(main):
     item = _road_invoice(main, "quote", number=f"B-OFF-{YEAR}-001")
 
