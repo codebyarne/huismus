@@ -120,3 +120,18 @@ def test_an_old_expense_with_the_amount_does_not_stop_this_one():
     hosting = _expense(1, 2420, days_before=2)
     result = match(_line(2420), [hosting, _expense(2, 2420, days_before=365)])
     assert (result.kind, result.expense) == (SURE, hosting)
+
+
+def test_an_expense_still_to_pay_is_found_long_after_its_date():
+    """A bill with a term (#398): any day before the bank's, by name."""
+    bill = OpenExpense(
+        pk=1,
+        date=BANK_DAY - timedelta(days=90),
+        supplier="Hosting Noord",
+        gross_cents=2420,
+        still_to_pay=True,
+    )
+    result = match(_line(2420), [bill])
+    assert (result.kind, result.expense) == (LIKELY, bill)
+    # Without the name: never on the amount alone.
+    assert match(_line(2420, name="Iemand anders"), [bill]).kind == CHOOSE

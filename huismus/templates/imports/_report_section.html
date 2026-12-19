@@ -108,6 +108,12 @@
             <p class="small muted">{% translate "Huismus importeert ze wel, zonder bonnetje." %}</p>
         </div>
         {% endif %}
+        {% if r.still_to_pay %}
+        <div class="stack" style="gap:8px" id="import-nog-te-betalen"><h3>{% translate "Nog te betalen" %}</h3>
+            <p class="small">{{ r.still_to_pay|join:", " }}</p>
+            <p class="small muted">{% translate "Deze uitgaven zijn in Moneybird nog niet betaald. Huismus zet ze op Nog te betalen, met de vervaldatum uit Moneybird." %}</p>
+        </div>
+        {% endif %}
         {% if r.new_categories %}
         <div class="stack" style="gap:8px"><h3>{% translate "Nieuwe categorieën" %}</h3>
             <p class="small">{{ r.new_categories|join:", " }}</p>

@@ -162,6 +162,11 @@ EXPENSE_COLUMNS = (
     Column("amount", gettext_noop("bedrag (bruto)"), required=True),
     Column("vat", VAT, also=(VAT_FOR_INFO,)),
     Column("receipts", gettext_noop("bonnetjes")),
+    # Still to pay (#398): "ja" for a bill with a term, with its due date and
+    # the day it was paid by hand or by bank. Empty dates for one paid at once.
+    Column("to_pay", gettext_noop("nog te betalen")),
+    Column("due_date", gettext_noop("vervaldatum")),
+    Column("paid_on", gettext_noop("betaald op")),
 )
 
 EXPENSE_LINE_COLUMNS = (

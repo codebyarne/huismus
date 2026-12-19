@@ -38,6 +38,7 @@ from huismus.documents.models import Document
 from huismus.documents.payment_link import payment_link_for
 from huismus.documents.pdf import render_pdf
 from huismus.documents.totals import compute_totals, revenue_by_rate
+from huismus.expenses import payment as expense_payment
 from huismus.expenses.models import Expense
 from huismus.hours.models import TimeEntry
 from huismus.ledger.vat_boxes import BOX_LABELS, BOX_ORDER
@@ -301,9 +302,11 @@ def _receipt_name(expense, attachment) -> str:
 
 
 def _expenses(year):
-    expenses = Expense.objects.prefetch_related(
-        "lines__category", Prefetch("attachments", to_attr="all_attachments")
-    ).order_by("date", "pk")
+    expenses = (
+        Expense.objects.select_related("bank_transaction")
+        .prefetch_related("lines__category", Prefetch("attachments", to_attr="all_attachments"))
+        .order_by("date", "pk")
+    )
     if year:
         expenses = expenses.filter(date__year=year)
     expenses = list(expenses)
@@ -323,6 +326,9 @@ def _expenses(year):
             csv_format.RECEIPT_SEPARATOR.join(
                 _receipt_name(expense, receipt) for receipt in expense.receipts
             ),
+            _yes_no(expense.to_pay),
+            expense.due_date,
+            expense_payment.paid_on(expense) if expense.to_pay else None,
         ]
         for expense in expenses
     )

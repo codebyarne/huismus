@@ -241,6 +241,21 @@ def _with_vat():
         expense=expense, file=ContentFile(b"bon-een", name="bon.pdf"), kind="receipt"
     )
     create_expense([ExpenseLineInput("", 500, None, None)], date=date(2025, 2, 3), supplier="Kiosk")
+    # Still to pay (#398): one open with a due date, one paid by hand.
+    create_expense(
+        [ExpenseLineInput("Drukwerk", 6050, 1050, None, vat_rate="21")],
+        date=date(2025, 3, 1),
+        supplier="Drukkerij",
+        to_pay=True,
+        due_date=date(2025, 3, 31),
+    )
+    create_expense(
+        [ExpenseLineInput("Hosting", 1210, 210, None, vat_rate="21")],
+        date=date(2025, 3, 2),
+        supplier="Hosting Noord",
+        to_pay=True,
+        paid_on=date(2025, 3, 20),
+    )
 
 
 def _vat_settings():
@@ -298,7 +313,13 @@ def test_without_the_kor_everything_comes_back_in_either_language(tmp_path, lang
     assert receipt.file.name.rsplit("/", 1)[-1].startswith("bon")
     kiosk = Expense.objects.get(supplier="Kiosk")
     assert (kiosk.amount_cents, kiosk.vat_info_cents) == (500, None)
-    assert run.report["expenses"]["missing_receipts"] == ["Kiosk"]
+    assert (kiosk.to_pay, kiosk.due_date, kiosk.paid_on) == (False, None, None)
+    # Still to pay comes back with its due date and the day it was paid.
+    printer = Expense.objects.get(supplier="Drukkerij")
+    assert (printer.to_pay, printer.due_date, printer.paid_on) == (True, date(2025, 3, 31), None)
+    hosting = Expense.objects.get(supplier="Hosting Noord")
+    assert (hosting.to_pay, hosting.paid_on) == (True, date(2025, 3, 20))
+    assert run.report["expenses"]["missing_receipts"] == ["Kiosk", "Drukkerij", "Hosting Noord"]
 
 
 def test_a_dry_run_writes_no_files(tmp_path, settings):

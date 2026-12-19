@@ -64,8 +64,9 @@ class ParsedExpenseLine:
 class ParsedExpense:
     external_id: str
     reference: str  # the supplier's own invoice number
-    # Not used to decide anything: every status becomes an expense
-    # (huismus-intern/besluiten.md). Kept so the parsed row is complete.
+    # Every status becomes an expense (huismus-intern/besluiten.md); with
+    # "betaald op" it says whether one is still to pay (#398,
+    # commit.expense_payment).
     status: str
     date: date
     supplier: str
@@ -76,6 +77,9 @@ class ParsedExpense:
     stated_tax_cents: int | None
     stated_total_cents: int  # gross, what was paid (SPEC.md invariant 7)
     lines: list[ParsedExpenseLine] = field(default_factory=list)
+    # "vervaldatum" and "betaald op" (#398), None when empty or not there.
+    due_date: date | None = None
+    paid_on: date | None = None
 
 
 def _rows(content: bytes, required: tuple[str, ...], file_label: str):
@@ -154,6 +158,10 @@ def _parse_lines(content: bytes) -> dict[str, list[ParsedExpenseLine]]:
     return lines
 
 
+def _optional_date(value) -> date | None:
+    return None if value is None or to_str(value) == "" else to_date(value)
+
+
 def parse_expenses(header_content: bytes, lines_content: bytes) -> list[ParsedExpense]:
     """`header_content`: the per-document sheet, the source of the totals.
     `lines_content`: the per-line sheet."""
@@ -175,6 +183,8 @@ def parse_expenses(header_content: bytes, lines_content: bytes) -> list[ParsedEx
                 stated_tax_cents=euros_to_cents(row.get("btw")) if currency == "EUR" else None,
                 stated_total_cents=euros_to_cents(row["totaalprijs inclusief btw (EUR)"]),
                 lines=lines_by_id.get(external_id, []),
+                due_date=_optional_date(row.get("vervaldatum")),
+                paid_on=_optional_date(row.get("betaald op")),
             )
         )
     return expenses

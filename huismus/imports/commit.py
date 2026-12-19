@@ -90,6 +90,8 @@ class ExpenseImportReport:
     # Lines whose VAT rate Huismus doesn't know, "<document>: <Moneybird's
     # name>": imported without a rate (SPEC.md M21, part 2).
     unknown_vat_rates: list[str] = field(default_factory=list)
+    # Not paid yet in Moneybird: imported as still to pay (#398).
+    still_to_pay: list[str] = field(default_factory=list)
 
 
 def _mismatch_text(document_label, number, mismatches) -> str:
@@ -618,8 +620,7 @@ def import_expenses(
 
     with transaction.atomic():
         for parsed in parsed_expenses:
-            # parsed.status is not looked at: every status becomes an
-            # expense (huismus-intern/besluiten.md).
+            # Every status becomes an expense (huismus-intern/besluiten.md).
             if Expense.objects.filter(source=SOURCE, external_id=parsed.external_id).exists():
                 # Skipped, never updated: the user may have changed it
                 # since (a category, a receipt), as with quotes.
@@ -643,8 +644,12 @@ def import_expenses(
                 )
                 if given and not line.vat_rate:
                     report.unknown_vat_rates.append(f"{label}: {given}")
+            payment = expense_payment(parsed)
+            if payment["to_pay"] and payment["paid_on"] is None:
+                report.still_to_pay.append(label)
             expense = create_expense(
                 _expense_lines(parsed, categories, report),
+                **payment,
                 date=parsed.date,
                 supplier=parsed.supplier,
                 # The lines have their own descriptions; the supplier's
@@ -669,6 +674,21 @@ def import_expenses(
                     )
 
     return report
+
+
+def expense_payment(parsed) -> dict:
+    """Whether Moneybird's document is still to pay (#398; product-owner
+    agent 2026-12-18, point 1): paid after its date ("betaald op") is
+    still to pay, paid on that day, so the balance sheet sees what was
+    owed in between; paid on or before its date is paid at once. Without
+    "betaald op", Moneybird's "paid" is paid at once and any other status
+    (new, open, late, pending_payment) still to pay, with its due date."""
+    if parsed.paid_on is not None:
+        if parsed.paid_on > parsed.date:
+            return {"to_pay": True, "due_date": parsed.due_date, "paid_on": parsed.paid_on}
+    elif parsed.status != "paid":
+        return {"to_pay": True, "due_date": parsed.due_date, "paid_on": None}
+    return {"to_pay": False, "due_date": None, "paid_on": None}
 
 
 def _expense_lines(parsed, categories: dict, report) -> list[ExpenseLineInput]:

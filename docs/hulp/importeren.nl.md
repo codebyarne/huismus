@@ -87,6 +87,9 @@ Vul je bij een factuur **betaald** en **laatst betaald op** in, dan maakt
 Huismus daar één betaling van. Zonder datum maakt Huismus geen betaling: de
 factuur staat dan open, en de proefdraai noemt hem.
 
+Moet je een uitgave nog betalen, zet dan **ja** bij **nog te betalen**. Een
+**vervaldatum** mag erbij. Heb je hem al betaald, vul dan **betaald op** in.
+
 ## Bedragen, datums en tekens
 
 - Tussen de kolommen staat een puntkomma. Excel en Numbers in het

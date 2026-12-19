@@ -475,6 +475,7 @@ def open_expenses() -> list[expense_matching.OpenExpense]:
             description=expense.description,
             categories=expense.category_names,
             has_receipt=any(a.kind == "receipt" for a in expense.attachments.all()),
+            still_to_pay=expense.to_pay and expense.paid_on is None,
         )
         for expense in rows
     ]
