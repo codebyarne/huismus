@@ -11843,3 +11843,13 @@ msgstr ""
 
 msgid "Nog geen app op je iPhone of iPad?"
 msgstr ""
+
+msgid "Huismus is er ook voor iPhone en iPad."
+msgstr ""
+
+msgctxt "de app voor iPhone en iPad"
+msgid "Bekijken"
+msgstr ""
+
+msgid "melding over de app gesloten"
+msgstr ""

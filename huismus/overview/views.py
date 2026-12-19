@@ -16,9 +16,19 @@ from django.views.decorators.http import require_POST
 from huismus.business.forms import SettingsPartForm
 from huismus.business.kor_limit import kor_limit_status
 from huismus.business.models import Settings
-from huismus.core import abilities, auto_backups, help, maintenance, site_urls, updates
+from huismus.core import (
+    abilities,
+    app_store,
+    auto_backups,
+    help,
+    maintenance,
+    site_urls,
+    updates,
+)
 from huismus.core.backup_views import sign_in_again
+from huismus.core.models import UserPreferences
 from huismus.devices import identity as device_identity
+from huismus.devices import state as device_state
 from huismus.devices.begin_views import FILLED_FROM_APP
 from huismus.documents.models import Document
 from huismus.documents.numbering import NumberingError, next_numbers_if_issued_today
@@ -122,6 +132,7 @@ def home(request):
             # Something of the road that waits (O07, step 5).
             "road_waiting": [] if viewer else _road_waiting(),
             "updated_to": updated_to,
+            "app_store_notice": _app_store_notice(request.user, viewer),
             **new_receipts_context(),
         },
     )
@@ -159,6 +170,31 @@ def _update_notices(request) -> dict:
         "release_downloading": updates.being_downloaded(),
         "release_needs_macos": updates.needs_macos_label(),
     }
+
+
+def _app_store_notice(user, viewer: bool) -> bool:
+    """ "Huismus is er ook voor iPhone en iPad" on the overview (issue #539,
+    product-owner agent 2026-12-19): once Apple approved the app, never in
+    the app itself, on a main device with nothing linked, not while the
+    sample data is in (you can't link then), until it's closed."""
+    if viewer or not app_store.link_on_this_device() or sample_data.in_use():
+        return False
+    if device_state.load().is_on:
+        return False
+    return not UserPreferences.objects.filter(user=user, app_store_notice_closed=True).exists()
+
+
+@login_required
+@require_POST
+def app_store_notice_closed(request):
+    """The close button of that notice: gone for good. With HTMX only the
+    notice goes; without JS, back to the overview."""
+    UserPreferences.objects.update_or_create(
+        user=request.user, defaults={"app_store_notice_closed": True}
+    )
+    if request.headers.get("HX-Request"):
+        return HttpResponse()
+    return redirect("home")
 
 
 @login_required
