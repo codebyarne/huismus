@@ -44,7 +44,7 @@
 "bank:private" = "Een actie (POST) op de pagina Bank: een bankregel privé maken. Het design van de knop staat in docs/design/ronde-160-prive/ (#160)."
 "expenses:category_move" = "actie: een pijltje zonder JS verplaatst een categorie en gaat terug naar Categorieën"
 "expenses:category_order" = "actie: core/sortable.js bewaart de volgorde na slepen; antwoordt zonder pagina"
-"expenses:paid_undo" = "actie (POST): Terugdraaien op de kaart Betaald op (#398, design ronde-398-nog-te-betalen); gaat terug naar de uitgave"
+"expenses:paid_undo" = "actie (POST): Terugdraaien van één betaling op de kaart (#398, designs ronde-398-nog-te-betalen en ronde-398-deelbetalingen); gaat terug naar de uitgave"
 
 [bestaand]
 adressen = [
