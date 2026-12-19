@@ -173,6 +173,19 @@ def test_history_shows_every_kind_of_thing_huismus_keeps():
 
     assert PrivateAccount.objects.count() == 1
 
+    # Investments (#124): one written off, one over the turn of a year,
+    # and one of two lines.
+    from huismus.expenses.models import Asset
+    from huismus.reports.assets import compute_asset_schedule
+
+    assets = Asset.objects.all()
+    assert assets.count() >= 3
+    assert any(asset.lines.count() == 2 for asset in assets)
+    this_year = compute_asset_schedule(LAST_YEAR).rows
+    assert any(row.opening_cents for row in this_year)
+    written_off = assets.order_by("in_use_from").first()
+    assert written_off.pk not in {row.asset.pk for row in this_year}
+
 
 def test_the_mess_for_the_browser_tests_goes_on_top_and_adds_up():
     from huismus.demo.messy import HTML, add_mess

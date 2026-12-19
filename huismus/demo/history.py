@@ -902,6 +902,7 @@ def _expenses(rng: random.Random, first_year: int, last_day: date) -> None:
         paid_on=date(last_day.year, 1, 12),
     )
     create_expenses(expenses)
+    _investments(first_year)
     # Paid in parts (#398, part 2): the printer a part by hand and a part
     # privately, the web agency a part before it was late.
     from huismus.expenses.models import Expense, ExpensePayment
@@ -924,6 +925,28 @@ def _expenses(rng: random.Random, first_year: int, last_day: date) -> None:
             ),
         ]
     )
+
+
+def _investments(first_year: int) -> None:
+    """Investments (#124): every laptop over five years (the first one is
+    written off, one runs over the turn of a year), and one screen with its
+    keyboard as one investment of two lines."""
+    from huismus.expenses.models import Asset, Expense
+
+    laptops = Expense.objects.filter(supplier="Computerhuis West", description="Laptop")
+    screens = Expense.objects.filter(
+        supplier="Computerhuis West",
+        description="Beeldscherm en toetsenbord",
+        date__year=first_year + 6,
+    )
+    for expense, name in [
+        *((e, "Laptop") for e in laptops),
+        *((e, "Beeldscherm met toetsenbord") for e in screens),
+    ]:
+        asset = Asset.objects.create(
+            expense=expense, name=name, in_use_from=expense.date, life_years=5
+        )
+        expense.lines.update(asset=asset)
 
 
 def _private_account() -> None:
