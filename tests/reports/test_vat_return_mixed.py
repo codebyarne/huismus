@@ -75,7 +75,7 @@ def _invoice(day, *, with_vat=0, exempt=0):
 def _expense(day, vat, used_for, *, rate=VatRate.HIGH, gross=None):
     category, _new = ExpenseCategory.objects.get_or_create(name="Praktijk")
     return create_expense(
-        [ExpenseLineInput("Kosten", gross or vat * 6, vat, category, rate, used_for)],
+        [ExpenseLineInput("Kosten", gross or vat * 6, vat, category, rate, used_for=used_for)],
         date=day,
         supplier="Leverancier",
     )
@@ -199,3 +199,33 @@ def test_the_ledger_and_the_year_overview_count_the_same_cents_as_the_returns():
     assert totals[REVENUE_ELSEWHERE] == -(30000 + 10000)
     # Over the year the share is 20000 / 60000, per line half-up.
     assert returns == 1210 + 333 + 259 + 167
+
+
+def test_an_investment_for_both_costs_what_the_ledger_books_after_the_correction():
+    # #124 next to #282: bought in Q1 at Q1's share (all with VAT), the
+    # year's share is lower; on 31 December the correction goes to the
+    # investment's own account, so it holds the cost the plan writes off.
+    from huismus.expenses.models import Asset, AssetKind
+    from huismus.ledger.accounts import ASSET_ACCOUNTS
+    from huismus.ledger.journal import asset_cost_cents
+
+    _invoice(date(2026, 2, 1), with_vat=10000)
+    _invoice(date(2026, 11, 1), exempt=30000)
+    expense = _expense(date(2026, 2, 2), 2100, UsedFor.BOTH, gross=12100)
+    asset = Asset.objects.create(
+        expense=expense,
+        name="Laptop",
+        kind=AssetKind.INVENTORY,
+        in_use_from=date(2026, 2, 1),
+        life_years=5,
+    )
+    expense.lines.update(asset=asset)
+
+    totals = balances(year_journal(2026))
+    written_off = ASSET_ACCOUNTS[AssetKind.INVENTORY]
+
+    # The year: 10000 of 40000 with VAT, so a quarter of 2100 is input VAT.
+    assert asset_cost_cents(asset) == 12100 - 525
+    assert totals[written_off.cost] == asset_cost_cents(asset)
+    returns = sum(compute_vat_return(_period(f"2026-Q{q}")).input_vat_cents for q in range(1, 5))
+    assert totals[INPUT_VAT] == returns == 525
