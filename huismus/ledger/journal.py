@@ -27,7 +27,7 @@ A booking line carries one signed number, debit positive.
 
 from collections import defaultdict
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, timedelta
 
 from django.utils.translation import gettext as _
 
@@ -35,8 +35,10 @@ from huismus.bank.models import BankBalance, BankTransaction
 from huismus.bank.private_accounts import private_ibans
 from huismus.business.models import Settings
 from huismus.documents.models import Document, Payment
+from huismus.expenses.depreciation import Plan
 from huismus.expenses.models import (
     INPUT_VAT_RATES,
+    Asset,
     Expense,
     ExpenseCategory,
     ExpensePayment,
@@ -44,6 +46,7 @@ from huismus.expenses.models import (
 )
 
 from .accounts import (
+    ASSET_ACCOUNTS,
     BANK,
     BANK_SUSPENSE,
     CREDITORS,
@@ -62,7 +65,7 @@ from .accounts import (
 )
 from .vat_boxes import PURCHASE_BOX_BY_RATE, customer_country, sales_box
 
-SALES, BANK_JOURNAL, PURCHASES = "VK", "BNK", "IK"
+SALES, BANK_JOURNAL, PURCHASES, GENERAL = "VK", "BNK", "IK", "MEM"
 
 
 # The VAT code of input VAT: box 5b of the VAT return.
@@ -201,7 +204,65 @@ def _paid_through(payment_or_expense, private: set[str]) -> str:
     return BANK
 
 
-def _purchase(expense, cost_account: dict, no_vat: bool, private: set[str]) -> Transaction:
+def _input_vat_counts(line, no_vat: bool) -> bool:
+    return not no_vat and line.vat_info_cents is not None
+
+
+def line_cost_cents(line, no_vat: bool) -> int:
+    """What _purchase books for an expense line as costs (or, for an
+    investment, as its cost): gross minus the input VAT that is claimed
+    back, else gross (hard rule 7, docs/belastingregels.md section 9)."""
+    if _input_vat_counts(line, no_vat) and line.vat_rate in INPUT_VAT_RATES:
+        return line.amount_cents - line.vat_info_cents
+    return line.amount_cents
+
+
+def asset_cost_cents(asset: Asset, no_vat: bool | None = None) -> int:
+    """The cost of an investment: what the ledger books for its lines. One
+    source, so it follows the expense when that changes (product-owner
+    agent 2026-12-19)."""
+    if no_vat is None:
+        no_vat = Settings.load().no_vat
+    return sum(line_cost_cents(line, no_vat) for line in asset.lines.all())
+
+
+def asset_plan(asset: Asset, no_vat: bool | None = None) -> Plan:
+    return Plan(
+        cost_cents=asset_cost_cents(asset, no_vat),
+        residual_cents=asset.residual_cents,
+        life_years=asset.life_years,
+        start=asset.in_use_from,
+    )
+
+
+def _depreciation(asset: Asset, plan: Plan, first_day: date, last_day: date) -> list[Transaction]:
+    """A booking per month of the plan in the period, on the month's last
+    day: the depreciation as costs, against what is written off so far."""
+    accounts = ASSET_ACCOUNTS[asset.kind]
+    transactions = []
+    for month, cents in plan.monthly():
+        day = _last_day(month)
+        if first_day <= day <= last_day and cents:
+            transactions.append(
+                Transaction(
+                    GENERAL,
+                    day,
+                    _("Afschrijving %(name)s") % {"name": asset.name},
+                    f"investering-{asset.pk}-{month:%Y%m}",
+                    lines=[Line(accounts.depreciation, cents), Line(accounts.written_off, -cents)],
+                )
+            )
+    return transactions
+
+
+def _last_day(month: date) -> date:
+    following = date(month.year + month.month // 12, month.month % 12 + 1, 1)
+    return following - timedelta(days=1)
+
+
+def _purchase(
+    expense, cost_account: dict, no_vat: bool, private: set[str], asset_kind: dict[int, str]
+) -> Transaction:
     transaction = Transaction(
         PURCHASES,
         expense.date,
@@ -212,8 +273,12 @@ def _purchase(expense, cost_account: dict, no_vat: bool, private: set[str]) -> T
     expense_lines = list(expense.lines.all())
     for line in expense_lines:
         account = cost_account.get(line.category_id, NO_CATEGORY)
+        if line.asset_id is not None:
+            # An investment (#124): its cost is on the asset account and
+            # reaches costs month by month (_depreciation).
+            account = ASSET_ACCOUNTS[asset_kind[line.asset_id]].cost
         gross, vat = line.amount_cents, line.vat_info_cents
-        counts = not no_vat and vat is not None
+        counts = _input_vat_counts(line, no_vat)
         if counts and line.vat_rate in INPUT_VAT_RATES:
             info = VatInfo(INPUT_VAT_CODE, PERCENT_BY_RATE[line.vat_rate], vat)
             lines.append(Line(account, gross - vat, line.description, vat=info))
@@ -358,7 +423,12 @@ def journal(first_day: date, last_day: date) -> list[Transaction]:
     transactions = [_sale(document) for document in sales]
     private = private_ibans()
     transactions += [_payment(payment, private) for payment in payments]
-    transactions += [_purchase(expense, cost_account, no_vat, private) for expense in expenses]
+    asset_kind = dict(Asset.objects.values_list("pk", "kind"))
+    transactions += [
+        _purchase(expense, cost_account, no_vat, private, asset_kind) for expense in expenses
+    ]
+    for asset in Asset.objects.prefetch_related("lines"):
+        transactions += _depreciation(asset, asset_plan(asset, no_vat), first_day, last_day)
     transactions += [_expense_payment(paid, private) for paid in expense_payments]
     bank_account = {iban: account.number for iban, account in bank_accounts().items()}
     transactions += [

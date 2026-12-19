@@ -30,7 +30,7 @@ from dataclasses import dataclass, field
 from django.utils.translation import gettext_lazy as _
 
 from huismus.business.models import Settings
-from huismus.ledger.accounts import NO_CATEGORY, Kind, chart
+from huismus.ledger.accounts import DEPRECIATION_ACCOUNTS, NO_CATEGORY, Kind, chart
 from huismus.ledger.journal import INPUT_VAT_CODE, year_journal
 
 COST_KINDS = (Kind.COSTS, Kind.COST_OF_SALES)
@@ -70,6 +70,8 @@ class YearOverview:
     monthly_revenue_cents: list[int] = field(default_factory=lambda: [0] * 12)
     quarters: list[QuarterTotals] = field(default_factory=list)
     by_category: list[CategoryTotal] = field(default_factory=list)
+    # Depreciation of investments (#124): in the costs, not in a category.
+    depreciation_cents: int = 0
 
     @property
     def profit_cents(self) -> int:
@@ -129,6 +131,7 @@ def compute_year_overview(year: int) -> YearOverview:
                 uncategorised=number == NO_CATEGORY,
             )
             for number, cents in by_account.items()
+            if number not in DEPRECIATION_ACCOUNTS
         ),
         key=lambda category: -category.amount_cents,
     )
@@ -142,6 +145,7 @@ def compute_year_overview(year: int) -> YearOverview:
         monthly_revenue_cents=monthly_revenue,
         quarters=quarters,
         by_category=by_category,
+        depreciation_cents=sum(by_account.get(number, 0) for number in DEPRECIATION_ACCOUNTS),
     )
 
 

@@ -12,7 +12,9 @@ from huismus.expenses.depreciation import Plan, max_percent_exceeded
 
 def test_the_example_of_the_source_three_months_of_a_year():
     # "(€ 30.000 - € 5.000) : 10 = € 2.500 per jaar", "3/12 x € 2.500 = € 625."
-    plan = Plan(cost_cents=3_000_000, residual_cents=500_000, life_years=10, start=date(2026, 10, 1))
+    plan = Plan(
+        cost_cents=3_000_000, residual_cents=500_000, life_years=10, start=date(2026, 10, 1)
+    )
     assert plan.in_year(2026) == 62_500
     assert plan.in_year(2027) == 250_000
 

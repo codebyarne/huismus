@@ -241,6 +241,17 @@ class ExpenseLine(TimestampedModel):
         related_name="lines",
         verbose_name=_("categorie"),
     )
+    # The investment this line is part of (#124). save_lines() carries it
+    # over when it replaces the lines; "Geen investering meer" deletes the
+    # investment and so frees its lines (SET_NULL).
+    asset = models.ForeignKey(
+        "Asset",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="lines",
+        verbose_name=_("investering"),
+    )
 
     class Meta:
         verbose_name = _("uitgaveregel")
@@ -249,3 +260,49 @@ class ExpenseLine(TimestampedModel):
 
     def __str__(self):
         return f"{self.description[:30]} (€ {euros(self.amount_cents)})"
+
+
+class AssetKind(models.TextChoices):
+    """The kind decides the ledger accounts (huismus/ledger/accounts.py)
+    and, for goodwill, the most per year (huismus/expenses/depreciation.py)."""
+
+    INVENTORY = "inventory", _("Inventaris")
+    MACHINES = "machines", _("Machines en installaties")
+    VEHICLES = "vehicles", _("Auto's en andere vervoermiddelen")
+    GOODWILL = "goodwill", _("Goodwill")
+
+
+class Asset(TimestampedModel):
+    """An investment (#124): one or more lines of one expense, written off
+    over the years (docs/belastingregels.md, section 9). Its cost isn't
+    stored: it is what the ledger books for its lines (ledger.journal.
+    line_cost_cents), so it follows the expense when that changes."""
+
+    # PROTECT: an expense with an investment isn't deleted by accident
+    # (product-owner agent 2026-12-19); the page refuses it first.
+    expense = models.ForeignKey(
+        Expense, on_delete=models.PROTECT, related_name="assets", verbose_name=_("uitgave")
+    )
+    name = models.CharField(_("naam"), max_length=200)
+    kind = models.CharField(
+        _("soort"), max_length=20, choices=AssetKind, default=AssetKind.INVENTORY
+    )
+    in_use_from = models.DateField(_("in gebruik vanaf"))
+    life_years = models.PositiveSmallIntegerField(_("gebruiksduur in jaren"))
+    residual_cents = models.BigIntegerField(_("restwaarde (cent)"), default=0)
+
+    class Meta:
+        verbose_name = _("investering")
+        verbose_name_plural = _("investeringen")
+        ordering = ["in_use_from", "pk"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(life_years__gte=1), name="asset_life_at_least_a_year"
+            ),
+            models.CheckConstraint(
+                condition=Q(residual_cents__gte=0), name="asset_residual_not_negative"
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
