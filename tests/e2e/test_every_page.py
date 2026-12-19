@@ -78,6 +78,9 @@ def _pages():
     )
     assert overdue is not None, "huismus/demo/history.py has no overdue invoice"
     statement = _bank_statement()
+    to_pay = Expense.objects.filter(to_pay=True)
+    bill = _first(to_pay.filter(paid_on__isnull=True), "expense still to pay")
+    paid_by_hand = _first(to_pay.filter(paid_on__isnull=False), "expense paid by hand")
     pages = [
         "/",
         "/facturen/",
@@ -126,6 +129,12 @@ def _pages():
         # the notice and "Klopt"; the flow: tests/e2e/test_to_check.py.
         "/uitgaven/?nakijken=1",
         f"/uitgaven/{_first(Expense.objects.filter(needs_review=True), 'expense to check').pk}/",
+        # Nog te betalen (#398): the filter, an open bill with its card and its
+        # page Betaald (the dialog without JS), and one paid by hand.
+        "/uitgaven/?betaling=open",
+        f"/uitgaven/{bill.pk}/",
+        f"/uitgaven/{bill.pk}/betaald/",
+        f"/uitgaven/{paid_by_hand.pk}/",
         # Verwerken (huismus/expenses/process_views.py): an expense with a
         # photo, one with a PDF, and a receipt from the tray with a reason
         # (huismus/demo/receipts.py); the flow: tests/e2e/test_process.py.
