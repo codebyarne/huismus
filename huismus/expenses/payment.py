@@ -112,6 +112,16 @@ def open_on(day: date) -> QuerySet[Expense]:
     return with_open_cents(Expense.objects.filter(date__lte=day), day)
 
 
+def check_amount(still_open: int, amount: int) -> None:
+    """Betaald's rules for an amount: above zero, at most what is open. For
+    a supplier's credit note still to settle both are below zero."""
+    sign = -1 if still_open < 0 else 1
+    if amount * sign <= 0:
+        raise PaymentRefused(PaymentRefused.NOT_ABOVE_ZERO, still_open)
+    if amount * sign > still_open * sign:
+        raise PaymentRefused(PaymentRefused.MORE_THAN_OPEN, still_open)
+
+
 def mark_paid(
     expense: Expense, day: date, *, privately: bool, amount_cents: int | None = None
 ) -> ExpensePayment:
@@ -120,11 +130,7 @@ def mark_paid(
     (bank.reading.link_expense). Refuses nothing or more than is open."""
     still_open = open_cents(expense)
     amount = still_open if amount_cents is None else amount_cents
-    sign = -1 if still_open < 0 else 1
-    if amount * sign <= 0:
-        raise PaymentRefused(PaymentRefused.NOT_ABOVE_ZERO, still_open)
-    if amount * sign > still_open * sign:
-        raise PaymentRefused(PaymentRefused.MORE_THAN_OPEN, still_open)
+    check_amount(still_open, amount)
     return ExpensePayment.objects.create(
         expense=expense, paid_on=day, amount_cents=amount, privately=privately
     )
@@ -141,37 +147,33 @@ def undo(paid: ExpensePayment) -> None:
 def refused_amount_change(expense: Expense, new_amount_cents: int) -> int | None:
     """The form's check when the amount of an expense still to pay changes
     (product-owner agent 2026-12-19): what was paid already, when the new
-    amount is below it; else None. The payments stay; more becomes open."""
+    amount is below it; else None. The payments stay; more becomes open.
+    One payment by hand for the whole amount moves with it instead."""
     paid = paid_cents(expense)
-    sign = -1 if new_amount_cents < 0 or paid < 0 else 1
-    if paid and new_amount_cents * sign < paid * sign and not _moves_along(expense):
-        return paid
-    return None
-
-
-def _moves_along(expense: Expense) -> bool:
-    """Exactly one payment, by hand (privately or not), for the whole
-    amount: a typo fixed keeps it paid. A bank line is on the statement
-    and never moves."""
-    payments = list(expense.payments.all())
-    return (
-        len(payments) == 1
-        and payments[0].bank_line_id is None
-        and payments[0].amount_cents == expense.amount_cents
-    )
+    if not paid or _the_one_by_hand(expense, expense.amount_cents) is not None:
+        return None
+    sign = -1 if paid < 0 else 1
+    return paid if new_amount_cents * sign < paid * sign else None
 
 
 def follow_amount(expense: Expense, old_amount_cents: int) -> None:
-    """After a new amount is saved: the one payment for the whole old
-    amount moves with it (_moves_along). Others stay as they are."""
+    """After a new amount is saved: the one payment by hand for the whole
+    old amount moves with it, so a typo fixed keeps it paid. Others stay as
+    they are; a bank line is on the statement and never moves."""
+    paid = _the_one_by_hand(expense, old_amount_cents)
+    if paid is not None:
+        paid.amount_cents = expense.amount_cents
+        paid.save(update_fields=["amount_cents", "updated_at"])
+
+
+def _the_one_by_hand(expense: Expense, amount_cents: int) -> ExpensePayment | None:
+    """Its only payment, when that is by hand (privately or not) for
+    exactly `amount_cents`."""
     payments = list(expense.payments.all())
-    if (
-        len(payments) == 1
-        and payments[0].bank_line_id is None
-        and payments[0].amount_cents == old_amount_cents
-    ):
-        payments[0].amount_cents = expense.amount_cents
-        payments[0].save(update_fields=["amount_cents", "updated_at"])
+    if len(payments) == 1 and payments[0].bank_line_id is None:
+        if payments[0].amount_cents == amount_cents:
+            return payments[0]
+    return None
 
 
 @dataclass(frozen=True)

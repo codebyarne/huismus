@@ -519,8 +519,8 @@ def _link(request, line, expense):
     try:
         reading.link_expense(line, expense)
     except reading.BookingRefused:
-        # Linked meanwhile (another tab, a double click), or the expense
-        # has its bank line already.
+        # Linked meanwhile (another tab, a double click), the expense has
+        # its bank line already, or nothing is open on it any more (#398).
         messages.error(request, _("Deze afschrijving of uitgave is al geboekt."))
         return
     messages.success(request, _("Afschrijving geboekt bij de uitgave."))

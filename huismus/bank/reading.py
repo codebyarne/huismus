@@ -83,6 +83,7 @@ class BookingRefused(Exception):
     NOT_OPEN = "not an open invoice"
     EXPENSE_HAS_LINE = "expense already has a bank line"
     PAID_PRIVATELY = "expense paid privately"
+    NOTHING_OPEN = "nothing open on the expense"
     NOTHING_TO_UNDO = "nothing to undo"
     NOT_WAITING = "not waiting"
     NOT_SKIPPED = "not skipped"
@@ -469,13 +470,15 @@ def open_expenses() -> list[expense_matching.OpenExpense]:
     has_line = Exists(BankTransaction.objects.filter(expense=OuterRef("pk")))
     rows = (
         Expense.objects.filter(
-            Q(to_pay=True) | Q(paid_privately=False, to_pay=False) & ~Q(has_line)
+            Q(to_pay=True) | (Q(to_pay=False, paid_privately=False) & ~Q(has_line))
         )
         .prefetch_related("lines__category", "attachments", "payments")
         .order_by("-date", "-pk")
     )
     found = []
     for expense in rows:
+        # A payment privately is in open_cents, not in by_hand: no line
+        # comes for it (#160), so a bill paid privately in full waits for none.
         open_cents = expense_payment.open_cents(expense)
         by_hand = tuple(
             p.amount_cents
@@ -525,8 +528,9 @@ def _match_going_out(lines: list[BankTransaction], result: ReadResult):
             waiting.remove(transaction_)
             result.booked.append(transaction_)
             if found.expense.still_to_pay:
-                transaction_.save()
-                _pay_expense(transaction_, Expense.objects.get(pk=found.expense.pk))
+                transaction_.save()  # before its payment, which points to it
+                expense = Expense.objects.get(pk=found.expense.pk)
+                _pay_expense(transaction_, expense, _by_hand_it_replaces(transaction_, expense))
         elif found.kind == expense_matching.LIKELY:
             transaction_.state = State.PROPOSED
             transaction_.proposed_expense_id = found.expense.pk
@@ -631,14 +635,15 @@ def link_expense(line: BankTransaction, expense: Expense):
     # Paid at once: one line. Still to pay: a line per payment (#398).
     if not expense.to_pay and BankTransaction.objects.filter(expense=expense).exists():
         raise BookingRefused(BookingRefused.EXPENSE_HAS_LINE)
-    if expense.to_pay and not _bank_can_pay(line, expense):
-        raise BookingRefused(BookingRefused.EXPENSE_HAS_LINE)
+    replaces = _by_hand_it_replaces(line, expense) if expense.to_pay else None
+    if expense.to_pay and replaces is None and expense_payment.open_cents(expense) <= 0:
+        raise BookingRefused(BookingRefused.NOTHING_OPEN)
     line.expense = expense
     line.proposed_expense = None
     line.state = State.CONFIRMED
-    line.save()
+    line.save()  # before its payment, which points to it
     if expense.to_pay:
-        _pay_expense(line, expense)
+        _pay_expense(line, expense, replaces)
     return line
 
 
@@ -656,21 +661,18 @@ def _by_hand_it_replaces(line: BankTransaction, expense: Expense) -> ExpensePaym
     )
 
 
-def _bank_can_pay(line: BankTransaction, expense: Expense) -> bool:
-    return (
-        expense_payment.open_cents(expense) > 0 or _by_hand_it_replaces(line, expense) is not None
-    )
-
-
-def _pay_expense(line: BankTransaction, expense: Expense) -> ExpensePayment:
+def _pay_expense(
+    line: BankTransaction, expense: Expense, replaces: ExpensePayment | None
+) -> ExpensePayment:
     """An expense still to pay, paid by this line on its day (#398): in
     place of its payment by hand with the same amount, so what is open
     stays the same; else for what is open, at most. A line larger than
     what is open pays what is open; the rest stays on Bankregels nog te
     verwerken (ledger.journal)."""
-    replaced = _by_hand_it_replaces(line, expense)
-    if replaced is not None:
-        replaced.delete()
+    if replaces is not None:
+        replaces.delete()
+    # Read after the delete: what is open now, its place included. A line
+    # going out pays a bill above zero (open_cents > 0, link_expense).
     cents = min(-line.amount_cents, expense_payment.open_cents(expense))
     return ExpensePayment.objects.create(
         expense=expense, paid_on=line.booked_on, amount_cents=cents, bank_line=line

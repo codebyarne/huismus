@@ -159,3 +159,40 @@ def test_the_auditfile_opens_the_year_with_what_was_still_to_pay():
     }
 
     assert opening[accounts.CREDITORS] == ("121.00", "C")
+
+
+def _line(cents, day, n):
+    statement, _ = BankStatement.objects.get_or_create(filename="a.sta", sha256="x", format="mt940")
+    return BankTransaction.objects.create(
+        statement=statement,
+        fingerprint=f"deel-{n}",
+        account_iban="NL91ABNA0417164300",
+        booked_on=day,
+        amount_cents=-cents,
+        counterparty_name="Drukkerij Van Wijk",
+        state=BankTransaction.State.OPEN,
+    )
+
+
+def test_in_parts_each_payment_books_its_part():
+    """#398, part 2: by hand, privately and by bank; creditors end at zero."""
+    expense = _expense(to_pay=True)
+    payment.mark_paid(expense, date(2026, 12, 12), privately=False, amount_cents=2100)
+    payment.mark_paid(expense, date(2026, 12, 13), privately=True, amount_cents=4000)
+    reading.link_expense(_line(6000, date(2026, 12, 14), 1), expense)
+
+    totals = balances(year_journal(2026))
+
+    assert totals.get(accounts.CREDITORS, 0) == 0
+    assert totals[accounts.PRIVATE_DEPOSITS] == -4000
+
+
+def test_a_larger_bank_line_leaves_the_rest_on_the_suspense_account():
+    expense = _expense(to_pay=True)
+    reading.link_expense(_line(15000, date(2026, 12, 14), 2), expense)
+
+    totals = balances(year_journal(2026))
+
+    assert totals.get(accounts.CREDITORS, 0) == 0
+    # The line books 150,00 on the suspense account, the payment 121,00 off it.
+    assert totals[accounts.BANK_SUSPENSE] == 15000 - 12100
