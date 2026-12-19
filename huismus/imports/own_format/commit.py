@@ -458,6 +458,9 @@ def import_expenses(
             description=parsed.description,
             source=SOURCE,
             external_id=parsed.external_id,
+            to_pay=parsed.to_pay,
+            due_date=parsed.due_date,
+            paid_on=parsed.paid_on,
         )
         report.new += 1
         if (parsed.date, parsed.stated_amount_cents) in others:

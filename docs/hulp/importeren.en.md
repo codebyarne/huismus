@@ -82,6 +82,9 @@ If you fill in **paid** and **last paid on** for an invoice, Huismus makes
 one payment of it. Without a date Huismus makes no payment: the invoice is
 then open, and the trial run names it.
 
+Still have to pay an expense? Put **yes** in **still to pay**. A **due date**
+can go with it. Paid it already? Fill in **paid on**.
+
 ## Amounts, dates and characters
 
 - A semicolon separates the columns. Dutch Excel and Numbers do that by

@@ -180,6 +180,10 @@ class CsvExpense:
     stated_vat_cents: int | None
     receipt_names: tuple[str, ...] = ()
     lines: tuple[CsvExpenseLine, ...] = ()
+    # Still to pay (#398); files from before it have none of these.
+    to_pay: bool = False
+    due_date: date | None = None
+    paid_on: date | None = None
 
     @property
     def label(self) -> str:
@@ -462,6 +466,15 @@ def _expense_lines(table: Table | None) -> dict[str, list[CsvExpenseLine]]:
     return {expense_id: _in_order(entries) for expense_id, entries in found.items()}
 
 
+def _expense_payment(row: Row) -> dict:
+    """ "nog te betalen", "vervaldatum" and "betaald op" (#398). Not still to
+    pay, the dates are left out: an expense paid at once is paid on its date."""
+    to_pay = bool(row.choice("to_pay", _yes_no(), examples=_("ja, nee")))
+    if not to_pay:
+        return {}
+    return {"to_pay": True, "due_date": row.date("due_date"), "paid_on": row.date("paid_on")}
+
+
 def parse_expenses(
     table: Table, lines_table: Table | None, export_name: str
 ) -> tuple[list[CsvExpense], list[dict]]:
@@ -485,6 +498,7 @@ def parse_expenses(
                 stated_vat_cents=row.amount("vat"),
                 receipt_names=tuple(name for name in names if name),
                 lines=tuple(line for _position, _row, line in lines.get(expense_id, [])),
+                **_expense_payment(row),
             )
         )
     known = {expense.external_id for expense in expenses}

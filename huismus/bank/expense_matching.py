@@ -11,7 +11,8 @@ amount: the expense's gross amount (CLAUDE.md rule 7), to the cent.
   its date is at most 7 days from the bank's, and no other waiting line
   fits it too. Huismus links it.
 - **Likely** (Klopt dit?): exactly one expense fits by name, dated up to 45
-  days before the bank date (a bill paid later); or, when none fits by
+  days before the bank date (a bill paid later; one still to pay, #398, any
+  day before); or, when none fits by
   name, exactly one by date (at most 7 days): a card payment, where the
   bank gives another name.
 - **Choose**: expenses with the amount, dated from 45 days before to 7
@@ -48,6 +49,9 @@ class OpenExpense:
     description: str = ""
     categories: str = ""
     has_receipt: bool = False
+    # Still to pay (#398): a bill with a term can be paid long after its
+    # date, so any day before the bank's fits it.
+    still_to_pay: bool = False
 
 
 @dataclass(frozen=True)
@@ -64,7 +68,10 @@ def _days_before(line: StatementLine, expense: OpenExpense) -> int:
 
 
 def _in_window(line: StatementLine, expense: OpenExpense) -> bool:
-    return -SURE_DAYS <= _days_before(line, expense) <= PAID_LATER_DAYS
+    days = _days_before(line, expense)
+    if expense.still_to_pay:
+        return days >= -SURE_DAYS
+    return -SURE_DAYS <= days <= PAID_LATER_DAYS
 
 
 def _name_fits_in_window(line: StatementLine, expense: OpenExpense) -> bool:

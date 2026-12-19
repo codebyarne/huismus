@@ -249,14 +249,23 @@ COLUMNS: dict[FileKind, SheetColumns] = {
     ),
     FileKind.EXPENSES: SheetColumns(
         read=frozenset(
-            {"id", "referentie", "status", "datum", "contact", "valuta", "btw"}
+            {
+                "id",
+                "referentie",
+                "status",
+                "datum",
+                "contact",
+                "valuta",
+                "btw",
+                # Still to pay (#398): imports.commit.expense_payment.
+                "vervaldatum",
+                "betaald op",
+            }
             | set(EXPENSE_REQUIRED)
         ),
         required=frozenset(EXPENSE_REQUIRED),
         left_out={
-            "vervaldatum": "an expense in Huismus has no due date",
             "contactnummer": "a supplier is a name on the expense, not a contact",
-            "betaald op": "an expense in Huismus has no payment state",
             "totaalprijs exclusief btw": "in the document's own currency; read in euros (EUR)",
             "totaalprijs inclusief btw": "in the document's own currency; read in euros (EUR)",
         },

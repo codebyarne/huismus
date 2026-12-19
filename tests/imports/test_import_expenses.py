@@ -382,3 +382,44 @@ def test_the_report_names_the_categories_the_import_makes():
 
     assert report.new_categories == ["Software"]
     assert ExpenseCategory.objects.count() == 1  # a dry run keeps nothing
+
+
+# Still to pay (#398; product-owner agent 2026-12-18, point 1).
+
+
+def test_not_paid_in_moneybird_is_still_to_pay_with_its_due_date():
+    report = import_expenses(
+        [_expense(status="open", due_date=date(2014, 3, 1))], {}, write_attachments=True
+    )
+
+    expense = Expense.objects.get()
+    assert (expense.to_pay, expense.due_date, expense.paid_on) == (True, date(2014, 3, 1), None)
+    assert len(report.still_to_pay) == 1
+
+
+def test_paid_after_its_date_is_paid_on_that_day():
+    parsed = _expense(status="paid", due_date=date(2014, 5, 31), paid_on=date(2014, 5, 20))
+    report = import_expenses([parsed], {}, write_attachments=True)
+
+    expense = Expense.objects.get()
+    assert (expense.to_pay, expense.paid_on) == (True, date(2014, 5, 20))
+    assert report.still_to_pay == []
+
+
+def test_paid_on_or_before_its_date_is_paid_at_once():
+    parsed = _expense(status="paid", due_date=date(2014, 3, 1), paid_on=_expense().date)
+    import_expenses([parsed], {}, write_attachments=True)
+
+    expense = Expense.objects.get()
+    assert (expense.to_pay, expense.due_date, expense.paid_on) == (False, None, None)
+
+
+def test_the_fixtures_read_due_date_and_paid_on():
+    year = FIXTURES / "lindeboom_communicatie_2014"
+    parsed = parse_expenses(
+        (year / "documents" / "inkoop.xlsx").read_bytes(),
+        (year / "documents_details" / "inkoop.xlsx").read_bytes(),
+    )
+
+    assert all(expense.paid_on is not None for expense in parsed)
+    assert any(expense.due_date is not None for expense in parsed)
