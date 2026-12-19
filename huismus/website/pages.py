@@ -44,6 +44,7 @@ from pathlib import Path
 from django.conf import settings
 from django.template.loader import render_to_string
 from django.utils import translation
+from django.utils.translation import gettext as _
 from PIL import Image
 
 from huismus.core import app_store, guides, help, updates
@@ -675,8 +676,8 @@ def _for_ai_assistants() -> str:
     """llms.txt: what Huismus is and where each page is, as Markdown, for an AI
     assistant that reads the site to answer someone's question (issue #295).
     The titles and summaries are those of the help pages, of Uitleg
-    (core.guides) and of Voorbeelden, so it never says something the site
-    doesn't."""
+    (core.guides) and of Voorbeelden, and the questions are those of
+    Veelgestelde vragen, so it never says something the site doesn't."""
     lines = [
         "# Huismus",
         "",
@@ -714,4 +715,20 @@ def _for_ai_assistants() -> str:
                 f"- [{examples.PAGE_TITLE}](https://{DOMAIN}{examples_url(language)}):"
                 f" {examples.PAGE_SUMMARY}"
             )
+            lines += _questions_for_ai_assistants(language)
     return "\n".join(lines) + "\n"
+
+
+def _questions_for_ai_assistants(language: str) -> list[str]:
+    """Veelgestelde vragen in llms.txt, each with its whole answer: an assistant
+    quotes a short answer to one question (huismus-intern/besluiten.md,
+    2026-12-19). The same texts as the page and its FAQPage data."""
+    questions = f"https://{DOMAIN}{questions_url(language)}"
+    lines = ["", f"### {_('Veelgestelde vragen')}", ""]
+    for item in _faq(language):
+        more = f"https://{DOMAIN}{item['url']}"
+        lines.append(
+            f"- [{item['question']}]({questions}#{item['anchor']}) {item['answer']}"
+            f" [{item['link_text']}]({more})"
+        )
+    return lines

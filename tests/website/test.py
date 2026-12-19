@@ -611,7 +611,10 @@ def test_an_ai_assistant_finds_what_huismus_is_and_every_help_page(out):
         for slug in pages.TOPICS:
             assert pages.help_url(language, slug) in addresses, slug
     for address in addresses:
-        assert (out / address.strip("/") / "index.html").exists(), address
+        address, _hash, anchor = address.partition("#")
+        page = out / address.strip("/") / "index.html"
+        assert page.exists(), address
+        assert not anchor or f'id="{anchor}"' in page.read_text(encoding="utf-8"), anchor
 
 
 @pytest.mark.parametrize("language", help.LANGUAGES)

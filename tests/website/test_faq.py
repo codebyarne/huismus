@@ -94,3 +94,19 @@ def test_every_link_target_of_an_answer_is_a_page_of_the_site(out):
             page = _html(out, address)
             if anchor:
                 assert f'id="{anchor}"' in page
+
+
+def test_an_ai_assistant_reads_every_question_with_its_whole_answer_in_llms_txt(out):
+    """llms.txt carries the questions themselves, not just the page's address:
+    an assistant quotes a short answer to one question (huismus-intern/besluiten.md,
+    2026-12-19). Same texts as the page and its FAQPage data, in both languages."""
+    text = (out / "llms.txt").read_text(encoding="utf-8")
+    for language, heading in (("nl", "Veelgestelde vragen"), ("en", "Frequently asked questions")):
+        part = text[text.index(f"### {heading}") :]
+        part = part[: part.find("\n## ")] if "\n## " in part else part
+        with translation.override(language):
+            items = pages._faq(language)
+        for item in items:
+            assert f"#{item['anchor']}" in part, item["slug"]
+            assert item["question"] in part and item["answer"] in part, item["slug"]
+        assert part.count("\n- ") == len(faq.QUESTIONS)
