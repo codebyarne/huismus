@@ -30,6 +30,11 @@ aftrekbaar":
   of the year, less what each period deducted. It goes in the period that
   ends on 31 December ("in uw laatste btw-aangifte van het jaar"). With an
   own percentage the share is the same all year, so there is none.
+- The VAT return works per period of its kind: a month for a monthly
+  return. The ledger has no kind of period and always counts per quarter
+  (Shares, year_corrections). Per year both deduct the same cents (the
+  share of the year on every shared line); per month they can differ.
+  tests/reports/test_vat_return_mixed.py holds the year.
 
 The stored amounts never change (hard rule 7): this only reads. Under the
 KOR, or without VAT for another reason, nothing here applies: the callers
@@ -93,6 +98,11 @@ def input_vat_cents(line, share: Share | None) -> int:
 
 
 def _part(cents: int, share: Fraction) -> int:
+    """The share of `cents`, rounded half-up to the cent (Bron ontbreekt for
+    rounding, docs/belastingregels.md: as everywhere in Huismus). Decimal
+    divides with 28 digits, far more than a cent amount times a share of
+    two revenue totals needs, so the rounding is that of the exact value;
+    round_half_up_cents rounds a negative amount away from zero as well."""
     if share == ALL:
         return cents
     exact = Decimal(cents * share.numerator) / Decimal(share.denominator)

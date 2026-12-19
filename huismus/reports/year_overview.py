@@ -31,7 +31,7 @@ from django.utils.translation import gettext_lazy as _
 
 from huismus.business.models import Settings
 from huismus.ledger.accounts import DEPRECIATION_ACCOUNTS, NO_CATEGORY, Kind, chart
-from huismus.ledger.journal import INPUT_VAT_CODE, YEAR_CORRECTION, year_journal
+from huismus.ledger.journal import INPUT_VAT_CODE, year_journal
 
 COST_KINDS = (Kind.COSTS, Kind.COST_OF_SALES)
 
@@ -100,7 +100,6 @@ def compute_year_overview(year: int) -> YearOverview:
     by_account: dict[str, int] = {}
     for transaction in year_journal(year):
         month = transaction.day.month
-        correction = transaction.reference.startswith(YEAR_CORRECTION)
         for line in transaction.lines:
             kind = accounts[line.account].kind
             if kind == Kind.REVENUE:
@@ -110,7 +109,7 @@ def compute_year_overview(year: int) -> YearOverview:
                 by_account[line.account] = by_account.get(line.account, 0) + line.cents
                 if line.vat and line.vat.code == INPUT_VAT_CODE:
                     input_vat[(month - 1) // 3] += line.vat.cents
-                elif correction:
+                elif transaction.year_correction:
                     # The correction for the year (#282): what comes off the
                     # costs is input VAT, and the other way round.
                     input_vat[(month - 1) // 3] -= line.cents
