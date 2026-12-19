@@ -856,6 +856,51 @@ def _expenses(rng: random.Random, first_year: int, last_day: date) -> None:
         _line(3995, VatRate.LOW, learning),
         paid_privately=True,
     )
+    # Bills still to pay (#398), last so the ids above stay: one due within
+    # the week, one late, one without a due date, one paid by hand, and one
+    # from December paid in January, so the balance of 31 December owes it.
+    to_pay = {"to_pay": True}
+    add(
+        last_day - timedelta(days=10),
+        "Drukkerij Van Wijk",
+        "Flyers en visitekaartjes",
+        _line(41250, VatRate.HIGH, office),
+        **to_pay,
+        due_date=last_day + timedelta(days=5),
+    )
+    add(
+        last_day - timedelta(days=40),
+        "Webbureau Pixel",
+        "Onderhoud website",
+        _line(6050, VatRate.HIGH, hosting),
+        **to_pay,
+        due_date=last_day - timedelta(days=10),
+    )
+    add(
+        last_day - timedelta(days=5),
+        "Koeriersdienst Snel",
+        "Pakketten november",
+        _line(3895, VatRate.HIGH, office),
+        **to_pay,
+    )
+    add(
+        last_day - timedelta(days=60),
+        "Kantoorhuis",
+        "Bureaustoel",
+        _line(28900, VatRate.HIGH, office),
+        **to_pay,
+        due_date=last_day - timedelta(days=30),
+        paid_on=last_day - timedelta(days=35),
+    )
+    add(
+        date(last_day.year - 1, 12, 20),
+        "Cursus Typografie",
+        "Workshop letterontwerp",
+        _line(24200, VatRate.HIGH, learning),
+        **to_pay,
+        due_date=date(last_day.year, 1, 19),
+        paid_on=date(last_day.year, 1, 12),
+    )
     create_expenses(expenses)
 
 
