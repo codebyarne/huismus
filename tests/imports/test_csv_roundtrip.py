@@ -74,7 +74,14 @@ def _figures() -> dict:
             for year in years
         },
         "vat": sorted(
-            (row.document.number, row.rate_bp, row.reverse_charge, row.revenue_cents, row.tax_cents)
+            (
+                row.document.number,
+                row.rate_bp,
+                row.reverse_charge,
+                row.vat_exempt,
+                row.revenue_cents,
+                row.tax_cents,
+            )
             for row in DocumentVatRow.objects.select_related("document")
         ),
         "paid": sorted(
@@ -364,3 +371,47 @@ def test_an_export_from_before_expense_payments_reads_betaald_op(tmp_path):
         (date(2025, 3, 20), 1210)
     ]
     assert not Expense.objects.get(supplier="Drukkerij").payments.exists()
+
+
+def _mixed_settings():
+    settings = Settings.load()
+    settings.business_name = "Voorbeeld Praktijk"
+    settings.kor_enabled = False
+    settings.vat_mixed = True
+    settings.exempt_text = "Vrijgesteld van btw."
+    settings.save()
+
+
+def _with_exempt_work():
+    """An invoice with a line with VAT and an exempt line (#282)."""
+    _mixed_settings()
+    contact = Contact.objects.create(company_name="Klant", country="NL", customer_number="1")
+    document = Document.objects.create(
+        kind="invoice", status="draft", contact=contact, issue_date=date(2026, 3, 1)
+    )
+    for position, (price, rate, exempt) in enumerate(((10000, 2100, False), (8000, 0, True))):
+        DocumentLine.objects.create(
+            document=document,
+            position=position,
+            description=f"Regel {position}",
+            quantity=Decimal(1),
+            unit_price_cents=price,
+            tax_rate_bp=rate,
+            vat_exempt=exempt,
+        )
+    issue(document)
+
+
+def test_exempt_work_comes_back_with_its_line_row_and_text(tmp_path):
+    content, before = _exported_and_gone(_with_exempt_work)
+    assert _csv(content, "facturen.csv")[0]["omzet vrijgesteld"] == "80,00"
+    _mixed_settings()
+
+    run = run_import(_write(tmp_path, content), commit=True)
+
+    assert _figures() == before
+    assert run.report["sales_invoices"]["discrepancies"] == []
+    exempt = DocumentLine.objects.get(vat_exempt=True)
+    assert exempt.document.exempt_text_snapshot == "Vrijgesteld van btw."
+    assert exempt.document.kor_text_snapshot == ""
+    assert DocumentVatRow.objects.get(vat_exempt=True).revenue_cents == 8000

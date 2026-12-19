@@ -72,6 +72,8 @@ INVOICE_COLUMNS = (
 # export (RATE_REVENUE, RATE_TAX).
 INVOICE_COLUMNS_AFTER_RATES = (
     Column("reverse_charge_revenue", gettext_noop("omzet btw verlegd")),
+    # Exempt work (#282): in no rate column.
+    Column("exempt_revenue", gettext_noop("omzet vrijgesteld")),
     Column("payment_state", gettext_noop("betaalstatus")),
     Column("paid", gettext_noop("betaald")),
     Column("outstanding", gettext_noop("openstaand")),
@@ -114,6 +116,7 @@ LINE_COLUMNS = (
     Column("unit_price", gettext_noop("prijs per eenheid"), required=True),
     Column("tax_rate", gettext_noop("btw-tarief (%)"), required=True),
     Column("reverse_charge", gettext_noop("btw verlegd")),
+    Column("vat_exempt", gettext_noop("vrijgesteld")),
     # Without VAT, or with when the document's prices include VAT (#362).
     # Called "bedrag excl. btw" before #362; files with that name still read.
     Column("line_total", gettext_noop("regelbedrag"), also=(gettext_noop("bedrag excl. btw"),)),

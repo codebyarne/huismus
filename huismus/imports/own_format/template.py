@@ -144,6 +144,7 @@ def _files() -> list[tuple[str, list[str], list[list]]]:
                 "unit_price": Amount(7500),
                 "tax_rate": rate,
                 "reverse_charge": _("nee"),
+                "vat_exempt": _("nee"),
                 "line_total": Amount(15000),
             },
         )

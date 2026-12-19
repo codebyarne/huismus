@@ -154,6 +154,8 @@ def create_lines(document: Document, lines) -> None:
             unit_price_cents=line.unit_price_cents,
             tax_rate_bp=line.tax_rate_bp,
             reverse_charge=getattr(line, "reverse_charge", False),
+            # Only Huismus's own format says so (#282).
+            vat_exempt=getattr(line, "vat_exempt", False),
             line_total_cents=line_total_cents(line.quantity, line.unit_price_cents),
         )
 
