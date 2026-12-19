@@ -92,7 +92,7 @@
                             {% if expense.has_receipt %}<svg class="i i-sm muted" role="img" aria-label="{% translate 'Met bonnetje' %}"><use href="#paperclip"></use></svg>{% endif %}
                             {% if expense.needs_review %}<span class="pill pill-check">{% translate "Nakijken" %}</span>{% endif %}
                             {% if expense.payment_label == "late" %}<span class="pill pill-overdue">{% translate "Te laat" %}</span>{% elif expense.payment_label == "open" %}<span class="pill pill-unpaid">{% translate "Open" context "uitgave nog te betalen" %}</span>{% endif %}
-                            {% if expense.paid_privately or expense.bank_iban in private_ibans %}<span class="pill no-dot">{% translate "Privé betaald" %}</span>{% endif %}
+                            {% if expense.shows_private %}<span class="pill no-dot">{% translate "Privé betaald" %}</span>{% endif %}
                             {% if viewer and expense.onderweg_id %}<span class="onderweg-line">{% include "devices/_road_state.html" with item_id=expense.onderweg_id %}</span>{% endif %}
                         </td>
                         <td data-cell="hide">{{ expense.category_names }}</td>

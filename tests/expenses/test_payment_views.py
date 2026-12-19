@@ -266,3 +266,13 @@ def test_a_new_amount_is_the_amount_of_its_payment(client):
     client.post(reverse("expenses:edit", args=[expense.pk]), data)
 
     assert expense.payments.get().amount_cents == 50000
+
+
+def test_the_list_says_privé_betaald_for_a_bill_paid_privately(client):
+    _login(client)
+    expense = _expense(to_pay=True)
+    payment.mark_paid(expense, date(2026, 12, 17), privately=True)
+
+    page = client.get(reverse("expenses:list") + "?jaar=alle").content.decode()
+
+    assert '<span class="pill no-dot">Privé betaald</span>' in page

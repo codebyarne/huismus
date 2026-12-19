@@ -109,9 +109,17 @@ def expense_list(request):
         .order_by(*_expense_order(sort))[:shown]
     )
     rows = list(rows)
+    ibans = private_ibans()
     for row in rows:
         # Open or Te laat on the row (#398); paid shows nothing, as before.
         row.payment_label = payment.status(row, today)
+        # "Privé betaald": ticked, from a private account (#160), or a bill
+        # paid privately by hand (#398).
+        row.shows_private = (
+            row.paid_privately
+            or row.bank_iban in ibans
+            or any(paid.privately for paid in row.payments.all())
+        )
     params = {
         "q": query,
         "jaar": year or "alle",
@@ -134,7 +142,6 @@ def expense_list(request):
         "expenses/list.html",
         {
             "expenses": rows,
-            "private_ibans": private_ibans(),
             "total": total,
             "total_cents": total_cents,
             "more_url": more_url,
