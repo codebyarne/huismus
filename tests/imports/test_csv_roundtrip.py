@@ -313,12 +313,16 @@ def test_without_the_kor_everything_comes_back_in_either_language(tmp_path, lang
     assert receipt.file.name.rsplit("/", 1)[-1].startswith("bon")
     kiosk = Expense.objects.get(supplier="Kiosk")
     assert (kiosk.amount_cents, kiosk.vat_info_cents) == (500, None)
-    assert (kiosk.to_pay, kiosk.due_date, kiosk.paid_on) == (False, None, None)
+    assert (kiosk.to_pay, kiosk.due_date, kiosk.payments.exists()) == (False, None, False)
     # Still to pay comes back with its due date and the day it was paid.
     printer = Expense.objects.get(supplier="Drukkerij")
-    assert (printer.to_pay, printer.due_date, printer.paid_on) == (True, date(2025, 3, 31), None)
+    assert (printer.to_pay, printer.due_date, printer.payments.exists()) == (
+        True,
+        date(2025, 3, 31),
+        False,
+    )
     hosting = Expense.objects.get(supplier="Hosting Noord")
-    assert (hosting.to_pay, hosting.paid_on) == (True, date(2025, 3, 20))
+    assert hosting.to_pay and hosting.payments.get().paid_on == date(2025, 3, 20)
     assert run.report["expenses"]["missing_receipts"] == ["Kiosk", "Drukkerij", "Hosting Noord"]
 
 

@@ -10,6 +10,7 @@ from datetime import date
 
 import pytest
 
+from huismus.bank import reading
 from huismus.bank.models import BankStatement, BankTransaction
 from huismus.business.models import Settings
 from huismus.expenses import payment
@@ -83,16 +84,16 @@ def test_paid_privately_books_creditors_against_private_deposits():
 def test_a_bank_line_next_year_pays_it_through_the_suspense_account():
     expense = _expense(to_pay=True)
     statement = BankStatement.objects.create(filename="a.sta", sha256="x", format="mt940")
-    BankTransaction.objects.create(
+    line = BankTransaction.objects.create(
         statement=statement,
         fingerprint="f1",
         account_iban="NL91ABNA0417164300",
         booked_on=date(2027, 1, 5),
         amount_cents=-12100,
         counterparty_name="Drukkerij Van Wijk",
-        state=BankTransaction.State.BOOKED,
-        expense=expense,
+        state=BankTransaction.State.OPEN,
     )
+    reading.link_expense(line, expense)
 
     this_year = balances(year_journal(2026))
     next_year = year_journal(2027)

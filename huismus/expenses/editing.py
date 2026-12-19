@@ -98,6 +98,12 @@ def save_expense(form, formset, *, receipt_form=None, tray_receipt=None) -> Expe
     with transaction.atomic():
         saved = form.save()
         save_lines(saved, formset.line_inputs())
+        if saved.to_pay:
+            # Its one payment (#398, part 1) pays what it costs now.
+            saved.payments.update(amount_cents=saved.amount_cents)
+        else:
+            # Al betaald: paid on its own date, no payments of its own.
+            saved.payments.all().delete()
         uploaded = receipt_form and receipt_form.cleaned_data["file"]
         if uploaded:
             Attachment.objects.create(

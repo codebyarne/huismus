@@ -8,6 +8,7 @@ from datetime import date
 import pytest
 from django.db import IntegrityError
 
+from huismus.bank import reading
 from huismus.bank.models import BankStatement, BankTransaction
 from huismus.expenses import payment
 from huismus.expenses.lines import ExpenseLineInput, create_expense
@@ -18,28 +19,34 @@ pytestmark = pytest.mark.django_db
 TODAY = date(2026, 12, 18)
 
 
-def _expense(day=date(2026, 12, 1), cents=41250, supplier="Drukkerij Van Wijk", **fields):
+def _expense(
+    day=date(2026, 12, 1), cents=41250, supplier="Drukkerij Van Wijk", paid_on=None, **fields
+):
+    """`paid_on`: paid by hand on that day."""
     expense = create_expense(
         date=day, supplier=supplier, lines=[ExpenseLineInput("Flyers", cents, None, None, "")]
     )
     Expense.objects.filter(pk=expense.pk).update(**fields)
-    return Expense.objects.get(pk=expense.pk)
+    expense = Expense.objects.get(pk=expense.pk)
+    if paid_on is not None:
+        payment.mark_paid(expense, paid_on, privately=False)
+    return expense
 
 
 def _bank_line(expense, day):
     statement = BankStatement.objects.create(
         filename="afschrift.sta", sha256=f"{expense.pk}", format="mt940"
     )
-    return BankTransaction.objects.create(
+    line = BankTransaction.objects.create(
         statement=statement,
         fingerprint=f"regel-{expense.pk}",
         account_iban="NL91ABNA0417164300",
         booked_on=day,
         amount_cents=-expense.amount_cents,
         counterparty_name=expense.supplier,
-        state=BankTransaction.State.BOOKED,
-        expense=expense,
+        state=BankTransaction.State.OPEN,
     )
+    return reading.link_expense(line, expense)
 
 
 def test_an_expense_paid_at_once_is_paid_on_its_date():
@@ -69,10 +76,10 @@ def test_paid_by_hand():
 
     payment.mark_paid(expense, date(2026, 12, 16), privately=True)
 
-    expense.refresh_from_db()
     assert payment.status(expense, TODAY) == payment.PAID
     assert payment.paid_on(expense) == date(2026, 12, 16)
-    assert expense.paid_privately
+    paid = expense.payments.get()
+    assert (paid.amount_cents, paid.privately, paid.bank_line) == (41250, True, None)
 
 
 def test_mark_open_undoes_paid_by_hand():
@@ -81,22 +88,30 @@ def test_mark_open_undoes_paid_by_hand():
 
     payment.mark_open(expense)
 
-    expense.refresh_from_db()
     assert payment.status(expense, TODAY) == payment.OPEN
-    assert expense.paid_on is None
-    assert not expense.paid_privately
+    assert not expense.payments.exists()
 
 
 def test_a_bank_line_pays_it_on_the_bank_date():
     expense = _expense(to_pay=True, due_date=date(2026, 12, 10), paid_on=date(2026, 12, 12))
-    _bank_line(expense, date(2026, 12, 14))
-    expense = Expense.objects.select_related("bank_transaction").get(pk=expense.pk)
+    line = _bank_line(expense, date(2026, 12, 14))
 
     assert payment.paid_on(expense) == date(2026, 12, 14)
     assert payment.status(expense, TODAY) == payment.PAID
+    # The line wins over paid by hand: one payment, the line's.
+    assert expense.payments.get().bank_line == line
 
 
-def test_only_an_expense_to_pay_has_a_due_date_or_paid_on():
+def test_undoing_the_line_opens_it_again():
+    expense = _expense(to_pay=True)
+    line = _bank_line(expense, date(2026, 12, 14))
+
+    reading.undo(line)
+
+    assert payment.status(expense, TODAY) == payment.OPEN
+
+
+def test_only_an_expense_to_pay_has_a_due_date():
     expense = _expense()
 
     with pytest.raises(IntegrityError):
@@ -147,3 +162,23 @@ def test_no_to_do_without_open_expenses():
     _expense()
 
     assert payment.to_do(TODAY) is None
+
+
+def test_bank_leaves_out_one_paid_privately_by_hand():
+    expense = _expense(to_pay=True)
+    payment.mark_paid(expense, date(2026, 12, 16), privately=True)
+
+    assert expense.pk not in {open_one.pk for open_one in reading.open_expenses()}
+
+
+def test_paid_by_hand_not_privately_still_waits_for_its_bank_line():
+    expense = _expense(to_pay=True, paid_on=date(2026, 12, 16))
+
+    assert expense.pk in {open_one.pk for open_one in reading.open_expenses()}
+
+
+def test_a_payment_is_never_zero():
+    expense = _expense(to_pay=True)
+
+    with pytest.raises(IntegrityError):
+        expense.payments.create(paid_on=TODAY, amount_cents=0)

@@ -393,7 +393,8 @@ def test_not_paid_in_moneybird_is_still_to_pay_with_its_due_date():
     )
 
     expense = Expense.objects.get()
-    assert (expense.to_pay, expense.due_date, expense.paid_on) == (True, date(2014, 3, 1), None)
+    assert (expense.to_pay, expense.due_date) == (True, date(2014, 3, 1))
+    assert not expense.payments.exists()
     assert len(report.still_to_pay) == 1
 
 
@@ -402,7 +403,8 @@ def test_paid_after_its_date_is_paid_on_that_day():
     report = import_expenses([parsed], {}, write_attachments=True)
 
     expense = Expense.objects.get()
-    assert (expense.to_pay, expense.paid_on) == (True, date(2014, 5, 20))
+    assert expense.to_pay
+    assert expense.payments.get().paid_on == date(2014, 5, 20)
     assert report.still_to_pay == []
 
 
@@ -411,7 +413,8 @@ def test_paid_on_or_before_its_date_is_paid_at_once():
     import_expenses([parsed], {}, write_attachments=True)
 
     expense = Expense.objects.get()
-    assert (expense.to_pay, expense.due_date, expense.paid_on) == (False, None, None)
+    assert (expense.to_pay, expense.due_date) == (False, None)
+    assert not expense.payments.exists()
 
 
 def test_the_fixtures_read_due_date_and_paid_on():

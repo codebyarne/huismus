@@ -8,7 +8,7 @@ Paid by a bank line: the card "Afgeschreven op" in form.html instead.{% endcomme
         <li style="flex-wrap:wrap">
             {% if payment_state == "paid" %}
             <span class="list-icon is-ok"><svg class="i i-sm" aria-hidden="true"><use href="#check"></use></svg></span>
-            <div class="grow" style="min-width:12rem"><strong>{% blocktranslate with date=bill.paid_on|date:"SHORT_DATE_FORMAT" %}Betaald op {{ date }}{% endblocktranslate %}</strong><div class="small muted">{% if bill.paid_privately %}{% translate "privé" %}{% else %}{% translate "met de hand" %}{% endif %} · {{ bill.amount_cents|money }}</div></div>
+            <div class="grow" style="min-width:12rem"><strong>{% blocktranslate with date=paid_by_hand.paid_on|date:"SHORT_DATE_FORMAT" %}Betaald op {{ date }}{% endblocktranslate %}</strong><div class="small muted">{% if paid_by_hand.privately %}{% translate "privé" %}{% else %}{% translate "met de hand" %}{% endif %} · {{ bill.amount_cents|money }}</div></div>
             {% if can_pay %}<form method="post" action="{% url 'expenses:paid_undo' bill.pk %}">{% csrf_token %}<button type="submit" class="btn btn-ghost btn-sm">{% translate "Terugdraaien" %}</button></form>{% endif %}
             {% else %}
             <span class="list-icon"><svg class="i i-sm" aria-hidden="true"><use href="#clock"></use></svg></span>

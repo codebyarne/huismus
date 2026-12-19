@@ -44,7 +44,7 @@ def test_history_shows_every_kind_of_thing_huismus_keeps():
     from huismus.business.models import Settings
     from huismus.contacts.models import Contact, ContactPerson
     from huismus.documents.models import Article, EmailLog, RecurringInvoice
-    from huismus.expenses.models import ExpenseLine
+    from huismus.expenses.models import Expense, ExpenseLine
 
     create_history()
 
@@ -150,7 +150,7 @@ def test_history_shows_every_kind_of_thing_huismus_keeps():
 
     # Paid or received privately (#160, part 2).
     from huismus.documents.models import Payment
-    from huismus.expenses.models import Expense
+    from huismus.expenses.models import ExpensePayment
 
     assert Expense.objects.filter(paid_privately=True).count() == 1
     # Still to pay (#398): open, late, without a due date, paid by hand,
@@ -160,8 +160,8 @@ def test_history_shows_every_kind_of_thing_huismus_keeps():
     to_pay = Expense.objects.filter(to_pay=True)
     assert to_pay.count() == 5
     assert payment.open_expenses().count() == 3
-    assert to_pay.filter(due_date__isnull=True, paid_on__isnull=True).count() == 1
-    assert any(e.paid_on and e.paid_on.year > e.date.year for e in to_pay)
+    assert to_pay.filter(due_date__isnull=True, payments__isnull=True).count() == 1
+    assert any(p.paid_on.year > p.expense.date.year for p in ExpensePayment.objects.all())
     assert Payment.objects.filter(received_privately=True).count() == 1
 
     # A private account (#160, part 3).

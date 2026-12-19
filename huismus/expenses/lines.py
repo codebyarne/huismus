@@ -11,13 +11,14 @@ Expense.amount_cents can't drift from its lines.
 """
 
 from dataclasses import dataclass
+from datetime import date
 from decimal import Decimal
 
 from django.db import transaction
 
 from huismus.documents.totals import round_half_up_cents
 
-from .models import Expense, ExpenseCategory, ExpenseLine
+from .models import Expense, ExpenseCategory, ExpenseLine, ExpensePayment
 
 
 @dataclass(frozen=True)
@@ -57,12 +58,18 @@ def save_lines(expense, lines: list[ExpenseLineInput]) -> None:
         expense.save(update_fields=["amount_cents", "vat_info_cents", "updated_at"])
 
 
-def create_expense(lines: list[ExpenseLineInput], **fields):
+def create_expense(lines: list[ExpenseLineInput], *, paid_on: date | None = None, **fields):
     """A new expense with these lines; `fields`: date, supplier, description,
-    source, external_id, and to_pay, due_date and paid_on (#398)."""
+    source, external_id, and to_pay and due_date (#398). `paid_on`: one
+    still to pay that was paid on that day (an import), as one payment for
+    its whole amount."""
     with transaction.atomic():
         expense = Expense.objects.create(amount_cents=0, **fields)
         save_lines(expense, lines)
+        if paid_on is not None:
+            ExpensePayment.objects.create(
+                expense=expense, paid_on=paid_on, amount_cents=expense.amount_cents
+            )
     return expense
 
 
@@ -73,11 +80,19 @@ def create_expenses(expenses: list[tuple[list[ExpenseLineInput], dict]]) -> None
     the new expenses their ids, in this order (SQLite 3.35+, as Django
     5 needs), so each line goes to its own expense."""
     new = []
+    paid_on = []
     for lines, fields in expenses:
         amount_cents, vat_info_cents = expense_totals(lines)
+        fields = dict(fields)
+        paid_on.append(fields.pop("paid_on", None))
         new.append(Expense(**fields, amount_cents=amount_cents, vat_info_cents=vat_info_cents))
     with transaction.atomic():
         created = Expense.objects.bulk_create(new)
+        ExpensePayment.objects.bulk_create(
+            ExpensePayment(expense=expense, paid_on=day, amount_cents=expense.amount_cents)
+            for expense, day in zip(created, paid_on, strict=True)
+            if day is not None
+        )
         ExpenseLine.objects.bulk_create(
             ExpenseLine(
                 expense=expense,

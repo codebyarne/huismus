@@ -91,13 +91,12 @@ class Expense(TimestampedModel):
     # for it. Amounts and VAT don't change (CLAUDE.md rule 7).
     paid_privately = models.BooleanField(_("privé betaald"), default=False)
     # Still to pay (#398): a bill with a payment term. Off for every expense
-    # paid at once, which is paid on its date as before. On, it is paid on
-    # the date of its bank line, or on `paid_on` when the user marked it
-    # paid by hand; until then it is open, or late past `due_date`.
-    # huismus/expenses/payment.py reads the three together.
+    # paid at once, which is paid on its date as before. On, its payments
+    # are ExpensePayment rows (by hand or by a bank line); until they cover
+    # it, it is open, or late past `due_date`. huismus/expenses/payment.py
+    # reads them together.
     to_pay = models.BooleanField(_("nog te betalen"), default=False)
     due_date = models.DateField(_("vervaldatum"), null=True, blank=True)
-    paid_on = models.DateField(_("betaald op"), null=True, blank=True)
 
     # Set only for expenses that came in through an import; blank for
     # anything entered by hand in this UI — same pattern as Contact and
@@ -128,11 +127,11 @@ class Expense(TimestampedModel):
                 condition=~Q(source="") & ~Q(external_id=""),
                 name="expenses_unique_source_external_id",
             ),
-            # A due date and a date paid by hand belong to an expense still
-            # to pay (#398); one paid at once is paid on its own date.
+            # A due date belongs to an expense still to pay (#398); one paid
+            # at once is paid on its own date.
             models.CheckConstraint(
-                condition=Q(to_pay=True) | (Q(due_date__isnull=True) & Q(paid_on__isnull=True)),
-                name="expenses_due_and_paid_on_only_to_pay",
+                condition=Q(to_pay=True) | Q(due_date__isnull=True),
+                name="expenses_due_date_only_to_pay",
             ),
         ]
 
@@ -161,6 +160,49 @@ class Expense(TimestampedModel):
 
         line = getattr(self, "bank_transaction", None)
         return line is not None and is_private(line.account_iban)
+
+
+class ExpensePayment(TimestampedModel):
+    """A payment of an expense still to pay (#398; product-owner agent
+    2026-12-19): by hand (Betaald, privately or not) or by a bank line
+    (`bank_line`, its booking day). Every payment of such an expense is a
+    row here, and the card, the ledger, open_on and the export read only
+    these. An expense paid at once has none: it is paid on its own date."""
+
+    expense = models.ForeignKey(
+        Expense, on_delete=models.CASCADE, related_name="payments", verbose_name=_("uitgave")
+    )
+    paid_on = models.DateField(_("betaald op"))
+    amount_cents = models.BigIntegerField(_("bedrag (cent)"))
+    # With the owner's own money (#160): the ledger books Privé-stortingen.
+    privately = models.BooleanField(_("privé betaald"), default=False)
+    # Paid by this bank line; undoing the line on Bank removes the payment.
+    bank_line = models.OneToOneField(
+        "bank.BankTransaction",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="expense_payment",
+        verbose_name=_("bankregel"),
+    )
+
+    class Meta:
+        verbose_name = _("betaling van een uitgave")
+        verbose_name_plural = _("betalingen van uitgaven")
+        ordering = ["paid_on", "pk"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(amount_cents__gt=0), name="expenses_payment_amount_positive"
+            ),
+            # Private money never went through a bank line.
+            models.CheckConstraint(
+                condition=Q(privately=False) | Q(bank_line__isnull=True),
+                name="expenses_payment_private_without_line",
+            ),
+        ]
+
+    def __str__(self):
+        return f"€ {euros(self.amount_cents)} ({self.paid_on})"
 
 
 class ExpenseLine(TimestampedModel):

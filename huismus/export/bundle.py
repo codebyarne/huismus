@@ -304,6 +304,7 @@ def _receipt_name(expense, attachment) -> str:
 def _expenses(year):
     expenses = (
         Expense.objects.select_related("bank_transaction")
+        .prefetch_related("payments")
         .prefetch_related("lines__category", Prefetch("attachments", to_attr="all_attachments"))
         .order_by("date", "pk")
     )
