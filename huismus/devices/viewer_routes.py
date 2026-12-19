@@ -149,6 +149,8 @@ READ = frozenset(
         "reports:icp_csv",
         "reports:profit_and_loss",
         "reports:profit_and_loss_csv",
+        "reports:assets",
+        "reports:assets_csv",
         "reports:profit_and_loss_pdf",
         "reports:vat_return",
         "reports:vat_return_csv",

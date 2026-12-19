@@ -16,9 +16,10 @@ your accountant doesn't log in, but works with what you download.
 - **The profit and loss statement**: your revenue, your business costs per
   category and your profit, the way an accountant knows it. Open
   **Reports → Profit and loss**, choose the year and click **Download PDF**
-  or **Download CSV**. Purchases of stock, depreciation and interest aren't
-  listed apart: every expense is under business costs, in your own
-  categories.
+  or **Download CSV**. If you have an [investment](uitgaven.en.md#investments),
+  the part for that year is under **Depreciation**. Purchases of stock and
+  interest aren't listed apart: the other expenses are under business costs,
+  in your own categories.
 - **The VAT return**, if you charge VAT: the amounts per box. Open
   **Reports → VAT return**, choose the period and click **Download CSV**.
   See [Small business scheme (KOR) and VAT](kor-en-btw.en.md#vat-return).

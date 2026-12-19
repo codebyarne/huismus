@@ -28,7 +28,7 @@ from huismus.core.models import Attachment
 from huismus.demo import messy
 from huismus.demo.history import LAST_YEAR
 from huismus.documents.models import Article, Document, RecurringInvoice
-from huismus.expenses.models import Expense, ExpenseCategory
+from huismus.expenses.models import Asset, Expense, ExpenseCategory, ExpenseLine
 from huismus.hours.models import TimeEntry
 from huismus.mileage.models import Trip
 
@@ -84,6 +84,8 @@ def _pages():
         to_pay.filter(payments__bank_line__isnull=True, payments__isnull=False),
         "expense paid by hand",
     )
+    investment = _first(Asset.objects.filter(lines__isnull=False).distinct(), "investment")
+    plain_line = _first(ExpenseLine.objects.filter(asset__isnull=True), "line")
     pages = [
         "/",
         "/facturen/",
@@ -138,6 +140,12 @@ def _pages():
         f"/uitgaven/{bill.pk}/",
         f"/uitgaven/{bill.pk}/betaald/",
         f"/uitgaven/{paid_by_hand.pk}/",
+        # An investment (#124): the expense with it, its page, a line to make
+        # one of, and Rapporten › Investeringen.
+        f"/uitgaven/{investment.expense_id}/",
+        f"/uitgaven/{investment.expense_id}/regels/{investment.lines.first().pk}/investering/",
+        f"/uitgaven/{plain_line.expense_id}/regels/{plain_line.pk}/investering/",
+        "/rapporten/investeringen/",
         # Verwerken (huismus/expenses/process_views.py): an expense with a
         # photo, one with a PDF, and a receipt from the tray with a reason
         # (huismus/demo/receipts.py); the flow: tests/e2e/test_process.py.

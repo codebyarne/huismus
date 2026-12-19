@@ -120,6 +120,33 @@ the name, such as Telefoonkosten for "Phone". Your accountant sees that code
 [audit file](exporteren.en.md#the-audit-file). If you choose nothing, the
 suggestion changes with the name.
 
+## Investments
+
+Something you use for a few years, like a laptop, isn't deducted all at
+once. You spread the cost over the years
+([What is depreciation?](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/inkomstenbelasting_voor_ondernemers/afschrijving/wat_is_afschrijven), in Dutch).
+
+1. Open the expense and click **As an investment** at the line. Huismus
+   saves what you changed first.
+2. Do other lines of the expense belong with it, like a computer and its
+   screen? Tick them at **Belongs with it**.
+3. Choose the type, the month you put it into use, how many years you think
+   you'll use it and what it's still worth at the end.
+
+The purchase cost comes from the lines: without VAT if you deduct the VAT,
+with VAT if you don't, as with the KOR
+([Calculating depreciation](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/inkomstenbelasting_voor_ondernemers/afschrijving/hoe_berekent_u_het_bedrag_van_de_afschrijving), in Dutch).
+Per year you can write off at most 20% of the purchase cost, 10% for
+goodwill. Under € 450 you can deduct the amount all at once
+([Investing in business assets](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/inkomstenbelasting_voor_ondernemers/investeren_in_bedrijfsmiddelen), in Dutch).
+
+Huismus spreads the amount evenly over the months, starting the month you put
+it into use. The part for a year is in the **Profit and loss statement**
+under **Depreciation**. Per investment you see it under **Reports →
+Investments**, with the book value at the start and end of the year. You
+delete an expense or line with an investment only after **Not an
+investment**.
+
 ## Searching and the year overview
 
 At the top of the list you search by supplier or description, and filter by
