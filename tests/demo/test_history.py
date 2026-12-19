@@ -162,6 +162,10 @@ def test_history_shows_every_kind_of_thing_huismus_keeps():
     assert payment.open_expenses().count() == 3
     assert to_pay.filter(due_date__isnull=True, payments__isnull=True).count() == 1
     assert any(p.paid_on.year > p.expense.date.year for p in ExpensePayment.objects.all())
+    # In parts (part 2): by hand and privately, the rest open.
+    partly = [e for e in payment.open_expenses() if e.open_cents != e.amount_cents]
+    assert len(partly) == 2
+    assert ExpensePayment.objects.filter(privately=True, expense__in=partly).exists()
     assert Payment.objects.filter(received_privately=True).count() == 1
 
     # A private account (#160, part 3).
