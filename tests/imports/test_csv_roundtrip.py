@@ -249,6 +249,15 @@ def _with_vat():
         to_pay=True,
         due_date=date(2025, 3, 31),
     )
+    # Paid in parts (#398, part 2): a part privately; the rest open.
+    from huismus.expenses import payment
+
+    payment.mark_paid(
+        Expense.objects.get(supplier="Drukkerij"),
+        date(2025, 3, 10),
+        privately=True,
+        amount_cents=2000,
+    )
     create_expense(
         [ExpenseLineInput("Hosting", 1210, 210, None, vat_rate="21")],
         date=date(2025, 3, 2),
@@ -316,11 +325,10 @@ def test_without_the_kor_everything_comes_back_in_either_language(tmp_path, lang
     assert (kiosk.to_pay, kiosk.due_date, kiosk.payments.exists()) == (False, None, False)
     # Still to pay comes back with its due date and the day it was paid.
     printer = Expense.objects.get(supplier="Drukkerij")
-    assert (printer.to_pay, printer.due_date, printer.payments.exists()) == (
-        True,
-        date(2025, 3, 31),
-        False,
-    )
+    assert (printer.to_pay, printer.due_date) == (True, date(2025, 3, 31))
+    assert [(p.paid_on, p.amount_cents, p.privately) for p in printer.payments.all()] == [
+        (date(2025, 3, 10), 2000, True)
+    ]
     hosting = Expense.objects.get(supplier="Hosting Noord")
     assert hosting.to_pay and hosting.payments.get().paid_on == date(2025, 3, 20)
     assert run.report["expenses"]["missing_receipts"] == ["Kiosk", "Drukkerij", "Hosting Noord"]

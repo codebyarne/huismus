@@ -184,6 +184,8 @@ class CsvExpense:
     to_pay: bool = False
     due_date: date | None = None
     paid_on: date | None = None
+    # From uitgavebetalingen.csv (part 2): (day, cents, privately) each.
+    payments: tuple[tuple[date, int, bool], ...] = ()
 
     @property
     def label(self) -> str:
@@ -475,11 +477,30 @@ def _expense_payment(row: Row) -> dict:
     return {"to_pay": True, "due_date": row.date("due_date"), "paid_on": row.date("paid_on")}
 
 
+def _expense_payments(table: Table | None) -> dict[str, list[tuple[int, tuple]]]:
+    found: dict[str, list] = {}
+    if table is None:
+        return found
+    for row in table.rows:
+        paid = (
+            row.required_date("paid_on"),
+            row.required_amount("amount"),
+            bool(row.choice("privately", _yes_no(), examples=_("ja, nee"))),
+        )
+        found.setdefault(row.required("expense_id"), []).append((row.number, paid))
+    return found
+
+
 def parse_expenses(
-    table: Table, lines_table: Table | None, export_name: str
+    table: Table,
+    lines_table: Table | None,
+    export_name: str,
+    payments_table: Table | None = None,
 ) -> tuple[list[CsvExpense], list[dict]]:
-    """The expenses with their lines, and the line rows without an expense."""
+    """The expenses with their lines and payments, and the line and payment
+    rows without an expense."""
     lines = _expense_lines(lines_table)
+    payments = _expense_payments(payments_table)
     expenses = []
     for row in table.rows:
         expense_id = row.required("expense_id")
@@ -499,6 +520,7 @@ def parse_expenses(
                 receipt_names=tuple(name for name in names if name),
                 lines=tuple(line for _position, _row, line in lines.get(expense_id, [])),
                 **_expense_payment(row),
+                payments=tuple(paid for _row, paid in payments.get(expense_id, [])),
             )
         )
     known = {expense.external_id for expense in expenses}
@@ -507,5 +529,10 @@ def parse_expenses(
         for expense_id, entries in lines.items()
         if expense_id not in known
         for _position, row_number, _line in entries
+    ] + [
+        {"row": row_number, "export": export_name}
+        for expense_id, entries in payments.items()
+        if expense_id not in known
+        for row_number, _paid in entries
     ]
     return expenses, orphans
