@@ -155,6 +155,10 @@ class Expense(TimestampedModel):
         private account (part 3). The ledger reads the same."""
         if self.paid_privately:
             return True
+        # Still to pay, paid privately by hand (#398). Prefetch "payments"
+        # for a list.
+        if self.to_pay and any(paid.privately for paid in self.payments.all()):
+            return True
         # Here, not at the top: bank imports this module.
         from huismus.bank.private_accounts import is_private
 
@@ -191,9 +195,6 @@ class ExpensePayment(TimestampedModel):
         verbose_name_plural = _("betalingen van uitgaven")
         ordering = ["paid_on", "pk"]
         constraints = [
-            models.CheckConstraint(
-                condition=Q(amount_cents__gt=0), name="expenses_payment_amount_positive"
-            ),
             # Private money never went through a bank line.
             models.CheckConstraint(
                 condition=Q(privately=False) | Q(bank_line__isnull=True),
