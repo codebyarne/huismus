@@ -160,6 +160,7 @@ READ = frozenset(
 MAIN_ONLY = frozenset(
     {
         "mcp",
+        "app_store_notice_closed",
         "onboarding",
         "onboarding_done",
         "onboarding_start",
