@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load i18n money forms %}
+
+{% block title %}{% translate "Investering" %} — Huismus{% endblock %}
+{% block content_class %}content-narrow{% endblock %}
+
+{% block content %}
+{% comment %}An investment made from expense lines (#124, design
+ronde-124-investeringen). The cost comes from the lines (expenses/assets.py).{% endcomment %}
+<div class="page-head">
+    <div class="titles">
+        <a class="back" href="{% url 'expenses:edit' expense.pk %}"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{{ expense.supplier|default:expense.description|default:_("Uitgave")|truncatechars:60 }}</a>
+        <h1>{% translate "Investering" %}</h1>
+    </div>
+</div>
+<p class="muted" style="margin:0 0 var(--s-4)">{% translate "Iets wat je een paar jaar gebruikt, zoals een laptop, trek je niet in één keer af. Je verdeelt de kosten over de jaren." %} <a href="{{ what_is_url }}" target="_blank" rel="noopener">{% translate "Wat is afschrijven?" %}</a></p>
+<form method="post" class="card card-pad stack" id="investering-form">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<p class="error">{{ form.non_field_errors|join:" " }}</p>{% endif %}
+    {% field form.name %}
+    {% field form.kind %}
+    {% if form.lines %}
+    <fieldset class="field" id="hoort-erbij" style="border:0;padding:0;margin:0">
+        <legend class="label">{% translate "Hoort erbij" %}</legend>
+        <label class="check"><input type="checkbox" checked disabled> {{ line.description|default:_("Regel") }} <span class="muted amount">{{ form.clicked_cost_cents|money }}</span></label>
+        {% for choice, other, other_cost in form.line_rows %}
+        <label class="check" for="{{ choice.id_for_label }}">{{ choice.tag }} {{ other.description|default:_("Regel") }} <span class="muted amount">{{ other_cost|money }}</span></label>
+        {% endfor %}
+        <span class="help">{{ form.lines.help_text }}</span>
+        {% for error in form.lines.errors %}<span class="error">{{ error }}</span>{% endfor %}
+    </fieldset>
+    {% endif %}
+    <div id="aanschafwaarde" style="padding:var(--s-3);border-radius:var(--r-sm);background:var(--surface-2)">
+        <div class="label">{% translate "Aanschafwaarde" %}</div>
+        <strong class="amount" style="font-size:var(--fs-xl)">{{ cost_cents|money }}</strong>
+        <div class="small muted">{% if with_vat %}{% translate "met btw, want je trekt geen btw af." %}{% else %}{% translate "zonder btw, want je trekt de btw af." %}{% endif %} <a href="{{ how_much_url }}" target="_blank" rel="noopener">{% translate "Bron" %}</a></div>
+    </div>
+    {% if below_once %}<p class="hint-banner" id="onder-450"><svg class="i" aria-hidden="true"><use href="#info"></use></svg><span>{% translate "Onder € 450 mag je het bedrag in 1 keer als kosten nemen." %} <a href="{{ investing_url }}" target="_blank" rel="noopener">{% translate "Bron" %}</a></span></p>{% endif %}
+    {% field form.in_use_from %}
+    {% field form.life_years %}
+    {% field form.residual_cents money=True %}
+    <div class="row"><button type="submit" class="btn btn-primary">{% translate "Opslaan" %}</button><a class="btn" href="{% url 'expenses:edit' expense.pk %}">{% translate "Annuleren" %}</a></div>
+</form>
+{% endblock %}
