@@ -100,3 +100,38 @@ def test_on_a_phone_the_block_fits_and_the_tiles_show_their_focus(app, history):
         " return {shown: el.matches(':focus-visible'), style: s.outlineStyle}; }"
     )
     assert line == {"shown": True, "style": "solid"}
+
+
+def test_a_bill_paid_in_parts(app, history):
+    """#398, part 2 (design ronde-398-deelbetalingen): a part, too much
+    refused where it was typed, the rest, on a phone without scrolling
+    sideways."""
+    app.set_viewport_size({"width": 360, "height": 800})
+    printer = Expense.objects.get(supplier="Drukkerij Van Wijk", to_pay=True)
+    app.goto(app.base + f"/uitgaven/{printer.pk}/")
+    card = app.locator("#nog-te-betalen")
+    expect(card).to_contain_text("Nog te betalen: € 212,50 van € 412,50")
+    expect(card).to_contain_text("privé")
+
+    card.get_by_role("link", name="Betaald").click()
+    dialog = app.locator("#betaald-dialoog")
+    amount = dialog.get_by_label("Bedrag")
+    expect(amount).to_have_value("212,50")
+    amount.fill("300,00")
+    dialog.get_by_role("button", name="Bewaren").click()
+    # Refused on the page of Betaald, with what was typed.
+    expect(app.get_by_text("Er staat nog € 212,50 open.")).to_be_visible()
+    expect(app.get_by_label("Bedrag")).to_have_value("300,00")
+    expect(app.get_by_label("Bedrag")).to_have_attribute("aria-invalid", "true")
+    app.get_by_label("Bedrag").fill("12,50")
+    app.get_by_role("button", name="Bewaren").click()
+    expect(app.get_by_text("Betaling bewaard. De rest staat nog open.")).to_be_visible()
+    expect(card).to_contain_text("Nog te betalen: € 200,00 van € 412,50")
+    assert app.evaluate("document.documentElement.scrollWidth") <= 360
+
+    card.get_by_role("link", name="Betaald").click()
+    dialog.get_by_role("button", name="Bewaren").click()  # the rest
+    expect(app.get_by_text("Uitgave betaald.")).to_be_visible()
+    expect(card).to_contain_text("Betaald op")
+    expect(card.get_by_role("link", name="Betaald")).to_have_count(0)
+    expect(card.get_by_role("button", name="Terugdraaien")).to_have_count(4)

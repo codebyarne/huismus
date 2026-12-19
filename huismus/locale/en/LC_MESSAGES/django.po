@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 08:34+0100\n"
+"POT-Creation-Date: 2026-12-19 12:15+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -14442,3 +14442,54 @@ msgstr "Yes, Huismus works with and without the KOR. With the KOR there's no VAT
 
 msgid "Meer over de KOR in Huismus"
 msgstr "More about the KOR in Huismus"
+
+#, python-format
+msgid "Er is al %(amount)s betaald. Draai eerst een betaling terug."
+msgstr "%(amount)s has already been paid. Undo a payment first."
+
+msgid "Minder dan wat openstaat? Dan blijft de rest open."
+msgstr "Less than what's still to pay? Then the rest stays open."
+
+msgid "Vul een bedrag hoger dan nul in."
+msgstr "Enter an amount above zero."
+
+#, python-format
+msgid "Er staat nog %(amount)s open."
+msgstr "There's still %(amount)s to pay."
+
+msgid "Betaling bewaard. De rest staat nog open."
+msgstr "Payment saved. The rest is still open."
+
+msgctxt "export file"
+msgid "uitgavebetalingen"
+msgstr "expense payments"
+
+#, python-format
+msgid ""
+"de betalingen tellen op tot € %(paid)s, meer dan het bedrag € %(stated)s."
+msgstr "the payments add up to € %(paid)s, more than the amount € %(stated)s."
+
+#, python-format
+msgid "nog %(amount)s open"
+msgstr "%(amount)s still to pay"
+
+#, python-format
+msgid "nog %(open)s open"
+msgstr "%(open)s still to pay"
+
+msgid ""
+"Is de afschrijving lager dan wat openstaat? Dan boekt Huismus hem als "
+"deelbetaling en blijft de rest open."
+msgstr "Is the payment lower than what's still to pay? Then Huismus books it as a part payment and the rest stays open."
+
+#, python-format
+msgid "Nog te betalen: %(open)s van %(amount)s, uiterlijk %(date)s"
+msgstr "Still to pay: %(open)s of %(amount)s, by %(date)s"
+
+#, python-format
+msgid "Nog te betalen: %(open)s van %(amount)s"
+msgstr "Still to pay: %(open)s of %(amount)s"
+
+#, python-format
+msgid "%(paid)s betaald"
+msgstr "%(paid)s paid"
