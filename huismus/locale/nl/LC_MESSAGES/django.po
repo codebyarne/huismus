@@ -11720,7 +11720,7 @@ msgstr ""
 msgid "Veelgestelde vragen over Huismus"
 msgstr ""
 
-msgid "Waarom Huismus gratis is, wat er gebeurt als Huismus stopt, en hoe het zit met je bank, je btw-aangifte, je boekhouder en je gegevens."
+msgid "Is Huismus gratis, een alternatief voor Moneybird, geschikt voor de KOR? Korte antwoorden, ook over je bank, je btw-aangifte en je gegevens."
 msgstr ""
 
 msgid "Vragen"
@@ -11947,4 +11947,37 @@ msgid "betaling van een uitgave"
 msgstr ""
 
 msgid "betalingen van uitgaven"
+msgstr ""
+
+msgid "Is er een gratis boekhoudprogramma voor zzp’ers zonder abonnement?"
+msgstr ""
+
+msgid "Ja, Huismus is gratis, zonder abonnement en zonder account. Je installeert het op je Mac of Windows-computer, of je draait het met Docker op je eigen server. De code is open source onder de AGPL-3.0."
+msgstr ""
+
+msgid "Wat Huismus allemaal kan"
+msgstr ""
+
+msgid "Is Huismus een alternatief voor Moneybird?"
+msgstr ""
+
+msgid "Ja: Huismus maakt je facturen en offertes, bewaart je bonnetjes en zet de bedragen voor je btw-aangifte klaar. Uit Moneybird neem je alles één op één mee, alle jaren met je pdf’s en bonnetjes, en Huismus rekent eerst elke factuur na. Uit e-Boekhouden.nl, Jortt, Rompslomp, Tellow, Exact Online, SnelStart of MoneyMonk stap je over met hulp van een AI-assistent."
+msgstr ""
+
+msgid "Op welke computer werkt Huismus?"
+msgstr ""
+
+msgid "Huismus werkt als app op een Mac en op Windows, of met Docker op je eigen server, zoals een Raspberry Pi of een NAS. Draait Huismus op een server, dan open je hem ook op je telefoon of tablet: in de browser, of als app op je beginscherm."
+msgstr ""
+
+msgid "Zo installeer je Huismus"
+msgstr ""
+
+msgid "Werkt Huismus met de kleineondernemersregeling (KOR)?"
+msgstr ""
+
+msgid "Ja, Huismus werkt met en zonder de KOR. Met de KOR staat er geen btw op je facturen en komt je eigen KOR-tekst eronder. Vul je het bedrag in waarop je wilt letten, dan zie je hoeveel je daarvan al gebruikte, en waarschuwt Huismus je bij het uitgeven van een factuur. Reken je wel btw, dan kies je per regel het tarief en zet Huismus de bedragen voor je btw-aangifte klaar."
+msgstr ""
+
+msgid "Meer over de KOR in Huismus"
 msgstr ""

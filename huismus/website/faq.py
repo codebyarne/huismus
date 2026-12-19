@@ -24,6 +24,7 @@ from huismus.core.text import Text
 # site's own pages by name.
 WHY = "why"
 FEATURES = "features"
+INSTALL = "install"
 
 
 @dataclass(frozen=True)
@@ -31,7 +32,7 @@ class Question:
     slug: str
     question: Text
     answer: Text
-    # A help topic's slug, or WHY or FEATURES.
+    # A help topic's slug, or WHY, FEATURES or INSTALL.
     link: str
     link_text: Text
     # A heading on that help page, per language: {"nl": ..., "en": ...}.
@@ -55,6 +56,42 @@ QUESTIONS = (
         ),
         WHY,
         _("Waarom Huismus bestaat"),
+    ),
+    Question(
+        "abonnement",
+        _("Is er een gratis boekhoudprogramma voor zzp’ers zonder abonnement?"),
+        _(
+            "Ja, Huismus is gratis, zonder abonnement en zonder account. Je installeert "
+            "het op je Mac of Windows-computer, of je draait het met Docker op je eigen "
+            "server. De code is open source onder de AGPL-3.0."
+        ),
+        FEATURES,
+        _("Wat Huismus allemaal kan"),
+    ),
+    Question(
+        "alternatief",
+        _("Is Huismus een alternatief voor Moneybird?"),
+        _(
+            "Ja: Huismus maakt je facturen en offertes, bewaart je bonnetjes en zet de "
+            "bedragen voor je btw-aangifte klaar. Uit Moneybird neem je alles één op één "
+            "mee, alle jaren met je pdf’s en bonnetjes, en Huismus rekent eerst elke "
+            "factuur na. Uit e-Boekhouden.nl, Jortt, Rompslomp, Tellow, Exact Online, "
+            "SnelStart of MoneyMonk stap je over met hulp van een AI-assistent."
+        ),
+        "overstappen",
+        _("Zo stap je over"),
+    ),
+    Question(
+        "computer",
+        _("Op welke computer werkt Huismus?"),
+        _(
+            "Huismus werkt als app op een Mac en op Windows, of met Docker op je eigen "
+            "server, zoals een Raspberry Pi of een NAS. Draait Huismus op een server, dan "
+            "open je hem ook op je telefoon of tablet: in de browser, of als app op je "
+            "beginscherm."
+        ),
+        INSTALL,
+        _("Zo installeer je Huismus"),
     ),
     Question(
         "stoppen",
@@ -90,6 +127,20 @@ QUESTIONS = (
         ),
         "bankafschrift",
         _("Zo lees je een bankafschrift in"),
+    ),
+    Question(
+        "kor",
+        _("Werkt Huismus met de kleineondernemersregeling (KOR)?"),
+        _(
+            "Ja, Huismus werkt met en zonder de KOR. Met de KOR staat er geen btw op je "
+            "facturen en komt je eigen KOR-tekst eronder. Vul je het bedrag in waarop je "
+            "wilt letten, dan zie je hoeveel je daarvan al gebruikte, en waarschuwt "
+            "Huismus je bij het uitgeven van een factuur. Reken je wel btw, dan kies je "
+            "per regel het tarief en zet Huismus de bedragen voor je btw-aangifte klaar."
+        ),
+        "kor-en-btw",
+        _("Meer over de KOR in Huismus"),
+        {"nl": "#met-de-kor", "en": "#with-the-kor"},
     ),
     Question(
         "btw",
