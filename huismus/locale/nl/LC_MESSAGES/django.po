@@ -12268,3 +12268,9 @@ msgstr ""
 
 msgid "Afschrijving berekenen"
 msgstr ""
+
+msgid "Vul een gebruiksduur in van minstens 1 jaar."
+msgstr ""
+
+msgid "Inventaris, Goodwill"
+msgstr ""

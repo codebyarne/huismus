@@ -30,15 +30,13 @@ class ProfitAndLoss:
     # The costs are without their input VAT: the user charges VAT
     # (`Settings.no_vat` is off). Else they are what was paid.
     costs_without_vat: bool
+    # The year overview's, so the profit is counted in one place (hard rule 4).
+    profit_cents: int
     depreciation_cents: int = 0
 
     @property
     def costs_cents(self) -> int:
         return sum(line.amount_cents for line in self.cost_lines)
-
-    @property
-    def profit_cents(self) -> int:
-        return self.revenue_cents - self.depreciation_cents - self.costs_cents
 
     @property
     def costs_label(self):
@@ -55,5 +53,6 @@ def compute_profit_and_loss(year: int) -> ProfitAndLoss:
             key=lambda line: (line.uncategorised, -line.amount_cents),
         ),
         costs_without_vat=overview.shows_input_vat,
+        profit_cents=overview.profit_cents,
         depreciation_cents=overview.depreciation_cents,
     )

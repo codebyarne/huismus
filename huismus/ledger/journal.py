@@ -25,9 +25,10 @@ reports.
 A booking line carries one signed number, debit positive.
 """
 
+import calendar
 from collections import defaultdict
 from dataclasses import dataclass, field
-from datetime import date, timedelta
+from datetime import date
 
 from django.utils.translation import gettext as _
 
@@ -256,8 +257,7 @@ def _depreciation(asset: Asset, plan: Plan, first_day: date, last_day: date) -> 
 
 
 def _last_day(month: date) -> date:
-    following = date(month.year + month.month // 12, month.month % 12 + 1, 1)
-    return following - timedelta(days=1)
+    return month.replace(day=calendar.monthrange(month.year, month.month)[1])
 
 
 def _purchase(
@@ -427,7 +427,8 @@ def journal(first_day: date, last_day: date) -> list[Transaction]:
     transactions += [
         _purchase(expense, cost_account, no_vat, private, asset_kind) for expense in expenses
     ]
-    for asset in Asset.objects.prefetch_related("lines"):
+    # Only what was in use by the end of the period can have a month in it.
+    for asset in Asset.objects.filter(in_use_from__lte=last_day).prefetch_related("lines"):
         transactions += _depreciation(asset, asset_plan(asset, no_vat), first_day, last_day)
     transactions += [_expense_payment(paid, private) for paid in expense_payments]
     bank_account = {iban: account.number for iban, account in bank_accounts().items()}

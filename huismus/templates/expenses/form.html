@@ -165,8 +165,12 @@ expense.pk.{% endcomment %}
 {% comment %}Delete needs a saved expense: the URL below takes expense.pk.{% endcomment %}
 {% if expense and not read_only %}
 <section class="card card-pad row" style="margin-top:var(--s-5);justify-content:space-between">
+    {% if expense.assets.exists %}{% comment %}#124: the investment goes first; the server refuses too.{% endcomment %}
+    <div class="stack" style="gap:2px"><strong>{% translate "Uitgave verwijderen" %}</strong><span class="small muted" id="verwijderen-investering">{% translate "Hier hoort een investering bij. Klik eerst op Geen investering meer." %}</span></div>
+    {% else %}
     <div class="stack" style="gap:2px"><strong>{% translate "Uitgave verwijderen" %}</strong><span class="small muted">{% translate "Ook de bonnetjes gaan weg." %}</span></div>
     <button class="btn btn-danger-quiet" type="button" command="show-modal" commandfor="verwijder-uitgave"><svg class="i" aria-hidden="true"><use href="#trash"></use></svg>{% translate "Verwijderen…" %}</button>
+    {% endif %}
 </section>
 <dialog class="dialog" id="verwijder-uitgave" aria-labelledby="verwijder-uitgave-titel">
     <form method="post" action="{% url 'expenses:delete' expense.pk %}">

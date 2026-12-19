@@ -203,7 +203,7 @@ def _parse_export(export: Export, parsed: ParsedCsv) -> None:
                 ].file_name
             }
         )
-    for part in (CsvKind.EXPENSE_LINES, CsvKind.EXPENSE_PAYMENTS):
+    for part in (CsvKind.EXPENSE_LINES, CsvKind.EXPENSE_PAYMENTS, CsvKind.ASSETS):
         if part in tables and CsvKind.EXPENSES not in tables:
             raise ImportSourceError(
                 _("Bij %(file)s zit geen bestand met de uitgaven zelf. Zet het erbij.")
@@ -230,6 +230,7 @@ def _parse_export(export: Export, parsed: ParsedCsv) -> None:
             tables.get(CsvKind.EXPENSE_LINES),
             export.name,
             tables.get(CsvKind.EXPENSE_PAYMENTS),
+            tables.get(CsvKind.ASSETS),
         )
         parsed.expenses += expenses
         parsed.orphan_lines["expenses"] += orphans

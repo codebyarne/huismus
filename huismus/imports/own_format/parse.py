@@ -26,7 +26,7 @@ from huismus.documents.models import (
     IssuableStatus,
     QuoteStatus,
 )
-from huismus.expenses.models import VatRate
+from huismus.expenses.models import AssetKind, VatRate
 from huismus.export.bundle import payment_state_name
 from huismus.export.csv_format import (
     LANGUAGES,
@@ -186,6 +186,8 @@ class CsvExpense:
     paid_on: date | None = None
     # From uitgavebetalingen.csv (part 2): (day, cents, privately) each.
     payments: tuple[tuple[date, int, bool], ...] = ()
+    # From investeringen.csv (#124): the investments of the expense.
+    assets: tuple["CsvAsset", ...] = ()
 
     @property
     def label(self) -> str:
@@ -477,6 +479,47 @@ def _expense_payment(row: Row) -> dict:
     return {"to_pay": True, "due_date": row.date("due_date"), "paid_on": row.date("paid_on")}
 
 
+@dataclass(frozen=True)
+class CsvAsset:
+    """A row of investeringen.csv (#124). Its cost isn't read: Huismus
+    derives it from the lines (ledger.journal.line_cost_cents)."""
+
+    name: str
+    kind: str
+    positions: tuple[int, ...]
+    in_use_from: date
+    life_years: int
+    residual_cents: int
+
+
+def _asset_kinds() -> dict[str, object]:
+    return _words(tuple((kind.value, kind.label) for kind in AssetKind))
+
+
+def _expense_assets(table: Table | None) -> dict[str, list[tuple[int, CsvAsset]]]:
+    found: dict[str, list] = {}
+    if table is None:
+        return found
+    for row in table.rows:
+        positions = tuple(
+            int(part) for part in row.text("lines").replace(" ", "").split("|") if part.isdecimal()
+        )
+        years = row.whole_number("life_years")
+        if not years:
+            row.fail("life_years", _("Vul een gebruiksduur in van minstens 1 jaar."))
+        asset = CsvAsset(
+            name=row.required("name"),
+            kind=row.choice("kind", _asset_kinds(), examples=_("Inventaris, Goodwill"))
+            or AssetKind.INVENTORY,
+            positions=positions,
+            in_use_from=row.required_date("in_use_from"),
+            life_years=years,
+            residual_cents=row.amount("residual") or 0,
+        )
+        found.setdefault(row.required("expense_id"), []).append((row.number, asset))
+    return found
+
+
 def _expense_payments(table: Table | None) -> dict[str, list[tuple[int, tuple]]]:
     found: dict[str, list] = {}
     if table is None:
@@ -496,11 +539,13 @@ def parse_expenses(
     lines_table: Table | None,
     export_name: str,
     payments_table: Table | None = None,
+    assets_table: Table | None = None,
 ) -> tuple[list[CsvExpense], list[dict]]:
     """The expenses with their lines and payments, and the line and payment
     rows without an expense."""
     lines = _expense_lines(lines_table)
     payments = _expense_payments(payments_table)
+    assets = _expense_assets(assets_table)
     expenses = []
     for row in table.rows:
         expense_id = row.required("expense_id")
@@ -521,18 +566,28 @@ def parse_expenses(
                 lines=tuple(line for _position, _row, line in lines.get(expense_id, [])),
                 **_expense_payment(row),
                 payments=tuple(paid for _row, paid in payments.get(expense_id, [])),
+                assets=tuple(asset for _row, asset in assets.get(expense_id, [])),
             )
         )
     known = {expense.external_id for expense in expenses}
-    orphans = [
-        {"row": row_number, "export": export_name}
-        for expense_id, entries in lines.items()
-        if expense_id not in known
-        for _position, row_number, _line in entries
-    ] + [
-        {"row": row_number, "export": export_name}
-        for expense_id, entries in payments.items()
-        if expense_id not in known
-        for row_number, _paid in entries
-    ]
+    orphans = (
+        [
+            {"row": row_number, "export": export_name}
+            for expense_id, entries in lines.items()
+            if expense_id not in known
+            for _position, row_number, _line in entries
+        ]
+        + [
+            {"row": row_number, "export": export_name}
+            for expense_id, entries in payments.items()
+            if expense_id not in known
+            for row_number, _paid in entries
+        ]
+        + [
+            {"row": row_number, "export": export_name}
+            for expense_id, entries in assets.items()
+            if expense_id not in known
+            for row_number, _asset in entries
+        ]
+    )
     return expenses, orphans

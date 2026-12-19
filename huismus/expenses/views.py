@@ -400,13 +400,12 @@ def _expense_form(request, expense):
 
 
 def _saved_line(saved, formset, old_pk: str):
-    """The saved line that was line `old_pk` in the form: the filled-in
-    lines are saved in order (save_lines)."""
-    filled = formset._filled_forms()
-    for index, form in enumerate(filled):
-        if str(form.instance.pk) == old_pk:
-            return saved.lines.order_by("position", "pk")[index]
-    return None
+    """The saved line that was line `old_pk` in the form. save_lines()
+    gives every line a new id and its place as `position`."""
+    old_ids = [str(pk) for pk in formset.saved_line_ids()]
+    if old_pk not in old_ids:
+        return None
+    return saved.lines.get(position=old_ids.index(old_pk))
 
 
 def _with_empty_line(request, instance):
@@ -529,18 +528,17 @@ def expense_paid_undo(request, pk, payment_pk):
 @login_required
 def expense_delete(request, pk):
     expense = get_object_or_404(Expense, pk=pk)
-    if request.method == "POST" and expense.assets.exists():
-        # Nothing lost by accident (#124): the investment goes first.
-        messages.error(
-            request, _("Hier hoort een investering bij. Klik eerst op Geen investering meer.")
-        )
-        return redirect("expenses:edit", pk=expense.pk)
     if request.method == "POST":
         own_here = outbox.changing_here(expense)
-        with transaction.atomic():
-            adding.delete_expense(expense)
-            if own_here:
-                outbox.withdraw(expense)
+        try:
+            with transaction.atomic():
+                adding.delete_expense(expense)
+                if own_here:
+                    outbox.withdraw(expense)
+        except adding.HasInvestment as refused:
+            # Nothing lost by accident (#124): the investment goes first.
+            messages.error(request, refused.message)
+            return redirect("expenses:edit", pk=expense.pk)
         messages.success(request, _("Uitgave verwijderd."))
     return redirect("expenses:list")
 

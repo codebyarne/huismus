@@ -200,10 +200,20 @@ def detach_receipt(expense: Expense, receipt: Attachment) -> bool:
     return True
 
 
+class HasInvestment(Exception):
+    """An expense with an investment (#124) isn't deleted: "Geen investering
+    meer" first (product-owner agent 2026-12-19)."""
+
+    message = gettext_lazy("Hier hoort een investering bij. Klik eerst op Geen investering meer.")
+
+
 def delete_expense(expense: Expense) -> None:
     """As Verwijderen on the expense page: its receipts and other
     attachments go with it, files included. A bank line it was linked to
-    waits again (bank.signals)."""
+    waits again (bank.signals). HasInvestment, and nothing deleted, for an
+    expense with an investment."""
+    if expense.assets.exists():
+        raise HasInvestment()
     # Attachment.expense is on_delete=CASCADE, so the row disappears on
     # its own, but nothing removes the file it points at unless we do it
     # here first, as receipt_delete() has to as well.

@@ -14740,3 +14740,9 @@ msgstr ""
 
 msgid "Afschrijving berekenen"
 msgstr "Calculating depreciation"
+
+msgid "Vul een gebruiksduur in van minstens 1 jaar."
+msgstr "Fill in a useful life of at least 1 year."
+
+msgid "Inventaris, Goodwill"
+msgstr "Furniture and equipment, Goodwill"

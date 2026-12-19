@@ -230,7 +230,10 @@ def delete_expense_tool(arguments):
         "deleted": True,
         **_filed_return(filing.counted(expense), filing.NOTHING),
     }
-    adding.delete_expense(expense)
+    try:
+        adding.delete_expense(expense)
+    except adding.HasInvestment as error:
+        raise ToolError(str(error.message)) from error
     return answer
 
 

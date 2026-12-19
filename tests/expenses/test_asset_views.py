@@ -173,3 +173,61 @@ def test_a_line_of_an_investment_is_not_deleted(admin_client, expense):
     response = admin_client.post(reverse("expenses:edit", args=[expense.pk]), data)
     assert "Klik eerst op Geen investering meer" in response.content.decode()
     assert expense.lines.count() == 3
+
+
+def test_adding_a_line_keeps_the_investment(admin_client, expense):
+    laptop, screen, _cable = _lines(expense)
+    _post(admin_client, expense, laptop, lines=[screen.pk])
+    data = _edit_data(expense)
+    data |= {
+        "lines-TOTAL_FORMS": "4",
+        "lines-3-id": "",
+        "lines-3-description": "Muis",
+        "lines-3-amount_cents": "12,10",
+        "lines-3-vat_info_cents": "2,10",
+        "lines-3-vat_rate": VatRate.HIGH,
+        "lines-3-category": "",
+    }
+    admin_client.post(reverse("expenses:edit", args=[expense.pk]), data)
+    assert expense.lines.count() == 4
+    asset = Asset.objects.get()
+    assert sorted(line.description for line in asset.lines.all()) == ["Laptop", "Scherm"]
+
+
+def test_a_new_receipt_keeps_the_investment(admin_client, expense):
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    _post(admin_client, expense, _lines(expense)[0])
+    pdf = SimpleUploadedFile("bon.pdf", b"%PDF-1.4\n%%EOF\n", content_type="application/pdf")
+    admin_client.post(reverse("expenses:receipt_upload", args=[expense.pk]), {"file": pdf})
+    assert Asset.objects.get().lines.count() == 1
+
+
+def test_zero_years_is_refused_as_too_few(admin_client, expense):
+    response = _post(admin_client, expense, _lines(expense)[0], life_years="0")
+    assert response.status_code == 200
+    assert "20%" not in response.content.decode().split("Gebruiksduur in jaren")[1][:400]
+    assert not Asset.objects.exists()
+
+
+def test_a_viewer_sees_the_investment_without_buttons(admin_client, expense, monkeypatch):
+    from types import SimpleNamespace
+
+    from huismus.expenses import views
+
+    _post(admin_client, expense, _lines(expense)[0])
+    # What the page shows a viewer; the middleware's own refusal is tested in tests/devices.
+    monkeypatch.setattr(views, "device_identity", SimpleNamespace(is_viewer=lambda: True))
+    html = admin_client.get(reverse("expenses:edit", args=[expense.pk])).content.decode()
+    assert "Investering: Laptop met scherm, 5 jaar" in html
+    assert "Geen investering meer" not in html and "Als investering" not in html
+
+
+def test_the_ai_connection_cannot_delete_an_expense_with_an_investment(admin_client, expense):
+    from huismus.assistants.tools.base import ToolError
+    from huismus.assistants.tools.expenses import delete_expense_tool
+
+    _post(admin_client, expense, _lines(expense)[0])
+    with pytest.raises(ToolError, match="Geen investering meer"):
+        delete_expense_tool({"id": expense.pk})
+    assert expense.__class__.objects.filter(pk=expense.pk).exists()
