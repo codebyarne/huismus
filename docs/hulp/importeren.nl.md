@@ -82,6 +82,10 @@ geeft. Ontbreekt een verplichte kolom, dan stopt de import en zegt hij welke.
 - **uitgaveregels.csv**: alleen nodig als een uitgave meer regels heeft, of
   een categorie of btw-tarief. Verplicht: **uitgavenummer** en **bedrag
   (bruto)**.
+- **uitgavebetalingen.csv**: alleen voor een uitgave die je in delen betaalde.
+  Verplicht: **uitgavenummer**, **betaald op** en **bedrag**. Een betaling via
+  de bank komt terug als met de hand betaald; lees je het afschrift weer in,
+  dan neemt de afschrijving zijn plaats in.
 
 Vul je bij een factuur **betaald** en **laatst betaald op** in, dan maakt
 Huismus daar één betaling van. Zonder datum maakt Huismus geen betaling: de

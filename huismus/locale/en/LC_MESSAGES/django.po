@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 12:15+0100\n"
+"POT-Creation-Date: 2026-12-19 12:31+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -14429,7 +14429,7 @@ msgstr "Payment saved. The rest is still open."
 
 msgctxt "export file"
 msgid "uitgavebetalingen"
-msgstr "expense payments"
+msgstr "expense-payments"
 
 #, python-format
 msgid ""
@@ -14460,3 +14460,9 @@ msgstr "Still to pay: %(open)s of %(amount)s"
 #, python-format
 msgid "%(paid)s betaald"
 msgstr "%(paid)s paid"
+
+msgid "er staan betalingen bij, maar hij is niet nog te betalen."
+msgstr "it has payments, but it isn't still to pay."
+
+msgid "een betaling is nul of heeft het andere teken dan het bedrag."
+msgstr "a payment is zero or has the other sign than the amount."
