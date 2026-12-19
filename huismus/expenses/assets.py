@@ -29,6 +29,19 @@ INVESTING = _BD + "investeren_in_bedrijfsmiddelen"
 ONCE_BELOW_CENTS = 450_00
 
 
+def expense_cost_cents(expense, no_vat: bool) -> int:
+    """What an expense's lines cost, as the ledger books them."""
+    return sum(line_cost_cents(line, no_vat) for line in expense.lines.all())
+
+
+def may_be_investment(expense, no_vat: bool) -> bool:
+    """From € 450 on (without VAT where it is deducted) an expense may be
+    an investment: below it the source says you may deduct it at once
+    (section 9). Only then does the expense page offer it (owner,
+    2026-12-19, after Moneybird's "Nieuw" list)."""
+    return expense_cost_cents(expense, no_vat) >= ONCE_BELOW_CENTS
+
+
 def free_lines(expense, asset: Asset | None):
     """The lines of `expense` that can be part of `asset`: not part of
     another investment (a line is in one at most)."""

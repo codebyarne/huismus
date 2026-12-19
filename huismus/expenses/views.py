@@ -20,6 +20,7 @@ from django.views.decorators.http import require_POST
 from huismus.bank import reading as bank_reading
 from huismus.bank.models import BankTransaction
 from huismus.bank.private_accounts import private_ibans
+from huismus.business.models import Settings
 from huismus.core import ordering
 from huismus.core.models import Attachment
 from huismus.core.query_params import LIST_PAGE_SIZE, int_param, shown_rows
@@ -28,7 +29,7 @@ from huismus.devices import identity as device_identity
 from huismus.devices import outbox
 from huismus.reports import filing
 
-from . import adding, einvoice, einvoice_expense, inbox, payment, reading, stack
+from . import adding, assets, einvoice, einvoice_expense, inbox, payment, reading, stack
 from .editing import all_valid, bind_forms, filing_notice, save_expense
 from .forms import (
     ExpenseCategoryForm,
@@ -350,6 +351,9 @@ def _expense_form(request, expense):
         "read_only": expense is not None and device_identity.is_viewer() and not own_here,
         # An investment from a line (#124): on the main device's edit page.
         "can_invest": expense is not None and not device_identity.is_viewer(),
+        # The link at a line only from € 450 on (owner 2026-12-19).
+        "suggest_invest": expense is not None
+        and assets.may_be_investment(expense, Settings.load().no_vat),
         **filing_notice(closed, expense, before),
         "bank_line": bank_line,
         "bank_back_url": _bank_url(request) if bank_line else "",

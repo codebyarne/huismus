@@ -12277,3 +12277,11 @@ msgstr ""
 
 msgid "Maak er een investering van"
 msgstr ""
+
+msgid "Mogelijke investeringen"
+msgstr ""
+
+msgid ""
+"Uitgaven van € 450 of meer die nog geen investering zijn. Gebruik je iets "
+"een paar jaar, dan verdeel je de kosten over die jaren."
+msgstr ""

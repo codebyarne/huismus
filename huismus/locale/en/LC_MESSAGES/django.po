@@ -14749,3 +14749,13 @@ msgstr "Will you use this for a few years?"
 
 msgid "Maak er een investering van"
 msgstr "Make it an investment"
+
+msgid "Mogelijke investeringen"
+msgstr "Possible investments"
+
+msgid ""
+"Uitgaven van € 450 of meer die nog geen investering zijn. Gebruik je iets "
+"een paar jaar, dan verdeel je de kosten over die jaren."
+msgstr ""
+"Expenses of € 450 or more that aren't an investment yet. If you use "
+"something for a few years, you spread the cost over those years."

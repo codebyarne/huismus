@@ -58,6 +58,7 @@
             {% if nav_section == "expenses" and not viewer %}
             <div class="sub">
                 <a href="{% url 'expenses:category_list' %}"{% if nav_subsection == "categories" %} aria-current="page"{% endif %}>{% translate "Categorieën" %}</a>
+                <a href="{% url 'reports:assets' %}">{% translate "Investeringen" %}</a>
             </div>
             {% endif %}{% endif %}
             {% if show_mileage %}<a href="{% url 'mileage:list' %}"{% if nav_section == "mileage" %} aria-current="page"{% endif %}><svg class="i" aria-hidden="true"><use href="#car"></use></svg>{% translate "Kilometers" %}</a>{% endif %}
@@ -118,6 +119,7 @@
         {% if "hours" in menu_more %}<a href="{% url 'hours:list' %}"><svg class="i" aria-hidden="true"><use href="#clock"></use></svg>{% translate "Uren" %}</a>{% endif %}
         {% if "articles" in menu_more and not viewer %}<a href="{% url 'documents:article_list' %}"><svg class="i" aria-hidden="true"><use href="#table"></use></svg>{% translate "Artikelen" %}</a>{% endif %}
         {% if "categories" in menu_more and not viewer %}<a href="{% url 'expenses:category_list' %}"><svg class="i" aria-hidden="true"><use href="#archive"></use></svg>{% translate "Categorieën" %}</a>{% endif %}
+        {% if "categories" in menu_more and not viewer %}<a href="{% url 'reports:assets' %}"><svg class="i" aria-hidden="true"><use href="#chart"></use></svg>{% translate "Investeringen" %}</a>{% endif %}
         {% if "mileage" in menu_more %}<a href="{% url 'mileage:list' %}"><svg class="i" aria-hidden="true"><use href="#car"></use></svg>{% translate "Kilometers" %}</a>{% endif %}
         {% if "bank" in menu_more and not viewer %}<a href="{% url 'bank:statement' %}"><svg class="i" aria-hidden="true"><use href="#euro"></use></svg>{% translate "Bank" %}</a>{% endif %}
         {% if "contacts" in menu_more %}<a href="{% url 'contacts:list' %}"><svg class="i" aria-hidden="true"><use href="#users"></use></svg>{% translate "Klanten" %}</a>{% endif %}

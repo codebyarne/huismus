@@ -126,8 +126,10 @@ Something you use for a few years, like a laptop, isn't deducted all at
 once. You spread the cost over the years
 ([What is depreciation?](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/inkomstenbelasting_voor_ondernemers/afschrijving/wat_is_afschrijven), in Dutch).
 
-1. Open the expense. Under the line it says "Will you use this for a few years?";
-   click **Make it an investment**. Huismus
+1. Open **Reports → Investments** (also under **Expenses**). Under
+   **Possible investments** are your expenses of € 450 or more that aren't an
+   investment yet. Click **Make it an investment**. The expense itself has the
+   same link under its lines. Huismus
    saves what you changed first.
 2. Do other lines of the expense belong with it, like a computer and its
    screen? Tick them at **Belongs with it**.

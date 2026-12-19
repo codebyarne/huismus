@@ -24,7 +24,7 @@ empty_form (with __prefix__) for "Regel toevoegen".{% endcomment %}
     </div>
     {% elif asset %}
     <p class="small muted" style="grid-column:1 / -1;margin:0">{% blocktranslate with name=asset.name %}Hoort bij de investering “{{ name }}”.{% endblocktranslate %}</p>
-    {% elif can_invest and line_form.instance.pk %}
+    {% elif can_invest and suggest_invest and line_form.instance.pk %}
     {% comment %}A question with a text link, not an icon button: the owner found an
     icon unclear (2026-12-19). It submits the expense form, so it saves first.{% endcomment %}
     <p class="small muted" style="grid-column:1 / -1;margin:0;display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--s-1)">{% translate "Gebruik je dit een paar jaar?" %} <button type="submit" name="investering" value="{{ line_form.instance.pk }}" style="min-height:44px;padding:0;border:0;background:none;font:inherit;color:var(--primary-ink);text-decoration:underline;cursor:pointer">{% translate "Maak er een investering van" %}</button></p>

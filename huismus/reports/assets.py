@@ -9,8 +9,9 @@ asset_plan), so the depreciation here is the statement's to the cent."""
 from dataclasses import dataclass
 
 from huismus.business.models import Settings
-from huismus.expenses.models import Asset
-from huismus.ledger.journal import asset_plan
+from huismus.expenses.assets import expense_cost_cents, may_be_investment
+from huismus.expenses.models import Asset, Expense, ExpenseLine
+from huismus.ledger.journal import asset_plan, line_cost_cents
 
 
 @dataclass
@@ -24,6 +25,30 @@ class AssetRow:
     closing_cents: int
     # The cost is without VAT: its VAT is claimed back (hard rule 7).
     vat_deducted: bool
+
+
+@dataclass
+class Candidate:
+    """An expense of € 450 or more that isn't an investment yet, and the
+    line to start from: its most expensive one."""
+
+    expense: Expense
+    cost_cents: int
+    line: ExpenseLine
+
+
+def candidates(year: int) -> list[Candidate]:
+    """Mogelijke investeringen (owner 2026-12-19, as Moneybird's "Nieuw"):
+    the expenses of `year` from € 450 on with no investment, largest first."""
+    no_vat = Settings.load().no_vat
+    found = []
+    expenses = Expense.objects.filter(date__year=year).exclude(lines__asset__isnull=False)
+    for expense in expenses.prefetch_related("lines").distinct():
+        if not may_be_investment(expense, no_vat):
+            continue
+        line = max(expense.lines.all(), key=lambda line: line_cost_cents(line, no_vat))
+        found.append(Candidate(expense, expense_cost_cents(expense, no_vat), line))
+    return sorted(found, key=lambda c: -c.cost_cents)
 
 
 @dataclass

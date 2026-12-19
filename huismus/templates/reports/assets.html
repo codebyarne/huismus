@@ -21,6 +21,23 @@
 
 {% include "reports/_tabs.html" with current="assets" %}
 
+{% if candidates and not viewer %}{% comment %}Where you start (owner 2026-12-19, as Moneybird's "Nieuw"):
+expenses from € 450 on that aren't an investment yet.{% endcomment %}
+<section class="card" id="mogelijke-investeringen" style="margin-bottom:var(--s-5)">
+    <div class="card-pad" style="padding-bottom:0"><h2 style="margin:0">{% translate "Mogelijke investeringen" %}</h2>
+    <p class="small muted" style="margin:var(--s-1) 0 0">{% translate "Uitgaven van € 450 of meer die nog geen investering zijn. Gebruik je iets een paar jaar, dan verdeel je de kosten over die jaren." %}</p></div>
+    <ul class="list">
+        {% for candidate in candidates %}
+        <li style="flex-wrap:wrap">
+            <div class="grow" style="min-width:12rem;overflow-wrap:break-word"><a href="{% url 'expenses:edit' candidate.expense.pk %}">{{ candidate.expense.supplier|default:candidate.expense.description|default:_("Uitgave")|truncatechars:60 }}</a><div class="small muted"><span class="num">{{ candidate.expense.date|date:"SHORT_DATE_FORMAT" }}</span>{% if candidate.expense.description and candidate.expense.supplier %} · {{ candidate.expense.description|truncatechars:60 }}{% endif %}</div></div>
+            <strong class="amount">{{ candidate.cost_cents|money }}</strong>
+            <a class="btn btn-secondary btn-sm" href="{% url 'expenses:asset' candidate.expense.pk candidate.line.pk %}">{% translate "Maak er een investering van" %}</a>
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
 <section class="card" style="margin-bottom:var(--s-5)">
     {% if schedule.rows %}
     <div class="table-wrap"><table class="table" id="investeringen">
