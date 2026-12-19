@@ -253,3 +253,21 @@ def test_the_photo_page_asks_first_for_a_date_in_a_recorded_period(client, setti
     assert not Expense.objects.exists()
     assert client.post(url, _data() | {"toch_opslaan": "1"}).status_code == 302
     assert Expense.objects.get().attachments.get() == receipt
+
+
+def test_which_work_a_line_is_for_counts_and_an_edit_keeps_it(client):
+    # #282, SPEC.md M52: the choice decides how much VAT is input VAT, so
+    # a change asks first; the form has no field for it yet and keeps it.
+    from huismus.expenses.models import UsedFor
+    from huismus.reports.filing import counted, expense_warning
+
+    expense = _expense()
+    _record()
+    before = counted(expense)
+    expense.lines.update(used_for=UsedFor.BOTH)
+
+    assert expense_warning(before, counted(expense)) is not None
+
+    assert _edit(client, expense, description="Laptop voor allebei").status_code == 302
+    assert expense.lines.get().description == "Laptop voor allebei"
+    assert expense.lines.get().used_for == UsedFor.BOTH

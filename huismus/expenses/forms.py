@@ -196,6 +196,12 @@ class ExpenseLineForm(forms.ModelForm):
             return self.cleaned_data.get("vat_rate", "")
         return self.instance.vat_rate if self.instance.pk else ""
 
+    def used_for_to_save(self) -> str:
+        """Which work the line is for (SPEC.md M52). The form has no field
+        for it yet: a saved line keeps its choice, a new one is for work
+        with VAT (the model's default)."""
+        return self.instance.used_for
+
 
 class BaseExpenseLineFormSet(forms.BaseInlineFormSet):
     def clean(self):
@@ -246,9 +252,9 @@ class BaseExpenseLineFormSet(forms.BaseInlineFormSet):
             form for form in self.forms if form.cleaned_data and not form.cleaned_data.get("DELETE")
         ]
 
-    def counted(self) -> list[tuple[int, int | None, str]]:
-        """What of the lines counts in a VAT return: gross, VAT and rate per
-        line, in a fixed order (reports.filing.counted_changes)."""
+    def counted(self) -> list[tuple[int, int | None, str, str]]:
+        """What of the lines counts in a VAT return: gross, VAT, rate and
+        which work per line, in a fixed order (reports.filing.counted)."""
         from huismus.reports.filing import line_order
 
         return sorted(
@@ -257,6 +263,7 @@ class BaseExpenseLineFormSet(forms.BaseInlineFormSet):
                     form.cleaned_data["amount_cents"],
                     form.cleaned_data.get("vat_info_cents"),
                     form.rate_to_save(),
+                    form.used_for_to_save(),
                 )
                 for form in self._filled_forms()
             ),
@@ -275,6 +282,7 @@ class BaseExpenseLineFormSet(forms.BaseInlineFormSet):
                 category=form.category_to_save(),
                 vat_rate=form.rate_to_save(),
                 asset_id=form.instance.asset_id if form.instance.pk else None,
+                used_for=form.used_for_to_save(),
             )
             for form in self._filled_forms()
         ]
