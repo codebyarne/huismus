@@ -38,6 +38,7 @@ flowchart TB
     subgraph expenses
         ExpenseLine --> |expense| Expense
         ExpenseLine --> |category| ExpenseCategory
+        ExpensePayment --> |expense| Expense
     end
     subgraph hours
         TimeEntry["TimeEntry<br/>(uren)"]
@@ -85,6 +86,7 @@ flowchart TB
     Attachment --> |"document (óf)"| Document
     Attachment --> |"expense (óf)"| Expense
     BankTransaction --> |"payment (1-1)"| Payment
+    ExpensePayment --> |"bank_line (1-1)"| BankTransaction
     BankTransaction --> |proposed_document| Document
     SplitPayment --> |"payment (1-1)"| Payment
     TimeEntry --> |contact| Contact
