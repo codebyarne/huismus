@@ -168,9 +168,7 @@ class UserPreferences(TimestampedModel):
     )
     # The notice on the overview "Huismus is er ook voor iPhone en iPad" was
     # closed: never again (issue #539, product-owner agent 2026-12-19).
-    app_store_notice_closed = models.BooleanField(
-        _("melding over de app gesloten"), default=False
-    )
+    app_store_notice_closed = models.BooleanField(_("melding over de app gesloten"), default=False)
 
     class Meta:
         verbose_name = _("voorkeuren")
