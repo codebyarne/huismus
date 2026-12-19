@@ -36,7 +36,7 @@ from django.utils.translation import gettext_lazy as _
 from huismus.business.choices import LEGAL_ENTITY_CHOICES
 from huismus.core.updates import current_version
 
-from .profile import KOR, NO_VAT, VAT, profile
+from .profile import KOR, MIXED, NO_VAT, VAT, profile
 
 logger = logging.getLogger("huismus.feedback")
 
@@ -78,6 +78,7 @@ PLATFORMS = (
 VAT_WORDS = {
     KOR: _("met KOR"),
     NO_VAT: _("geen btw om een andere reden"),
+    MIXED: _("btw op facturen, met ook vrijgesteld werk"),
     VAT: _("btw op facturen, of nog niet gekozen"),
 }
 

@@ -18,7 +18,7 @@ from django.db import transaction
 
 from huismus.documents.totals import round_half_up_cents
 
-from .models import Expense, ExpenseCategory, ExpenseLine, ExpensePayment
+from .models import Expense, ExpenseCategory, ExpenseLine, ExpensePayment, UsedFor
 
 
 @dataclass(frozen=True)
@@ -31,6 +31,7 @@ class ExpenseLineInput:
     # The investment the line is part of (#124), kept when the lines are
     # replaced.
     asset_id: int | None = None
+    used_for: str = UsedFor.TAXED  # a UsedFor (#282)
 
 
 def expense_totals(lines) -> tuple[int, int | None]:
@@ -53,6 +54,7 @@ def save_lines(expense, lines: list[ExpenseLineInput]) -> None:
                 amount_cents=line.amount_cents,
                 vat_info_cents=line.vat_info_cents,
                 vat_rate=line.vat_rate,
+                used_for=line.used_for,
                 category=line.category,
                 asset_id=line.asset_id,
             )
@@ -105,6 +107,7 @@ def create_expenses(expenses: list[tuple[list[ExpenseLineInput], dict]]) -> None
                 amount_cents=line.amount_cents,
                 vat_info_cents=line.vat_info_cents,
                 vat_rate=line.vat_rate,
+                used_for=line.used_for,
                 category=line.category,
             )
             for expense, (lines, _fields) in zip(created, expenses, strict=True)

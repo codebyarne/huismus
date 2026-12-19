@@ -209,6 +209,10 @@ class Document(TimestampedModel):
     kor_text_snapshot = models.TextField(_("KOR-tekst-snapshot"), blank=True)
     # The reverse charge text from Settings, when a line is "verlegd" (M18).
     reverse_charge_text_snapshot = models.TextField(_("tekst-snapshot btw verlegd"), blank=True)
+    # The text for exempt work under a document with a "vrijgesteld" line
+    # (#282, SPEC.md M52), like the reverse charge text above. Not in
+    # kor_text_snapshot: that one says the whole document is without VAT.
+    exempt_text_snapshot = models.TextField(_("tekst-snapshot vrijgesteld"), blank=True)
 
     language = models.CharField(
         _("taal"), max_length=2, choices=[("nl", "Nederlands"), ("en", "English")], default="nl"
@@ -435,6 +439,9 @@ class DocumentLine(TimestampedModel):
     # "Btw verlegd" (SPEC.md M18): the customer accounts for the VAT, so the
     # line has 0% (tax_rate_bp stays 0) and the PDF says "verlegd".
     reverse_charge = models.BooleanField(_("btw verlegd"), default=False)
+    # "Vrijgesteld" (#282, SPEC.md M52): exempt work, at 0% like "verlegd";
+    # the PDF says "vrijgesteld" and the text for exempt work goes under it.
+    vat_exempt = models.BooleanField(_("vrijgesteld van btw"), default=False)
     # Computed by documents.totals.line_total_cents() and stored — never
     # entered directly, never recomputed by a different code path.
     line_total_cents = models.BigIntegerField(_("regeltotaal (cent)"), default=0)
@@ -477,6 +484,8 @@ class DocumentVatRow(TimestampedModel):
     document = models.ForeignKey(Document, on_delete=models.CASCADE, related_name="vat_rows")
     rate_bp = models.PositiveIntegerField(_("btw-tarief (basispunten)"))
     reverse_charge = models.BooleanField(_("btw verlegd"), default=False)
+    # Exempt revenue (#282): in no box of the VAT return.
+    vat_exempt = models.BooleanField(_("vrijgesteld van btw"), default=False)
     # Without VAT. Positive on a credit note too, like its totals: what
     # reads them counts a credit note negative by its kind.
     revenue_cents = models.BigIntegerField(_("omzet (cent)"))
@@ -485,11 +494,11 @@ class DocumentVatRow(TimestampedModel):
     class Meta:
         verbose_name = _("btw per tarief")
         verbose_name_plural = _("btw per tarief")
-        ordering = ["document", "rate_bp", "reverse_charge"]
+        ordering = ["document", "rate_bp", "reverse_charge", "vat_exempt"]
         constraints = [
             models.UniqueConstraint(
-                fields=["document", "rate_bp", "reverse_charge"],
-                name="documents_vat_row_unique_rate",
+                fields=["document", "rate_bp", "reverse_charge", "vat_exempt"],
+                name="documents_vat_row_unique_kind",
             )
         ]
 

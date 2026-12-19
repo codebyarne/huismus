@@ -39,6 +39,7 @@ def store_vat_rows(
             document=document,
             rate_bp=row.rate_bp,
             reverse_charge=row.reverse_charge,
+            vat_exempt=row.vat_exempt,
             revenue_cents=row.revenue_cents,
             tax_cents=row.tax_cents,
         )

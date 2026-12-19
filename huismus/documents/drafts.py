@@ -172,6 +172,7 @@ def create_credit_note(invoice):
                 unit_price_cents=line.unit_price_cents,
                 tax_rate_bp=line.tax_rate_bp,
                 reverse_charge=line.reverse_charge,
+                vat_exempt=line.vat_exempt,
             )
         recompute_stored_totals(credit_note)
     return credit_note

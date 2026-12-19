@@ -16,7 +16,13 @@ from django.utils.translation import gettext_lazy as _
 from huismus.business.models import Settings
 
 from .drafts import recompute_stored_totals
-from .issuing import missing_reverse_charge_text, no_vat_text_for, reverse_charge_text_for
+from .issuing import (
+    exempt_text_for,
+    missing_exempt_text,
+    missing_reverse_charge_text,
+    no_vat_text_for,
+    reverse_charge_text_for,
+)
 from .models import Document, DocumentLine
 from .numbering import NumberingError, number_for
 from .snapshots import business_snapshot, contact_snapshot
@@ -41,7 +47,9 @@ def send_quote(document: Document) -> Document:
         raise QuoteError(str(_("Voeg eerst een regel toe, dan kun je de offerte verzenden.")))
 
     settings = Settings.load()
-    missing = missing_reverse_charge_text(document, lines, settings)
+    missing = missing_reverse_charge_text(document, lines, settings) or missing_exempt_text(
+        document, lines, settings
+    )
     if missing:
         raise QuoteError(missing)
     totals = compute_totals(lines, prices_include_vat=document.prices_include_vat)
@@ -61,6 +69,7 @@ def send_quote(document: Document) -> Document:
         document.contact_snapshot = contact_snapshot(document.contact)
         document.kor_text_snapshot = no_vat_text_for(document, settings)
         document.reverse_charge_text_snapshot = reverse_charge_text_for(document, lines, settings)
+        document.exempt_text_snapshot = exempt_text_for(document, lines, settings)
 
         document.subtotal_cents = totals.subtotal_cents
         document.tax_cents = totals.tax_cents

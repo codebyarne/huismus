@@ -13,6 +13,7 @@ from huismus.documents.totals import (
     line_total_cents,
     revenue_by_rate,
     round_half_up_cents,
+    vat_rows,
 )
 
 
@@ -187,6 +188,7 @@ class _Line:
     unit_price_cents: int
     tax_rate_bp: int
     reverse_charge: bool = False
+    vat_exempt: bool = False
 
 
 def _stored(lines):
@@ -217,6 +219,25 @@ def test_revenue_by_rate_keeps_zero_percent_apart_from_reverse_charge():
     revenue = revenue_by_rate(_stored(lines), lines)
     assert revenue.per_rate == [(0, 2000, 0)]
     assert revenue.reverse_charge_cents == 30000
+
+
+def test_exempt_lines_get_a_row_of_their_own_apart_from_zero_percent():
+    # #282: an exempt line is at 0% too, but is exempt revenue.
+    lines = [
+        _Line(Decimal("1"), 10000, 2100),
+        _Line(Decimal("1"), 2000, 0),
+        _Line(Decimal("2"), 5000, 0, vat_exempt=True),
+    ]
+    stored = _stored(lines)
+    rows = vat_rows(lines, subtotal_cents=stored.subtotal_cents, tax_cents=stored.tax_cents)
+    assert [(r.rate_bp, r.vat_exempt, r.revenue_cents, r.tax_cents) for r in rows] == [
+        (0, False, 2000, 0),
+        (0, True, 10000, 0),
+        (2100, False, 10000, 2100),
+    ]
+    revenue = revenue_by_rate(stored, lines)
+    assert revenue.per_rate == [(0, 2000, 0), (2100, 10000, 2100)]
+    assert revenue.exempt_cents == 10000
 
 
 def test_revenue_by_rate_is_none_when_the_stored_totals_differ_from_the_lines():

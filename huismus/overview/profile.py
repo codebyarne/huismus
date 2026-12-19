@@ -21,6 +21,8 @@ from huismus.business.models import Settings
 KOR = "kor"
 VAT = "btw"
 NO_VAT = "geen_btw"
+# VAT, with exempt work next to it (#282).
+MIXED = "gemengd"
 
 # Klanten
 NL = "nl"
@@ -54,12 +56,14 @@ class Profile:
 
     @property
     def vat(self) -> str:
-        """kor, btw or geen_btw (#53). The step-by-step start keeps no
-        answers, so btw is also "not chosen yet"."""
+        """kor, btw, geen_btw (#53) or gemengd (#282). The step-by-step
+        start keeps no answers, so btw is also "not chosen yet"."""
         if self.settings.kor_enabled:
             return KOR
         if self.settings.vat_exempt:
             return NO_VAT
+        if self.settings.vat_mixed:
+            return MIXED
         return VAT
 
     @property

@@ -16,8 +16,13 @@ ask here, so they can never disagree.
   a text the user sets. It follows the same rules: offered without the KOR,
   and kept by a credit note or a reopened document that had it.
 
-In the editor a line's choice is one value: "0", "900", "2100" or
-"verlegd" (REVERSE_CHARGE).
+- "Vrijgesteld" (exempt work, #282, SPEC.md M52) is a line at 0% too, with
+  the text for exempt work under the document. Offered when the user also
+  has exempt work (`Settings.vat_mixed`), and kept by a credit note or a
+  reopened document that had it.
+
+In the editor a line's choice is one value: "0", "900", "2100", "verlegd"
+(REVERSE_CHARGE) or "vrijgesteld" (EXEMPT).
 
 Rates are basis points (CLAUDE.md rule 1). This module computes no amounts:
 that stays documents.totals (rule 4).
@@ -29,6 +34,7 @@ from django.utils.formats import number_format
 
 STANDARD_RATES = (0, 900, 2100)
 REVERSE_CHARGE = "verlegd"
+EXEMPT = "vrijgesteld"
 
 
 def rate_label(rate_bp: int | None) -> str:
@@ -78,11 +84,16 @@ def line_choices(document, settings) -> list[str]:
     choices = [str(rate) for rate in allowed_rates(document, settings)]
     if reverse_charge_allowed(document, settings):
         choices.append(REVERSE_CHARGE)
+    if exempt_allowed(document, settings):
+        choices.append(EXEMPT)
     return choices
 
 
 def editor_value(line) -> str:
     """The editor's value for a saved line."""
+    # An article has no "vrijgesteld" (yet).
+    if getattr(line, "vat_exempt", False):
+        return EXEMPT
     return REVERSE_CHARGE if line.reverse_charge else str(line.tax_rate_bp)
 
 
@@ -90,12 +101,40 @@ def vat_for_copy(line, settings) -> dict:
     """A line's VAT fields when it is copied into a new invoice or quote (a
     copy, or a quote turned into an invoice): without VAT that is 0%."""
     if settings.no_vat:
-        return {"tax_rate_bp": 0, "reverse_charge": False}
-    return {"tax_rate_bp": line.tax_rate_bp, "reverse_charge": line.reverse_charge}
+        return {"tax_rate_bp": 0, "reverse_charge": False, "vat_exempt": False}
+    # An article has no "vrijgesteld" (yet): it copies as its rate.
+    exempt = getattr(line, "vat_exempt", False)
+    return {
+        "tax_rate_bp": line.tax_rate_bp,
+        "reverse_charge": line.reverse_charge,
+        # Without exempt work any more: a plain 0% line.
+        "vat_exempt": exempt and settings.vat_mixed,
+    }
 
 
 def lines_have_reverse_charge(lines) -> bool:
     return any(line.reverse_charge for line in lines)
+
+
+def lines_have_exempt(lines) -> bool:
+    return any(line.vat_exempt for line in lines)
+
+
+def exempt_allowed(document, settings) -> bool:
+    """Whether a line of `document` may be "vrijgesteld" (#282)."""
+    if settings.vat_mixed and not settings.no_vat:
+        return True
+    if document.reopened_at is not None and document_has_exempt(document):
+        return True
+    return (
+        document.kind == "credit_note"
+        and document.related_document_id is not None
+        and document_has_exempt(document.related_document)
+    )
+
+
+def document_has_exempt(document) -> bool:
+    return document.pk is not None and document.lines.filter(vat_exempt=True).exists()
 
 
 def _rates_of(document) -> set[int]:

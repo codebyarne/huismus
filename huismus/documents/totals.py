@@ -182,13 +182,16 @@ class VatRow:
     reverse_charge: bool
     revenue_cents: int
     tax_cents: int
+    # Exempt work (#282): at 0%, like reverse charge, in a row of its own.
+    vat_exempt: bool = False
 
 
 def vat_rows(
     lines, *, subtotal_cents: int, tax_cents: int, prices_include_vat: bool = False
 ) -> list[VatRow] | None:
     """Revenue and VAT per rate, with the reverse charge lines in a row of
-    their own, lowest rate first and reverse charge after plain 0%, from
+    their own, lowest rate first and reverse charge after plain 0%, and the
+    exempt lines (#282) in a row of their own after those, from
     compute_totals(): the VAT is still computed per rate group (invariant
     3), never per line.
 
@@ -206,36 +209,45 @@ def vat_rows(
     totals = compute_totals(lines, prices_include_vat=prices_include_vat)
     if (totals.subtotal_cents, totals.tax_cents) != (subtotal_cents, tax_cents):
         return None
-    revenue: dict[tuple[int, bool], int] = {}
+    revenue: dict[tuple[int, bool, bool], int] = {}
     for line, cents in zip(lines, totals.line_totals_cents, strict=True):
-        key = (line.tax_rate_bp, bool(line.reverse_charge))
+        key = (line.tax_rate_bp, bool(line.reverse_charge), bool(line.vat_exempt))
         revenue[key] = revenue.get(key, 0) + cents
     tax_by_rate = dict(totals.tax_per_rate)
     if prices_include_vat:
         # The lines as typed include VAT: a rate's revenue is its lines
         # without the VAT of their group. One key per rate has VAT (the
-        # reverse charge lines of 0% are apart, and have none).
+        # reverse charge and exempt lines of 0% are apart, and have none).
         revenue = {
-            (rate_bp, reverse_charge): cents - (0 if reverse_charge else tax_by_rate[rate_bp])
-            for (rate_bp, reverse_charge), cents in revenue.items()
+            key: cents - (0 if _without_vat(key) else tax_by_rate[key[0]])
+            for key, cents in revenue.items()
         }
     return [
         VatRow(
-            rate_bp=rate_bp,
-            reverse_charge=reverse_charge,
+            rate_bp=key[0],
+            reverse_charge=key[1],
             revenue_cents=cents,
-            tax_cents=0 if reverse_charge else tax_by_rate[rate_bp],
+            tax_cents=0 if _without_vat(key) else tax_by_rate[key[0]],
+            vat_exempt=key[2],
         )
-        for (rate_bp, reverse_charge), cents in sorted(revenue.items())
+        for key, cents in sorted(revenue.items())
     ]
+
+
+def _without_vat(key: tuple[int, bool, bool]) -> bool:
+    """A row key (rate, reverse charge, exempt) whose lines carry no VAT of
+    their own: reverse charge or exempt, both at 0%."""
+    return key[1] or key[2]
 
 
 @dataclass(frozen=True)
 class RevenueByRate:
     # (rate in basis points, revenue in cents, tax in cents), lowest rate
-    # first, without the reverse charge lines.
+    # first, without the reverse charge and exempt lines.
     per_rate: list[tuple[int, int, int]]
     reverse_charge_cents: int
+    # Exempt work (#282).
+    exempt_cents: int = 0
 
 
 def revenue_by_rate(document, lines) -> RevenueByRate | None:
@@ -255,7 +267,8 @@ def revenue_by_rate(document, lines) -> RevenueByRate | None:
         per_rate=[
             (row.rate_bp, row.revenue_cents, row.tax_cents)
             for row in rows
-            if not row.reverse_charge
+            if not row.reverse_charge and not row.vat_exempt
         ],
         reverse_charge_cents=sum(row.revenue_cents for row in rows if row.reverse_charge),
+        exempt_cents=sum(row.revenue_cents for row in rows if row.vat_exempt),
     )

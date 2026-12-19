@@ -117,6 +117,7 @@ class _Line:
     unit_price_cents: int
     tax_rate_bp: int
     reverse_charge: bool = False
+    vat_exempt: bool = False
 
 
 def _stored(lines):
