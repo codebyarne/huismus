@@ -56,7 +56,10 @@ above is therefore optional.
 7. **Expenses are stored gross.** Under the KOR, or with no VAT for another reason
    (owner, 2026-11-22, SPEC.md M24), their VAT counts nowhere. Otherwise each line's VAT
    is input VAT: it goes into the VAT return report, and costs on the
-   year overview are without VAT (owner, 2026-11-06). Stored amounts never change for it.
+   year overview are without VAT (owner, 2026-11-06). With exempt work next to it
+   (owner, 2026-12-19, SPEC.md M52) only the VAT for work with VAT is input VAT: a line
+   for exempt work none, a line for both its share (`huismus/expenses/deduction.py`,
+   the one place that works it out). Stored amounts never change for it.
 
 ## Conventions
 
