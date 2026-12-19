@@ -187,7 +187,7 @@ def _paid_through(payment_or_expense, private: set[str]) -> str:
     if isinstance(payment_or_expense, Payment):
         line = payment_or_expense.bank_line  # also a part of a transfer for several (#255)
     else:
-        line = getattr(payment_or_expense, "bank_transaction", None)
+        line = payment_or_expense.bank_line
     if line is not None and line.account_iban in private:
         # From a private account (#160, part 3): that line isn't in the
         # books, so what it paid is private money.
@@ -343,8 +343,7 @@ def journal(first_day: date, last_day: date) -> list[Transaction]:
     )
     expenses = (
         Expense.objects.filter(date__range=(first_day, last_day))
-        .select_related("bank_transaction")
-        .prefetch_related("lines")
+        .prefetch_related("lines", "bank_lines")
         .order_by("date", "pk")
     )
     # The payments of expenses still to pay, in the period (#398).

@@ -135,3 +135,32 @@ def test_an_expense_still_to_pay_is_found_long_after_its_date():
     assert (result.kind, result.expense) == (LIKELY, bill)
     # Without the name: never on the amount alone.
     assert match(_line(2420, name="Iemand anders"), [bill]).kind == CHOOSE
+
+
+def test_an_expense_paid_in_parts_is_found_on_what_is_open():
+    """#398, part 2: a line for what is still open on it."""
+    bill = OpenExpense(
+        pk=1,
+        date=BANK_DAY - timedelta(days=20),
+        supplier="Hosting Noord",
+        gross_cents=41250,
+        still_to_pay=True,
+        open_cents=21250,
+    )
+    assert match(_line(21250), [bill]).expense == bill
+    assert match(_line(41250), [bill]).kind == NONE
+
+
+def test_a_line_for_a_payment_by_hand_is_proposed_for_its_expense():
+    """Paid by hand, not privately: its line comes later (product-owner
+    agent 2026-12-19)."""
+    bill = OpenExpense(
+        pk=1,
+        date=BANK_DAY - timedelta(days=20),
+        supplier="Hosting Noord",
+        gross_cents=41250,
+        still_to_pay=True,
+        open_cents=21250,
+        by_hand_cents=(20000,),
+    )
+    assert match(_line(20000), [bill]).expense == bill

@@ -66,7 +66,7 @@ def preview_delete(arguments):
         notes = []
         if receipts_with_it:
             notes.append(_("Het bonnetje gaat mee weg. Dat is je bewijs van de uitgave."))
-        if hasattr(expense, "bank_transaction"):
+        if expense.bank_lines.exists():
             notes.append(_("De afschrijving op de bank staat daarna weer bij Te doen."))
         found["after"] = " ".join(str(note) for note in notes) or _(
             "De uitgave gaat weg en komt niet terug."

@@ -103,9 +103,7 @@ def expense_list(request):
         expenses.prefetch_related("lines__category", "payments")
         .annotate(has_receipt=Exists(Attachment.objects.filter(expense=OuterRef("pk"))))
         .annotate(shown_cents=_shown_cents(category_pk))
-        # Paid from a private account counts as paid privately (#160, part 3).
-        .annotate(bank_iban=F("bank_transaction__account_iban"))
-        .select_related("bank_transaction")
+        .prefetch_related("bank_lines")
         .order_by(*_expense_order(sort))[:shown]
     )
     rows = list(rows)
@@ -117,7 +115,8 @@ def expense_list(request):
         # paid privately by hand (#398).
         row.shows_private = (
             row.paid_privately
-            or row.bank_iban in ibans
+            # Paid from a private account (#160, part 3).
+            or any(line.account_iban in ibans for line in row.bank_lines.all())
             or any(paid.privately for paid in row.payments.all())
         )
     params = {
@@ -346,7 +345,8 @@ def _expense_form(request, expense):
         "bank_line": bank_line,
         "bank_back_url": _bank_url(request) if bank_line else "",
         # The bank line this expense was paid with, for "Afgeschreven op".
-        "paid_with": getattr(expense, "bank_transaction", None),
+        # One still to pay shows its payments instead, bank lines too (#398).
+        "paid_with": expense.bank_line if expense and not expense.to_pay else None,
         "new_receipt_form": new_receipt_form,
         # A browser doesn't keep a chosen file when the page comes back
         # with an error, so a valid receipt has to be chosen again.
@@ -360,11 +360,16 @@ def _expense_form(request, expense):
     # Nog te betalen (#398): the card at the top, with Betaald. From the
     # expense as stored: after a form error `expense` holds what was posted.
     bill = Expense.objects.get(pk=expense.pk) if expense else None
-    if bill and bill.to_pay and context["paid_with"] is None:
+    if bill and bill.to_pay:
         context["bill"] = bill
-        context["paid_by_hand"] = payment.hand_payment(bill)
+        context["bill_payments"] = list(bill.payments.select_related("bank_line"))
+        context["bill_paid_cents"] = payment.paid_cents(bill)
+        context["bill_open_cents"] = payment.open_cents(bill)
+        context["bill_paid_on"] = payment.paid_on(bill)
         context["payment_state"] = payment.status(bill, timezone.localdate())
-        context["paid_form"] = PaidForm(initial={"paid_on": timezone.localdate()})
+        context["paid_form"] = PaidForm(
+            open_cents=context["bill_open_cents"], initial={"paid_on": timezone.localdate()}
+        )
         # Betaald and Terugdraaien are for the main device only
         # (viewer_routes.MAIN_ONLY), also on a phone that began on its own.
         context["can_pay"] = not device_identity.is_viewer()
@@ -455,41 +460,49 @@ def expense_edit(request, pk):
 
 
 def _payable(pk) -> Expense:
-    """An expense still to pay and not paid by bank: what Betaald and its
-    undo act on. Anything else is not found (#398)."""
-    return get_object_or_404(
-        Expense.objects.select_related("bank_transaction"),
-        pk=pk,
-        to_pay=True,
-        bank_transaction__isnull=True,
-    )
+    """An expense still to pay: what Betaald and its undo act on. Anything
+    else is not found (#398)."""
+    return get_object_or_404(Expense, pk=pk, to_pay=True)
 
 
 @login_required
 def expense_paid(request, pk):
-    """Betaald (#398, design ronde-398-nog-te-betalen): with JS a dialog on
-    the expense page posts here; without JS the button is a link to this
-    page with the same form."""
+    """Betaald (#398, designs ronde-398-nog-te-betalen and
+    ronde-398-deelbetalingen): what is open or a part of it. With JS a
+    dialog on the expense page posts here; without JS the button is a link
+    to this page with the same form, which also shows its errors. Nothing
+    open: back to the expense."""
     expense = _payable(pk)
+    still_open = payment.open_cents(expense)
+    if not still_open:
+        return redirect("expenses:edit", pk=expense.pk)
     if request.method == "POST":
-        form = PaidForm(request.POST)
+        form = PaidForm(request.POST, open_cents=still_open)
         if form.is_valid():
             payment.mark_paid(
-                expense, form.cleaned_data["paid_on"], privately=form.cleaned_data["privately"]
+                expense,
+                form.cleaned_data["paid_on"],
+                privately=form.cleaned_data["privately"],
+                amount_cents=form.cleaned_data["amount_cents"],
             )
-            messages.success(request, _("Uitgave betaald."))
+            if payment.open_cents(expense):
+                messages.success(request, _("Betaling bewaard. De rest staat nog open."))
+            else:
+                messages.success(request, _("Uitgave betaald."))
             return redirect("expenses:edit", pk=expense.pk)
     else:
-        form = PaidForm(initial={"paid_on": timezone.localdate()})
+        form = PaidForm(open_cents=still_open, initial={"paid_on": timezone.localdate()})
     return render(request, "expenses/paid.html", {"expense": expense, "paid_form": form})
 
 
 @login_required
 @require_POST
-def expense_paid_undo(request, pk):
-    """Terugdraaien: paid by hand undone, the expense open again."""
+def expense_paid_undo(request, pk, payment_pk):
+    """Terugdraaien of one payment by hand: what it paid is open again. A
+    bank line's payment is undone on its line (bank:undo)."""
     expense = _payable(pk)
-    payment.mark_open(expense)
+    paid = get_object_or_404(expense.payments, pk=payment_pk, bank_line__isnull=True)
+    payment.undo(paid)
     messages.success(request, _("Uitgave staat weer open."))
     return redirect("expenses:edit", pk=expense.pk)
 
