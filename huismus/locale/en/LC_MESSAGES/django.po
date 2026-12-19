@@ -14181,8 +14181,8 @@ msgstr "Frequently asked questions"
 msgid "Veelgestelde vragen over Huismus"
 msgstr "Frequently asked questions about Huismus"
 
-msgid "Waarom Huismus gratis is, wat er gebeurt als Huismus stopt, en hoe het zit met je bank, je btw-aangifte, je boekhouder en je gegevens."
-msgstr "Why Huismus is free, what happens if Huismus stops, and how it works with your bank, your VAT return, your accountant and your data."
+msgid "Is Huismus gratis, een alternatief voor Moneybird, geschikt voor de KOR? Korte antwoorden, ook over je bank, je btw-aangifte en je gegevens."
+msgstr "Is Huismus free, an alternative to Moneybird, suitable for the KOR? Short answers, also about your bank, your VAT return and your data."
 
 msgid "Vragen"
 msgstr "Questions"
@@ -14409,3 +14409,36 @@ msgstr "expense payment"
 
 msgid "betalingen van uitgaven"
 msgstr "expense payments"
+
+msgid "Is er een gratis boekhoudprogramma voor zzp’ers zonder abonnement?"
+msgstr "Is there free bookkeeping software for freelancers without a subscription?"
+
+msgid "Ja, Huismus is gratis, zonder abonnement en zonder account. Je installeert het op je Mac of Windows-computer, of je draait het met Docker op je eigen server. De code is open source onder de AGPL-3.0."
+msgstr "Yes, Huismus is free, with no subscription and no account. You install it on your Mac or Windows computer, or run it with Docker on your own server. The code is open source under the AGPL-3.0."
+
+msgid "Wat Huismus allemaal kan"
+msgstr "Everything Huismus can do"
+
+msgid "Is Huismus een alternatief voor Moneybird?"
+msgstr "Is Huismus an alternative to Moneybird?"
+
+msgid "Ja: Huismus maakt je facturen en offertes, bewaart je bonnetjes en zet de bedragen voor je btw-aangifte klaar. Uit Moneybird neem je alles één op één mee, alle jaren met je pdf’s en bonnetjes, en Huismus rekent eerst elke factuur na. Uit e-Boekhouden.nl, Jortt, Rompslomp, Tellow, Exact Online, SnelStart of MoneyMonk stap je over met hulp van een AI-assistent."
+msgstr "Yes: Huismus makes your invoices and quotes, keeps your receipts and prepares the amounts for your VAT return. From Moneybird you bring everything over one to one, all years with your PDFs and receipts, and Huismus first checks every invoice. From e-Boekhouden.nl, Jortt, Rompslomp, Tellow, Exact Online, SnelStart or MoneyMonk you switch with help from an AI assistant."
+
+msgid "Op welke computer werkt Huismus?"
+msgstr "Which computers does Huismus run on?"
+
+msgid "Huismus werkt als app op een Mac en op Windows, of met Docker op je eigen server, zoals een Raspberry Pi of een NAS. Draait Huismus op een server, dan open je hem ook op je telefoon of tablet: in de browser, of als app op je beginscherm."
+msgstr "Huismus runs as an app on a Mac and on Windows, or with Docker on your own server, such as a Raspberry Pi or a NAS. If Huismus runs on a server, you can also open it on your phone or tablet: in the browser, or as an app on your home screen."
+
+msgid "Zo installeer je Huismus"
+msgstr "How to install Huismus"
+
+msgid "Werkt Huismus met de kleineondernemersregeling (KOR)?"
+msgstr "Does Huismus work with the small business scheme (KOR)?"
+
+msgid "Ja, Huismus werkt met en zonder de KOR. Met de KOR staat er geen btw op je facturen en komt je eigen KOR-tekst eronder. Vul je het bedrag in waarop je wilt letten, dan zie je hoeveel je daarvan al gebruikte, en waarschuwt Huismus je bij het uitgeven van een factuur. Reken je wel btw, dan kies je per regel het tarief en zet Huismus de bedragen voor je btw-aangifte klaar."
+msgstr "Yes, Huismus works with and without the KOR. With the KOR there's no VAT on your invoices, and your own KOR text goes underneath. Fill in the amount you want to keep an eye on, and you see how much of it you've used, and Huismus warns you when you issue an invoice. If you do charge VAT, you choose the rate per line and Huismus prepares the amounts for your VAT return."
+
+msgid "Meer over de KOR in Huismus"
+msgstr "More about the KOR in Huismus"
