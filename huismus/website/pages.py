@@ -277,6 +277,7 @@ def _faq(language: str) -> list[dict]:
     own_pages = {
         faq.WHY: why_url(language),
         faq.FEATURES: features_url(language),
+        faq.INSTALL: install_url(language),
     }
     items = []
     for item in faq.QUESTIONS:

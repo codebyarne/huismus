@@ -61,6 +61,8 @@ def test_every_answer_is_two_to_four_sentences_and_has_a_link(out, language):
     for item in items:
         sentences = re.findall(r"[^.?!]+[.?!](?=\s|$)", item["answer"])
         assert 2 <= len(sentences) <= 4, item["slug"]
+        # Short enough for an assistant to quote whole (besluiten.md, 2026-12-19).
+        assert len(item["answer"]) <= 400, item["slug"]
         assert item["url"].startswith("/") and "%(" not in item["answer"]
 
 
