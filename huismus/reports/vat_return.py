@@ -21,7 +21,6 @@ the document has one (issue #113).
 
 from dataclasses import dataclass, field
 from datetime import date
-from fractions import Fraction
 
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
@@ -292,17 +291,14 @@ def compute_vat_return(period: Period) -> VatReturn:
     )
     # Lines for exempt work, or for both (#282), are only partly input VAT
     # (huismus/expenses/deduction.py); a line for work with VAT is whole.
-    share = (
-        share_of(period)
-        if any(line.used_for == UsedFor.BOTH and has_vat(line) for line in lines)
-        else None
-    )
+    share = share_of(period)
+    has_shared = any(line.used_for == UsedFor.BOTH and has_vat(line) for line in lines)
     shared_vat = shared_input_vat = not_deductible = 0
     for line in lines:
         if not line.vat_rate or line.vat_info_cents is None:
             lines_missing.append(line)
             continue
-        deductible = input_vat_cents(line, share or Share(Fraction(0)))
+        deductible = input_vat_cents(line, share)
         if has_vat(line):
             not_deductible += line.vat_info_cents - deductible
             if line.used_for == UsedFor.BOTH:
@@ -338,7 +334,8 @@ def compute_vat_return(period: Period) -> VatReturn:
         ),
         lines_missing=lines_missing,
         exempt_revenue_cents=exempt_revenue,
-        share=share,
+        # Only shown when a line of the period is for both kinds of work.
+        share=share if has_shared else None,
         shared_vat_cents=shared_vat,
         shared_input_vat_cents=shared_input_vat,
         not_deductible_cents=not_deductible,

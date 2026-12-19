@@ -106,6 +106,9 @@ class Transaction:
     reference: str
     invoice: str = ""
     lines: list[Line] = field(default_factory=list)
+    # The correction for the year of VAT on shared costs (#282): its cost
+    # lines carry no VatInfo, so the year overview needs this to count them.
+    year_correction: bool = False
 
 
 class UnbalancedBooking(ValueError):
@@ -355,7 +358,7 @@ def _year_corrections(
                 account = cost_account.get(line.category_id, NO_CATEGORY)
             per_account[account] += cents
         # No VatInfo on these lines: the auditfile asks a percentage, and a
-        # correction has none. The year overview finds them by reference.
+        # correction has none. The year overview finds them by year_correction.
         lines = [Line(account, -cents) for account, cents in sorted(per_account.items()) if cents]
         if not lines:
             continue
@@ -367,6 +370,7 @@ def _year_corrections(
                 _("Correctie btw op gedeelde kosten %(year)s") % {"year": year},
                 f"{YEAR_CORRECTION}{year}",
                 lines=lines,
+                year_correction=True,
             )
         )
     return found
