@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 07:50+0100\n"
+"POT-Creation-Date: 2026-12-20 12:25+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -3242,6 +3242,9 @@ msgstr "Draft invoice made from the quote."
 msgid "Dit bonnetje staat niet meer bij de bonnetjes zonder uitgave."
 msgstr "This receipt is no longer with the receipts without an expense."
 
+msgid "Dit project bestaat niet in Huismus."
+msgstr "This project doesn't exist in Huismus."
+
 msgid "Hier hoort een investering bij. Klik eerst op Geen investering meer."
 msgstr "This has an investment. Click Not an investment first."
 
@@ -3402,6 +3405,16 @@ msgstr ""
 
 msgid "Bij allebei trekt Huismus een deel van de btw af, naar je omzet."
 msgstr "For both, Huismus deducts part of the VAT, based on your revenue."
+
+#, python-format
+msgid "%(name)s (gearchiveerd)"
+msgstr "%(name)s (archived)"
+
+msgid "Project"
+msgstr "Project"
+
+msgid "Geen project"
+msgstr "No project"
 
 msgid "nieuwe categorie"
 msgstr "new category"
@@ -3581,6 +3594,12 @@ msgstr "expense category"
 msgid "uitgavecategorieën"
 msgstr "expense categories"
 
+msgid "project"
+msgstr "project"
+
+msgid "projecten"
+msgstr "projects"
+
 msgid "leverancier"
 msgstr "supplier"
 
@@ -3664,6 +3683,29 @@ msgstr "Expense saved."
 
 msgid "Uitgave nagekeken."
 msgstr "Expense checked."
+
+msgid "Er is al een project met deze naam."
+msgstr "There's already a project with this name."
+
+msgid "Project aangemaakt."
+msgstr "Project created."
+
+msgid "Project opgeslagen."
+msgstr "Project saved."
+
+msgid "Project gearchiveerd."
+msgstr "Project archived."
+
+msgid "Project gedearchiveerd."
+msgstr "Project unarchived."
+
+msgid "Project verwijderd."
+msgstr "Project deleted."
+
+msgid ""
+"Kies bij die uitgaven eerst een ander project of Geen project, of archiveer "
+"dit project. Zo raakt geen uitgave zijn project kwijt."
+msgstr "First choose another project or No project on those expenses, or archive this project. That way no expense loses its project."
 
 msgid "Huismus kan deze e-factuur niet invullen. Maak de uitgave zelf."
 msgstr "Huismus can't fill in this e-invoice. Make the expense yourself."
@@ -6073,6 +6115,9 @@ msgstr "Products"
 
 msgid "Categorieën"
 msgstr "Categories"
+
+msgid "Projecten"
+msgstr "Projects"
 
 msgid "Investeringen"
 msgstr "Investments"
@@ -9691,6 +9736,9 @@ msgstr "Supplier or description"
 msgid "Alle categorieën"
 msgstr "All categories"
 
+msgid "Alle projecten"
+msgstr "All projects"
+
 msgid "Alle uitgaven"
 msgstr "All expenses"
 
@@ -9774,6 +9822,44 @@ msgid ""
 msgstr ""
 "Reverse charge: the e-invoice shows no VAT. Fill in the VAT you declare "
 "yourself."
+
+msgid ""
+"Een project zegt waarvoor je kosten maakte: een opdracht, een klant of een "
+"onderdeel van je bedrijf. De categorie zegt wat voor kosten het zijn. In het "
+"jaaroverzicht zie je de kosten per project. Boekhouders noemen dit ook "
+"kostenplaatsen."
+msgstr "A project says what you spent money on: a job, a client or a part of your business. The category says what kind of cost it is. The year overview shows the costs per project. Accountants also call these cost centres."
+
+#, python-format
+msgid "%(name)s archiveren"
+msgstr "Archive %(name)s"
+
+#, python-format
+msgid "Project „%(name)s” verwijderen?"
+msgstr "Delete project “%(name)s”?"
+
+msgid "Er horen geen uitgaven bij dit project."
+msgstr "This project has no expenses."
+
+msgid "Je hebt geen gearchiveerde projecten."
+msgstr "You have no archived projects."
+
+msgid "Nog geen projecten"
+msgstr "No projects yet"
+
+msgid ""
+"Voeg hieronder je eerste project toe, bijvoorbeeld een opdracht of een "
+"onderdeel van je bedrijf."
+msgstr "Add your first project below, for example a job or a part of your business."
+
+msgid "Nieuw project"
+msgstr "New project"
+
+msgid "Bijvoorbeeld Workshops"
+msgstr "For example Workshops"
+
+msgid "Dit project heeft uitgaven"
+msgstr "This project has expenses"
 
 msgid ""
 "Huismus stuurt elk bonnetje uit je bonnetjesmap naar een AI-dienst die jij "
@@ -10194,6 +10280,14 @@ msgid ""
 msgstr ""
 "These categories from Moneybird aren't in Huismus yet. Huismus creates them, "
 "at the bottom of your list."
+
+msgid "Nieuwe projecten"
+msgstr "New projects"
+
+msgid ""
+"Deze projecten staan nog niet in Huismus. Huismus maakt ze aan, onderaan je "
+"lijst."
+msgstr "These projects aren't in Huismus yet. Huismus creates them, at the bottom of your list."
 
 msgid "Btw-tarief onbekend"
 msgstr "VAT rate unknown"
@@ -11095,6 +11189,15 @@ msgstr "Costs excluding VAT by category"
 
 msgid "Kosten per categorie"
 msgstr "Costs per category"
+
+msgid "Kosten zonder btw per project"
+msgstr "Costs excluding VAT by project"
+
+msgid "Kosten per project"
+msgstr "Costs per project"
+
+msgid "Zonder project"
+msgstr "No project"
 
 msgid "Zakelijke kilometers"
 msgstr "Business mileage"
@@ -14669,9 +14772,6 @@ msgstr "Docker (in your browser)"
 #~ msgid "Naamloos contact"
 #~ msgstr "Unnamed contact"
 
-#~ msgid "Contact aangemaakt."
-#~ msgstr "Contact created."
-
 #, python-format
 #~ msgid "Het bonnetje mag maximaal %(max_mb)s MB zijn."
 #~ msgstr "The receipt may be at most %(max_mb)s MB."
@@ -14687,9 +14787,6 @@ msgstr "Docker (in your browser)"
 
 #~ msgid "Dit bestand bevat geen rijen om te importeren."
 #~ msgstr "This file contains no rows to import."
-
-#~ msgid "Nieuw contact"
-#~ msgstr "New contact"
 
 #~ msgid ""
 #~ "Contacten met facturen of offertes worden niet verwijderd. Je kunt ze wel "

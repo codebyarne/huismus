@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 07:50+0100\n"
+"POT-Creation-Date: 2026-12-20 12:25+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -3049,6 +3049,9 @@ msgstr ""
 msgid "Dit bonnetje staat niet meer bij de bonnetjes zonder uitgave."
 msgstr ""
 
+msgid "Dit project bestaat niet in Huismus."
+msgstr ""
+
 msgid "Hier hoort een investering bij. Klik eerst op Geen investering meer."
 msgstr ""
 
@@ -3194,6 +3197,16 @@ msgid ""
 msgstr ""
 
 msgid "Bij allebei trekt Huismus een deel van de btw af, naar je omzet."
+msgstr ""
+
+#, python-format
+msgid "%(name)s (gearchiveerd)"
+msgstr ""
+
+msgid "Project"
+msgstr ""
+
+msgid "Geen project"
 msgstr ""
 
 msgid "nieuwe categorie"
@@ -3371,6 +3384,12 @@ msgstr ""
 msgid "uitgavecategorieën"
 msgstr ""
 
+msgid "project"
+msgstr ""
+
+msgid "projecten"
+msgstr ""
+
 msgid "leverancier"
 msgstr ""
 
@@ -3453,6 +3472,29 @@ msgid "Uitgave opgeslagen."
 msgstr ""
 
 msgid "Uitgave nagekeken."
+msgstr ""
+
+msgid "Er is al een project met deze naam."
+msgstr ""
+
+msgid "Project aangemaakt."
+msgstr ""
+
+msgid "Project opgeslagen."
+msgstr ""
+
+msgid "Project gearchiveerd."
+msgstr ""
+
+msgid "Project gedearchiveerd."
+msgstr ""
+
+msgid "Project verwijderd."
+msgstr ""
+
+msgid ""
+"Kies bij die uitgaven eerst een ander project of Geen project, of archiveer "
+"dit project. Zo raakt geen uitgave zijn project kwijt."
 msgstr ""
 
 msgid "Huismus kan deze e-factuur niet invullen. Maak de uitgave zelf."
@@ -5686,6 +5728,9 @@ msgid "Artikelen"
 msgstr ""
 
 msgid "Categorieën"
+msgstr ""
+
+msgid "Projecten"
 msgstr ""
 
 msgid "Investeringen"
@@ -9012,6 +9057,9 @@ msgstr ""
 msgid "Alle categorieën"
 msgstr ""
 
+msgid "Alle projecten"
+msgstr ""
+
 msgid "Alle uitgaven"
 msgstr ""
 
@@ -9092,6 +9140,44 @@ msgstr ""
 msgid ""
 "Btw verlegd: op de e-factuur staat geen btw. Vul de btw in die je zelf "
 "aangeeft."
+msgstr ""
+
+msgid ""
+"Een project zegt waarvoor je kosten maakte: een opdracht, een klant of een "
+"onderdeel van je bedrijf. De categorie zegt wat voor kosten het zijn. In het "
+"jaaroverzicht zie je de kosten per project. Boekhouders noemen dit ook "
+"kostenplaatsen."
+msgstr ""
+
+#, python-format
+msgid "%(name)s archiveren"
+msgstr ""
+
+#, python-format
+msgid "Project „%(name)s” verwijderen?"
+msgstr ""
+
+msgid "Er horen geen uitgaven bij dit project."
+msgstr ""
+
+msgid "Je hebt geen gearchiveerde projecten."
+msgstr ""
+
+msgid "Nog geen projecten"
+msgstr ""
+
+msgid ""
+"Voeg hieronder je eerste project toe, bijvoorbeeld een opdracht of een "
+"onderdeel van je bedrijf."
+msgstr ""
+
+msgid "Nieuw project"
+msgstr ""
+
+msgid "Bijvoorbeeld Workshops"
+msgstr ""
+
+msgid "Dit project heeft uitgaven"
 msgstr ""
 
 msgid ""
@@ -9467,6 +9553,14 @@ msgstr ""
 msgid ""
 "Deze categorieën uit Moneybird staan nog niet in Huismus. Huismus maakt ze "
 "aan, onderaan je lijst."
+msgstr ""
+
+msgid "Nieuwe projecten"
+msgstr ""
+
+msgid ""
+"Deze projecten staan nog niet in Huismus. Huismus maakt ze aan, onderaan je "
+"lijst."
 msgstr ""
 
 msgid "Btw-tarief onbekend"
@@ -10272,6 +10366,15 @@ msgid "Kosten zonder btw per categorie"
 msgstr ""
 
 msgid "Kosten per categorie"
+msgstr ""
+
+msgid "Kosten zonder btw per project"
+msgstr ""
+
+msgid "Kosten per project"
+msgstr ""
+
+msgid "Zonder project"
 msgstr ""
 
 msgid "Zakelijke kilometers"
