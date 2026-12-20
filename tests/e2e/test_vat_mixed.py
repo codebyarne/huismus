@@ -65,3 +65,36 @@ def test_choose_partly_exempt_work_and_invoice_an_exempt_line(app, contact, widt
         }"""
     )
     assert word <= room, (word, room)
+
+
+@pytest.mark.parametrize("width", [360, 1440])
+@pytest.mark.parametrize("language", ["nl", "en"])
+def test_every_vat_choice_of_a_line_fits_whole(app, contact, width, language):
+    """Every choice of a line's VAT fits in its select, "vrijgesteld" the
+    longest (design ronde-282-gemengd, demand 5; product-owner agent
+    2026-12-20: at 360 px and on desktop, in Dutch and in English)."""
+    settings = Settings.load()
+    settings.vat_mixed = True
+    settings.save()
+    if language == "en":
+        app.goto(app.base + "/instellingen/weergave/")
+        app.locator("#weergave label", has_text="English").click()
+        app.locator("button[type=submit][form=weergave]").click()
+        expect(app.locator("html")).to_have_attribute("lang", "en")
+    app.set_viewport_size({"width": width, "height": 900})
+    app.goto(app.base + "/facturen/nieuw/")
+    select = app.locator("[data-formset-forms=lines] .line select[name$=-tax_rate_bp]").first
+
+    found = select.evaluate(
+        """el => {
+            const style = getComputedStyle(el);
+            const room = el.clientWidth - parseFloat(style.paddingLeft)
+                - parseFloat(style.paddingRight);
+            const ctx = document.createElement("canvas").getContext("2d");
+            ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+            return [...el.options].map(o => [o.text, ctx.measureText(o.text).width, room]);
+        }"""
+    )
+
+    assert {"nl": "vrijgesteld", "en": "exempt"}[language] in [text for text, _w, _r in found]
+    assert all(word <= room for _text, word, room in found), found
