@@ -22,6 +22,16 @@ look like.
 If you leave the due date empty, Huismus uses the customer's payment term, or
 otherwise the one from your settings.
 
+### A project per line
+
+If you have [projects](uitgaven.en.md#projects), every line has a **Project**
+field below it. Choose what the work belongs to, or leave **No project**. The
+year overview then shows your revenue, costs and profit per project. The
+project isn't on the PDF.
+
+Choose the project before you issue the invoice. After that an invoice no
+longer changes, its project neither.
+
 ### Prices including VAT
 
 Do you give your customer a price with VAT in it? Then turn on **Prices
@@ -160,8 +170,8 @@ sends a reminder by itself. You set the text under [Mail](mailen.en.md).
 You don't change an issued invoice anymore. If something's wrong, make a
 credit note with **Create credit note…**. That's an invoice with negative
 amounts that undoes the old one, in full or in part. Huismus starts with the
-same lines as the invoice, or with an empty credit note if you're crediting
-only part of it. Then make a new invoice if you need one.
+same lines as the invoice, with their projects too, or with an empty credit
+note if you're crediting only part of it. Then make a new invoice if you need one.
 
 Did you just make a mistake and haven't sent the invoice yet? **Edit anyway…**
 turns it back into a draft, with the same number. Huismus asks you to confirm
@@ -170,7 +180,8 @@ first. **Cancel** in the draft takes you back to the invoice as it was.
 ## Copying
 
 Sending the same invoice once more? Open the last one and click **Copy**. You
-get a new draft with the same customer and lines.
+get a new draft with the same customer and lines. A line keeps its project,
+unless that project is archived.
 
 ## Recurring
 
@@ -185,7 +196,8 @@ do** on the Overview. Huismus never issues it by itself: you check it and click
 closed for a while, there is a draft for every time you missed.
 
 Each new draft is a copy of the previous invoice in the series. Raise the
-price in a draft, and the next one has it too.
+price in a draft, and the next one has it too. The project of a line comes
+along the same way, as long as you don't archive it.
 
 Under **Invoices** › **Recurring** you see everything that comes back. There
 you change how often and the next date, or click **Stop…**. What is already

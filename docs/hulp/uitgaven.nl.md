@@ -122,23 +122,25 @@ Kies je niets, dan verandert het voorstel mee als je de naam verandert.
 
 ## Projecten
 
-Een categorie zegt wat voor kosten het zijn. Een **project** zegt waarvoor je
-ze maakte: een opdracht, een klant of een onderdeel van je bedrijf. Zo zie je
-wat een opdracht je in totaal kostte, zonder categorieën als "Reiskosten
-project A" en "Reiskosten project B". Boekhouders noemen dit ook
-kostenplaatsen.
+Een categorie zegt wat voor kosten het zijn. Een **project** zegt waar een
+uitgave, factuur of offerte bij hoort: een opdracht, een klant of een onderdeel
+van je bedrijf. Zo zie je wat een opdracht je opbracht en kostte, zonder
+categorieën als "Reiskosten project A" en "Reiskosten project B". Boekhouders
+noemen dit ook kostenplaatsen.
 
 - Je maakt projecten via **Projecten** bovenaan de pagina Categorieën. Daar
   hernoem en sorteer je ze ook, net als categorieën.
-- Heb je een project, dan staat bij elke uitgaveregel het veld **Project**.
-  Kiezen hoeft niet.
+- Heb je een project, dan staat bij elke uitgaveregel het veld **Project**, en
+  ook bij elke regel van een factuur, offerte of creditnota. Kiezen hoeft niet.
 - In de lijst Uitgaven filter je op een project. Je ziet dan alleen de
   bedragen van de regels met dat project.
-- In het jaaroverzicht staan de kosten per project, met de rest onder
-  **Zonder project**.
+- In het jaaroverzicht staat het blok **Per project**: per project je omzet, je
+  kosten en je winst, met de rest onder **Zonder project**. Klik op de kosten
+  van een project om die uitgaven te zien.
 - Is een project klaar, dan **archiveer** je het. Je kiest het dan niet meer bij
   een nieuwe regel, maar de uitgaven houden het en het blijft in het
-  jaaroverzicht. Verwijderen kan alleen als er geen uitgaven bij horen.
+  jaaroverzicht. Verwijderen kan alleen als er geen uitgave, factuur of offerte
+  bij hoort.
 
 ## Investeringen
 
