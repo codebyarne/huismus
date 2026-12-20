@@ -27,6 +27,7 @@ What's in it, so a screen always has something to show:
   month before the last on an invoice made from them (#81), the last
   month partly on a draft;
 - business trips in four of the last five years (#125), one year without;
+- projects on some expense lines (#234), one of them archived;
 - an iPad (B) with three invoices of its own series in the last weeks, and
   an iPhone (C) without numbers yet (#74);
 - a logo, so the PDFs look like the user's own.
@@ -784,6 +785,34 @@ def _exempt_costs(first_year, last_day, office, learning) -> list[tuple]:
     return found
 
 
+def _with_projects(expenses: list, last_day: date) -> list:
+    """Projects (#234) on some lines: train tickets of the last two years
+    for a website and for the lessons, the books for the lessons, and the
+    parking of three years ago for a job that is done and archived. The
+    studio for both kinds of work and the rest stay without a project."""
+    from huismus.expenses.models import Project
+
+    website = Project.objects.create(name="Website Molenpad", sort_order=0)
+    lessons = Project.objects.create(name="Lessen", sort_order=1)
+    done = Project.objects.create(name="Huisstijl Bakkerij", sort_order=2, archived=True)
+    trains = 0
+    found = []
+    for lines, fields in expenses:
+        year, description = fields["date"].year, fields["description"]
+        project = None
+        if description == "Treinreis naar klant" and year >= last_day.year - 1:
+            trains += 1
+            project = website if trains % 2 else lessons
+        elif description == "Lesboek":
+            project = lessons
+        elif description == "Parkeren bij klant" and year == last_day.year - 3:
+            project = done
+        if project is not None:
+            lines = [replace(line, project=project) for line in lines]
+        found.append((lines, fields))
+    return found
+
+
 def _month_without_revenue(year: int, last_day: date) -> date | None:
     """The 25th of the first month of `year` without an issued invoice."""
     for month in range(1, 13):
@@ -988,7 +1017,7 @@ def _expenses(rng: random.Random, first_year: int, last_day: date) -> None:
     )
     for day, supplier, description, line in _exempt_costs(first_year, last_day, office, learning):
         add(day, supplier, description, line)
-    create_expenses(expenses)
+    create_expenses(_with_projects(expenses, last_day))
     _investments(first_year)
     # Paid in parts (#398, part 2): the printer a part by hand and a part
     # privately, the web agency a part before it was late.

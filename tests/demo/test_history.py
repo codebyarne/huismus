@@ -252,3 +252,16 @@ def test_history_has_exempt_work_and_every_choice_for_costs():
     assert last_quarter.year_share is not None and last_quarter.year_correction_cents
     assert last_quarter.exempt_revenue_cents
     assert date(quiet.year, 12, 31) < LAST_DAY
+
+
+def test_history_has_projects_one_of_them_archived():
+    """#234: lines with a project in the last years, and an archived one."""
+    from huismus.expenses.models import ExpenseLine, Project
+    from huismus.reports.year_overview import compute_year_overview
+
+    create_history()
+
+    assert Project.objects.filter(archived=True).count() == 1
+    assert ExpenseLine.objects.filter(project__archived=True).exists()
+    names = {p.name for p in compute_year_overview(LAST_DAY.year).by_project}
+    assert {"Website Molenpad", "Lessen"} <= names
