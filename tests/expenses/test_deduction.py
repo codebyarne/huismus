@@ -87,7 +87,7 @@ def _invoice(day, *, with_vat=0, exempt=0, zero=0, reverse=0):
 
 def _line(day, vat, used_for, *, rate=VatRate.HIGH, gross=None):
     expense = create_expense(
-        [ExpenseLineInput("Kosten", gross or vat * 6, vat, None, rate, used_for)],
+        [ExpenseLineInput("Kosten", gross or vat * 6, vat, None, rate, used_for=used_for)],
         date=day,
         supplier="Leverancier",
     )
