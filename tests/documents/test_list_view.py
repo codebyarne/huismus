@@ -184,11 +184,12 @@ def test_query_count_does_not_grow_with_the_number_of_invoices(
 ):
     for number in range(10):
         _invoice(f"Klant {number}", paid=5000)
-    # 8, plus five that never grow: is a recurring draft due, and is
+    # 8, plus six that never grow: is a recurring draft due, and is
     # there a series for the button Periodiek (#82); are there hours or
     # trips, for Uren and Kilometers in the menu while they are switched
-    # off (#80, #125); and is there a device for the filter Reeks (#74).
-    with django_assert_max_num_queries(13):
+    # off (#80, #125); is there a device for the filter Reeks (#74); and is
+    # there a project, for Projecten in the menu (#234).
+    with django_assert_max_num_queries(14):
         _get(client_in)
 
 

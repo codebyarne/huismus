@@ -38,6 +38,7 @@ flowchart TB
     subgraph expenses
         ExpenseLine --> |expense| Expense
         ExpenseLine --> |category| ExpenseCategory
+        ExpenseLine --> |project| Project
         ExpensePayment --> |expense| Expense
         Asset --> |expense| Expense
         ExpenseLine --> |asset| Asset
