@@ -967,3 +967,44 @@ def test_a_quote_sent_on_the_road_reads_only_without_its_answers(client, on_view
     assert reverse("quotes:mail", args=[quote.pk]) in page
     for absent in ("Accepteren", "Afwijzen", "Pas je iets aan, download dan de nieuwe PDF"):
         assert absent not in page
+
+
+def test_a_kept_draft_keeps_the_project_of_its_lines_after_a_copy(on_viewer):  # noqa: F811
+    """#550: a relation isn't in the kept values, so the project goes by
+    name; one the copy doesn't have leaves the line without."""
+    from huismus.expenses.models import Project
+
+    _settings()
+    coaching = Project.at_the_bottom("Coaching")
+    weg = Project.at_the_bottom("Weg")
+    first, second = _draft(), _draft()
+    first.lines.update(project=coaching)
+    second.lines.update(project=weg)
+    drafts.keep_drafts()
+    Document.objects.filter(pk__in=[first.pk, second.pk]).delete()
+    weg.delete()
+
+    outbox.after_copy()
+
+    assert Document.objects.get(pk=first.pk).lines.get().project == coaching
+    assert Document.objects.get(pk=second.pk).lines.get().project is None
+
+
+def test_an_invoice_issued_on_the_road_takes_its_projects_along(on_viewer):  # noqa: F811
+    """#550: the item names the project of each line; the main device finds
+    it by name."""
+    from huismus.expenses.models import Project
+
+    _settings()
+    coaching = Project.at_the_bottom("Coaching")
+    invoice = _draft()
+    invoice.lines.update(project=coaching)
+
+    road_documents.issue_on_the_road(invoice, pdf=lambda d: PDF)
+
+    item = next(
+        outbox.load(entry)
+        for entry in outbox.entries()
+        if outbox.load(entry)["kind"] == items.INVOICE
+    )
+    assert items.body(item)["lines"][0]["project"] == "Coaching"

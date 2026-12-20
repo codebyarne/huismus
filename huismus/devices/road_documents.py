@@ -41,6 +41,7 @@ from huismus.documents.models import Document, DocumentLine, EmailLog, NumberSeq
 from huismus.documents.numbering import ensure_sequence_row, uses_customer_number
 from huismus.documents.totals import compute_totals
 from huismus.documents.vat_snapshot import store_vat_rows
+from huismus.expenses.models import Project
 
 from . import identity, items, road_forms
 from .models import RoadItem
@@ -504,6 +505,9 @@ def _make_lines(document, raw) -> list[DocumentLine]:
             tax_rate_bp=rate,
             reverse_charge=entry.get("reverse_charge") is True,
             vat_exempt=entry.get("vat_exempt") is True,
+            # By name (#550); one this Huismus doesn't have, or an app from
+            # before it that sends none: the line has no project.
+            project=Project.named(str(entry.get("project") or "")),
         )
         line.save()
         lines.append(line)

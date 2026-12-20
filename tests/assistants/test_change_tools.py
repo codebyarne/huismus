@@ -622,3 +622,36 @@ def test_an_assistant_says_which_project_a_cost_is_for(tool, business):
     )
     assert not error
     assert cleared["lines"][0]["project"] is None
+
+
+def test_an_assistant_says_which_project_a_line_of_a_draft_is_for(tool, business, customer):
+    """#550: an active project by name; one that isn't there is refused,
+    never made; a change that keeps the lines keeps their projects."""
+    from huismus.expenses.models import Project
+
+    coaching = Project.at_the_bottom("Coaching")
+    line = {"description": "Sessie", "unit_price": "75"}
+
+    found, _text, error = tool(
+        "create_draft",
+        kind="invoice",
+        contact_id=customer.pk,
+        lines=[{**line, "project": "coaching"}],
+    )
+    assert not error
+    assert found["lines"][0]["project"] == "Coaching"
+
+    _found, text, error = tool(
+        "create_draft",
+        kind="invoice",
+        contact_id=customer.pk,
+        lines=[{**line, "project": "Molenpad"}],
+    )
+    assert error and "Dit project bestaat niet in Huismus." in text
+    assert Project.objects.count() == 1
+
+    coaching.archived = True
+    coaching.save()
+    kept, _text, error = tool("update_draft", id=found["id"], reference="Kenmerk 1")
+    assert not error
+    assert kept["lines"][0]["project"] == "Coaching"

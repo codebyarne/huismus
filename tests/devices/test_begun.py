@@ -325,16 +325,22 @@ def test_the_main_device_takes_the_draft_in_as_its_own(data_dir):
                     "unit_price_cents": 13000,
                     "tax_rate_bp": 2100,
                     "reverse_charge": False,
+                    # By name (#550); an app from before it sends none.
+                    "project": "huisstijl",
                 }
             ],
         },
     }
     del draft[items.CONTACT]
 
+    from huismus.expenses.models import Project
+
+    huisstijl = Project.at_the_bottom("Huisstijl")
     row = intake.take_in(draft)
 
     assert row.state == RoadItem.TAKEN
     document = Document.objects.get(pk=row.document_id)
+    assert document.lines.get().project == huisstijl
     assert (document.status, document.number, document.onderweg_id) == ("draft", "", None)
     assert document.contact.company_name == "Bakkerij Zoet"
     # One totals function (hard rule 4): 5 × € 130 + 21 %.

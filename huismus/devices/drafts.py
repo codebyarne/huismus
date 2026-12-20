@@ -68,8 +68,15 @@ def keep_drafts() -> None:
                 "document": _draft_values(document),
                 "customer": customer_ref(document.contact) if document.contact else None,
                 "lines": [
-                    {"pk": line.pk, "line": _draft_values(line)}
-                    for line in document.lines.order_by("position", "pk")
+                    {
+                        "pk": line.pk,
+                        "line": _draft_values(line),
+                        # A relation, so not in the values: by name (#550).
+                        "project": line.project.name if line.project else "",
+                    }
+                    for line in document.lines.select_related("project").order_by(
+                        "position", "pk"
+                    )
                 ],
             }
         )
@@ -101,6 +108,7 @@ def _restore_draft_without_customer(draft: dict) -> bool:
     """One draft back. True when it had a customer who is gone here."""
     from huismus.contacts.models import Contact
     from huismus.documents.models import Document, DocumentLine
+    from huismus.expenses.models import Project
 
     from .road_forms import customer_of_the_road
 
@@ -125,6 +133,7 @@ def _restore_draft_without_customer(draft: dict) -> bool:
                 line_pk = None
             line = DocumentLine(pk=line_pk, document=document)
             _set_values(line, entry["line"])
+            line.project = Project.named(entry.get("project") or "")
             line.save()
     return bool(ref) and contact is None
 
