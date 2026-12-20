@@ -54,7 +54,7 @@ register with the KVK. See
 
 Under **Settings → VAT**, choose **No, for another reason** and fill in the
 **No-VAT text**. It goes under every new invoice. For exempt work, say that an
-exemption applies, for example "Vrijgesteld van btw." (exempt from VAT). The
+exemption applies, for example "Exempt from VAT.", in the invoice's language. The
 Belastingdienst prescribes no fixed wording. Without that text, Huismus won't
 issue an invoice.
 
