@@ -180,6 +180,15 @@ EXPENSE_LINE_COLUMNS = (
     Column("vat", VAT, also=(VAT_FOR_INFO,)),
     Column("vat_rate", gettext_noop("btw-tarief")),
     Column("category", gettext_noop("categorie")),
+    # Which work the line is for (#282): "Werk met btw", "Vrijgesteld werk"
+    # or "Allebei". Empty is work with VAT, as in a file from before it.
+    Column("used_for", gettext_noop("voor welk werk")),
+)
+
+# The own percentage per year for shared costs (#282): a row per year.
+DEDUCTION_PERCENTAGE_COLUMNS = (
+    Column("year", gettext_noop("jaar"), required=True),
+    Column("percent", gettext_noop("aftrekbaar percentage"), required=True),
 )
 
 # The payments of expenses still to pay (#398, part 2): a row per payment.

@@ -12,7 +12,7 @@ in Dutch and in English.
 import re
 from dataclasses import dataclass, field
 from datetime import date
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from functools import cache
 
 from django.utils import translation
@@ -26,7 +26,7 @@ from huismus.documents.models import (
     IssuableStatus,
     QuoteStatus,
 )
-from huismus.expenses.models import AssetKind, VatRate
+from huismus.expenses.models import AssetKind, UsedFor, VatRate
 from huismus.export.bundle import payment_state_name
 from huismus.export.csv_format import (
     LANGUAGES,
@@ -78,6 +78,29 @@ def _vat_rates() -> dict[str, str]:
         words[rate.value] = rate.value
         words[f"{rate.value}%"] = rate.value
     return words
+
+
+def _used_for() -> dict[str, object]:
+    return _words(tuple(UsedFor.choices))
+
+
+def parse_deduction_percentages(table: Table) -> dict[int, int]:
+    """aftrekpercentages.csv (#282): year -> basis points. A year twice
+    takes the last row, as a spreadsheet reads top to bottom."""
+    found = {}
+    for row in table.rows:
+        year = row.whole_number("year")
+        if year is None or not 2000 <= year <= 2100:
+            row.fail("year", _("Schrijf een jaar, zoals 2026."))
+        text = row.required("percent").replace("%", "").strip()
+        try:
+            value = Decimal(text.replace(",", "."))
+        except InvalidOperation:
+            value = None
+        if value is None or not 0 <= value <= 100 or value != value.quantize(Decimal("0.01")):
+            row.fail("percent", _("Schrijf een percentage van 0 tot 100, zoals 40 of 40,25."))
+        found[year] = int(value * 100)
+    return found
 
 
 def _examples(words: dict) -> str:
@@ -170,6 +193,7 @@ class CsvExpenseLine:
     vat_rate: str = ""  # a VatRate, "" when none or not one Huismus knows
     vat_rate_given: str = ""  # the cell as written, for the report
     category: str = ""
+    used_for: str = UsedFor.TAXED  # which work (#282); empty is work with VAT
 
 
 @dataclass(frozen=True)
@@ -474,6 +498,8 @@ def _expense_lines(table: Table | None) -> dict[str, list[CsvExpenseLine]]:
             vat_rate=rates.get(normalised(given), ""),
             vat_rate_given=given,
             category=row.text("category"),
+            used_for=row.choice("used_for", _used_for(), examples=_examples(_used_for()))
+            or UsedFor.TAXED,
         )
         found.setdefault(row.required("expense_id"), []).append(
             (row.whole_number("position"), row.number, line)

@@ -415,3 +415,52 @@ def test_exempt_work_comes_back_with_its_line_row_and_text(tmp_path):
     assert exempt.document.exempt_text_snapshot == "Vrijgesteld van btw."
     assert exempt.document.kor_text_snapshot == ""
     assert DocumentVatRow.objects.get(vat_exempt=True).revenue_cents == 8000
+
+
+def _with_shared_costs():
+    """Expense lines for each kind of work and an own percentage (#282)."""
+    from huismus.expenses.models import UsedFor, VatDeductionPercentage, VatRate
+
+    _mixed_settings()
+    create_expense(
+        [
+            ExpenseLineInput("Huur", 12100, 2100, None, VatRate.HIGH, used_for=UsedFor.BOTH),
+            ExpenseLineInput("Boek", 1090, 90, None, VatRate.LOW, used_for=UsedFor.EXEMPT),
+            ExpenseLineInput("Papier", 1210, 210, None, VatRate.HIGH),
+        ],
+        date=date(2026, 3, 2),
+        supplier="Leverancier",
+    )
+    VatDeductionPercentage.objects.create(year=2026, percent_bp=4025)
+
+
+def test_which_work_and_the_own_percentage_come_back(tmp_path):
+    from huismus.expenses.models import ExpenseLine, UsedFor, VatDeductionPercentage
+
+    content, _before = _exported_and_gone(_with_shared_costs)
+    assert [row["voor welk werk"] for row in _csv(content, "uitgaveregels.csv")] == [
+        "Allebei",
+        "Vrijgesteld werk",
+        "Werk met btw",
+    ]
+    assert _csv(content, "aftrekpercentages.csv") == [
+        {"jaar": "2026", "aftrekbaar percentage": "40,25"}
+    ]
+    _mixed_settings()
+
+    run = run_import(_write(tmp_path, content), commit=True)
+
+    assert [line.used_for for line in ExpenseLine.objects.order_by("position")] == [
+        UsedFor.BOTH,
+        UsedFor.EXEMPT,
+        UsedFor.TAXED,
+    ]
+    assert VatDeductionPercentage.objects.get().percent_bp == 4025
+    assert "Eigen percentage voor 2026: 40,25%." in run.report["notes"]
+
+    # Again: nothing changes, and a year that has one keeps it.
+    VatDeductionPercentage.objects.update(percent_bp=5000)
+    run = run_import(_write(tmp_path, content, name="again.zip"), commit=True)
+    assert VatDeductionPercentage.objects.get().percent_bp == 5000
+    assert ExpenseLine.objects.count() == 3
+    assert any("staat al op 50%" in note for note in run.report["notes"])
