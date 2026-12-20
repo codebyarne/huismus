@@ -194,6 +194,7 @@ class CsvExpenseLine:
     vat_rate_given: str = ""  # the cell as written, for the report
     category: str = ""
     used_for: str = UsedFor.TAXED  # which work (#282); empty is work with VAT
+    project: str = ""  # its name (#234); empty is none
 
 
 @dataclass(frozen=True)
@@ -500,6 +501,7 @@ def _expense_lines(table: Table | None) -> dict[str, list[CsvExpenseLine]]:
             category=row.text("category"),
             used_for=row.choice("used_for", _used_for(), examples=_examples(_used_for()))
             or UsedFor.TAXED,
+            project=row.text("project"),
         )
         found.setdefault(row.required("expense_id"), []).append(
             (row.whole_number("position"), row.number, line)

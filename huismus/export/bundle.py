@@ -308,7 +308,9 @@ def _receipt_name(expense, attachment) -> str:
 def _expenses(year):
     expenses = (
         Expense.objects.prefetch_related("bank_lines", "payments", "assets")
-        .prefetch_related("lines__category", Prefetch("attachments", to_attr="all_attachments"))
+        .prefetch_related(
+            "lines__category", "lines__project", Prefetch("attachments", to_attr="all_attachments")
+        )
         .order_by("date", "pk")
     )
     if year:
@@ -348,6 +350,7 @@ def _expenses(year):
             line.get_vat_rate_display() if line.vat_rate else "",
             line.category.name if line.category else "",
             line.get_used_for_display(),
+            line.project.name if line.project else "",
         ]
         for expense in expenses
         for position, line in enumerate(expense.lines.all(), 1)

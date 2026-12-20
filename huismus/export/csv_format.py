@@ -183,6 +183,8 @@ EXPENSE_LINE_COLUMNS = (
     # Which work the line is for (#282): "Werk met btw", "Vrijgesteld werk"
     # or "Allebei". Empty is work with VAT, as in a file from before it.
     Column("used_for", gettext_noop("voor welk werk")),
+    # What the costs were for (#234); empty is none, as in a file from before.
+    Column("project", gettext_noop("project")),
 )
 
 # The own percentage per year for shared costs (#282): a row per year.
