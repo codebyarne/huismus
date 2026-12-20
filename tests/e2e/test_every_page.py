@@ -312,6 +312,9 @@ def _data_texts():
     texts = [business.business_name, business.kor_text, business.default_footer_text]
     texts += Contact.objects.values_list("company_name", flat=True)
     texts += ExpenseCategory.objects.values_list("name", flat=True)
+    from huismus.expenses.models import Project
+
+    texts += Project.objects.values_list("name", flat=True)
     texts += Expense.objects.values_list("description", flat=True)
     texts += Document.objects.values_list("lines__description", flat=True)
     # What a payer typed in a transfer, from the bank statement (#77).
