@@ -30,8 +30,10 @@ from dataclasses import dataclass, field
 from django.utils.translation import gettext_lazy as _
 
 from huismus.business.models import Settings
+from huismus.expenses.deduction import year_share
+from huismus.expenses.models import ExpenseLine, UsedFor
 from huismus.ledger.accounts import DEPRECIATION_ACCOUNTS, NO_CATEGORY, Kind, chart
-from huismus.ledger.journal import INPUT_VAT_CODE, year_journal
+from huismus.ledger.journal import INPUT_VAT_CODE, line_cost_cents, year_journal
 
 COST_KINDS = (Kind.COSTS, Kind.COST_OF_SALES)
 
@@ -58,6 +60,13 @@ class CategoryTotal:
 
 
 @dataclass
+class ProjectTotal:
+    pk: int
+    name: str
+    amount_cents: int
+
+
+@dataclass
 class YearOverview:
     year: int
     revenue_cents: int = 0
@@ -72,6 +81,15 @@ class YearOverview:
     by_category: list[CategoryTotal] = field(default_factory=list)
     # Depreciation of investments (#124): in the costs, not in a category.
     depreciation_cents: int = 0
+    # Costs per project (#234), largest first; what's left of the costs
+    # besides these and the depreciation is without a project.
+    by_project: list[ProjectTotal] = field(default_factory=list)
+    without_project_cents: int = 0
+
+    @property
+    def shows_projects(self) -> bool:
+        """The year has a line with a project (product-owner agent 2026-12-20)."""
+        return bool(self.by_project)
 
     @property
     def profit_cents(self) -> int:
@@ -140,17 +158,49 @@ def compute_year_overview(year: int) -> YearOverview:
         key=lambda category: -category.amount_cents,
     )
 
+    expenses_cents = sum(costs)
+    depreciation_cents = sum(by_account.get(number, 0) for number in DEPRECIATION_ACCOUNTS)
+    by_project = _by_project(year)
     return YearOverview(
         year=year,
         revenue_cents=sum(q.revenue_cents for q in quarters),
-        expenses_cents=sum(q.expenses_cents for q in quarters),
+        expenses_cents=expenses_cents,
         input_vat_cents=sum(q.input_vat_cents for q in quarters),
         shows_input_vat=not Settings.load().no_vat,
         monthly_revenue_cents=monthly_revenue,
         quarters=quarters,
         by_category=by_category,
-        depreciation_cents=sum(by_account.get(number, 0) for number in DEPRECIATION_ACCOUNTS),
+        depreciation_cents=depreciation_cents,
+        by_project=by_project,
+        without_project_cents=expenses_cents
+        - depreciation_cents
+        - sum(project.amount_cents for project in by_project),
     )
+
+
+def _by_project(year: int) -> list[ProjectTotal]:
+    """What the lines of each project cost in the year, as the ledger books
+    them (line_cost_cents, the one place; a line for both kinds of work at
+    the share of the year, as after the correction of 31 December). A line
+    of an investment is depreciation, not costs of its project."""
+    no_vat = Settings.load().no_vat
+    lines = (
+        ExpenseLine.objects.filter(
+            expense__date__year=year, project__isnull=False, asset__isnull=True
+        )
+        .select_related("project", "expense")
+        .order_by("pk")
+    )
+    share = None
+    totals: dict[int, ProjectTotal] = {}
+    for line in lines:
+        if share is None and line.used_for == UsedFor.BOTH:
+            share = year_share(year)
+        total = totals.setdefault(
+            line.project_id, ProjectTotal(line.project_id, line.project.name, 0)
+        )
+        total.amount_cents += line_cost_cents(line, no_vat, share)
+    return sorted(totals.values(), key=lambda project: (-project.amount_cents, project.name))
 
 
 # The per-quarter chart on the year overview has four gridlines above zero.
