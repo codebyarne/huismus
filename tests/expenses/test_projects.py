@@ -270,8 +270,9 @@ def test_the_year_overview_shows_the_block_only_with_a_project(logged_in):
 
     page = logged_in.get(url).content.decode()
     assert 'id="projecten"' in page
-    assert "Kosten per project" in page
+    assert "Per project" in page
     assert f"?project={project.pk}&amp;jaar=2026" in page
+    assert 'aria-label="Uitgaven voor Workshops in 2026"' in page
     assert "Zonder project" in page
 
 

@@ -90,18 +90,43 @@
 </section>
 
 {% if overview.shows_projects %}
-{% comment %}Per project (#234, design ronde-234-projecten): the bars only for the projects;
-"Zonder project" and the depreciation under them, so the three add up to the costs.{% endcomment %}
+{% comment %}Per project (#234, #550; design ronde-550-projecten-verkoop): revenue, costs and profit,
+in the order of the page Projecten. Every column adds up to Totaal, the cards above. Only the
+costs amount leads on, to Uitgaven with that project and year.{% endcomment %}
 <section class="card card-pad" id="projecten" style="margin-bottom:var(--s-5)">
-    <h2 style="margin-bottom:var(--s-5)">{% if overview.shows_input_vat %}{% translate "Kosten zonder btw per project" %}{% else %}{% translate "Kosten per project" %}{% endif %}</h2>
-    <div class="hbars">
-        {% for row in projects %}
-        <div class="hbar"><span><a href="{% url 'expenses:list' %}?project={{ row.project.pk }}&amp;jaar={{ overview.year }}">{{ row.project.name }}</a></span><div class="hbar-track"><div class="hbar-fill" style="--v:{{ row.percent }}"></div></div><span class="amount">{{ row.project.amount_cents|money }}</span></div>
-        {% endfor %}
+    <h2 style="margin-bottom:var(--s-4)">{% translate "Per project" %}</h2>
+    <div class="table-wrap">
+        <table class="table">
+            <thead><tr><th>{% translate "Project" %}</th><th class="r">{% translate "Omzet" %}</th><th class="r">{{ overview.costs_label }}</th><th class="r">{% translate "Winst" %}</th></tr></thead>
+            <tbody>
+                {% for project in overview.by_project %}
+                <tr>
+                    <td>{{ project.name }}</td>
+                    <td class="r amount">{{ project.revenue_cents|money }}</td>
+                    <td class="r amount">{% if project.costs_cents %}<a href="{% url 'expenses:list' %}?project={{ project.pk }}&amp;jaar={{ overview.year }}" aria-label="{% blocktranslate with project=project.name year=overview.year %}Uitgaven voor {{ project }} in {{ year }}{% endblocktranslate %}">{{ project.costs_cents|money }}</a>{% else %}{{ project.costs_cents|money }}{% endif %}</td>
+                    <td class="r amount">{{ project.profit_cents|money }}</td>
+                </tr>
+                {% endfor %}
+                {% if overview.without_project_revenue_cents or overview.without_project_costs_cents %}
+                <tr id="zonder-project">
+                    <td class="muted">{% translate "Zonder project" %}</td>
+                    <td class="r amount">{{ overview.without_project_revenue_cents|money }}</td>
+                    <td class="r amount">{{ overview.without_project_costs_cents|money }}</td>
+                    <td class="r amount">{{ overview.without_project_profit_cents|money }}</td>
+                </tr>
+                {% endif %}
+                {% if overview.depreciation_cents %}
+                <tr>
+                    <td>{% translate "Afschrijvingen" %} <a class="small" href="{% url 'reports:assets' %}?jaar={{ overview.year }}">{% translate "Investeringen" %}</a></td>
+                    <td></td>
+                    <td class="r amount">{{ overview.depreciation_cents|money }}</td>
+                    <td class="r amount">{{ overview.depreciation_profit_cents|money }}</td>
+                </tr>
+                {% endif %}
+            </tbody>
+            <tfoot><tr><td>{% translate "Totaal" %}</td><td class="r amount">{{ overview.revenue_cents|money }}</td><td class="r amount">{{ overview.expenses_cents|money }}</td><td class="r amount">{{ overview.profit_cents|money }}</td></tr></tfoot>
+        </table>
     </div>
-    {% if overview.without_project_cents %}<div class="row" id="zonder-project" style="justify-content:space-between;margin-top:var(--s-4)"><span class="muted">{% translate "Zonder project" %}</span><span class="amount">{{ overview.without_project_cents|money }}</span></div>{% endif %}
-    {% if overview.depreciation_cents %}<div class="row" style="justify-content:space-between;margin-top:var(--s-2)"><span>{% translate "Afschrijvingen" %} <a class="small" href="{% url 'reports:assets' %}?jaar={{ overview.year }}">{% translate "Investeringen" %}</a></span><span class="amount">{{ overview.depreciation_cents|money }}</span></div>{% endif %}
-    <div class="row" style="justify-content:space-between;margin-top:var(--s-5);padding-top:var(--s-4);border-top:1px solid var(--border)"><strong>{% translate "Totaal" %}</strong><strong class="amount">{{ overview.expenses_cents|money }}</strong></div>
 </section>
 {% endif %}
 

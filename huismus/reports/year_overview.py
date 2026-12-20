@@ -111,6 +111,16 @@ class YearOverview:
         return self.revenue_cents - self.expenses_cents
 
     @property
+    def without_project_profit_cents(self) -> int:
+        return self.without_project_revenue_cents - self.without_project_costs_cents
+
+    @property
+    def depreciation_profit_cents(self) -> int:
+        """Depreciation is costs without revenue: in "Per project" its
+        profit is below zero, so the column adds up to the year's."""
+        return -self.depreciation_cents
+
+    @property
     def costs_label(self):
         return costs_label(self.shows_input_vat)
 
