@@ -72,11 +72,9 @@ def keep_drafts() -> None:
                         "pk": line.pk,
                         "line": _draft_values(line),
                         # A relation, so not in the values: by name (#550).
-                        "project": line.project.name if line.project else "",
+                        "project": line.project_name,
                     }
-                    for line in document.lines.select_related("project").order_by(
-                        "position", "pk"
-                    )
+                    for line in document.lines.select_related("project").order_by("position", "pk")
                 ],
             }
         )

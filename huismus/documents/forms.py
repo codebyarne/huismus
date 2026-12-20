@@ -195,9 +195,15 @@ class DocumentLineForm(forms.ModelForm):
         doesn't ask for it or doesn't get it (a page from before #550, the
         AI connection keeping a line) what the line had, so no way of
         editing loses it."""
-        if "project" in self.fields and self.add_prefix("project") in self.data:
-            return self.cleaned_data.get("project")
-        return self.instance.project if self.instance.pk else None
+        kept = self.instance.project if self.instance.pk else None
+        if "project" not in self.fields:
+            # No project to choose (none yet): the line keeps its own.
+            return kept
+        if self.add_prefix("project") not in self.data:
+            # Not sent: a page from before #550, or the AI connection
+            # keeping the line as it is.
+            return kept
+        return self.cleaned_data.get("project")
 
     def has_changed(self):
         # Django skips an extra (new) form that is unchanged from its

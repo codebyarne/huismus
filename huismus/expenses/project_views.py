@@ -3,8 +3,9 @@
 """Projecten (#234, SPEC.md M53; design docs/design/ronde-234-projecten,
 product-owner agent 2026-12-20): the page next to Categorieën, with the
 same pattern (rename inline, order by dragging or with the arrows, delete
-only when nothing has it: no expense, invoice or quote line, #550), plus Archiveren as on Klanten. Every action is a
-plain POST, so it works without JS."""
+only when nothing has it: no expense, invoice or quote line, #550), plus
+Archiveren as on Klanten. Every action is a plain POST, so it works without
+JS."""
 
 from django import forms
 from django.contrib import messages

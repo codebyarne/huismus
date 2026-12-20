@@ -136,7 +136,7 @@ def document_detail(document) -> dict:
             "reverse_charge": line.reverse_charge,
             "line_total": euros_text(line.line_total_cents),
             # What the work was for (#550); None: no project.
-            "project": line.project.name if line.project else None,
+            "project": line.project_name or None,
         }
         for line in document.lines.select_related("project")
     ]
