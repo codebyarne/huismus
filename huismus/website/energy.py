@@ -37,8 +37,8 @@ TOKENS = {
 
 # ---------- The factors, each from one source ----------
 
-# Hausfather measured 3.2 billion Claude Code tokens (96 % cache reads) at
-# about 170 kWh, between 70 and 330 kWh across three published methods.
+# Hausfather counted 3.2 billion Claude Code tokens (96 % cache reads) and
+# estimated them at about 170 kWh, between 70 and 330 kWh across three published methods.
 # Huismus uses the same ratio per token.
 SOURCE_TOKENS = 3_200_000_000
 SOURCE_KWH = 170
@@ -113,7 +113,7 @@ class Footprint:
     showers: Range
 
 
-def _round(value: Fraction, step: int = 1) -> int:
+def round_half_up(value: Fraction, step: int = 1) -> int:
     """Half up to a multiple of `step`: 64.5 kWh → 65, 74 litres → 70."""
     return int((value / step + Fraction(1, 2)) // 1) * step
 
@@ -132,11 +132,13 @@ def footprint(tokens: dict[str, int] = TOKENS) -> Footprint:
     litres = {name: value * WATER_LITRES_PER_KWH for name, value in kwh.items()}
 
     def rounded(values: dict[str, Fraction], step: int = 1) -> Range:
-        return Range(*(_round(values[name], step) for name in ("low", "middle", "high")))
+        return Range(*(round_half_up(values[name], step) for name in ("low", "middle", "high")))
 
     return Footprint(
         tokens=total,
-        cache_read_percent=_round(Fraction(100 * tokens["cache_read"], total)) if total else 0,
+        cache_read_percent=(
+            round_half_up(Fraction(100 * tokens["cache_read"], total)) if total else 0
+        ),
         kwh=rounded(kwh),
         litres=rounded(litres, 10),
         household_days=rounded({k: v * 365 / HOUSEHOLD_KWH_PER_YEAR for k, v in kwh.items()}),

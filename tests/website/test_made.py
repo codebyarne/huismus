@@ -13,6 +13,7 @@ check here reads that file's text: it is a tripwire for the sentence, not a
 second test of the behaviour, which the named test itself covers."""
 
 import re
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -280,7 +281,7 @@ def test_the_sum_follows_the_factors():
 def test_the_count_is_dated_and_every_factor_has_a_source_in_the_docs():
     docs = _text("docs/energie.md")
     assert sum(energy.TOKENS.values()) > 0
-    assert energy.COUNTED_ON <= energy.COUNTED_ON.today()
+    assert energy.COUNTED_ON <= date.today()
     for source in energy.SOURCES.values():
         assert source.url.startswith("https://") and source.url in docs, source.name
         assert source.published in docs, source.name

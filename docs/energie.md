@@ -22,18 +22,24 @@ Het is een **ondergrens**. Er zit niet in:
 Geen CO₂: de stroommix van de datacenters waar Claude draait is niet openbaar, dus daar
 is geen getal met bron voor (besluit 2026-12-20).
 
+## De telling van 20 december 2026
+
+Gemeten: 46 cloudsessies van Claude Code, samen 2,4 miljard tokens, waarvan 98 % uit de cache
+teruggelezen. Van de andere cloudsessies (ongeveer 170) is het verbruik nog niet uitgelezen, en
+van de sessies op de computer van de maker (ruim 100) is het van hieruit niet te lezen. Het
+echte verbruik ligt dus hoger.
+
 ## De rekenwijze, stap voor stap
 
 1. **Tokens.** Elke Claude Code-sessie houdt bij hoeveel tokens ze gebruikte, per soort:
    nieuwe invoer, invoer die in de cache wordt gezet, invoer die uit de cache wordt
    teruggelezen, en uitvoer. We tellen alle sessies van het project op.
-2. **Stroom.** Zeke Hausfather mat zijn eigen Claude Code-gebruik: 3,2 miljard tokens in
+2. **Stroom.** Zeke Hausfather telde zijn eigen Claude Code-gebruik: 3,2 miljard tokens in
    acht weken, waarvan 96 % uit de cache teruggelezen. Hij schat dat op ongeveer 170 kWh,
    met drie gepubliceerde methoden tussen 70 en 330 kWh. Wij nemen dezelfde verhouding
    per token: ongeveer 53 Wh per miljoen tokens (22 tot 103).
    *Een schatting van een schatting:* Hausfather rekende zijn eigen gebruik om, met
-   aannames over wat een token in een datacenter kost; Anthropic publiceert geen
-   verbruik per token. De verhouding past alleen bij een vergelijkbare mix: kijk bij
+   aannames over wat een token in een datacenter kost. De verhouding past alleen bij een vergelijkbare mix: kijk bij
    het bijwerken of het aandeel cache lezen van Huismus dicht bij 96 % ligt. Wijkt het
    veel af, zeg dat dan hier en in de uitleg op de pagina.
 3. **Water.** Google rekent voor de koeling van zijn datacenters met 1,15 liter water per

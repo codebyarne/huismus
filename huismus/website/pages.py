@@ -39,6 +39,7 @@ Visits are counted only when COUNTER_VARIABLE holds a GoatCounter code: a
 import json
 import os
 import shutil
+from fractions import Fraction
 from pathlib import Path
 
 from django.conf import settings
@@ -159,7 +160,8 @@ def _energy(language: str) -> dict:
             name: _thousands(getattr(number, name), language) for name in ("low", "middle", "high")
         }
 
-    billions = f"{result.tokens / 1_000_000_000:.1f}"
+    tenths = energy.round_half_up(Fraction(result.tokens, 100_000_000))  # billions, one decimal
+    billions = f"{tenths // 10}.{tenths % 10}"
     return {
         "kwh": written(result.kwh),
         "litres": written(result.litres),
