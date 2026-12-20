@@ -30,7 +30,15 @@ from django.utils.translation import gettext_lazy as _
 from huismus.business.models import Settings
 from huismus.core import help, site_urls
 from huismus.overview import sample_data
-from huismus.overview.onboarding import VAT_KOR, VAT_LATER, VAT_OTHER, VAT_YES, Round, WorkForm
+from huismus.overview.onboarding import (
+    VAT_KOR,
+    VAT_LATER,
+    VAT_MIXED,
+    VAT_OTHER,
+    VAT_YES,
+    Round,
+    WorkForm,
+)
 
 from . import drafts, identity, intake, outbox, sync
 from .models import MAIN_LETTER, Device
@@ -50,6 +58,8 @@ def vat_choice(settings: Settings) -> str:
         return VAT_KOR
     if settings.vat_exempt:
         return VAT_OTHER
+    if settings.vat_mixed:
+        return VAT_MIXED
     return VAT_LATER if outbox.answered_later() else VAT_YES
 
 
@@ -86,12 +96,11 @@ class BeginForm(forms.Form):
         )
 
     def save(self, settings: Settings) -> None:
-        from huismus.business.forms import DEFAULT_KOR_TEXT
+        from huismus.business.forms import DEFAULT_KOR_TEXT, apply_vat_choice
 
         data = self.cleaned_data
         settings.business_name = data["business_name"].strip()
-        settings.kor_enabled = data["vat"] == VAT_KOR
-        settings.vat_exempt = data["vat"] == VAT_OTHER
+        apply_vat_choice(settings, data["vat"])
         if settings.kor_enabled and not settings.kor_text.strip():
             settings.kor_text = str(DEFAULT_KOR_TEXT)
         for name, _label in SHOWS:

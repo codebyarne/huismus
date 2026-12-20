@@ -327,3 +327,84 @@ def test_saving_without_changing_the_choice_just_says_saved(client):
         follow=True,
     )
     assert "Instellingen opgeslagen." in response.content.decode()
+
+
+def _vat_post(choice, **extra):
+    data = {
+        "vat_choice": choice,
+        "kor_text": "",
+        "exempt_text": "Vrijgesteld van btw.",
+        "kor_limit_cents": "20.000,00",
+        "kor_warning_percent": "80",
+        "reverse_charge_text": "",
+        "eigen-TOTAL_FORMS": "1",
+        "eigen-INITIAL_FORMS": "0",
+        "eigen-MIN_NUM_FORMS": "0",
+        "eigen-MAX_NUM_FORMS": "1000",
+        "eigen-0-id": "",
+        "eigen-0-year": "",
+        "eigen-0-percent": "",
+    }
+    data.update(extra)
+    return data
+
+
+def test_partly_exempt_work_is_an_answer_of_its_own(client):
+    """#282: "Deels" charges VAT, with exempt work next to it."""
+    _login(client)
+    page = client.get(reverse("business:topic", args=["kor"])).content.decode()
+    assert "Deels, ik heb ook vrijgesteld werk" in page
+    assert 'data-shows-group="btw-ja btw-deels btw-vrij"' in page
+    client.post(reverse("business:topic", args=["kor"]), _vat_post("deels"))
+    settings = Settings.load()
+    assert (settings.vat_mixed, settings.kor_enabled, settings.vat_exempt) == (True, False, False)
+    assert settings.exempt_text == "Vrijgesteld van btw."
+    client.post(reverse("business:topic", args=["kor"]), _vat_post("ja"))
+    assert Settings.load().vat_mixed is False
+
+
+def test_an_own_percentage_per_year_is_saved_in_basis_points(client):
+    from huismus.expenses.models import VatDeductionPercentage
+
+    _login(client)
+    response = client.post(
+        reverse("business:topic", args=["kor"]),
+        _vat_post("deels", **{"eigen-0-year": "2026", "eigen-0-percent": "40,25"}),
+    )
+    assert response.status_code == 302
+    saved = VatDeductionPercentage.objects.get()
+    assert (saved.year, saved.percent_bp) == (2026, 4025)
+    page = client.get(reverse("business:topic", args=["kor"])).content.decode()
+    assert 'value="40,25"' in page
+    # Removing the year.
+    client.post(
+        reverse("business:topic", args=["kor"]),
+        _vat_post(
+            "deels",
+            **{
+                "eigen-TOTAL_FORMS": "2",
+                "eigen-INITIAL_FORMS": "1",
+                "eigen-0-id": str(saved.pk),
+                "eigen-0-year": "2026",
+                "eigen-0-percent": "40,25",
+                "eigen-0-DELETE": "on",
+                "eigen-1-id": "",
+                "eigen-1-year": "",
+                "eigen-1-percent": "",
+            },
+        ),
+    )
+    assert not VatDeductionPercentage.objects.exists()
+
+
+def test_an_own_percentage_above_100_is_refused(client):
+    from huismus.expenses.models import VatDeductionPercentage
+
+    _login(client)
+    response = client.post(
+        reverse("business:topic", args=["kor"]),
+        _vat_post("deels", **{"eigen-0-year": "2026", "eigen-0-percent": "120"}),
+    )
+    assert response.status_code == 200
+    assert not VatDeductionPercentage.objects.exists()
+    assert Settings.load().vat_mixed is False

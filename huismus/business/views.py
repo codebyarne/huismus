@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.utils.text import capfirst
@@ -12,6 +13,7 @@ from huismus.core import help, updates
 from huismus.core.appearance import theme_of
 from huismus.devices.series import series_rows
 from huismus.documents.numbering import NumberingError, next_numbers_if_issued_today
+from huismus.expenses.forms import DeductionPercentageFormSet
 
 from . import smtp, topics
 from .forms import (
@@ -23,6 +25,10 @@ from .forms import (
     vat_choice_of,
 )
 from .models import Settings
+
+# The slug of Instellingen → Btw (it began as the page of the KOR), and the
+# prefix of its rows with the own percentage per year (#282).
+VAT_TOPIC, PERCENTAGES = "kor", "eigen"
 
 
 def _mail_text_blocks(form):
@@ -96,12 +102,21 @@ def topic_page(request, slug):
         raise Http404
     instance = Settings.load()
 
+    # Instellingen → Btw also holds the own percentage per year for shared
+    # costs (#282): rows of their own, saved with the settings.
+    percentages = None
     if request.method == "POST":
         vat_before = vat_choice_of(instance)
         form = SettingsPartForm(request.POST, request.FILES, instance=instance, fields=topic.fields)
-        if form.is_valid():
+        # Without the rows (a form from before #282) the years stay as they are.
+        if slug == VAT_TOPIC and f"{PERCENTAGES}-TOTAL_FORMS" in request.POST:
+            percentages = DeductionPercentageFormSet(request.POST, prefix=PERCENTAGES)
+        if form.is_valid() and (percentages is None or percentages.is_valid()):
             try:
-                form.save()
+                with transaction.atomic():
+                    form.save()
+                    if percentages is not None:
+                        percentages.save()
             except NumberingError as error:
                 form.add_error(None, str(error))
             else:
@@ -118,8 +133,10 @@ def topic_page(request, slug):
                 return redirect("business:topic", slug=slug)
     else:
         form = SettingsPartForm(instance=instance, fields=topic.fields)
+    if slug == VAT_TOPIC and percentages is None:
+        percentages = DeductionPercentageFormSet(prefix=PERCENTAGES)
 
-    context = {"form": form, "settings": instance, "topic": topic}
+    context = {"form": form, "settings": instance, "topic": topic, "percentages": percentages}
     if slug == "facturen":
         # "Volgende als je vandaag uitgeeft: ..." under the number formats,
         # from the saved settings.

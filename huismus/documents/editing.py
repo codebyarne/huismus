@@ -7,7 +7,7 @@ endpoint, which shows totals computed here. They go through
 compute_totals() like everything else (invariant 3); nothing is saved.
 """
 
-from .totals import LineInput, Totals, compute_totals
+from .totals import LineInput, Totals, TotalsLine, compute_totals, with_exempt_row
 
 
 def preview_totals(
@@ -24,35 +24,40 @@ def preview_totals(
     An unbound formset (the page's first load) has nothing typed in yet:
     then the saved lines are what the editor shows, so those are counted.
     """
-    if not formset.is_bound:
-        saved = [form for form in formset.forms if form.instance.pk]
-        totals = compute_totals(
-            (form.instance for form in saved), prices_include_vat=prices_include_vat
-        )
-        saved_totals: dict[str, int | None] = {form.prefix: None for form in formset.forms}
-        for form, cents in zip(saved, totals.line_totals_cents, strict=True):
-            saved_totals[form.prefix] = cents
-        return totals, saved_totals
-
-    formset.is_valid()  # fills cleaned_data, which counted_forms() reads
-    counted = []
-    line_totals: dict[str, int | None] = {}
-    for form in formset.forms:
-        line_totals[form.prefix] = None
-    for form, data in counted_forms(formset):
-        line = LineInput(
-            quantity=data["quantity"],
-            unit_price_cents=data["unit_price_cents"],
-            tax_rate_bp=data["tax_rate_bp"],
-        )
-        counted.append((form.prefix, line))
-
+    lines = _counted_lines(formset)
     totals = compute_totals(
-        (line for _prefix, line in counted), prices_include_vat=prices_include_vat
+        (line for _prefix, line in lines), prices_include_vat=prices_include_vat
     )
-    for (prefix, _line), cents in zip(counted, totals.line_totals_cents, strict=True):
+    line_totals: dict[str, int | None] = {form.prefix: None for form in formset.forms}
+    for (prefix, _line), cents in zip(lines, totals.line_totals_cents, strict=True):
         line_totals[prefix] = cents
     return totals, line_totals
+
+
+def shown_tax_rows(formset, totals: Totals) -> list:
+    """The VAT rows under the editor's totals: those of preview_totals(),
+    with the exempt lines in a row of their own (totals.with_exempt_row)."""
+    return with_exempt_row(totals.tax_per_rate, (line for _prefix, line in _counted_lines(formset)))
+
+
+def _counted_lines(formset) -> list[tuple[str, TotalsLine]]:
+    """(form prefix, line) of the lines preview_totals() counts: the saved
+    lines on a first load, else the typed lines counted_forms() keeps."""
+    if not formset.is_bound:
+        return [(form.prefix, form.instance) for form in formset.forms if form.instance.pk]
+    formset.is_valid()  # fills cleaned_data, which counted_forms() reads
+    return [
+        (
+            form.prefix,
+            LineInput(
+                quantity=data["quantity"],
+                unit_price_cents=data["unit_price_cents"],
+                tax_rate_bp=data["tax_rate_bp"],
+                vat_exempt=bool(data.get("vat_exempt")),
+            ),
+        )
+        for form, data in counted_forms(formset)
+    ]
 
 
 def line_place(order, index):

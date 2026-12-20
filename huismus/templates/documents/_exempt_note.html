@@ -1,0 +1,7 @@
+{% load i18n %}{% comment %}Under the lines while one is "vrijgesteld" (#282): the text for exempt work that goes under
+the document, or that it is missing (issuing.missing_exempt_text blocks issuing then). Always this
+wrapper, so the live preview can fill or empty it (_editor_live.html). The text is the reopened
+document's own when it has one, as on the PDF. hx-boost="false": see the note for no VAT.{% endcomment %}
+<div id="tekst-vrijgesteld"{% if oob %} hx-swap-oob="true"{% endif %}>{% if has_exempt_line %}{% with text=document.exempt_text_snapshot|default:settings.exempt_text %}
+    <div class="kor-note"><svg class="i" aria-hidden="true"><use href="#info"></use></svg><span>{% if text.strip %}{{ text|linebreaksbr }} <a href="{% url 'business:topic' 'kor' %}" hx-boost="false" style="color:inherit">{% translate "Tekst aanpassen" %}</a>{% else %}{% translate "Je hebt nog geen tekst bij vrijgesteld werk. Zonder tekst kun je deze factuur niet uitgeven." %} <a href="{% url 'business:topic' 'kor' %}" hx-boost="false" style="color:inherit">{% translate "Tekst invullen" %}</a>{% endif %}</span></div>
+{% endwith %}{% endif %}</div>

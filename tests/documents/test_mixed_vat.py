@@ -176,3 +176,44 @@ def test_the_editor_reads_and_saves_an_exempt_line():
     assert form.is_valid(), form.errors
     saved = form.save()
     assert (saved.tax_rate_bp, saved.vat_exempt, saved.reverse_charge) == (0, True, False)
+
+
+def test_exempt_lines_get_a_row_of_their_own_apart_from_zero_percent():
+    from huismus.documents.totals import EXEMPT_ROW, LineInput, with_exempt_row
+
+    exempt = LineInput(quantity=None, unit_price_cents=8000, tax_rate_bp=0, vat_exempt=True)
+    plain = LineInput(quantity=None, unit_price_cents=5000, tax_rate_bp=0)
+    taxed = LineInput(quantity=None, unit_price_cents=10000, tax_rate_bp=2100)
+    rows = [(0, 0), (2100, 2100)]
+    assert with_exempt_row(rows, [exempt, taxed]) == [(2100, 2100), (EXEMPT_ROW, 0)]
+    assert with_exempt_row(rows, [exempt, plain, taxed]) == [(0, 0), (2100, 2100), (EXEMPT_ROW, 0)]
+    assert with_exempt_row(rows, [plain, taxed]) == rows
+    # The one stored row of an import stays as it is.
+    assert with_exempt_row([(None, 2100)], [exempt, taxed]) == [(None, 2100)]
+
+
+def test_the_pdf_says_vrijgesteld_and_has_the_text(client):
+    from huismus.documents.pdf import render_html
+
+    _settings()
+    document = _draft()
+    issue(document)
+    html = render_html(document)
+    assert "vrijgesteld" in html
+    assert "Vrijgesteld</td>" in html or ">Vrijgesteld<" in html
+    assert TEXT in html
+    assert "0% btw" not in html
+
+
+def test_the_editor_shows_the_text_under_the_lines_only_with_an_exempt_line(client):
+    from django.contrib.auth import get_user_model
+    from django.urls import reverse
+
+    get_user_model().objects.create_user("eigenaar", password="wachtwoord-123")
+    client.login(username="eigenaar", password="wachtwoord-123")
+    _settings(text="")
+    page = client.get(reverse("documents:edit", args=[_draft().pk])).content.decode()
+    assert "Je hebt nog geen tekst bij vrijgesteld werk." in page
+    assert "<dt>Vrijgesteld</dt>" in page
+    page = client.get(reverse("documents:edit", args=[_draft(exempt=False).pk])).content.decode()
+    assert "Je hebt nog geen tekst bij vrijgesteld werk." not in page

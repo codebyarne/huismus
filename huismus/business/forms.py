@@ -29,9 +29,10 @@ from .legal_entity import suggestion
 from .logo import validate_and_sanitize_logo
 from .models import Settings
 
-CHARGES_VAT, USES_KOR, NO_VAT_OTHER = "ja", "kor", "anders"
+CHARGES_VAT, MIXED_VAT, USES_KOR, NO_VAT_OTHER = "ja", "deels", "kor", "anders"
 VAT_CHOICES = [
     (CHARGES_VAT, _("Ja")),
+    (MIXED_VAT, _("Deels, ik heb ook vrijgesteld werk")),
     (USES_KOR, _("Nee, ik gebruik de KOR")),
     (NO_VAT_OTHER, _("Nee, om een andere reden")),
 ]
@@ -40,7 +41,18 @@ VAT_CHOICES = [
 def vat_choice_of(settings) -> str:
     if settings.kor_enabled:
         return USES_KOR
+    if settings.vat_mixed:
+        return MIXED_VAT
     return NO_VAT_OTHER if settings.vat_exempt else CHARGES_VAT
+
+
+def apply_vat_choice(settings, choice: str) -> None:
+    """Set the three switches behind one answer to "Reken je btw op je
+    facturen?" (Instellingen → Btw, Je werk, the welcome on the phone). Any
+    other answer ("Ja", "Weet ik nog niet") turns all three off."""
+    settings.kor_enabled = choice == USES_KOR
+    settings.vat_exempt = choice == NO_VAT_OTHER
+    settings.vat_mixed = choice == MIXED_VAT
 
 
 DEFAULT_KOR_TEXT = _(
@@ -300,9 +312,7 @@ class SettingsForm(forms.ModelForm):
         # SettingsPartForm drops every field a page doesn't name), so the
         # ModelForm would not set them. The model's own clean() then checks
         # the result. Without an answer (an old form) the choice stays.
-        choice = cleaned.get("vat_choice") or vat_choice_of(self.instance)
-        self.instance.kor_enabled = choice == USES_KOR
-        self.instance.vat_exempt = choice == NO_VAT_OTHER
+        apply_vat_choice(self.instance, cleaned.get("vat_choice") or vat_choice_of(self.instance))
 
     def _clean_mail_texts(self, cleaned):
         """Only placeholders that exist for that kind of document: a typo

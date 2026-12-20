@@ -475,9 +475,12 @@ function showGroups(root) {
     }
   }
   const visible = new Map();
+  // A radio may show more than one group, separated by spaces ("Deels" on
+  // Instellingen → Btw shows the cards of "Ja" and those for exempt work).
   for (const radio of root.querySelectorAll("input[type=radio][data-shows-group]")) {
-    const group = radio.dataset.showsGroup;
-    visible.set(group, Boolean(visible.get(group)) || radio.checked);
+    for (const group of radio.dataset.showsGroup.split(" ")) {
+      visible.set(group, Boolean(visible.get(group)) || radio.checked);
+    }
   }
   for (const radio of root.querySelectorAll("input[type=radio][data-hides-group]")) {
     const group = radio.dataset.hidesGroup;
