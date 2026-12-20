@@ -49,8 +49,8 @@ def test_a_project_from_categories_to_the_year_overview(app, history):
 
     app.goto(app.base + f"/rapporten/jaaroverzicht/?jaar={LAST_DAY.year}")
     block = app.locator("#projecten")
-    expect(block.get_by_role("heading")).to_have_text("Kosten zonder btw per project")
-    block.get_by_role("link", name="Voorjaarsworkshop").click()
+    expect(block.get_by_role("heading")).to_have_text("Per project")
+    block.get_by_role("link", name=f"Uitgaven voor Voorjaarsworkshop in {LAST_DAY.year}").click()
     expect(app.get_by_label("Project", exact=True)).to_have_value(str(project.pk))
 
     app.goto(app.base + "/uitgaven/projecten/")
