@@ -114,7 +114,8 @@ def _percent(share) -> str:
 
 
 def _input_vat_rows(report: VatReturn, row) -> list[list]:
-    """The card Voorbelasting (#282), without a box code: its rows are 5b."""
+    """The card Voorbelasting (#282), without a box code: its rows are 5b.
+    `row` is the row maker of rows(), with the period already in it."""
     result = [
         row(description=_("Kosten voor werk met btw"), tax=Amount(report.taxed_input_vat_cents))
     ]

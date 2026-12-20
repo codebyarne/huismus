@@ -742,11 +742,12 @@ def _line(gross: int, rate: VatRate, category: ExpenseCategory, text: str = "") 
     return ExpenseLineInput(text, gross, vat, category, rate)
 
 
-def _exempt_costs(first_year, last_day, office, learning) -> list:
+def _exempt_costs(first_year, last_day, office, learning) -> list[tuple]:
     """Costs with exempt work (#282): the studio rented each quarter for both
     kinds of work, a book for the lessons alone, and the studio once in a
     month without revenue, so that period deducts nothing of it. The first
-    year of exempt work has an own percentage."""
+    year of exempt work has an own percentage. Per expense (date, supplier,
+    description, its one line)."""
     from huismus.expenses.models import UsedFor, VatDeductionPercentage
 
     start = first_year + EXEMPT_FROM
@@ -756,22 +757,28 @@ def _exempt_costs(first_year, last_day, office, learning) -> list:
         for month in (1, 4, 7, 10):
             found.append(
                 (
-                    [replace(_line(36300, VatRate.HIGH, office, "Studio"), used_for=UsedFor.BOTH)],
-                    dict(date=date(year, month, 8), supplier="De Zaal", description="Studiohuur"),
+                    date(year, month, 8),
+                    "De Zaal",
+                    "Studiohuur",
+                    replace(_line(36300, VatRate.HIGH, office, "Studio"), used_for=UsedFor.BOTH),
                 )
             )
         found.append(
             (
-                [replace(_line(4360, VatRate.LOW, learning, "Lesboek"), used_for=UsedFor.EXEMPT)],
-                dict(date=date(year, 3, 3), supplier="Boekhandel", description="Lesboek"),
+                date(year, 3, 3),
+                "Boekhandel",
+                "Lesboek",
+                replace(_line(4360, VatRate.LOW, learning, "Lesboek"), used_for=UsedFor.EXEMPT),
             )
         )
     quiet = _month_without_revenue(start + 1, last_day)
     if quiet is not None:
         found.append(
             (
-                [replace(_line(12100, VatRate.HIGH, office, "Studio"), used_for=UsedFor.BOTH)],
-                dict(date=quiet, supplier="De Zaal", description="Extra studiodag"),
+                quiet,
+                "De Zaal",
+                "Extra studiodag",
+                replace(_line(12100, VatRate.HIGH, office, "Studio"), used_for=UsedFor.BOTH),
             )
         )
     return found
@@ -979,8 +986,8 @@ def _expenses(rng: random.Random, first_year: int, last_day: date) -> None:
         _line(69900, VatRate.HIGH, office, "Bureau"),
         _line(34900, VatRate.HIGH, office, "Bureaustoel"),
     )
-    for line_set, fields in _exempt_costs(first_year, last_day, office, learning):
-        add(fields.pop("date"), fields.pop("supplier"), fields.pop("description"), *line_set)
+    for day, supplier, description, line in _exempt_costs(first_year, last_day, office, learning):
+        add(day, supplier, description, line)
     create_expenses(expenses)
     _investments(first_year)
     # Paid in parts (#398, part 2): the printer a part by hand and a part

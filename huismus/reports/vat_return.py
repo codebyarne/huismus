@@ -148,6 +148,15 @@ class VatReturn:
         return bool(self.share or self.exempt_vat_cents or self.year_share)
 
     @property
+    def explains_revenue_share(self) -> bool:
+        """The note under the page on shared costs by the revenue: when the
+        period has a share from its revenue, or a correction for the year;
+        not with an own percentage."""
+        if self.year_share:
+            return True
+        return bool(self.share) and self.share.own_percent_bp is None
+
+    @property
     def taxed_input_vat_cents(self) -> int:
         """5b without the shared costs and the correction: the VAT on costs
         for work with VAT (reverse charged included)."""

@@ -290,18 +290,20 @@ WELCOME_VAT = ("yes", "mixed", "kor", "other", "later")
 def apply_welcome(settings, fields: dict) -> None:
     """The phone's answers in the settings, as Je werk saves them
     (overview.onboarding.WorkForm): the KOR with its suggested text."""
-    from huismus.business.forms import DEFAULT_KOR_TEXT
+    from huismus.business import forms
+
+    # The phone's answer as the answer to "Reken je btw op je facturen?";
+    # "later" is none of them, and turns all three switches off as "yes".
+    choice = {"mixed": forms.MIXED_VAT, "kor": forms.USES_KOR, "other": forms.NO_VAT_OTHER}
 
     name = str(fields.get("business_name") or "").strip()[:200]
     if name:
         settings.business_name = name
     vat = fields.get("vat")
     if vat in WELCOME_VAT:  # an unknown answer leaves the setting as it is
-        settings.kor_enabled = vat == "kor"
-        settings.vat_exempt = vat == "other"
-        settings.vat_mixed = vat == "mixed"
+        forms.apply_vat_choice(settings, choice.get(vat, forms.CHARGES_VAT))
     if settings.kor_enabled and not settings.kor_text.strip():
-        settings.kor_text = str(DEFAULT_KOR_TEXT)
+        settings.kor_text = str(forms.DEFAULT_KOR_TEXT)
     for field in items.WELCOME_SHOWS:
         if isinstance(fields.get(field), bool):
             setattr(settings, field, fields[field])

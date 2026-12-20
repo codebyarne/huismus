@@ -171,7 +171,7 @@ def correction_share(period: Period) -> Share | None:
     lines for both to, for the page: None where there is no correction (not
     the last period of the year, the year itself, an own percentage, or no
     line for both in the year)."""
-    if period.kind == YEAR or (period.last_day.month, period.last_day.day) != (12, 31):
+    if not _closes_year(period):
         return None
     year = Period(YEAR, period.year, 0, period.today)
     year_share = share_of(year)
@@ -182,8 +182,14 @@ def correction_share(period: Period) -> Share | None:
     return year_share
 
 
+def _closes_year(period: Period) -> bool:
+    """The quarter or month that ends on 31 December: the correction for the
+    year is in it. Not the year itself: that is counted with its own share."""
+    return period.kind != YEAR and (period.last_day.month, period.last_day.day) == (12, 31)
+
+
 def _corrections(period: Period) -> list[tuple[ExpenseLine, int]]:
-    if period.kind == YEAR or (period.last_day.month, period.last_day.day) != (12, 31):
+    if not _closes_year(period):
         return []
     year = Period(YEAR, period.year, 0, period.today)
     year_share = share_of(year)
