@@ -592,3 +592,33 @@ def test_an_assistant_says_which_work_a_cost_is_for(tool, business):
 
     assert not error
     assert found["lines"][0]["used_for"] == "taxed"
+
+
+def test_an_assistant_says_which_project_a_cost_is_for(tool, business):
+    """#234: an active project by name, in any case; one that isn't there is
+    refused, never made; left out on a change, the line keeps its project,
+    an archived one too."""
+    from huismus.expenses.models import Project
+
+    workshops = Project.at_the_bottom("Workshops")
+    line = {"amount": "121"}
+
+    found, _text, error = tool("add_expense", lines=[{**line, "project": "workshops"}])
+    assert not error
+    assert found["lines"][0]["project"] == "Workshops"
+
+    _found, _text, error = tool("add_expense", lines=[{**line, "project": "Molenpad"}])
+    assert error and "Dit project bestaat niet in Huismus." in _text
+    assert Project.objects.count() == 1
+
+    workshops.archived = True
+    workshops.save()
+    kept, _text, error = tool("update_expense", id=found["id"], lines=[{"amount": "242"}])
+    assert not error
+    assert kept["lines"][0]["project"] == "Workshops"
+
+    cleared, _text, error = tool(
+        "update_expense", id=found["id"], lines=[{"amount": "242", "project": ""}]
+    )
+    assert not error
+    assert cleared["lines"][0]["project"] is None
