@@ -265,3 +265,19 @@ def test_history_has_projects_one_of_them_archived():
     assert ExpenseLine.objects.filter(project__archived=True).exists()
     names = {p.name for p in compute_year_overview(LAST_DAY.year).by_project}
     assert {"Website Molenpad", "Lessen"} <= names
+
+
+def test_history_has_projects_on_invoice_lines():
+    """#550: revenue per project in the last years, an archived project on
+    an invoice three years ago, and the block adds up to the year."""
+    from huismus.documents.models import DocumentLine
+    from huismus.reports.year_overview import compute_year_overview
+
+    create_history()
+
+    assert DocumentLine.objects.filter(project__name="Lessen", document__status="issued").exists()
+    assert DocumentLine.objects.filter(project__archived=True, document__kind="invoice").exists()
+    overview = compute_year_overview(LAST_DAY.year)
+    revenue = {p.name: p.revenue_cents for p in overview.by_project}
+    assert revenue["Lessen"] > 0 and revenue["Website Molenpad"] > 0
+    assert sum(revenue.values()) + overview.without_project_revenue_cents == overview.revenue_cents
