@@ -45,7 +45,9 @@ def _expense(day="2025-08-01"):
     )
 
 
-def _data(expense=None, *, day="2025-08-01", amount="121,00", vat="21,00", description="Laptop"):
+def _data(
+    expense=None, *, day="2025-08-01", amount="121,00", vat="21,00", description="Laptop", **extra
+):
     data = {
         "date": day,
         "supplier": "Acme BV",
@@ -62,6 +64,7 @@ def _data(expense=None, *, day="2025-08-01", amount="121,00", vat="21,00", descr
     }
     if expense:
         data["lines-0-id"] = str(expense.lines.get().pk)
+    data.update(extra)
     return data
 
 
@@ -271,3 +274,19 @@ def test_which_work_a_line_is_for_counts_and_an_edit_keeps_it(client):
     assert _edit(client, expense, description="Laptop voor allebei").status_code == 302
     assert expense.lines.get().description == "Laptop voor allebei"
     assert expense.lines.get().used_for == UsedFor.BOTH
+
+
+def test_with_exempt_work_each_line_asks_which_work_it_is_for(client):
+    from huismus.business.models import Settings
+    from huismus.expenses.models import UsedFor
+
+    settings = Settings.load()
+    settings.vat_mixed = True
+    settings.save()
+    expense = _expense()
+    page = client.get(reverse("expenses:edit", kwargs={"pk": expense.pk})).content.decode()
+    assert "Voor welk werk?" in page
+    assert "Bij allebei trekt Huismus een deel van de btw af, naar je omzet." in page
+
+    assert _edit(client, expense, **{"lines-0-used_for": UsedFor.EXEMPT}).status_code == 302
+    assert expense.lines.get().used_for == UsedFor.EXEMPT
