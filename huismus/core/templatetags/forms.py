@@ -95,6 +95,23 @@ def attr_class(bound_field, css_class):
     return bound_field.as_widget(attrs=attrs)
 
 
+@register.simple_tag
+def widget(bound_field, css_class, described_by=""):
+    """A field's own widget with a CSS class and aria-describedby, for a
+    field whose label and help {% field %} can't write: one that changes
+    with an answer elsewhere on the page (Instellingen → Btw, the text for
+    no VAT and for exempt work)."""
+    attrs = {"class": css_class}
+    ids = [f"{bound_field.auto_id}-err"] if bound_field.errors else []
+    if described_by:
+        ids.append(described_by)
+    if bound_field.errors:
+        attrs["aria-invalid"] = "true"
+    if ids:
+        attrs["aria-describedby"] = " ".join(ids)
+    return bound_field.as_widget(attrs=attrs)
+
+
 @register.filter
 def after_colon(message):
     """A field error as it reads after "Omschrijving:": with a small first

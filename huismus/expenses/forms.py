@@ -1,5 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from decimal import Decimal
+
 from django import forms
 from django.core.files.uploadedfile import UploadedFile
 from django.db.models import Max
@@ -12,7 +14,7 @@ from huismus.ledger import rgs
 
 from . import payment
 from .lines import ExpenseLineInput
-from .models import Expense, ExpenseCategory, ExpenseLine, VatRate
+from .models import Expense, ExpenseCategory, ExpenseLine, VatDeductionPercentage, VatRate
 from .receipts import stored_receipt, validate_receipt
 
 
@@ -400,3 +402,51 @@ class PaidForm(forms.Form):
                 _("Er staat nog %(amount)s open."), params={"amount": money(self.open_cents)}
             ) from None
         return amount
+
+
+class DeductionPercentageForm(forms.ModelForm):
+    """One year of the own percentage for shared costs (#282, Instellingen →
+    Btw): typed as a percentage with two decimals, stored in basis points
+    (CLAUDE.md, hard rule 1)."""
+
+    percent = forms.DecimalField(
+        label=_("Aftrekbaar"),
+        min_value=0,
+        max_value=100,
+        max_digits=5,
+        decimal_places=2,
+        localize=True,
+    )
+
+    class Meta:
+        model = VatDeductionPercentage
+        fields = ["year"]
+        labels = {"year": _("Jaar")}
+        widgets = {"year": forms.TextInput(attrs={"inputmode": "numeric"})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["year"].localize = False
+        self.fields["percent"].widget.attrs["inputmode"] = "decimal"
+        if self.instance.pk:
+            self.initial["percent"] = Decimal(self.instance.percent_bp) / 100
+
+    def clean_year(self):
+        year = self.cleaned_data["year"]
+        if not 2000 <= year <= 2100:
+            raise forms.ValidationError(_("Vul een jaar in, zoals 2026."))
+        return year
+
+    def save(self, commit=True):
+        self.instance.percent_bp = int(self.cleaned_data["percent"] * 100)
+        return super().save(commit=commit)
+
+
+# Each year that has one, plus one empty row to add a year. A row with both
+# fields empty is skipped; "Verwijderen" takes a year away.
+DeductionPercentageFormSet = forms.modelformset_factory(
+    VatDeductionPercentage,
+    form=DeductionPercentageForm,
+    extra=1,
+    can_delete=True,
+)

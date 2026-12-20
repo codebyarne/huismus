@@ -17,7 +17,14 @@ from django import forms
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
-from huismus.business.forms import CHARGES_VAT, DEFAULT_KOR_TEXT, NO_VAT_OTHER, USES_KOR
+from huismus.business.forms import (
+    CHARGES_VAT,
+    DEFAULT_KOR_TEXT,
+    MIXED_VAT,
+    NO_VAT_OTHER,
+    USES_KOR,
+    apply_vat_choice,
+)
 from huismus.business.models import Settings
 from huismus.core.text import Text
 
@@ -121,7 +128,7 @@ BY_SLUG = {step.slug: step for step in STEPS}
 
 # The answers with VAT, under the KOR and without VAT for another reason
 # are those of Instellingen → Btw (one shared template shows both).
-VAT_YES, VAT_KOR, VAT_OTHER = CHARGES_VAT, USES_KOR, NO_VAT_OTHER
+VAT_YES, VAT_MIXED, VAT_KOR, VAT_OTHER = CHARGES_VAT, MIXED_VAT, USES_KOR, NO_VAT_OTHER
 VAT_LATER = "later"
 REVERSE_NO = "nee"
 REVERSE_PLACES = ("nl", "eu", "buiten-eu")
@@ -190,6 +197,7 @@ class WorkForm(forms.Form):
         label=_("Reken je btw op je facturen?"),
         choices=[
             (VAT_YES, _("Ja")),
+            (VAT_MIXED, _("Deels, ik heb ook vrijgesteld werk")),
             (VAT_KOR, _("Nee, ik gebruik de KOR")),
             (VAT_OTHER, _("Nee, om een andere reden")),
             (VAT_LATER, _("Weet ik nog niet")),
@@ -222,6 +230,8 @@ class WorkForm(forms.Form):
             vat = VAT_KOR
         elif settings.vat_exempt:
             vat = VAT_OTHER
+        elif settings.vat_mixed:
+            vat = VAT_MIXED
         else:
             vat = VAT_LATER if current.kor_later else VAT_YES
         if current.reverse_charge:
@@ -250,8 +260,7 @@ class WorkForm(forms.Form):
     def save(self, settings: Settings) -> Round:
         """Save the settings; return what the rest of this round needs."""
         vat = self.cleaned_data["vat"]
-        settings.kor_enabled = vat == VAT_KOR
-        settings.vat_exempt = vat == VAT_OTHER
+        apply_vat_choice(settings, vat)
         if settings.kor_enabled and not settings.kor_text.strip():
             # The model wants a text while the KOR is on: the same
             # suggestion as the settings page, to change in the KOR step.

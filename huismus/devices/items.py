@@ -377,6 +377,8 @@ def welcome_item(settings, *, letter: str, item_id: str, later: bool = False) ->
         vat = "kor"
     elif settings.vat_exempt:
         vat = "other"
+    elif settings.vat_mixed:
+        vat = "mixed"
     else:
         vat = "yes"
     fields = {"business_name": settings.business_name, "vat": vat}

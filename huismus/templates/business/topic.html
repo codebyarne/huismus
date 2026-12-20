@@ -50,8 +50,8 @@
             </div></div>
         </section>
         {% elif topic.slug == "kor" %}
-        {% comment %}One choice, three cards (huismus-intern/besluiten.md, 2026-11-22, issue #53). With JS
-        (app.js, data-shows-group) only the card of the chosen answer shows; without JS all three show,
+        {% comment %}One choice, a card or two per answer (huismus-intern/besluiten.md, 2026-11-22, issue #53;
+        #282 for "Deels"). With JS (app.js, data-shows-group) only the cards of the chosen answer show; without JS all show,
         and the card's heading says which answer it goes with. A hidden card's fields keep their value.{% endcomment %}
         <section class="card settings-section">
             <div class="card-pad">
@@ -72,14 +72,40 @@
                 </div>
             </div>
         </section>
-        <section class="card settings-section" data-group="btw-anders">
-            <div class="card-head"><h2>{% translate "Geen btw om een andere reden" %}</h2></div>
-            <div class="card-pad">
-                {% translate "Tekst bij geen btw" as exempt_label %}
-                {% translate "Komt onder elke nieuwe factuur. Bij vrijgesteld werk zet je erin dat een vrijstelling van toepassing is, bijvoorbeeld “Vrijgesteld van btw.”" as exempt_help %}
-                {% field form.exempt_text label=exempt_label help=exempt_help %}
+        {% comment %}One card for the text without VAT (#53) and for exempt work (#282): the same field, as
+        the two answers never go together. With JS the heading, label and help of the chosen answer show;
+        without JS both, with " / " between them (btw-zonder-js). The own percentage per year only goes
+        with "Deels": rows of their own (expenses.forms.DeductionPercentageFormSet), plus one empty row to
+        add a year.{% endcomment %}
+        {% with exempt=form.exempt_text %}
+        <section class="card settings-section" data-group="btw-vrij">
+            <div class="card-head"><h2><span data-group="btw-anders">{% translate "Geen btw om een andere reden" %}</span><span data-group="btw-zonder-js"> / </span><span data-group="btw-deels">{% translate "Vrijgesteld werk" %}</span></h2></div>
+            <div class="card-pad stack" style="gap:var(--s-5)">
+                <div class="field">
+                    <label class="label" for="{{ exempt.id_for_label }}"><span data-group="btw-anders">{% translate "Tekst bij geen btw" %}</span><span data-group="btw-zonder-js"> / </span><span data-group="btw-deels">{% translate "Tekst bij vrijgesteld werk" %}</span></label>
+                    {% widget exempt "textarea" described_by="vrij-hulp" %}
+                    {% for error in exempt.errors %}<p class="error" id="{{ exempt.auto_id }}-err"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg>{{ error }}</p>{% endfor %}
+                    <span class="help" id="vrij-hulp"><span data-group="btw-anders">{% translate "Komt onder elke nieuwe factuur. Bij vrijgesteld werk zet je erin dat een vrijstelling van toepassing is, bijvoorbeeld “Vrijgesteld van btw.”" %}</span><span data-group="btw-zonder-js"> / </span><span data-group="btw-deels">{% translate "Komt onder elke factuur, offerte en creditnota met een regel “vrijgesteld”. Zet erin dat een vrijstelling van toepassing is, bijvoorbeeld “Vrijgesteld van btw.”" %}</span></span>
+                </div>
+                {% if percentages %}
+                <div class="field" data-group="btw-deels">
+                    <span class="label" id="eigen-label">{% translate "Eigen percentage per jaar" %} <span class="opt">({% translate "optioneel" %})</span></span>
+                    <p class="help" style="margin:0 0 var(--s-2)">{% translate "Zonder eigen percentage trekt Huismus de btw op gedeelde kosten af naar je omzet. Alleen als dat beter past dan je omzet. Neem dan contact op met je belastingkantoor." %} <a href="https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/btw_aftrekken/belaste_en_vrijgestelde_omzet/inschatting_van_het_gebruik2/inschatting_van_het_gebruik" target="_blank" rel="noopener">{% translate "Bron" %}</a></p>
+                    {{ percentages.management_form }}
+                    {% for error in percentages.non_form_errors %}<p class="error"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg>{{ error }}</p>{% endfor %}
+                    {% for row in percentages %}
+                    <div class="fieldset" role="group" aria-labelledby="eigen-label">
+                        {{ row.id }}
+                        {% field row.year span=2 extra_class="num" %}
+                        {% field row.percent span=2 extra_class="num" suffix="%" %}
+                        {% if row.instance.pk %}{% translate "Verwijderen" as delete_label %}{% field row.DELETE span=2 label=delete_label %}{% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
             </div>
         </section>
+        {% endwith %}
         <section class="card settings-section" data-group="btw-ja">
             <div class="card-head"><h2>{% translate "Btw verlegd" %}</h2></div>
             <div class="card-pad">

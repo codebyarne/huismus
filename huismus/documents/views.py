@@ -41,7 +41,7 @@ from .drafts import (
     peek_number_for,
     save_draft,
 )
-from .editing import lines_in_order, preview_totals
+from .editing import lines_in_order, preview_totals, shown_tax_rows
 from .forms import (
     MailForm,
     PaymentForm,
@@ -87,7 +87,7 @@ from .recurring_views import detail_context as recurring_detail_context
 from .recurring_views import make_drafts_and_say_so
 from .reminders import sent_reminders
 from .reopening import ReopenError, reopen, undo_reopen
-from .totals import tax_rows
+from .totals import EXEMPT_ROW, tax_rows
 
 
 @login_required
@@ -209,6 +209,7 @@ def _editor_context(document, form, formset):
     contact, issue_date = _chosen_contact_and_date(document, form)
     prices_include_vat = _chosen_prices_include_vat(form, document)
     totals, line_totals = preview_totals(formset, prices_include_vat=prices_include_vat)
+    tax_per_rate = shown_tax_rows(formset, totals)
     customer = _customer_shown(document, contact)
     issue_date = issue_date or timezone.localdate()
     year = issue_date.year if settings.number_reset_yearly else None
@@ -232,6 +233,8 @@ def _editor_context(document, form, formset):
         "formset": formset,
         "line_forms": lines_in_order(formset),
         "totals": totals,
+        "tax_per_rate": tax_per_rate,
+        "has_exempt_line": any(rate == EXEMPT_ROW for rate, _cents in tax_per_rate),
         "line_totals": line_totals,
         "prices_include_vat": prices_include_vat,
         # Only for who charges VAT, or a document that has it on (forms.py).

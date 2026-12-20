@@ -103,9 +103,12 @@ def tax_percent(basis_points):
 
 @register.filter
 def line_vat(line):
-    """A line's VAT column: "21%", or "verlegd" for reverse charge (M18)."""
+    """A line's VAT column: "21%", "verlegd" for reverse charge (M18), or
+    "vrijgesteld" for exempt work (#282)."""
     if line.reverse_charge:
         return gettext("verlegd")
+    if getattr(line, "vat_exempt", False):
+        return gettext("vrijgesteld")
     return tax_percent(line.tax_rate_bp)
 
 

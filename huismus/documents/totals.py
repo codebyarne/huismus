@@ -31,6 +31,8 @@ class LineInput:
     quantity: Decimal | None
     unit_price_cents: int
     tax_rate_bp: int
+    # Read only by with_exempt_row(), never by compute_totals() (#282).
+    vat_exempt: bool = False
 
 
 class TotalsLine(Protocol):
@@ -160,16 +162,38 @@ def net_line_totals_cents(lines, *, prices_include_vat: bool = False) -> list[in
     return nets
 
 
+EXEMPT_ROW = "vrijgesteld"
+
+
+def with_exempt_row(rows, lines) -> list:
+    """The VAT rows as shown, with the exempt lines (#282) in a row of their
+    own, "Vrijgesteld € 0,00", apart from 0%: the 0% row stays only for
+    lines of 0% that are not exempt. Display only: an exempt line has 0%
+    and so no VAT, and no amount changes. `lines`: anything with
+    tax_rate_bp and vat_exempt."""
+    lines = list(lines)
+    if not any(getattr(line, "vat_exempt", False) for line in lines):
+        return list(rows)
+    if any(rate_bp is None for rate_bp, _cents in rows):
+        return list(rows)  # the one stored "Btw" row of an import
+    plain_zero = any(
+        line.tax_rate_bp == 0 and not getattr(line, "vat_exempt", False) for line in lines
+    )
+    shown = [(rate_bp, cents) for rate_bp, cents in rows if rate_bp != 0 or plain_zero]
+    return [*shown, (EXEMPT_ROW, 0)]
+
+
 def tax_rows(document, lines) -> Sequence[tuple[int | None, int]]:
     """The VAT rows under the subtotal on screen and on the PDF: one per
     rate, from compute_totals(). An imported document keeps Moneybird's
     own totals, which can differ from that (a discount, a rounding cent;
     see imports.commit). Then the rows wouldn't add up to the total shown,
     so there is one row without a rate (None) with the stored VAT."""
+    lines = list(lines)
     per_rate = compute_totals(lines, prices_include_vat=document.prices_include_vat).tax_per_rate
     if sum(cents for _rate_bp, cents in per_rate) != document.tax_cents:
         return [(None, document.tax_cents)]
-    return per_rate
+    return with_exempt_row(per_rate, lines)
 
 
 @dataclass(frozen=True)

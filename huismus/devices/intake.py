@@ -283,7 +283,7 @@ def _new_administration(settings) -> bool:
     return not settings.business_name.strip() and sample_data.is_empty()
 
 
-WELCOME_VAT = ("yes", "kor", "other", "later")
+WELCOME_VAT = ("yes", "mixed", "kor", "other", "later")
 
 
 def apply_welcome(settings, fields: dict) -> None:
@@ -298,6 +298,7 @@ def apply_welcome(settings, fields: dict) -> None:
     if vat in WELCOME_VAT:  # an unknown answer leaves the setting as it is
         settings.kor_enabled = vat == "kor"
         settings.vat_exempt = vat == "other"
+        settings.vat_mixed = vat == "mixed"
     if settings.kor_enabled and not settings.kor_text.strip():
         settings.kor_text = str(DEFAULT_KOR_TEXT)
     for field in items.WELCOME_SHOWS:
