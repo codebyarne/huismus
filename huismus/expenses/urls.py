@@ -3,7 +3,15 @@
 from django.urls import path
 from django.views.generic import RedirectView
 
-from . import asset_views, attach_views, inbox_views, photo_views, process_views, views
+from . import (
+    asset_views,
+    attach_views,
+    inbox_views,
+    photo_views,
+    process_views,
+    project_views,
+    views,
+)
 
 app_name = "expenses"
 
@@ -64,4 +72,11 @@ urlpatterns = [
     path("categorieen/<int:pk>/verwijderen/", views.category_delete, name="category_delete"),
     path("categorieen/<int:pk>/verplaatsen/", views.category_move, name="category_move"),
     path("categorieen/volgorde/", views.category_order, name="category_order"),
+    # Projecten (#234).
+    path("projecten/", project_views.project_list, name="project_list"),
+    path("projecten/<int:pk>/", project_views.project_edit, name="project_edit"),
+    path("projecten/<int:pk>/verwijderen/", project_views.project_delete, name="project_delete"),
+    path("projecten/<int:pk>/verplaatsen/", project_views.project_move, name="project_move"),
+    path("projecten/<int:pk>/archiveren/", project_views.project_archive, name="project_archive"),
+    path("projecten/volgorde/", project_views.project_order, name="project_order"),
 ]

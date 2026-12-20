@@ -11,6 +11,8 @@
         <h1>{% translate "Categorieën" %}</h1>
         <p class="lede">{% translate "Sleep een categorie naar een andere plek, of gebruik de pijltjes. In die volgorde staan ze ook in keuzelijsten." %}</p>
     </div>
+    {% comment %}Projecten (#234): always here, so you find the first one; not for a viewer.{% endcomment %}
+    {% if not viewer %}<div class="actions"><a class="btn btn-ghost" href="{% url 'expenses:project_list' %}">{% translate "Projecten" %}</a></div>{% endif %}
 </div>
 
 <section class="card">

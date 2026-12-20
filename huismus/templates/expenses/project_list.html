@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Projecten" %} — Huismus{% endblock %}
+{% block content_class %}content-narrow{% endblock %}
+
+{% block content %}
+{% comment %}Projecten (#234, design docs/design/ronde-234-projecten): the pattern of
+Categorieën, plus Archiveren and the tabs of Klanten (product-owner agent 2026-12-20).{% endcomment %}
+<div class="page-head">
+    <div class="titles">
+        <a class="back" href="{% url 'expenses:category_list' %}"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{% translate "Categorieën" %}</a>
+        <h1>{% translate "Projecten" %}</h1>
+        <p class="lede">{% translate "Een project zegt waarvoor je kosten maakte: een opdracht, een klant of een onderdeel van je bedrijf. De categorie zegt wat voor kosten het zijn. In het jaaroverzicht zie je de kosten per project. Boekhouders noemen dit ook kostenplaatsen." %}</p>
+    </div>
+</div>
+
+<section class="card">
+    {% if archived_count %}
+    <nav class="tabs" aria-label="{% translate 'Filter' %}" style="padding:0 var(--s-4)">
+        <a class="tab" href="{% url 'expenses:project_list' %}"{% if not show_archived %} aria-current="page"{% endif %}>{% translate "Actief" %} <span class="count">{{ active_count }}</span></a>
+        <a class="tab" href="{% url 'expenses:project_list' %}?gearchiveerd=1"{% if show_archived %} aria-current="page"{% endif %}>{% translate "Gearchiveerd" %} <span class="count">{{ archived_count }}</span></a>
+    </nav>
+    {% endif %}
+    {% if projects %}
+    <div class="table-wrap">
+        <table class="table stackable sortable-table">
+            <thead>
+                <tr>
+                    {% if not show_archived %}<th class="w-min"></th>{% endif %}
+                    <th>{% translate "Naam" %}</th>
+                    <th class="r">{% translate "Uitgaven" %}</th>
+                    <th class="r"><span class="sr-only">{% translate "Acties" %}</span></th>
+                </tr>
+            </thead>
+            <tbody{% if not editing_pk and not show_archived %} data-sortable data-sortable-url="{% url 'expenses:project_order' %}" data-sortable-failed="volgorde-mislukt"{% endif %}>
+                {% for project in projects %}
+                {% if project.pk == editing_pk %}
+                <tr class="is-editing" id="project-{{ project.pk }}" data-sortable-item data-id="{{ project.pk }}">
+                    {% if not show_archived %}<td data-cell="hide"></td>{% endif %}
+                    <td data-cell="primary">
+                        <form id="project-form-{{ project.pk }}" method="post" action="{% url 'expenses:project_edit' project.pk %}">{% csrf_token %}</form>
+                        <label class="sr-only" for="project-{{ project.pk }}-name">{% translate "Naam" %}</label>
+                        <input id="project-{{ project.pk }}-name" form="project-form-{{ project.pk }}" class="input input-sm" name="name" maxlength="100" value="{{ edit_form.name.value|default:'' }}" required autofocus{% if edit_form.name.errors %} aria-invalid="true"{% endif %}>
+                        {% for error in edit_form.name.errors %}<p class="error"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg>{{ error }}</p>{% endfor %}
+                    </td>
+                    <td data-cell="secondary" class="r num muted">{% blocktranslate count count=project.expense_count %}{{ count }} uitgave{% plural %}{{ count }} uitgaven{% endblocktranslate %}</td>
+                    <td data-cell="action" class="r w-min">
+                        <div class="row" style="gap:4px;flex-wrap:nowrap">
+                            <a class="btn btn-ghost btn-sm" href="{% url 'expenses:project_list' %}{% if show_archived %}?gearchiveerd=1{% endif %}">{% translate "Annuleren" %}</a>
+                            <button class="btn btn-primary btn-sm" type="submit" form="project-form-{{ project.pk }}">{% translate "Opslaan" %}</button>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr id="project-{{ project.pk }}" data-sortable-item data-id="{{ project.pk }}">
+                    {% if not show_archived %}<td data-cell="grip" class="w-min"><span class="grip" data-sortable-grip aria-hidden="true"><svg class="i"><use href="#grip"></use></svg></span></td>{% endif %}
+                    {% comment %}A project with expenses leads to those expenses, over all years, as a category does.{% endcomment %}
+                    <td data-cell="primary">{% if project.expense_count %}<a class="row-link" href="{% url 'expenses:list' %}?project={{ project.pk }}&amp;jaar=alle">{{ project.name }}</a>{% else %}{{ project.name }}{% endif %}</td>
+                    <td data-cell="secondary" class="r num muted">{% if project.expense_count %}<a href="{% url 'expenses:list' %}?project={{ project.pk }}&amp;jaar=alle">{% blocktranslate count count=project.expense_count %}{{ count }} uitgave{% plural %}{{ count }} uitgaven{% endblocktranslate %}</a>{% else %}{% translate "geen uitgaven" %}{% endif %}</td>
+                    <td data-cell="action" class="r w-min">
+                        <div class="row" style="gap:4px;flex-wrap:nowrap">
+                            {% if show_archived %}
+                            <form method="post" action="{% url 'expenses:project_archive' project.pk %}">{% csrf_token %}<button type="submit" class="btn btn-ghost btn-sm"><svg class="i i-sm" aria-hidden="true"><use href="#undo"></use></svg>{% translate "Dearchiveren" %}</button></form>
+                            {% else %}
+                            {% url "expenses:project_move" project.pk as move_url %}{% include "core/_move_buttons.html" with action=move_url name=project.name first=forloop.first last=forloop.last %}
+                            <form method="post" action="{% url 'expenses:project_archive' project.pk %}">{% csrf_token %}<button type="submit" class="btn btn-ghost btn-sm btn-label-wide" aria-label="{% blocktranslate with name=project.name %}{{ name }} archiveren{% endblocktranslate %}"><svg class="i i-sm" aria-hidden="true"><use href="#archive"></use></svg><span>{% translate "Archiveren" %}</span></button></form>
+                            <a class="btn btn-ghost btn-sm btn-label-wide" href="?bewerk={{ project.pk }}" aria-label="{% blocktranslate with name=project.name %}{{ name }} bewerken{% endblocktranslate %}"><svg class="i i-sm" aria-hidden="true"><use href="#edit"></use></svg><span>{% translate "Bewerken" %}</span></a>
+                            {% if project.expense_count %}
+                            <button type="button" class="btn btn-ghost btn-sm btn-icon" command="show-modal" commandfor="niet-verwijderen"
+                                    aria-label="{% blocktranslate with name=project.name %}{{ name }} verwijderen: niet mogelijk, er horen uitgaven bij{% endblocktranslate %}"
+                                    title="{% translate 'Er horen uitgaven bij, dus verwijderen kan niet' %}"><svg class="i i-sm" aria-hidden="true" style="opacity:.55"><use href="#trash"></use></svg></button>
+                            {% else %}
+                            <button type="button" class="btn btn-danger-quiet btn-sm btn-icon" command="show-modal" commandfor="verwijder-{{ project.pk }}"
+                                    aria-label="{% blocktranslate with name=project.name %}{{ name }} verwijderen{% endblocktranslate %}"><svg class="i i-sm" aria-hidden="true"><use href="#trash"></use></svg></button>
+                            <dialog class="dialog" id="verwijder-{{ project.pk }}" aria-labelledby="verwijder-{{ project.pk }}-titel" style="text-align:left">
+                                <form method="post" action="{% url 'expenses:project_delete' project.pk %}">
+                                    {% csrf_token %}
+                                    <div class="dialog-body">
+                                        <div class="dialog-icon is-danger"><svg class="i" aria-hidden="true"><use href="#trash"></use></svg></div>
+                                        <h2 id="verwijder-{{ project.pk }}-titel">{% blocktranslate with name=project.name %}Project „{{ name }}” verwijderen?{% endblocktranslate %}</h2>
+                                        <p class="muted">{% translate "Er horen geen uitgaven bij dit project." %}</p>
+                                    </div>
+                                    <div class="dialog-foot">
+                                        <button type="button" class="btn" command="close" commandfor="verwijder-{{ project.pk }}">{% translate "Annuleren" %}</button>
+                                        <button type="submit" class="btn btn-danger">{% translate "Verwijderen" %}</button>
+                                    </div>
+                                </form>
+                            </dialog>
+                            {% endif %}
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% elif show_archived %}
+    <div class="empty"><p>{% translate "Je hebt geen gearchiveerde projecten." %}</p></div>
+    {% else %}
+    <div class="empty">{% include "core/_empty_art.html" %}<h2>{% translate "Nog geen projecten" %}</h2><p>{% translate "Voeg hieronder je eerste project toe, bijvoorbeeld een opdracht of een onderdeel van je bedrijf." %}</p></div>
+    {% endif %}
+    {% if not show_archived %}
+    <form class="card-foot row" method="post" action="{% url 'expenses:project_list' %}" style="gap:var(--s-2);padding:var(--s-3) var(--s-4)">
+        {% csrf_token %}
+        <label class="sr-only" for="project-nieuw">{% translate "Nieuw project" %}</label>
+        <input id="project-nieuw" class="input input-sm" name="name" maxlength="100" required placeholder="{% translate 'Bijvoorbeeld Workshops' %}" style="flex:1 1 180px;min-width:0"{% if form.name.errors %} aria-invalid="true" aria-describedby="project-nieuw-err"{% endif %}>
+        <button class="btn btn-secondary btn-sm" type="submit"><svg class="i i-sm" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Toevoegen" %}</button>
+        {% for error in form.name.errors %}<p class="error" id="project-nieuw-err" style="flex-basis:100%"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg>{{ error }}</p>{% endfor %}
+    </form>
+    {% endif %}
+</section>
+
+{% comment %}Without JS the dialog doesn't open: the same words, here (product-owner agent 2026-12-20).{% endcomment %}
+<noscript><div class="flash flash-info" style="margin-top:var(--s-4)"><svg class="i" aria-hidden="true"><use href="#info"></use></svg><div class="flash-body small">{% translate "Kies bij die uitgaven eerst een ander project of Geen project, of archiveer dit project. Zo raakt geen uitgave zijn project kwijt." %}</div></div></noscript>
+
+<dialog class="dialog" id="niet-verwijderen" aria-labelledby="niet-verwijderen-titel">
+    <div class="dialog-body">
+        <div class="dialog-icon"><svg class="i" aria-hidden="true"><use href="#info"></use></svg></div>
+        <h2 id="niet-verwijderen-titel">{% translate "Dit project heeft uitgaven" %}</h2>
+        <p class="muted">{% translate "Kies bij die uitgaven eerst een ander project of Geen project, of archiveer dit project. Zo raakt geen uitgave zijn project kwijt." %}</p>
+    </div>
+    <div class="dialog-foot"><button type="button" class="btn btn-primary" command="close" commandfor="niet-verwijderen">{% translate "Begrepen" %}</button></div>
+</dialog>
+
+{% comment %}Shown by core/sortable.js when the new order could not be saved.{% endcomment %}
+<template id="volgorde-mislukt"><div class="toast flash-error" role="alert"><svg class="i" aria-hidden="true"><use href="#x-circle"></use></svg><div class="flash-body"><strong>{% translate "De volgorde is niet bewaard. Probeer het nog eens." %}</strong></div><button type="button" class="btn btn-ghost btn-sm btn-icon" data-dismiss aria-label="{% translate 'Sluiten' %}"><svg class="i i-sm" aria-hidden="true"><use href="#x"></use></svg></button></div></template>
+{% endblock %}

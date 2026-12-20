@@ -39,7 +39,7 @@ from .forms import (
     PaidForm,
     ReceiptUploadForm,
 )
-from .models import Expense, ExpenseCategory, ExpenseLine
+from .models import Expense, ExpenseCategory, ExpenseLine, Project
 from .receipts import sha256_of
 
 
@@ -60,6 +60,9 @@ def expense_list(request):
     else:
         year = int_param(request.GET, "jaar", this_year)
     category_pk = int_param(request.GET, "categorie")
+    # Projecten (#234): the same as the category filter, and both at once.
+    project_pk = int_param(request.GET, "project")
+    lines = _line_filter(category_pk, project_pk)
     query = request.GET.get("q", "").strip()
     shown = shown_rows(request.GET, LIST_PAGE_SIZE)
 
@@ -75,25 +78,23 @@ def expense_list(request):
         expenses = expenses.filter(pk__in=payment.open_expenses().values("pk"))
     if year is not None:
         expenses = expenses.filter(date__year=year)
-    if category_pk is not None:
-        # An expense with a line in this category (huismus-intern/besluiten.md,
-        # 2026-11-02). By pk, not a join: a join repeats an expense per
-        # matching line, and the sum below would count it twice.
-        expenses = expenses.filter(
-            pk__in=ExpenseLine.objects.filter(category_id=category_pk).values("expense_id")
-        )
+    if lines is not None:
+        # An expense with a line in this category and project (huismus-intern/
+        # besluiten.md, 2026-11-02). By pk, not a join: a join repeats an
+        # expense per matching line, and the sum below would count it twice.
+        expenses = expenses.filter(pk__in=ExpenseLine.objects.filter(lines).values("expense_id"))
     if query:
         in_lines = ExpenseLine.objects.filter(description__icontains=query).values("expense_id")
         expenses = expenses.filter(
             Q(supplier__icontains=query) | Q(description__icontains=query) | Q(pk__in=in_lines)
         )
     total = expenses.count()
-    if category_pk is None:
+    if lines is None:
         total_cents = expenses.aggregate(total=Sum("amount_cents"))["total"] or 0
     else:
-        # Only the lines in this category, as the year overview counts.
+        # Only the lines filtered on, as the year overview counts.
         total_cents = (
-            ExpenseLine.objects.filter(category_id=category_pk, expense__in=expenses).aggregate(
+            ExpenseLine.objects.filter(lines, expense__in=expenses).aggregate(
                 total=Sum("amount_cents")
             )["total"]
             or 0
@@ -103,7 +104,7 @@ def expense_list(request):
     rows = (
         expenses.prefetch_related("lines__category", "payments")
         .annotate(has_receipt=Exists(Attachment.objects.filter(expense=OuterRef("pk"))))
-        .annotate(shown_cents=_shown_cents(category_pk))
+        .annotate(shown_cents=_shown_cents(lines))
         .prefetch_related("bank_lines")
         .order_by(*_expense_order(sort))[:shown]
     )
@@ -124,6 +125,7 @@ def expense_list(request):
         "q": query,
         "jaar": year or "alle",
         "categorie": category_pk or "",
+        "project": project_pk or "",
         "nakijken": "1" if to_check else "",
         "betaling": "open" if only_open else "",
         "sorteer": sort,
@@ -152,6 +154,9 @@ def expense_list(request):
             "years": years,
             "category_pk": category_pk,
             "categories": ExpenseCategory.objects.all(),
+            "project_pk": project_pk,
+            # Every project, archived ones last (product-owner agent 2026-12-20).
+            "projects": Project.objects.order_by("archived", "sort_order", "name"),
             "has_any": Expense.objects.exists(),
             # "Bonnetjes (3)" once the receipts folder is on or the tray
             # holds something (huismus-intern/besluiten.md, 2026-11-05).
@@ -456,14 +461,26 @@ def _expense_order(sort):
     return [chosen, "-pk"] if sort.removeprefix("-") == "datum" else [chosen, "-date", "-pk"]
 
 
-def _shown_cents(category_pk):
+def _line_filter(category_pk, project_pk) -> Q | None:
+    """The lines the category and project filters pick, or None without."""
+    if category_pk is None and project_pk is None:
+        return None
+    lines = Q()
+    if category_pk is not None:
+        lines &= Q(category_id=category_pk)
+    if project_pk is not None:
+        lines &= Q(project_id=project_pk)
+    return lines
+
+
+def _shown_cents(lines):
     """The amount a row of the list shows: the whole expense, or with a
-    category filter only its lines in that category, so the rows add up to
-    the total below them (huismus-intern/besluiten.md, 2026-11-02)."""
-    if category_pk is None:
+    category or project filter only its lines that match, so the rows add
+    up to the total below them (huismus-intern/besluiten.md, 2026-11-02)."""
+    if lines is None:
         return F("amount_cents")
     in_category = (
-        ExpenseLine.objects.filter(expense=OuterRef("pk"), category_id=category_pk)
+        ExpenseLine.objects.filter(lines, expense=OuterRef("pk"))
         .values("expense")
         .annotate(total=Sum("amount_cents"))
         .values("total")

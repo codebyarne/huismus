@@ -4,8 +4,11 @@ empty_form (with __prefix__) for "Regel toevoegen".{% endcomment %}
 <fieldset class="fieldset expense-line" style="padding-top:var(--s-4);border-top:1px solid var(--border)">
     <legend class="sr-only">{% translate "Regel" %}</legend>
     {{ line_form.id }}
-    {% field line_form.description span=4 optional=True %}
+    {% comment %}With projects (#234, design ronde-234-projecten) the first row is description,
+category and project, a third each; without, as before.{% endcomment %}
+    {% if "project" in line_form.fields %}{% field line_form.description span=2 optional=True %}{% else %}{% field line_form.description span=4 optional=True %}{% endif %}
     {% include "expenses/_category_field.html" with span=2 %}
+    {% if "project" in line_form.fields %}{% field line_form.project span=2 %}{% endif %}
     {% field line_form.amount_cents span=2 money=True %}
     {% comment %}Required without the KOR (ExpenseLineForm).{% endcomment %}
     {% if line_form.fields.vat_info_cents.required %}{% field line_form.vat_info_cents span=2 money=True %}{% else %}{% field line_form.vat_info_cents span=2 money=True optional=True %}{% endif %}

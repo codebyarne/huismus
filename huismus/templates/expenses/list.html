@@ -58,6 +58,11 @@
             <option value="">{% translate "Alle categorieën" %}</option>
             {% for category in categories %}<option value="{{ category.pk }}"{% if category.pk == category_pk %} selected{% endif %}>{{ category.name }}</option>{% endfor %}
         </select>
+        {% comment %}Projecten (#234): once there is one, archived ones last.{% endcomment %}
+        {% if projects %}<select class="select input-sm" style="width:auto" aria-label="{% translate 'Project' %}" name="project">
+            <option value="">{% translate "Alle projecten" %}</option>
+            {% for project in projects %}<option value="{{ project.pk }}"{% if project.pk == project_pk %} selected{% endif %}>{% if project.archived %}{% blocktranslate with name=project.name %}{{ name }} (gearchiveerd){% endblocktranslate %}{% else %}{{ project.name }}{% endif %}</option>{% endfor %}
+        </select>{% endif %}
         {% if offers_open %}<select class="select input-sm" style="width:auto" aria-label="{% translate 'Betaling' %}" name="betaling" id="betaling-keuze">
             <option value="">{% translate "Alle uitgaven" %}</option>
             <option value="open"{% if only_open %} selected{% endif %}>{% translate "Nog te betalen" %}</option>
@@ -114,7 +119,7 @@
             </span>
             <span class="amount">{{ total_cents|money }}</span>
         </div>
-        {% elif only_open and not query and not category_pk and not to_check %}
+        {% elif only_open and not query and not category_pk and not project_pk and not to_check %}
         <div class="empty" id="alles-betaald">
             <h2>{% translate "Alles betaald" %}</h2>
             <p>{% translate "Je hebt geen uitgaven meer die je nog moet betalen." %}</p>

@@ -4,6 +4,7 @@ from decimal import Decimal
 
 from django import forms
 from django.core.files.uploadedfile import UploadedFile
+from django.db import models
 from django.db.models import Max
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -19,6 +20,7 @@ from .models import (
     Expense,
     ExpenseCategory,
     ExpenseLine,
+    Project,
     UsedFor,
     VatDeductionPercentage,
     VatRate,
@@ -119,6 +121,35 @@ def _used_for_help(line) -> str:
     return _("Bij allebei trekt Huismus een deel van de btw af, naar je omzet.")
 
 
+class ProjectChoiceField(forms.ModelChoiceField):
+    """A project in the list of a line: an archived one, only there for the
+    line that has it, says so."""
+
+    def label_from_instance(self, obj):
+        if obj.archived:
+            return _("%(name)s (gearchiveerd)") % {"name": obj.name}
+        return obj.name
+
+
+def _project_field(line) -> ProjectChoiceField | None:
+    """The field Project (#234): only when there is an active project, or
+    the line already has one (product-owner agent 2026-12-20). Its list is
+    the active projects and the line's own, archived ones last."""
+    choices = Project.objects.filter(archived=False)
+    if line.project_id:
+        choices = Project.objects.filter(models.Q(archived=False) | models.Q(pk=line.project_id))
+    elif not choices.exists():
+        return None
+    return ProjectChoiceField(
+        queryset=choices.order_by("archived", "sort_order", "name"),
+        label=_("Project"),
+        empty_label=_("Geen project"),
+        initial=line.project_id,
+        required=False,
+        widget=forms.Select(attrs={"class": "select"}),
+    )
+
+
 class ExpenseLineForm(forms.ModelForm):
     """One line. A category that isn't there yet can be made on the spot
     (owner, 2026-11-20): its name is typed in new_category. With JS the
@@ -162,6 +193,9 @@ class ExpenseLineForm(forms.ModelForm):
                 "aria-label": _("Nieuwe categorie"),
             }
         )
+        project = _project_field(self.instance)
+        if project is not None:
+            self.fields["project"] = project
         settings = Settings.load()
         if settings.no_vat:
             # Under the KOR, or without VAT for another reason (issue #53),
@@ -234,6 +268,14 @@ class ExpenseLineForm(forms.ModelForm):
         what the line had; a new line is for work with VAT (the model's
         default)."""
         return self.cleaned_data.get("used_for") or self.instance.used_for
+
+    def project_to_save(self) -> Project | None:
+        """The project chosen, "Geen project" included; where the form
+        doesn't ask for it or doesn't get it (an app or a page from before
+        #234) what the line had, so no way of editing loses it."""
+        if "project" in self.fields and self.add_prefix("project") in self.data:
+            return self.cleaned_data.get("project")
+        return self.instance.project if self.instance.pk else None
 
 
 class BaseExpenseLineFormSet(forms.BaseInlineFormSet):
@@ -316,6 +358,7 @@ class BaseExpenseLineFormSet(forms.BaseInlineFormSet):
                 vat_rate=form.rate_to_save(),
                 asset_id=form.instance.asset_id if form.instance.pk else None,
                 used_for=form.used_for_to_save(),
+                project=form.project_to_save(),
             )
             for form in self._filled_forms()
         ]
