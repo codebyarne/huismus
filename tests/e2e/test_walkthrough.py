@@ -137,3 +137,26 @@ def test_the_invoice_list_shows_every_year_not_only_this_one(app, history):
     expect(app.locator("tr.is-link")).to_have_count(min(total, 50))
     # The year filter narrows; it must not be what hides the older invoices.
     expect(app.locator("select[name=jaar]")).to_have_value("alle")
+
+
+@pytest.mark.parametrize("width", WIDTHS)
+def test_the_vat_return_with_exempt_work_next_to_it(app, history, width):
+    """Exempt work in the sample data (#282): a year with an own percentage,
+    a month without revenue, and a fourth quarter with the correction."""
+    from huismus.expenses.models import Expense, VatDeductionPercentage
+
+    app.set_viewport_size({"width": width, "height": 800})
+    own = VatDeductionPercentage.objects.get().year
+    app.goto(f"{app.base}/rapporten/btw-aangifte/?periode={own}-Q2")
+    expect(app.locator("#eigen-percentage")).to_be_visible()
+    expect(app.locator("#vrijgestelde-omzet")).to_be_visible()
+
+    quiet = Expense.objects.get(description="Extra studiodag").date
+    app.goto(f"{app.base}/rapporten/btw-aangifte/?periode={quiet:%Y-%m}")
+    expect(app.locator("#geen-omzet")).to_be_visible()
+
+    app.goto(f"{app.base}/rapporten/btw-aangifte/?periode={own + 1}-Q4")
+    card = app.locator("#voorbelasting")
+    expect(card).to_be_visible()
+    expect(card.locator("#correctie")).to_be_visible()
+    assert app.evaluate("document.documentElement.scrollWidth <= innerWidth")
