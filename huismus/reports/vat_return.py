@@ -27,7 +27,13 @@ from django.utils.translation import gettext_lazy as _
 
 from huismus.business.models import Settings
 from huismus.documents.models import Document
-from huismus.expenses.deduction import Share, has_vat, input_vat_cents, share_of
+from huismus.expenses.deduction import (
+    Share,
+    correction_share,
+    has_vat,
+    input_vat_cents,
+    share_of,
+)
 from huismus.expenses.deduction import year_correction_cents as year_correction
 from huismus.expenses.models import INPUT_VAT_RATES, ExpenseLine, UsedFor
 from huismus.ledger.vat_boxes import (
@@ -130,6 +136,22 @@ class VatReturn:
     not_deductible_cents: int = 0
     # In the last quarter or month of the year; in input_vat_cents too.
     year_correction_cents: int = 0
+    # The share of the year the correction is worked out with (the page).
+    year_share: Share | None = None
+    # The VAT on lines for exempt work alone: not deductible.
+    exempt_vat_cents: int = 0
+
+    @property
+    def shows_input_vat_card(self) -> bool:
+        """The card Voorbelasting (#282): only when a line of the period is
+        for exempt work or for both, or there is a correction."""
+        return bool(self.share or self.exempt_vat_cents or self.year_share)
+
+    @property
+    def taxed_input_vat_cents(self) -> int:
+        """5b without the shared costs and the correction: the VAT on costs
+        for work with VAT (reverse charged included)."""
+        return self.input_vat_cents - self.shared_input_vat_cents - self.year_correction_cents
 
     @property
     def owed_cents(self) -> int:
@@ -293,7 +315,7 @@ def compute_vat_return(period: Period) -> VatReturn:
     # (huismus/expenses/deduction.py); a line for work with VAT is whole.
     share = share_of(period)
     has_shared = any(line.used_for == UsedFor.BOTH and has_vat(line) for line in lines)
-    shared_vat = shared_input_vat = not_deductible = 0
+    shared_vat = shared_input_vat = not_deductible = exempt_vat = 0
     for line in lines:
         if not line.vat_rate or line.vat_info_cents is None:
             lines_missing.append(line)
@@ -304,6 +326,8 @@ def compute_vat_return(period: Period) -> VatReturn:
             if line.used_for == UsedFor.BOTH:
                 shared_vat += line.vat_info_cents
                 shared_input_vat += deductible
+            elif line.used_for == UsedFor.EXEMPT:
+                exempt_vat += line.vat_info_cents
         if line.vat_rate in PURCHASE_BOX_BY_RATE:
             box = boxes[PURCHASE_BOX_BY_RATE[line.vat_rate]]
             # Reverse charged: the supplier charged no VAT, so what was
@@ -340,4 +364,6 @@ def compute_vat_return(period: Period) -> VatReturn:
         shared_input_vat_cents=shared_input_vat,
         not_deductible_cents=not_deductible,
         year_correction_cents=correction,
+        year_share=None if kor_on else correction_share(period),
+        exempt_vat_cents=exempt_vat,
     )
