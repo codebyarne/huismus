@@ -27,7 +27,7 @@ What's in it, so a screen always has something to show:
   month before the last on an invoice made from them (#81), the last
   month partly on a draft;
 - business trips in four of the last five years (#125), one year without;
-- projects on some expense lines (#234), one of them archived;
+- projects on some expense lines (#234) and invoice lines (#550), one of them archived;
 - an iPad (B) with three invoices of its own series in the last weeks, and
   an iPhone (C) without numbers yet (#74);
 - a logo, so the PDFs look like the user's own.
@@ -254,6 +254,7 @@ def _create(rng: random.Random, last_day: date) -> None:
     first_year = last_day.year - (LAST_YEAR - FIRST_YEAR)
     _settings()
     contacts = _contacts()
+    _make_projects()
     for index in range(LAST_YEAR - FIRST_YEAR + 1):
         _year(rng, first_year + index, index, contacts, last_day)
     _open_work(rng, contacts, last_day)
@@ -448,6 +449,7 @@ def _invoice(rng: random.Random, contact: Contact, day: date, index: int) -> Doc
             tax_rate_bp=0,
             vat_exempt=True,
         )
+    _invoice_projects(invoice, index)
     return issue(invoice)
 
 
@@ -785,16 +787,67 @@ def _exempt_costs(first_year, last_day, office, learning) -> list[tuple]:
     return found
 
 
+# Project name -> pk, made at the start of _create (#234, #550).
+_PROJECTS: dict[str, int] = {}
+
+
+def _projects():
+    """The three projects: the website, the lessons and the archived job."""
+    from huismus.expenses.models import Project
+
+    return tuple(
+        Project.objects.get(pk=_PROJECTS[name])
+        for name in ("Website Molenpad", "Lessen", "Huisstijl Bakkerij")
+    )
+
+
+def _make_projects() -> None:
+    from huismus.expenses.models import Project
+
+    made = Project.objects.bulk_create(
+        [
+            Project(name="Website Molenpad", sort_order=0),
+            Project(name="Lessen", sort_order=1),
+            Project(name="Huisstijl Bakkerij", sort_order=2, archived=True),
+        ]
+    )
+    _PROJECTS.clear()
+    _PROJECTS.update({project.name: project.pk for project in made})
+
+
+def _invoice_projects(invoice: Document, index: int) -> None:
+    """Projects on invoice lines (#550), from the year and the line, no
+    random number: in the last two years the lessons and, in even months,
+    the website work; three years ago the brand identity for the bakery,
+    a job that is done and archived. The rest stays without a project.
+    One UPDATE per invoice, before it is issued."""
+    from django.db.models import Case, Q, When
+
+    last = LAST_YEAR - FIRST_YEAR  # the index of the last year
+    whens = []
+    if index >= last - 1:
+        whens.append(When(vat_exempt=True, then=_PROJECTS["Lessen"]))
+        if invoice.issue_date.month % 2 == 0:
+            whens.append(
+                When(description__icontains="website", then=_PROJECTS["Website Molenpad"])
+            )
+    elif index == last - 3:
+        whens.append(When(description="Ontwerp huisstijl", then=_PROJECTS["Huisstijl Bakkerij"]))
+    if whens:
+        found = Q()
+        for when in whens:
+            found |= when.condition
+        DocumentLine.objects.filter(found, document=invoice).update(
+            project_id=Case(*whens, default=None)
+        )
+
+
 def _with_projects(expenses: list, last_day: date) -> list:
     """Projects (#234) on some lines: train tickets of the last two years
     for a website and for the lessons, the books for the lessons, and the
     parking of three years ago for a job that is done and archived. The
     studio for both kinds of work and the rest stay without a project."""
-    from huismus.expenses.models import Project
-
-    website = Project.objects.create(name="Website Molenpad", sort_order=0)
-    lessons = Project.objects.create(name="Lessen", sort_order=1)
-    done = Project.objects.create(name="Huisstijl Bakkerij", sort_order=2, archived=True)
+    website, lessons, done = _projects()
     trains = 0
     found = []
     for lines, fields in expenses:
