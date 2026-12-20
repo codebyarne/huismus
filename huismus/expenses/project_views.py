@@ -3,7 +3,7 @@
 """Projecten (#234, SPEC.md M53; design docs/design/ronde-234-projecten,
 product-owner agent 2026-12-20): the page next to Categorieën, with the
 same pattern (rename inline, order by dragging or with the arrows, delete
-only without expenses), plus Archiveren as on Klanten. Every action is a
+only when nothing has it: no expense, invoice or quote line, #550), plus Archiveren as on Klanten. Every action is a
 plain POST, so it works without JS."""
 
 from django import forms
@@ -57,7 +57,11 @@ def _render(request, *, new_form=None, editing=None, edit_form=None):
     # order_by() by hand: a GROUP BY drops Meta.ordering (see categories).
     projects = (
         Project.objects.filter(archived=show_archived)
-        .annotate(expense_count=Count("lines__expense", distinct=True))
+        .annotate(
+            expense_count=Count("lines__expense", distinct=True),
+            # On an invoice, credit note or quote line (#550): in use too.
+            document_line_count=Count("document_lines", distinct=True),
+        )
         .order_by("sort_order", "name")
     )
     archived_count = Project.objects.filter(archived=True).count()
@@ -168,8 +172,9 @@ def project_delete(request, pk):
             messages.error(
                 request,
                 _(
-                    "Kies bij die uitgaven eerst een ander project of Geen project, of "
-                    "archiveer dit project. Zo raakt geen uitgave zijn project kwijt."
+                    "Het staat bij een uitgave, factuur of offerte. Archiveer het in plaats "
+                    "daarvan: je kiest het dan niet meer voor iets nieuws, en wat het al "
+                    "heeft, houdt het."
                 ),
             )
     return redirect("expenses:project_list")
