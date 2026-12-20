@@ -1276,7 +1276,7 @@ form > div > .settings-section .card-head { border-bottom: 0; padding-bottom: 0;
 .credit-room.is-over { background: var(--bad-bg); }
 .credit-room.is-over .is-strong { color: var(--bad); }
 /* Totaalregel onder een lijst */
-.sum-row { display: flex; align-items: center; gap: var(--s-3); padding: 12px 16px; border-top: 1.5px solid var(--border-strong); font-variant-numeric: tabular-nums; }
+.sum-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); padding: 12px 16px; border-top: 1.5px solid var(--border-strong); font-variant-numeric: tabular-nums; }
 .sum-row .amount { margin-left: auto; font-family: var(--font-display); font-weight: var(--fw-semibold); font-size: var(--fs-xl); letter-spacing: -0.01em; }
 
 /* Uren (#80): het snelle formulier boven de lijst, de kop van een week en het totaal.
