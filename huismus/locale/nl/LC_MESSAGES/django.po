@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 20:54+0100\n"
+"POT-Creation-Date: 2026-12-20 07:30+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -746,6 +746,9 @@ msgid "Bv of holding"
 msgstr ""
 
 msgid "Ja"
+msgstr ""
+
+msgid "Deels, ik heb ook vrijgesteld werk"
 msgstr ""
 
 msgid "Nee, ik gebruik de KOR"
@@ -3182,6 +3185,13 @@ msgstr ""
 msgid "Privé betaald hoort bij Al betaald."
 msgstr ""
 
+msgid ""
+"Bij allebei trekt Huismus een deel van de btw af, naar je eigen percentage."
+msgstr ""
+
+msgid "Bij allebei trekt Huismus een deel van de btw af, naar je omzet."
+msgstr ""
+
 msgid "nieuwe categorie"
 msgstr ""
 
@@ -3198,6 +3208,9 @@ msgid "Of typ een nieuwe categorie"
 msgstr ""
 
 msgid "Nieuwe categorie"
+msgstr ""
+
+msgid "Voor welk werk?"
 msgstr ""
 
 msgid "Vul het btw-bedrag in. Geen btw betaald? Vul dan 0 in."
@@ -3242,6 +3255,15 @@ msgstr ""
 
 #, python-format
 msgid "Er staat nog %(amount)s open."
+msgstr ""
+
+msgid "Aftrekbaar"
+msgstr ""
+
+msgid "Jaar"
+msgstr ""
+
+msgid "Vul een jaar in, zoals 2026."
 msgstr ""
 
 msgid "Opgehaald"
@@ -3678,6 +3700,10 @@ msgid "investeringen"
 msgstr ""
 
 msgctxt "export file"
+msgid "aftrekpercentages"
+msgstr ""
+
+msgctxt "export file"
 msgid "uren"
 msgstr ""
 
@@ -3753,6 +3779,9 @@ msgid "bedrag (bruto)"
 msgstr ""
 
 msgid "bonnetjes"
+msgstr ""
+
+msgid "aftrekbaar percentage"
 msgstr ""
 
 msgid "regels"
@@ -4106,6 +4135,16 @@ msgid ""
 "bedrag bij. Voeg de betaling zelf toe."
 msgstr ""
 
+#, python-format
+msgid "Eigen percentage voor %(year)s: %(percent)s."
+msgstr ""
+
+#, python-format
+msgid ""
+"Eigen percentage voor %(year)s staat al op %(now)s. Huismus laat het zo; in "
+"het bestand staat %(percent)s."
+msgstr ""
+
 msgid "er staan betalingen bij, maar hij is niet nog te betalen."
 msgstr ""
 
@@ -4123,6 +4162,12 @@ msgstr ""
 
 #, python-format
 msgid "de btw is € %(stated)s, maar de regels tellen op tot € %(lines)s."
+msgstr ""
+
+msgid "Schrijf een jaar, zoals 2026."
+msgstr ""
+
+msgid "Schrijf een percentage van 0 tot 100, zoals 40 of 40,25."
 msgstr ""
 
 msgid "ja, nee"
@@ -5208,6 +5253,9 @@ msgid ""
 "je facturen en uitgaven."
 msgstr ""
 
+msgid "Vrijgestelde omzet"
+msgstr ""
+
 msgid "Terug te krijgen"
 msgstr ""
 
@@ -5218,6 +5266,22 @@ msgid "niet meegeteld"
 msgstr ""
 
 msgid "land onbekend"
+msgstr ""
+
+msgid "Kosten voor werk met btw"
+msgstr ""
+
+msgid "naar je eigen percentage"
+msgstr ""
+
+msgid "naar je omzet"
+msgstr ""
+
+#, python-format
+msgid "Correctie over het jaar, %(percent)s%% over heel %(year)s"
+msgstr ""
+
+msgid "Kosten voor vrijgesteld werk, niet aftrekbaar"
 msgstr ""
 
 msgid ""
@@ -5291,9 +5355,6 @@ msgid "Kwartaal"
 msgstr ""
 
 msgid "Maand"
-msgstr ""
-
-msgid "Jaar"
 msgstr ""
 
 msgid "Kosten zonder btw"
@@ -6140,9 +6201,36 @@ msgstr ""
 msgid "Tekst bij geen btw"
 msgstr ""
 
+msgid "Tekst bij vrijgesteld werk"
+msgstr ""
+
 msgid ""
 "Komt onder elke nieuwe factuur. Bij vrijgesteld werk zet je erin dat een "
 "vrijstelling van toepassing is, bijvoorbeeld “Vrijgesteld van btw.”"
+msgstr ""
+
+msgid ""
+"Komt onder elke factuur, offerte en creditnota met een regel “vrijgesteld”. "
+"Zet erin dat een vrijstelling van toepassing is, bijvoorbeeld “Vrijgesteld "
+"van btw.”"
+msgstr ""
+
+msgid "Eigen percentage per jaar"
+msgstr ""
+
+msgid "optioneel"
+msgstr ""
+
+msgid ""
+"Zonder eigen percentage trekt Huismus de btw op gedeelde kosten af naar je "
+"omzet. Alleen als dat beter past dan je omzet. Neem dan contact op met je "
+"belastingkantoor."
+msgstr ""
+
+msgid "Bron"
+msgstr ""
+
+msgid "Verwijderen"
 msgstr ""
 
 msgid "Tekst bij btw verlegd"
@@ -6427,9 +6515,6 @@ msgstr ""
 msgid "Dat kun je niet ongedaan maken."
 msgstr ""
 
-msgid "Verwijderen"
-msgstr ""
-
 msgid ""
 "Een klant die je niet meer nodig hebt, archiveer je. De facturen en offertes "
 "blijven bewaard."
@@ -6599,9 +6684,6 @@ msgstr ""
 msgid "Stoppen"
 msgstr ""
 
-msgid "optioneel"
-msgstr ""
-
 msgid "Nog niet opgeslagen"
 msgstr ""
 
@@ -6632,9 +6714,11 @@ msgstr ""
 msgid "Je kiest dan per regel het btw-tarief."
 msgstr ""
 
+msgid "Bijvoorbeeld zorg of onderwijs naast werk met btw."
+msgstr ""
+
 msgid ""
-"Bijvoorbeeld voor werk dat vrijgesteld is van btw, zoals sommige zorg of "
-"onderwijs."
+"Bijvoorbeeld als al je werk vrijgesteld is, zoals sommige zorg of onderwijs."
 msgstr ""
 
 msgid "zoeken"
@@ -7667,6 +7751,17 @@ msgstr ""
 msgid "Voorbeeld-pdf van je concept"
 msgstr ""
 
+msgid "Tekst aanpassen"
+msgstr ""
+
+msgid ""
+"Je hebt nog geen tekst bij vrijgesteld werk. Zonder tekst kun je deze "
+"factuur niet uitgeven."
+msgstr ""
+
+msgid "Tekst invullen"
+msgstr ""
+
 msgid "Kies een klant en vul minstens één regel in"
 msgstr ""
 
@@ -7843,6 +7938,9 @@ msgid "Gestopt op"
 msgstr ""
 
 msgid "Nog geen klant"
+msgstr ""
+
+msgid "Vrijgesteld"
 msgstr ""
 
 #, python-format
@@ -8281,15 +8379,9 @@ msgstr ""
 msgid "Kies een artikel"
 msgstr ""
 
-msgid "Tekst aanpassen"
-msgstr ""
-
 msgid ""
 "Je hebt nog geen tekst bij geen btw. Zonder tekst kun je deze factuur niet "
 "uitgeven."
-msgstr ""
-
-msgid "Tekst invullen"
 msgstr ""
 
 msgid "Voettekst"
@@ -8679,9 +8771,6 @@ msgid "met btw, want je trekt geen btw af."
 msgstr ""
 
 msgid "zonder btw, want je trekt de btw af."
-msgstr ""
-
-msgid "Bron"
 msgstr ""
 
 msgid "Onder € 450 mag je het bedrag in 1 keer als kosten nemen."
@@ -10046,6 +10135,48 @@ msgid "Geen facturen of uitgaven in deze periode."
 msgstr ""
 
 #, python-format
+msgid ""
+"Eigen percentage voor %(year)s: %(percent)s%%. Aanpassen in <a "
+"href=\"%(url)s\">Instellingen › Btw</a>."
+msgstr ""
+
+msgid ""
+"Geen omzet in deze periode. Huismus trekt van gedeelde kosten nu niets af; "
+"de correctie over het jaar telt ze mee."
+msgstr ""
+
+msgid "Hoort in geen rubriek."
+msgstr ""
+
+msgid "Gedeelde kosten"
+msgstr ""
+
+#, python-format
+msgid "%(percent)s%% van %(amount)s btw, naar je eigen percentage"
+msgstr ""
+
+#, python-format
+msgid "%(percent)s%% van %(amount)s btw, naar je omzet"
+msgstr ""
+
+msgid "Correctie over het jaar"
+msgstr ""
+
+#, python-format
+msgid "%(percent)s%% over heel %(year)s"
+msgstr ""
+
+msgid "Kosten voor vrijgesteld werk"
+msgstr ""
+
+#, python-format
+msgid "%(amount)s btw, niet aftrekbaar"
+msgstr ""
+
+msgid "In 5b"
+msgstr ""
+
+#, python-format
 msgid "waarvan verlegd: %(amount)s"
 msgstr ""
 
@@ -10061,6 +10192,12 @@ msgid ""
 "Huismus telt uitgegeven facturen en creditnota's op hun factuurdatum, en "
 "uitgaven op de datum van het bonnetje. Een dienst aan een ondernemer in een "
 "ander EU-land (3b) telt op de leverdatum, als je die invulde."
+msgstr ""
+
+msgid ""
+"Van gedeelde kosten trekt Huismus elke periode een deel af, naar je omzet "
+"met btw in die periode. In de laatste aangifte van het jaar staat de "
+"correctie over het hele jaar."
 msgstr ""
 
 msgid "Niet meegeteld"

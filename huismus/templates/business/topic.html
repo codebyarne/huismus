@@ -87,10 +87,10 @@
                     {% for error in exempt.errors %}<p class="error" id="{{ exempt.auto_id }}-err"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg>{{ error }}</p>{% endfor %}
                     <span class="help" id="vrij-hulp"><span data-group="btw-anders">{% translate "Komt onder elke nieuwe factuur. Bij vrijgesteld werk zet je erin dat een vrijstelling van toepassing is, bijvoorbeeld “Vrijgesteld van btw.”" %}</span><span data-group="btw-zonder-js"> / </span><span data-group="btw-deels">{% translate "Komt onder elke factuur, offerte en creditnota met een regel “vrijgesteld”. Zet erin dat een vrijstelling van toepassing is, bijvoorbeeld “Vrijgesteld van btw.”" %}</span></span>
                 </div>
-                {% if percentages %}
+                {% if percentages %}{% with source_use="https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/btw_aftrekken/belaste_en_vrijgestelde_omzet/inschatting_van_het_gebruik2/inschatting_van_het_gebruik" %}
                 <div class="field" data-group="btw-deels">
                     <span class="label" id="eigen-label">{% translate "Eigen percentage per jaar" %} <span class="opt">({% translate "optioneel" %})</span></span>
-                    <p class="help" style="margin:0 0 var(--s-2)">{% translate "Zonder eigen percentage trekt Huismus de btw op gedeelde kosten af naar je omzet. Alleen als dat beter past dan je omzet. Neem dan contact op met je belastingkantoor." %} <a href="https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/btw_aftrekken/belaste_en_vrijgestelde_omzet/inschatting_van_het_gebruik2/inschatting_van_het_gebruik" target="_blank" rel="noopener">{% translate "Bron" %}</a></p>
+                    <p class="help" style="margin:0 0 var(--s-2)">{% translate "Zonder eigen percentage trekt Huismus de btw op gedeelde kosten af naar je omzet. Alleen als dat beter past dan je omzet. Neem dan contact op met je belastingkantoor." %} <a href="{{ source_use }}" target="_blank" rel="noopener">{% translate "Bron" %}</a></p>
                     {{ percentages.management_form }}
                     {% for error in percentages.non_form_errors %}<p class="error"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg>{{ error }}</p>{% endfor %}
                     {% for row in percentages %}
@@ -102,7 +102,7 @@
                     </div>
                     {% endfor %}
                 </div>
-                {% endif %}
+                {% endwith %}{% endif %}
             </div>
         </section>
         {% endwith %}

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 20:54+0100\n"
+"POT-Creation-Date: 2026-12-20 07:30+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -813,6 +813,9 @@ msgstr "Private limited company or holding"
 
 msgid "Ja"
 msgstr "Yes"
+
+msgid "Deels, ik heb ook vrijgesteld werk"
+msgstr "Partly, I also do VAT-exempt work"
 
 msgid "Nee, ik gebruik de KOR"
 msgstr "No, I use the KOR"
@@ -3388,6 +3391,13 @@ msgstr "Huismus shows it under To do when it's almost due."
 msgid "Privé betaald hoort bij Al betaald."
 msgstr "Paid privately goes with Already paid."
 
+msgid ""
+"Bij allebei trekt Huismus een deel van de btw af, naar je eigen percentage."
+msgstr "For both, Huismus deducts part of the VAT, based on your own percentage."
+
+msgid "Bij allebei trekt Huismus een deel van de btw af, naar je omzet."
+msgstr "For both, Huismus deducts part of the VAT, based on your revenue."
+
 msgid "nieuwe categorie"
 msgstr "new category"
 
@@ -3405,6 +3415,9 @@ msgstr "Or type a new category"
 
 msgid "Nieuwe categorie"
 msgstr "New category"
+
+msgid "Voor welk werk?"
+msgstr "Which work is it for?"
 
 msgid "Vul het btw-bedrag in. Geen btw betaald? Vul dan 0 in."
 msgstr "Fill in the VAT amount. No VAT paid? Then fill in 0."
@@ -3451,6 +3464,15 @@ msgstr "Enter an amount above zero."
 #, python-format
 msgid "Er staat nog %(amount)s open."
 msgstr "There's still %(amount)s to pay."
+
+msgid "Aftrekbaar"
+msgstr "Deductible"
+
+msgid "Jaar"
+msgstr "Year"
+
+msgid "Vul een jaar in, zoals 2026."
+msgstr "Enter a year, such as 2026."
 
 msgid "Opgehaald"
 msgstr "Picked up"
@@ -3898,6 +3920,10 @@ msgid "investeringen"
 msgstr "investments"
 
 msgctxt "export file"
+msgid "aftrekpercentages"
+msgstr "deduction-percentages"
+
+msgctxt "export file"
 msgid "uren"
 msgstr "hours"
 
@@ -3974,6 +4000,9 @@ msgstr "amount (gross)"
 
 msgid "bonnetjes"
 msgstr "receipts"
+
+msgid "aftrekbaar percentage"
+msgstr "deductible percentage"
 
 msgid "regels"
 msgstr "lines"
@@ -4356,6 +4385,16 @@ msgstr ""
 "Invoice %(number)s: the file says it is paid, but gives no amount. Add the "
 "payment yourself."
 
+#, python-format
+msgid "Eigen percentage voor %(year)s: %(percent)s."
+msgstr "Own percentage for %(year)s: %(percent)s."
+
+#, python-format
+msgid ""
+"Eigen percentage voor %(year)s staat al op %(now)s. Huismus laat het zo; in "
+"het bestand staat %(percent)s."
+msgstr "The own percentage for %(year)s is already %(now)s. Huismus leaves it; the file says %(percent)s."
+
 msgid "er staan betalingen bij, maar hij is niet nog te betalen."
 msgstr "it has payments, but it isn't still to pay."
 
@@ -4374,6 +4413,12 @@ msgstr "the amount is € %(stated)s, but the lines add up to € %(lines)s."
 #, python-format
 msgid "de btw is € %(stated)s, maar de regels tellen op tot € %(lines)s."
 msgstr "the VAT is € %(stated)s, but the lines add up to € %(lines)s."
+
+msgid "Schrijf een jaar, zoals 2026."
+msgstr "Write a year, such as 2026."
+
+msgid "Schrijf een percentage van 0 tot 100, zoals 40 of 40,25."
+msgstr "Write a percentage from 0 to 100, such as 40 or 40,25."
 
 msgid "ja, nee"
 msgstr "yes, no"
@@ -5559,6 +5604,9 @@ msgstr ""
 "With the KOR off, you see the revenue and VAT from your invoices and "
 "expenses here, per box."
 
+msgid "Vrijgestelde omzet"
+msgstr "Exempt revenue"
+
 msgid "Terug te krijgen"
 msgstr "To get back"
 
@@ -5570,6 +5618,22 @@ msgstr "not counted"
 
 msgid "land onbekend"
 msgstr "country unknown"
+
+msgid "Kosten voor werk met btw"
+msgstr "Costs for work with VAT"
+
+msgid "naar je eigen percentage"
+msgstr "based on your own percentage"
+
+msgid "naar je omzet"
+msgstr "based on your revenue"
+
+#, python-format
+msgid "Correctie over het jaar, %(percent)s%% over heel %(year)s"
+msgstr "Correction for the year, %(percent)s%% for all of %(year)s"
+
+msgid "Kosten voor vrijgesteld werk, niet aftrekbaar"
+msgstr "Costs for exempt work, not deductible"
 
 msgid ""
 "De KOR staat aan. Dan telt Huismus geen btw, dus dit overzicht heeft geen "
@@ -5648,9 +5712,6 @@ msgstr "Quarter"
 
 msgid "Maand"
 msgstr "Month"
-
-msgid "Jaar"
-msgstr "Year"
 
 msgid "Kosten zonder btw"
 msgstr "Costs excluding VAT"
@@ -6573,12 +6634,39 @@ msgstr "From this share of your KOR limit, the overview shows a warning."
 msgid "Tekst bij geen btw"
 msgstr "No-VAT text"
 
+msgid "Tekst bij vrijgesteld werk"
+msgstr "Text for exempt work"
+
 msgid ""
 "Komt onder elke nieuwe factuur. Bij vrijgesteld werk zet je erin dat een "
 "vrijstelling van toepassing is, bijvoorbeeld “Vrijgesteld van btw.”"
 msgstr ""
 "Goes under every new invoice. For exempt work, say that an exemption "
 "applies, for example “Vrijgesteld van btw.” (exempt from VAT)."
+
+msgid ""
+"Komt onder elke factuur, offerte en creditnota met een regel “vrijgesteld”. "
+"Zet erin dat een vrijstelling van toepassing is, bijvoorbeeld “Vrijgesteld "
+"van btw.”"
+msgstr "Goes under every invoice, quote and credit note with an “exempt” line. Say in it that an exemption applies, for example “Exempt from VAT.”"
+
+msgid "Eigen percentage per jaar"
+msgstr "Own percentage per year"
+
+msgid "optioneel"
+msgstr "optional"
+
+msgid ""
+"Zonder eigen percentage trekt Huismus de btw op gedeelde kosten af naar je "
+"omzet. Alleen als dat beter past dan je omzet. Neem dan contact op met je "
+"belastingkantoor."
+msgstr "Without one, Huismus deducts the VAT on shared costs based on your revenue. Only if that fits better than your revenue. Then contact your tax office."
+
+msgid "Bron"
+msgstr "Source"
+
+msgid "Verwijderen"
+msgstr "Delete"
 
 msgid "Tekst bij btw verlegd"
 msgstr "Reverse charge text"
@@ -6890,9 +6978,6 @@ msgstr "Delete this customer?"
 msgid "Dat kun je niet ongedaan maken."
 msgstr "You can't undo this."
 
-msgid "Verwijderen"
-msgstr "Delete"
-
 msgid ""
 "Een klant die je niet meer nodig hebt, archiveer je. De facturen en offertes "
 "blijven bewaard."
@@ -7072,9 +7157,6 @@ msgstr "Whole screen"
 msgid "Stoppen"
 msgstr "Stop"
 
-msgid "optioneel"
-msgstr "optional"
-
 msgid "Nog niet opgeslagen"
 msgstr "Not saved yet"
 
@@ -7105,12 +7187,12 @@ msgstr "Down"
 msgid "Je kiest dan per regel het btw-tarief."
 msgstr "You then choose the VAT rate per line."
 
+msgid "Bijvoorbeeld zorg of onderwijs naast werk met btw."
+msgstr "For example healthcare or education alongside work with VAT."
+
 msgid ""
-"Bijvoorbeeld voor werk dat vrijgesteld is van btw, zoals sommige zorg of "
-"onderwijs."
-msgstr ""
-"For example for work that is exempt from VAT, such as some care or teaching "
-"work."
+"Bijvoorbeeld als al je werk vrijgesteld is, zoals sommige zorg of onderwijs."
+msgstr "For example if all your work is exempt, such as some healthcare or education."
 
 msgid "zoeken"
 msgstr "search"
@@ -8245,6 +8327,17 @@ msgstr "Preview PDF"
 msgid "Voorbeeld-pdf van je concept"
 msgstr "Preview PDF of your draft"
 
+msgid "Tekst aanpassen"
+msgstr "Edit text"
+
+msgid ""
+"Je hebt nog geen tekst bij vrijgesteld werk. Zonder tekst kun je deze "
+"factuur niet uitgeven."
+msgstr "You have no text for exempt work yet. Without a text you can't issue this invoice."
+
+msgid "Tekst invullen"
+msgstr "Add text"
+
 msgid "Kies een klant en vul minstens één regel in"
 msgstr "Choose a customer and fill in at least one line"
 
@@ -8430,6 +8523,9 @@ msgstr "Stopped on"
 
 msgid "Nog geen klant"
 msgstr "No customer yet"
+
+msgid "Vrijgesteld"
+msgstr "Exempt"
 
 #, python-format
 msgid "%(rate)s btw"
@@ -8904,17 +9000,11 @@ msgstr "Add product"
 msgid "Kies een artikel"
 msgstr "Choose a product"
 
-msgid "Tekst aanpassen"
-msgstr "Edit text"
-
 msgid ""
 "Je hebt nog geen tekst bij geen btw. Zonder tekst kun je deze factuur niet "
 "uitgeven."
 msgstr ""
 "You don't have a no-VAT text yet. Without it you can't issue this invoice."
-
-msgid "Tekst invullen"
-msgstr "Add text"
 
 msgid "Voettekst"
 msgstr "Footer"
@@ -9332,9 +9422,6 @@ msgstr "including VAT, because you don't deduct VAT."
 
 msgid "zonder btw, want je trekt de btw af."
 msgstr "without VAT, because you deduct the VAT."
-
-msgid "Bron"
-msgstr "Source"
 
 msgid "Onder € 450 mag je het bedrag in 1 keer als kosten nemen."
 msgstr "Under € 450 you can deduct the amount all at once."
@@ -10842,6 +10929,48 @@ msgid "Geen facturen of uitgaven in deze periode."
 msgstr "No invoices or expenses in this period."
 
 #, python-format
+msgid ""
+"Eigen percentage voor %(year)s: %(percent)s%%. Aanpassen in <a "
+"href=\"%(url)s\">Instellingen › Btw</a>."
+msgstr "Own percentage for %(year)s: %(percent)s%%. Change it in <a href=\"%(url)s\">Settings › VAT</a>."
+
+msgid ""
+"Geen omzet in deze periode. Huismus trekt van gedeelde kosten nu niets af; "
+"de correctie over het jaar telt ze mee."
+msgstr "No revenue in this period. Huismus deducts nothing of shared costs now; the correction for the year counts them."
+
+msgid "Hoort in geen rubriek."
+msgstr "Goes in no box."
+
+msgid "Gedeelde kosten"
+msgstr "Shared costs"
+
+#, python-format
+msgid "%(percent)s%% van %(amount)s btw, naar je eigen percentage"
+msgstr "%(percent)s%% of %(amount)s VAT, based on your own percentage"
+
+#, python-format
+msgid "%(percent)s%% van %(amount)s btw, naar je omzet"
+msgstr "%(percent)s%% of %(amount)s VAT, based on your revenue"
+
+msgid "Correctie over het jaar"
+msgstr "Correction for the year"
+
+#, python-format
+msgid "%(percent)s%% over heel %(year)s"
+msgstr "%(percent)s%% for all of %(year)s"
+
+msgid "Kosten voor vrijgesteld werk"
+msgstr "Costs for exempt work"
+
+#, python-format
+msgid "%(amount)s btw, niet aftrekbaar"
+msgstr "%(amount)s VAT, not deductible"
+
+msgid "In 5b"
+msgstr "In box 5b"
+
+#, python-format
 msgid "waarvan verlegd: %(amount)s"
 msgstr "of which reverse charged: %(amount)s"
 
@@ -10863,6 +10992,12 @@ msgstr ""
 "Huismus counts issued invoices and credit notes by their invoice date, and "
 "expenses by the date on the receipt. A service to a business in another EU "
 "country (3b) counts by the delivery date, if you filled one in."
+
+msgid ""
+"Van gedeelde kosten trekt Huismus elke periode een deel af, naar je omzet "
+"met btw in die periode. In de laatste aangifte van het jaar staat de "
+"correctie over het hele jaar."
+msgstr "On shared costs, Huismus deducts part of the VAT each period, based on your revenue with VAT in that period. The last return of the year shows the correction for the whole year."
 
 msgid "Niet meegeteld"
 msgstr "Not counted"
@@ -14083,10 +14218,6 @@ msgstr "Docker (in your browser)"
 
 #~ msgid "Je krijgt nog"
 #~ msgstr "Still to receive"
-
-#, python-format
-#~ msgid "%(amount)s is te laat"
-#~ msgstr "%(amount)s is overdue"
 
 #~ msgid "Vandaag te betalen"
 #~ msgstr "Due today"

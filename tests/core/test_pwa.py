@@ -90,6 +90,9 @@ _ELSEWHERE = (
     "{{ what_is_url }}",
     "{{ how_much_url }}",
     "{{ investing_url }}",
+    # The Belastingdienst's pages on work with and without VAT (#282).
+    "{{ source_use }}",
+    "{{ source_mixed }}",
     # The Belastingdienst's page under the mileage card (#125).
     "{{ deduction_source }}",
     # The help on the site, from the app for iPhone and iPad (K00, K01; #74).
