@@ -347,6 +347,7 @@ def _expenses(year):
             # The name as in the choice on the page, in the screen's language.
             line.get_vat_rate_display() if line.vat_rate else "",
             line.category.name if line.category else "",
+            line.get_used_for_display(),
         ]
         for expense in expenses
         for position, line in enumerate(expense.lines.all(), 1)
@@ -397,6 +398,18 @@ def _assets(expenses):
                 ]
             )
     return labels(csv_format.ASSET_COLUMNS), table
+
+
+def _deduction_percentages(year):
+    """aftrekpercentages.csv (#282): the own percentage of each year, or of
+    the year of the export."""
+    from huismus.expenses.models import VatDeductionPercentage
+
+    found = VatDeductionPercentage.objects.all()
+    if year:
+        found = found.filter(year=year)
+    table = [[item.year, percent(item.percent_bp)] for item in found]
+    return labels(csv_format.DEDUCTION_PERCENTAGE_COLUMNS), table
 
 
 def _hours(year):
@@ -522,6 +535,11 @@ def write_zip(file, year: int | None) -> None:
     assets_header, assets_table = _assets(expenses)
     if assets_table:
         tables.append((pgettext("export file", "investeringen"), assets_header, assets_table))
+    percentages_header, percentages_table = _deduction_percentages(year)
+    if percentages_table:
+        tables.append(
+            (pgettext("export file", "aftrekpercentages"), percentages_header, percentages_table)
+        )
     hours_header, hours_table = _hours(year)
     if hours_table:
         tables.append((pgettext("export file", "uren"), hours_header, hours_table))

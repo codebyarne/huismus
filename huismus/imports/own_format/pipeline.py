@@ -35,6 +35,7 @@ from .commit import (
     ContactReport,
     import_contact_persons,
     import_contacts,
+    import_deduction_percentages,
     import_documents,
     import_expenses,
     pdf_key,
@@ -45,6 +46,7 @@ from .parse import (
     orphan_lines,
     parse_contact_persons,
     parse_contacts,
+    parse_deduction_percentages,
     parse_expenses,
     parse_invoices,
     parse_quotes,
@@ -84,6 +86,8 @@ class ParsedCsv:
         default_factory=lambda: {"sales_invoices": [], "quotes": [], "expenses": []}
     )
     notes: list = field(default_factory=list)
+    # aftrekpercentages.csv (#282): year -> basis points.
+    deduction_percentages: dict = field(default_factory=dict)
 
 
 @cache
@@ -224,6 +228,10 @@ def _parse_export(export: Export, parsed: ParsedCsv) -> None:
     parsed.quotes += [document for document in documents if document.kind == "quote"]
     for name, orphans in orphan_lines(lines, documents, export.name).items():
         parsed.orphan_lines[name] += orphans
+    if CsvKind.DEDUCTION_PERCENTAGES in tables:
+        parsed.deduction_percentages.update(
+            parse_deduction_percentages(tables[CsvKind.DEDUCTION_PERCENTAGES])
+        )
     if CsvKind.EXPENSES in tables:
         expenses, orphans = parse_expenses(
             tables[CsvKind.EXPENSES],
@@ -421,6 +429,8 @@ def run_csv_import(exports: list[Export], *, commit: bool) -> ImportRun:
             )
         if CsvKind.EXPENSES in parsed.has:
             expenses_report = import_expenses(parsed.expenses, receipts, write_attachments=commit)
+        if CsvKind.DEDUCTION_PERCENTAGES in parsed.has:
+            parsed.notes += import_deduction_percentages(parsed.deduction_percentages)
 
         report = {
             "contacts": section(contacts_report, parsed.contacts),

@@ -28,7 +28,13 @@ from huismus.documents.snapshots import imported_business_snapshot
 from huismus.documents.totals import compute_totals, vat_rows
 from huismus.documents.vat_snapshot import store_vat_rows
 from huismus.expenses.lines import ExpenseLineInput, create_expense
-from huismus.expenses.models import Asset, Expense, ExpenseLine, ExpensePayment
+from huismus.expenses.models import (
+    Asset,
+    Expense,
+    ExpenseLine,
+    ExpensePayment,
+    VatDeductionPercentage,
+)
 from huismus.export.bundle import percent
 from huismus.imports.commit import (
     category_named,
@@ -473,6 +479,7 @@ def import_expenses(
                     vat_info_cents=line.vat_cents,
                     category=category_named(line.category, categories, report),
                     vat_rate=line.vat_rate,
+                    used_for=line.used_for,
                 )
             )
         if not no_vat:
@@ -515,6 +522,30 @@ def import_expenses(
                     source=SOURCE,
                 )
     return report
+
+
+def import_deduction_percentages(found: dict[int, int]) -> list[str]:
+    """The own percentage per year (#282), for the report's notes. A year
+    that already has one keeps it: the import never changes what is there
+    (CLAUDE.md, hard rule 6), it says so."""
+    notes = []
+    for year, percent_bp in sorted(found.items()):
+        shown = f"{percent(percent_bp)}%"
+        existing = VatDeductionPercentage.objects.filter(year=year).first()
+        if existing is None:
+            VatDeductionPercentage.objects.create(year=year, percent_bp=percent_bp)
+            notes.append(
+                _("Eigen percentage voor %(year)s: %(percent)s.") % {"year": year, "percent": shown}
+            )
+        elif existing.percent_bp != percent_bp:
+            notes.append(
+                _(
+                    "Eigen percentage voor %(year)s staat al op %(now)s. Huismus laat het zo; "
+                    "in het bestand staat %(percent)s."
+                )
+                % {"year": year, "now": f"{percent(existing.percent_bp)}%", "percent": shown}
+            )
+    return notes
 
 
 def _expense_refusal(parsed: CsvExpense) -> str:
