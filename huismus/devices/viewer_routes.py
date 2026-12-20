@@ -216,6 +216,13 @@ MAIN_ONLY = frozenset(
         "expenses:category_edit",
         "expenses:category_move",
         "expenses:category_order",
+        # Projecten (#234), like Categorieën: on the main device only.
+        "expenses:project_list",
+        "expenses:project_archive",
+        "expenses:project_delete",
+        "expenses:project_edit",
+        "expenses:project_move",
+        "expenses:project_order",
         "expenses:delete",
         "expenses:new_receipts_notice",
         "expenses:paid",

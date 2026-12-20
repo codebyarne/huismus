@@ -448,7 +448,7 @@ def _project_named(name: str, projects: dict, report) -> Project | None:
     if not name:
         return None
     if name not in projects:
-        project = Project.objects.filter(name__iexact=name).first()
+        project = Project.named(name)
         if project is None:
             project = Project.at_the_bottom(name)
             report.new_projects.append(name)

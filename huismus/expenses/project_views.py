@@ -10,7 +10,7 @@ from django import forms
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
-from django.db.models import Count, Max, ProtectedError
+from django.db.models import Count, ProtectedError
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -42,8 +42,7 @@ class ProjectForm(forms.ModelForm):
     def save(self, commit=True):
         """A new project goes to the bottom, as a category does."""
         if self.instance.pk is None:
-            last = Project.objects.aggregate(Max("sort_order"))["sort_order__max"]
-            self.instance.sort_order = 0 if last is None else last + 1
+            self.instance.sort_order = Project.next_sort_order()
         return super().save(commit)
 
 
@@ -150,12 +149,11 @@ def project_archive(request, pk):
     project.save(update_fields=["archived", "updated_at"])
     if project.archived:
         messages.success(request, _("Project gearchiveerd."))
-        back = reverse("expenses:project_list")
     else:
         messages.success(request, _("Project gedearchiveerd."))
-        back = reverse("expenses:project_list") + "?gearchiveerd=1"
-    if not project.archived and not Project.objects.filter(archived=True).exists():
-        back = reverse("expenses:project_list")
+    back = reverse("expenses:project_list")
+    if not project.archived and Project.objects.filter(archived=True).exists():
+        back += "?gearchiveerd=1"
     return redirect(back)
 
 

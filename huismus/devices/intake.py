@@ -136,10 +136,7 @@ def form_data(item: dict) -> tuple[dict, str]:
         # The project (#234), by name. Not sent (an app from before it):
         # left out, so the line keeps the one it had.
         if "project" in line:
-            project_name = str(line.get("project") or "")
-            project = (
-                Project.objects.filter(name__iexact=project_name).first() if project_name else None
-            )
+            project = Project.named(str(line.get("project") or ""))
             data[f"lines-{index}-project"] = str(project.pk) if project else ""
     return data, gone
 

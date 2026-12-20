@@ -362,3 +362,21 @@ def test_a_new_line_starts_with_the_category_of_the_line_above(logged_in):
     assert page.count(f'<option value="{category.pk}" selected>Kantoor</option>') == 2
     # Left as it came, it is still no line.
     assert Expense.objects.get().lines.count() == 1
+
+
+def test_the_photo_page_offers_a_project_once_there_is_one(logged_in):
+    """#234: the field after Categorie on the photo page."""
+    from huismus.expenses.models import Project
+
+    workshops = Project.at_the_bottom("Workshops")
+    _take(logged_in)
+    receipt = Attachment.objects.in_tray().get()
+
+    page = logged_in.get(reverse("expenses:photo", args=[receipt.pk])).content.decode()
+    assert 'name="lines-0-project"' in page
+    logged_in.post(
+        reverse("expenses:photo", args=[receipt.pk]),
+        _form(**{"lines-0-project": str(workshops.pk)}),
+    )
+
+    assert Expense.objects.get().lines.get().project == workshops
