@@ -197,9 +197,10 @@ def _by_project(year: int) -> list[ProjectTotal]:
     share = year_share(year) if shared else None
     totals: dict[int, ProjectTotal] = {}
     for line in lines:
-        total = totals.setdefault(
-            line.project_id, ProjectTotal(line.project_id, line.project.name, 0)
-        )
+        project = line.project
+        if project is None:  # not so: the query asks for a project
+            continue
+        total = totals.setdefault(project.pk, ProjectTotal(project.pk, project.name, 0))
         total.amount_cents += line_cost_cents(line, no_vat, share)
     return sorted(totals.values(), key=lambda project: (-project.amount_cents, project.name))
 
