@@ -661,7 +661,7 @@ def _replay_trip(item: dict) -> None:
 
 def _replay_expense(item: dict) -> None:
     from huismus.expenses.lines import ExpenseLineInput, create_expense
-    from huismus.expenses.models import Expense, ExpenseCategory
+    from huismus.expenses.models import Expense, ExpenseCategory, UsedFor
 
     from .intake import attach
 
@@ -683,6 +683,11 @@ def _replay_expense(item: dict) -> None:
                 vat_info_cents=line.get("vat_info_cents"),
                 category=category,
                 vat_rate=str(line.get("vat_rate") or ""),
+                # Which work (#282); one this Huismus doesn't know is work
+                # with VAT, as from a phone from before it.
+                used_for=line.get("used_for")
+                if line.get("used_for") in UsedFor.values
+                else UsedFor.TAXED,
             )
         )
     with transaction.atomic():
