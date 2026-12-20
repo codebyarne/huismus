@@ -131,33 +131,26 @@ class ProjectChoiceField(forms.ModelChoiceField):
         return obj.name
 
 
-def _project_field(line, *, posted: bool = False) -> ProjectChoiceField | None:
+def _project_field(line, kept=()) -> ProjectChoiceField | None:
     """The field Project (#234): only when there is an active project, or
-    the line already has one (product-owner agent 2026-12-20). Its list
-    offers the active projects and the line's own, archived ones last. It
-    takes any project: a line whose place keeps an archived one (the AI
-    connection, huismus/expenses/adding.py) is never refused for it, also
-    when no project is active any more (`posted`: the data has one)."""
-    offered = Project.objects.filter(archived=False)
+    the line already has one (product-owner agent 2026-12-20). It offers
+    and takes the active projects and the line's own, archived ones last;
+    `kept`: archived projects a new line may keep, when the AI connection
+    replaces the lines (huismus/expenses/adding.py, change_expense)."""
+    keep = [project.pk for project in kept]
     if line.project_id:
-        offered = Project.objects.filter(models.Q(archived=False) | models.Q(pk=line.project_id))
-    elif not posted and not offered.exists():
+        keep.append(line.project_id)
+    offered = Project.objects.filter(models.Q(archived=False) | models.Q(pk__in=keep))
+    if not offered.exists():
         return None
     field = ProjectChoiceField(
-        queryset=Project.objects.all(),
+        queryset=offered.order_by("archived", "sort_order", "name"),
         label=_("Project"),
         empty_label=_("Geen project"),
         initial=line.project_id,
         required=False,
         widget=forms.Select(attrs={"class": "select"}),
     )
-    field.choices = [
-        ("", field.empty_label),
-        *(
-            (project.pk, field.label_from_instance(project))
-            for project in offered.order_by("archived", "sort_order", "name")
-        ),
-    ]
     return field
 
 
@@ -189,7 +182,7 @@ class ExpenseLineForm(forms.ModelForm):
         ]
         widgets = {"description": forms.TextInput()}
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, kept_projects=(), **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["category"].empty_label = _("Geen categorie")
         # expenses/_category_field.html draws these two itself.
@@ -204,9 +197,7 @@ class ExpenseLineForm(forms.ModelForm):
                 "aria-label": _("Nieuwe categorie"),
             }
         )
-        project = _project_field(
-            self.instance, posted=bool(self.is_bound and self.data.get(self.add_prefix("project")))
-        )
+        project = _project_field(self.instance, kept_projects)
         if project is not None:
             self.fields["project"] = project
         settings = Settings.load()

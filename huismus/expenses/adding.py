@@ -10,7 +10,7 @@ validation as typed ones (the notation, VAT required without the KOR), and
 through save_lines() for the totals (invariant 7: gross amounts).
 """
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 
 from django.db import transaction
 from django.db.models import ProtectedError
@@ -53,17 +53,14 @@ class Line:
 PROJECT_UNKNOWN = gettext_lazy("Dit project bestaat niet in Huismus.")
 
 
-def _line_data(index: int, line: Line, *, kept: bool = False) -> dict:
-    """The line as the page posts it. A project by name: an active one, or
-    an archived one only where the line keeps it (`kept`)."""
+def _line_data(index: int, line: Line) -> dict:
+    """The line as the page posts it. A project by name must be active:
+    the assistant chooses as the user does on the page."""
     data = _plain_line_data(index, line)
     if line.project is not None:
-        project = None
-        if line.project:
-            projects = Project.objects.all() if kept else Project.objects.filter(archived=False)
-            project = projects.filter(name__iexact=line.project).first()
-            if project is None:
-                raise NotAdded(str(PROJECT_UNKNOWN))
+        project = Project.named(line.project, archived_too=False)
+        if line.project and project is None:
+            raise NotAdded(str(PROJECT_UNKNOWN))
         data[f"lines-{index}-project"] = str(project.pk) if project else ""
     return data
 
@@ -89,11 +86,13 @@ def _management(total: int, initial: int) -> dict:
     }
 
 
-def _bound_forms(expense: Expense, data: dict):
+def _bound_forms(expense: Expense, data: dict, kept_projects: tuple = ()):
     """The expense page's forms, bound and checked: NotAdded with their
-    errors."""
+    errors. `kept_projects`: archived ones a line may keep (change_expense)."""
     form = ExpenseForm(data, instance=expense)
-    formset = ExpenseLineFormSet(data, instance=expense, prefix="lines")
+    formset = ExpenseLineFormSet(
+        data, instance=expense, prefix="lines", form_kwargs={"kept_projects": kept_projects}
+    )
     if not (form.is_valid() and formset.is_valid()):
         # The formset's own error: "at least one line with an amount".
         raise NotAdded(
@@ -181,14 +180,18 @@ def change_expense(
     for index, saved_line in enumerate(existing):
         data[f"lines-{index}-id"] = str(saved_line.pk)
         data[f"lines-{index}-DELETE"] = "on"
-    for index, line in enumerate(lines, start=len(existing)):
-        kept = line.project is None and index - len(existing) < len(existing)
-        if kept:
-            # Not given: the project of the line in its place stays (#234).
-            project = existing[index - len(existing)].project
-            line = replace(line, project=project.name if project else "")
-        data.update(_line_data(index, line, kept=kept))
-    form, formset = _bound_forms(expense, data)
+    # A new line without a project (None, not "") keeps the project of the
+    # old line in its place (#234), an archived one too: as the page does,
+    # where a line that isn't changed keeps its project.
+    kept_projects = []
+    for position, line in enumerate(lines):
+        index = len(existing) + position
+        old = existing[position] if position < len(existing) else None
+        if line.project is None and old is not None and old.project is not None:
+            kept_projects.append(old.project)
+            data[f"lines-{index}-project"] = str(old.project.pk)
+        data.update(_line_data(index, line))
+    form, formset = _bound_forms(expense, data, tuple(kept_projects))
     with transaction.atomic():
         saved = form.save()
         save_lines(saved, formset.line_inputs())

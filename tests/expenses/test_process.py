@@ -357,3 +357,25 @@ def test_in_english(logged_in):
     assert "1 of 2" in page and ">Process<" in page and "Open receipt" in page
     empty = logged_in.get(reverse("expenses:process") + "?klaar=1")
     assert empty.status_code == 302  # still something there
+
+
+def test_verwerken_keeps_a_project_and_can_choose_one(logged_in):
+    """#234: Verwerken has the field once there is a project; a post without
+    it (a page from before) keeps the line's project."""
+    from huismus.expenses.models import Project
+
+    workshops = Project.at_the_bottom("Workshops")
+    first = _to_check("Gamma", 5)
+    first.lines.update(project=workshops)
+    second = _to_check("Praxis", 4)
+
+    page = logged_in.get(_url("uitgave", second.pk)).content.decode()
+    assert 'name="lines-0-project"' in page
+    logged_in.post(_url("uitgave", first.pk), _expense_form(first, klopt="1"))
+    logged_in.post(
+        _url("uitgave", second.pk),
+        _expense_form(second, klopt="1", **{"lines-0-project": str(workshops.pk)}),
+    )
+
+    assert first.lines.get().project == workshops
+    assert second.lines.get().project == workshops

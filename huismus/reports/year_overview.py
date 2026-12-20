@@ -184,18 +184,19 @@ def _by_project(year: int) -> list[ProjectTotal]:
     the share of the year, as after the correction of 31 December). A line
     of an investment is depreciation, not costs of its project."""
     no_vat = Settings.load().no_vat
-    lines = (
+    lines = list(
         ExpenseLine.objects.filter(
             expense__date__year=year, project__isnull=False, asset__isnull=True
         )
         .select_related("project", "expense")
         .order_by("pk")
     )
-    share = None
+    # The share of the year, only worked out when a line needs it: it reads
+    # the revenue of the whole year.
+    shared = any(line.used_for == UsedFor.BOTH for line in lines)
+    share = year_share(year) if shared else None
     totals: dict[int, ProjectTotal] = {}
     for line in lines:
-        if share is None and line.used_for == UsedFor.BOTH:
-            share = year_share(year)
         total = totals.setdefault(
             line.project_id, ProjectTotal(line.project_id, line.project.name, 0)
         )

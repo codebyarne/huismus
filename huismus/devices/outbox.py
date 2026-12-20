@@ -690,9 +690,7 @@ def _replay_expense(item: dict) -> None:
                 else UsedFor.TAXED,
                 # The project by name (#234); one this Huismus doesn't have
                 # (deleted meanwhile) leaves the line without, never a new one.
-                project=Project.objects.filter(name__iexact=str(line.get("project") or "")).first()
-                if line.get("project")
-                else None,
+                project=Project.named(str(line.get("project") or "")),
             )
         )
     with transaction.atomic():

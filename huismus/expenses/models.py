@@ -101,10 +101,26 @@ class Project(TimestampedModel):
         return self.name
 
     @classmethod
+    def next_sort_order(cls) -> int:
+        """The place of a new project: last in the list."""
+        last = cls.objects.aggregate(models.Max("sort_order"))["sort_order__max"]
+        return 0 if last is None else last + 1
+
+    @classmethod
     def at_the_bottom(cls, name: str) -> "Project":
         """A new project with this name, last in the list."""
-        last = cls.objects.aggregate(models.Max("sort_order"))["sort_order__max"]
-        return cls.objects.create(name=name, sort_order=0 if last is None else last + 1)
+        return cls.objects.create(name=name, sort_order=cls.next_sort_order())
+
+    @classmethod
+    def named(cls, name: str, *, archived_too: bool = True) -> "Project | None":
+        """The project with this name, in any case, or None. What a caller
+        does with a name it doesn't find is its own choice: the AI
+        connection refuses it, a phone leaves the line without one, the
+        import makes it."""
+        if not name:
+            return None
+        projects = cls.objects.all() if archived_too else cls.objects.filter(archived=False)
+        return projects.filter(name__iexact=name).first()
 
 
 class Expense(TimestampedModel):
