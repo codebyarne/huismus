@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 07:50+0100\n"
+"POT-Creation-Date: 2026-12-20 12:54+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -12744,6 +12744,84 @@ msgstr ""
 "The list of those bugs is <a href=\"%(repository)s/blob/main/%(bugs)s\">next "
 "to the code</a> (in Dutch), including the kinds that have no check yet. If "
 "you find a bug yourself, <a href=\"%(repository)s/issues\">report it</a>."
+
+msgid "Wat het bouwen kostte aan stroom en water"
+msgstr "What building it took in electricity and water"
+
+msgid ""
+"AI schrijft veel van Huismus. Die AI draait in datacenters, en die gebruiken "
+"stroom, en water om te koelen. Tot nu toe was dat minstens:"
+msgstr ""
+"AI writes much of Huismus. That AI runs in data centres, which use "
+"electricity, and water for cooling. So far that was at least:"
+
+msgid "Stroom"
+msgstr "Electricity"
+
+#, python-format
+msgid ""
+"Tussen %(low)s en %(high)s kWh. Zoveel stroom gebruikt een gemiddeld "
+"huishouden in %(days)s dagen."
+msgstr ""
+"Between %(low)s and %(high)s kWh. That’s what an average Dutch household "
+"uses in %(days)s days."
+
+msgid "Water"
+msgstr "Water"
+
+#, python-format
+msgid "%(litres)s&nbsp;liter"
+msgstr "%(litres)s&nbsp;litres"
+
+#, python-format
+msgid ""
+"Tussen %(low)s en %(high)s liter, om te koelen. Zoveel als %(showers)s keer "
+"douchen."
+msgstr ""
+"Between %(low)s and %(high)s litres, for cooling. As much as %(showers)s "
+"showers."
+
+msgid "Tokens"
+msgstr "Tokens"
+
+#, python-format
+msgid "%(tokens)s&nbsp;miljard"
+msgstr "%(tokens)s&nbsp;billion"
+
+#, python-format
+msgid ""
+"Gemeten: alle tekst die de AI las en schreef. %(share)s&nbsp;%% daarvan las "
+"hij opnieuw, uit zijn geheugen."
+msgstr ""
+"Counted: all text the AI read and wrote. %(share)s%% of it was read again, "
+"from its memory."
+
+#, python-format
+msgid "Stand: %(day)s. Een ondergrens: niet alles telt mee."
+msgstr "As of %(day)s. A lower bound: not everything is counted."
+
+msgid ""
+"De tokens zijn geteld. Stroom en water zijn een schatting van een schatting. "
+"Voor de stroom nemen we wat Zeke Hausfather schatte voor zijn eigen gebruik "
+"van dezelfde AI. Voor het water nemen we wat Google per kWh rekent voor "
+"koeling. Dat geldt voor de datacenters van Google, niet per se voor die van "
+"de AI van Huismus."
+msgstr ""
+"The tokens are counted. Electricity and water are an estimate of an estimate. "
+"For electricity we take what Zeke Hausfather estimated for his own use of the "
+"same AI. For water we take what Google counts per kWh for cooling. That holds "
+"for Google’s data centres, not necessarily for those of the AI behind Huismus."
+
+msgid ""
+"Er zit niet in: sessies op de computer van de maker die niet terug te lezen "
+"zijn, de tests op GitHub, de eigen apparaten van de maker en het trainen van "
+"de AI zelf."
+msgstr ""
+"Not included: sessions on the maker’s computer that can’t be read back, the "
+"tests on GitHub, the maker’s own devices and the training of the AI itself."
+
+msgid "De bronnen en de rekenwijze"
+msgstr "Sources and how we counted"
 
 msgid "Zelf nalopen"
 msgstr "Check it yourself"

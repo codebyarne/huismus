@@ -64,7 +64,7 @@ from huismus.core.site_urls import (
     why_url,
 )
 
-from . import compare, examples, faq, features, question
+from . import compare, energy, examples, faq, features, question
 
 REPOSITORY = "https://github.com/codebyarne/huismus"
 # "Feedback geven" asks you to fill in the form below it, which only the app has.
@@ -136,6 +136,7 @@ MADE_SOURCES = {
     "immutability": "tests/documents/test_immutability.py",
     "rules": "CLAUDE.md",
     "bugs": "BUGS-BY-HAND.md",
+    "energy": "docs/energie.md",
 }
 
 _STATIC = Path(settings.BASE_DIR) / "huismus" / "core" / "static" / "core"
@@ -146,6 +147,28 @@ _SITE_CSS = Path(settings.BASE_DIR) / "huismus" / "templates" / "site" / "site.c
 def _thousands(number: int, language: str) -> str:
     """2500 as a Dutch (2.500) or an English (2,500) reader writes it."""
     return f"{number:,}".replace(",", "." if language == "nl" else ",")
+
+
+def _energy(language: str) -> dict:
+    """The numbers of "Wat het bouwen kostte aan stroom en water" (issue #552),
+    from huismus/website/energy.py, written as a reader of `language` writes them."""
+    result = energy.footprint()
+
+    def written(number: energy.Range) -> dict[str, str]:
+        return {
+            name: _thousands(getattr(number, name), language) for name in ("low", "middle", "high")
+        }
+
+    billions = f"{result.tokens / 1_000_000_000:.1f}"
+    return {
+        "kwh": written(result.kwh),
+        "litres": written(result.litres),
+        "days": written(result.household_days),
+        "showers": written(result.showers),
+        "tokens": billions.replace(".", ",") if language == "nl" else billions,
+        "cache_read_percent": result.cache_read_percent,
+        "counted_on": energy.COUNTED_ON,
+    }
 
 
 # Stel een vraag (website.question): the form, and where the plugin on
@@ -402,6 +425,7 @@ def _pages(language: str, version: str) -> dict[str, tuple[str, dict]]:
                 "switch_url": made_url(other),
                 "tests_at_least": _thousands(TESTS_AT_LEAST, language),
                 "sources": MADE_SOURCES,
+                "energy": _energy(language),
             },
         ),
         questions_url(language): (

@@ -80,6 +80,33 @@
     <p>{% blocktranslate with bugs=sources.bugs %}De lijst van die fouten staat <a href="{{ repository }}/blob/main/{{ bugs }}">bij de code</a>, ook de soorten waar nog geen controle voor is. Vind je zelf een fout, <a href="{{ repository }}/issues">meld hem dan</a>.{% endblocktranslate %}</p>
 </section>
 
+<section class="why-part" id="stroom-en-water">
+    {% comment %}What building Huismus took in electricity and water (issue #552). The numbers come from huismus/website/energy.py, the sources and the sum from docs/energie.md; tests/website/test_made.py holds all three together. A floor: the page says so next to the numbers (huismus-intern/besluiten.md, 2026-12-20).{% endcomment %}
+    <h2>{% translate "Wat het bouwen kostte aan stroom en water" %}</h2>
+    <p>{% translate "AI schrijft veel van Huismus. Die AI draait in datacenters, en die gebruiken stroom, en water om te koelen. Tot nu toe was dat minstens:" %}</p>
+    <div class="energy-figures">
+        <div class="tile">
+            <p class="kicker">{% translate "Stroom" %}</p>
+            <p class="energy-number">{{ energy.kwh.middle }}&nbsp;kWh</p>
+            <p>{% blocktranslate with low=energy.kwh.low high=energy.kwh.high days=energy.days.middle %}Tussen {{ low }} en {{ high }} kWh. Zoveel stroom gebruikt een gemiddeld huishouden in {{ days }} dagen.{% endblocktranslate %}</p>
+        </div>
+        <div class="tile">
+            <p class="kicker">{% translate "Water" %}</p>
+            <p class="energy-number">{% blocktranslate with litres=energy.litres.middle %}{{ litres }}&nbsp;liter{% endblocktranslate %}</p>
+            <p>{% blocktranslate with low=energy.litres.low high=energy.litres.high showers=energy.showers.middle %}Tussen {{ low }} en {{ high }} liter, om te koelen. Zoveel als {{ showers }} keer douchen.{% endblocktranslate %}</p>
+        </div>
+        <div class="tile">
+            <p class="kicker">{% translate "Tokens" %}</p>
+            <p class="energy-number">{% blocktranslate with tokens=energy.tokens %}{{ tokens }}&nbsp;miljard{% endblocktranslate %}</p>
+            <p>{% blocktranslate with share=energy.cache_read_percent %}Gemeten: alle tekst die de AI las en schreef. {{ share }}&nbsp;% daarvan las hij opnieuw, uit zijn geheugen.{% endblocktranslate %}</p>
+        </div>
+    </div>
+    <p class="energy-note">{% blocktranslate with day=energy.counted_on|date:"j F Y" %}Stand: {{ day }}. Een ondergrens: niet alles telt mee.{% endblocktranslate %}</p>
+    <p>{% translate "De tokens zijn geteld. Stroom en water zijn een schatting van een schatting. Voor de stroom nemen we wat Zeke Hausfather schatte voor zijn eigen gebruik van dezelfde AI. Voor het water nemen we wat Google per kWh rekent voor koeling. Dat geldt voor de datacenters van Google, niet per se voor die van de AI van Huismus." %}</p>
+    <p>{% translate "Er zit niet in: sessies op de computer van de maker die niet terug te lezen zijn, de tests op GitHub, de eigen apparaten van de maker en het trainen van de AI zelf." %}</p>
+    <p class="why-links"><a class="more" href="{{ repository }}/blob/main/{{ sources.energy }}">{% translate "De bronnen en de rekenwijze" %} <span aria-hidden="true">→</span></a></p>
+</section>
+
 <section class="why-part">
     <h2>{% translate "Zelf nalopen" %}</h2>
     <p>{% translate "De broncode staat openbaar, en de tests en de afspraken ook. Dit zijn de plekken waar deze pagina over gaat:" %}</p>

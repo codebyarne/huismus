@@ -22,7 +22,7 @@ from django.db import connection
 
 from huismus.core import help
 from huismus.demo import history
-from huismus.website import pages
+from huismus.website import energy, pages
 
 ROOT = Path(settings.BASE_DIR)
 
@@ -256,3 +256,70 @@ def test_the_bugs_found_by_hand_are_where_the_page_says():
     """The list of bugs found by hand names the kinds without a check yet
     as "nog geen"."""
     assert "nog geen" in _text(pages.MADE_SOURCES["bugs"])
+
+
+# ---------- Stroom en water (issue #552) ----------
+
+
+def test_the_sum_follows_the_factors():
+    """Known tokens in, known numbers out: 3.2 billion tokens are the source's
+    own 170 kWh (70 to 330), and the rest follows from there."""
+    tokens = {"input": 0, "cache_write": 128_000_000, "cache_read": 3_072_000_000, "output": 0}
+    result = energy.footprint(tokens)
+    assert result.tokens == energy.SOURCE_TOKENS
+    assert result.cache_read_percent == 96
+    assert result.kwh == energy.Range(70, 170, 330)
+    # 170 kWh × 1,15 l = 195,5 l → 200; 70 × 1,15 = 80,5 → 80; 330 × 1,15 = 379,5 → 380.
+    assert result.litres == energy.Range(80, 200, 380)
+    # 170 / 2.430 × 365 = 25,5 → 26 days of a household.
+    assert result.household_days == energy.Range(11, 26, 50)
+    # 195,5 / 56,9 = 3,4 → 3 showers.
+    assert result.showers == energy.Range(1, 3, 7)
+
+
+def test_the_count_is_dated_and_every_factor_has_a_source_in_the_docs():
+    docs = _text("docs/energie.md")
+    assert sum(energy.TOKENS.values()) > 0
+    assert energy.COUNTED_ON <= energy.COUNTED_ON.today()
+    for source in energy.SOURCES.values():
+        assert source.url.startswith("https://") and source.url in docs, source.name
+        assert source.published in docs, source.name
+    for number in (
+        "3,2 miljard",
+        "96 %",
+        "170 kWh",
+        "70 en 330",
+        "1,15 liter",
+        "2.430 kWh",
+        "56,9 liter",
+    ):
+        assert number in docs, number
+
+
+def test_the_mix_of_huismus_is_close_to_the_mix_of_the_source():
+    """The factor per token fits a mix of mostly cache reads (docs/energie.md,
+    step 2). Far off, and the page and the docs must say so."""
+    share = energy.footprint().cache_read_percent
+    assert abs(share - 96) <= 5, share
+
+
+@pytest.mark.parametrize("language", help.LANGUAGES)
+def test_the_page_shows_the_numbers_with_their_date_and_that_it_is_a_floor(out, language):
+    page = (
+        _html(out, pages.made_url(language)).split('id="stroom-en-water"')[1].split("</section>")[0]
+    )
+    result = energy.footprint()
+    n = pages._energy(language)
+    unit = "liter" if language == "nl" else "litres"
+    assert f"{n['kwh']['middle']}&nbsp;kWh" in page
+    assert f"{n['litres']['middle']}&nbsp;{unit}" in page
+    for low, high in (
+        (n["kwh"]["low"], n["kwh"]["high"]),
+        (n["litres"]["low"], n["litres"]["high"]),
+    ):
+        assert f"{low} " in page and f" {high} " in page
+    assert f" {n['days']['middle']} " in page and f" {n['showers']['middle']} " in page
+    assert n["tokens"] in page and str(result.cache_read_percent) in page
+    assert str(energy.COUNTED_ON.year) in page
+    assert ("minstens" if language == "nl" else "at least") in page
+    assert "/blob/main/docs/energie.md" in page

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 07:50+0100\n"
+"POT-Creation-Date: 2026-12-20 12:54+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -11625,6 +11625,70 @@ msgid ""
 "De lijst van die fouten staat <a href=\"%(repository)s/blob/main/"
 "%(bugs)s\">bij de code</a>, ook de soorten waar nog geen controle voor is. "
 "Vind je zelf een fout, <a href=\"%(repository)s/issues\">meld hem dan</a>."
+msgstr ""
+
+msgid "Wat het bouwen kostte aan stroom en water"
+msgstr ""
+
+msgid ""
+"AI schrijft veel van Huismus. Die AI draait in datacenters, en die gebruiken "
+"stroom, en water om te koelen. Tot nu toe was dat minstens:"
+msgstr ""
+
+msgid "Stroom"
+msgstr ""
+
+#, python-format
+msgid ""
+"Tussen %(low)s en %(high)s kWh. Zoveel stroom gebruikt een gemiddeld "
+"huishouden in %(days)s dagen."
+msgstr ""
+
+msgid "Water"
+msgstr ""
+
+#, python-format
+msgid "%(litres)s&nbsp;liter"
+msgstr ""
+
+#, python-format
+msgid ""
+"Tussen %(low)s en %(high)s liter, om te koelen. Zoveel als %(showers)s keer "
+"douchen."
+msgstr ""
+
+msgid "Tokens"
+msgstr ""
+
+#, python-format
+msgid "%(tokens)s&nbsp;miljard"
+msgstr ""
+
+#, python-format
+msgid ""
+"Gemeten: alle tekst die de AI las en schreef. %(share)s&nbsp;%% daarvan las "
+"hij opnieuw, uit zijn geheugen."
+msgstr ""
+
+#, python-format
+msgid "Stand: %(day)s. Een ondergrens: niet alles telt mee."
+msgstr ""
+
+msgid ""
+"De tokens zijn geteld. Stroom en water zijn een schatting van een schatting. "
+"Voor de stroom nemen we wat Zeke Hausfather schatte voor zijn eigen gebruik "
+"van dezelfde AI. Voor het water nemen we wat Google per kWh rekent voor "
+"koeling. Dat geldt voor de datacenters van Google, niet per se voor die van "
+"de AI van Huismus."
+msgstr ""
+
+msgid ""
+"Er zit niet in: sessies op de computer van de maker die niet terug te lezen "
+"zijn, de tests op GitHub, de eigen apparaten van de maker en het trainen van "
+"de AI zelf."
+msgstr ""
+
+msgid "De bronnen en de rekenwijze"
 msgstr ""
 
 msgid "Zelf nalopen"
