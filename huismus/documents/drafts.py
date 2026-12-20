@@ -173,6 +173,9 @@ def create_credit_note(invoice):
                 tax_rate_bp=line.tax_rate_bp,
                 reverse_charge=line.reverse_charge,
                 vat_exempt=line.vat_exempt,
+                # The same work: the credit note counts against the same
+                # project, also an archived one (#550).
+                project_id=line.project_id,
             )
         recompute_stored_totals(credit_note)
     return credit_note
@@ -184,8 +187,10 @@ def copy_document(document):
     until it is issued or sent itself (the due date then follows from the
     payment term, like any new invoice), and is no correction of the
     original (that is a credit note), so it carries no related_document.
-    The notes are about the original, not about the copy."""
-    lines = list(document.lines.all())
+    The notes are about the original, not about the copy. A line keeps its
+    project unless that is archived: an archived project isn't chosen for
+    anything new (#550). The next invoice of a series is such a copy."""
+    lines = list(document.lines.select_related("project"))
     settings = Settings.load()
     # One transaction: a copy that fails halfway leaves no half draft.
     with transaction.atomic():
@@ -210,6 +215,7 @@ def copy_document(document):
                 unit=line.unit,
                 unit_price_cents=line.unit_price_cents,
                 **vat_for_copy(line, settings),
+                project=line.project if line.project and not line.project.archived else None,
             )
         recompute_stored_totals(copy)
     return copy

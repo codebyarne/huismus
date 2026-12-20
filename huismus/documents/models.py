@@ -445,6 +445,18 @@ class DocumentLine(TimestampedModel):
     # Computed by documents.totals.line_total_cents() and stored — never
     # entered directly, never recomputed by a different code path.
     line_total_cents = models.BigIntegerField(_("regeltotaal (cent)"), default=0)
+    # What the work was for (#550, SPEC.md M53): the projects of the
+    # expenses (#234), so the year overview shows revenue, costs and result
+    # per project. Not on the PDF or the e-invoice. A project in use can't be
+    # deleted; one that is done is archived.
+    project = models.ForeignKey(
+        "expenses.Project",
+        verbose_name=_("project"),
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="document_lines",
+    )
 
     class Meta:
         verbose_name = _("documentregel")
