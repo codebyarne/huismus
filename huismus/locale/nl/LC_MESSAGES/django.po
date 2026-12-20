@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 19:44+0100\n"
+"POT-Creation-Date: 2026-12-20 21:16+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -2702,6 +2702,9 @@ msgstr ""
 msgid "regeltotaal (cent)"
 msgstr ""
 
+msgid "project"
+msgstr ""
+
 msgid "documentregel"
 msgstr ""
 
@@ -3384,9 +3387,6 @@ msgstr ""
 msgid "uitgavecategorieën"
 msgstr ""
 
-msgid "project"
-msgstr ""
-
 msgid "projecten"
 msgstr ""
 
@@ -3493,8 +3493,9 @@ msgid "Project verwijderd."
 msgstr ""
 
 msgid ""
-"Kies bij die uitgaven eerst een ander project of Geen project, of archiveer "
-"dit project. Zo raakt geen uitgave zijn project kwijt."
+"Het staat bij een uitgave, factuur of offerte. Archiveer het in plaats "
+"daarvan: je kiest het dan niet meer voor iets nieuws, en wat het al heeft, "
+"houdt het."
 msgstr ""
 
 msgid "Huismus kan deze e-factuur niet invullen. Maak de uitgave zelf."
@@ -9143,14 +9144,21 @@ msgid ""
 msgstr ""
 
 msgid ""
-"Een project zegt waarvoor je kosten maakte: een opdracht, een klant of een "
-"onderdeel van je bedrijf. De categorie zegt wat voor kosten het zijn. In het "
-"jaaroverzicht zie je de kosten per project. Boekhouders noemen dit ook "
-"kostenplaatsen."
+"Een project zegt waar een factuur, offerte of uitgave bij hoort: een "
+"opdracht, een klant of een onderdeel van je bedrijf. De categorie zegt wat "
+"voor kosten het zijn. In het jaaroverzicht zie je per project je omzet, "
+"kosten en winst. Boekhouders noemen dit ook kostenplaatsen."
 msgstr ""
 
 #, python-format
 msgid "%(name)s archiveren"
+msgstr ""
+
+#, python-format
+msgid "%(name)s verwijderen: niet mogelijk, het is in gebruik"
+msgstr ""
+
+msgid "Het is in gebruik, dus verwijderen kan niet"
 msgstr ""
 
 #, python-format
@@ -9183,7 +9191,7 @@ msgstr ""
 msgid "Bijvoorbeeld Workshops"
 msgstr ""
 
-msgid "Dit project heeft uitgaven"
+msgid "Dit project is in gebruik"
 msgstr ""
 
 msgid ""
@@ -10374,10 +10382,11 @@ msgstr ""
 msgid "Kosten per categorie"
 msgstr ""
 
-msgid "Kosten zonder btw per project"
+msgid "Per project"
 msgstr ""
 
-msgid "Kosten per project"
+#, python-format
+msgid "Uitgaven voor %(project)s in %(year)s"
 msgstr ""
 
 msgid "Zonder project"
