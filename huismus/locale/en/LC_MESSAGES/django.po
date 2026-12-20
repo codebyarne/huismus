@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 12:25+0100\n"
+"POT-Creation-Date: 2026-12-20 19:44+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -9841,8 +9841,14 @@ msgstr "Delete project “%(name)s”?"
 msgid "Er horen geen uitgaven bij dit project."
 msgstr "This project has no expenses."
 
+msgid "Geen projecten gevonden"
+msgstr "No projects found"
+
 msgid "Je hebt geen gearchiveerde projecten."
 msgstr "You have no archived projects."
+
+msgid "Al je projecten zijn gearchiveerd."
+msgstr "All your projects are archived."
 
 msgid "Nog geen projecten"
 msgstr "No projects yet"

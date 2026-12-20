@@ -17,7 +17,8 @@ Categorieën, plus Archiveren and the tabs of Klanten (product-owner agent 2026-
 
 <section class="card">
     {% if archived_count %}
-    <nav class="tabs" aria-label="{% translate 'Filter' %}" style="padding:0 var(--s-4)">
+    {% comment %}Inside a plain card, as on Categorieën: room above and beside the tabs.{% endcomment %}
+    <nav class="tabs" aria-label="{% translate 'Filter' %}" style="padding:var(--s-4) var(--s-3) var(--s-1)">
         <a class="tab" href="{% url 'expenses:project_list' %}"{% if not show_archived %} aria-current="page"{% endif %}>{% translate "Actief" %} <span class="count">{{ active_count }}</span></a>
         <a class="tab" href="{% url 'expenses:project_list' %}?gearchiveerd=1"{% if show_archived %} aria-current="page"{% endif %}>{% translate "Gearchiveerd" %} <span class="count">{{ archived_count }}</span></a>
     </nav>
@@ -97,8 +98,12 @@ Categorieën, plus Archiveren and the tabs of Klanten (product-owner agent 2026-
             </tbody>
         </table>
     </div>
-    {% elif show_archived %}
-    <div class="empty"><p>{% translate "Je hebt geen gearchiveerde projecten." %}</p></div>
+    {% elif show_archived or archived_count %}
+    {% comment %}A filter that finds nothing, as on Klanten: no bird, which is for a list with nothing yet.{% endcomment %}
+    <div class="empty">
+        <h2>{% translate "Geen projecten gevonden" %}</h2>
+        <p>{% if show_archived %}{% translate "Je hebt geen gearchiveerde projecten." %}{% else %}{% translate "Al je projecten zijn gearchiveerd." %}{% endif %}</p>
+    </div>
     {% else %}
     <div class="empty">{% include "core/_empty_art.html" %}<h2>{% translate "Nog geen projecten" %}</h2><p>{% translate "Voeg hieronder je eerste project toe, bijvoorbeeld een opdracht of een onderdeel van je bedrijf." %}</p></div>
     {% endif %}

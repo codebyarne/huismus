@@ -273,3 +273,14 @@ def test_the_year_overview_shows_the_block_only_with_a_project(logged_in):
     assert "Kosten per project" in page
     assert f"?project={project.pk}&amp;jaar=2026" in page
     assert "Zonder project" in page
+
+
+def test_with_every_project_archived_actief_says_so_without_the_bird(logged_in):
+    """As on Klanten: "Nog geen projecten" and the bird are for a list with
+    nothing yet, not for a filter that finds nothing."""
+    Project.objects.create(name="Najaar 2025", archived=True)
+
+    page = logged_in.get(reverse("expenses:project_list")).content.decode()
+
+    assert "Al je projecten zijn gearchiveerd." in page
+    assert "Nog geen projecten" not in page and "empty-art" not in page
