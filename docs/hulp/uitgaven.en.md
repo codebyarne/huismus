@@ -120,6 +120,25 @@ the name, such as Telefoonkosten for "Phone". Your accountant sees that code
 [audit file](exporteren.en.md#the-audit-file). If you choose nothing, the
 suggestion changes with the name.
 
+## Projects
+
+A category says what kind of cost something is. A **project** says what you
+spent it on: a job, a client or a part of your business. That way you see what
+a job cost you in total, without categories like "Travel project A" and
+"Travel project B". Accountants also call these cost centres.
+
+- You add projects under **Projects** at the top of the Categories page. There
+  you also rename and order them, like categories.
+- Once you have a project, every expense line has a **Project** field. You
+  don't have to choose one.
+- In the Expenses list you filter on a project. You then only see the amounts
+  of the lines with that project.
+- The year overview shows the costs per project, with the rest under **No
+  project**.
+- When a project is done, you **archive** it. You can't choose it for a new
+  line any more, but the expenses keep it and it stays in the year overview.
+  You can only delete a project without expenses.
+
 ## Investments
 
 Something you use for a few years, like a laptop, isn't deducted all at

@@ -207,6 +207,9 @@ def _pages():
         "/uitgaven/categorieen/",
         f"/uitgaven/categorieen/?bewerk={long_category.pk}",
         f"/uitgaven/categorieen/{_first(ExpenseCategory.objects, 'category').pk}/",
+        # Projecten (#234): the history has an archived one, so both tabs.
+        "/uitgaven/projecten/",
+        "/uitgaven/projecten/?gearchiveerd=1",
         "/importeren/",
         # Huismus's own format (SPEC.md M22); the flow: tests/e2e/test_csv_import.py.
         "/importeren/ander-pakket/",

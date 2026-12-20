@@ -32,6 +32,8 @@
 "expenses:paid" = "ronde-398-nog-te-betalen"
 "expenses:asset" = "ronde-124-investeringen"
 "reports:assets" = "ronde-124-investeringen"
+"expenses:project_list" = "ronde-234-projecten"
+"expenses:project_edit" = "ronde-234-projecten"
 
 [geen_scherm]
 "app_store_notice_closed" = "actie (POST): het kruisje van de melding over de app op het Overzicht (B03, ronde-539-app-store); gaat terug naar het Overzicht, met htmx alleen de melding weg"
@@ -49,6 +51,10 @@
 "expenses:asset_delete" = "actie (POST): Geen investering meer op de uitgave (#124, design ronde-124-investeringen); gaat terug naar de uitgave"
 "reports:assets_csv" = "download: de afschrijvingsstaat van een jaar als CSV (#124, design ronde-124-investeringen)"
 "expenses:paid_undo" = "actie (POST): Terugdraaien van één betaling op de kaart (#398, designs ronde-398-nog-te-betalen en ronde-398-deelbetalingen); gaat terug naar de uitgave"
+"expenses:project_delete" = "actie (POST) uit de dialoog op Projecten (#234, design ronde-234-projecten); gaat terug naar Projecten"
+"expenses:project_move" = "actie: een pijltje zonder JS verplaatst een project en gaat terug naar Projecten (#234)"
+"expenses:project_order" = "actie: core/sortable.js bewaart de volgorde van de projecten na slepen; antwoordt zonder pagina (#234)"
+"expenses:project_archive" = "actie (POST): Archiveren of Dearchiveren op Projecten (#234, design ronde-234-projecten); gaat terug naar Projecten"
 
 [bestaand]
 adressen = [
