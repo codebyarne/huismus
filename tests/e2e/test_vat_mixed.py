@@ -52,4 +52,16 @@ def test_choose_partly_exempt_work_and_invoice_an_exempt_line(app, contact, widt
     expect(app.locator("#totalen")).to_contain_text("Vrijgesteld")
     # The whole word fits in the choice (design ronde-282-gemengd, demand 5).
     select = line.locator("select[name$=-tax_rate_bp]")
-    assert select.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+    # A select cuts its text without overflowing: measure the word against
+    # the room between its paddings.
+    room, word = select.evaluate(
+        """el => {
+            const style = getComputedStyle(el);
+            const room = el.clientWidth - parseFloat(style.paddingLeft)
+                - parseFloat(style.paddingRight);
+            const ctx = document.createElement("canvas").getContext("2d");
+            ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+            return [room, ctx.measureText(el.selectedOptions[0].text).width];
+        }"""
+    )
+    assert word <= room, (word, room)
