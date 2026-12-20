@@ -120,6 +120,8 @@ LINE_COLUMNS = (
     # Without VAT, or with when the document's prices include VAT (#362).
     # Called "bedrag excl. btw" before #362; files with that name still read.
     Column("line_total", gettext_noop("regelbedrag"), also=(gettext_noop("bedrag excl. btw"),)),
+    # What the work was for (#550); empty is none, as in a file from before.
+    Column("project", gettext_noop("project")),
 )
 
 CONTACT_COLUMNS = (

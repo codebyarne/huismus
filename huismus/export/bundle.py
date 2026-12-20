@@ -231,7 +231,7 @@ def _lines(documents):
     def table():
         for document in documents:
             sign = -1 if document.kind == "credit_note" else 1
-            lines = list(document.lines.all())
+            lines = list(document.lines.select_related("project"))
             line_totals = compute_totals(
                 lines, prices_include_vat=document.prices_include_vat
             ).line_totals_cents
@@ -248,6 +248,7 @@ def _lines(documents):
                     _yes_no(line.reverse_charge),
                     _yes_no(line.vat_exempt),
                     Amount(sign * cents),
+                    line.project.name if line.project else "",
                 ]
 
     return header, table()

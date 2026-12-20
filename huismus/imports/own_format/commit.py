@@ -73,6 +73,8 @@ class DocumentReport:
     payment_issues: list[str] = field(default_factory=list)
     # Credit notes that name no invoice Huismus has: imported without one.
     unlinked_credit_notes: list[str] = field(default_factory=list)
+    # Projects of the lines Huismus didn't have (#550): made at the bottom.
+    new_projects: list[str] = field(default_factory=list)
     numbering_note: str = ""
 
 
@@ -262,6 +264,7 @@ def import_documents(
     invoice number -> the number of the quote it was made from."""
     report = DocumentReport()
     settings = Settings.load()
+    projects: dict = {}
     imported_numbers = []
     for parsed in documents:
         if _existing(parsed):
@@ -307,7 +310,13 @@ def import_documents(
             if quote_number and parsed.kind == "invoice"
             else None
         )
-        document = _create(parsed, contact, settings, related)
+        document = _create(
+            parsed,
+            contact,
+            settings,
+            related,
+            project_of=lambda name: _project_named(name, projects, report),
+        )
         report.new += 1
         imported_numbers.append((parsed.issue_date, parsed.number, parsed.customer_number))
         if parsed.kind == "invoice":
@@ -342,7 +351,7 @@ def _credited_cents(invoice: Document) -> int:
     return credited["total"] or 0
 
 
-def _create(parsed: CsvDocument, contact, settings, related) -> Document:
+def _create(parsed: CsvDocument, contact, settings, related, *, project_of) -> Document:
     """The document as the file has it, with the file's own totals. Saved
     as a draft first: a line can't be added to an issued document
     (invariant 1); the status it ends in is set last."""
@@ -359,7 +368,7 @@ def _create(parsed: CsvDocument, contact, settings, related) -> Document:
         prices_include_vat=parsed.prices_include_vat,
         payment_link=parsed.payment_link,
     )
-    create_lines(document, parsed.lines)
+    create_lines(document, parsed.lines, project_of)
     lines = list(document.lines.order_by("position"))
     document.number = parsed.number
     document.issue_date = parsed.issue_date
@@ -441,7 +450,7 @@ def _import_payment(parsed: CsvDocument, document: Document, report: DocumentRep
 
 
 def _project_named(name: str, projects: dict, report) -> Project | None:
-    """A project by name (#234): the one with that name, whatever its
+    """A project by name (#234, #550): the one with that name, whatever its
     capitals, or a new one at the bottom, named in the report, as a
     category (commit.category_named). A dry run makes it inside the
     pipeline's transaction, whose rollback removes it again."""

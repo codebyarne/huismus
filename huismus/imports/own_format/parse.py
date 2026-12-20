@@ -145,6 +145,8 @@ class CsvLine:
     stated_total_cents: int | None = None
     # Exempt work (#282), "vrijgesteld".
     vat_exempt: bool = False
+    # Its project by name (#550); empty is none.
+    project: str = ""
 
 
 @dataclass(frozen=True)
@@ -329,6 +331,7 @@ def lines_by_document(table: Table | None) -> dict[tuple[str, str], list[tuple[R
             reverse_charge=reverse_charge,
             stated_total_cents=None if stated is None else sign * stated,
             vat_exempt=vat_exempt,
+            project=row.text("project"),
         )
         found.setdefault((kind, number), []).append((row.whole_number("position"), row, line))
     return {
