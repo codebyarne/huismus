@@ -743,7 +743,7 @@ body.is-dragging { cursor: grabbing; user-select: none; }
 .doc-address { font-size: var(--fs-md); line-height: 1.55; overflow-wrap: anywhere; }  /* een naam zonder spaties breekt af (#433) */
 .doc-address .who { font-weight: var(--fw-semibold); }
 .doc-lines { margin: var(--s-6) 0; }
-.line-head, .line { display: grid; grid-template-columns: 24px minmax(0, 1fr) 64px 72px 108px 88px 96px 76px; gap: 8px; align-items: start; }
+.line-head, .line { display: grid; grid-template-columns: 24px minmax(0, 1fr) 64px 72px 108px 96px 96px 76px; gap: 8px; align-items: start; }
 .line-head { padding: 0 0 8px; border-bottom: 1px solid var(--border-strong); font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; }
 .line-head .r, .line .r { text-align: right; }
 .line { padding: 8px 0; border-bottom: 1px solid var(--border); }
@@ -759,6 +759,8 @@ body.is-dragging { cursor: grabbing; user-select: none; }
    leeg, zodat je ziet waar je klikt (BUGS-BY-HAND.md, "Factuurregel"). */
 .line .input-quiet { border-color: var(--border); background-color: var(--surface); }
 .line .input-quiet:hover { border-color: var(--border-strong); }
+/* "vrijgesteld" (#282) is the longest choice and fits whole: less room around it. */
+.line .select.line-vat { padding-left: 8px; padding-right: 22px; background-position: right 6px center; }
 .line > .line-error { grid-column: 2 / -1; grid-row: 2; }
 /* Naast de kolomkoppen is een placeholder dubbel (en past hij niet); gestapeld, zonder koppen, zegt hij wat het veld is. */
 .line .line-qty::placeholder, .line .line-unit::placeholder { color: transparent; }
@@ -789,7 +791,7 @@ body.is-dragging { cursor: grabbing; user-select: none; }
 @container (max-width: 719px) {
   .line-head { display: none; }
   /* De greep staat links over de hele hoogte van de regel: een groot vlak om te slepen. */
-  .line { grid-template-columns: 24px 1fr 1fr 1fr; grid-template-areas: "grip desc desc desc" "grip qty unit price" "grip vat total actions"; row-gap: 8px; padding: 12px 0; }
+  .line { grid-template-columns: 24px 1fr 1fr 1fr; grid-template-areas: "grip desc desc actions" "grip qty unit price" "grip vat vat total"; row-gap: 8px; padding: 12px 0; }
   .line > .grip { grid-area: grip; height: auto; align-self: stretch; }
   .line > .line-desc { grid-area: desc; } .line > .line-qty { grid-area: qty; } .line > .line-unit { grid-area: unit; }
   .line > .line-price { grid-area: price; } .line > .line-vat { grid-area: vat; } .line > .line-total { grid-area: total; }
