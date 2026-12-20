@@ -120,6 +120,12 @@
             <p class="small muted">{% if source == "csv" %}{% translate "Deze categorieën staan nog niet in Huismus. Huismus maakt ze aan, onderaan je lijst." %}{% else %}{% translate "Deze categorieën uit Moneybird staan nog niet in Huismus. Huismus maakt ze aan, onderaan je lijst." %}{% endif %}</p>
         </div>
         {% endif %}
+        {% if r.new_projects %}
+        <div class="stack" style="gap:8px"><h3>{% translate "Nieuwe projecten" %}</h3>
+            <p class="small">{{ r.new_projects|join:", " }}</p>
+            <p class="small muted">{% translate "Deze projecten staan nog niet in Huismus. Huismus maakt ze aan, onderaan je lijst." %}</p>
+        </div>
+        {% endif %}
         {% if r.unknown_vat_rates %}
         <div class="stack" style="gap:8px"><h3>{% translate "Btw-tarief onbekend" %}</h3>
             <p class="small">{{ r.unknown_vat_rates|join:", " }}</p>

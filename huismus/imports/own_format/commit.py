@@ -33,6 +33,7 @@ from huismus.expenses.models import (
     Expense,
     ExpenseLine,
     ExpensePayment,
+    Project,
     VatDeductionPercentage,
 )
 from huismus.export.bundle import percent
@@ -83,6 +84,7 @@ class ExpenseReport:
     discrepancies: list[str] = field(default_factory=list)
     missing_receipts: list[str] = field(default_factory=list)
     new_categories: list[str] = field(default_factory=list)
+    new_projects: list[str] = field(default_factory=list)
     unknown_vat_rates: list[str] = field(default_factory=list)
     # Expenses that were in Huismus before this import and aren't from it.
     other_expenses: int = 0
@@ -438,6 +440,22 @@ def _import_payment(parsed: CsvDocument, document: Document, report: DocumentRep
         )
 
 
+def _project_named(name: str, projects: dict, report) -> Project | None:
+    """A project by name (#234): the one with that name, whatever its
+    capitals, or a new one at the bottom, named in the report, as a
+    category (commit.category_named). A dry run makes it inside the
+    pipeline's transaction, whose rollback removes it again."""
+    if not name:
+        return None
+    if name not in projects:
+        project = Project.objects.filter(name__iexact=name).first()
+        if project is None:
+            project = Project.at_the_bottom(name)
+            report.new_projects.append(name)
+        projects[name] = project
+    return projects[name]
+
+
 def import_expenses(
     expenses: list[CsvExpense],
     receipts: dict[str, bytes],
@@ -448,6 +466,7 @@ def import_expenses(
     report = ExpenseReport()
     no_vat = Settings.load().no_vat
     categories: dict = {}
+    projects: dict = {}
     others = list(Expense.objects.exclude(source=SOURCE).values_list("date", "amount_cents"))
     report.other_expenses = len(others)
 
@@ -480,6 +499,7 @@ def import_expenses(
                     category=category_named(line.category, categories, report),
                     vat_rate=line.vat_rate,
                     used_for=line.used_for,
+                    project=_project_named(line.project, projects, report),
                 )
             )
         if not no_vat:

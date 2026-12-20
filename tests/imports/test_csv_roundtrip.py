@@ -464,3 +464,44 @@ def test_which_work_and_the_own_percentage_come_back(tmp_path):
     assert VatDeductionPercentage.objects.get().percent_bp == 5000
     assert ExpenseLine.objects.count() == 3
     assert any("staat al op 50%" in note for note in run.report["notes"])
+
+
+def _with_projects():
+    from huismus.expenses.models import Project, VatRate
+
+    workshops = Project.at_the_bottom("Workshops")
+    done = Project.objects.create(name="Najaar 2025", archived=True)
+    create_expense(
+        [
+            ExpenseLineInput("Zaal", 18150, 3150, None, VatRate.HIGH, project=workshops),
+            ExpenseLineInput("Drukwerk", 2420, 420, None, VatRate.HIGH, project=done),
+            ExpenseLineInput("Koffie", 1090, 90, None, VatRate.LOW),
+        ],
+        date=date(2026, 3, 2),
+        supplier="Buurthuis",
+    )
+
+
+def test_the_project_of_a_line_comes_back(tmp_path):
+    """#234: the column "project" in uitgaveregels.csv; a project Huismus
+    doesn't have yet is made and named in the report; again changes nothing."""
+    from huismus.expenses.models import ExpenseLine, Project
+
+    content, _before = _exported_and_gone(_with_projects)
+    assert [row["project"] for row in _csv(content, "uitgaveregels.csv")] == [
+        "Workshops",
+        "Najaar 2025",
+        "",
+    ]
+    Project.at_the_bottom("workshops")
+
+    run = run_import(_write(tmp_path, content), commit=True)
+
+    assert [
+        line.project.name if line.project else None
+        for line in ExpenseLine.objects.order_by("position")
+    ] == ["workshops", "Najaar 2025", None]
+    assert run.report["expenses"]["new_projects"] == ["Najaar 2025"]
+    run = run_import(_write(tmp_path, content, name="again.zip"), commit=True)
+    assert Project.objects.count() == 2
+    assert ExpenseLine.objects.count() == 3
