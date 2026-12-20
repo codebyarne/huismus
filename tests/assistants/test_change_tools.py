@@ -575,3 +575,20 @@ def test_a_part_with_data_lets_an_assistant_add_to_it(tool, business, customer):
     Expense.objects.create(date=TODAY, amount_cents=1000)
     _found, _text, error = tool("add_expense", lines=[{"amount": "10"}])
     assert not error
+
+
+def test_an_assistant_says_which_work_a_cost_is_for(tool, business):
+    """With exempt work next to work with VAT (#282) a line keeps the answer
+    to "Voor welk werk?"; left out, it is work with VAT."""
+    business.kor_enabled = False
+    business.vat_mixed = True
+    business.save()
+    line = {"amount": "121", "vat_info": "21", "vat_rate": "21"}
+
+    found, _text, error = tool("add_expense", lines=[{**line, "used_for": "both"}])
+    assert not error
+    assert found["lines"][0]["used_for"] == "both"
+    found, _text, error = tool("update_expense", id=found["id"], lines=[line])
+
+    assert not error
+    assert found["lines"][0]["used_for"] == "taxed"

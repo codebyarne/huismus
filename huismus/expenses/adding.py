@@ -43,6 +43,8 @@ class Line:
     # case, or else a new one, made when the expense is saved
     # (ExpenseLineForm.category_to_save).
     new_category: str = ""
+    # A UsedFor value (#282); "": work with VAT, the default.
+    used_for: str = ""
 
 
 def _line_data(index: int, line: Line) -> dict:
@@ -53,6 +55,7 @@ def _line_data(index: int, line: Line) -> dict:
         f"lines-{index}-category": str(line.category.pk) if line.category else "",
         f"lines-{index}-new_category": line.new_category,
         f"lines-{index}-vat_rate": line.vat_rate or "",
+        f"lines-{index}-used_for": line.used_for,
     }
 
 

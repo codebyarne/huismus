@@ -8,7 +8,7 @@ from django.utils.translation import gettext_lazy
 from huismus.assistants import receipts
 from huismus.contacts.models import Contact
 from huismus.documents.forms import PAYMENT_METHOD_CHOICES
-from huismus.expenses.models import VatRate
+from huismus.expenses.models import UsedFor, VatRate
 
 from .bank import (
     book_bank_line,
@@ -142,6 +142,14 @@ _EXPENSE_LINES = {
                 "type": "string",
                 "description": "A category by its name (list_categories); a "
                 "new name makes a new category. Omit for none.",
+            },
+            "used_for": {
+                "type": "string",
+                "enum": UsedFor.values,
+                "description": "Only when the user has exempt work next to "
+                "work with VAT: which work the cost is for (taxed, exempt, or "
+                "both: shared, deducted by the revenue). Ask the user; "
+                "omitted, it is taxed.",
             },
         },
         "required": ["amount"],
