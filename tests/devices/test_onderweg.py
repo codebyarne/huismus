@@ -22,7 +22,7 @@ from huismus.devices import state as device_state
 from huismus.devices.models import Device, RoadItem
 from huismus.devices.store import FOLDER, FolderStore
 from huismus.expenses.lines import ExpenseLineInput, create_expense
-from huismus.expenses.models import Expense, ExpenseCategory
+from huismus.expenses.models import Expense, ExpenseCategory, ExpenseLine
 from huismus.reports.filing import file_return
 from huismus.reports.periods import Period
 from huismus.reports.vat_return import compute_vat_return as vat_return
@@ -99,6 +99,19 @@ def test_an_expense_of_the_road_is_taken_over_as_saved_gross_with_its_receipt(da
     assert not expense.needs_review  # typed by the user (PO 2026-12-02, 4)
     receipt = expense.attachments.get()
     assert receipt.kind == "receipt" and receipt.file.read() == PNG
+
+
+def test_which_work_comes_along_from_the_road(data_dir, categories):
+    """With exempt work next to it (#282) the line keeps its choice; an item
+    from a phone from before it is work with VAT."""
+    settings = Settings.load()
+    settings.vat_mixed = True
+    settings.save()
+    line = _item()[items.EXPENSE]["lines"][0]
+    intake.take_in(_item(lines=[{**line, "used_for": "both"}]))
+    intake.take_in(_item(seq=2, lines=[line]))
+
+    assert sorted(ExpenseLine.objects.values_list("used_for", flat=True)) == ["both", "taxed"]
 
 
 def test_an_item_is_taken_in_once(data_dir, categories):

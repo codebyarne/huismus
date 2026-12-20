@@ -128,6 +128,7 @@ def form_data(item: dict) -> tuple[dict, str]:
                 f"lines-{index}-amount_cents": euros(int(line.get("amount_cents") or 0)),
                 f"lines-{index}-vat_info_cents": "" if vat is None else euros(int(vat)),
                 f"lines-{index}-vat_rate": str(line.get("vat_rate") or ""),
+                f"lines-{index}-used_for": str(line.get("used_for") or ""),
                 f"lines-{index}-category": str(category.pk) if category else "",
                 f"lines-{index}-new_category": new,
             }

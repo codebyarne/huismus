@@ -238,6 +238,8 @@ def expense_item(
                     "amount_cents": line.amount_cents,
                     "vat_info_cents": line.vat_info_cents,
                     "vat_rate": line.vat_rate,
+                    # Which work (#282); an older main device ignores it.
+                    "used_for": line.used_for,
                     "category": line.category.name if line.category else "",
                     "new_category": bool(line.category)
                     and known_categories is not None
