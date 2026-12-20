@@ -78,6 +78,7 @@ def _expense_line(line: dict) -> adding.Line:
         category=None,
         vat_rate=None if line.get("vat_rate") is None else str(line["vat_rate"]),
         new_category=str(line.get("category") or ""),
+        used_for=str(line.get("used_for") or ""),
     )
 
 
@@ -129,6 +130,7 @@ def _expense_answer(expense: Expense, categories_before: set[int]) -> dict:
                 else euros_text(line.vat_info_cents),
                 "vat_rate": line.vat_rate or None,
                 "category": line.category.name if line.category else None,
+                "used_for": line.used_for,
             }
             for line in lines
         ],
