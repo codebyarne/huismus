@@ -93,6 +93,19 @@ def year_overview(request):
         for c in overview.by_category
     ]
 
+    # The same per project (#234), relative to the largest project; a
+    # project's costs can be below zero only with a credit, so no bar then.
+    largest_project = max((p.amount_cents for p in overview.by_project), default=0)
+    projects = [
+        {
+            "project": p,
+            "percent": max(p.amount_cents, 0) * 100 // largest_project
+            if largest_project > 0
+            else 0,
+        }
+        for p in overview.by_project
+    ]
+
     invoices = Document.objects.filter(status="issued", issue_date__year=year)
     return render(
         request,
@@ -107,6 +120,7 @@ def year_overview(request):
             "bars": bars,
             "ticks": ticks,
             "categories": categories,
+            "projects": projects,
             "invoice_count": invoices.filter(kind="invoice").count(),
             "credit_note_count": invoices.filter(kind="credit_note").count(),
             "expense_count": Expense.objects.filter(date__year=year).count(),

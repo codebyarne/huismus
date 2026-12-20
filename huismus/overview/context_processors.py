@@ -19,6 +19,10 @@ SUBSECTIONS = {
         "category_list": "categories",
         "category_edit": "categories",
         "category_delete": "categories",
+        # Projecten (#234), next to Categorieën.
+        "project_list": "projects",
+        "project_edit": "projects",
+        "project_delete": "projects",
     },
     # Artikelen under Facturen (#167), like Categorieën under Uitgaven.
     "documents": {
@@ -66,7 +70,8 @@ def parts(request):
     everything the tab bar has no place for; it lists their links and is
     marked on their pages. Uitgaven's Categorieën is in it as "categories",
     no section: its page marks the Uitgaven tab, like every expenses page;
-    Facturen's Artikelen likewise as "articles"."""
+    Facturen's Artikelen likewise as "articles", and Projecten as "projects"
+    once there is a project (show_projects, #234)."""
     if not getattr(request, "user", None) or not request.user.is_authenticated:
         return {}
     shown = profile(stored_settings(request)).parts_shown
@@ -83,8 +88,15 @@ def parts(request):
     # Never in the tab bar: its fourth place stays as decided at #260.
     if HOURS in shown:
         meer.add("hours")
+    # Projecten (#234) once there is one (product-owner agent 2026-12-20).
+    show_projects = False
     if EXPENSES in shown:
         meer.add("categories")
+        from huismus.expenses.models import Project
+
+        show_projects = Project.objects.exists()
+        if show_projects:
+            meer.add("projects")
     if MILEAGE in shown:
         meer.add("mileage")
     if BANK in shown:
@@ -97,6 +109,7 @@ def parts(request):
         "show_expenses": EXPENSES in shown,
         "show_mileage": MILEAGE in shown,
         "show_bank": BANK in shown,
+        "show_projects": show_projects,
         "menu_tab": tab,
         "menu_more": meer,
     }
