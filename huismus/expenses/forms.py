@@ -5,6 +5,7 @@ from decimal import Decimal
 from django import forms
 from django.core.files.uploadedfile import UploadedFile
 from django.db.models import Max
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from huismus.business.models import Settings
@@ -14,7 +15,14 @@ from huismus.ledger import rgs
 
 from . import payment
 from .lines import ExpenseLineInput
-from .models import Expense, ExpenseCategory, ExpenseLine, VatDeductionPercentage, VatRate
+from .models import (
+    Expense,
+    ExpenseCategory,
+    ExpenseLine,
+    UsedFor,
+    VatDeductionPercentage,
+    VatRate,
+)
 from .receipts import stored_receipt, validate_receipt
 
 
@@ -102,6 +110,15 @@ class ExpenseForm(forms.ModelForm):
         return cleaned
 
 
+def _used_for_help(line) -> str:
+    """The help under "Voor welk werk?": by the revenue, or by the own
+    percentage of the expense's year (this year for a new expense)."""
+    year = line.expense.date.year if line.pk else timezone.localdate().year
+    if VatDeductionPercentage.objects.filter(year=year).exists():
+        return _("Bij allebei trekt Huismus een deel van de btw af, naar je eigen percentage.")
+    return _("Bij allebei trekt Huismus een deel van de btw af, naar je omzet.")
+
+
 class ExpenseLineForm(forms.ModelForm):
     """One line. A category that isn't there yet can be made on the spot
     (owner, 2026-11-20): its name is typed in new_category. With JS the
@@ -145,12 +162,25 @@ class ExpenseLineForm(forms.ModelForm):
                 "aria-label": _("Nieuwe categorie"),
             }
         )
-        if Settings.load().no_vat:
+        settings = Settings.load()
+        if settings.no_vat:
             # Under the KOR, or without VAT for another reason (issue #53),
             # the rate is not asked; a stored one stays
             # (rate_to_save takes it from the line).
             del self.fields["vat_rate"]
             return
+        # Which work the line is for (#282): with exempt work, or on a line
+        # that already says something else than work with VAT (the data
+        # wins over the setting).
+        if settings.vat_mixed or self.instance.used_for != UsedFor.TAXED:
+            self.fields["used_for"] = forms.ChoiceField(
+                label=_("Voor welk werk?"),
+                choices=UsedFor.choices,
+                initial=self.instance.used_for,
+                help_text=_used_for_help(self.instance),
+                # Not sent (a form from before #282): the line keeps its choice.
+                required=False,
+            )
         # Without the KOR every line needs its VAT, € 0,00 included
         # (decision of the owner, 2026-11-05), and its rate, with no preset
         # choice (SPEC.md M21). The amount stays gross (CLAUDE.md, hard
@@ -199,10 +229,11 @@ class ExpenseLineForm(forms.ModelForm):
         return self.instance.vat_rate if self.instance.pk else ""
 
     def used_for_to_save(self) -> str:
-        """Which work the line is for (SPEC.md M52). The form has no field
-        for it yet: a saved line keeps its choice, a new one is for work
-        with VAT (the model's default)."""
-        return self.instance.used_for
+        """Which work the line is for (SPEC.md M52): the choice, or where the
+        form doesn't ask or get it (the KOR, no exempt work, an older form)
+        what the line had; a new line is for work with VAT (the model's
+        default)."""
+        return self.cleaned_data.get("used_for") or self.instance.used_for
 
 
 class BaseExpenseLineFormSet(forms.BaseInlineFormSet):
