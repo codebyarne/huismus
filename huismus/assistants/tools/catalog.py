@@ -151,6 +151,13 @@ _EXPENSE_LINES = {
                 "both: shared, deducted by the revenue). Ask the user; "
                 "omitted, it is taxed.",
             },
+            "project": {
+                "type": "string",
+                "description": "What the cost was for: the name of one of the "
+                "user's active projects (a job, a client or a part of the "
+                "business), or an empty string for none. Huismus never makes "
+                "one here. Omit it to keep the line's project.",
+            },
         },
         "required": ["amount"],
         "additionalProperties": False,

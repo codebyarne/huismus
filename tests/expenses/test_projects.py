@@ -229,18 +229,6 @@ def test_an_archived_project_stays_on_its_line_and_is_offered_nowhere_else(logge
     assert expense.lines.get().project == done
 
 
-def test_an_archived_project_cant_be_chosen_on_another_line(logged_in):
-    done = Project.objects.create(name="Najaar 2025", archived=True)
-    Project.at_the_bottom("Workshops")
-    expense = _expense()
-
-    logged_in.post(
-        reverse("expenses:edit", args=[expense.pk]), _edit_data(expense, project=str(done.pk))
-    )
-
-    assert expense.lines.get().project is None
-
-
 # --- The list and the year ------------------------------------------------
 
 

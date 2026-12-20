@@ -718,3 +718,35 @@ def test_in_the_app_the_receipt_is_a_jpg_png_or_pdf(client, on_viewer, settings)
 
     assert "of kies een bestand · JPG, PNG of PDF" in page
     assert "HEIC" not in page.split('id="uitgave-form"')[1].split("</form>")[0]
+
+
+def test_the_project_comes_along_from_the_road(data_dir, categories):
+    """#234: by name, as the category; one the main device doesn't have, or
+    an item from a phone from before it, leaves the line without."""
+    from huismus.expenses.models import Project
+
+    workshops = Project.at_the_bottom("Workshops")
+    line = _item()[items.EXPENSE]["lines"][0]
+    intake.take_in(_item(lines=[{**line, "project": "workshops"}]))
+    intake.take_in(_item(seq=2, lines=[{**line, "project": "Molenpad"}]))
+    intake.take_in(_item(seq=3, lines=[line]))
+
+    assert [line.project for line in ExpenseLine.objects.order_by("pk")] == [workshops, None, None]
+    assert Project.objects.count() == 1
+
+
+def test_an_expense_on_the_road_names_its_project(data_dir, categories):
+    from huismus.expenses.lines import ExpenseLineInput, create_expense
+    from huismus.expenses.models import Project
+
+    workshops = Project.at_the_bottom("Workshops")
+    expense = create_expense(
+        [ExpenseLineInput("Zaal", 1210, None, categories, project=workshops)],
+        date=date(2026, 12, 1),
+    )
+
+    item = items.expense_item(
+        expense, letter="B", seq=1, item_id=str(uuid.uuid4()), files=[], known_categories=None
+    )
+
+    assert item[items.EXPENSE]["lines"][0]["project"] == "Workshops"

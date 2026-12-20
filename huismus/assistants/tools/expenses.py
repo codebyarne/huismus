@@ -79,6 +79,8 @@ def _expense_line(line: dict) -> adding.Line:
         vat_rate=None if line.get("vat_rate") is None else str(line["vat_rate"]),
         new_category=str(line.get("category") or ""),
         used_for=str(line.get("used_for") or ""),
+        # Left out: a changed line keeps its project (#234).
+        project=None if line.get("project") is None else str(line["project"]),
     )
 
 
@@ -112,7 +114,7 @@ def _filed_return(before, after) -> dict:
 
 
 def _expense_answer(expense: Expense, categories_before: set[int]) -> dict:
-    lines = list(expense.lines.select_related("category"))
+    lines = list(expense.lines.select_related("category", "project"))
     new = sorted(
         {line.category.name for line in lines if line.category_id not in (None, *categories_before)}
     )
@@ -131,6 +133,7 @@ def _expense_answer(expense: Expense, categories_before: set[int]) -> dict:
                 "vat_rate": line.vat_rate or None,
                 "category": line.category.name if line.category else None,
                 "used_for": line.used_for,
+                "project": line.project.name if line.project else None,
             }
             for line in lines
         ],

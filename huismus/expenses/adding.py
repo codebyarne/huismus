@@ -10,7 +10,7 @@ validation as typed ones (the notation, VAT required without the KOR), and
 through save_lines() for the totals (invariant 7: gross amounts).
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from django.db import transaction
 from django.db.models import ProtectedError
@@ -21,7 +21,7 @@ from huismus.core.models import TRAY_FOLDER, Attachment
 
 from .forms import ExpenseForm, ExpenseLineFormSet
 from .lines import save_lines
-from .models import Expense, ExpenseCategory
+from .models import Expense, ExpenseCategory, Project
 
 # The same words as "Uitgave maken" in the app (expenses.views).
 RECEIPT_GONE = gettext_lazy("Dit bonnetje staat niet meer bij de bonnetjes zonder uitgave.")
@@ -45,9 +45,30 @@ class Line:
     new_category: str = ""
     # A UsedFor value (#282); "": work with VAT, the default.
     used_for: str = ""
+    # A project's name (#234), in any case; "": none; None: not given, so a
+    # changed line keeps the project of the line in its place.
+    project: str | None = None
 
 
-def _line_data(index: int, line: Line) -> dict:
+PROJECT_UNKNOWN = gettext_lazy("Dit project bestaat niet in Huismus.")
+
+
+def _line_data(index: int, line: Line, *, kept: bool = False) -> dict:
+    """The line as the page posts it. A project by name: an active one, or
+    an archived one only where the line keeps it (`kept`)."""
+    data = _plain_line_data(index, line)
+    if line.project is not None:
+        project = None
+        if line.project:
+            projects = Project.objects.all() if kept else Project.objects.filter(archived=False)
+            project = projects.filter(name__iexact=line.project).first()
+            if project is None:
+                raise NotAdded(str(PROJECT_UNKNOWN))
+        data[f"lines-{index}-project"] = str(project.pk) if project else ""
+    return data
+
+
+def _plain_line_data(index: int, line: Line) -> dict:
     return {
         f"lines-{index}-description": line.description,
         f"lines-{index}-amount_cents": line.amount,
@@ -161,7 +182,12 @@ def change_expense(
         data[f"lines-{index}-id"] = str(saved_line.pk)
         data[f"lines-{index}-DELETE"] = "on"
     for index, line in enumerate(lines, start=len(existing)):
-        data.update(_line_data(index, line))
+        kept = line.project is None and index - len(existing) < len(existing)
+        if kept:
+            # Not given: the project of the line in its place stays (#234).
+            project = existing[index - len(existing)].project
+            line = replace(line, project=project.name if project else "")
+        data.update(_line_data(index, line, kept=kept))
     form, formset = _bound_forms(expense, data)
     with transaction.atomic():
         saved = form.save()

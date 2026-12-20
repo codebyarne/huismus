@@ -240,12 +240,15 @@ def expense_item(
                     "vat_rate": line.vat_rate,
                     # Which work (#282); an older main device ignores it.
                     "used_for": line.used_for,
+                    # What the costs were for (#234), by name, as the
+                    # category; an older main device ignores it.
+                    "project": line.project.name if line.project else "",
                     "category": line.category.name if line.category else "",
                     "new_category": bool(line.category)
                     and known_categories is not None
                     and line.category.name.lower() not in known_categories,
                 }
-                for line in expense.lines.select_related("category")
+                for line in expense.lines.select_related("category", "project")
             ],
         },
         letter=letter,

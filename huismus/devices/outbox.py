@@ -661,7 +661,7 @@ def _replay_trip(item: dict) -> None:
 
 def _replay_expense(item: dict) -> None:
     from huismus.expenses.lines import ExpenseLineInput, create_expense
-    from huismus.expenses.models import Expense, ExpenseCategory, UsedFor
+    from huismus.expenses.models import Expense, ExpenseCategory, Project, UsedFor
 
     from .intake import attach
 
@@ -688,6 +688,11 @@ def _replay_expense(item: dict) -> None:
                 used_for=line.get("used_for")
                 if line.get("used_for") in UsedFor.values
                 else UsedFor.TAXED,
+                # The project by name (#234); one this Huismus doesn't have
+                # (deleted meanwhile) leaves the line without, never a new one.
+                project=Project.objects.filter(name__iexact=str(line.get("project") or "")).first()
+                if line.get("project")
+                else None,
             )
         )
     with transaction.atomic():

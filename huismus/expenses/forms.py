@@ -131,23 +131,34 @@ class ProjectChoiceField(forms.ModelChoiceField):
         return obj.name
 
 
-def _project_field(line) -> ProjectChoiceField | None:
+def _project_field(line, *, posted: bool = False) -> ProjectChoiceField | None:
     """The field Project (#234): only when there is an active project, or
-    the line already has one (product-owner agent 2026-12-20). Its list is
-    the active projects and the line's own, archived ones last."""
-    choices = Project.objects.filter(archived=False)
+    the line already has one (product-owner agent 2026-12-20). Its list
+    offers the active projects and the line's own, archived ones last. It
+    takes any project: a line whose place keeps an archived one (the AI
+    connection, huismus/expenses/adding.py) is never refused for it, also
+    when no project is active any more (`posted`: the data has one)."""
+    offered = Project.objects.filter(archived=False)
     if line.project_id:
-        choices = Project.objects.filter(models.Q(archived=False) | models.Q(pk=line.project_id))
-    elif not choices.exists():
+        offered = Project.objects.filter(models.Q(archived=False) | models.Q(pk=line.project_id))
+    elif not posted and not offered.exists():
         return None
-    return ProjectChoiceField(
-        queryset=choices.order_by("archived", "sort_order", "name"),
+    field = ProjectChoiceField(
+        queryset=Project.objects.all(),
         label=_("Project"),
         empty_label=_("Geen project"),
         initial=line.project_id,
         required=False,
         widget=forms.Select(attrs={"class": "select"}),
     )
+    field.choices = [
+        ("", field.empty_label),
+        *(
+            (project.pk, field.label_from_instance(project))
+            for project in offered.order_by("archived", "sort_order", "name")
+        ),
+    ]
+    return field
 
 
 class ExpenseLineForm(forms.ModelForm):
@@ -193,7 +204,9 @@ class ExpenseLineForm(forms.ModelForm):
                 "aria-label": _("Nieuwe categorie"),
             }
         )
-        project = _project_field(self.instance)
+        project = _project_field(
+            self.instance, posted=bool(self.is_bound and self.data.get(self.add_prefix("project")))
+        )
         if project is not None:
             self.fields["project"] = project
         settings = Settings.load()
