@@ -106,7 +106,7 @@ Categorieën, plus Archiveren and the tabs of Klanten (product-owner agent 2026-
     <form class="card-foot row" method="post" action="{% url 'expenses:project_list' %}" style="gap:var(--s-2);padding:var(--s-3) var(--s-4)">
         {% csrf_token %}
         <label class="sr-only" for="project-nieuw">{% translate "Nieuw project" %}</label>
-        <input id="project-nieuw" class="input input-sm" name="name" maxlength="100" required placeholder="{% translate 'Bijvoorbeeld Workshops' %}" style="flex:1 1 180px;min-width:0"{% if form.name.errors %} aria-invalid="true" aria-describedby="project-nieuw-err"{% endif %}>
+        <input id="project-nieuw" class="input input-sm" name="name" maxlength="100" required placeholder="{% translate 'Bijvoorbeeld Workshops' %}" style="flex:1 1 280px;min-width:0"{% if form.name.errors %} aria-invalid="true" aria-describedby="project-nieuw-err"{% endif %}>
         <button class="btn btn-secondary btn-sm" type="submit"><svg class="i i-sm" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Toevoegen" %}</button>
         {% for error in form.name.errors %}<p class="error" id="project-nieuw-err" style="flex-basis:100%"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg>{{ error }}</p>{% endfor %}
     </form>
