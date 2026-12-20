@@ -10,6 +10,7 @@ from django.utils.translation import pgettext_lazy
 from huismus.business.models import Settings
 from huismus.core.form_messages import NOT_AN_EMAIL_ADDRESS
 from huismus.core.forms import EuroCentsField, HTML5DateInput
+from huismus.expenses.forms import project_field
 
 from .models import (
     FREQUENCY_CHOICES,
@@ -162,6 +163,11 @@ class DocumentLineForm(forms.ModelForm):
             self.initial["tax_rate_bp"] = editor_value(self.instance)
         if self.instance.pk and self.instance.quantity is not None:
             self.initial["quantity"] = plain_quantity(self.instance.quantity)
+        # What the work was for (#550): only once there is a project, as on
+        # an expense line. Not a field of Meta: project_to_save() decides.
+        project = project_field(self.instance)
+        if project is not None:
+            self.fields["project"] = project
 
     def clean(self):
         cleaned = super().clean()
@@ -182,17 +188,30 @@ class DocumentLineForm(forms.ModelForm):
         # Not fields of the form: they come with the choice (clean above).
         self.instance.reverse_charge = self.cleaned_data.get("reverse_charge", False)
         self.instance.vat_exempt = self.cleaned_data.get("vat_exempt", False)
+        self.instance.project = self.project_to_save()
+
+    def project_to_save(self):
+        """The project chosen, "Geen project" included; where the form
+        doesn't ask for it or doesn't get it (a page from before #550, the
+        AI connection keeping a line) what the line had, so no way of
+        editing loses it."""
+        if "project" in self.fields and self.add_prefix("project") in self.data:
+            return self.cleaned_data.get("project")
+        return self.instance.project if self.instance.pk else None
 
     def has_changed(self):
         # Django skips an extra (new) form that is unchanged from its
         # initial values. A new line starts at the default rate (21% with
         # the KOR off), so an empty line posted with another rate would
         # count as filled in and fail as "required". The rate alone is no
-        # line; for a saved line, changing only the rate does count. ORDER
+        # line; for a saved line, changing only the rate does count. Nor is
+        # a project alone (#550). ORDER
         # (issue #428) is where the line stands: the blank line at the bottom
         # that only moved stays blank.
         if self.instance.pk is None:
-            return any(name not in ("tax_rate_bp", "ORDER") for name in self.changed_data)
+            return any(
+                name not in ("tax_rate_bp", "ORDER", "project") for name in self.changed_data
+            )
         return super().has_changed()
 
 

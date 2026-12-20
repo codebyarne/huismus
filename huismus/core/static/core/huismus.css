@@ -762,6 +762,11 @@ body.is-dragging { cursor: grabbing; user-select: none; }
 /* "vrijgesteld" (#282) is the longest choice and fits whole: less room around it. */
 .line .select.line-vat { padding-left: 8px; padding-right: 22px; background-position: right 6px center; }
 .line > .line-error { grid-column: 2 / -1; grid-row: 2; }
+/* Project (#550, design ronde-550-projecten-verkoop): a second row under the description, with its label. */
+.line > .line-project { grid-column: 2 / 6; grid-row: 2; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.line-project > label { font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--text-muted); }
+.line-project > .select { flex: 0 1 260px; min-width: 0; }
+.line:has(> .line-project) > .line-error { grid-row: 3; }
 /* Naast de kolomkoppen is een placeholder dubbel (en past hij niet); gestapeld, zonder koppen, zegt hij wat het veld is. */
 .line .line-qty::placeholder, .line .line-unit::placeholder { color: transparent; }
 
@@ -797,6 +802,10 @@ body.is-dragging { cursor: grabbing; user-select: none; }
   .line > .line-price { grid-area: price; } .line > .line-vat { grid-area: vat; } .line > .line-total { grid-area: total; }
   .line > .line-actions { grid-area: actions; }
   .line > .line-error { grid-column: 2 / -1; grid-row: 4; }
+  .line:has(> .line-project) { grid-template-areas: "grip desc desc actions" "grip qty unit price" "grip vat vat total" "grip project project project"; }
+  .line > .line-project { grid-area: project; }
+  .line-project > .select { flex: 1 1 auto; }
+  .line:has(> .line-project) > .line-error { grid-row: 5; }
   .line .line-qty::placeholder, .line .line-unit::placeholder { color: var(--text-muted); }
   /* 16px text on a phone (see the end of this file): a little less padding keeps "1.250,00" in view. */
   .line .input { padding-left: 8px; padding-right: 8px; }

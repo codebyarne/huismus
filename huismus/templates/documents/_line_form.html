@@ -29,6 +29,10 @@
         <svg class="i" aria-hidden="true"><use href="#trash"></use></svg><span class="sr-only">{% translate "Regel verwijderen" %}</span>
     </label>
     </div>
+    {% if "project" in line_form.fields %}
+    {% comment %}Project (#550, design ronde-550-projecten-verkoop): only once there is one.{% endcomment %}
+    <div class="line-project"><label for="{{ line_form.project.id_for_label }}">{% translate "Project" %}</label>{{ line_form.project }}</div>
+    {% endif %}
     {% if line_form.errors %}
     <p class="error line-error" id="{{ n }}-fout"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg>{% for field in line_form %}{% for error in field.errors %}{{ field.label|capfirst }}: {{ error|after_colon }} {% endfor %}{% endfor %}</p>
     {% endif %}
