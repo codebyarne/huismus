@@ -166,6 +166,22 @@ def year_correction_cents(period: Period) -> int:
     return sum(cents for _line, cents in _corrections(period))
 
 
+def correction_share(period: Period) -> Share | None:
+    """The share of the whole year the correction in `period` brings the
+    lines for both to, for the page: None where there is no correction (not
+    the last period of the year, the year itself, an own percentage, or no
+    line for both in the year)."""
+    if period.kind == YEAR or (period.last_day.month, period.last_day.day) != (12, 31):
+        return None
+    year = Period(YEAR, period.year, 0, period.today)
+    year_share = share_of(year)
+    if year_share.own_percent_bp is not None:
+        return None
+    if not _shared_lines(year.first_day, year.last_day):
+        return None
+    return year_share
+
+
 def _corrections(period: Period) -> list[tuple[ExpenseLine, int]]:
     if period.kind == YEAR or (period.last_day.month, period.last_day.day) != (12, 31):
         return []

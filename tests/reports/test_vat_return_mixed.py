@@ -229,3 +229,74 @@ def test_an_investment_for_both_costs_what_the_ledger_books_after_the_correction
     assert totals[written_off.cost] == asset_cost_cents(asset)
     returns = sum(compute_vat_return(_period(f"2026-Q{q}")).input_vat_cents for q in range(1, 5))
     assert totals[INPUT_VAT] == returns == 525
+
+
+def _page(client, period):
+    from django.contrib.auth import get_user_model
+    from django.urls import reverse
+
+    get_user_model().objects.create_user("eigenaar", password="wachtwoord-123")
+    client.login(username="eigenaar", password="wachtwoord-123")
+    return client.get(reverse("reports:vat_return"), {"periode": period}).content.decode()
+
+
+def test_the_page_names_exempt_revenue_and_breaks_5b_down(client, settings):
+    settings.LANGUAGE_CODE = "nl"
+    _invoice(date(2026, 7, 1), with_vat=30000, exempt=10000)  # 75%
+    _expense(date(2026, 7, 2), 1000, UsedFor.TAXED)
+    _expense(date(2026, 7, 3), 480, UsedFor.EXEMPT)
+    _expense(date(2026, 7, 4), 1000, UsedFor.BOTH)
+
+    page = _page(client, "2026-Q3").replace("\xa0", " ")
+
+    assert "Vrijgestelde omzet" in page and "Hoort in geen rubriek." in page
+    assert 'id="voorbelasting"' in page
+    assert "75,00% van € 10,00 btw, naar je omzet" in page
+    assert "€ 4,80 btw, niet aftrekbaar" in page
+    assert 'id="correctie"' not in page
+    assert "Van gedeelde kosten trekt Huismus elke periode een deel af" in page
+
+
+def test_the_last_quarter_shows_the_correction_with_the_share_of_the_year(client):
+    _invoice(date(2026, 2, 1), with_vat=10000)
+    _invoice(date(2026, 11, 1), exempt=30000)
+    _expense(date(2026, 2, 2), 1000, UsedFor.BOTH)
+
+    page = _page(client, "2026-Q4")
+
+    assert "Correctie over het jaar" in page
+    assert "25,00% over heel 2026" in page
+    # No revenue with VAT in Q4: the period deducts nothing of shared costs.
+    assert 'id="geen-omzet"' not in page  # no shared line in Q4 itself
+    assert 'id="correctie"' not in _page_again(client, "2026")
+
+
+def _page_again(client, period):
+    from django.urls import reverse
+
+    return client.get(reverse("reports:vat_return"), {"periode": period}).content.decode()
+
+
+def test_a_period_without_revenue_and_an_own_percentage_say_so(client):
+    _expense(date(2026, 4, 2), 1000, UsedFor.BOTH)
+    page = _page(client, "2026-Q2")
+    assert 'id="geen-omzet"' in page
+
+    VatDeductionPercentage.objects.create(year=2026, percent_bp=4000)
+    page = _page_again(client, "2026-Q2")
+    assert "Eigen percentage voor 2026: 40,00%." in page
+    assert "naar je eigen percentage" in page
+    assert "Van gedeelde kosten trekt Huismus" not in page
+
+
+def test_the_csv_has_the_exempt_revenue_and_the_rows_of_5b():
+    from huismus.reports.vat_return_csv import rows
+
+    _invoice(date(2026, 7, 1), with_vat=30000, exempt=10000)
+    _expense(date(2026, 7, 4), 1000, UsedFor.BOTH)
+
+    descriptions = [row[2] for row in rows(compute_vat_return(_period("2026-Q3")))]
+
+    assert "Vrijgestelde omzet" in descriptions
+    assert "Kosten voor werk met btw" in descriptions
+    assert any(text.startswith("Gedeelde kosten, 75,00%") for text in descriptions)

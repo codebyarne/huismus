@@ -75,6 +75,13 @@
 {% endif %}
 
 {% if report.is_empty %}<p class="muted" style="margin-bottom:var(--s-4)">{% translate "Geen facturen of uitgaven in deze periode." %}</p>{% endif %}
+{% comment %}Shared costs (#282, design ronde-282-gemengd): a period without revenue deducts nothing of them
+now, and an own percentage replaces the revenue (huismus/expenses/deduction.py).{% endcomment %}
+{% if report.share.own_percent_bp is not None %}{% url 'business:topic' 'kor' as vat_settings_url %}
+<p class="hint-banner is-info" id="eigen-percentage" style="margin-bottom:var(--s-4)"><svg class="i" aria-hidden="true"><use href="#info"></use></svg><span>{% blocktranslate with year=report.period.year percent=report.share.percent|floatformat:2 url=vat_settings_url %}Eigen percentage voor {{ year }}: {{ percent }}%. Aanpassen in <a href="{{ url }}">Instellingen › Btw</a>.{% endblocktranslate %}</span></p>
+{% elif report.share.no_revenue %}
+<p class="hint-banner is-info" id="geen-omzet" style="margin-bottom:var(--s-4)"><svg class="i" aria-hidden="true"><use href="#info"></use></svg><span>{% translate "Geen omzet in deze periode. Huismus trekt van gedeelde kosten nu niets af; de correctie over het jaar telt ze mee." %}</span></p>
+{% endif %}
 <section class="card" style="margin-bottom:var(--s-5)">
     <div class="table-wrap">
         <table class="table" id="rubrieken">
@@ -84,9 +91,31 @@
                 <tr><td style="overflow-wrap:anywhere"><strong>{{ box.code }}</strong> {{ box.label }}</td><td class="r amount">{{ box.revenue_cents|money }}</td><td class="r amount">{{ box.tax_cents|money }}</td></tr>
                 {% endfor %}
             </tbody>
+            {% if report.exempt_revenue_cents %}
+            <tbody id="vrijgestelde-omzet">
+                <tr><td>{% translate "Vrijgestelde omzet" %} <span class="small muted">· {% translate "Hoort in geen rubriek." %}</span></td><td class="r amount">{{ report.exempt_revenue_cents|money }}</td><td class="r amount muted">–</td></tr>
+            </tbody>
+            {% endif %}
         </table>
     </div>
 </section>
+
+{% if report.shows_input_vat_card %}
+<section class="card" id="voorbelasting" style="margin-bottom:var(--s-5)">
+    <div class="card-head"><h2>{% translate "Voorbelasting" %}</h2></div>
+    <div class="table-wrap">
+        <table class="table">
+            <tbody>
+                <tr><td>{% translate "Kosten voor werk met btw" %}</td><td class="r amount">{{ report.taxed_input_vat_cents|money }}</td></tr>
+                {% if report.share %}<tr><td>{% translate "Gedeelde kosten" %} <span class="small muted">· {% if report.share.own_percent_bp is not None %}{% blocktranslate with percent=report.share.percent|floatformat:2 amount=report.shared_vat_cents|money %}{{ percent }}% van {{ amount }} btw, naar je eigen percentage{% endblocktranslate %}{% else %}{% blocktranslate with percent=report.share.percent|floatformat:2 amount=report.shared_vat_cents|money %}{{ percent }}% van {{ amount }} btw, naar je omzet{% endblocktranslate %}{% endif %}</span></td><td class="r amount">{{ report.shared_input_vat_cents|money }}</td></tr>{% endif %}
+                {% if report.year_share %}<tr id="correctie"><td>{% translate "Correctie over het jaar" %} <span class="small muted">· {% blocktranslate with percent=report.year_share.percent|floatformat:2 year=report.period.year %}{{ percent }}% over heel {{ year }}{% endblocktranslate %}</span></td><td class="r amount">{{ report.year_correction_cents|money }}</td></tr>{% endif %}
+                {% if report.exempt_vat_cents %}<tr><td class="muted">{% translate "Kosten voor vrijgesteld werk" %} <span class="small">· {% blocktranslate with amount=report.exempt_vat_cents|money %}{{ amount }} btw, niet aftrekbaar{% endblocktranslate %}</span></td><td class="r amount muted">{{ 0|money }}</td></tr>{% endif %}
+            </tbody>
+            <tfoot><tr><td>{% translate "In 5b" %}</td><td class="r amount">{{ report.input_vat_cents|money }}</td></tr></tfoot>
+        </table>
+    </div>
+</section>
+{% endif %}
 
 <section class="card" style="margin-bottom:var(--s-5)">
     <div class="table-wrap">
@@ -108,7 +137,7 @@
 </form>
 {% endif %}
 
-<p class="muted small" style="margin-bottom:var(--s-6)">{% translate "Huismus telt uitgegeven facturen en creditnota's op hun factuurdatum, en uitgaven op de datum van het bonnetje. Een dienst aan een ondernemer in een ander EU-land (3b) telt op de leverdatum, als je die invulde." %}</p>
+<p class="muted small" style="margin-bottom:var(--s-6)">{% translate "Huismus telt uitgegeven facturen en creditnota's op hun factuurdatum, en uitgaven op de datum van het bonnetje. Een dienst aan een ondernemer in een ander EU-land (3b) telt op de leverdatum, als je die invulde." %}{% if report.year_share or report.share and report.share.own_percent_bp is None %} {% translate "Van gedeelde kosten trekt Huismus elke periode een deel af, naar je omzet met btw in die periode. In de laatste aangifte van het jaar staat de correctie over het hele jaar." %} <a href="https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/btw_aftrekken/belaste_en_vrijgestelde_omzet/belaste_en_vrijgestelde_omzet" target="_blank" rel="noopener">{% translate "Bron" %}</a>{% endif %}</p>
 
 {% if report.not_counted %}
 <h2 id="niet-meegeteld" style="margin-bottom:var(--s-4);scroll-margin-top:72px">{% translate "Niet meegeteld" %}</h2>

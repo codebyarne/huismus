@@ -9,6 +9,7 @@ get back, then a row per item under "Niet meegeteld". Every row starts with
 the period, so the file still says which one after it is renamed. Amounts
 are those of compute_vat_return(), nothing is added up here."""
 
+from django.utils.formats import number_format
 from django.utils.translation import gettext as _
 
 from huismus.core.csv_files import Amount
@@ -40,6 +41,11 @@ def rows(report: VatReturn) -> list[list]:
         row(box.code, box.title, revenue=Amount(box.revenue_cents), tax=Amount(box.tax_cents))
         for box in report.boxes
     ]
+    if report.exempt_revenue_cents:
+        # In no box (#282): named, as on the page.
+        result.append(
+            row(description=_("Vrijgestelde omzet"), revenue=Amount(report.exempt_revenue_cents))
+        )
     result.append(row("5a", _("Verschuldigde btw"), tax=Amount(report.owed_cents)))
     result.append(row("5b", _("Voorbelasting"), tax=Amount(report.input_vat_cents)))
     if report.reverse_charged_input_vat_cents:
@@ -49,6 +55,8 @@ def rows(report: VatReturn) -> list[list]:
                 description=_("waarvan verlegd"), tax=Amount(report.reverse_charged_input_vat_cents)
             )
         )
+    if report.shows_input_vat_card:
+        result.extend(_input_vat_rows(report, row))
     balance = _("Terug te krijgen") if report.balance_cents < 0 else _("Te betalen")
     result.append(row(description=balance, tax=Amount(report.balance_abs_cents)))
 
@@ -95,6 +103,48 @@ def rows(report: VatReturn) -> list[list]:
                 description=f"{titles['lines_missing']}: {what}",
                 day=expense.date,
                 amount=Amount(line.amount_cents),
+            )
+        )
+    return result
+
+
+def _percent(share) -> str:
+    """62,50 in Dutch, 62.50 in English: as the page shows it."""
+    return number_format(share.percent, 2)
+
+
+def _input_vat_rows(report: VatReturn, row) -> list[list]:
+    """The card Voorbelasting (#282), without a box code: its rows are 5b."""
+    result = [
+        row(description=_("Kosten voor werk met btw"), tax=Amount(report.taxed_input_vat_cents))
+    ]
+    if report.share:
+        how = (
+            _("naar je eigen percentage")
+            if report.share.own_percent_bp is not None
+            else _("naar je omzet")
+        )
+        result.append(
+            row(
+                description=f"{_('Gedeelde kosten')}, {_percent(report.share)}% {how}",
+                amount=Amount(report.shared_vat_cents),
+                tax=Amount(report.shared_input_vat_cents),
+            )
+        )
+    if report.year_share:
+        result.append(
+            row(
+                description=_("Correctie over het jaar, %(percent)s%% over heel %(year)s")
+                % {"percent": _percent(report.year_share), "year": report.period.year},
+                tax=Amount(report.year_correction_cents),
+            )
+        )
+    if report.exempt_vat_cents:
+        result.append(
+            row(
+                description=_("Kosten voor vrijgesteld werk, niet aftrekbaar"),
+                amount=Amount(report.exempt_vat_cents),
+                tax=Amount(0),
             )
         )
     return result
