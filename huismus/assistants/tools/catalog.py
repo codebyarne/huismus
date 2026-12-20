@@ -107,6 +107,12 @@ _LINES = {
                     "With the KOR on, only 0 is allowed."
                 ),
             },
+            "project": {
+                "type": "string",
+                "description": "What the work was for: the name of one of the user's "
+                "active projects (a job, a client or a part of the business), or an "
+                "empty string or omitted for none. Huismus never makes one here.",
+            },
         },
         "required": ["description", "unit_price"],
         "additionalProperties": False,

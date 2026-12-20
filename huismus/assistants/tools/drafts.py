@@ -17,6 +17,8 @@ from huismus.documents.drafts import (
 )
 from huismus.documents.models import Document
 from huismus.documents.vat import default_rate, editor_value
+from huismus.expenses.adding import PROJECT_UNKNOWN
+from huismus.expenses.models import Project
 from huismus.overview.profile import QUOTES, profile
 
 from .base import ToolError, document_detail, document_from, plain_decimal
@@ -75,6 +77,12 @@ def _line_data(lines, existing) -> dict:
         else:
             raise ToolError(_("Het btw-tarief is 0, 9 of 21 procent."))
         data[f"lines-{index}-tax_rate_bp"] = str(rate_bp)
+        # The project by name (#550): an active one, never made here.
+        name = str(line.get("project") or "")
+        project = Project.named(name, archived_too=False)
+        if name and project is None:
+            raise ToolError(str(PROJECT_UNKNOWN))
+        data[f"lines-{index}-project"] = str(project.pk) if project else ""
     return data
 
 

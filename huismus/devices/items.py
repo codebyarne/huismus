@@ -339,8 +339,10 @@ def document_item(
         {
             **{name: getattr(line, name) for name in LINE_FIELDS},
             "quantity": None if line.quantity is None else str(line.quantity),
+            # The project by name (#550), as for an expense line (#234).
+            "project": line.project.name if line.project else "",
         }
-        for line in document.lines.order_by("position", "pk")
+        for line in document.lines.select_related("project").order_by("position", "pk")
     ]
     kind = QUOTE if document.kind == "quote" else INVOICE
     # Without a PDF from a viewer that makes none (step 6b): no file.
@@ -420,8 +422,9 @@ def draft_item(document, *, letter: str, seq: int, item_id: str) -> dict:
         {
             **{name: getattr(line, name) for name in LINE_FIELDS if name != "line_total_cents"},
             "quantity": None if line.quantity is None else str(line.quantity),
+            "project": line.project.name if line.project else "",
         }
-        for line in document.lines.order_by("position", "pk")
+        for line in document.lines.select_related("project").order_by("position", "pk")
     ]
     return _envelope(DRAFT, fields, letter=letter, seq=seq, item_id=item_id)
 
