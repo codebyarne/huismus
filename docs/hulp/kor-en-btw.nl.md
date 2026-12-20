@@ -5,8 +5,8 @@ KOR, dan staat er geen btw op je facturen. Reken je wel btw, dan kies je per
 regel het tarief.
 
 Je stelt het in bij **Instellingen → Btw**. Daar beantwoord je **Reken je
-btw op je facturen?** met **Ja**, **Nee, ik gebruik de KOR** of **Nee, om een
-andere reden**.
+btw op je facturen?** met **Ja**, **Deels, ik heb ook vrijgesteld werk**,
+**Nee, ik gebruik de KOR** of **Nee, om een andere reden**.
 
 ## Met de KOR
 
@@ -64,8 +64,45 @@ Elke regel heeft dan 0% btw. Net als met de KOR heeft het rapport
 Btw-aangifte geen bedragen, telt de btw op je uitgaven nergens mee en zie je
 je kosten met btw. Een KOR-grens is er niet.
 
-Heb je werk met en zonder btw door elkaar? Dan houd je een btw-administratie
-bij en doe je btw-aangifte. Dat kan Huismus nog niet.
+Heb je werk met en zonder btw door elkaar? Kies dan **Deels, ik heb ook
+vrijgesteld werk**; zie hieronder.
+
+## Werk met en zonder btw
+
+Doe je werk met btw en ook vrijgesteld werk, bijvoorbeeld coaching met btw en
+therapie zonder? Kies bij **Instellingen → Btw** voor **Deels, ik heb ook
+vrijgesteld werk** en vul de **Tekst bij vrijgesteld werk** in, bijvoorbeeld
+"Vrijgesteld van btw." Je rekent btw zoals met **Ja**, en doet btw-aangifte.
+
+Op een factuur kies je bij een vrijgestelde regel **vrijgesteld** in plaats
+van een tarief. Op de factuur staat dan "vrijgesteld", met je tekst eronder.
+Zonder die tekst geeft Huismus zo'n factuur niet uit.
+
+Bij elke uitgaveregel kies je **Voor welk werk?**:
+
+- **Werk met btw**: de btw trek je helemaal af.
+- **Vrijgesteld werk**: die btw is niet aftrekbaar.
+- **Allebei**, voor gedeelde kosten zoals de huur van een ruimte: je trekt
+  het deel af dat bij je omzet met btw hoort. Huismus rekent dat per
+  aangifteperiode uit je omzet van die periode. In de laatste aangifte van het
+  jaar staat de correctie over het hele jaar.
+
+Bron: [Btw aftrekken bij belaste en vrijgestelde omzet](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/btw_aftrekken/belaste_en_vrijgestelde_omzet/belaste_en_vrijgestelde_omzet) en
+[Herziening aftrek niet-investeringsgoederen en -diensten](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/btw_aftrekken/belaste_en_vrijgestelde_omzet/inschatting_van_het_gebruik2/herziening_aftrek_niet_investeringsgoederen_en_diensten)
+(Belastingdienst).
+
+Past een verdeling naar het werkelijke gebruik beter dan je omzet? Dat mag
+alleen als die "een betere verdeelsleutel" is. Neem dan contact op met je
+belastingkantoor. Vul dan bij **Eigen percentage per jaar** het percentage in
+dat je van gedeelde kosten aftrekt. Dat geldt dan het hele jaar, zonder
+correctie. Bron: [Inschatting van het gebruik](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/btw_aftrekken/belaste_en_vrijgestelde_omzet/inschatting_van_het_gebruik2/inschatting_van_het_gebruik) (Belastingdienst).
+
+Voor investeringsgoederen geldt een herziening over meer jaren. Die rekent
+Huismus niet uit.
+
+In de btw-aangifte staat je vrijgestelde omzet apart: die hoort in geen
+rubriek. De kaart **Voorbelasting** laat zien wat je aftrekt voor werk met
+btw, voor gedeelde kosten en de correctie.
 
 ## Met btw
 

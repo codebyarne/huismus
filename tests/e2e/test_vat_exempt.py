@@ -23,10 +23,13 @@ def test_choose_no_vat_for_another_reason_fill_in_the_text_and_issue(app, contac
     # "Ja" is chosen: only the card for btw verlegd shows.
     expect(app.locator('[data-group="btw-ja"]').first).to_be_visible()
     expect(app.locator('[data-group="btw-kor"]')).to_be_hidden()
-    expect(app.locator('[data-group="btw-anders"]')).to_be_hidden()
+    expect(app.locator('[data-group="btw-vrij"]')).to_be_hidden()
 
     app.get_by_label("Nee, om een andere reden").check()
-    expect(app.locator('[data-group="btw-anders"]')).to_be_visible()
+    expect(app.locator('[data-group="btw-vrij"]')).to_be_visible()
+    # The card is shared with "Deels" (#282): only its own words show.
+    heading = "Geen btw om een andere reden"
+    expect(app.get_by_role("heading", name=heading, exact=True)).to_be_visible()
     expect(app.locator('[data-group="btw-ja"]').first).to_be_hidden()
     expect(app.locator("main")).to_contain_text("zoals sommige zorg of onderwijs")
     # With the keyboard: on a short page the Feedback button covers Opslaan
@@ -58,7 +61,7 @@ def test_choose_no_vat_for_another_reason_fill_in_the_text_and_issue(app, contac
     expect(app.locator("h1")).to_have_text("Btw")
     expect(app).to_have_url(f"{app.base}/instellingen/kor/")
     # Issuing needs it: the label doesn't say "(optioneel)".
-    expect(app.locator('[data-group="btw-anders"]')).not_to_contain_text("optioneel")
+    expect(app.locator('label[for="id_exempt_text"]')).not_to_contain_text("optioneel")
     app.get_by_label("Tekst bij geen btw").fill("Geen btw: vrijgesteld (voorbeeldtekst).")
     app.get_by_role("button", name="Opslaan", exact=True).press("Enter")
     expect(app.get_by_text("Instellingen opgeslagen.")).to_be_visible()

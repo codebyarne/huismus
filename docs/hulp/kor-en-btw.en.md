@@ -5,8 +5,8 @@ KOR, your invoices carry no VAT. If you do charge VAT, you choose the rate per
 line.
 
 You set it up under **Settings → VAT**. There you answer **Do you charge
-VAT on your invoices?** with **Yes**, **No, I use the KOR** or **No, for
-another reason**.
+VAT on your invoices?** with **Yes**, **Partly, I also do VAT-exempt work**,
+**No, I use the KOR** or **No, for another reason**.
 
 ## With the KOR
 
@@ -62,8 +62,46 @@ Every line then has 0% VAT. As with the KOR, the VAT return report has no
 amounts, the VAT on your expenses counts nowhere and you see your costs with
 VAT. There is no KOR limit.
 
-Do you have work with and without VAT side by side? Then you keep VAT
-records and file VAT returns. Huismus can't do that yet.
+Do you have work with and without VAT side by side? Then choose **Partly, I
+also do VAT-exempt work**; see below.
+
+## Work with and without VAT
+
+Do you do work with VAT and also exempt work, for example coaching with VAT and
+therapy without? Under **Settings → VAT**, choose **Partly, I also do
+VAT-exempt work** and fill in the **Text for exempt work**, for example "Exempt
+from VAT." You charge VAT as with **Yes**, and file VAT returns.
+
+On an invoice, choose **exempt** instead of a rate for an exempt line. The
+invoice then says "exempt", with your text under it. Without that text,
+Huismus doesn't issue such an invoice.
+
+For every expense line you choose **Which work is it for?**:
+
+- **Work with VAT**: you deduct all of the VAT.
+- **Exempt work**: the Tax Administration says the VAT you pay on it is not
+  deductible.
+- **Both**, for shared costs such as renting a room: you deduct the part that
+  goes with your revenue with VAT. Huismus works it out per return period from
+  your revenue in that period. The last return of the year has the correction
+  for the whole year.
+
+Source: [Btw aftrekken bij belaste en vrijgestelde omzet](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/btw_aftrekken/belaste_en_vrijgestelde_omzet/belaste_en_vrijgestelde_omzet) and
+[Herziening aftrek niet-investeringsgoederen en -diensten](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/btw_aftrekken/belaste_en_vrijgestelde_omzet/inschatting_van_het_gebruik2/herziening_aftrek_niet_investeringsgoederen_en_diensten)
+(Belastingdienst, in Dutch).
+
+Does a split by actual use fit better than your revenue? That is only allowed
+when it is "a better key" than the revenue, and then the Tax Administration
+asks you to contact your tax office. Fill in the percentage you deduct of
+shared costs under **Own percentage per year**. It then counts for the whole
+year, without a correction. Source: [Inschatting van het gebruik](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/btw_aftrekken/belaste_en_vrijgestelde_omzet/inschatting_van_het_gebruik2/inschatting_van_het_gebruik)
+(Belastingdienst, in Dutch).
+
+Capital goods have a revision over more years. Huismus doesn't work that out.
+
+In the VAT return, your exempt revenue is shown apart: it goes in no box. The
+card **Input VAT** shows what you deduct for work with VAT, for shared costs
+and the correction.
 
 ## With VAT
 
