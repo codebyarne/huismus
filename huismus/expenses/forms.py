@@ -131,9 +131,10 @@ class ProjectChoiceField(forms.ModelChoiceField):
         return obj.name
 
 
-def _project_field(line, kept=()) -> ProjectChoiceField | None:
-    """The field Project (#234): only when there is an active project, or
-    the line already has one (product-owner agent 2026-12-20). It offers
+def project_field(line, kept=()) -> ProjectChoiceField | None:
+    """The field Project of a line, an expense line (#234) or a document
+    line (#550): only when there is an active project, or the line already
+    has one (product-owner agent 2026-12-20). It offers
     and takes the active projects and the line's own, archived ones last;
     `kept`: archived projects a new line may keep, when the AI connection
     replaces the lines (huismus/expenses/adding.py, change_expense)."""
@@ -197,7 +198,7 @@ class ExpenseLineForm(forms.ModelForm):
                 "aria-label": _("Nieuwe categorie"),
             }
         )
-        project = _project_field(self.instance, kept_projects)
+        project = project_field(self.instance, kept_projects)
         if project is not None:
             self.fields["project"] = project
         settings = Settings.load()
