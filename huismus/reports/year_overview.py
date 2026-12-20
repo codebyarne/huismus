@@ -25,15 +25,19 @@ an assertion, for the owner to weigh in on if their own bookkeeping expects a
 cash-basis view instead.
 """
 
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 
+from django.db.models import Prefetch
 from django.utils.translation import gettext_lazy as _
 
 from huismus.business.models import Settings
 from huismus.expenses.deduction import year_share
-from huismus.expenses.models import ExpenseLine, UsedFor
+from huismus.documents.models import DocumentLine
+from huismus.documents.totals import net_line_totals_cents
+from huismus.expenses.models import ExpenseLine, Project, UsedFor
 from huismus.ledger.accounts import DEPRECIATION_ACCOUNTS, NO_CATEGORY, Kind, chart
-from huismus.ledger.journal import INPUT_VAT_CODE, line_cost_cents, year_journal
+from huismus.ledger.journal import INPUT_VAT_CODE, issued, line_cost_cents, year_journal
 
 COST_KINDS = (Kind.COSTS, Kind.COST_OF_SALES)
 
@@ -61,9 +65,17 @@ class CategoryTotal:
 
 @dataclass
 class ProjectTotal:
+    """One row of "Per project" (#550): revenue without VAT, costs as the
+    rest of the page counts them, and what is left."""
+
     pk: int
     name: str
-    amount_cents: int
+    revenue_cents: int = 0
+    costs_cents: int = 0
+
+    @property
+    def profit_cents(self) -> int:
+        return self.revenue_cents - self.costs_cents
 
 
 @dataclass
@@ -81,14 +93,17 @@ class YearOverview:
     by_category: list[CategoryTotal] = field(default_factory=list)
     # Depreciation of investments (#124): in the costs, not in a category.
     depreciation_cents: int = 0
-    # Costs per project (#234), largest first; what's left of the costs
-    # besides these and the depreciation is without a project.
+    # Revenue and costs per project (#234, #550), in the order of the page
+    # Projecten; what's left of the revenue, and of the costs besides these
+    # and the depreciation, is without a project.
     by_project: list[ProjectTotal] = field(default_factory=list)
-    without_project_cents: int = 0
+    without_project_revenue_cents: int = 0
+    without_project_costs_cents: int = 0
 
     @property
     def shows_projects(self) -> bool:
-        """The year has a line with a project (product-owner agent 2026-12-20)."""
+        """The year has a line with a project: an invoice, credit note or
+        expense line (product-owner agent 2026-12-20)."""
         return bool(self.by_project)
 
     @property
@@ -159,11 +174,12 @@ def compute_year_overview(year: int) -> YearOverview:
     )
 
     expenses_cents = sum(costs)
+    revenue_cents = sum(monthly_revenue)
     depreciation_cents = sum(by_account.get(number, 0) for number in DEPRECIATION_ACCOUNTS)
     by_project = _by_project(year)
     return YearOverview(
         year=year,
-        revenue_cents=sum(q.revenue_cents for q in quarters),
+        revenue_cents=revenue_cents,
         expenses_cents=expenses_cents,
         input_vat_cents=sum(q.input_vat_cents for q in quarters),
         shows_input_vat=not Settings.load().no_vat,
@@ -172,13 +188,64 @@ def compute_year_overview(year: int) -> YearOverview:
         by_category=by_category,
         depreciation_cents=depreciation_cents,
         by_project=by_project,
-        without_project_cents=expenses_cents
+        without_project_revenue_cents=revenue_cents
+        - sum(project.revenue_cents for project in by_project),
+        without_project_costs_cents=expenses_cents
         - depreciation_cents
-        - sum(project.amount_cents for project in by_project),
+        - sum(project.costs_cents for project in by_project),
     )
 
 
 def _by_project(year: int) -> list[ProjectTotal]:
+    """Revenue and costs per project in the year, in the order of the page
+    Projecten, archived ones last (product-owner agent 2026-12-20); a
+    project with neither has no row."""
+    totals: dict[int, ProjectTotal] = {}
+
+    def row(project) -> ProjectTotal:
+        return totals.setdefault(project.pk, ProjectTotal(project.pk, project.name))
+
+    for project, cents in _revenue_by_project(year):
+        row(project).revenue_cents += cents
+    for project, cents in _costs_by_project(year):
+        row(project).costs_cents += cents
+    order = {
+        pk: place
+        for place, pk in enumerate(
+            Project.objects.order_by("archived", "sort_order", "name").values_list("pk", flat=True)
+        )
+    }
+    return sorted(
+        (total for total in totals.values() if total.revenue_cents or total.costs_cents),
+        key=lambda total: order[total.pk],
+    )
+
+
+def _revenue_by_project(year: int) -> Iterator[tuple[Project, int]]:
+    """What each line with a project of an issued invoice or credit note
+    brings in without VAT, by invoice date; a credit note's below zero, as
+    in the ledger. Per line from the one totals function: with prices
+    including VAT the VAT comes out per rate group, so each line gets its
+    share of it (net_line_totals_cents), and a document's lines add up to
+    its subtotal."""
+    documents = (
+        issued()
+        .filter(issue_date__year=year, lines__project__isnull=False)
+        .distinct()
+        .prefetch_related(
+            Prefetch("lines", queryset=DocumentLine.objects.select_related("project"))
+        )
+    )
+    for document in documents:
+        sign = -1 if document.kind == "credit_note" else 1
+        lines = list(document.lines.all())
+        nets = net_line_totals_cents(lines, prices_include_vat=document.prices_include_vat)
+        for line, cents in zip(lines, nets, strict=True):
+            if line.project is not None:
+                yield line.project, sign * cents
+
+
+def _costs_by_project(year: int) -> Iterator[tuple[Project, int]]:
     """What the lines of each project cost in the year, as the ledger books
     them (line_cost_cents, the one place; a line for both kinds of work at
     the share of the year, as after the correction of 31 December). A line
@@ -195,14 +262,9 @@ def _by_project(year: int) -> list[ProjectTotal]:
     # the revenue of the whole year.
     shared = any(line.used_for == UsedFor.BOTH for line in lines)
     share = year_share(year) if shared else None
-    totals: dict[int, ProjectTotal] = {}
     for line in lines:
-        project = line.project
-        if project is None:  # not so: the query asks for a project
-            continue
-        total = totals.setdefault(project.pk, ProjectTotal(project.pk, project.name, 0))
-        total.amount_cents += line_cost_cents(line, no_vat, share)
-    return sorted(totals.values(), key=lambda project: (-project.amount_cents, project.name))
+        if line.project is not None:  # always: the query asks for a project
+            yield line.project, line_cost_cents(line, no_vat, share)
 
 
 # The per-quarter chart on the year overview has four gridlines above zero.

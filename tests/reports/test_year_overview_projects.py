@@ -27,13 +27,13 @@ def _line(gross, vat, project, *, rate=VatRate.HIGH, used_for=UsedFor.TAXED):
 
 
 def _totals(overview):
-    return {p.name: p.amount_cents for p in overview.by_project}
+    return {p.name: p.costs_cents for p in overview.by_project}
 
 
 def _adds_up(overview):
     return (
-        sum(p.amount_cents for p in overview.by_project)
-        + overview.without_project_cents
+        sum(p.costs_cents for p in overview.by_project)
+        + overview.without_project_costs_cents
         + overview.depreciation_cents
         == overview.expenses_cents
     )
@@ -65,10 +65,10 @@ def test_costs_per_project_are_without_vat_or_gross_with_the_kor(kor):
 
     if kor:
         assert _totals(overview) == {"Workshops": 20570, "Coaching": 6050}
-        assert overview.without_project_cents == 1210
+        assert overview.without_project_costs_cents == 1210
     else:
         assert _totals(overview) == {"Workshops": 17000, "Coaching": 5000}
-        assert overview.without_project_cents == 1110
+        assert overview.without_project_costs_cents == 1110
     assert [p.name for p in overview.by_project] == ["Workshops", "Coaching"]
     assert overview.shows_projects
     assert _adds_up(overview)
@@ -90,7 +90,7 @@ def test_an_expense_without_lines_is_without_a_project():
 
     overview = compute_year_overview(2026)
 
-    assert overview.without_project_cents == 500
+    assert overview.without_project_costs_cents == 500
     assert _adds_up(overview)
 
 
@@ -137,5 +137,5 @@ def test_with_exempt_work_shared_costs_count_at_the_share_of_the_year():
 
     # The year is half with VAT: half of the shared VAT is input VAT.
     assert _totals(overview) == {"Therapie": 12100, "Coaching": 11050}
-    assert overview.without_project_cents == 5525
+    assert overview.without_project_costs_cents == 5525
     assert _adds_up(overview)
