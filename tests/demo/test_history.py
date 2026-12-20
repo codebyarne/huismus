@@ -225,3 +225,30 @@ def test_the_receipts_have_an_einvoice_to_check_and_one_huismus_couldnt_fill():
     ]
     unknown = Attachment.objects.in_tray().get(file__endswith=".xml")
     assert unknown.read_reason == einvoice_expense.NOT_FILLED
+
+
+def test_history_has_exempt_work_and_every_choice_for_costs():
+    """#282: exempt lines, expense lines for each kind of work, a year with
+    an own percentage, a period without revenue, and a correction."""
+    from datetime import date
+
+    from huismus.business.models import Settings
+    from huismus.expenses.models import ExpenseLine, UsedFor, VatDeductionPercentage
+    from huismus.reports.periods import Period
+    from huismus.reports.vat_return import compute_vat_return
+
+    create_history()
+
+    assert Settings.load().vat_mixed
+    assert DocumentLine.objects.filter(vat_exempt=True).exclude(document__status="draft").exists()
+    used = set(ExpenseLine.objects.values_list("used_for", flat=True))
+    assert used == {UsedFor.TAXED, UsedFor.EXEMPT, UsedFor.BOTH}
+    own = VatDeductionPercentage.objects.get()
+    assert compute_vat_return(Period.parse(f"{own.year}-Q2", today=LAST_DAY)).share.own_percent_bp
+    quiet = ExpenseLine.objects.get(expense__description="Extra studiodag").expense.date
+    month = Period.parse(f"{quiet.year}-{quiet.month:02d}", today=LAST_DAY)
+    assert compute_vat_return(month).share.no_revenue
+    last_quarter = compute_vat_return(Period.parse(f"{quiet.year}-Q4", today=LAST_DAY))
+    assert last_quarter.year_share is not None and last_quarter.year_correction_cents
+    assert last_quarter.exempt_revenue_cents
+    assert date(quiet.year, 12, 31) < LAST_DAY

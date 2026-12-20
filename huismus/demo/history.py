@@ -44,7 +44,7 @@ bypassed.
 
 import io
 import random
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 
@@ -85,6 +85,10 @@ from huismus.mileage.models import Trip
 
 FIRST_YEAR = 2018
 LAST_YEAR = 2026
+# Exempt work (#282): from the seventh year on, an invoice on a day that
+# divides by three gets an exempt line too (lessons); that first year has an
+# own percentage for shared costs.
+EXEMPT_FROM = 6
 # The last day with anything on it, unless the caller gives another: fixed,
 # so tests and demo_data see the same administration every run.
 LAST_DAY = date(LAST_YEAR, 9, 30)
@@ -281,6 +285,10 @@ def _settings() -> None:
     settings.website = "https://atelierdevries.example"
     settings.kor_enabled = False
     settings.reverse_charge_text = "Btw verlegd naar de afnemer (voorbeeldtekst)."
+    # Exempt work next to work with VAT (#282): lessons for one customer in
+    # the last three years (_invoice, _exempt_costs).
+    settings.vat_mixed = True
+    settings.exempt_text = "Vrijgesteld van btw (voorbeeldtekst)."
     if not settings.logo:
         settings.logo.save("logo.png", ContentFile(_logo()), save=False)
     settings.save()
@@ -427,6 +435,18 @@ def _invoice(rng: random.Random, contact: Contact, day: date, index: int) -> Doc
     link = f"https://betaal.example/verzoek/{day:%Y%m%d}" if day.month in (3, 9) else ""
     invoice = _new("invoice", contact, day, payment_link=link)
     _lines(rng, invoice, index)
+    if index >= EXEMPT_FROM and day.day % 3 == 0:
+        # Lessons, exempt (#282); from the day, no random number, so the
+        # rest stays as it was.
+        DocumentLine.objects.create(
+            document=invoice,
+            position=invoice.lines.count(),
+            description="Les beeldvorming (vrijgesteld onderwijs)",
+            quantity=Decimal(1),
+            unit_price_cents=45000,
+            tax_rate_bp=0,
+            vat_exempt=True,
+        )
     return issue(invoice)
 
 
@@ -722,6 +742,56 @@ def _line(gross: int, rate: VatRate, category: ExpenseCategory, text: str = "") 
     return ExpenseLineInput(text, gross, vat, category, rate)
 
 
+def _exempt_costs(first_year, last_day, office, learning) -> list:
+    """Costs with exempt work (#282): the studio rented each quarter for both
+    kinds of work, a book for the lessons alone, and the studio once in a
+    month without revenue, so that period deducts nothing of it. The first
+    year of exempt work has an own percentage."""
+    from huismus.expenses.models import UsedFor, VatDeductionPercentage
+
+    start = first_year + EXEMPT_FROM
+    VatDeductionPercentage.objects.create(year=start, percent_bp=8500)
+    found = []
+    for year in range(start, last_day.year + 1):
+        for month in (1, 4, 7, 10):
+            found.append(
+                (
+                    [replace(_line(36300, VatRate.HIGH, office, "Studio"), used_for=UsedFor.BOTH)],
+                    dict(date=date(year, month, 8), supplier="De Zaal", description="Studiohuur"),
+                )
+            )
+        found.append(
+            (
+                [replace(_line(4360, VatRate.LOW, learning, "Lesboek"), used_for=UsedFor.EXEMPT)],
+                dict(date=date(year, 3, 3), supplier="Boekhandel", description="Lesboek"),
+            )
+        )
+    quiet = _month_without_revenue(start + 1, last_day)
+    if quiet is not None:
+        found.append(
+            (
+                [replace(_line(12100, VatRate.HIGH, office, "Studio"), used_for=UsedFor.BOTH)],
+                dict(date=quiet, supplier="De Zaal", description="Extra studiodag"),
+            )
+        )
+    return found
+
+
+def _month_without_revenue(year: int, last_day: date) -> date | None:
+    """The 25th of the first month of `year` without an issued invoice."""
+    for month in range(1, 13):
+        day = date(year, month, 25)
+        if day > last_day:
+            return None
+        if not Document.objects.filter(
+            kind__in=("invoice", "credit_note"),
+            issue_date__year=year,
+            issue_date__month=month,
+        ).exists():
+            return day
+    return None
+
+
 def _expenses(rng: random.Random, first_year: int, last_day: date) -> None:
     categories = {
         name: ExpenseCategory.objects.create(name=name, sort_order=i)
@@ -909,6 +979,8 @@ def _expenses(rng: random.Random, first_year: int, last_day: date) -> None:
         _line(69900, VatRate.HIGH, office, "Bureau"),
         _line(34900, VatRate.HIGH, office, "Bureaustoel"),
     )
+    for line_set, fields in _exempt_costs(first_year, last_day, office, learning):
+        add(fields.pop("date"), fields.pop("supplier"), fields.pop("description"), *line_set)
     create_expenses(expenses)
     _investments(first_year)
     # Paid in parts (#398, part 2): the printer a part by hand and a part
