@@ -78,6 +78,35 @@ class ExpenseCategory(TimestampedModel):
         return cls.objects.create(name=name, sort_order=0 if last is None else last + 1)
 
 
+class Project(TimestampedModel):
+    """What an expense line's costs were for: a job, a client or a part of
+    the business (#234, SPEC.md M53; "Projecten" as in Moneybird; owner's
+    issue, product-owner agent 2026-12-20). Apart from the category, which
+    says what kind of costs they are. Only reads: no amount, VAT or ledger
+    account changes for it. A project in use can't be deleted (`project`
+    PROTECTs its lines); one that is done is archived instead."""
+
+    name = models.CharField(_("naam"), max_length=100, unique=True)
+    sort_order = models.PositiveSmallIntegerField(_("sorteervolgorde"), default=0)
+    # Archived: not offered for a new line any more; a line that has it
+    # keeps it, and it stays in the filter, the year overview and the export.
+    archived = models.BooleanField(_("gearchiveerd"), default=False)
+
+    class Meta:
+        verbose_name = _("project")
+        verbose_name_plural = _("projecten")
+        ordering = ["sort_order", "name"]
+
+    def __str__(self):
+        return self.name
+
+    @classmethod
+    def at_the_bottom(cls, name: str) -> "Project":
+        """A new project with this name, last in the list."""
+        last = cls.objects.aggregate(models.Max("sort_order"))["sort_order__max"]
+        return cls.objects.create(name=name, sort_order=0 if last is None else last + 1)
+
+
 class Expense(TimestampedModel):
     """SPEC.md section 4. Not immutable the way an issued Document is —
     nothing in SPEC.md or CLAUDE.md's invariants asks for that here."""
@@ -257,6 +286,16 @@ class ExpenseLine(TimestampedModel):
         blank=True,
         related_name="lines",
         verbose_name=_("categorie"),
+    )
+    # What the costs were for (#234). PROTECT, as the category: a project
+    # in use is archived, not deleted.
+    project = models.ForeignKey(
+        Project,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="lines",
+        verbose_name=_("project"),
     )
     # The investment this line is part of (#124). save_lines() carries it
     # over when it replaces the lines; "Geen investering meer" deletes the
