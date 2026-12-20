@@ -828,9 +828,7 @@ def _invoice_projects(invoice: Document, index: int) -> None:
     if index >= last - 1:
         whens.append(When(vat_exempt=True, then=_PROJECTS["Lessen"]))
         if invoice.issue_date.month % 2 == 0:
-            whens.append(
-                When(description__icontains="website", then=_PROJECTS["Website Molenpad"])
-            )
+            whens.append(When(description__icontains="website", then=_PROJECTS["Website Molenpad"]))
     elif index == last - 3:
         whens.append(When(description="Ontwerp huisstijl", then=_PROJECTS["Huisstijl Bakkerij"]))
     if whens:

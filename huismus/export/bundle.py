@@ -248,7 +248,7 @@ def _lines(documents):
                     _yes_no(line.reverse_charge),
                     _yes_no(line.vat_exempt),
                     Amount(sign * cents),
-                    line.project.name if line.project else "",
+                    line.project_name,
                 ]
 
     return header, table()

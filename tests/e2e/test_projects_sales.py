@@ -61,4 +61,6 @@ def test_an_invoice_line_with_a_project_and_the_year_overview(app, history, lang
     expect(block.get_by_role("heading")).to_have_text(words["block"])
     expect(block.locator("tbody tr", has_text="Lessen")).to_be_visible()
     expect(block.locator("tfoot")).to_be_visible()
+    # On a phone only the table scrolls, inside its own box.
+    _whole_in_view(app, block.locator(".table-wrap"))
     _no_sideways_scroll(app)

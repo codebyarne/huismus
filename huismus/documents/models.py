@@ -466,6 +466,12 @@ class DocumentLine(TimestampedModel):
     def __str__(self):
         return self.description[:50]
 
+    @property
+    def project_name(self) -> str:
+        """The name of its project, or "" without one: how the export, a
+        linked device and the AI connection name it (#550)."""
+        return self.project.name if self.project else ""
+
     def _document_is_issued(self):
         return Document.objects.filter(pk=self.document_id, status=Status.ISSUED).exists()
 

@@ -106,7 +106,10 @@ _LINE_FIELDS = (
 )
 
 
-def _kept(project_id, projects: set[int]):
+def _project_if_it_still_exists(project_id, projects: set[int]):
+    """A line's project as it was issued (#550), or None: the draft may have
+    lost it, and then it may have been deleted since. An archived project
+    still exists, so the line gets it back."""
     return project_id if project_id in projects else None
 
 
@@ -171,13 +174,14 @@ def undo_reopen(document: Document) -> Document:
         # The lines first, while the document is still a draft (an issued
         # document's lines are immutable), then the document in one UPDATE.
         document.lines.all().delete()
-        # A project the draft no longer had may have been deleted since: the
-        # line comes back without it (#550). Not so for an archived one.
         projects = set(Project.objects.values_list("pk", flat=True))
         restored = DocumentLine.objects.bulk_create(
             DocumentLine(
                 document_id=document.pk,
-                **{**line, "project_id": _kept(line.get("project_id"), projects)},
+                **{
+                    **line,
+                    "project_id": _project_if_it_still_exists(line.get("project_id"), projects),
+                },
             )
             for line in copy["lines"]
         )
