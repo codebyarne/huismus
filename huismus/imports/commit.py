@@ -139,11 +139,12 @@ def _check_stated_totals(report, parsed, label) -> Totals:
     return recomputed
 
 
-def create_lines(document: Document, lines) -> None:
+def create_lines(document: Document, lines, project_of=None) -> None:
     """The lines as the export has them, in its order, each with its line
     total from documents.totals (invariant 3). A line of Huismus's own
     format may be reverse charged; Moneybird's never says so. Shared with
-    imports.own_format.commit."""
+    imports.own_format.commit, whose `project_of` finds or makes a line's
+    project by name (#550)."""
     for position, line in enumerate(lines):
         DocumentLine.objects.create(
             document=document,
@@ -157,6 +158,7 @@ def create_lines(document: Document, lines) -> None:
             # Only Huismus's own format says so (#282).
             vat_exempt=getattr(line, "vat_exempt", False),
             line_total_cents=line_total_cents(line.quantity, line.unit_price_cents),
+            project=project_of(line.project) if project_of else None,
         )
 
 

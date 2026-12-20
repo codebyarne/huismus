@@ -505,3 +505,72 @@ def test_the_project_of_a_line_comes_back(tmp_path):
     run = run_import(_write(tmp_path, content, name="again.zip"), commit=True)
     assert Project.objects.count() == 2
     assert ExpenseLine.objects.count() == 3
+
+
+def _invoices_with_projects():
+    """An invoice with a project, an archived one and none, and a quote
+    whose line has a project (#550)."""
+    from huismus.expenses.models import Project
+
+    settings = Settings.load()
+    settings.business_name = "Voorbeeld BV"
+    settings.kor_enabled = False
+    settings.save()
+    coaching = Project.at_the_bottom("Coaching")
+    done = Project.objects.create(name="Najaar 2025", archived=True)
+    contact = Contact.objects.create(company_name="Klant BV", customer_number="7")
+    invoice = Document.objects.create(
+        kind="invoice", status="draft", contact=contact, issue_date=date(2026, 3, 1)
+    )
+    for position, project in enumerate((coaching, done, None)):
+        DocumentLine.objects.create(
+            document=invoice,
+            position=position,
+            description=f"Regel {position + 1}",
+            quantity=1,
+            unit_price_cents=10000,
+            tax_rate_bp=2100,
+            project=project,
+        )
+    issue(invoice)
+    quote = Document.objects.create(
+        kind="quote", status="draft", contact=contact, issue_date=date(2026, 2, 1)
+    )
+    DocumentLine.objects.create(
+        document=quote,
+        description="Workshop",
+        unit_price_cents=45000,
+        tax_rate_bp=2100,
+        project=coaching,
+    )
+    send_quote(quote)
+
+
+def test_the_project_of_an_invoice_and_quote_line_comes_back(tmp_path):
+    """#550: the column "project" in regels.csv; a project Huismus doesn't
+    have yet is made and named in the report; again changes nothing."""
+    from huismus.expenses.models import Project
+
+    content, before = _exported_and_gone(_invoices_with_projects)
+    assert [row["project"] for row in _csv(content, "regels.csv")] == [
+        "Coaching",
+        "Najaar 2025",
+        "",
+        "Coaching",
+    ]
+    Project.at_the_bottom("coaching")
+
+    run = run_import(_write(tmp_path, content), commit=True)
+
+    invoice = Document.objects.get(kind="invoice")
+    assert [line.project.name if line.project else None for line in invoice.lines.all()] == [
+        "coaching",
+        "Najaar 2025",
+        None,
+    ]
+    assert Document.objects.get(kind="quote").lines.get().project.name == "coaching"
+    assert run.report["sales_invoices"]["new_projects"] == ["Najaar 2025"]
+    assert _figures() == before
+    run_import(_write(tmp_path, content, name="again.zip"), commit=True)
+    assert Project.objects.count() == 2
+    assert DocumentLine.objects.count() == 4
