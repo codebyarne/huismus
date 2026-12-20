@@ -178,3 +178,26 @@ def test_the_check_sees_an_address_read_right_after_a_click():
         "    assert page.url.endswith('#x')\n"
     )
     assert _database_read_right_after_a_click(source) == [3]
+
+
+def test_every_new_browser_context_says_its_language():
+    """A context made by hand doesn't get browser_context_args (conftest):
+    without a locale the app follows the machine's language, and a test
+    that reads "Sluiten" finds "Close" on a machine in English
+    (test_the_notice_closes_without_javascript, 2026-12-20). Give it
+    locale="nl-NL", or **browser_context_args, or a dict that has one."""
+    missing = []
+    for path in sorted(E2E.glob("*.py")):
+        tree = ast.parse(path.read_text())
+        for node in ast.walk(tree):
+            if not (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Attribute)
+                and node.func.attr == "new_context"
+            ):
+                continue
+            names = {keyword.arg for keyword in node.keywords}
+            if "locale" in names or None in names:  # None: **something
+                continue
+            missing.append(f"{path.name}:{node.lineno}")
+    assert missing == []

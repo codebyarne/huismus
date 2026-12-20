@@ -66,6 +66,7 @@ def test_on_an_ipad_in_the_browser_only_the_badge(browser, live_server, with_lin
         viewport={"width": 1180, "height": 820},
         has_touch=True,
         is_mobile=True,
+        locale="nl-NL",
         storage_state=with_link.context.storage_state(),
     )
     page = context.new_page()
@@ -145,7 +146,9 @@ def test_the_notice_goes_to_apparaten_and_closes_for_good(overview):
 
 def test_the_notice_closes_without_javascript(browser, overview):
     context = browser.new_context(
-        java_script_enabled=False, storage_state=overview.context.storage_state()
+        java_script_enabled=False,
+        locale="nl-NL",
+        storage_state=overview.context.storage_state(),
     )
     page = context.new_page()
     page.goto(overview.base + "/")
