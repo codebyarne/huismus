@@ -5,6 +5,7 @@ from django import forms
 from django.core.validators import validate_email
 from django.forms import inlineformset_factory
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 
 from huismus.business.models import Settings
 from huismus.core.form_messages import NOT_AN_EMAIL_ADDRESS
@@ -197,7 +198,8 @@ class DocumentLineForm(forms.ModelForm):
 
 def _choice_label(choice: str) -> str:
     if choice == REVERSE_CHARGE:
-        return str(_("verlegd"))
+        # Short, to fit the narrow column ("reversed", not "reverse charge").
+        return str(pgettext_lazy("btw-keuze van een regel", "verlegd"))
     if choice == EXEMPT:
         return str(_("vrijgesteld"))
     return rate_label(int(choice))
