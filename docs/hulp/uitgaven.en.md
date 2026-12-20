@@ -122,22 +122,25 @@ suggestion changes with the name.
 
 ## Projects
 
-A category says what kind of cost something is. A **project** says what you
-spent it on: a job, a client or a part of your business. That way you see what
-a job cost you in total, without categories like "Travel project A" and
-"Travel project B". Accountants also call these cost centres.
+A category says what kind of cost something is. A **project** says what an
+expense, invoice or quote belongs to: a job, a client or a part of your
+business. That way you see what a job brought in and cost you, without
+categories like "Travel project A" and "Travel project B". Accountants also
+call these cost centres.
 
 - You add projects under **Projects** at the top of the Categories page. There
   you also rename and order them, like categories.
-- Once you have a project, every expense line has a **Project** field. You
-  don't have to choose one.
+- Once you have a project, every expense line has a **Project** field, and so
+  does every line of an invoice, quote or credit note. You don't have to choose
+  one.
 - In the Expenses list you filter on a project. You then only see the amounts
   of the lines with that project.
-- The year overview shows the costs per project, with the rest under **No
-  project**.
+- The year overview has the block **By project**: your revenue, costs and
+  profit per project, with the rest under **No project**. Click the costs of a
+  project to see those expenses.
 - When a project is done, you **archive** it. You can't choose it for a new
   line any more, but the expenses keep it and it stays in the year overview.
-  You can only delete a project without expenses.
+  You can only delete a project that no expense, invoice or quote has.
 
 ## Investments
 

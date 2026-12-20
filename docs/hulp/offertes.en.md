@@ -31,8 +31,8 @@ after all, record it on the quote with **Accept** or **Decline**.
 ## From quote to invoice
 
 Click **Convert to invoice**. Huismus makes a draft invoice with the quote's
-customer and lines. The invoice stays linked to the quote, and the quote
-itself doesn't change. Then you issue the invoice as usual. See
+customer and lines, with their projects too. The invoice stays linked to the
+quote, and the quote itself doesn't change. Then you issue the invoice as usual. See
 [Invoices](facturen.en.md).
 
 You can also convert a quote that expired or was declined.

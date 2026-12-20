@@ -22,6 +22,16 @@ kun je zo vaak wijzigen als je wilt, of weer verwijderen. Met
 Laat je de vervaldatum leeg, dan neemt Huismus de betalingstermijn van de
 klant, en anders die uit je instellingen.
 
+### Een project per regel
+
+Heb je [projecten](uitgaven.nl.md#projecten), dan staat onder elke regel het
+veld **Project**. Kies waar het werk bij hoort, of laat **Geen project** staan.
+In het jaaroverzicht zie je dan per project je omzet, kosten en winst. Het
+project staat niet op de pdf.
+
+Kies het project voordat je de factuur uitgeeft. Daarna verandert een factuur
+niet meer, ook het project niet.
+
 ### Prijzen inclusief btw
 
 Noem je je klant een prijs met btw erin? Zet dan boven de regels
@@ -166,8 +176,8 @@ je in bij [Mailen](mailen.nl.md).
 Een uitgegeven factuur verander je niet meer. Klopt er iets niet, maak dan
 een creditnota met **Creditnota maken…**. Dat is een factuur met min-bedragen
 die de oude (deels) ongedaan maakt. Huismus begint met dezelfde regels als de
-factuur, of met een lege creditnota als je maar een deel crediteert. Daarna
-maak je zo nodig een nieuwe factuur.
+factuur, ook met hun project, of met een lege creditnota als je maar een deel
+crediteert. Daarna maak je zo nodig een nieuwe factuur.
 
 Heb je net een fout gemaakt en de factuur nog niet verstuurd? Met **Toch
 bewerken…** wordt hij weer een concept, met hetzelfde nummer. Huismus vraagt
@@ -177,7 +187,8 @@ de factuur zoals hij was.
 ## Kopiëren
 
 Stuur je een keer dezelfde factuur opnieuw? Open de vorige en klik op
-**Kopiëren**. Je krijgt een nieuw concept met dezelfde klant en regels.
+**Kopiëren**. Je krijgt een nieuw concept met dezelfde klant en regels. Een
+regel houdt zijn project, behalve een gearchiveerd project.
 
 ## Periodiek
 
@@ -193,7 +204,8 @@ dag. Had je Huismus een tijd niet open, dan staat er voor elke gemiste keer een
 concept.
 
 Elk nieuw concept is een kopie van de vorige factuur in de reeks. Verhoog je in
-een concept de prijs, dan gaat die mee naar de volgende.
+een concept de prijs, dan gaat die mee naar de volgende. Zo gaat ook het project
+van een regel mee, zolang je het niet archiveert.
 
 Onder **Facturen** › **Periodiek** zie je alles wat terugkomt. Daar wijzig je
 hoe vaak en de volgende datum, of klik je op **Stoppen…**. Wat er al is, blijft

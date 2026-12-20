@@ -32,8 +32,8 @@ offerte vast met **Accepteren** of **Afwijzen**.
 ## Van offerte naar factuur
 
 Klik op **Omzetten naar factuur**. Huismus maakt een conceptfactuur met de
-klant en de regels van de offerte. De factuur blijft aan de offerte
-gekoppeld, en de offerte zelf verandert niet. Daarna geef je de factuur uit
+klant en de regels van de offerte, ook met hun project. De factuur blijft aan
+de offerte gekoppeld, en de offerte zelf verandert niet. Daarna geef je de factuur uit
 zoals altijd. Zie [Facturen](facturen.nl.md).
 
 Omzetten kan ook bij een offerte die verlopen of afgewezen is.
