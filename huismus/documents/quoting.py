@@ -165,6 +165,9 @@ def convert_to_invoice(quote: Document) -> Document:
                 unit=line.unit,
                 unit_price_cents=line.unit_price_cents,
                 **vat_for_copy(line, settings),
+                # The quoted work: its project comes along, also an
+                # archived one (#550).
+                project_id=line.project_id,
             )
         recompute_stored_totals(invoice)
 

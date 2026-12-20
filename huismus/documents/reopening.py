@@ -21,6 +21,8 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from huismus.expenses.models import Project
+
 from .issuing import IssueError, validate_credit_note_amount
 from .models import Document, DocumentLine
 from .vat_snapshot import store_vat_rows
@@ -100,7 +102,12 @@ _LINE_FIELDS = (
     "reverse_charge",
     "vat_exempt",
     "line_total_cents",
+    "project_id",
 )
+
+
+def _kept(project_id, projects: set[int]):
+    return project_id if project_id in projects else None
 
 
 def _as_issued(document: Document) -> dict:
@@ -164,8 +171,15 @@ def undo_reopen(document: Document) -> Document:
         # The lines first, while the document is still a draft (an issued
         # document's lines are immutable), then the document in one UPDATE.
         document.lines.all().delete()
+        # A project the draft no longer had may have been deleted since: the
+        # line comes back without it (#550). Not so for an archived one.
+        projects = set(Project.objects.values_list("pk", flat=True))
         restored = DocumentLine.objects.bulk_create(
-            DocumentLine(document_id=document.pk, **line) for line in copy["lines"]
+            DocumentLine(
+                document_id=document.pk,
+                **{**line, "project_id": _kept(line.get("project_id"), projects)},
+            )
+            for line in copy["lines"]
         )
         # Its VAT per rate as it was issued: "Toch bewerken" left the rows
         # alone (only issuing writes them), so they stay as they are. A
