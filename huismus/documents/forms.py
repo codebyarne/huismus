@@ -269,6 +269,11 @@ class ArticleForm(forms.ModelForm):
 
     def __init__(self, *args, settings, **kwargs):
         super().__init__(*args, **kwargs)
+        # The project a line made from it gets (#554): only once there is a
+        # project, as on a line (expenses.forms.project_field).
+        project = project_field(self.instance)
+        if project is not None:
+            self.fields["project"] = project
         if settings.no_vat:
             del self.fields["tax_rate_bp"]
             return
@@ -298,6 +303,11 @@ class ArticleForm(forms.ModelForm):
         super()._post_clean()
         if "tax_rate_bp" in self.fields:
             self.instance.reverse_charge = self.cleaned_data.get("reverse_charge", False)
+        # Not a field of Meta: without the field (no project yet) the
+        # article keeps what it had, and a page from before #554 that
+        # doesn't send it too.
+        if "project" in self.fields and self.add_prefix("project") in self.data:
+            self.instance.project = self.cleaned_data.get("project")
 
 
 # Offered in the payment form; the field itself stays free text, so methods

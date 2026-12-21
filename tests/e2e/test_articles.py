@@ -3,6 +3,7 @@
 """Artikelen (#167) in a browser: make one on its page, pick it in an
 invoice, and the line is there with the totals from the server."""
 
+import pytest
 from playwright.sync_api import expect
 
 from huismus.documents.models import Article, Document
@@ -92,3 +93,53 @@ def test_with_prices_including_vat_ticked_a_picked_article_has_its_price_with_va
     line = app.locator("[data-formset-forms=lines] .line").first
     expect(line.locator("input[name$=-unit_price_cents]")).to_have_value("1.149,50")
     expect(app.locator("#totalen")).to_contain_text("1.149,50")
+
+
+def test_an_article_with_a_project_puts_it_in_the_line(app, contact):
+    """#554: choose a project for an article on its page, pick the article
+    in a new invoice, and the line has that project; saved, it keeps it."""
+    from huismus.expenses.models import Project
+
+    project = Project.objects.create(name="Website Bakkerij Zon")
+    app.goto(app.base + "/facturen/artikelen/")
+    app.fill("#id_description", "Onderhoud")
+    app.fill("#id_unit", "uur")
+    app.fill("#id_unit_price_cents", "85")
+    app.get_by_label("Project").select_option(label="Website Bakkerij Zon")
+    app.click("#artikel-formulier button[type=submit]")
+    expect(app.locator("table")).to_contain_text("Project: Website Bakkerij Zon")
+
+    app.goto(app.base + "/facturen/nieuw/")
+    customer = app.locator(".doc-head input[role=combobox]")
+    customer.fill("korrel")
+    customer.press("Enter")
+    picker = app.locator(".article-pick input[role=combobox]")
+    picker.fill("onderh")
+    picker.press("Enter")
+    line = app.locator("[data-formset-forms=lines] .line").first
+    expect(line.locator("select[name$=-project]")).to_have_value(str(project.pk))
+
+    app.get_by_role("button", name="Concept opslaan").click()
+    expect(app.locator(".flash-success").first).to_contain_text("Concept opgeslagen")
+    assert Document.objects.get().lines.get().project == project
+
+
+@pytest.mark.parametrize("language", ["nl", "en"])
+def test_on_a_phone_a_long_project_wraps_and_the_page_stays_put(app, language):
+    """The design's requirement (#554): a long project name wraps in its row,
+    keeps clear of the buttons, and the page doesn't scroll sideways."""
+    from huismus.expenses.models import Project
+
+    long_name = "Herinrichting van de complete website en webwinkel van Bakkerij Zon"
+    project = Project.objects.create(name=long_name)
+    Article.objects.create(description="Advies", unit="uur", unit_price_cents=8500, project=project)
+    app.set_extra_http_headers({"Accept-Language": language})
+    app.set_viewport_size({"width": 360, "height": 800})
+    app.goto(app.base + "/facturen/artikelen/?bewerk=" + str(Article.objects.get().pk))
+    row = app.locator("tbody tr").first
+    expect(row).to_contain_text(f"Project: {long_name}")
+    text = row.locator("td[data-cell=secondary]").bounding_box()
+    actions = row.locator("td[data-cell=action]").bounding_box()
+    assert text["x"] + text["width"] <= actions["x"] or text["y"] >= actions["y"] + 1
+    expect(app.locator("#artikel-formulier select[name=project]")).to_be_visible()
+    assert app.evaluate("document.documentElement.scrollWidth") <= 360
