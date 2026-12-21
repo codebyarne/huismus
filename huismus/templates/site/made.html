@@ -103,7 +103,8 @@
     </div>
     <p class="energy-note">{% blocktranslate with day=energy.counted_on|date:"j F Y" %}Stand: {{ day }}.{% endblocktranslate %}</p>
     <p>{% translate "Tokengebruik kan je echt tellen. Stroom en water zijn een schatting op basis van openbare bronnen. Voor het water nemen we wat Google per kWh rekent voor koeling. Dat geldt voor de datacenters van Google, niet per se voor die van de AI van Huismus." %}</p>
-    <p>{% translate "Wat er niet in zit: sessies op de computer van de maker die niet terug te lezen zijn, tests op GitHub, de eigen apparaten van de maker en het trainen van de AI zelf." %}</p>
+    <p>{% translate "Wat er niet in zit: sessies op de computer van de maker die niet terug te lezen zijn, tests op GitHub, de eigen apparaten van de maker en het trainen van de AI zelf. En ook niet de koffie en de energie van de maker." %}</p>
+    <p>{% translate "Dit gaat over het bouwen. Gebruiken kost daarna weinig: Huismus draait op je eigen computer of Raspberry Pi, niet op een server in een datacenter. AI gebruikt Huismus alleen als je zelf een AI-dienst koppelt om bonnetjes te lezen." %}</p>
     <p class="why-links"><a class="more" href="{{ repository }}/blob/main/{{ sources.energy }}">{% translate "De bronnen en de rekenwijze" %} <span aria-hidden="true">→</span></a></p>
 </section>
 
