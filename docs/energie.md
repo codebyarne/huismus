@@ -22,12 +22,12 @@ Het is een **ondergrens**. Er zit niet in:
 Geen CO₂: de stroommix van de datacenters waar Claude draait is niet openbaar, dus daar
 is geen getal met bron voor (besluit 2026-12-20).
 
-## De telling van 20 december 2026
+## De telling van 21 december 2026
 
-Gemeten: 46 cloudsessies van Claude Code, samen 2,4 miljard tokens, waarvan 98 % uit de cache
-teruggelezen. Van de andere cloudsessies (ongeveer 170) is het verbruik nog niet uitgelezen, en
-van de sessies op de computer van de maker (ruim 100) is het van hieruit niet te lezen. Het
-echte verbruik ligt dus hoger.
+Geteld: alle 215 cloudsessies van Claude Code met Huismus waarvan het verbruik terug te lezen
+is, samen 7,7 miljard tokens, waarvan 98 % uit de cache teruggelezen. Van de sessies op de
+computer van de maker (ruim 100) is het verbruik van hieruit niet te lezen. Het echte verbruik
+ligt dus hoger.
 
 ## De rekenwijze, stap voor stap
 

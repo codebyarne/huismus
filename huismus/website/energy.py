@@ -24,15 +24,15 @@ from fractions import Fraction
 # ---------- The count (docs/energie.md, "Bijwerken") ----------
 
 # The day the tokens were counted. The page shows it ("Stand: …").
-COUNTED_ON = date(2026, 12, 20)
+COUNTED_ON = date(2026, 12, 21)
 # The tokens of the Claude Code sessions that built Huismus, by kind, as the
 # sessions themselves report them. Cache reads are context the model reads
 # again at each step; they are far cheaper than fresh input.
 TOKENS = {
-    "input": 618_065,
-    "cache_write": 39_785_524,
-    "cache_read": 2_370_947_253,
-    "output": 5_504_097,
+    "input": 7_008_831,
+    "cache_write": 141_963_853,
+    "cache_read": 7_559_773_401,
+    "output": 20_405_748,
 }
 
 # ---------- The factors, each from one source ----------
