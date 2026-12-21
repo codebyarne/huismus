@@ -390,8 +390,9 @@ def _lines(rng: random.Random, document: Document, index: int) -> None:
 def _articles(index: int) -> None:
     """The services as articles (#167), at this year's rates, plus one that
     is reverse charged. No random numbers: the rest of the history stays the
-    same. Two have a project (#554): the maintenance the website, the
-    brand identity the archived job, whose project a new line doesn't get."""
+    same. Two have a project (#554): website maintenance has the website,
+    the brand identity the archived job, whose project a new line doesn't
+    get. tests/demo/test_history.py checks both."""
     website, _lessons, done = _projects()
     projects = {"Onderhoud website": website, "Ontwerp huisstijl": done}
     for dutch, _english, unit, _quantities, price, rate_bp in SERVICES:
