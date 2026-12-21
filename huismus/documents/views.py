@@ -364,7 +364,7 @@ def _article_choices(document, settings):
                 line_values(article, document, settings, prices_include_vat=True)
             ),
         }
-        for article in Article.objects.all()
+        for article in Article.objects.select_related("project")
     ]
 
 

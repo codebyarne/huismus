@@ -12,6 +12,10 @@ in Dutch notation), so the editor's JS can copy them as they are and
 compute nothing (CLAUDE.md, rule 4). An article's price is without VAT;
 in a document with prices including VAT (#362) the line gets it with VAT
 (huismus-intern/besluiten.md, 2026-11-28, point 7).
+
+An article's project (#554) goes along only when it is active, as with a
+copy: an archived project isn't chosen for something new. Without one the
+line keeps the project it had (product-owner agent, 2026-12-21).
 """
 
 from huismus.core.templatetags.money import euros
@@ -34,7 +38,7 @@ def line_values(article, document, settings, *, prices_include_vat=False) -> dic
     price = article.unit_price_cents
     if prices_include_vat and choice != REVERSE_CHARGE:
         price = price_including_vat_cents(price, int(choice))
-    return {
+    values = {
         "description": article.description,
         # Always 1 (product-owner agent, 2026-11-28): you see it in the line.
         "quantity": "1",
@@ -42,6 +46,9 @@ def line_values(article, document, settings, *, prices_include_vat=False) -> dic
         "unit_price_cents": euros(price),
         "tax_rate_bp": choice,
     }
+    if article.project and not article.project.archived:
+        values["project"] = str(article.project_id)
+    return values
 
 
 def add_article_line(data, article, document, settings, *, prices_include_vat=False):

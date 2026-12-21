@@ -740,6 +740,18 @@ class Article(TimestampedModel):
     # In a document the rate follows documents.articles.line_values.
     tax_rate_bp = models.PositiveIntegerField(_("btw-tarief (basispunten)"), default=2100)
     reverse_charge = models.BooleanField(_("btw verlegd"), default=False)
+    # What a line made from it is for (#554, SPEC.md M53 part 3): only an
+    # active project goes along (documents.articles.line_values). An article
+    # is no record, so deleting the project clears it (product-owner agent,
+    # 2026-12-21) instead of being refused as for a line.
+    project = models.ForeignKey(
+        "expenses.Project",
+        verbose_name=_("project"),
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="articles",
+    )
 
     class Meta:
         verbose_name = _("artikel")

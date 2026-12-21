@@ -390,14 +390,21 @@ def _lines(rng: random.Random, document: Document, index: int) -> None:
 def _articles(index: int) -> None:
     """The services as articles (#167), at this year's rates, plus one that
     is reverse charged. No random numbers: the rest of the history stays the
-    same."""
+    same. Two have a project (#554): the maintenance the website, the
+    brand identity the archived job, whose project a new line doesn't get."""
+    website, _lessons, done = _projects()
+    projects = {"Onderhoud website": website, "Ontwerp huisstijl": done}
     for dutch, _english, unit, _quantities, price, rate_bp in SERVICES:
         if price == "hour":
             price = _hour_rate(index)
         elif price == "day":
             price = _hour_rate(index) * 8
         Article.objects.create(
-            description=dutch, unit=unit, unit_price_cents=price, tax_rate_bp=rate_bp
+            description=dutch,
+            unit=unit,
+            unit_price_cents=price,
+            tax_rate_bp=rate_bp,
+            project=projects.get(dutch),
         )
     Article.objects.create(
         description="Consultancy voor een EU-klant",

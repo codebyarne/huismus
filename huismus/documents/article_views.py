@@ -40,7 +40,7 @@ def _render(request, *, new_form=None, editing=None, edit_form=None):
         request,
         "documents/article_list.html",
         {
-            "articles": Article.objects.all(),
+            "articles": Article.objects.select_related("project"),
             "form": new_form or ArticleForm(settings=settings),
             "editing_pk": editing.pk if editing else None,
             "edit_form": edit_form,

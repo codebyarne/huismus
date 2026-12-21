@@ -10,4 +10,6 @@
     {% field f.unit span=3 label=_("Eenheid") optional=True %}
     {% field f.unit_price_cents span=3 money=True label=_("Prijs per eenheid") %}
     {% endif %}
+    {% comment %}Only once there is a project (#554), on its own row, half wide.{% endcomment %}
+    {% if "project" in f.fields %}{% field f.project span=3 label=_("Project") %}{% endif %}
 </div>
