@@ -133,6 +133,8 @@ call these cost centres.
 - Once you have a project, every expense line has a **Project** field, and so
   does every line of an invoice, quote or credit note. You don't have to choose
   one.
+- Give a product a project, and a line made from that product gets it by
+  itself.
 - In the Expenses list you filter on a project. You then only see the amounts
   of the lines with that project.
 - The year overview has the block **By project**: your revenue, costs and

@@ -56,6 +56,10 @@ artikel, en de regel staat er, met aantal 1. Daarna is het een gewone regel:
 je past hem aan zoals elke andere. Wijzig of verwijder je later een artikel,
 dan blijven je facturen en offertes zoals ze zijn.
 
+Heb je projecten, dan kies je bij een artikel ook een **project**. Een regel uit
+dat artikel krijgt dan dat project, zolang het niet gearchiveerd is. In de regel
+kun je het nog veranderen.
+
 Met de kleineondernemersregeling (KOR), of zonder btw, vraagt Huismus bij een
 artikel geen btw-tarief.
 
