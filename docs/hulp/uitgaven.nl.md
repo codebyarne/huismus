@@ -132,6 +132,8 @@ noemen dit ook kostenplaatsen.
   hernoem en sorteer je ze ook, net als categorieën.
 - Heb je een project, dan staat bij elke uitgaveregel het veld **Project**, en
   ook bij elke regel van een factuur, offerte of creditnota. Kiezen hoeft niet.
+- Geef je een artikel een project, dan krijgt een regel uit dat artikel het
+  vanzelf.
 - In de lijst Uitgaven filter je op een project. Je ziet dan alleen de
   bedragen van de regels met dat project.
 - In het jaaroverzicht staat het blok **Per project**: per project je omzet, je

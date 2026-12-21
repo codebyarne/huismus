@@ -55,6 +55,10 @@ line is there, with quantity 1. After that it's an ordinary line: you change
 it like any other. If you later change or delete a product, your invoices and
 quotes stay as they are.
 
+If you have projects, you also choose a **project** for a product. A line made
+from that product then gets that project, as long as it isn't archived. You can
+still change it in the line.
+
 Under the small business scheme (KOR), or without VAT, Huismus doesn't ask
 for a VAT rate for a product.
 
