@@ -84,7 +84,7 @@ One table for quotes, invoices and credit notes.
 `document` FK, `position` (the order on the PDF: you set it in a draft or an editable quote by dragging a line, or with its up and down arrows, and it is saved with the draft; issue #428), `description`, `quantity` (Decimal, 3 dp, optional: empty = fixed price, counts as 1), `unit`, `unit_price_cents`, `tax_rate_bp` (0 for KOR; which rates a line may have: `huismus/documents/vat.py`, invariant 6), `reverse_charge` ("verlegd": the line has 0% and the PDF says so, M18), `line_total_cents`. `vat_exempt` (M52: a "vrijgesteld" line, at 0%, never with `reverse_charge`).
 
 ### Article
-`description`, `unit`, `unit_price_cents` (without VAT), `tax_rate_bp`, `reverse_charge`: a line someone uses often, picked in the editor (M32). A line copies it and keeps no link to it.
+`description`, `unit`, `unit_price_cents` (without VAT), `tax_rate_bp`, `reverse_charge`, `project` FK (optional, SET_NULL; M53 part 3): a line someone uses often, picked in the editor (M32). A line copies it, its project only when active, and keeps no link to it.
 
 ### DocumentVatRow
 `document` FK, `rate_bp`, `reverse_charge`, `vat_exempt` (M52: exempt revenue, a row of its own), `revenue_cents`, `tax_cents`: the revenue (without VAT) and VAT of one rate on an issued invoice or credit note, reverse charge apart, as on its PDF (M21). Stored once, when the document is issued, from the one totals function (invariant 3); positive on a credit note, like its totals. Immutable like the lines (invariant 1). None for an import whose stated totals are not those of its lines.
