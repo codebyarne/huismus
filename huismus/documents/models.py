@@ -412,6 +412,13 @@ class Document(TimestampedModel):
         return self.attachments.filter(kind="original_pdf").first()
 
     @property
+    def letterhead_is_gone(self) -> bool:
+        """See business.letterhead.is_gone; here for the templates."""
+        from huismus.business.letterhead import is_gone
+
+        return is_gone(self)
+
+    @property
     def is_deletable(self):
         """A draft that never took a number: deleting it leaves no gap."""
         return self.status == Status.DRAFT and not (self.kind != Kind.QUOTE and self.number)

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 21:19+0100\n"
+"POT-Creation-Date: 2026-12-28 06:45+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -837,6 +837,9 @@ msgstr ""
 msgid "Dit is geen pdf. Kies een pdf."
 msgstr ""
 
+msgid "Briefpapier"
+msgstr ""
+
 msgid "Reken je btw op je facturen?"
 msgstr ""
 
@@ -907,6 +910,23 @@ msgid "Je uren per klant, met je tarief."
 msgstr ""
 
 msgid "Je zakelijke ritten, met een totaal per jaar."
+msgstr ""
+
+#, python-format
+msgid "Deze pdf is groter dan %(max_mb)s MB. Kies een kleiner bestand."
+msgstr ""
+
+msgid "Je briefpapier moet A4 staand zijn. Kies een andere pdf."
+msgstr ""
+
+msgid ""
+"Je briefpapier heeft meer dan twee pagina's. Kies een pdf met één of twee "
+"pagina's."
+msgstr ""
+
+msgid ""
+"Huismus kan deze pdf niet gebruiken. Sla hem opnieuw op als pdf, zonder "
+"wachtwoord."
 msgstr ""
 
 #, python-format
@@ -1002,6 +1022,12 @@ msgid "algemene voorwaarden"
 msgstr ""
 
 msgid "sha256 van de algemene voorwaarden"
+msgstr ""
+
+msgid "briefpapier"
+msgstr ""
+
+msgid "sha256 van het briefpapier"
 msgstr ""
 
 msgid "standaard betalingstermijn (dagen)"
@@ -1181,10 +1207,6 @@ msgstr ""
 msgid "Dit bestand is geen geldige SVG."
 msgstr ""
 
-#, python-format
-msgid "Deze pdf is groter dan %(max_mb)s MB. Kies een kleiner bestand."
-msgstr ""
-
 msgid "Bedrijf"
 msgstr ""
 
@@ -1206,7 +1228,7 @@ msgstr ""
 msgid "Huisstijl"
 msgstr ""
 
-msgid "Je logo bovenaan en de voettekst onderaan je facturen."
+msgid "Je logo, je briefpapier en de voettekst van je facturen."
 msgstr ""
 
 msgid "Mailen"
@@ -2486,6 +2508,11 @@ msgstr ""
 msgid "Vul eerst de tekst bij btw verlegd in, bij Instellingen → Btw."
 msgstr ""
 
+msgid ""
+"Je briefpapier staat niet meer in Huismus. Kies de pdf opnieuw bij "
+"Instellingen › Huisstijl, of verwijder hem daar."
+msgstr ""
+
 msgid "Vul eerst de tekst bij vrijgesteld werk in, bij Instellingen → Btw."
 msgstr ""
 
@@ -2893,7 +2920,9 @@ msgid "[nummer volgt]"
 msgstr ""
 
 #, python-brace-format
-msgid "Akkoord met deze offerte? Klik op {link} en verstuur de mail die dan opent. Antwoorden met \"akkoord\" kan ook."
+msgid ""
+"Akkoord met deze offerte? Klik op {link} en verstuur de mail die dan opent. "
+"Antwoorden met \"akkoord\" kan ook."
 msgstr ""
 
 #, python-format
@@ -2915,7 +2944,9 @@ msgid "Akkoord geven"
 msgstr ""
 
 #, python-brace-format
-msgid "Met dit vinkje komt onder je bericht: “{line}” Krijg je akkoord, klik dan bij de offerte zelf op Accepteren."
+msgid ""
+"Met dit vinkje komt onder je bericht: “{line}” Krijg je akkoord, klik dan "
+"bij de offerte zelf op Accepteren."
 msgstr ""
 
 msgid "Je kunt alleen een offerte verzenden."
@@ -5955,6 +5986,15 @@ msgstr ""
 msgid "Instellen"
 msgstr ""
 
+msgid "Deze pdf staat niet meer in Huismus. Kies hem opnieuw."
+msgstr ""
+
+msgid "Verwijderen"
+msgstr ""
+
+msgid "Sleep een nieuwe pdf hierheen"
+msgstr ""
+
 #, python-format
 msgid "Volgende als je vandaag uitgeeft: %(number)s"
 msgstr ""
@@ -6346,9 +6386,6 @@ msgstr ""
 msgid "Bron"
 msgstr ""
 
-msgid "Verwijderen"
-msgstr ""
-
 msgid "Tekst bij btw verlegd"
 msgstr ""
 
@@ -6399,6 +6436,32 @@ msgid "PNG, JPG of SVG. Huismus bewaart hem als je opslaat."
 msgstr ""
 
 msgid ""
+"Komt als achtergrond onder elke nieuwe factuur, creditnota en offerte. "
+"Huismus zet je logo en bedrijfsgegevens er zelf op, dus laat die weg op je "
+"briefpapier."
+msgstr ""
+
+msgid "Briefpapier verwijderen"
+msgstr ""
+
+msgid "Sleep je briefpapier hierheen"
+msgstr ""
+
+msgid ""
+"of kies een bestand · pdf, A4 staand, hoogstens 5 MB. Huismus bewaart hem "
+"als je opslaat."
+msgstr ""
+
+msgid ""
+"De eerste pagina ligt onder pagina 1, de tweede onder de volgende pagina's."
+msgstr ""
+
+msgid ""
+"Bekijk het met Voorbeeld-pdf bij een concept. Wat je al hebt uitgegeven of "
+"verzonden, verandert niet."
+msgstr ""
+
+msgid ""
 "Bij Gmail vul je je Gmail-adres en een app-wachtwoord in. Bij Anders vul je "
 "de gegevens van je eigen mailserver in."
 msgstr ""
@@ -6443,13 +6506,7 @@ msgstr ""
 msgid "Gaat mee als je een offerte mailt. Per mail kun je hem weglaten."
 msgstr ""
 
-msgid "Deze pdf staat niet meer in Huismus. Kies hem opnieuw."
-msgstr ""
-
 msgid "Algemene voorwaarden verwijderen"
-msgstr ""
-
-msgid "Sleep een nieuwe pdf hierheen"
 msgstr ""
 
 msgid "Sleep je voorwaarden hierheen"
@@ -7949,6 +8006,11 @@ msgstr ""
 msgid ""
 "Daarna kun je hem mailen of de PDF downloaden. Aanpassen doe je dan op je "
 "hoofdapparaat."
+msgstr ""
+
+msgid ""
+"Het briefpapier van dit document staat niet meer in Huismus. De pdf heeft nu "
+"geen achtergrond."
 msgstr ""
 
 msgid "Aantal"

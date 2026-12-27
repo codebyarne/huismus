@@ -1,0 +1,4 @@
+{% load i18n %}{% comment %}The letterhead the document was issued with is no longer in data/ (SPEC.md M56): its PDF has no background now. margin: the space around it.{% endcomment %}
+{% if document.letterhead_is_gone %}
+<div class="flash flash-warning" id="briefpapier-weg" style="margin:{{ margin }}"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg><div class="flash-body small">{% translate "Het briefpapier van dit document staat niet meer in Huismus. De pdf heeft nu geen achtergrond." %}</div></div>
+{% endif %}

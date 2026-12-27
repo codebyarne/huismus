@@ -6,14 +6,15 @@ has no number/totals/snapshots yet.
 
 Renders entirely from the document's own fields and its business/contact/
 KOR-text snapshots (invariant 4), never from live Settings or Contact
-data (except the logo, see logo_of() and SPEC.md invariant 4) — no base_url
-or filesystem access needed, since the logo is already embedded as a data:
-URI in business_snapshot.
+data (except the logo, see logo_of() and SPEC.md invariant 4). The logo is
+embedded in business_snapshot as a data: URI; the only file read is the
+letterhead that the snapshot names by its sha256 (business.letterhead).
 """
 
 from django.template.loader import render_to_string
 from django.utils import translation
 
+from huismus.business import letterhead
 from huismus.business.models import Settings
 
 from .payment_link import epc_payload, payment_link_for, qr_code
@@ -45,7 +46,8 @@ def render_pdf(document, *, lines=None, preview: bool = False) -> bytes:
     # gets here (core.abilities; issue #74, step 6b).
     from weasyprint import HTML
 
-    return HTML(string=render_html(document, lines=lines, preview=preview)).write_pdf()
+    page = render_html(document, lines=lines, preview=preview)
+    return letterhead.behind(document, HTML(string=page).write_pdf())
 
 
 def render_html(document, *, lines=None, preview: bool = False) -> str:

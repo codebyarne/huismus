@@ -15,9 +15,12 @@ everything in demo_data: CLAUDE.md's privacy rules apply.
 
 from datetime import date, timedelta
 from decimal import Decimal
+from io import BytesIO
 
 from django.db import transaction
+from PIL import Image, ImageDraw
 
+from huismus.business import letterhead
 from huismus.business.models import Settings
 from huismus.contacts.models import Contact
 from huismus.documents.issuing import issue
@@ -57,6 +60,10 @@ def add_mess(last_day: date = LAST_DAY) -> None:
             )
             for i, name in enumerate([LONG, NO_SPACES, HTML, ACCENTS])
         )
+        # From here on every document is on letterhead (SPEC.md M56); the ones
+        # of the demo history stay without, as from before it was chosen.
+        kept = letterhead.store(NO_SPACES + ".pdf", _letterhead())
+        Settings.objects.update(letterhead_name=kept.name, letterhead_sha256=kept.sha256)
         _forty_lines(long, last_day - timedelta(days=90))
         # Terms and conditions whose file name has no place to break.
         Settings.objects.update(terms_name=NO_SPACES + ".pdf")
@@ -172,6 +179,23 @@ def _invoice(contact: Contact, day: date, lines) -> Document:
             tax_rate_bp=rate_bp,
         )
     return issue(invoice)
+
+
+def _letterhead() -> bytes:
+    """Made-up letterhead of two A4 pages: a band at the top and the bottom
+    and a large leaf, on the following pages only the bands."""
+    pages = []
+    for first in (True, False):
+        page = Image.new("RGB", (1240, 1754), "#FBF8F1")  # A4 at 150 dpi
+        draw = ImageDraw.Draw(page)
+        if first:
+            draw.ellipse((420, 500, 1500, 1500), fill="#EEF1E4")
+        draw.rectangle((0, 0, 1240, 36 if first else 14), fill="#2F6F5E")
+        draw.rectangle((0, 1718, 1240, 1754), fill="#2F6F5E")
+        pages.append(page)
+    pdf = BytesIO()
+    pages[0].save(pdf, "PDF", resolution=150, save_all=True, append_images=pages[1:])
+    return pdf.getvalue()
 
 
 def _forty_lines(contact: Contact, day: date) -> None:

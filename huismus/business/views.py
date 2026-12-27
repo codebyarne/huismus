@@ -15,7 +15,7 @@ from huismus.devices.series import series_rows
 from huismus.documents.numbering import NumberingError, next_numbers_if_issued_today
 from huismus.expenses.forms import DeductionPercentageFormSet
 
-from . import smtp, terms, topics
+from . import letterhead, smtp, terms, topics
 from .forms import (
     MAIL_TEXT_FIELDS,
     MAIL_TEXT_HELP,
@@ -147,6 +147,8 @@ def topic_page(request, slug):
         context["next_quote_number"] = next_numbers["quote"]
         # "Reeksen per apparaat" (issue #74), once there is another device.
         context["series_rows"] = series_rows(saved)
+    elif slug == "huisstijl":
+        context["letterhead"] = letterhead.current(instance)
     elif slug == "mailen":
         context["smtp_password_set"] = bool(smtp.password())
         context["smtp_configured"] = smtp.is_configured(instance)

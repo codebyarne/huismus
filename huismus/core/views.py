@@ -12,7 +12,7 @@ from django.utils.http import content_disposition_header
 from django.utils.translation import gettext_lazy as _
 from django.views.static import serve as static_serve
 
-from huismus.business import terms
+from huismus.business import letterhead, terms
 
 from . import desktop, login_throttle
 
@@ -51,15 +51,16 @@ class LoginView(auth_views.LoginView):
 
 
 # The only directories under data/ that pages link to (the logo, receipts,
-# imported PDFs, the user's terms and conditions). The rest of data/ — the
+# imported PDFs, the user's terms and conditions and letterhead). The rest of data/ — the
 # database itself, backups, import staging — is never served, not even after
 # login.
-SERVED_MEDIA_DIRS = ("logo/", "attachments/", "voorwaarden/")
+SERVED_MEDIA_DIRS = ("logo/", "attachments/", "voorwaarden/", "briefpapier/")
 
 
 @login_required
 def media(request, path):
-    """Serve the logo, attachments and terms and conditions from data/.
+    """Serve the logo, attachments, terms and conditions and letterhead
+    from data/.
 
     WhiteNoise only serves STATIC_URL; nothing else serves MEDIA_URL out of
     the box, in DEBUG or otherwise. django.views.static.serve isn't hardened
@@ -86,7 +87,7 @@ def media(request, path):
         # needs to run, so a PDF goes without.
         response["Content-Security-Policy"] = "sandbox"
     response["X-Content-Type-Options"] = "nosniff"
-    name = terms.file_name(normalized)
+    name = terms.file_name(normalized) or letterhead.file_name(normalized)
     if name:
         response["Content-Disposition"] = content_disposition_header(False, name)
     if (

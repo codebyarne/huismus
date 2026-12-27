@@ -51,6 +51,7 @@ def folder() -> Path:
 
 def name_for(document) -> str:
     """The file name of this version of the document's PDF."""
+    from huismus.business.letterhead import of_document as letterhead_of
     from huismus.documents.pdf import logo_of
 
     logo = ""
@@ -59,6 +60,10 @@ def name_for(document) -> str:
         # (SPEC.md invariant 4).
         logo = hashlib.sha256(str(logo_of(document).get("logo_base64", "")).encode()).hexdigest()
     parts = [document.kind, document.number, document.status, document.updated_at.isoformat(), logo]
+    # A letterhead that was gone and is back makes another PDF.
+    letterhead = letterhead_of(document)
+    if letterhead:
+        parts.append(f"{letterhead.sha256} {bool(letterhead.path)}")
     digest = hashlib.sha256("\n".join(parts).encode()).hexdigest()[:20]
     return f"{document.pk}-{digest}.pdf"
 

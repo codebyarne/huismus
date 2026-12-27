@@ -59,6 +59,7 @@ the live settings or contact.{% endcomment %}
 {% if customer_has_old_version %}
 <div class="flash flash-warning" style="margin-bottom:var(--s-4)"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg><div class="flash-body small">{% blocktranslate with date=last_mail.sent_at|date:"SHORT_DATE_FORMAT" %}Je klant heeft nog de versie van vóór het bewerken (gemaild op {{ date }}).{% endblocktranslate %} <a href="{% url 'documents:mail' document.pk %}">{% translate "Mail de nieuwe versie" %}</a></div></div>
 {% endif %}
+{% include "documents/_letterhead_gone.html" with margin="0 0 var(--s-4)" %}
 <div class="split-rev">
     <article class="paper paper-final" aria-label="{% blocktranslate with kind=document.get_kind_display number=document.number %}{{ kind }} {{ number }}, alleen-lezen{% endblocktranslate %}">
         <span class="paper-stamp"><svg class="i i-sm" aria-hidden="true"><use href="#lock"></use></svg>{% translate "Definitief" %}</span>

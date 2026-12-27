@@ -14,6 +14,7 @@ Klaar? Klik op **Verzenden…**. De offerte krijgt dan een nummer. Daarna
 download je de pdf of mail je hem naar de klant. Zie
 [Mailen](mailen.nl.md). Je algemene voorwaarden kunnen als pdf mee; zie
 [Je algemene voorwaarden meesturen](mailen.nl.md#je-algemene-voorwaarden-meesturen).
+Je eigen [briefpapier](facturen.nl.md#je-eigen-briefpapier) ligt ook onder je offertes.
 
 Een verzonden offerte kun je nog aanpassen. Huismus zegt dan wel dat je de
 nieuwe pdf opnieuw moet versturen als de klant hem al heeft.

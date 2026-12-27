@@ -29,6 +29,26 @@ veld **Geboortedatum** in. Hij staat dan bij het kenmerk op elke nieuwe factuur 
 creditnota van deze klant, en op het voorbeeld van een concept. Op een offerte staat hij
 niet. Een factuur die je al uitgaf, verandert niet.
 
+### Je eigen briefpapier
+
+Wil je je facturen, creditnota's en offertes op je eigen briefpapier? Kies de pdf bij
+**Instellingen → Huisstijl**, onder **Briefpapier**, en sla op. Huismus legt hem als
+achtergrond onder elk nieuw document. Bekijk het met **Voorbeeld-pdf** bij een concept.
+
+- **De pdf:** A4 staand, met één of twee pagina's, hoogstens 5 MB. Kies er liefst een onder
+  1 MB, want hij zit in elke pdf die je mailt. Van twee pagina's ligt de eerste onder
+  pagina 1 en de tweede onder de volgende pagina's.
+- **Laat weg wat Huismus er zelf op zet:** je logo en je bedrijfsgegevens.
+- **Vrije ruimte:** bovenaan 14 mm, links en rechts 13 mm en onderaan ongeveer 15 mm.
+  Onderaan staan de betaaltekst, je voettekst en met de KOR ook de KOR-tekst. Is je
+  voettekst lang, dan neemt hij meer ruimte.
+- **Kies lichte kleuren:** de tekst van Huismus is zwart.
+
+Wat je al hebt uitgegeven of verzonden, verandert niet: dat houdt het briefpapier van
+toen, of blijft zonder. Staat het briefpapier van een oud document niet meer in Huismus,
+dan zegt de pagina van dat document dat. Kies je precies dezelfde pdf opnieuw, dan is het
+terug.
+
 ### Een project per regel
 
 Heb je [projecten](uitgaven.nl.md#projecten), dan staat onder elke regel het

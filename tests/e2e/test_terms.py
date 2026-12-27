@@ -66,7 +66,9 @@ def test_choose_the_terms_mail_a_quote_and_find_them_back(app, contact, width, l
     _fits(app)
     remove = card.get_by_role(
         "checkbox",
-        name="Algemene voorwaarden verwijderen" if language == "nl" else "Remove terms",
+        name="Algemene voorwaarden verwijderen"
+        if language == "nl"
+        else "Delete terms and conditions",
     )
     remove.check()
     remove.uncheck()

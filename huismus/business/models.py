@@ -109,6 +109,12 @@ class Settings(TimestampedModel):
     terms_sha256 = models.CharField(
         _("sha256 van de algemene voorwaarden"), max_length=64, blank=True, editable=False
     )
+    # The PDF behind every new invoice, credit note and quote (SPEC.md M56),
+    # in the same way (business.letterhead).
+    letterhead_name = models.CharField(_("briefpapier"), max_length=200, blank=True, editable=False)
+    letterhead_sha256 = models.CharField(
+        _("sha256 van het briefpapier"), max_length=64, blank=True, editable=False
+    )
 
     default_payment_terms_days = models.PositiveSmallIntegerField(
         _("standaard betalingstermijn (dagen)"), default=14, validators=[MinValueValidator(1)]

@@ -40,6 +40,10 @@ def business_snapshot(settings: Settings) -> dict:
         # The QR code with IBAN and amount is on invoices issued from #375
         # on; one issued before keeps its PDF (documents.payment_link).
         "epc_qr": True,
+        # Which letterhead goes behind the PDF (SPEC.md M56). Only the sha256:
+        # the file in data/briefpapier/ is named after its content and never
+        # changes, and it can be megabytes (business.letterhead).
+        "letterhead_sha256": settings.letterhead_sha256,
         "logo_base64": None,
         "logo_content_type": None,
     }
@@ -59,9 +63,14 @@ def business_snapshot(settings: Settings) -> dict:
 def imported_business_snapshot(settings: Settings) -> dict:
     """The business snapshot of a document that came in through an import:
     it was issued in another package, so without the payment link that is
-    in the settings now and without the QR code with IBAN and amount (#375,
-    invariant 5)."""
-    return {**business_snapshot(settings), "payment_link": "", "epc_qr": False}
+    in the settings now, without the QR code with IBAN and amount (#375,
+    invariant 5) and without the letterhead (M56)."""
+    return {
+        **business_snapshot(settings),
+        "payment_link": "",
+        "epc_qr": False,
+        "letterhead_sha256": "",
+    }
 
 
 def contact_snapshot(contact) -> dict:
