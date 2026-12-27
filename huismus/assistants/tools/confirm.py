@@ -105,6 +105,25 @@ def send_quote_tool(arguments):
     return document_detail(Document.objects.with_payment_totals().get(pk=document.pk))
 
 
+# What preview_mail and mail_document take besides the id (tools.catalog).
+MAIL_OPTIONS = {
+    "terms": {
+        "type": "boolean",
+        "description": (
+            "Only for a quote: also send the user's terms and conditions, when they are in the "
+            "settings. Default true; false leaves them out."
+        ),
+    },
+    "accept_link": {
+        "type": "boolean",
+        "description": (
+            "Only for a quote that can still be accepted: add a line with a link that lets the "
+            "customer accept it by mail. Default true; false leaves it out."
+        ),
+    },
+}
+
+
 def _mailable(arguments) -> tuple[Document, str, str, str]:
     document = document_from(arguments)
     if document.status not in MAILABLE_STATUSES[document.kind]:

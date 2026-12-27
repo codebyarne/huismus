@@ -539,6 +539,11 @@ def _problems_on(page, path, language, dutch, data):
     marked = f".help-text strong > span[lang]:not([lang='{language}'])"
     for snippet in page.locator(marked).all_inner_texts():
         text = text.replace(snippet, "")
+    # The mail page of a quote shows the line that goes to the customer, in
+    # the language of the quote (#559).
+    marked = f"#akkoord-mee .help > span[lang]:not([lang='{language}'])"
+    for snippet in page.locator(marked).all_inner_texts():
+        text = text.replace(snippet, "")
     for snippet in NEVER_VISIBLE:
         if re.search(rf"(?<!\w){re.escape(snippet)}(?!\w)", text):
             problems.append(f"zichtbaar: {snippet!r}")

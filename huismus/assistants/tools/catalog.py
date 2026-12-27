@@ -19,7 +19,14 @@ from .bank import (
     undo_bank_booking,
 )
 from .base import Tool
-from .confirm import issue_document, mail_document, preview_issue, preview_mail, send_quote_tool
+from .confirm import (
+    MAIL_OPTIONS,
+    issue_document,
+    mail_document,
+    preview_issue,
+    preview_mail,
+    send_quote_tool,
+)
 from .contacts import CONTACT_FIELDS, add_contact, archive_contact, update_contact
 from .documents import (
     QUOTE_ANSWERS,
@@ -73,23 +80,7 @@ def _id_of(what: str) -> dict:
 _YEAR = {"year": {"type": "integer", "description": "Calendar year; default: this year."}}
 _LIMIT = {"limit": {"type": "integer", "minimum": 1, "maximum": 100, "description": "Default 20."}}
 _DATE = {"type": "string", "format": "date", "description": "YYYY-MM-DD"}
-_MAIL = {
-    **_ID,
-    "terms": {
-        "type": "boolean",
-        "description": (
-            "Only for a quote: also send the user's terms and conditions, when they are in the "
-            "settings. Default true; false leaves them out."
-        ),
-    },
-    "accept_link": {
-        "type": "boolean",
-        "description": (
-            "Only for a quote that can still be accepted: add a line with a link that lets the "
-            "customer accept it by mail. Default true; false leaves it out."
-        ),
-    },
-}
+_MAIL = {**_ID, **MAIL_OPTIONS}
 _PAYMENT = {
     "id": {"type": "integer", "description": "The issued invoice's id."},
     "amount": {"type": ["string", "number"], "description": 'In euros, for example "1.250,00".'},
