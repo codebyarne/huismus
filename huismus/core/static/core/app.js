@@ -380,6 +380,13 @@ document.addEventListener("change", (event) => {
   const summary = document.getElementById(input.dataset.fileSummary);
   if (summary) summary.textContent = [...input.files].map((file) => file.name).join(", ");
 });
+// "Herstellen" lets go of the chosen file, so of its name too.
+document.addEventListener("reset", (event) => {
+  for (const input of event.target.elements) {
+    const summary = document.getElementById(input.dataset.fileSummary ?? "");
+    if (summary) summary.textContent = "";
+  }
+});
 
 // A field with data-keep-file (a new expense's receipt, only in the app for
 // iPhone and iPad, expenses/form.html): the chosen file is kept in this

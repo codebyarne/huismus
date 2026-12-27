@@ -73,6 +73,23 @@ def current(settings: Settings | None = None) -> Terms | None:
     return Terms(settings.terms_name, settings.terms_sha256)
 
 
+def file_name(path: str) -> str:
+    """What the browser calls the file at this address under data/ when the
+    user saves it: their own name for the terms, not the sha256. "" for any
+    other file."""
+    from huismus.documents.models import EmailLog
+
+    folder, _slash, name = path.partition("/")
+    if folder != FOLDER:
+        return ""
+    sha256 = name.removesuffix(".pdf")
+    terms = current()
+    if terms and terms.sha256 == sha256:
+        return terms.name
+    log = EmailLog.objects.filter(terms_sha256=sha256).order_by("-pk").first()
+    return log.terms_name if log else ""
+
+
 def validate(uploaded) -> None:
     if uploaded.size > MAX_BYTES:
         raise ValidationError(

@@ -55,6 +55,12 @@ def test_choose_the_terms_mail_a_quote_and_find_them_back(app, contact, width, l
     # Chosen, not saved yet: its name is in the box at once.
     expect(app.locator("#gekozen-voorwaarden")).to_have_text(LONG)
     _fits(app)
+    # "Herstellen" lets go of the file, and says so.
+    app.locator("button[type=reset][form=instellingen]").click()
+    expect(app.locator("#gekozen-voorwaarden")).to_be_empty()
+    card.locator("input[type=file]").set_input_files(
+        {"name": LONG, "mimeType": "application/pdf", "buffer": b"%PDF-1.4 test"}
+    )
     app.locator("button[type=submit][form=instellingen]").click()
     expect(card.locator("a.f-name")).to_have_text(LONG)
     _fits(app)

@@ -77,6 +77,7 @@ the live settings or contact.{% endcomment %}
                     {% if customer.address_line1 %}{{ customer.address_line1 }}<br>{% endif %}
                     {% if customer.address_line2 %}{{ customer.address_line2 }}<br>{% endif %}
                     {{ customer.postal_code }} {{ customer.city }}
+                    {% if document.customer_birth_date %}<br>{% translate "Geboortedatum" %}: {{ document.customer_birth_date|date:"SHORT_DATE_FORMAT" }}{% endif %}
                 </div>
                 {% if contact_changed %}<span class="snapshot-hint"><svg class="i i-sm" aria-hidden="true"><use href="#clock"></use></svg>{% translate "Klantgegevens zoals ze op de factuurdatum waren. Ze zijn sindsdien veranderd." %}</span>{% endif %}
             </div>
@@ -85,7 +86,6 @@ the live settings or contact.{% endcomment %}
                 <dt>{% translate "Factuurdatum" %}</dt><dd>{{ document.issue_date|date:"SHORT_DATE_FORMAT" }}</dd>
                 {% if document.delivery_date %}<dt>{% translate "Leverdatum" %}</dt><dd>{{ document.delivery_date|date:"SHORT_DATE_FORMAT" }}</dd>{% endif %}
                 {% if document.due_date and not is_credit %}<dt>{% translate "Vervaldatum" %}</dt><dd>{{ document.due_date|date:"SHORT_DATE_FORMAT" }}</dd>{% endif %}
-                {% if document.customer_birth_date %}<dt>{% translate "Geboortedatum" %}</dt><dd>{{ document.customer_birth_date|date:"SHORT_DATE_FORMAT" }}</dd>{% endif %}
                 {% if payment_link %}<dt>{% translate "Betaallink" %}</dt><dd style="overflow-wrap:anywhere">{{ payment_link }}</dd>{% endif %}
             </dl>
         </div>

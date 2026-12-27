@@ -193,6 +193,8 @@ def test_when_the_file_is_gone_nothing_is_sent_and_the_form_stays(client_in, dat
     assert "of haal het vinkje weg" in page
     assert "Mijn onderwerp" in page and "checked" in page.split('id="id_terms"')[1].split(">")[0]
     assert not EmailLog.objects.get().succeeded
+    timeline = client_in.get(reverse("quotes:edit", args=[quote.pk])).content.decode()
+    assert "staan niet meer in Huismus" in timeline and "TermsGoneError" not in timeline
     # Without the tick it goes.
     assert _post(client_in, quote).status_code == 302 and len(mail.outbox) == 1
 
@@ -221,6 +223,8 @@ def test_the_timeline_opens_the_pdf_that_went_out_also_after_replacing(client_in
 
     assert _files(data_dir) == {PDF, NEWER}
     page = client_in.get(reverse("quotes:edit", args=[quote.pk])).content.decode()
+    # Saved under the user's own name, not the sha256.
+    assert 'filename="Voorwaarden 2027.pdf"' in client_in.get(sent.url)["Content-Disposition"]
     assert sent.url in page and "Voorwaarden 2027.pdf</a>" in page
     # Gone after all: only the name.
     sent.path.unlink()
