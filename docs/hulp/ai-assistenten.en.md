@@ -41,8 +41,8 @@ you only connect it.
   it, and at the bank confirming a match, recording a line or undoing a
   booking. The assistant first gets a summary to show you, such as the
   customer, the amount and the number, or what's outstanding after a
-  payment. A quote takes your terms and conditions along, if you set them up.
-  The summary names them, and the assistant can leave them out. Then the assistant's app asks for your permission, with a
+  payment. A quote takes your terms and conditions along, if you set them up, and a link
+  your customer uses to accept it. The summary names them, and the assistant can leave them out. Then the assistant's app asks for your permission, with a
   button only you can press. If you choose "always allow" there, the app
   stops asking. Huismus can't see that.
 

@@ -573,6 +573,8 @@ def mail_request(item: dict):
         bcc_self=fields.get("bcc_self") is True,
         e_invoice=fields.get("e_invoice") is True,
         terms=_terms(fields.get("terms")),
+        # Missing in the request of an older app: no line it never showed.
+        accept_link=fields.get("accept_link") is True,
         onderweg_id=uuid.UUID(item["id"]),
     )
 

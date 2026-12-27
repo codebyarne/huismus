@@ -82,6 +82,13 @@ _MAIL = {
             "settings. Default true; false leaves them out."
         ),
     },
+    "accept_link": {
+        "type": "boolean",
+        "description": (
+            "Only for a quote that can still be accepted: add a line with a link that lets the "
+            "customer accept it by mail. Default true; false leaves it out."
+        ),
+    },
 }
 _PAYMENT = {
     "id": {"type": "integer", "description": "The issued invoice's id."},
@@ -777,8 +784,8 @@ TOOLS = (
         "preview_mail",
         gettext_lazy("Mailen voorbereiden"),
         "read",
-        "Who mail_document will mail, with what subject and which attachments. Show this to "
-        "the user first.",
+        "Who mail_document will mail, with what subject, which attachments and which line "
+        "below the message. Show this to the user first.",
         _MAIL,
         ("id",),
         preview_mail,

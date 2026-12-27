@@ -23,6 +23,7 @@ from . import mail_texts, ubl
 from .models import EmailLog
 from .payment_link import payment_link_for
 from .pdf import render_pdf
+from .quote_acceptance import offers_accept_link, with_accept_line
 from .reminders import sent_reminders
 
 # The statuses with a PDF made from the snapshots (views.PDF_STATUSES).
@@ -138,14 +139,16 @@ def send_document(
     reminder=False,
     e_invoice=False,
     terms: Terms | None = None,
+    accept_link=False,
     onderweg_id=None,
 ):
     """Mail the document and log the attempt, as a payment reminder if
     reminder is set; with e_invoice also its e-invoice, when it has one
     (offers_e_invoice()); with terms also that PDF, only for a quote: when
-    it is gone, nothing is sent. Returns the EmailLog; a failure is in its
-    `error`, not raised. onderweg_id: mailed on a viewer, the id of the
-    item it becomes (issue #74, step 5c)."""
+    it is gone, nothing is sent; with accept_link also the line to accept a
+    quote by mail (quote_acceptance), while it can be accepted. Returns the
+    EmailLog; a failure is in its `error`, not raised. onderweg_id: mailed on
+    a viewer, the id of the item it becomes (issue #74, step 5c)."""
     business = Settings.load()
     sender = smtp.sender(business)
     bcc = [sender] if bcc_self else []
@@ -153,12 +156,15 @@ def send_document(
     xml_name, xml = "", b""
     if document.kind != "quote" or reminder:
         terms = None
+    html = ""
+    if accept_link and offers_accept_link(document, reminder=reminder):
+        body, html = with_accept_line(document, body, sender)
     error = ""
     # Reading the PDF is inside the try too: an original missing from data/
     # (an OSError, like every send error) is logged, not an error page.
     try:
         name, content = attachment(document)
-        message = mail.EmailMessage(
+        message = mail.EmailMultiAlternatives(
             subject=subject,
             body=body,
             from_email=sender,
@@ -166,6 +172,8 @@ def send_document(
             bcc=bcc,
             connection=smtp.connection(business),
         )
+        if html:
+            message.attach_alternative(html, "text/html")
         message.attach(name, content, "application/pdf")
         # The form only has the tick when there is an e-invoice; asking
         # again keeps a reminder or a stale form from sending one.

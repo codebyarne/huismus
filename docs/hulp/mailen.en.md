@@ -86,6 +86,11 @@ credit note or reminder never takes the terms along.
 The quote's timeline shows which PDF went along. If you choose another one
 later, that link still opens the terms you sent back then.
 
+## Letting your customer accept
+
+A mail with a quote can carry a link your customer uses to accept it. How that works is
+under [Quotes](offertes.en.md#letting-your-customer-accept-by-mail).
+
 ## Sending a reminder
 
 When an invoice is late, **Send reminder** is at the top of the invoice and under

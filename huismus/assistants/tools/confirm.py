@@ -22,6 +22,7 @@ from huismus.documents.mailing import (
     send_document,
 )
 from huismus.documents.models import Document
+from huismus.documents.quote_acceptance import offers_accept_link, plain_line
 from huismus.documents.quoting import (
     QuoteError,
     send_quote,
@@ -153,6 +154,12 @@ def _terms_for(document, arguments):
     return terms
 
 
+def _accept_link_for(document, arguments) -> bool:
+    """The line to accept a quote by mail, unless the assistant leaves it
+    out (#559)."""
+    return arguments.get("accept_link", True) and offers_accept_link(document)
+
+
 def preview_mail(arguments):
     document, to, subject, _body = _mailable(arguments)
     terms = _terms_for(document, arguments)
@@ -164,13 +171,22 @@ def preview_mail(arguments):
         "subject": subject,
         "attachment": f"{document.number}.pdf",
         "terms_and_conditions": terms.name if terms else None,
+        "accept_line": plain_line(document) if _accept_link_for(document, arguments) else None,
     }
 
 
 def mail_document(arguments):
     document, to, subject, body = _mailable(arguments)
     terms = _terms_for(document, arguments)
-    log = send_document(document, to=[to], subject=subject, body=body, bcc_self=False, terms=terms)
+    log = send_document(
+        document,
+        to=[to],
+        subject=subject,
+        body=body,
+        bcc_self=False,
+        terms=terms,
+        accept_link=_accept_link_for(document, arguments),
+    )
     if not log.succeeded:
         raise ToolError(f"{log.plain_error} {log.error}")
     return {"id": document.pk, "number": document.number, "to": to, "sent": True}

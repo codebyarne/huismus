@@ -65,6 +65,10 @@
         {% if form.terms %}
         <div class="fieldset" id="voorwaarden-mee" style="margin-top:var(--s-3);overflow-wrap:anywhere">{% field form.terms %}</div>
         {% endif %}
+        {% comment %}The line to accept a quote by mail (SPEC.md M10, #559).{% endcomment %}
+        {% if form.accept_link %}
+        <div class="fieldset" id="akkoord-mee" style="margin-top:var(--s-3)">{% field form.accept_link %}</div>
+        {% endif %}
     </form>
 </div>
 {% endblock %}

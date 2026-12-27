@@ -18,6 +18,25 @@ download je de pdf of mail je hem naar de klant. Zie
 Een verzonden offerte kun je nog aanpassen. Huismus zegt dan wel dat je de
 nieuwe pdf opnieuw moet versturen als de klant hem al heeft.
 
+## Je klant akkoord laten geven per mail
+
+Mail je een offerte, dan staat er een vinkje **Ook een link om akkoord te geven
+meesturen**. Het staat aan. Zo werkt het:
+
+1. Onder je bericht komt een regel met de link **Akkoord geven**.
+2. Je klant klikt erop. Dan opent een mail aan jou die al is ingevuld, met het nummer en
+   het bedrag van de offerte. Je klant verstuurt hem.
+3. Het antwoord komt binnen op het adres waarvandaan je mailt. Een klant bij wie de link
+   niet werkt, antwoordt gewoon met "akkoord".
+4. Jij klikt bij de offerte op **Accepteren**.
+
+Huismus leest je mailbox niet en bewaart het antwoord niet. Bewaar die mail dus zelf.
+Pas je de offerte daarna nog aan, mail hem dan opnieuw: in het antwoord staat het bedrag
+van toen.
+
+Wil je de regel niet, haal dan het vinkje weg. Is een offerte al geaccepteerd, afgewezen
+of als verlopen gemarkeerd, dan staat het vinkje er niet.
+
 ## Het antwoord van de klant
 
 Bovenaan de offerte zie je in welke stap hij staat. Heb je antwoord, leg het
