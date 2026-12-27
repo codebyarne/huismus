@@ -83,7 +83,7 @@ def contact_snapshot(contact) -> dict:
     }
 
 
-def customer_snapshot(document) -> dict:
+def contact_snapshot_for(document) -> dict:
     """The contact snapshot of a document made in Huismus. An invoice or credit
     note also keeps the customer's date of birth, when there is one; a
     quote doesn't show it, so it doesn't keep it either (SPEC.md M54)."""

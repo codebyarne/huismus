@@ -582,7 +582,9 @@ def _terms(asked) -> Terms | None:
     path only when it is one (business.terms.Terms.path)."""
     if not isinstance(asked, dict):
         return None
-    return Terms(str(asked.get("name") or "")[:200], str(asked.get("sha256") or "")[:64])
+    # An upload's name is cleaned by Django; this one names an attachment too.
+    name = "".join(char for char in str(asked.get("name") or "") if char.isprintable())
+    return Terms(name[:200], str(asked.get("sha256") or "")[:64])
 
 
 def _document(ref: dict, name: str) -> Document:

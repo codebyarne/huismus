@@ -25,7 +25,7 @@ from .issuing import (
 )
 from .models import Document, DocumentLine
 from .numbering import NumberingError, number_for
-from .snapshots import business_snapshot, customer_snapshot
+from .snapshots import business_snapshot, contact_snapshot_for
 from .totals import compute_totals
 from .vat import vat_for_copy
 
@@ -66,7 +66,7 @@ def send_quote(document: Document) -> Document:
         document.issue_date = send_date
 
         document.business_snapshot = business_snapshot(settings)
-        document.contact_snapshot = customer_snapshot(document)
+        document.contact_snapshot = contact_snapshot_for(document)
         document.kor_text_snapshot = no_vat_text_for(document, settings)
         document.reverse_charge_text_snapshot = reverse_charge_text_for(document, lines, settings)
         document.exempt_text_snapshot = exempt_text_for(document, lines, settings)

@@ -120,6 +120,14 @@ def test_an_imported_document_does_not_get_it():
     assert not contact_changed_since_issue(imported)
 
 
+def test_an_imported_draft_issued_here_gets_it_and_is_not_called_changed():
+    draft = _draft()
+    Document.objects.filter(pk=draft.pk).update(source="moneybird")
+    document = issue(Document.objects.get(pk=draft.pk))
+    assert document.customer_birth_date == BORN
+    assert not contact_changed_since_issue(document)
+
+
 def test_not_a_field_of_the_e_invoice():
     contact = _customer(address_line1="Laan 12", postal_code="3511 AA")
     Settings.objects.update(vat_number="NL000099998B57")

@@ -68,7 +68,8 @@ same editor as at home.
   `B-2026-003`. After that it's fixed, here too. You can do it offline; it
   goes along as soon as you have internet.
 - After that you can open the PDF and **email** it. Emailing needs internet.
-  What you email also shows on your main device.
+  What you email also shows on your main device. Your terms and conditions can go
+  along once that PDF is on this device too.
 - This device makes the PDF itself, also when your main device is off. It
   looks exactly like a PDF made at home.
 - If `{customer}` is in your number format, you issue an invoice for a

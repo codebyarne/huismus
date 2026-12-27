@@ -20,7 +20,7 @@ from huismus.business.models import Settings
 
 from .models import Document
 from .numbering import NumberingError, check_may_issue, number_for
-from .snapshots import business_snapshot, customer_snapshot
+from .snapshots import business_snapshot, contact_snapshot_for
 from .totals import compute_totals
 from .vat import (
     allowed_rates,
@@ -113,7 +113,7 @@ def issue(document: Document) -> Document:
         # A reopened document keeps the customer as it was on the invoice
         # (invariant 4); its editor doesn't let the customer change.
         if not was_issued:
-            document.contact_snapshot = customer_snapshot(document)
+            document.contact_snapshot = contact_snapshot_for(document)
 
         document.subtotal_cents = totals.subtotal_cents
         document.tax_cents = totals.tax_cents
