@@ -11,6 +11,7 @@ from decimal import Decimal
 import pytest
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.html import strip_tags
 
 from huismus.business.models import Settings
 from huismus.contacts.models import Contact
@@ -160,7 +161,9 @@ def test_under_the_kor_nothing_about_vat(client_in, studio):
     settings.save()
     _entry(studio, date(2026, 11, 3), "2")
 
-    assert "btw" not in _page(client_in, PAGE).split("<main", 1)[1].split("</main>")[0].lower()
+    main = _page(client_in, PAGE).split("<main", 1)[1].split("</main>")[0]
+    # Only what you read: the random CSRF token can have "BtW" in it too.
+    assert "btw" not in strip_tags(f"<main{main}").lower()
 
 
 def test_making_the_draft_opens_it(client_in, studio):
