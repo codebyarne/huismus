@@ -73,6 +73,19 @@ they are:
 Choose **Other**, fill in the fields, save and choose **Send test mail**. If
 you leave "Sender" empty, Huismus mails from your business e-mail address.
 
+## Sending your terms and conditions
+
+Do you want to send your terms and conditions with every quote? Choose the PDF
+under **Settings → Mail**, under **Terms and conditions**, and save. It can be
+10 MB at most.
+
+When you mail a quote after that, there's a tick **Also send your terms and
+conditions**. It's on. If you clear it, only the quote goes along. An invoice,
+credit note or reminder never takes the terms along.
+
+The quote's timeline shows which PDF went along. If you choose another one
+later, that link still opens the terms you sent back then.
+
 ## Sending a reminder
 
 When an invoice is late, **Send reminder** is at the top of the invoice and under
@@ -121,6 +134,7 @@ password is never in it. These are the most common ones:
 
 | The message mentions | What's usually wrong |
 |---|---|
+| your terms and conditions | The PDF is no longer in Huismus. Choose it again under **Settings → Mail**, or clear the tick. |
 | `535` or `Username and Password not accepted` | The password or username is wrong. With Gmail you need an app password, not your ordinary password. |
 | `timed out` or `Connection refused` | The server or port is wrong, or your network blocks the connection to the outside. Huismus waits 20 seconds at most. |
 | `SSL` or `wrong version number` | Port and security don't match: 587 goes with STARTTLS, 465 with SSL/TLS. |

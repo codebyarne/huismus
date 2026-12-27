@@ -15,7 +15,7 @@ from huismus.devices.series import series_rows
 from huismus.documents.numbering import NumberingError, next_numbers_if_issued_today
 from huismus.expenses.forms import DeductionPercentageFormSet
 
-from . import smtp, topics
+from . import smtp, terms, topics
 from .forms import (
     MAIL_TEXT_FIELDS,
     MAIL_TEXT_HELP,
@@ -153,6 +153,7 @@ def topic_page(request, slug):
         context["smtp_sender"] = smtp.sender(instance)
         context["mail_text_blocks"] = _mail_text_blocks(form)
         context["help_url"] = help.url("mailen")
+        context["terms"] = terms.current(instance)
     return render(request, "business/topic.html", context)
 
 

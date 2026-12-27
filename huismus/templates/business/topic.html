@@ -216,6 +216,37 @@
                 </div>
             </div>
         </section>
+        {% if show_quotes or terms %}
+        {% comment %}The terms and conditions that go along with a quote (SPEC.md M55): a card of its own, also while mailing isn't set up. Saved with the page, like the logo.{% endcomment %}
+        <section class="card settings-section" id="voorwaarden">
+            <div class="card-head"><h2>{% translate "Algemene voorwaarden" %}</h2></div>
+            <div class="card-pad">
+                <p class="help" style="margin:0 0 var(--s-3)">{% translate "Gaat mee als je een offerte mailt. Per mail kun je hem weglaten." %}</p>
+                {% if terms %}
+                <div class="file-item" style="margin-bottom:var(--s-3)">
+                    <span class="f-icon"><svg class="i" aria-hidden="true"><use href="#file"></use></svg></span>
+                    {% with url=terms.url %}
+                    <span class="f-text">
+                        {% if url %}<a class="f-name" href="{{ url }}" hx-boost="false" target="_blank" rel="noopener" data-view-receipt="bonnetje-bekijken" data-name="{{ terms.name }}" data-label="{{ terms.name }}" data-pdf>{{ terms.name }}</a>
+                        <span class="f-meta">{{ terms.size|filesizeformat }}</span>
+                        {% else %}<span class="f-name">{{ terms.name }}</span>
+                        <span class="f-meta">{% translate "Deze pdf staat niet meer in Huismus. Kies hem opnieuw." %}</span>{% endif %}
+                    </span>
+                    {% endwith %}
+                    <label class="check small"><input type="checkbox" name="terms_clear" aria-label="{% translate 'Algemene voorwaarden verwijderen' %}"> {% translate "Verwijderen" %}</label>
+                </div>
+                {% endif %}
+                <label class="dropzone" style="padding:var(--s-4)" data-dropzone>
+                    <input type="file" name="terms" id="{{ form.terms.auto_id }}" accept="application/pdf,.pdf" data-file-summary="gekozen-voorwaarden"{% if form.terms.errors %} aria-invalid="true" aria-describedby="{{ form.terms.auto_id }}-fout"{% endif %}>
+                    <strong class="small">{% if terms %}{% translate "Sleep een nieuwe pdf hierheen" %}{% else %}{% translate "Sleep je voorwaarden hierheen" %}{% endif %}</strong>
+                    <span class="small">{% translate "of kies een bestand · pdf, hoogstens 10 MB. Huismus bewaart hem als je opslaat." %}</span>
+                    <span class="small" id="gekozen-voorwaarden" style="overflow-wrap:anywhere"></span>
+                </label>
+                {% for error in form.terms.errors %}<p class="error" id="{{ form.terms.auto_id }}-fout"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg>{{ error }}</p>{% endfor %}
+                {% if terms %}<p class="help" style="margin-top:var(--s-2)">{% translate "Offertes die je al mailde, houden de voorwaarden van toen." %}</p>{% endif %}
+            </div>
+        </section>
+        {% endif %}
         {% elif topic.slug == "menu" %}
         {% comment %}A checkbox per whole part (#260). One with something in it is on and can't be changed; its help says why (business.forms.PART_FIELDS).{% endcomment %}
         <section class="card settings-section">
@@ -254,6 +285,7 @@
         {% if topic.slug == "mailen" %}
 {% comment %}Its own form, outside the settings form: a test mail uses the saved settings, not what is typed.{% endcomment %}
 <form id="testmail" method="post" action="{% url 'business:test_mail' %}" hidden>{% csrf_token %}</form>
+{% if terms %}{% include "expenses/_receipt_dialog.html" %}{% endif %}
 {% endif %}
 {% endblock %}
 

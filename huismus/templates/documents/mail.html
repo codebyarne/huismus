@@ -41,7 +41,7 @@
     {% if failed %}
     <div class="flash flash-error" role="alert">
         <svg class="i" aria-hidden="true"><use href="#alert"></use></svg>
-        <div class="flash-body"><strong>{{ failed.plain_error }}</strong><span class="small">{{ failed.error }}</span></div>
+        <div class="flash-body"><strong>{{ failed.plain_error }}</strong>{% if failed.terms_gone %}<span>{% url 'business:topic' 'mailen' as settings_url %}{% blocktranslate %}Zet de pdf opnieuw bij <a href="{{ settings_url }}">Instellingen › Mailen</a>, of haal het vinkje weg.{% endblocktranslate %}</span>{% else %}<span class="small">{{ failed.error }}</span>{% endif %}</div>
     </div>
     {% endif %}
 
@@ -60,6 +60,10 @@
         <div class="fieldset" style="margin-top:var(--s-3)">{% field form.e_invoice %}</div>
         {% elif e_invoice_problem %}
         <p class="small muted" id="geen-e-factuur">{{ e_invoice_problem }}</p>
+        {% endif %}
+        {% comment %}The terms and conditions with a quote (SPEC.md M55); the file name can be long.{% endcomment %}
+        {% if form.terms %}
+        <div class="fieldset" id="voorwaarden-mee" style="margin-top:var(--s-3);overflow-wrap:anywhere">{% field form.terms %}</div>
         {% endif %}
     </form>
 </div>

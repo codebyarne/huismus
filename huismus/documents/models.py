@@ -634,6 +634,12 @@ class EmailLog(TimestampedModel):
     e_invoice_sha256 = models.CharField(
         _("sha256 van de e-factuur"), max_length=64, blank=True, default=""
     )
+    # The terms and conditions (business.terms, SPEC.md M55) that went along
+    # with a quote, empty when none did.
+    terms_name = models.CharField(_("algemene voorwaarden"), max_length=200, blank=True, default="")
+    terms_sha256 = models.CharField(
+        _("sha256 van de algemene voorwaarden"), max_length=64, blank=True, default=""
+    )
     # Mailed on a viewer (issue #74, step 5c): the id of its item, as
     # Document.onderweg_id. Empty for a mail sent here.
     onderweg_id = models.UUIDField(_("id van onderweg"), null=True, blank=True, editable=False)
@@ -660,6 +666,19 @@ class EmailLog(TimestampedModel):
         from huismus.business import smtp
 
         return smtp.plain_error(self.error)
+
+    @property
+    def terms_gone(self) -> bool:
+        """Not sent, because the terms' PDF was no longer in data/."""
+        return self.error.startswith("TermsGoneError:")
+
+    @property
+    def terms_url(self) -> str:
+        """Opens the terms that went along; "" when that PDF isn't here."""
+        # Here, not at the top: business imports documents.
+        from huismus.business.terms import Terms
+
+        return Terms(self.terms_name, self.terms_sha256).url
 
     def save(self, *args, **kwargs):
         if self.pk is not None:

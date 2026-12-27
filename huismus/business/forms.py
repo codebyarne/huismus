@@ -23,7 +23,7 @@ from huismus.documents.numbering import (
 )
 from huismus.overview import profile as profile_axes
 
-from . import smtp
+from . import smtp, terms
 from .choices import LEGAL_ENTITY_CHOICES
 from .legal_entity import suggestion
 from .logo import validate_and_sanitize_logo
@@ -192,6 +192,15 @@ class SettingsForm(forms.ModelForm):
         widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
     )
 
+    # Instellingen → Mailen: the terms and conditions (business.terms). Not a
+    # model field: save() keeps the PDF and puts its name on the instance.
+    terms = forms.FileField(
+        label=_("Algemene voorwaarden"),
+        required=False,
+        error_messages={"empty": _("Dit is geen pdf. Kies een pdf.")},
+    )
+    terms_clear = forms.BooleanField(required=False)
+
     # Instellingen → Btw: one choice for the two switches kor_enabled and
     # vat_exempt (issue #53). Not a model field; clean() sets the two.
     vat_choice = forms.ChoiceField(
@@ -207,7 +216,8 @@ class SettingsForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # The logo as saved, before this form's data is put on the instance.
+        # The terms and logo as saved, before this form's data is put on the instance.
+        self.old_terms = terms.current(self.instance)
         self.old_logo = self.instance.logo
         # A suggestion in the field, not a stored default: nothing is saved
         # until the user saves the form, and they can change it freely.
@@ -353,7 +363,10 @@ class SettingsForm(forms.ModelForm):
         new_logo = self.cleaned_data.get("logo")
         if (isinstance(new_logo, UploadedFile) or new_logo is False) and self.old_logo:
             self.old_logo.delete(save=False)
+        self._put_terms_on_instance()
         instance = super().save(commit)
+        if self.old_terms and self.old_terms.sha256 != instance.terms_sha256:
+            terms.discard(self.old_terms)
         # "Niet ingesteld" switches mailing off and forgets the password.
         # Only where mailing is part of the form (not in SettingsPartForm).
         if "smtp_provider" in self.fields:
@@ -362,6 +375,21 @@ class SettingsForm(forms.ModelForm):
             elif self.cleaned_data["smtp_password"]:
                 smtp.set_password(self.cleaned_data["smtp_password"])
         return instance
+
+    def _put_terms_on_instance(self):
+        """A chosen PDF replaces the terms, also with "Verwijderen" ticked."""
+        uploaded = self.cleaned_data.get("terms")
+        if uploaded:
+            kept = terms.store(uploaded.name, uploaded.read())
+            self.instance.terms_name, self.instance.terms_sha256 = kept
+        elif self.cleaned_data.get("terms_clear"):
+            self.instance.terms_name = self.instance.terms_sha256 = ""
+
+    def clean_terms(self):
+        uploaded = self.cleaned_data.get("terms")
+        if uploaded:
+            terms.validate(uploaded)
+        return uploaded
 
     def clean_logo(self):
         logo = self.cleaned_data.get("logo")

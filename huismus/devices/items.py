@@ -122,6 +122,8 @@ MAIL_FIELDS = (
     "error",
     "e_invoice_name",
     "e_invoice_sha256",
+    "terms_name",
+    "terms_sha256",
 )
 # What a contact item holds: the fields of Nieuwe klant (contacts.forms).
 CONTACT_FIELDS = (
@@ -362,16 +364,21 @@ def mail_item(log, *, letter: str, seq: int, item_id: str) -> dict:
     return _envelope(MAIL, body, letter=letter, seq=seq, item_id=item_id)
 
 
-def mail_request_item(document, cleaned: dict, *, letter: str, seq: int, item_id: str) -> dict:
+def mail_request_item(
+    document, cleaned: dict, *, terms=None, letter: str, seq: int, item_id: str
+) -> dict:
     """The item of Mailen on a viewer that makes no files (step 6b): the
     mail form as it was filled in, and its document. The main device mails
-    it as it would mail from its own form (documents.mailing.send_document)."""
+    it as it would mail from its own form (documents.mailing.send_document).
+    terms: the terms and conditions the form named (business.terms); the
+    main device sends exactly that PDF, or nothing."""
     body = {
         "to": [str(address) for address in cleaned.get("to") or []],
         "subject": str(cleaned.get("subject") or ""),
         "body": str(cleaned.get("body") or ""),
         "bcc_self": cleaned.get("bcc_self") is True,
         "e_invoice": cleaned.get("e_invoice") is True,
+        "terms": {"name": terms.name, "sha256": terms.sha256} if terms else None,
         "document": document_ref(document),
     }
     return _envelope(MAIL_REQUEST, body, letter=letter, seq=seq, item_id=item_id)

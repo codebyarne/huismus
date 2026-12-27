@@ -9,7 +9,8 @@ import pytest
 from django.core import mail
 from django.utils import timezone
 
-from huismus.business import smtp
+from huismus.business import smtp, terms
+from huismus.business.models import Settings
 from huismus.documents.issuing import issue
 from huismus.documents.models import Document, DocumentLine, EmailLog
 from huismus.documents.totals import compute_totals
@@ -242,6 +243,33 @@ def test_a_sent_quote_is_mailed_to_the_address_for_quotes(tool, mail_set_up, cus
     assert preview["to"] == "offertes@example.invalid"
     tool("mail_document", id=quote.pk)
     assert mail.outbox[0].to == ["offertes@example.invalid"]
+
+
+def test_a_quote_is_mailed_with_the_terms_unless_left_out(tool, mail_set_up, customer):
+    # SPEC.md M55: as the screen does, and the preview names them.
+    kept = terms.store("Voorwaarden.pdf", b"%PDF-1.4 voorwaarden van de test")
+    Settings.objects.update(terms_name=kept.name, terms_sha256=kept.sha256)
+    quote = _draft(customer, kind="quote")
+    tool("send_quote", id=quote.pk)
+
+    preview, _text, _error = tool("preview_mail", id=quote.pk)
+    assert preview["terms_and_conditions"] == "Voorwaarden.pdf"
+    tool("mail_document", id=quote.pk)
+    assert [a[0] for a in mail.outbox[0].attachments][1:] == ["Voorwaarden.pdf"]
+
+    preview, _text, _error = tool("preview_mail", id=quote.pk, terms=False)
+    assert preview["terms_and_conditions"] is None
+    tool("mail_document", id=quote.pk, terms=False)
+    assert len(mail.outbox[1].attachments) == 1
+
+    kept.path.unlink()
+    for name in ("preview_mail", "mail_document"):
+        _data, text, is_error = tool(name, id=quote.pk)
+        assert is_error and "staan niet meer in Huismus" in text
+    assert len(mail.outbox) == 2
+    # An invoice never takes them along.
+    invoice = _issued(customer)
+    assert tool("preview_mail", id=invoice.pk)[0]["terms_and_conditions"] is None
 
 
 def test_a_draft_is_not_mailed(tool, mail_set_up, customer):

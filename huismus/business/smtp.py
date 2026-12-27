@@ -100,6 +100,8 @@ _PLAIN_ERRORS = {
     "SMTPConnectError": _UNREACHABLE,
     "ConnectionRefusedError": _UNREACHABLE,
     "gaierror": _UNREACHABLE,
+    # business.terms: nothing went out, also not without them.
+    "TermsGoneError": gettext_lazy("Je algemene voorwaarden staan niet meer in Huismus."),
     "TimeoutError": gettext_lazy("De mailserver reageerde niet op tijd. Probeer het zo nog eens."),
 }
 

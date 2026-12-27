@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 15:35+0100\n"
+"POT-Creation-Date: 2026-12-27 15:45+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -281,6 +281,11 @@ msgid ""
 "Mailen."
 msgstr ""
 "Mailing is not set up yet. You do that in Huismus, under Settings → Mail."
+
+msgid ""
+"Je algemene voorwaarden staan niet meer in Huismus. Zet de pdf opnieuw bij "
+"Instellingen › Mailen, of mail de offerte zonder voorwaarden."
+msgstr "Your terms and conditions are no longer in Huismus. Add the PDF again under Settings › Mail, or mail the quote without them."
 
 msgid "Deze klant staat niet in Huismus."
 msgstr "This customer isn't in Huismus."
@@ -898,6 +903,12 @@ msgstr "You've imported a bank statement, so Bank stays in the menu."
 msgid "Wachtwoord"
 msgstr "Password"
 
+msgid "Algemene voorwaarden"
+msgstr "Terms and conditions"
+
+msgid "Dit is geen pdf. Kies een pdf."
+msgstr "This is not a PDF. Choose a PDF."
+
 msgid "Reken je btw op je facturen?"
 msgstr "Do you charge VAT on your invoices?"
 
@@ -1069,6 +1080,12 @@ msgstr "warn from (%)"
 msgid "logo"
 msgstr "logo"
 
+msgid "algemene voorwaarden"
+msgstr "terms and conditions"
+
+msgid "sha256 van de algemene voorwaarden"
+msgstr "sha256 of the terms and conditions"
+
 msgid "standaard betalingstermijn (dagen)"
 msgstr "default payment term (days)"
 
@@ -1238,6 +1255,9 @@ msgstr ""
 "The mail server refuses your username or password. Check both; for Gmail, "
 "use an app password."
 
+msgid "Je algemene voorwaarden staan niet meer in Huismus."
+msgstr "Your terms and conditions are no longer in Huismus."
+
 msgid "De mailserver reageerde niet op tijd. Probeer het zo nog eens."
 msgstr "The mail server didn't answer in time. Try again in a moment."
 
@@ -1249,6 +1269,10 @@ msgstr "If you can read this, Huismus can send mail."
 
 msgid "Dit bestand is geen geldige SVG."
 msgstr "This file is not a valid SVG."
+
+#, python-format
+msgid "Deze pdf is groter dan %(max_mb)s MB. Kies een kleiner bestand."
+msgstr "This PDF is larger than %(max_mb)s MB. Choose a smaller file."
 
 msgid "Bedrijf"
 msgstr "Business"
@@ -2553,6 +2577,10 @@ msgstr "A file your customer's bookkeeping software reads by itself."
 #, python-format
 msgid "Ook de e-factuur meesturen (%(name)s)"
 msgstr "Also send the e-invoice (%(name)s)"
+
+#, python-format
+msgid "Ook je algemene voorwaarden meesturen (%(name)s)"
+msgstr "Also send your terms and conditions (%(name)s)"
 
 msgid "Kies een datum na vandaag."
 msgstr "Choose a date after today."
@@ -6836,6 +6864,29 @@ msgstr ""
 "{naam} and {bedrijf}; for an invoice and a reminder also {vervaldatum} and "
 "{betaallink}, for a reminder {openstaand}, for a quote {geldig_tot}."
 
+msgid "Gaat mee als je een offerte mailt. Per mail kun je hem weglaten."
+msgstr "Goes along when you mail a quote. You can leave it out per mail."
+
+msgid "Deze pdf staat niet meer in Huismus. Kies hem opnieuw."
+msgstr "This PDF is no longer in Huismus. Choose it again."
+
+msgid "Algemene voorwaarden verwijderen"
+msgstr "Remove terms and conditions"
+
+msgid "Sleep een nieuwe pdf hierheen"
+msgstr "Drag a new PDF here"
+
+msgid "Sleep je voorwaarden hierheen"
+msgstr "Drag your terms here"
+
+msgid ""
+"of kies een bestand · pdf, hoogstens 10 MB. Huismus bewaart hem als je "
+"opslaat."
+msgstr "or choose a file · PDF, 10 MB at most. Huismus keeps it when you save."
+
+msgid "Offertes die je al mailde, houden de voorwaarden van toen."
+msgstr "Quotes you already mailed keep the terms they were sent with."
+
 msgid "Reeksen per apparaat"
 msgstr "Series per device"
 
@@ -8635,6 +8686,10 @@ msgstr "Sending the reminder to %(to)s failed"
 msgid "Gemaild naar %(to)s"
 msgstr "Mailed to %(to)s"
 
+msgctxt "bijlage bij een mail"
+msgid "Met"
+msgstr "With"
+
 #, python-format
 msgid "Mailen mislukt naar %(to)s"
 msgstr "Mailing to %(to)s failed"
@@ -9177,6 +9232,12 @@ msgstr ""
 #, python-format
 msgid "%(name)s wil documenten per post krijgen."
 msgstr "%(name)s wants to get documents by post."
+
+#, python-format
+msgid ""
+"Zet de pdf opnieuw bij <a href=\"%(settings_url)s\">Instellingen › Mailen</"
+"a>, of haal het vinkje weg."
+msgstr "Add the PDF again under <a href=\"%(settings_url)s\">Settings › Mail</a>, or clear the tick."
 
 #, python-format
 msgid "Bijlage: %(name)s"

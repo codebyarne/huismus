@@ -73,6 +73,16 @@ def _id_of(what: str) -> dict:
 _YEAR = {"year": {"type": "integer", "description": "Calendar year; default: this year."}}
 _LIMIT = {"limit": {"type": "integer", "minimum": 1, "maximum": 100, "description": "Default 20."}}
 _DATE = {"type": "string", "format": "date", "description": "YYYY-MM-DD"}
+_MAIL = {
+    **_ID,
+    "terms": {
+        "type": "boolean",
+        "description": (
+            "Only for a quote: also send the user's terms and conditions, when they are in the "
+            "settings. Default true; false leaves them out."
+        ),
+    },
+}
 _PAYMENT = {
     "id": {"type": "integer", "description": "The issued invoice's id."},
     "amount": {"type": ["string", "number"], "description": 'In euros, for example "1.250,00".'},
@@ -767,8 +777,9 @@ TOOLS = (
         "preview_mail",
         gettext_lazy("Mailen voorbereiden"),
         "read",
-        "Who mail_document will mail and with what subject. Show this to the user first.",
-        _ID,
+        "Who mail_document will mail, with what subject and which attachments. Show this to "
+        "the user first.",
+        _MAIL,
         ("id",),
         preview_mail,
     ),
@@ -778,7 +789,7 @@ TOOLS = (
         "confirm",
         "Mail an issued invoice or credit note, or a sent quote, as PDF to the customer's "
         "e-mail address, with the standard text. Call preview_mail first.",
-        _ID,
+        _MAIL,
         ("id",),
         mail_document,
         open_world=True,

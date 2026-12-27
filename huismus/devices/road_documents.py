@@ -35,6 +35,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from huismus.business.models import Settings
+from huismus.business.terms import Terms
 from huismus.core import abilities
 from huismus.core.models import Attachment
 from huismus.documents.models import Document, DocumentLine, EmailLog, NumberSequence
@@ -533,6 +534,8 @@ def _make_mail(item: dict) -> EmailLog:
     values["attachment_sha256"] = values["attachment_sha256"][:64]
     values["e_invoice_name"] = values["e_invoice_name"][:200]
     values["e_invoice_sha256"] = values["e_invoice_sha256"][:64]
+    values["terms_name"] = values["terms_name"][:200]
+    values["terms_sha256"] = values["terms_sha256"][:64]
     return EmailLog.objects.create(
         document=document,
         sent_at=sent_at,
@@ -569,8 +572,17 @@ def mail_request(item: dict):
         body=str(fields.get("body") or ""),
         bcc_self=fields.get("bcc_self") is True,
         e_invoice=fields.get("e_invoice") is True,
+        terms=_terms(fields.get("terms")),
         onderweg_id=uuid.UUID(item["id"]),
     )
+
+
+def _terms(asked) -> Terms | None:
+    """The terms and conditions a mail request names. Their sha256 becomes a
+    path only when it is one (business.terms.Terms.path)."""
+    if not isinstance(asked, dict):
+        return None
+    return Terms(str(asked.get("name") or "")[:200], str(asked.get("sha256") or "")[:64])
 
 
 def _document(ref: dict, name: str) -> Document:

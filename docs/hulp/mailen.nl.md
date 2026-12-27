@@ -76,6 +76,19 @@ het deze:
 Kies **Anders**, vul de velden in, sla op en kies **Testmail sturen**. Laat
 je "Afzender" leeg, dan mailt Huismus vanaf het e-mailadres van je bedrijf.
 
+## Je algemene voorwaarden meesturen
+
+Wil je je algemene voorwaarden bij elke offerte meesturen? Kies de pdf bij
+**Instellingen → Mailen**, onder **Algemene voorwaarden**, en sla op. Hij mag
+hoogstens 10 MB zijn.
+
+Mail je daarna een offerte, dan staat er een vinkje **Ook je algemene voorwaarden
+meesturen**. Het staat aan. Haal je het weg, dan gaat alleen de offerte mee. Bij een
+factuur, creditnota of herinnering gaan de voorwaarden nooit mee.
+
+Op de tijdlijn van de offerte staat welke pdf meeging. Kies je later een andere, dan
+opent die link nog steeds de voorwaarden van toen.
+
 ## Een herinnering sturen
 
 Is een factuur te laat, dan staat **Herinnering sturen** bovenaan de factuur en bij
@@ -125,6 +138,7 @@ wachtwoord staat er nooit in. Dit zijn de meest voorkomende:
 
 | De melding noemt | Wat er meestal mis is |
 |---|---|
+| je algemene voorwaarden | De pdf staat niet meer in Huismus. Kies hem opnieuw bij **Instellingen → Mailen**, of haal het vinkje weg. |
 | `535` of `Username and Password not accepted` | Het wachtwoord of de gebruikersnaam klopt niet. Bij Gmail heb je een app-wachtwoord nodig, niet je gewone wachtwoord. |
 | `timed out` of `Connection refused` | De server of de poort klopt niet, of je netwerk laat de verbinding naar buiten niet door. Huismus wacht hoogstens 20 seconden. |
 | `SSL` of `wrong version number` | De poort en de beveiliging passen niet bij elkaar: 587 hoort bij STARTTLS, 465 bij SSL/TLS. |

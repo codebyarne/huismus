@@ -18,6 +18,7 @@ from decimal import Decimal
 
 from django.db import transaction
 
+from huismus.business.models import Settings
 from huismus.contacts.models import Contact
 from huismus.documents.issuing import issue
 from huismus.documents.models import Article, Document, DocumentLine, Payment
@@ -57,6 +58,8 @@ def add_mess(last_day: date = LAST_DAY) -> None:
             for i, name in enumerate([LONG, NO_SPACES, HTML, ACCENTS])
         )
         _forty_lines(long, last_day - timedelta(days=90))
+        # Terms and conditions whose file name has no place to break.
+        Settings.objects.update(terms_name=NO_SPACES + ".pdf")
         # Hours at their extremes: a whole day at a rate in the thousands,
         # a name without spaces and HTML, and a description of many lines.
         TimeEntry.objects.create(

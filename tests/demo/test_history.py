@@ -107,6 +107,8 @@ def test_history_shows_every_kind_of_thing_huismus_keeps():
     assert mails.filter(succeeded=False).exists()
     assert mails.exclude(e_invoice_name="").exists()
     assert mails.filter(e_invoice_name="", reminder=False).exists()
+    assert mails.filter(document__kind="quote").exclude(terms_name="").exists()
+    assert not mails.exclude(document__kind="quote").exclude(terms_name="").exists()
 
     from huismus.hours.models import TimeEntry
 

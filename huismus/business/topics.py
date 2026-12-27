@@ -108,6 +108,8 @@ TOPICS = (
             "smtp_password",
             "smtp_from_email",
             *(name for _kind, _part, _language, name in MAIL_TEXT_FIELDS),
+            "terms",
+            "terms_clear",
         ),
     ),
 )

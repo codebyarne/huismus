@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 15:35+0100\n"
+"POT-Creation-Date: 2026-12-27 15:45+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -266,6 +266,11 @@ msgstr ""
 msgid ""
 "Mailen is nog niet ingesteld. Dat doe je in Huismus, onder Instellingen → "
 "Mailen."
+msgstr ""
+
+msgid ""
+"Je algemene voorwaarden staan niet meer in Huismus. Zet de pdf opnieuw bij "
+"Instellingen › Mailen, of mail de offerte zonder voorwaarden."
 msgstr ""
 
 msgid "Deze klant staat niet in Huismus."
@@ -826,6 +831,12 @@ msgstr ""
 msgid "Wachtwoord"
 msgstr ""
 
+msgid "Algemene voorwaarden"
+msgstr ""
+
+msgid "Dit is geen pdf. Kies een pdf."
+msgstr ""
+
 msgid "Reken je btw op je facturen?"
 msgstr ""
 
@@ -985,6 +996,12 @@ msgid "waarschuw vanaf (%)"
 msgstr ""
 
 msgid "logo"
+msgstr ""
+
+msgid "algemene voorwaarden"
+msgstr ""
+
+msgid "sha256 van de algemene voorwaarden"
 msgstr ""
 
 msgid "standaard betalingstermijn (dagen)"
@@ -1149,6 +1166,9 @@ msgid ""
 "bij Gmail gebruik je een app-wachtwoord."
 msgstr ""
 
+msgid "Je algemene voorwaarden staan niet meer in Huismus."
+msgstr ""
+
 msgid "De mailserver reageerde niet op tijd. Probeer het zo nog eens."
 msgstr ""
 
@@ -1159,6 +1179,10 @@ msgid "Als je dit leest, kan Huismus mailen."
 msgstr ""
 
 msgid "Dit bestand is geen geldige SVG."
+msgstr ""
+
+#, python-format
+msgid "Deze pdf is groter dan %(max_mb)s MB. Kies een kleiner bestand."
 msgstr ""
 
 msgid "Bedrijf"
@@ -2395,6 +2419,10 @@ msgstr ""
 
 #, python-format
 msgid "Ook de e-factuur meesturen (%(name)s)"
+msgstr ""
+
+#, python-format
+msgid "Ook je algemene voorwaarden meesturen (%(name)s)"
 msgstr ""
 
 msgid "Kies een datum na vandaag."
@@ -6383,6 +6411,29 @@ msgid ""
 "offerte {geldig_tot}."
 msgstr ""
 
+msgid "Gaat mee als je een offerte mailt. Per mail kun je hem weglaten."
+msgstr ""
+
+msgid "Deze pdf staat niet meer in Huismus. Kies hem opnieuw."
+msgstr ""
+
+msgid "Algemene voorwaarden verwijderen"
+msgstr ""
+
+msgid "Sleep een nieuwe pdf hierheen"
+msgstr ""
+
+msgid "Sleep je voorwaarden hierheen"
+msgstr ""
+
+msgid ""
+"of kies een bestand · pdf, hoogstens 10 MB. Huismus bewaart hem als je "
+"opslaat."
+msgstr ""
+
+msgid "Offertes die je al mailde, houden de voorwaarden van toen."
+msgstr ""
+
 msgid "Reeksen per apparaat"
 msgstr ""
 
@@ -8039,6 +8090,10 @@ msgstr ""
 msgid "Gemaild naar %(to)s"
 msgstr ""
 
+msgctxt "bijlage bij een mail"
+msgid "Met"
+msgstr ""
+
 #, python-format
 msgid "Mailen mislukt naar %(to)s"
 msgstr ""
@@ -8537,6 +8592,12 @@ msgstr ""
 
 #, python-format
 msgid "%(name)s wil documenten per post krijgen."
+msgstr ""
+
+#, python-format
+msgid ""
+"Zet de pdf opnieuw bij <a href=\"%(settings_url)s\">Instellingen › Mailen</"
+"a>, of haal het vinkje weg."
 msgstr ""
 
 #, python-format
