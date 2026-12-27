@@ -14,6 +14,7 @@ Ready? Click **Send…**. The quote then gets a number. After that you download
 the PDF or mail it to the customer. See [Mail](mailen.en.md).
 Your terms and conditions can go along as a PDF; see
 [Sending your terms and conditions](mailen.en.md#sending-your-terms-and-conditions).
+Your own [letterhead](facturen.en.md#your-own-letterhead) goes behind your quotes too.
 
 You can still change a sent quote. Huismus does tell you to send the new PDF
 again if the customer already has it.

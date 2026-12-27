@@ -29,6 +29,25 @@ birth** under **Customers**. It's then next to the reference on every new invoic
 credit note for this customer, and on the preview of a draft. It isn't on a quote. An invoice
 you already issued doesn't change.
 
+### Your own letterhead
+
+Do you want your invoices, credit notes and quotes on your own letterhead? Choose the PDF
+under **Settings → Branding**, at **Letterhead**, and save. Huismus puts it behind every
+new document as a background. See it with **Preview PDF** on a draft.
+
+- **The PDF:** A4 portrait, with one or two pages, 5 MB at most. Under 1 MB is best, as
+  it is in every PDF you email. With two pages, the first goes behind page 1 and the
+  second behind the pages after it.
+- **Leave off what Huismus adds itself:** your logo and your business details.
+- **Free space:** 14 mm at the top, 13 mm left and right and about 15 mm at the bottom.
+  At the bottom are the payment text, your footer and, with the KOR, the KOR text. A long
+  footer takes more room.
+- **Choose light colours:** the text Huismus adds is black.
+
+What you already issued or sent doesn't change: it keeps the letterhead it had, or stays
+without. If the letterhead of an old document is no longer in Huismus, the page of that
+document says so. Choose exactly the same PDF again and it's back.
+
 ### A project per line
 
 If you have [projects](uitgaven.en.md#projects), every line has a **Project**

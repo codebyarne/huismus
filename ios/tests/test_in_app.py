@@ -173,6 +173,24 @@ def test_an_invoice_of_home_and_its_e_invoice(linked):
         assert xml.startswith(b"<?xml") and document.number.encode() in xml
 
 
+def test_a_letterhead_lies_behind_the_pdfs_the_app_makes(linked):
+    from types import SimpleNamespace
+
+    from weasyprint import HTML
+
+    from huismus.business import letterhead
+
+    paper = HTML(string="<style>@page { size: A4 }</style><p>Briefpapier</p>").write_pdf()
+    kept = letterhead.store("Briefpapier.pdf", paper)
+    document = SimpleNamespace(business_snapshot={"letterhead_sha256": kept.sha256})
+    invoice = HTML(string="<style>@page { size: A4 }</style><p>Factuur</p>").write_pdf()
+
+    try:
+        assert b"/Briefpapier1" in letterhead.behind(document, invoice)
+    finally:
+        kept.path.unlink()
+
+
 def test_the_pdfs_are_those_of_home(app):
     """The pages of ios/pdf_voorbeelden.py as PDFs, in Documents/pdf; the
     workflow compares them with Docker's (ios/pdf_vergelijk.py)."""

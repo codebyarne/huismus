@@ -92,8 +92,8 @@ TOPICS = (
     Topic(
         "huisstijl",
         _("Huisstijl"),
-        _("Je logo bovenaan en de voettekst onderaan je facturen."),
-        ("logo", "default_footer_text"),
+        _("Je logo, je briefpapier en de voettekst van je facturen."),
+        ("logo", "letterhead", "letterhead_clear", "default_footer_text"),
     ),
     Topic(
         "mailen",
@@ -187,8 +187,10 @@ def cards(settings: Settings, theme: str = "") -> list[dict]:
         None,
     )
 
-    if settings.logo:
-        summary["huisstijl"] = (settings.logo.name.rsplit("/", 1)[-1], (_("Logo"), ok))
+    logo = settings.logo.name.rsplit("/", 1)[-1] if settings.logo else ""
+    names = [name for name in (logo, settings.letterhead_name) if name]
+    if names:
+        summary["huisstijl"] = (" · ".join(names), (_("Logo") if logo else _("Briefpapier"), ok))
     else:
         summary["huisstijl"] = (_("Nog geen logo"), None)
 

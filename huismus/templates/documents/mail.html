@@ -38,6 +38,7 @@
         <div class="flash-body">{% blocktranslate with name=document.contact.display_name %}{{ name }} wil documenten per post krijgen.{% endblocktranslate %}</div>
     </div>
     {% endif %}
+    {% include "documents/_letterhead_gone.html" with margin="0" %}
     {% if failed %}
     <div class="flash flash-error" role="alert">
         <svg class="i" aria-hidden="true"><use href="#alert"></use></svg>

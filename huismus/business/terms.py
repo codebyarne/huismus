@@ -3,28 +3,21 @@
 """The user's own terms and conditions, a PDF that goes along when a quote
 is mailed (SPEC.md M55).
 
-The file is in data/voorwaarden/, named after its content, so it is there
-once however often it is chosen, and the mail log (EmailLog.terms_sha256)
+The file is in data/voorwaarden/, named after its content
+(business.kept_pdfs), and the mail log (EmailLog.terms_sha256)
 keeps pointing at exactly the PDF that went out. The user's own file name
 is kept apart: in the settings and in the log."""
 
-import hashlib
-import os
-import re
 from pathlib import Path
 from typing import NamedTuple
 
-from django.conf import settings as django_settings
-from django.core.exceptions import ValidationError
 from django.urls import reverse
-from django.utils.translation import gettext as _
 
+from . import kept_pdfs
 from .models import Settings
 
 FOLDER = "voorwaarden"
 MAX_BYTES = 10 * 1024 * 1024
-MAX_NAME = 200
-_SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
 class TermsGoneError(OSError):
@@ -37,22 +30,16 @@ class Terms(NamedTuple):
     sha256: str
 
     @property
-    def _relative(self) -> str:
-        return f"{FOLDER}/{self.sha256}.pdf"
-
-    @property
     def path(self) -> Path | None:
-        """Where the file is, or None when it isn't. The sha256 can come
-        from another device, so only a real one ever becomes a path."""
-        if not _SHA256.fullmatch(self.sha256):
-            return None
-        path = Path(django_settings.DATA_DIR) / self._relative
-        return path if path.is_file() else None
+        """Where the file is, or None when it isn't."""
+        return kept_pdfs.path_of(FOLDER, self.sha256)
 
     @property
     def url(self) -> str:
         """The address that opens the PDF, or "" when it is gone."""
-        return reverse("media", args=[self._relative]) if self.path else ""
+        if not self.path:
+            return ""
+        return reverse("media", args=[kept_pdfs.relative_path(FOLDER, self.sha256)])
 
     @property
     def size(self) -> int:
@@ -91,29 +78,12 @@ def file_name(path: str) -> str:
 
 
 def validate(uploaded) -> None:
-    if uploaded.size > MAX_BYTES:
-        raise ValidationError(
-            _("Deze pdf is groter dan %(max_mb)s MB. Kies een kleiner bestand."),
-            params={"max_mb": MAX_BYTES // (1024 * 1024)},
-        )
-    start = uploaded.read(5)
-    uploaded.seek(0)
-    if start != b"%PDF-" or not uploaded.name.lower().endswith(".pdf"):
-        raise ValidationError(_("Dit is geen pdf. Kies een pdf."))
+    kept_pdfs.validate(uploaded, MAX_BYTES)
 
 
 def store(name: str, content: bytes) -> Terms:
     """Keep the PDF in data/, once per content."""
-    if len(name) > MAX_NAME:
-        name = name[: MAX_NAME - 4] + ".pdf"
-    kept = Terms(name, hashlib.sha256(content).hexdigest())
-    if kept.path is None:
-        target = Path(django_settings.DATA_DIR) / kept._relative
-        target.parent.mkdir(parents=True, exist_ok=True)
-        partial = target.with_name(target.name + ".deel")
-        partial.write_bytes(content)
-        os.replace(partial, target)
-    return kept
+    return Terms(*kept_pdfs.store(FOLDER, name, content))
 
 
 def discard(old: Terms) -> None:

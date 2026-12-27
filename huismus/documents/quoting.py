@@ -19,6 +19,7 @@ from .drafts import recompute_stored_totals
 from .issuing import (
     exempt_text_for,
     missing_exempt_text,
+    missing_letterhead,
     missing_reverse_charge_text,
     no_vat_text_for,
     reverse_charge_text_for,
@@ -47,8 +48,10 @@ def send_quote(document: Document) -> Document:
         raise QuoteError(str(_("Voeg eerst een regel toe, dan kun je de offerte verzenden.")))
 
     settings = Settings.load()
-    missing = missing_reverse_charge_text(document, lines, settings) or missing_exempt_text(
-        document, lines, settings
+    missing = (
+        missing_reverse_charge_text(document, lines, settings)
+        or missing_exempt_text(document, lines, settings)
+        or missing_letterhead(settings)
     )
     if missing:
         raise QuoteError(missing)

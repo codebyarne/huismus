@@ -57,9 +57,14 @@ def test_every_topic_page_opens_on_a_fresh_installation(client_in, slug):
 def test_every_field_of_a_topic_is_on_its_page(client_in, topic):
     # A field in the form but not on the page would fail invisibly. The
     # old free text for the legal form shows only while it holds text (#302),
-    # and Verwijderen of the terms only while there are any (M55).
+    # and Verwijderen of the terms and the letterhead only while there are
+    # any (M55, M56).
     Settings.objects.filter(pk=Settings.load().pk).update(
-        legal_form="B.V.", terms_name="Voorwaarden.pdf", terms_sha256="0" * 64
+        legal_form="B.V.",
+        terms_name="Voorwaarden.pdf",
+        terms_sha256="0" * 64,
+        letterhead_name="Briefpapier.pdf",
+        letterhead_sha256="0" * 64,
     )
     page = client_in.get(reverse("business:topic", args=[topic.slug])).content.decode()
 

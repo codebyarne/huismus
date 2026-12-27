@@ -172,6 +172,19 @@
                 {% field form.default_footer_text optional=True %}
             </div>
         </section>
+        {% comment %}The PDF behind every new document (SPEC.md M56), saved with the page like the logo.{% endcomment %}
+        <section class="card settings-section" id="briefpapier">
+            <div class="card-head"><h2>{% translate "Briefpapier" %}</h2></div>
+            <div class="card-pad">
+                <p class="help" style="margin:0 0 var(--s-3)">{% translate "Komt als achtergrond onder elke nieuwe factuur, creditnota en offerte. Huismus zet je logo en bedrijfsgegevens er zelf op, dus laat die weg op je briefpapier." %}</p>
+                {% translate "Briefpapier verwijderen" as remove_label %}
+                {% translate "Sleep je briefpapier hierheen" as drop_label %}
+                {% translate "of kies een bestand · pdf, A4 staand, hoogstens 5 MB. Huismus bewaart hem als je opslaat." as drop_help %}
+                {% if letterhead.has_two_pages %}{% translate "De eerste pagina ligt onder pagina 1, de tweede onder de volgende pagina's." as pages_help %}{% endif %}
+                {% include "business/_kept_pdf.html" with kept=letterhead field=form.letterhead summary_id="gekozen-briefpapier" note=pages_help %}
+                {% if letterhead.path %}<p class="help" style="margin-top:var(--s-2)">{% translate "Bekijk het met Voorbeeld-pdf bij een concept. Wat je al hebt uitgegeven of verzonden, verandert niet." %}</p>{% endif %}
+            </div>
+        </section>
         {% elif topic.slug == "mailen" %}
         <section class="card settings-section">
             <div class="card-pad">
@@ -222,29 +235,10 @@
             <div class="card-head"><h2>{% translate "Algemene voorwaarden" %}</h2></div>
             <div class="card-pad">
                 <p class="help" style="margin:0 0 var(--s-3)">{% translate "Gaat mee als je een offerte mailt. Per mail kun je hem weglaten." %}</p>
-                {% if terms %}
-                <div class="file-item" style="margin-bottom:var(--s-3)">
-                    <span class="f-icon"><svg class="i" aria-hidden="true"><use href="#file"></use></svg></span>
-                    <div class="f-body" style="grid-column:2 / -1">
-                    {% with url=terms.url %}
-                    <span class="f-text">
-                        {% if url %}<a class="f-name" href="{{ url }}" hx-boost="false" target="_blank" rel="noopener" data-view-receipt="bonnetje-bekijken" data-name="{{ terms.name }}" data-label="{{ terms.name }}" data-pdf>{{ terms.name }}</a>
-                        <span class="f-meta">{{ terms.size|filesizeformat }}</span>
-                        {% else %}<span class="f-name">{{ terms.name }}</span>
-                        <span class="f-meta">{% translate "Deze pdf staat niet meer in Huismus. Kies hem opnieuw." %}</span>{% endif %}
-                    </span>
-                    {% endwith %}
-                    <label class="check small"><input type="checkbox" name="terms_clear" aria-label="{% translate 'Algemene voorwaarden verwijderen' %}"> {% translate "Verwijderen" %}</label>
-                    </div>
-                </div>
-                {% endif %}
-                <label class="dropzone" style="padding:var(--s-4)" data-dropzone>
-                    <input type="file" name="terms" id="{{ form.terms.auto_id }}" accept="application/pdf,.pdf" data-file-summary="gekozen-voorwaarden"{% if form.terms.errors %} aria-invalid="true" aria-describedby="{{ form.terms.auto_id }}-fout"{% endif %}>
-                    <strong class="small">{% if terms %}{% translate "Sleep een nieuwe pdf hierheen" %}{% else %}{% translate "Sleep je voorwaarden hierheen" %}{% endif %}</strong>
-                    <span class="small">{% translate "of kies een bestand · pdf, hoogstens 10 MB. Huismus bewaart hem als je opslaat." %}</span>
-                    <span class="small" id="gekozen-voorwaarden" style="overflow-wrap:anywhere"></span>
-                </label>
-                {% for error in form.terms.errors %}<p class="error" id="{{ form.terms.auto_id }}-fout"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg>{{ error }}</p>{% endfor %}
+                {% translate "Algemene voorwaarden verwijderen" as remove_label %}
+                {% translate "Sleep je voorwaarden hierheen" as drop_label %}
+                {% translate "of kies een bestand · pdf, hoogstens 10 MB. Huismus bewaart hem als je opslaat." as drop_help %}
+                {% include "business/_kept_pdf.html" with kept=terms field=form.terms summary_id="gekozen-voorwaarden" %}
                 {% if terms %}<p class="help" style="margin-top:var(--s-2)">{% translate "Offertes die je al mailde, houden de voorwaarden van toen." %}</p>{% endif %}
             </div>
         </section>
@@ -287,8 +281,8 @@
         {% if topic.slug == "mailen" %}
 {% comment %}Its own form, outside the settings form: a test mail uses the saved settings, not what is typed.{% endcomment %}
 <form id="testmail" method="post" action="{% url 'business:test_mail' %}" hidden>{% csrf_token %}</form>
-{% if terms %}{% include "expenses/_receipt_dialog.html" %}{% endif %}
 {% endif %}
+{% if terms or letterhead %}{% include "expenses/_receipt_dialog.html" %}{% endif %}
 {% endblock %}
 
 {% block actionbar %}

@@ -16,6 +16,7 @@ from django.db.models import Sum
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from huismus.business import letterhead
 from huismus.business.models import Settings
 
 from .models import Document
@@ -71,6 +72,10 @@ def issue(document: Document) -> Document:
     settings = Settings.load()
     was_issued = document.reopened_at is not None
     _refuse_against_vat_rules(document, lines, settings, was_issued=was_issued)
+    # A reopened document keeps its own snapshot, with or without one.
+    missing = None if was_issued else missing_letterhead(settings)
+    if missing:
+        raise IssueError(missing)
 
     totals = compute_totals(lines, prices_include_vat=document.prices_include_vat)
 
@@ -306,6 +311,21 @@ def missing_reverse_charge_text(document, lines, settings) -> str | None:
     text = document.reverse_charge_text_snapshot or settings.reverse_charge_text
     if lines_have_reverse_charge(lines) and not text.strip():
         return str(_("Vul eerst de tekst bij btw verlegd in, bij Instellingen → Btw."))
+    return None
+
+
+def missing_letterhead(settings) -> str | None:
+    """The letterhead is chosen, but its PDF is no longer in data/ (SPEC.md
+    M56): the message to show, for issuing and for sending a quote, rather
+    than a document without it that nobody notices."""
+    chosen = letterhead.current(settings)
+    if chosen and chosen.path is None:
+        return str(
+            _(
+                "Je briefpapier staat niet meer in Huismus. Kies de pdf opnieuw bij "
+                "Instellingen › Huisstijl, of verwijder hem daar."
+            )
+        )
     return None
 
 
