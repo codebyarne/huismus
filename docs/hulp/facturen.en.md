@@ -25,7 +25,7 @@ otherwise the one from your settings.
 ### Your customer's date of birth
 
 Does your customer need their date of birth on the invoice? Fill in **Date of
-birth** under **Customers**. It's then below the address on every new invoice and
+birth** under **Customers**. It's then next to the reference on every new invoice and
 credit note for this customer, and on the preview of a draft. It isn't on a quote. An invoice
 you already issued doesn't change.
 

@@ -25,7 +25,7 @@ klant, en anders die uit je instellingen.
 ### De geboortedatum van je klant
 
 Heeft je klant zijn geboortedatum op de factuur nodig? Vul bij **Klanten** het
-veld **Geboortedatum** in. Hij staat dan onder het adres op elke nieuwe factuur en
+veld **Geboortedatum** in. Hij staat dan bij het kenmerk op elke nieuwe factuur en
 creditnota van deze klant, en op het voorbeeld van een concept. Op een offerte staat hij
 niet. Een factuur die je al uitgaf, verandert niet.
 
