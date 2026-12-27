@@ -251,6 +251,8 @@ def parse_contacts(table: Table) -> list[CsvContact]:
             fields["country"] = row.text("country").upper() or "NL"
         if table.has("payment_terms_days"):
             fields["payment_terms_days"] = row.whole_number("payment_terms_days")
+        if table.has("birth_date"):
+            fields["birth_date"] = row.birth_date("birth_date")
         if table.has("archived"):
             fields["archived"] = bool(row.choice("archived", _yes_no(), examples=_("ja, nee")))
         contacts.append(CsvContact(number, number, fields, table.file_name, row.number))

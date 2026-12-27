@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 06:34+0100\n"
+"POT-Creation-Date: 2026-12-27 15:35+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1432,6 +1432,12 @@ msgstr ""
 msgid "Post"
 msgstr ""
 
+msgid "geboortedatum"
+msgstr ""
+
+msgid "Staat op nieuwe facturen en creditnota's van deze klant."
+msgstr ""
+
 msgid "t.a.v."
 msgstr ""
 
@@ -1937,6 +1943,9 @@ msgid "%(value)s is geen geldig IBAN. Kijk of je een teken mist of omdraaide."
 msgstr ""
 
 msgid "Een KvK-nummer bestaat uit 8 cijfers."
+msgstr ""
+
+msgid "Deze geboortedatum ligt in de toekomst. Kijk hem na."
 msgstr ""
 
 msgid "Een Nederlandse postcode ziet er zo uit: “1234 AB”."
@@ -8145,6 +8154,9 @@ msgid "Factuurdatum"
 msgstr ""
 
 msgid "Leverdatum"
+msgstr ""
+
+msgid "Geboortedatum"
 msgstr ""
 
 msgid "Betaallink"

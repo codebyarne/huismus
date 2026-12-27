@@ -21,7 +21,9 @@ you only connect it.
   make a draft credit note for an issued invoice.
 - **Customers:** add, change and archive a customer. You manage contact
   persons yourself in Huismus. An issued document keeps the details that
-  were on it.
+  were on it. It can fill in or clear a date of birth. It can't read it back
+  from the customer: there it only sees whether there is one. If it opens the
+  PDF of an invoice with the date on it, it does see it there.
 - **Expenses and categories:** add or change an expense, with the amount
   you paid. A category that isn't there yet, it adds. An expense the
   assistant made or changed stays under To check until you say it's right.

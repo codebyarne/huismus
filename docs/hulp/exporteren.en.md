@@ -22,7 +22,8 @@ its own date. All customers are always included, archived ones too.
 - **quotes.csv**: a row per quote, with its status and the invoice it
   became.
 - **lines.csv**: the lines of every invoice, credit note and quote.
-- **customers.csv**: all your customers.
+- **customers.csv**: all your customers, with their date of birth if you filled
+  it in.
 - **contact-persons.csv**: the contact persons at your customers.
 - **expenses.csv** and **expense-lines.csv**: your expenses, and the
   category per line.

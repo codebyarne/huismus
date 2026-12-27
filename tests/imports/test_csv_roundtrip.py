@@ -27,6 +27,7 @@ from huismus.expenses.models import Expense, ExpenseCategory
 from huismus.export import bundle
 from huismus.imports.models import ImportRun
 from huismus.imports.pipeline import run_import
+from huismus.imports.sources import ImportSourceError
 from huismus.reports.year_overview import compute_year_overview
 
 pytestmark = pytest.mark.django_db
@@ -574,3 +575,37 @@ def test_the_project_of_an_invoice_and_quote_line_comes_back(tmp_path):
     run_import(_write(tmp_path, content, name="again.zip"), commit=True)
     assert Project.objects.count() == 2
     assert DocumentLine.objects.count() == 4
+
+
+def test_a_date_of_birth_comes_back_with_the_customer_but_not_on_the_imported_invoice(tmp_path):
+    def make():
+        contact = Contact.objects.create(
+            last_name="de Wit", customer_number="9", birth_date=date(1985, 3, 14)
+        )
+        document = Document.objects.create(
+            kind="invoice", status="draft", contact=contact, issue_date=date(2026, 3, 1)
+        )
+        DocumentLine.objects.create(document=document, description="Gesprek", unit_price_cents=9500)
+        settings = Settings.load()
+        settings.business_name = "Voorbeeld BV"
+        settings.save()
+        issue(document)
+
+    content, before = _exported_and_gone(make)
+    assert _csv(content, "klanten.csv")[0]["geboortedatum"] == "1985-03-14"
+    path = _write(tmp_path, content)
+    run_import(path, commit=True)
+
+    assert _figures() == before
+    assert Contact.objects.get().birth_date == date(1985, 3, 14)
+    assert "birth_date" not in Document.objects.get().contact_snapshot
+    assert run_import(path, commit=True).report["contacts"]["updated"] == 0
+
+
+def test_a_date_of_birth_in_the_future_is_refused(tmp_path):
+    rows = "klantnummer;bedrijfsnaam;achternaam;geboortedatum\r\n9;;de Wit;2999-01-01\r\n"
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("klanten.csv", rows)
+    with pytest.raises(ImportSourceError, match="toekomst"):
+        run_import(_write(tmp_path, buffer.getvalue()), commit=False)

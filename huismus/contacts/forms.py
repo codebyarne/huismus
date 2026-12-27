@@ -4,6 +4,8 @@ from django import forms
 from django.forms import inlineformset_factory
 from django.utils.translation import gettext_lazy as _
 
+from huismus.core.forms import HTML5DateInput
+
 from .models import Contact, ContactPerson
 from .numbering import next_customer_number
 
@@ -26,6 +28,7 @@ class ContactForm(forms.ModelForm):
             "quote_email",
             "phone",
             "delivery_method",
+            "birth_date",
             "kvk_number",
             "vat_number",
             "iban",
@@ -33,6 +36,7 @@ class ContactForm(forms.ModelForm):
             "notes",
         ]
         widgets = {
+            "birth_date": HTML5DateInput(),
             "notes": forms.Textarea(attrs={"rows": 3}),
         }
 

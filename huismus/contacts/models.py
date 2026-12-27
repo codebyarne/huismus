@@ -6,7 +6,12 @@ from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
 from huismus.core.models import TimestampedModel
-from huismus.core.validators import validate_dutch_postal_code, validate_iban, validate_kvk_number
+from huismus.core.validators import (
+    validate_birth_date,
+    validate_dutch_postal_code,
+    validate_iban,
+    validate_kvk_number,
+)
 
 
 class Contact(TimestampedModel):
@@ -33,6 +38,14 @@ class Contact(TimestampedModel):
         max_length=10,
         blank=True,
         choices=[("email", _("E-mail")), ("post", _("Post"))],
+    )
+    # On new invoices and credit notes, never on a quote (SPEC.md M54).
+    birth_date = models.DateField(
+        _("geboortedatum"),
+        null=True,
+        blank=True,
+        validators=[validate_birth_date],
+        help_text=_("Staat op nieuwe facturen en creditnota's van deze klant."),
     )
 
     kvk_number = models.CharField(

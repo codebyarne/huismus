@@ -108,6 +108,7 @@ class Customer:
     vat_number: str = ""
     payment_terms_days: int | None = None
     delivery_method: str = ""
+    birth_date: date | None = None
     attention: str = ""
     persons: list[tuple[str, str]] = field(default_factory=list)  # (name, department)
     # Abroad, in the EU: the customer accounts for the VAT (SPEC.md M18).
@@ -173,6 +174,7 @@ CUSTOMERS = [
     Customer(
         first_name="Sanne",
         last_name="de Boer",
+        birth_date=date(1985, 3, 14),
         city="Utrecht",
         payment_terms_days=8,
         prices_include_vat=True,
@@ -331,6 +333,7 @@ def _contacts() -> list[Contact]:
             vat_number=customer.vat_number,
             payment_terms_days=customer.payment_terms_days,
             delivery_method=customer.delivery_method,
+            birth_date=customer.birth_date,
             attention=customer.attention,
         )
         for name, department in customer.persons:

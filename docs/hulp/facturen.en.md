@@ -22,6 +22,13 @@ look like.
 If you leave the due date empty, Huismus uses the customer's payment term, or
 otherwise the one from your settings.
 
+### Your customer's date of birth
+
+Does your customer need their date of birth on the invoice? Fill in **Date of
+birth** under **Customers**. It's then on every new invoice and credit note for
+this customer, and on the preview of a draft. It isn't on a quote. An invoice
+you already issued doesn't change.
+
 ### A project per line
 
 If you have [projects](uitgaven.en.md#projects), every line has a **Project**

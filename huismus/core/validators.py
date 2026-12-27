@@ -4,6 +4,7 @@ import re
 
 from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 _IBAN_RE = re.compile(r"^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$")
@@ -32,6 +33,11 @@ def validate_iban(value):
 def validate_kvk_number(value):
     if not _KVK_RE.match(value):
         raise ValidationError(_("Een KvK-nummer bestaat uit 8 cijfers."))
+
+
+def validate_birth_date(value):
+    if value > timezone.localdate():
+        raise ValidationError(_("Deze geboortedatum ligt in de toekomst. Kijk hem na."))
 
 
 def validate_dutch_postal_code(value):

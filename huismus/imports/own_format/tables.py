@@ -26,7 +26,7 @@ from django.core.exceptions import ValidationError
 from django.utils.translation import gettext as _
 
 from huismus.core.forms import amount_with_decimal_point
-from huismus.core.validators import validate_payment_link
+from huismus.core.validators import validate_birth_date, validate_payment_link
 from huismus.export import csv_format
 from huismus.export.csv_format import Column, in_both_languages, normalised
 from huismus.imports.sources import ImportSourceError
@@ -172,6 +172,16 @@ class Row:
                     _("‘%(value)s’ is geen betaallink. Een betaallink begint met https://.")
                     % {"value": value},
                 )
+        return value
+
+    def birth_date(self, key: str) -> date | None:
+        """A date that isn't in the future, as the customer page takes it."""
+        value = self.date(key)
+        if value is not None:
+            try:
+                validate_birth_date(value)
+            except ValidationError as error:
+                self._fail(key, error.messages[0])
         return value
 
     def date(self, key: str) -> date | None:

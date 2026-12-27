@@ -22,6 +22,13 @@ kun je zo vaak wijzigen als je wilt, of weer verwijderen. Met
 Laat je de vervaldatum leeg, dan neemt Huismus de betalingstermijn van de
 klant, en anders die uit je instellingen.
 
+### De geboortedatum van je klant
+
+Heeft je klant zijn geboortedatum op de factuur nodig? Vul bij **Klanten** het
+veld **Geboortedatum** in. Hij staat dan op elke nieuwe factuur en creditnota
+van deze klant, en op het voorbeeld van een concept. Op een offerte staat hij
+niet. Een factuur die je al uitgaf, verandert niet.
+
 ### Een project per regel
 
 Heb je [projecten](uitgaven.nl.md#projecten), dan staat onder elke regel het

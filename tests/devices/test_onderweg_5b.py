@@ -6,6 +6,7 @@ through their own forms, a new customer before what uses it
 (docs/plannen/74-synchroniseren.md, "Stap 5", 5b; product-owner agent
 2026-12-02)."""
 
+import json
 import uuid
 from datetime import date
 from decimal import Decimal
@@ -96,6 +97,16 @@ def test_a_customer_of_the_road_gets_his_number_here(data_dir):
         "8",
     )
     assert intake.take_in(item) is None  # once
+
+
+def test_a_date_of_birth_travels_with_a_new_customer(data_dir):
+    contact = Contact.objects.create(last_name="de Wit", birth_date=date(1985, 3, 14))
+    item = items.contact_item(contact, letter="B", seq=1, item_id=str(uuid.uuid4()))
+    contact.delete()
+
+    intake.take_in(json.loads(json.dumps(item)))
+
+    assert Contact.objects.get().birth_date == date(1985, 3, 14)
 
 
 def test_a_typed_customer_number_stays(data_dir):

@@ -62,6 +62,7 @@ geeft. Ontbreekt een verplichte kolom, dan stopt de import en zegt hij welke.
 
 - **klanten.csv**: verplicht zijn **klantnummer**, **bedrijfsnaam** en
   **achternaam**. Elke klant heeft een bedrijfsnaam of een naam.
+  **Geboortedatum** mag erbij.
 - **contactpersonen.csv**: de personen bij een klant. Verplicht:
   **klantnummer** en **naam**.
 - **facturen.csv**: een rij per factuur en creditnota. Verplicht: **soort**

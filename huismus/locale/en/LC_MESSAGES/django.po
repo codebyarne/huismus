@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 06:34+0100\n"
+"POT-Creation-Date: 2026-12-27 15:35+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1529,6 +1529,12 @@ msgstr "Email"
 msgid "Post"
 msgstr "Post"
 
+msgid "geboortedatum"
+msgstr "date of birth"
+
+msgid "Staat op nieuwe facturen en creditnota's van deze klant."
+msgstr "Shown on new invoices and credit notes for this customer."
+
 msgid "t.a.v."
 msgstr "attn."
 
@@ -2056,6 +2062,9 @@ msgstr ""
 
 msgid "Een KvK-nummer bestaat uit 8 cijfers."
 msgstr "A KvK number is 8 digits."
+
+msgid "Deze geboortedatum ligt in de toekomst. Kijk hem na."
+msgstr "This date of birth is in the future. Check it."
 
 msgid "Een Nederlandse postcode ziet er zo uit: “1234 AB”."
 msgstr "A Dutch postal code looks like “1234 AB”."
@@ -8748,6 +8757,9 @@ msgstr "Invoice date"
 
 msgid "Leverdatum"
 msgstr "Delivery date"
+
+msgid "Geboortedatum"
+msgstr "Date of birth"
 
 msgid "Betaallink"
 msgstr "Payment link"
