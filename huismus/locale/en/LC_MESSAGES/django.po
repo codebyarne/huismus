@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 15:45+0100\n"
+"POT-Creation-Date: 2026-12-27 21:19+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -285,7 +285,9 @@ msgstr ""
 msgid ""
 "Je algemene voorwaarden staan niet meer in Huismus. Zet de pdf opnieuw bij "
 "Instellingen › Mailen, of mail de offerte zonder voorwaarden."
-msgstr "Your terms and conditions are no longer in Huismus. Add the PDF again under Settings › Mail, or mail the quote without them."
+msgstr ""
+"Your terms and conditions are no longer in Huismus. Add the PDF again under "
+"Settings › Mail, or mail the quote without them."
 
 msgid "Deze klant staat niet in Huismus."
 msgstr "This customer isn't in Huismus."
@@ -2574,6 +2576,9 @@ msgstr "Send me a copy (BCC)"
 msgid "Een bestand dat het boekhoudpakket van je klant zelf inleest."
 msgstr "A file your customer's bookkeeping software reads by itself."
 
+msgid "Ook een link om akkoord te geven meesturen"
+msgstr "Also send a link to accept the quote"
+
 #, python-format
 msgid "Ook de e-factuur meesturen (%(name)s)"
 msgstr "Also send the e-invoice (%(name)s)"
@@ -3061,6 +3066,32 @@ msgstr "Number %(number)s already exists. Choose a higher sequence number."
 
 msgid "[nummer volgt]"
 msgstr "[number to follow]"
+
+#, python-brace-format
+msgid "Akkoord met deze offerte? Klik op {link} en verstuur de mail die dan opent. Antwoorden met \"akkoord\" kan ook."
+msgstr "Happy with this quote? Click {link} and send the e-mail that opens. You can also reply with \"accepted\"."
+
+#, python-format
+msgid "%(amount)s incl. btw"
+msgstr "%(amount)s incl. VAT"
+
+#, python-format
+msgid "Akkoord met offerte %(number)s"
+msgstr "Quote %(number)s accepted"
+
+#, python-format
+msgid "Ik ga akkoord met offerte %(number)s van %(amount)s."
+msgstr "I accept quote %(number)s for %(amount)s."
+
+msgid "Akkoord met deze offerte? Antwoord op deze mail met \"akkoord\"."
+msgstr "Happy with this quote? Reply to this e-mail with \"accepted\"."
+
+msgid "Akkoord geven"
+msgstr "Accept quote"
+
+#, python-brace-format
+msgid "Met dit vinkje komt onder je bericht: “{line}” Krijg je akkoord, klik dan bij de offerte zelf op Accepteren."
+msgstr "With this ticked, your message ends with: “{line}” When your customer accepts, click Accept on the quote yourself."
 
 msgid "Je kunt alleen een offerte verzenden."
 msgstr "You can only send a quote."
@@ -8802,6 +8833,9 @@ msgstr "%(kind)s %(number)s, read-only"
 msgid "Crediteert factuur %(number)s"
 msgstr "Credits invoice %(number)s"
 
+msgid "Geboortedatum"
+msgstr "Date of birth"
+
 msgid ""
 "Klantgegevens zoals ze op de factuurdatum waren. Ze zijn sindsdien veranderd."
 msgstr ""
@@ -8812,9 +8846,6 @@ msgstr "Invoice date"
 
 msgid "Leverdatum"
 msgstr "Delivery date"
-
-msgid "Geboortedatum"
-msgstr "Date of birth"
 
 msgid "Betaallink"
 msgstr "Payment link"
@@ -9237,7 +9268,9 @@ msgstr "%(name)s wants to get documents by post."
 msgid ""
 "Zet de pdf opnieuw bij <a href=\"%(settings_url)s\">Instellingen › Mailen</"
 "a>, of haal het vinkje weg."
-msgstr "Add the PDF again under <a href=\"%(settings_url)s\">Settings › Mail</a>, or clear the tick."
+msgstr ""
+"Add the PDF again under <a href=\"%(settings_url)s\">Settings › Mail</a>, or "
+"clear the tick."
 
 #, python-format
 msgid "Bijlage: %(name)s"

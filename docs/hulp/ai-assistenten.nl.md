@@ -44,7 +44,8 @@ de app van de assistent. In Huismus koppel je hem alleen.
   terugdraaien. De assistent krijgt eerst een samenvatting om je te laten
   zien, zoals de klant, het bedrag en het nummer, of wat er openstaat na
   een betaling. Bij een offerte gaan je algemene voorwaarden mee, als je die hebt
-  ingesteld. De samenvatting noemt ze, en de assistent kan ze weglaten. Daarna vraagt de app van de assistent om je toestemming,
+  ingesteld, en een link waarmee je klant akkoord geeft. De samenvatting noemt ze, en de
+  assistent kan ze weglaten. Daarna vraagt de app van de assistent om je toestemming,
   met een knop die alleen jij kunt indrukken. Kies je daar "altijd
   toestaan", dan vraagt de app het niet meer. Huismus kan dat niet zien.
 

@@ -27,7 +27,7 @@ from huismus.devices import identity as device_identity
 from huismus.devices.series import ALL_SERIES, other_devices_sentence, series_filter
 from huismus.reports import filing
 
-from . import ubl
+from . import quote_acceptance, ubl
 from .articles import add_article_line, line_values
 from .detail import contact_changed_since_issue, timeline_events
 from .drafts import (
@@ -928,6 +928,12 @@ def _mail_page(request, document, *, reminder):
     e_invoice_problem = ubl.problem(document) if not reminder and ubl.applies(document) else None
     terms = offered_terms(document, reminder=reminder)
     terms_name = terms.name if terms else ""
+    # Only while this quote can be accepted, asked again when it is sent (#559).
+    accept_link_help = (
+        quote_acceptance.help_text(document)
+        if quote_acceptance.offers_accept_link(document, reminder=reminder)
+        else ""
+    )
     configured = smtp.is_configured(business)
     # Set up, but no password here: a backup restored on another computer
     # (#250). That one says what is missing, not "not set up".
@@ -935,7 +941,12 @@ def _mail_page(request, document, *, reminder):
     on_the_road = device_identity.is_viewer()
     failed = None
     if request.method == "POST":
-        form = MailForm(request.POST, e_invoice_name=e_invoice_name, terms_name=terms_name)
+        form = MailForm(
+            request.POST,
+            e_invoice_name=e_invoice_name,
+            terms_name=terms_name,
+            accept_link_help=accept_link_help,
+        )
         chosen_terms = terms if form.is_valid() and form.cleaned_data.get("terms") else None
         if password_missing:
             messages.error(
@@ -969,6 +980,7 @@ def _mail_page(request, document, *, reminder):
                     reminder=reminder,
                     e_invoice=form.cleaned_data.get("e_invoice", False),
                     terms=chosen_terms,
+                    accept_link=form.cleaned_data.get("accept_link", False),
                     onderweg_id=onderweg_id,
                 )
 
@@ -994,9 +1006,11 @@ def _mail_page(request, document, *, reminder):
                 "body": body,
                 "e_invoice": True,
                 "terms": True,
+                "accept_link": True,
             },
             e_invoice_name=e_invoice_name,
             terms_name=terms_name,
+            accept_link_help=accept_link_help,
         )
     return render(
         request,

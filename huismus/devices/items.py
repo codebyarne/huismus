@@ -379,6 +379,7 @@ def mail_request_item(
         "bcc_self": cleaned.get("bcc_self") is True,
         "e_invoice": cleaned.get("e_invoice") is True,
         "terms": {"name": terms.name, "sha256": terms.sha256} if terms else None,
+        "accept_link": cleaned.get("accept_link") is True,
         "document": document_ref(document),
     }
     return _envelope(MAIL_REQUEST, body, letter=letter, seq=seq, item_id=item_id)

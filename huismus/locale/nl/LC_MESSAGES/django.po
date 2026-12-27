@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 15:45+0100\n"
+"POT-Creation-Date: 2026-12-27 21:19+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -2417,6 +2417,9 @@ msgstr ""
 msgid "Een bestand dat het boekhoudpakket van je klant zelf inleest."
 msgstr ""
 
+msgid "Ook een link om akkoord te geven meesturen"
+msgstr ""
+
 #, python-format
 msgid "Ook de e-factuur meesturen (%(name)s)"
 msgstr ""
@@ -2887,6 +2890,32 @@ msgid "Nummer %(number)s bestaat al. Kies een hoger volgnummer."
 msgstr ""
 
 msgid "[nummer volgt]"
+msgstr ""
+
+#, python-brace-format
+msgid "Akkoord met deze offerte? Klik op {link} en verstuur de mail die dan opent. Antwoorden met \"akkoord\" kan ook."
+msgstr ""
+
+#, python-format
+msgid "%(amount)s incl. btw"
+msgstr ""
+
+#, python-format
+msgid "Akkoord met offerte %(number)s"
+msgstr ""
+
+#, python-format
+msgid "Ik ga akkoord met offerte %(number)s van %(amount)s."
+msgstr ""
+
+msgid "Akkoord met deze offerte? Antwoord op deze mail met \"akkoord\"."
+msgstr ""
+
+msgid "Akkoord geven"
+msgstr ""
+
+#, python-brace-format
+msgid "Met dit vinkje komt onder je bericht: “{line}” Krijg je akkoord, klik dan bij de offerte zelf op Accepteren."
 msgstr ""
 
 msgid "Je kunt alleen een offerte verzenden."
@@ -8201,6 +8230,9 @@ msgstr ""
 msgid "Crediteert factuur %(number)s"
 msgstr ""
 
+msgid "Geboortedatum"
+msgstr ""
+
 msgid ""
 "Klantgegevens zoals ze op de factuurdatum waren. Ze zijn sindsdien veranderd."
 msgstr ""
@@ -8209,9 +8241,6 @@ msgid "Factuurdatum"
 msgstr ""
 
 msgid "Leverdatum"
-msgstr ""
-
-msgid "Geboortedatum"
 msgstr ""
 
 msgid "Betaallink"

@@ -382,8 +382,20 @@ class MailForm(forms.Form):
     # Only for a quote, and only with terms and conditions in the settings
     # (documents.mailing.offered_terms, SPEC.md M55); same pattern.
     terms = forms.BooleanField(required=False)
+    # Only for a quote that can be accepted (documents.quote_acceptance,
+    # #559); the help shows the line it adds to this quote's mail.
+    accept_link = forms.BooleanField(
+        label=_("Ook een link om akkoord te geven meesturen"), required=False
+    )
 
-    def __init__(self, *args, e_invoice_name: str = "", terms_name: str = "", **kwargs):
+    def __init__(
+        self,
+        *args,
+        e_invoice_name: str = "",
+        terms_name: str = "",
+        accept_link_help: str = "",
+        **kwargs,
+    ):
         super().__init__(*args, **kwargs)
         if e_invoice_name:
             self.fields["e_invoice"].label = _("Ook de e-factuur meesturen (%(name)s)") % {
@@ -397,6 +409,10 @@ class MailForm(forms.Form):
             }
         else:
             del self.fields["terms"]
+        if accept_link_help:
+            self.fields["accept_link"].help_text = accept_link_help
+        else:
+            del self.fields["accept_link"]
 
     def clean_to(self):
         addresses = [a.strip() for a in self.cleaned_data["to"].split(",") if a.strip()]

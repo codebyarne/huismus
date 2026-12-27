@@ -18,6 +18,25 @@ Your terms and conditions can go along as a PDF; see
 You can still change a sent quote. Huismus does tell you to send the new PDF
 again if the customer already has it.
 
+## Letting your customer accept by mail
+
+When you mail a quote, there's a tick **Also send a link to accept the quote**. It's
+on. This is how it works:
+
+1. Below your message comes a line with the link **Accept quote**.
+2. Your customer clicks it. An e-mail to you opens, already filled in with the number and
+   the amount of the quote. Your customer sends it.
+3. The answer arrives at the address you mail from. A customer for whom the link doesn't
+   work simply replies with "accepted".
+4. You click **Accept** on the quote.
+
+Huismus doesn't read your mailbox and doesn't keep the answer, so keep that e-mail
+yourself. If you change the quote after that, mail it again: the answer has the amount of
+that moment.
+
+Don't want the line? Clear the tick. Once a quote is accepted, declined or marked as
+expired, the tick isn't there.
+
 ## The customer's answer
 
 At the top of the quote you see which step it's in. Got an answer? Record it

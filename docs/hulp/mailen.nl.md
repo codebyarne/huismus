@@ -89,6 +89,11 @@ factuur, creditnota of herinnering gaan de voorwaarden nooit mee.
 Op de tijdlijn van de offerte staat welke pdf meeging. Kies je later een andere, dan
 opent die link nog steeds de voorwaarden van toen.
 
+## Je klant akkoord laten geven
+
+In de mail met een offerte kan een link mee waarmee je klant akkoord geeft. Hoe dat gaat,
+lees je bij [Offertes](offertes.nl.md#je-klant-akkoord-laten-geven-per-mail).
+
 ## Een herinnering sturen
 
 Is een factuur te laat, dan staat **Herinnering sturen** bovenaan de factuur en bij

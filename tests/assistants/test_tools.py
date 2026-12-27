@@ -272,6 +272,23 @@ def test_a_quote_is_mailed_with_the_terms_unless_left_out(tool, mail_set_up, cus
     assert tool("preview_mail", id=invoice.pk)[0]["terms_and_conditions"] is None
 
 
+def test_a_quote_is_mailed_with_the_accept_line_unless_left_out(tool, mail_set_up, customer):
+    # #559: as the screen does, and the preview shows the line.
+    line = 'Akkoord met deze offerte? Antwoord op deze mail met "akkoord".'
+    quote = _draft(customer, kind="quote")
+    tool("send_quote", id=quote.pk)
+
+    assert tool("preview_mail", id=quote.pk)[0]["accept_line"] == line
+    tool("mail_document", id=quote.pk)
+    assert mail.outbox[0].body.endswith(line) and mail.outbox[0].alternatives
+
+    assert tool("preview_mail", id=quote.pk, accept_link=False)[0]["accept_line"] is None
+    tool("mail_document", id=quote.pk, accept_link=False)
+    assert line not in mail.outbox[1].body
+    # An invoice has nothing to accept.
+    assert tool("preview_mail", id=_issued(customer).pk)[0]["accept_line"] is None
+
+
 def test_a_draft_is_not_mailed(tool, mail_set_up, customer):
     _data, _text, is_error = tool("mail_document", id=_draft(customer).pk)
     assert is_error

@@ -435,6 +435,25 @@ def test_a_request_sends_exactly_the_terms_it_names_or_nothing(
     assert quote.emails.filter(succeeded=False, terms_name="Weg.pdf").count() == 2
 
 
+def test_a_request_carries_the_choice_for_the_accept_line(main, mail_set_up, monkeypatch):  # noqa: F811
+    # #559. An older viewer never showed the tick: its request adds no line.
+    from huismus.documents import mailing
+
+    monkeypatch.setattr(mailing, "render_pdf", _fake_pdf)
+    quote = _quote_with(main)
+    ref = {"id": quote.pk, "name": "Offerte OFF-2026-014"}
+
+    intake.take_in(_request(ref, accept_link=True))
+    intake.take_in(_request(ref, accept_link=False))
+    intake.take_in(_request(ref))
+
+    assert ["Akkoord met deze offerte?" in sent.body for sent in mail.outbox] == [
+        True,
+        False,
+        False,
+    ]
+
+
 def test_a_viewer_offers_the_terms_only_with_the_pdf_in_its_copy(
     on_viewer,  # noqa: F811
     no_files,
@@ -457,9 +476,11 @@ def test_a_viewer_offers_the_terms_only_with_the_pdf_in_its_copy(
 
     assert "Voorwaarden.pdf" in client.get(address).content.decode()
     fields = {"to": "sanne@example.invalid", "subject": "Offerte", "body": "Hoi", "terms": "on"}
+    fields["accept_link"] = "on"
     assert client.post(address, fields).status_code == 302
     [request] = [outbox.load(e) for e in outbox.entries()]
     assert items.body(request)["terms"] == {"name": kept.name, "sha256": kept.sha256}
+    assert items.body(request)["accept_link"] is True
 
     kept.path.unlink()
     assert "Voorwaarden.pdf" not in client.get(address).content.decode()
