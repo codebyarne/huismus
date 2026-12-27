@@ -391,14 +391,20 @@ document.addEventListener("change", (event) => {
   if (code) code.textContent = select.value || select.dataset.rgsSuggestion;
 });
 
-// Multi-file inputs with data-file-summary="<id>": show which files were
-// chosen before the form is sent (the server says what it recognized).
-document.addEventListener("change", (event) => {
-  const input = event.target;
-  if (!input.matches?.("input[type=file][data-file-summary]")) return;
+// File inputs with data-file-summary="<id>": show which files were chosen
+// before the form is sent (the server says what it recognized).
+function showFileNames(input) {
   const summary = document.getElementById(input.dataset.fileSummary);
   if (summary) summary.textContent = [...input.files].map((file) => file.name).join(", ");
+}
+document.addEventListener("change", (event) => {
+  if (event.target.matches?.("input[type=file][data-file-summary]")) showFileNames(event.target);
 });
+// Firefox puts the chosen file back itself after a reload, without a change
+// event: the file was there, but its name was gone.
+for (const input of document.querySelectorAll("input[type=file][data-file-summary]")) {
+  if (input.files.length) showFileNames(input);
+}
 // "Herstellen" lets go of the chosen file, so of its name too.
 document.addEventListener("reset", (event) => {
   for (const input of event.target.elements) {
@@ -413,8 +419,8 @@ document.addEventListener("reset", (event) => {
 // empty. iOS sometimes reloads the app's page right after the photo
 // chooser, and the photo was gone (TestFlight, #74 step 6d-3). Only for a few minutes, only on the same
 // page; sending the form forgets it. Without IndexedDB nothing is kept.
-// What is kept is the content, not the File: Safari and Firefox refuse a File
-// in IndexedDB in a private window, and then nothing came back.
+// What is kept is the content, not the File: Safari refuses a File in
+// IndexedDB in a private window, and then nothing came back.
 const KEPT_FILE_MINUTES = 10;
 
 function keptFiles(mode, work) {
