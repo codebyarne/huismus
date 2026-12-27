@@ -91,7 +91,7 @@ def store(name: str, content: bytes) -> Terms:
         name = name[: MAX_NAME - 4] + ".pdf"
     kept = Terms(name, hashlib.sha256(content).hexdigest())
     if kept.path is None:
-        target = Path(django_settings.DATA_DIR) / FOLDER / f"{kept.sha256}.pdf"
+        target = Path(django_settings.DATA_DIR) / kept._relative
         target.parent.mkdir(parents=True, exist_ok=True)
         partial = target.with_name(target.name + ".deel")
         partial.write_bytes(content)
@@ -101,7 +101,12 @@ def store(name: str, content: bytes) -> Terms:
 
 def discard(old: Terms) -> None:
     """Drop the file of terms that were replaced or removed, unless a customer
-    got it: the quote's timeline then still opens it."""
+    got it: the quote's timeline then still opens it.
+
+    Only the mails this device knows of count. A linked device whose mail with
+    the old PDF is still on its way loses it: the timeline then shows
+    only the name, and a mail it asked for fails and says so. Accepted: it
+    takes a change of terms before that mail is taken in here."""
     from huismus.documents.models import EmailLog
 
     mailed = EmailLog.objects.filter(terms_sha256=old.sha256, succeeded=True).exists()

@@ -421,6 +421,10 @@ def test_a_request_sends_exactly_the_terms_it_names_or_nothing(
     intake.take_in(_request(ref, terms={"name": kept.name, "sha256": kept.sha256}))
     assert mail.outbox[0].attachments[1][:2] == ("Voorwaarden.pdf", kept.read())
 
+    # A name can't break a header of the mail.
+    intake.take_in(_request(ref, terms={"name": "a\r\nBcc: x.pdf", "sha256": kept.sha256}))
+    assert mail.outbox.pop().attachments[1][0] == "aBcc: x.pdf"
+
     # An older viewer names none.
     intake.take_in(_request(ref))
     assert len(mail.outbox[1].attachments) == 1
