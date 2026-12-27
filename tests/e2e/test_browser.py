@@ -42,6 +42,25 @@ def test_sidebar_navigation_reaches_every_section_and_marks_it(app):
         expect(app.locator(".sidebar .nav > a[aria-current=page]")).to_have_text(label)
 
 
+def test_two_quick_clicks_end_on_the_page_of_the_last_one(app):
+    # The page of the first click replaced the menu while the second was on
+    # its way: htmx then showed the second page under the first one's address.
+    held = []
+    for path in ("/contacten/", "/facturen/"):
+        app.route(f"**{path}", lambda route: held.append(route))
+    app.locator(".sidebar .nav > a", has_text="Klanten").click()
+    app.locator(".sidebar .nav > a", has_text="Facturen").click()
+    with app.expect_response("**/contacten/"):
+        held[0].continue_()
+    app.wait_for_timeout(500)
+    held[1].continue_()
+
+    expect(app.locator("main h1")).to_have_text("Facturen")
+    expect(app).to_have_url(app.base + "/facturen/")
+    app.unroute("**/contacten/")
+    app.unroute("**/facturen/")
+
+
 def test_a_slow_page_shows_the_sparrow_until_it_is_there(app):
     sparrow = app.locator("#pagina-laden")
     expect(sparrow).to_be_hidden()

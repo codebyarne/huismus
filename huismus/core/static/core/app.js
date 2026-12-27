@@ -10,6 +10,25 @@ if (window.htmx) {
   window.htmx.config.globalViewTransitions = true;
 }
 
+// Two menu items clicked quickly: only the page of the last click counts. When
+// the first page still came in between, it took the clicked link along, and
+// htmx would show the last page under the first one's address. Then the
+// browser opens it as an ordinary page.
+let lastPageRequest = null;
+document.addEventListener("htmx:beforeSend", ({ detail }) => {
+  if (detail.boosted) lastPageRequest = detail.xhr;
+});
+document.addEventListener("htmx:beforeSwap", (event) => {
+  const { boosted, requestConfig, xhr } = event.detail;
+  if (!boosted || requestConfig.verb !== "get") return;
+  if (xhr !== lastPageRequest) {
+    event.detail.shouldSwap = false;
+  } else if (!requestConfig.elt.isConnected) {
+    event.detail.shouldSwap = false;
+    window.location.assign(event.detail.pathInfo.finalRequestPath);
+  }
+});
+
 // Fallback for invoker commands (<button command="show-modal" commandfor="id">)
 // in browsers that don't support them yet.
 document.addEventListener("click", (event) => {
