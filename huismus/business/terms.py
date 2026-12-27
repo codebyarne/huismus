@@ -8,11 +8,6 @@ The file is in data/voorwaarden/, named after its content
 keeps pointing at exactly the PDF that went out. The user's own file name
 is kept apart: in the settings and in the log."""
 
-from pathlib import Path
-from typing import NamedTuple
-
-from django.urls import reverse
-
 from . import kept_pdfs
 from .models import Settings
 
@@ -25,25 +20,8 @@ class TermsGoneError(OSError):
     along fails and is logged like any other (business.smtp.SEND_ERRORS)."""
 
 
-class Terms(NamedTuple):
-    name: str
-    sha256: str
-
-    @property
-    def path(self) -> Path | None:
-        """Where the file is, or None when it isn't."""
-        return kept_pdfs.path_of(FOLDER, self.sha256)
-
-    @property
-    def url(self) -> str:
-        """The address that opens the PDF, or "" when it is gone."""
-        if not self.path:
-            return ""
-        return reverse("media", args=[kept_pdfs.relative_path(FOLDER, self.sha256)])
-
-    @property
-    def size(self) -> int:
-        return self.path.stat().st_size if self.path else 0
+class Terms(kept_pdfs.KeptPdf):
+    folder = FOLDER
 
     def read(self) -> bytes:
         if self.path is None:

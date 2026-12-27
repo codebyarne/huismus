@@ -7,7 +7,14 @@ from io import BytesIO
 
 import pytest
 from pypdf import PdfReader, PdfWriter
-from pypdf.generic import RectangleObject
+from pypdf.generic import (
+    ArrayObject,
+    DecodedStreamObject,
+    DictionaryObject,
+    NameObject,
+    RectangleObject,
+    TextStringObject,
+)
 
 from huismus.business import letterhead_pdf
 from tests.letterheads import GREEN, PINK, edge_colours, letterhead, texts
@@ -146,6 +153,36 @@ STRIP = {
 def test_a_few_millimetres_off_still_reaches_the_edge():
     result = letterhead_pdf.lay_behind(_invoice(1), letterhead(GREEN, css="size: 208mm 295mm"))
     assert edge_colours(result, 0) == {GREEN_RGB}
+
+
+def test_a_layer_that_is_off_stays_off():
+    writer = PdfWriter(clone_from=PdfReader(BytesIO(letterhead(("#ffffff", "")))))
+    layer = writer._add_object(
+        DictionaryObject(
+            {
+                NameObject("/Type"): NameObject("/OCG"),
+                NameObject("/Name"): TextStringObject("Notities"),
+            }
+        )
+    )
+    page = writer.pages[0]
+    page[NameObject("/Resources")][NameObject("/Properties")] = DictionaryObject(
+        {NameObject("/Laag"): layer}
+    )
+    hidden = DecodedStreamObject()
+    hidden.set_data(b"/OC /Laag BDC 0 0 0 rg 0 0 2000 2000 re f EMC")
+    page[NameObject("/Contents")] = writer._add_object(hidden)
+    writer.root_object[NameObject("/OCProperties")] = DictionaryObject(
+        {
+            NameObject("/OCGs"): ArrayObject([layer]),
+            NameObject("/D"): DictionaryObject({NameObject("/OFF"): ArrayObject([layer])}),
+        }
+    )
+    out = BytesIO()
+    writer.write(out)
+
+    result = letterhead_pdf.lay_behind(letterhead_pdf.empty_page(), out.getvalue())
+    assert edge_colours(result, 0) == {(255, 255, 255)}
 
 
 def _with_password() -> bytes:

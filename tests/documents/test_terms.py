@@ -66,7 +66,7 @@ def test_a_chosen_pdf_is_kept_under_its_content_with_its_own_name(client_in, dat
     assert _save(client_in, PDF).status_code == 302
 
     kept = terms.current()
-    assert kept == ("Voorwaarden 2027.pdf", hashlib.sha256(PDF).hexdigest())
+    assert (kept.name, kept.sha256) == ("Voorwaarden 2027.pdf", hashlib.sha256(PDF).hexdigest())
     assert _files(data_dir) == {PDF}
     page = client_in.get(PAGE).content.decode()
     assert "Voorwaarden 2027.pdf" in page and kept.url in page
@@ -158,7 +158,7 @@ def test_a_quote_goes_out_with_the_terms_and_the_log_says_which(client_in):
     [message] = mail.outbox
     assert message.attachments[1][:2] == ("Voorwaarden 2027.pdf", PDF)
     log = EmailLog.objects.get()
-    assert (log.terms_name, log.terms_sha256) == terms.current()
+    assert terms.Terms(log.terms_name, log.terms_sha256) == terms.current()
     assert _as_stored(quote) == before
 
 

@@ -70,22 +70,38 @@ def _lay_behind(pdf: bytes, letterhead: bytes) -> bytes:
     source = PdfReader(BytesIO(letterhead))
     if source.is_encrypted:
         raise UnusableError("password")
+    if not source.pages:
+        raise UnusableError("no pages")
     if len(source.pages) > 2:
         raise TooManyPagesError
     # The copy keeps everything of the invoice, also its title and language.
     writer = PdfWriter(clone_from=PdfReader(BytesIO(pdf)))
+    # _add_object is pypdf's only way to have one object that several pages use.
     drawings = [writer._add_object(_drawing(page, writer)) for page in source.pages]
+    layers = source.root_object.get("/OCProperties")
+    if layers is not None:
+        # Which layers of the letterhead are off: without it they would show.
+        writer.root_object[NameObject("/OCProperties")] = layers.get_object().clone(writer)
     for index, page in enumerate(writer.pages):
         which = min(index, len(drawings) - 1)
         name = NameObject(f"/Briefpapier{which + 1}")
         _resource(page, "/XObject")[name] = drawings[which]
         before = DecodedStreamObject()
         before.set_data(f"q {name} Do Q\n".encode("ascii"))
-        contents = page.get("/Contents")
-        own = contents.get_object() if contents is not None else None
-        rest = list(own) if isinstance(own, ArrayObject) else [contents] if contents else []
-        page[NameObject("/Contents")] = ArrayObject([writer._add_object(before), *rest])
+        page[NameObject("/Contents")] = ArrayObject(
+            [writer._add_object(before), *_content_streams(page)]
+        )
     return _written(writer)
+
+
+def _content_streams(page) -> list:
+    """What the page draws. In a PDF that is nothing, one stream or a list
+    of streams."""
+    if "/Contents" not in page:
+        return []
+    contents = page.raw_get("/Contents")
+    streams = contents.get_object()
+    return list(streams) if isinstance(streams, ArrayObject) else [contents]
 
 
 def _drawing(page, writer):
@@ -131,7 +147,11 @@ def _paper(page):
 
 def _upright(box, rotation: int) -> list[float]:
     """The matrix that puts the box, turned as you see it (clockwise), on
-    an A4 page. The few millimetres it may be off are stretched away."""
+    an A4 page. The few millimetres it may be off are stretched away.
+
+    A PDF matrix [a b c d e f] moves a point to x' = a*x + c*y + e and
+    y' = b*x + d*y + f. So a, c and e stretch with the width, and b, d and f
+    with the height."""
     left, bottom, right, top = (float(side) for side in box)
     a, b, c, d, e, f = {
         0: (1, 0, 0, 1, -left, -bottom),

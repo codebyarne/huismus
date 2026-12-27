@@ -74,7 +74,12 @@ def _typed_document(form, formset):
     document.issue_date = document.issue_date or timezone.localdate()
     if document.kind == "invoice" and not document.due_date:
         document.due_date = default_due_date(document, settings, document.issue_date)
+    issued_with = document.business_snapshot
     document.business_snapshot = business_snapshot(settings)
+    if issued_with is not None:
+        # "Toch bewerken": it keeps the letterhead it had, or stays without (M56).
+        sha256 = issued_with.get("letterhead_sha256", "")
+        document.business_snapshot["letterhead_sha256"] = sha256
     document.contact_snapshot = contact_snapshot_for(document) if document.contact else None
     document.kor_text_snapshot = no_vat_text_for(document, settings)
     document.reverse_charge_text_snapshot = reverse_charge_text_for(document, typed, settings)

@@ -99,7 +99,7 @@ def test_a_chosen_pdf_is_kept_and_opens_under_its_own_name(client_in, data_dir, 
     assert _save(client_in, green).status_code == 302
 
     kept = letterhead.current()
-    assert kept == ("Briefpapier 2027.pdf", hashlib.sha256(green).hexdigest())
+    assert kept == letterhead.Letterhead("Briefpapier 2027.pdf", hashlib.sha256(green).hexdigest())
     assert _files(data_dir) == {green}
     page = client_in.get(PAGE).content.decode()
     assert "Briefpapier 2027.pdf" in page and kept.url in page
@@ -244,6 +244,38 @@ def test_the_preview_of_a_draft_shows_it(client_in, green):
     for url in ("documents:pdf_preview_new", "quotes:pdf_preview_new"):
         _response, text = _preview_post(client_in, reverse(url), contact)
         assert "PAPIER EEN" in text and "Webdesign" in text
+
+
+def _preview_of(client, document):
+    """Voorbeeld-pdf in the editor of a saved draft."""
+    url = reverse("documents:pdf_preview", args=[document.pk])
+    response, text = _preview_post(client, url, document.contact)
+    assert response.status_code == 200
+    return text
+
+
+def test_the_preview_of_a_reopened_invoice_is_what_you_will_issue(client_in, green, pink):
+    bare = reopen(_invoice())
+    _choose(green)
+    on_green = reopen(_invoice())
+    _choose(pink)
+    assert "PAPIER" not in _preview_of(client_in, bare)
+    assert "PAPIER EEN" in _preview_of(client_in, on_green)
+
+
+def test_the_ai_connection_gives_a_draft_as_the_preview(green):
+    """assistants.tools.read.get_document_pdf renders the saved draft."""
+    _choose(green)
+    assert "PAPIER EEN" in texts(render_pdf(_draft(), preview=True))[0]
+
+
+def test_a_reopened_invoice_says_so_too_before_you_issue_it_again(client_in, green):
+    kept = _choose(green)
+    never_issued, reopened = _draft(), reopen(_invoice())
+    kept.path.unlink()
+    assert GONE in client_in.get(_page_url(reopened)).content.decode()
+    # This one can't be issued; the message for that comes there.
+    assert GONE not in client_in.get(_page_url(never_issued)).content.decode()
 
 
 def test_the_same_pdf_is_mailed_exported_and_in_the_e_invoice(client_in, green, business_settings):
