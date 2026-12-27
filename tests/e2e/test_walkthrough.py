@@ -11,6 +11,7 @@ at phone, small-laptop and desktop width (CLAUDE.md: CI runs all three).
 import re
 
 import pytest
+from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import expect
 
@@ -64,7 +65,14 @@ def _assert_nothing_covers_the_menu(page):
     # answers "html". Look again for up to two seconds before calling it a bug.
     covered = []
     for _ in range(20):
-        covered = _covered_menu_items(page)
+        try:
+            covered = _covered_menu_items(page)
+        except PlaywrightError as error:
+            # After a double click the browser may open the page as an ordinary
+            # one (htmx:beforeSwap in app.js). Look again on the new page.
+            if "Execution context was destroyed" not in str(error):
+                raise
+            covered = ["the page was still loading"]
         if not covered:
             return
         page.wait_for_timeout(100)
@@ -110,6 +118,7 @@ def test_every_menu_item_works_twice_in_a_row_with_a_full_administration(app, hi
             expect(app).to_have_url(app.base + path)
             expect(app.locator("h1").first).to_be_visible()
             _assert_nothing_covers_the_menu(app)
+            expect(app).to_have_url(app.base + path)
             # Let the double click's second request finish: leaving the page
             # now would abort it and the browser logs that as an error.
             app.wait_for_load_state("networkidle")
