@@ -14,7 +14,7 @@ import pytest
 from django.core import mail
 from django.urls import reverse
 
-from huismus.business import smtp
+from huismus.business import smtp, terms
 from huismus.devices import copy_pdfs, intake, items, outbox, road_documents
 from huismus.devices.models import Device, RoadItem
 from huismus.documents.models import Document, EmailLog
@@ -397,6 +397,68 @@ def test_the_main_device_mails_what_the_viewer_asked_once(main, mail_set_up, mon
     assert rendered[0].business_snapshot == {"business_name": "Studio Mus"}
     assert intake.take_in(request) is None
     assert len(mail.outbox) == 1
+
+
+def _quote_with(main):  # noqa: F811
+    return Document.objects.create(
+        kind="quote", status="sent", number="OFF-2026-014", contact=main, contact_snapshot={}
+    )
+
+
+def test_a_request_sends_exactly_the_terms_it_names_or_nothing(
+    main,  # noqa: F811
+    mail_set_up,
+    monkeypatch,
+):
+    # SPEC.md M55: the viewer named a PDF from its copy.
+    from huismus.documents import mailing
+
+    monkeypatch.setattr(mailing, "render_pdf", _fake_pdf)
+    quote = _quote_with(main)
+    ref = {"id": quote.pk, "name": "Offerte OFF-2026-014"}
+    kept = terms.store("Voorwaarden.pdf", b"%PDF-1.4 van het hoofdapparaat")
+
+    intake.take_in(_request(ref, terms={"name": kept.name, "sha256": kept.sha256}))
+    assert mail.outbox[0].attachments[1][:2] == ("Voorwaarden.pdf", kept.read())
+
+    # An older viewer names none.
+    intake.take_in(_request(ref))
+    assert len(mail.outbox[1].attachments) == 1
+
+    for sha256 in ("0" * 64, "../../db"):
+        intake.take_in(_request(ref, terms={"name": "Weg.pdf", "sha256": sha256}))
+    assert len(mail.outbox) == 2
+    assert quote.emails.filter(succeeded=False, terms_name="Weg.pdf").count() == 2
+
+
+def test_a_viewer_offers_the_terms_only_with_the_pdf_in_its_copy(
+    on_viewer,  # noqa: F811
+    no_files,
+    client,
+    admin_user,
+    monkeypatch,
+):
+    from huismus.devices import sync
+
+    settings = _settings()
+    smtp.set_password("geheim")
+    settings.smtp_provider, settings.smtp_host = "gmail", "smtp.gmail.com"
+    settings.terms_name, settings.terms_sha256 = terms.store("Voorwaarden.pdf", b"%PDF-1.4 kopie")
+    settings.save()
+    monkeypatch.setattr(sync, "run_in_background", lambda work: None)
+    client.force_login(admin_user)
+    quote = _quote_with(None)
+    address = reverse("quotes:mail", args=[quote.pk])
+    kept = terms.current()
+
+    assert "Voorwaarden.pdf" in client.get(address).content.decode()
+    fields = {"to": "sanne@example.invalid", "subject": "Offerte", "body": "Hoi", "terms": "on"}
+    assert client.post(address, fields).status_code == 302
+    [request] = [outbox.load(e) for e in outbox.entries()]
+    assert items.body(request)["terms"] == {"name": kept.name, "sha256": kept.sha256}
+
+    kept.path.unlink()
+    assert "Voorwaarden.pdf" not in client.get(address).content.decode()
 
 
 def test_a_request_that_fails_is_logged_and_tried_once(main, mail_set_up, monkeypatch):  # noqa: F811

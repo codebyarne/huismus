@@ -54,6 +54,7 @@ from django.db import transaction
 from django.utils import timezone
 from PIL import Image, ImageDraw, ImageFont
 
+from huismus.business import terms
 from huismus.business.models import Settings
 from huismus.contacts.models import Contact, ContactPerson
 from huismus.documents.drafts import create_credit_note, recompute_stored_totals
@@ -83,6 +84,8 @@ from huismus.expenses.models import ExpenseCategory, VatRate
 from huismus.hours import invoicing
 from huismus.hours.models import TimeEntry
 from huismus.mileage.models import Trip
+
+from .receipts import receipt_pdf
 
 FIRST_YEAR = 2018
 LAST_YEAR = 2026
@@ -295,6 +298,9 @@ def _settings() -> None:
     settings.exempt_text = "Vrijgesteld van btw (voorbeeldtekst)."
     if not settings.logo:
         settings.logo.save("logo.png", ContentFile(_logo()), save=False)
+    # Terms and conditions that go along with a mailed quote (SPEC.md M55).
+    pdf = receipt_pdf([["ALGEMENE VOORWAARDEN", "", "Een voorbeeld, geen echte voorwaarden."]])
+    settings.terms_name, settings.terms_sha256 = terms.store("Algemene voorwaarden.pdf", pdf)
     settings.save()
 
 
@@ -696,6 +702,7 @@ def _mails(rng: random.Random, last_day: date) -> None:
         .order_by("issue_date", "pk")
     )
     failed = None
+    kept = terms.current()
     for document in documents:
         at = timezone.make_aware(datetime.combine(document.issue_date, time(9, rng.randint(0, 59))))
         if failed is None and document.kind == "invoice" and document.issue_date.year == since.year:
@@ -704,7 +711,7 @@ def _mails(rng: random.Random, last_day: date) -> None:
                 at - timedelta(minutes=4),
                 error="SMTPAuthenticationError: (535, b'5.7.8 Username and Password not accepted')",
             )
-        _log(document, at)
+        _log(document, at, with_terms=kept if document.kind == "quote" else None)
         if document.kind == "invoice" and document.is_overdue:
             # A first reminder a week after the due date, and for the ones that
             # stay open a follow-up three weeks later (#376): Te doen then shows
@@ -719,7 +726,14 @@ def _mails(rng: random.Random, last_day: date) -> None:
                     )
 
 
-def _log(document: Document, at: datetime, *, error: str = "", reminder: bool = False) -> EmailLog:
+def _log(
+    document: Document,
+    at: datetime,
+    *,
+    error: str = "",
+    reminder: bool = False,
+    with_terms: terms.Terms | None = None,
+) -> EmailLog:
     subject, body = default_message(document, reminder=reminder)
     return EmailLog.objects.create(
         document=document,
@@ -736,6 +750,8 @@ def _log(document: Document, at: datetime, *, error: str = "", reminder: bool = 
         e_invoice_name=f"{document.number}.xml"
         if offers_e_invoice(document, reminder=reminder)
         else "",
+        terms_name=with_terms.name if with_terms else "",
+        terms_sha256=with_terms.sha256 if with_terms else "",
     )
 
 

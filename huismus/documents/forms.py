@@ -379,7 +379,11 @@ class MailForm(forms.Form):
         help_text=_("Een bestand dat het boekhoudpakket van je klant zelf inleest."),
     )
 
-    def __init__(self, *args, e_invoice_name: str = "", **kwargs):
+    # Only for a quote, and only with terms and conditions in the settings
+    # (documents.mailing.offered_terms, SPEC.md M55); same pattern.
+    terms = forms.BooleanField(required=False)
+
+    def __init__(self, *args, e_invoice_name: str = "", terms_name: str = "", **kwargs):
         super().__init__(*args, **kwargs)
         if e_invoice_name:
             self.fields["e_invoice"].label = _("Ook de e-factuur meesturen (%(name)s)") % {
@@ -387,6 +391,12 @@ class MailForm(forms.Form):
             }
         else:
             del self.fields["e_invoice"]
+        if terms_name:
+            self.fields["terms"].label = _("Ook je algemene voorwaarden meesturen (%(name)s)") % {
+                "name": terms_name
+            }
+        else:
+            del self.fields["terms"]
 
     def clean_to(self):
         addresses = [a.strip() for a in self.cleaned_data["to"].split(",") if a.strip()]

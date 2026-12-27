@@ -66,6 +66,7 @@ from .mailing import (
     default_message,
     default_recipients,
     e_invoice_attachment,
+    offered_terms,
     send_document,
 )
 from .mailing import offers_e_invoice as offers_e_invoice_for
@@ -925,6 +926,8 @@ def _mail_page(request, document, *, reminder):
     offers_e_invoice = offers_e_invoice_for(document, reminder=reminder)
     e_invoice_name = ubl.filename(document) if offers_e_invoice else ""
     e_invoice_problem = ubl.problem(document) if not reminder and ubl.applies(document) else None
+    terms = offered_terms(document, reminder=reminder)
+    terms_name = terms.name if terms else ""
     configured = smtp.is_configured(business)
     # Set up, but no password here: a backup restored on another computer
     # (#250). That one says what is missing, not "not set up".
@@ -932,7 +935,8 @@ def _mail_page(request, document, *, reminder):
     on_the_road = device_identity.is_viewer()
     failed = None
     if request.method == "POST":
-        form = MailForm(request.POST, e_invoice_name=e_invoice_name)
+        form = MailForm(request.POST, e_invoice_name=e_invoice_name, terms_name=terms_name)
+        chosen_terms = terms if form.is_valid() and form.cleaned_data.get("terms") else None
         if password_missing:
             messages.error(
                 request, _("Je mailwachtwoord ontbreekt. Vul het in bij Instellingen → Mailen.")
@@ -945,7 +949,7 @@ def _mail_page(request, document, *, reminder):
             # step 6b; design P03, P04).
             if not outbox.mail_asked(document):
                 # Versturen twice (a double tap, Back): still one mail.
-                outbox.add_mail_request(document, form.cleaned_data)
+                outbox.add_mail_request(document, form.cleaned_data, terms=chosen_terms)
             _send_in_background()
             messages.success(
                 request, _("Je hoofdapparaat mailt hem zodra hij de pdf heeft gemaakt.")
@@ -964,6 +968,7 @@ def _mail_page(request, document, *, reminder):
                     bcc_self=form.cleaned_data["bcc_self"],
                     reminder=reminder,
                     e_invoice=form.cleaned_data.get("e_invoice", False),
+                    terms=chosen_terms,
                     onderweg_id=onderweg_id,
                 )
 
@@ -988,8 +993,10 @@ def _mail_page(request, document, *, reminder):
                 "subject": subject,
                 "body": body,
                 "e_invoice": True,
+                "terms": True,
             },
             e_invoice_name=e_invoice_name,
+            terms_name=terms_name,
         )
     return render(
         request,

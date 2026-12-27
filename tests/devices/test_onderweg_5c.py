@@ -508,6 +508,19 @@ def test_a_mail_of_a_document_of_the_main_device_also_when_it_failed(main):
     assert (log.succeeded, log.error) == (False, "weg")
 
 
+def test_a_mail_of_the_road_says_which_terms_went_along(main):
+    # SPEC.md M55; a mail from an app before it names none.
+    document = Document.objects.create(
+        kind="quote", status="sent", number="OFF-2026-002", contact=main
+    )
+    ref = {"id": document.pk, "name": "Offerte OFF-2026-002"}
+    intake.take_in(_mail_item(ref, terms_name="Voorwaarden.pdf", terms_sha256="cd" * 32))
+    intake.take_in(_mail_item(ref, seq=3))
+
+    logs = document.emails.order_by("pk").values_list("terms_name", "terms_sha256")
+    assert list(logs) == [("Voorwaarden.pdf", "cd" * 32), ("", "")]
+
+
 def test_a_mail_whose_document_waits_follows_it(main):
     taken = Document.objects.create(kind="invoice", status="draft", number=f"B-{YEAR}-003")
     invoice = _road_invoice(main)

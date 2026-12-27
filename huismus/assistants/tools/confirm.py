@@ -18,6 +18,7 @@ from huismus.documents.mailing import (
     MAILABLE_STATUSES,
     default_message,
     default_recipients,
+    offered_terms,
     send_document,
 )
 from huismus.documents.models import Document
@@ -138,8 +139,23 @@ def mail_ready(document):
         raise ToolError(_("Deze klant heeft geen e-mailadres in Huismus."))
 
 
+def _terms_for(document, arguments):
+    """The terms and conditions that go along with a quote, unless the
+    assistant leaves them out (SPEC.md M55)."""
+    terms = offered_terms(document) if arguments.get("terms", True) else None
+    if terms and terms.path is None:
+        raise ToolError(
+            _(
+                "Je algemene voorwaarden staan niet meer in Huismus. Zet de pdf opnieuw bij "
+                "Instellingen › Mailen, of mail de offerte zonder voorwaarden."
+            )
+        )
+    return terms
+
+
 def preview_mail(arguments):
     document, to, subject, _body = _mailable(arguments)
+    terms = _terms_for(document, arguments)
     return {
         "action": "mail_document",
         "id": document.pk,
@@ -147,12 +163,14 @@ def preview_mail(arguments):
         "to": to,
         "subject": subject,
         "attachment": f"{document.number}.pdf",
+        "terms_and_conditions": terms.name if terms else None,
     }
 
 
 def mail_document(arguments):
     document, to, subject, body = _mailable(arguments)
-    log = send_document(document, to=[to], subject=subject, body=body, bcc_self=False)
+    terms = _terms_for(document, arguments)
+    log = send_document(document, to=[to], subject=subject, body=body, bcc_self=False, terms=terms)
     if not log.succeeded:
         raise ToolError(f"{log.plain_error} {log.error}")
     return {"id": document.pk, "number": document.number, "to": to, "sent": True}

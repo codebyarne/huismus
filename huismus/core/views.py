@@ -49,14 +49,15 @@ class LoginView(auth_views.LoginView):
 
 
 # The only directories under data/ that pages link to (the logo, receipts,
-# imported PDFs). The rest of data/ — the database itself, backups, import
-# staging — is never served, not even after login.
-SERVED_MEDIA_DIRS = ("logo/", "attachments/")
+# imported PDFs, the user's terms and conditions). The rest of data/ — the
+# database itself, backups, import staging — is never served, not even after
+# login.
+SERVED_MEDIA_DIRS = ("logo/", "attachments/", "voorwaarden/")
 
 
 @login_required
 def media(request, path):
-    """Serve the logo and attachments from data/.
+    """Serve the logo, attachments and terms and conditions from data/.
 
     WhiteNoise only serves STATIC_URL; nothing else serves MEDIA_URL out of
     the box, in DEBUG or otherwise. django.views.static.serve isn't hardened

@@ -313,12 +313,12 @@ def add_mail(log) -> Path:
     return _write_with_id(str(log.onderweg_id), lambda **where: items.mail_item(log, **where))
 
 
-def add_mail_request(document, cleaned: dict) -> Path:
+def add_mail_request(document, cleaned: dict, *, terms=None) -> Path:
     """Mailen on a viewer that makes no files (step 6b): an item that asks
     the main device to mail the document."""
     item_id = str(uuid.uuid4())
     return _write_with_id(
-        item_id, lambda **where: items.mail_request_item(document, cleaned, **where)
+        item_id, lambda **where: items.mail_request_item(document, cleaned, terms=terms, **where)
     )
 
 

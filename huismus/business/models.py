@@ -101,6 +101,15 @@ class Settings(TimestampedModel):
 
     logo = models.FileField(_("logo"), upload_to=logo_upload_to, blank=True)
 
+    # The PDF that goes along when a quote is mailed (SPEC.md M55): the
+    # user's own file name, and which file it is (business.terms).
+    terms_name = models.CharField(
+        _("algemene voorwaarden"), max_length=200, blank=True, editable=False
+    )
+    terms_sha256 = models.CharField(
+        _("sha256 van de algemene voorwaarden"), max_length=64, blank=True, editable=False
+    )
+
     default_payment_terms_days = models.PositiveSmallIntegerField(
         _("standaard betalingstermijn (dagen)"), default=14, validators=[MinValueValidator(1)]
     )

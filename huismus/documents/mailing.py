@@ -15,7 +15,9 @@ from django.utils.formats import date_format
 
 from huismus.business import smtp
 from huismus.business.models import Settings
+from huismus.business.terms import Terms, current
 from huismus.core.templatetags.money import money
+from huismus.devices import identity as device_identity
 
 from . import mail_texts, ubl
 from .models import EmailLog
@@ -114,6 +116,18 @@ def e_invoice_attachment(document, pdf: tuple[str, bytes]) -> tuple[str, bytes]:
     return ubl.filename(document), ubl.render_ubl(document, pdf=pdf)
 
 
+def offered_terms(document, *, reminder=False) -> Terms | None:
+    """The terms and conditions the mail can carry (SPEC.md M55): those in the
+    settings, for a quote. A linked device only offers them when the PDF
+    is in its copy: it never promises an attachment it can't name for sure."""
+    if reminder or document.kind != "quote":
+        return None
+    terms = current()
+    if terms and device_identity.is_viewer() and terms.path is None:
+        return None
+    return terms
+
+
 def send_document(
     document,
     *,
@@ -123,11 +137,13 @@ def send_document(
     bcc_self: bool,
     reminder=False,
     e_invoice=False,
+    terms: Terms | None = None,
     onderweg_id=None,
 ):
     """Mail the document and log the attempt, as a payment reminder if
     reminder is set; with e_invoice also its e-invoice, when it has one
-    (offers_e_invoice()). Returns the EmailLog; a failure is in its
+    (offers_e_invoice()); with terms also that PDF, only for a quote: when
+    it is gone, nothing is sent. Returns the EmailLog; a failure is in its
     `error`, not raised. onderweg_id: mailed on a viewer, the id of the
     item it becomes (issue #74, step 5c)."""
     business = Settings.load()
@@ -135,6 +151,8 @@ def send_document(
     bcc = [sender] if bcc_self else []
     name, content = f"{document.number}.pdf", b""
     xml_name, xml = "", b""
+    if document.kind != "quote" or reminder:
+        terms = None
     error = ""
     # Reading the PDF is inside the try too: an original missing from data/
     # (an OSError, like every send error) is logged, not an error page.
@@ -154,6 +172,8 @@ def send_document(
         if e_invoice and offers_e_invoice(document, reminder=reminder):
             xml_name, xml = e_invoice_attachment(document, (name, content))
             message.attach(xml_name, xml, "application/xml")
+        if terms:
+            message.attach(terms.name, terms.read(), "application/pdf")
         message.send()
     except smtp.SEND_ERRORS as exc:
         error = smtp.describe_error(exc)
@@ -170,5 +190,7 @@ def send_document(
         reminder=reminder,
         e_invoice_name=xml_name,
         e_invoice_sha256=hashlib.sha256(xml).hexdigest() if xml else "",
+        terms_name=terms.name if terms else "",
+        terms_sha256=terms.sha256 if terms else "",
         onderweg_id=onderweg_id,
     )
