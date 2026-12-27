@@ -110,7 +110,11 @@ def test_issue_open_and_mail_on_the_phone(app, settings, tmp_path, monkeypatch, 
             page.locator(".actionbar-more-toggle").click()
         preview.click()
         expect(page.locator(".htmx-request")).to_have_count(0)
-        page.wait_for_timeout(500)
+        # Up to 5 s: on a busy machine the PDF takes longer than half a second.
+        for _ in range(50):
+            if shown:
+                break
+            page.wait_for_timeout(100)
         assert [path.name for path in shown] == ["voorbeeld.pdf"]
         assert shown[0].read_bytes().startswith(b"%PDF")
         assert page.url == editor
