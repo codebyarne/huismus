@@ -45,12 +45,11 @@ the document's own footer text and the KOR text, as one paragraph.{% endcomment 
     {{ customer.postal_code }} {{ customer.city }}
     {% comment %}Not on a KOR document, so a KOR invoice looks the same when downloaded again (M18).{% endcomment %}
     {% if customer.vat_number and not document.kor_text_snapshot %}<br>{% blocktranslate with vat_number=customer.vat_number %}Btw-nummer: {{ vat_number }}{% endblocktranslate %}{% endif %}
-    {% if document.customer_birth_date %}<br>{% translate "Geboortedatum" %}: {{ document.customer_birth_date|date:"d-m-Y" }}{% endif %}
 </div>
 
 <table class="heading"><tr>
     <td><h1>{% if document.kind == "credit_note" %}{% translate "Creditnota" %}{% elif document.kind == "quote" %}{% translate "Offerte" %}{% else %}{% translate "Factuur" %}{% endif %} {{ document.number }}</h1>
-        {% if document.reference %}<table class="reference"><tr><td>{% translate "Kenmerk" %}:</td><td>{{ document.reference }}</td></tr></table>{% endif %}</td>
+        {% if document.reference or document.customer_birth_date %}<table class="reference">{% if document.reference %}<tr><td>{% translate "Kenmerk" %}:</td><td>{{ document.reference }}</td></tr>{% endif %}{% if document.customer_birth_date %}<tr><td>{% translate "Geboortedatum" %}:</td><td>{{ document.customer_birth_date|date:"d-m-Y" }}</td></tr>{% endif %}</table>{% endif %}</td>
     <td class="dates"><table class="meta">
         <tr><td>{% if document.kind == "quote" %}{% translate "Offertedatum" %}{% elif document.kind == "credit_note" %}{% translate "Datum" %}{% else %}{% translate "Factuurdatum" %}{% endif %}:</td><td class="r">{{ document.issue_date|date:"d-m-Y" }}</td></tr>
         {% if document.delivery_date %}<tr><td>{% translate "Leverdatum" %}:</td><td class="r">{{ document.delivery_date|date:"d-m-Y" }}</td></tr>{% endif %}
