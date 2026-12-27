@@ -194,6 +194,7 @@ def test_history_shows_every_kind_of_thing_huismus_keeps():
 
 
 def test_the_mess_for_the_browser_tests_goes_on_top_and_adds_up():
+    from huismus.business import letterhead
     from huismus.demo.messy import HTML, add_mess
 
     create_history()
@@ -211,6 +212,10 @@ def test_the_mess_for_the_browser_tests_goes_on_top_and_adds_up():
     assert trips.filter(purpose=HTML).exists()
     late = [d for d in invoices if d.is_overdue]
     assert len(late) > 15
+    # On letterhead (M56) from the mess on; the history before it without.
+    on_paper = [d for d in invoices if letterhead.of_document(d)]
+    assert on_paper and len(on_paper) < invoices.count() / 2
+    assert all(letterhead.of_document(d).path for d in on_paper)
 
 
 def test_the_receipts_have_an_einvoice_to_check_and_one_huismus_couldnt_fill():
