@@ -13,7 +13,7 @@ from urllib.parse import quote as percent_encode
 from django.template.defaultfilters import linebreaksbr
 from django.utils import translation
 from django.utils.html import format_html
-from django.utils.safestring import SafeString, mark_safe
+from django.utils.safestring import SafeString
 from django.utils.translation import gettext as _
 
 from huismus.core.templatetags.money import money
@@ -85,7 +85,7 @@ def help_text(document) -> SafeString:
         line = _line(
             format_html('<strong style="color:var(--text)">{}</strong>', _("Akkoord geven"))
         )
-    lang = mark_safe("")  # noqa: S308 (empty)
+    lang = ""
     if document.language != translation.get_language():
         lang = format_html(' lang="{}"', document.language)
     return format_html(
