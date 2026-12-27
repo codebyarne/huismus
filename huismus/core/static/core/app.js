@@ -413,6 +413,8 @@ document.addEventListener("reset", (event) => {
 // empty. iOS sometimes reloads the app's page right after the photo
 // chooser, and the photo was gone (TestFlight, #74 step 6d-3). Only for a few minutes, only on the same
 // page; sending the form forgets it. Without IndexedDB nothing is kept.
+// What is kept is the content, not the File: Safari and Firefox refuse a File
+// in IndexedDB in a private window, and then nothing came back.
 const KEPT_FILE_MINUTES = 10;
 
 function keptFiles(mode, work) {
@@ -443,14 +445,25 @@ function keptFiles(mode, work) {
 }
 
 const keptKey = (input) => `${location.pathname}#${input.name}`;
+const forgetFile = (input) => keptFiles("readwrite", (store) => store.delete(keptKey(input)));
 
-document.addEventListener("change", (event) => {
+// The file a field is keeping. Reading it takes a moment: when another file
+// was chosen meanwhile, or the form was sent, it isn't kept anymore.
+const keeping = new WeakMap();
+
+document.addEventListener("change", async (event) => {
   const input = event.target;
   if (!input.matches?.("input[type=file][data-keep-file]") || input.dataset.restored) return;
   const file = input.files[0];
-  keptFiles("readwrite", (store) =>
-    file ? store.put({ file, at: Date.now() }, keptKey(input)) : store.delete(keptKey(input)),
-  );
+  keeping.set(input, file);
+  if (!file) {
+    forgetFile(input);
+    return;
+  }
+  const content = await file.arrayBuffer().catch(() => null);
+  if (!content || keeping.get(input) !== file) return;
+  const { name, type } = file;
+  keptFiles("readwrite", (store) => store.put({ content, name, type, at: Date.now() }, keptKey(input)));
 });
 
 // Capture: the POST handler below stops the submit event on its way up.
@@ -458,7 +471,8 @@ document.addEventListener(
   "submit",
   (event) => {
     for (const input of event.target.querySelectorAll?.("input[type=file][data-keep-file]") ?? []) {
-      keptFiles("readwrite", (store) => store.delete(keptKey(input)));
+      keeping.delete(input);
+      forgetFile(input);
     }
   },
   true,
@@ -468,10 +482,10 @@ async function restoreKeptFiles(root) {
   for (const input of root.querySelectorAll("input[type=file][data-keep-file]")) {
     if (input.files.length) continue;
     const kept = await keptFiles("readonly", (store) => store.get(keptKey(input)));
-    if (!kept || Date.now() - kept.at > KEPT_FILE_MINUTES * 60000 || input.files.length) continue;
+    if (!kept?.content || Date.now() - kept.at > KEPT_FILE_MINUTES * 60000 || input.files.length) continue;
     try {
       const transfer = new DataTransfer();
-      transfer.items.add(kept.file);
+      transfer.items.add(new File([kept.content], kept.name, { type: kept.type }));
       input.files = transfer.files;
     } catch {
       continue;
