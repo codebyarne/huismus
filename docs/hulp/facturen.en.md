@@ -41,7 +41,7 @@ new document as a background. See it with **Preview PDF** on a draft.
 - **Leave off what Huismus adds itself:** your logo and your business details.
 - **Free space:** 14 mm at the top, 13 mm left and right and about 15 mm at the bottom.
   At the bottom are the payment text, your footer and, with the KOR, the KOR text. A long
-  footer takes more room.
+  footer takes more room, so check it with **Preview PDF**.
 - **Choose light colours:** the text Huismus adds is black.
 
 What you already issued or sent doesn't change: it keeps the letterhead it had, or stays

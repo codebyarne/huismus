@@ -8,39 +8,22 @@ The file is in data/briefpapier/, named after its content
 so it points at exactly the PDF it was issued with, and that file never
 changes (invariant 4). How it gets behind the pages: business.letterhead_pdf."""
 
-from pathlib import Path
-from typing import NamedTuple
+import logging
 
 from django.core.exceptions import ValidationError
-from django.urls import reverse
 from django.utils.translation import gettext as _
 
 from . import kept_pdfs, letterhead_pdf
 from .models import Settings
 
+logger = logging.getLogger(__name__)
+
 FOLDER = "briefpapier"
 MAX_BYTES = 5 * 1024 * 1024
 
 
-class Letterhead(NamedTuple):
-    name: str
-    sha256: str
-
-    @property
-    def path(self) -> Path | None:
-        """Where the file is, or None when it isn't."""
-        return kept_pdfs.path_of(FOLDER, self.sha256)
-
-    @property
-    def url(self) -> str:
-        """The address that opens the PDF, or "" when it is gone."""
-        if not self.path:
-            return ""
-        return reverse("media", args=[kept_pdfs.relative_path(FOLDER, self.sha256)])
-
-    @property
-    def size(self) -> int:
-        return self.path.stat().st_size if self.path else 0
+class Letterhead(kept_pdfs.KeptPdf):
+    folder = FOLDER
 
     @property
     def has_two_pages(self) -> bool:
@@ -60,17 +43,24 @@ def current(settings: Settings | None = None) -> Letterhead | None:
 def of_document(document) -> Letterhead | None:
     """The letterhead the document was issued with; None when it had none.
     Only from its own snapshot: never the one in the settings now, not even
-    where the logo falls back on it (documents.pdf.logo_of)."""
+    where the logo falls back on it (documents.pdf.logo_of). A draft that
+    was never issued has no snapshot: it gets the one of now, as it will
+    when it is issued."""
+    if document.business_snapshot is None and document.status == "draft":
+        return current()
     sha256 = (document.business_snapshot or {}).get("letterhead_sha256")
     return Letterhead("", str(sha256)) if sha256 else None
 
 
 def is_gone(document) -> bool:
-    """The PDF of this issued or sent document lacks the letterhead it was
-    issued with, because that file is no longer in data/. Not when the
-    original PDF is still the document: that one is as it was."""
+    """The PDF of this document lacks the letterhead it was issued with,
+    because that file is no longer in data/. Also of one reopened with "Toch
+    bewerken"; not of a draft that was never issued, nor when the original
+    PDF is still the document: that one is as it was."""
+    if document.business_snapshot is None:
+        return False
     letterhead = of_document(document)
-    if document.status == "draft" or letterhead is None or letterhead.path is not None:
+    if letterhead is None or letterhead.path is not None:
         return False
     return document.primary_original_pdf() is None
 
@@ -111,6 +101,8 @@ def validate(uploaded) -> None:
             _("Je briefpapier heeft meer dan twee pagina's. Kies een pdf met één of twee pagina's.")
         ) from None
     except letterhead_pdf.UnusableError:
+        # With its traceback, in case it is Huismus and not the PDF.
+        logger.warning("Letterhead refused: the PDF can't be used", exc_info=True)
         raise ValidationError(
             _("Huismus kan deze pdf niet gebruiken. Sla hem opnieuw op als pdf, zonder wachtwoord.")
         ) from None

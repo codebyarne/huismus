@@ -300,7 +300,8 @@ def _settings() -> None:
         settings.logo.save("logo.png", ContentFile(_logo()), save=False)
     # Terms and conditions that go along with a mailed quote (SPEC.md M55).
     pdf = receipt_pdf([["ALGEMENE VOORWAARDEN", "", "Een voorbeeld, geen echte voorwaarden."]])
-    settings.terms_name, settings.terms_sha256 = terms.store("Voorwaarden 2026.pdf", pdf)
+    kept = terms.store("Voorwaarden 2026.pdf", pdf)
+    settings.terms_name, settings.terms_sha256 = kept.name, kept.sha256
     settings.save()
 
 

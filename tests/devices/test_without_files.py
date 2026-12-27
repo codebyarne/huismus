@@ -466,7 +466,8 @@ def test_a_viewer_offers_the_terms_only_with_the_pdf_in_its_copy(
     settings = _settings()
     smtp.set_password("geheim")
     settings.smtp_provider, settings.smtp_host = "gmail", "smtp.gmail.com"
-    settings.terms_name, settings.terms_sha256 = terms.store("Voorwaarden.pdf", b"%PDF-1.4 kopie")
+    kept = terms.store("Voorwaarden.pdf", b"%PDF-1.4 kopie")
+    settings.terms_name, settings.terms_sha256 = kept.name, kept.sha256
     settings.save()
     monkeypatch.setattr(sync, "run_in_background", lambda work: None)
     client.force_login(admin_user)

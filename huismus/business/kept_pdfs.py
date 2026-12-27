@@ -10,10 +10,13 @@ PDF. The user's own file name is kept apart, next to the sha256."""
 import hashlib
 import os
 import re
+from dataclasses import dataclass
 from pathlib import Path
+from typing import ClassVar
 
 from django.conf import settings as django_settings
 from django.core.exceptions import ValidationError
+from django.urls import reverse
 from django.utils.translation import gettext as _
 
 MAX_NAME = 200
@@ -31,6 +34,31 @@ def path_of(folder: str, sha256: str) -> Path | None:
         return None
     path = Path(django_settings.DATA_DIR) / relative_path(folder, sha256)
     return path if path.is_file() else None
+
+
+@dataclass(frozen=True)
+class KeptPdf:
+    """One of these PDFs: the user's own name for it and its sha256."""
+
+    folder: ClassVar[str]
+    name: str
+    sha256: str
+
+    @property
+    def path(self) -> Path | None:
+        """Where the file is, or None when it isn't."""
+        return path_of(self.folder, self.sha256)
+
+    @property
+    def url(self) -> str:
+        """The address that opens the PDF, or "" when it is gone."""
+        if not self.path:
+            return ""
+        return reverse("media", args=[relative_path(self.folder, self.sha256)])
+
+    @property
+    def size(self) -> int:
+        return self.path.stat().st_size if self.path else 0
 
 
 def validate(uploaded, max_bytes: int) -> None:

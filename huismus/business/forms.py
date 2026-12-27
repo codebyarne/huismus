@@ -393,7 +393,8 @@ class SettingsForm(forms.ModelForm):
         ticked. field: "terms" or "letterhead"."""
         uploaded = self.cleaned_data.get(field)
         if uploaded:
-            name, sha256 = store(uploaded.name, uploaded.read())
+            kept = store(uploaded.name, uploaded.read())
+            name, sha256 = kept.name, kept.sha256
         elif self.cleaned_data.get(f"{field}_clear"):
             name = sha256 = ""
         else:
