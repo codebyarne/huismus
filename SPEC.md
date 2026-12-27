@@ -55,7 +55,7 @@ All tables have `id`, `created_at`, `updated_at`. Money columns end in `_cents` 
 Changing settings never alters issued documents (see snapshots).
 
 ### Contact
-`customer_number`, `company_name`, `first_name`, `last_name`, `attention` (the "T.a.v." on its documents; Moneybird's `attention`), address fields, `country`, `email`, `quote_email` (quotes are mailed here when set; Moneybird's `send_estimates_to_email`), `delivery_method` (`email`, `post` or none; the mail page says when a customer wants post), `phone`, `kvk_number`, `vat_number`, `iban`, `payment_terms_days` (override), `notes`, `archived`, `source`, `external_id`.
+`customer_number`, `company_name`, `first_name`, `last_name`, `attention` (the "T.a.v." on its documents; Moneybird's `attention`), address fields, `country`, `email`, `quote_email` (quotes are mailed here when set; Moneybird's `send_estimates_to_email`), `delivery_method` (`email`, `post` or none; the mail page says when a customer wants post), `birth_date` (optional, never in the future; on new invoices and credit notes, M54), `phone`, `kvk_number`, `vat_number`, `iban`, `payment_terms_days` (override), `notes`, `archived`, `source`, `external_id`.
 Unique on (`source`, `external_id`) when set. `onderweg_id` (the id of the item it came from on a viewer, unique, M47).
 
 ### ContactPerson
@@ -757,6 +757,15 @@ Issue #234; product-owner agent 2026-12-20 (`huismus-intern/besluiten.md`, "#234
 - **Later (own issues):** Moneybird's projects (#551), a project per kind of work with exempt work (#549), hours per project, a project filter in Facturen and Offertes, deleting from the tab Gearchiveerd.
 - **Every platform:** the same in Docker (also on a phone), the Mac app and the Windows app.
 *Done when:* tests for the year overview (KOR, VAT, mixed, investment, an expense without lines, adding up; part 2: revenue from invoices minus credit notes, prices including VAT, an import's own total, the order), the document line (field, kept, carried along, immutable, Toch bewerken), the page (create, unique, rename, delete refused, archive, order), the line (shown or not, kept when not sent, cleared, archived), the list filter, the export round trip, the phone and the AI connection; the sample data has projects and an archived one; a browser test on 360 px; the page in `test_every_page.py`.
+
+### M54 — A customer's date of birth on the invoice (#557, part 1)
+Issue #557; product-owner agent 2026-12-27 (`huismus-intern/besluiten.md`, "#557", plan and design `docs/design/ronde-557-geboortedatum-voorwaarden`, approved with requirements). For who works with people whose invoice has to name it. Huismus makes no claim about who needs it: the source is missing.
+- **The field.** `Contact.birth_date` (migration `contacts.0005`: an empty column): the last, optional field of the card Gegevens, for every customer. A date in the future is refused, also by the own-format import.
+- **On the document.** On every new invoice and credit note of a customer who has one, without a tick: on the PDF a line under Kenmerk (or in its place), on the invoice page after Vervaldatum, and on the preview of a draft. It is kept in the contact snapshot (invariant 5), and only there when it is filled in, so an invoice from before keeps its snapshot and PDF. Never on a quote nor in its snapshot; an imported document doesn't get it, since it wasn't on the original. "Klantgegevens zoals ze op de factuurdatum waren…" never appears on a quote or an import because of it.
+- **Nowhere else:** not in lists, search, mail texts, file names, logs, feedback or as a field of the e-invoice (whose PDF inside does show it). `klanten.csv` has the column "geboortedatum", and the own-format import reads it back.
+- **AI connection:** `add_contact` and `update_contact` set and clear it; answers only say whether there is one (`has_birth_date`). A linked device sends it along with a customer it adds.
+- **Every platform:** the same in Docker (also on a phone), the Mac app and the Windows app.
+*Done when:* tests for the snapshot (invoice, credit note, quote, import, a customer without one), immutability after a change, the PDF in both languages, the form, the export round trip, the AI connection and a linked device; the sample data has a customer with one.
 
 ## 7. Moneybird import (M5)
 

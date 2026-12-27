@@ -97,6 +97,7 @@ def test_history_shows_every_kind_of_thing_huismus_keeps():
     assert contacts.exclude(country="NL").exists()
     assert contacts.filter(archived=True).exists()
     assert contacts.filter(delivery_method="post").exists()
+    assert contacts.filter(birth_date__isnull=False).exists()
     assert ContactPerson.objects.exists()
 
     mails = EmailLog.objects.all()

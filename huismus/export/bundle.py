@@ -271,6 +271,7 @@ def _contacts():
             contact.email,
             contact.quote_email,
             contact.phone,
+            contact.birth_date,
             contact.kvk_number,
             contact.vat_number,
             contact.iban,

@@ -138,6 +138,7 @@ CONTACT_COLUMNS = (
     Column("email", gettext_noop("e-mail")),
     Column("quote_email", gettext_noop("e-mail voor offertes")),
     Column("phone", gettext_noop("telefoon")),
+    Column("birth_date", gettext_noop("geboortedatum")),
     Column("kvk_number", gettext_noop("KvK-nummer")),
     Column("vat_number", gettext_noop("btw-nummer")),
     Column("iban", gettext_noop("IBAN")),

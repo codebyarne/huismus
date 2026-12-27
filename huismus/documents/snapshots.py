@@ -81,3 +81,13 @@ def contact_snapshot(contact) -> dict:
         "kvk_number": contact.kvk_number,
         "vat_number": contact.vat_number,
     }
+
+
+def customer_snapshot(document) -> dict:
+    """The contact snapshot of a document made in Huismus. An invoice or credit
+    note also keeps the customer's date of birth, when there is one; a
+    quote doesn't show it, so it doesn't keep it either (SPEC.md M54)."""
+    snapshot = contact_snapshot(document.contact)
+    if document.kind != "quote" and document.contact.birth_date:
+        snapshot["birth_date"] = document.contact.birth_date.isoformat()
+    return snapshot

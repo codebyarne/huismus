@@ -406,6 +406,22 @@ def test_changing_a_customer_keeps_the_rest_and_its_persons(tool, business, cust
     assert customer.persons.count() == 1
 
 
+def test_a_date_of_birth_goes_in_but_never_comes_back(tool, business, customer):
+    # SPEC.md M54: an answer only says whether there is one.
+    found, text, error = tool("update_contact", id=customer.pk, birth_date="1985-03-14")
+    assert not error and found["has_birth_date"] is True
+    assert "1985" not in text and "birth_date" not in found
+    # Another change leaves it; an empty one clears it.
+    tool("update_contact", id=customer.pk, city="Zwolle")
+    customer.refresh_from_db()
+    assert customer.birth_date.isoformat() == "1985-03-14"
+    issued = _issued(customer)
+    assert "1985" not in tool("get_document", id=issued.pk)[1]
+    assert "1985" not in tool("search_contacts", query="Korrel")[1]
+    found, _text, _error = tool("update_contact", id=customer.pk, birth_date="")
+    assert found["has_birth_date"] is False
+
+
 def test_archiving_and_back(tool, business, customer):
     _found, _text, error = tool("archive_contact", id=customer.pk, archived=True)
     assert not error

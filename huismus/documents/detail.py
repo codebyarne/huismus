@@ -5,7 +5,7 @@
 from django.utils import timezone
 
 from .models import Document
-from .snapshots import contact_snapshot
+from .snapshots import contact_snapshot, customer_snapshot
 
 # Order of events that fall on the same day. Payments and credit notes have
 # a date without a time, so a mail sent that day always comes after them.
@@ -70,4 +70,6 @@ def contact_changed_since_issue(document):
     they were on the invoice date (invariant 5)."""
     if not document.contact_snapshot or document.contact is None:
         return False
-    return contact_snapshot(document.contact) != document.contact_snapshot
+    # An imported document never got the date of birth (SPEC.md M54).
+    now = contact_snapshot(document.contact) if document.source else customer_snapshot(document)
+    return now != document.contact_snapshot

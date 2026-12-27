@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from datetime import date
 from typing import Literal
 
 from django.core.exceptions import ValidationError
@@ -330,6 +331,16 @@ class Document(TimestampedModel):
             return None
         paid_cents, credited_cents = self._paid_and_credited_cents()
         return self.total_cents - credited_cents - paid_cents
+
+    @property
+    def customer_birth_date(self) -> date | None:
+        """The customer's date of birth as kept with the document (SPEC.md
+        M54), or None. A snapshot can come from another device, so a value
+        that is no date shows nothing."""
+        try:
+            return date.fromisoformat((self.contact_snapshot or {}).get("birth_date", ""))
+        except (TypeError, ValueError):
+            return None
 
     @property
     def overpaid_cents(self) -> int:

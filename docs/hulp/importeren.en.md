@@ -60,6 +60,7 @@ required column is missing, the import stops and says which one.
 
 - **customers.csv**: required are **customer number**, **company name** and
   **last name**. Every customer has a company name or a name.
+  **Date of birth** is optional.
 - **contact-persons.csv**: the persons at a customer. Required: **customer
   number** and **name**.
 - **invoices.csv**: one row per invoice and credit note. Required: **kind**

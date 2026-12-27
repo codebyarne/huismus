@@ -22,7 +22,9 @@ de app van de assistent. In Huismus koppel je hem alleen.
   creditnota bij een uitgegeven factuur.
 - **Klanten:** een klant toevoegen, wijzigen en archiveren. Contactpersonen
   beheer je zelf in Huismus. Een uitgegeven document houdt de gegevens die
-  erop stonden.
+  erop stonden. Een geboortedatum kan hij invullen of leegmaken. Teruglezen bij
+  de klant kan niet: hij ziet dan alleen of er een is. Opent hij de pdf van een
+  factuur waar de datum op staat, dan ziet hij hem daar wel.
 - **Uitgaven en categorieën:** een uitgave toevoegen of wijzigen, met het
   bedrag dat je betaald hebt. Een categorie die er nog niet is, maakt hij
   erbij. Een uitgave die de assistent maakte of wijzigde, staat bij

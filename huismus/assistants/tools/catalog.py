@@ -182,6 +182,13 @@ _CONTACT_FIELDS["delivery_method"] = {
     "type": "string",
     "enum": [value for value, _label in Contact._meta.get_field("delivery_method").choices] + [""],
 }
+_CONTACT_FIELDS["birth_date"] = {
+    **_DATE,
+    "description": (
+        "The customer's date of birth, YYYY-MM-DD; empty clears it. It is printed on new "
+        "invoices and credit notes. Answers only say whether there is one (has_birth_date)."
+    ),
+}
 _BANK_LINE = {"id": {"type": "integer", "description": "The bank line's id, from list_bank."}}
 _BANK_TARGET = {
     "invoice_id": {"type": "integer", "description": "Money in: an issued invoice's id."},

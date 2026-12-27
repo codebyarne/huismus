@@ -21,7 +21,7 @@ op haar eigen datum. Klanten gaan altijd allemaal mee, ook gearchiveerde.
 - **offertes.csv**: een rij per offerte, met de status en de factuur die
   eruit kwam.
 - **regels.csv**: de regels van alle facturen, creditnota's en offertes.
-- **klanten.csv**: al je klanten.
+- **klanten.csv**: al je klanten, met hun geboortedatum als je die invulde.
 - **contactpersonen.csv**: de contactpersonen bij je klanten.
 - **uitgaven.csv** en **uitgaveregels.csv**: je uitgaven, en per regel de
   categorie.

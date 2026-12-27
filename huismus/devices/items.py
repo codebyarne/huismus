@@ -139,6 +139,7 @@ CONTACT_FIELDS = (
     "quote_email",
     "phone",
     "delivery_method",
+    "birth_date",
     "kvk_number",
     "vat_number",
     "iban",
@@ -261,6 +262,8 @@ def expense_item(
 def contact_item(contact, *, letter: str, seq: int, item_id: str) -> dict:
     """The item of a customer just saved on a viewer."""
     body = {name: getattr(contact, name) for name in CONTACT_FIELDS}
+    if contact.birth_date:
+        body["birth_date"] = contact.birth_date.isoformat()
     return _envelope(CONTACT, body, letter=letter, seq=seq, item_id=item_id)
 
 

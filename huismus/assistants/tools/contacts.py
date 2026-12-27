@@ -29,7 +29,10 @@ def _contact_answer(contact: Contact) -> dict:
         "name": contact.display_name,
         "customer_number": contact.customer_number,
         "archived": contact.archived,
-        **{name: getattr(contact, name) for name in CONTACT_FIELDS},
+        **{name: getattr(contact, name) for name in CONTACT_FIELDS if name != "birth_date"},
+        # Whether there is one, never which: an assistant has no need to read it
+        # (SPEC.md M54).
+        "has_birth_date": contact.birth_date is not None,
         "path": reverse("contacts:edit", kwargs={"pk": contact.pk}),
     }
 
