@@ -534,7 +534,7 @@ def _make_mail(item: dict) -> EmailLog:
     values["attachment_sha256"] = values["attachment_sha256"][:64]
     values["e_invoice_name"] = values["e_invoice_name"][:200]
     values["e_invoice_sha256"] = values["e_invoice_sha256"][:64]
-    values["terms_name"] = values["terms_name"][:200]
+    values["terms_name"] = _file_name(values["terms_name"])
     values["terms_sha256"] = values["terms_sha256"][:64]
     return EmailLog.objects.create(
         document=document,
@@ -577,14 +577,18 @@ def mail_request(item: dict):
     )
 
 
+def _file_name(name: str) -> str:
+    """A file name of another device, that will be in a header of a mail or
+    a download. Django does this for the name of an upload."""
+    return "".join(char for char in name if char.isprintable())[:200]
+
+
 def _terms(asked) -> Terms | None:
     """The terms and conditions a mail request names. Their sha256 becomes a
     path only when it is one (business.terms.Terms.path)."""
     if not isinstance(asked, dict):
         return None
-    # An upload's name is cleaned by Django; this one names an attachment too.
-    name = "".join(char for char in str(asked.get("name") or "") if char.isprintable())
-    return Terms(name[:200], str(asked.get("sha256") or "")[:64])
+    return Terms(_file_name(str(asked.get("name") or "")), str(asked.get("sha256") or "")[:64])
 
 
 def _document(ref: dict, name: str) -> Document:

@@ -225,6 +225,7 @@
                 {% if terms %}
                 <div class="file-item" style="margin-bottom:var(--s-3)">
                     <span class="f-icon"><svg class="i" aria-hidden="true"><use href="#file"></use></svg></span>
+                    <div class="f-body" style="grid-column:2 / -1">
                     {% with url=terms.url %}
                     <span class="f-text">
                         {% if url %}<a class="f-name" href="{{ url }}" hx-boost="false" target="_blank" rel="noopener" data-view-receipt="bonnetje-bekijken" data-name="{{ terms.name }}" data-label="{{ terms.name }}" data-pdf>{{ terms.name }}</a>
@@ -234,6 +235,7 @@
                     </span>
                     {% endwith %}
                     <label class="check small"><input type="checkbox" name="terms_clear" aria-label="{% translate 'Algemene voorwaarden verwijderen' %}"> {% translate "Verwijderen" %}</label>
+                    </div>
                 </div>
                 {% endif %}
                 <label class="dropzone" style="padding:var(--s-4)" data-dropzone>

@@ -11,7 +11,8 @@ en een pdf met je algemene voorwaarden gaat mee als je een offerte mailt (M55).
 - De schermafbeeldingen zijn de artboards, in de volgorde van de taak:
   1. `Main` en `KlantTelefoon`: een klant met Geboortedatum als laatste veld van Gegevens.
   2. `Factuur`: de pdf, met en zonder kenmerk, in het Nederlands en het Engels.
-  3. `Factuurpagina`: Geboortedatum onder de datums.
+  3. `Factuurpagina`: Geboortedatum onder de datums. De eigenaar wilde hem bij de klant (2026-12-27):
+     gebouwd is hij onder het adres, ook op de pdf.
   4. `InstellingenLeeg`, `Instellingen` en `InstellingenTelefoon`: de kaart Algemene voorwaarden
      op Instellingen › Mailen, leeg, met een pdf en met een fout.
   5. `Mailen` en `MailenTelefoon`: een offerte mailen, met het vinkje en een lange bestandsnaam.

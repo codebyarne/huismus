@@ -138,7 +138,9 @@ def test_the_invoice_page_shows_it(client_in):
     draft = _draft()
     page = client_in.get(reverse("documents:edit", args=[issue(draft).pk])).content.decode()
     shown = date_format(BORN, "SHORT_DATE_FORMAT")
-    assert f"<dt>Geboortedatum</dt><dd>{shown}</dd>" in page
+    # With the customer, not between the dates of the invoice.
+    address = page.split('class="doc-address"')[1].split("</div>")[0]
+    assert f"Geboortedatum: {shown}" in address
 
 
 def test_a_broken_value_from_another_device_shows_nothing():

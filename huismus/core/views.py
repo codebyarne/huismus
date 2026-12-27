@@ -12,6 +12,8 @@ from django.utils.http import content_disposition_header
 from django.utils.translation import gettext_lazy as _
 from django.views.static import serve as static_serve
 
+from huismus.business import terms
+
 from . import desktop, login_throttle
 
 
@@ -84,6 +86,9 @@ def media(request, path):
         # needs to run, so a PDF goes without.
         response["Content-Security-Policy"] = "sandbox"
     response["X-Content-Type-Options"] = "nosniff"
+    name = terms.file_name(normalized)
+    if name:
+        response["Content-Disposition"] = content_disposition_header(False, name)
     if (
         settings.IOS
         and "bekijken" in request.GET
@@ -93,7 +98,7 @@ def media(request, path):
         # shows it full screen, and the page stays (core.ios_downloads;
         # app.js asks with "?bekijken" when you tap "Bonnetje openen").
         response["Content-Disposition"] = content_disposition_header(
-            False, posixpath.basename(normalized)
+            False, name or posixpath.basename(normalized)
         )
         response.ios_preview = True
     return response
