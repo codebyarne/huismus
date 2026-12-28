@@ -53,15 +53,32 @@ def test_dragging_a_category_stores_the_new_order(app, categories, width):
     _open(app)
     rows = app.locator("[data-sortable-item]")
 
-    _drag(app, rows.nth(3), rows.nth(1))
+    # Not "networkidle": the page was idle before, so that waits for nothing.
+    with app.expect_response("**/categorieen/volgorde/"):
+        _drag(app, rows.nth(3), rows.nth(1))
 
     assert _shown(app) == ["Software", "Kantoor", "Hosting", "Reiskosten"]
-    app.wait_for_load_state("networkidle")
     assert _stored() == ["Software", "Kantoor", "Hosting", "Reiskosten"]
 
 
 def test_an_arrow_moves_it_and_keeps_the_focus_for_the_next_press(app, categories):
+    """Also when the first save takes longer than the second press: they reach
+    Huismus one after the other, so the last order is the one that stays."""
     _open(app)
+    app.evaluate(
+        """() => {
+          const send = window.fetch;
+          let started = 0;
+          window.saved = 0;
+          window.fetch = async (...given) => {
+            started += 1;
+            if (started === 1) await new Promise((go) => setTimeout(go, 500));
+            const response = await send(...given);
+            window.saved += 1;
+            return response;
+          };
+        }"""
+    )
     down = app.get_by_role("button", name="Software omlaag")
 
     down.focus()
@@ -70,7 +87,7 @@ def test_an_arrow_moves_it_and_keeps_the_focus_for_the_next_press(app, categorie
 
     assert _shown(app) == ["Hosting", "Reiskosten", "Software", "Kantoor"]
     expect(app.get_by_role("button", name="Software omlaag")).to_be_focused()
-    app.wait_for_load_state("networkidle")
+    app.wait_for_function("() => window.saved === 2")
     assert _stored() == ["Hosting", "Reiskosten", "Software", "Kantoor"]
     expect(app.get_by_role("button", name="Hosting omhoog")).to_be_disabled()
 
