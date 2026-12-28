@@ -85,5 +85,6 @@ def test_choose_refuse_miss_and_remove_the_letterhead(app, contact, width, langu
     _fits(app)
     card.get_by_role("checkbox", name=words["remove"]).check()
     save.click()
-    expect(row).to_have_count(0)
+    # Not `row`: without its file the name was no link before Opslaan either.
+    expect(card.locator(".f-name")).to_have_count(0)
     assert letterhead.current() is None
