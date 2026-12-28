@@ -20,7 +20,7 @@
 
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
-export PATH="/opt/homebrew/bin:$HOME/.local/bin:$PATH"
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"
 
 gitmap=$(git rev-parse --absolute-git-dir) || exit 1
 groen="$gitmap/huismus-verify-groen"
