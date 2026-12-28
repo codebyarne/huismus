@@ -16,7 +16,9 @@ def pytest_configure(config):
     """A worker of pytest-xdist that dies takes its traceback with it: CI
     only says "node down: Not properly terminated". Each worker writes to a
     file of its own what it knows about how it ended, and the main process
-    prints the ones that aren't empty at the end of the run."""
+    prints the ones that aren't empty at the end of the run. A library in C
+    that ends the process itself writes nothing: that was saxonche
+    (tests/documents/ubl_validator.py)."""
     config.addinivalue_line(
         "markers",
         "worker_data_dir: the test works on the database file itself (a backup, "
