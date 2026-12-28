@@ -22,11 +22,6 @@ set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 export PATH="/opt/homebrew/bin:$HOME/.local/bin:$PATH"
 
-# In de cloud: de Chromium van de container (zie .claude/hooks/session-start.sh).
-if [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] && [ -x /opt/pw-browsers/chromium ]; then
-  export HUISMUS_CHROMIUM_EXECUTABLE="${HUISMUS_CHROMIUM_EXECUTABLE:-/opt/pw-browsers/chromium}"
-fi
-
 gitmap=$(git rev-parse --absolute-git-dir) || exit 1
 groen="$gitmap/huismus-verify-groen"
 log="$gitmap/huismus-poort.log"
@@ -62,6 +57,11 @@ if [ "${1:-}" != "--opnieuw" ] && [ "${1:-}" != "--snel" ] && [ $heel -eq 1 ] &&
   && [ "$(cat "$groen" 2>/dev/null)" = "$voor" ]; then
   echo "POORT GROEN (deze inhoud was al groen, niet opnieuw gedraaid)"
   exit 0
+fi
+
+if [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] && [ -z "${HUISMUS_CHROMIUM_EXECUTABLE:-}" ]; then
+  HUISMUS_CHROMIUM_EXECUTABLE=$(./scripts/cloud-chromium.sh)
+  export HUISMUS_CHROMIUM_EXECUTABLE
 fi
 
 : > "$log"

@@ -102,9 +102,8 @@ def read_page_log(page) -> str:
 @pytest.fixture(scope="session")
 def browser_type_launch_args(browser_type_launch_args, browser_name):
     """An already installed Chromium instead of Playwright's own download,
-    when HUISMUS_CHROMIUM_EXECUTABLE points to one. Claude Code's cloud
-    containers ship a Chromium that doesn't match Playwright's pinned
-    revision (.claude/hooks/session-start.sh sets the variable there)."""
+    when HUISMUS_CHROMIUM_EXECUTABLE points to one: for a Claude Code cloud
+    container where Playwright's own doesn't start (scripts/cloud-chromium.sh)."""
     executable = os.environ.get("HUISMUS_CHROMIUM_EXECUTABLE")
     if executable and browser_name == "chromium":
         return {**browser_type_launch_args, "executable_path": executable}

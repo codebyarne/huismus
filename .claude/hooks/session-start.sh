@@ -20,8 +20,8 @@ fi
 
 uv sync --locked
 
-# De container heeft een Chromium, maar niet de revisie die Playwright
-# verwacht; tests/e2e/conftest.py start deze als de variabele gezet is.
-if [ -x /opt/pw-browsers/chromium ] && [ -n "${CLAUDE_ENV_FILE:-}" ]; then
-  echo 'export HUISMUS_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium' >> "$CLAUDE_ENV_FILE"
+# Past de Chromium van Playwright niet op deze container, dan die van de container.
+chromium=$(./scripts/cloud-chromium.sh)
+if [ -n "$chromium" ] && [ -n "${CLAUDE_ENV_FILE:-}" ]; then
+  echo "export HUISMUS_CHROMIUM_EXECUTABLE=$chromium" >> "$CLAUDE_ENV_FILE"
 fi
