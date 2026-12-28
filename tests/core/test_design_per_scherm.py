@@ -1,12 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""No new screen without a design (owner, 2026-12-01).
+"""No new screen without a design, or the pattern it is built on (owner, 2026-12-28).
 
 docs/design/schermen.toml names every URL of the app: a screen with the
-folder of its design from Claude Design (approved before the build), or no
+folder of its design from Claude Design (approved before the build), a
+screen built on a pattern that is already there, with that pattern, or no
 screen at all (an action, a download) with the reason. A URL that is in
-neither fails here, so a new page can't reach main before someone made and
-approved its design (/mijlpaal, step 3).
+none fails here, so a new page can't reach main before someone asked
+whether it needs a design (/mijlpaal, step 2).
 """
 
 import tomllib
@@ -43,24 +44,25 @@ def _app_routes():
 
 def _register():
     data = tomllib.loads(REGISTER.read_text(encoding="utf-8"))
-    return data["schermen"], data["geen_scherm"], data["bestaand"]["adressen"]
+    return data["schermen"], data["opgebouwd"], data["geen_scherm"], data["bestaand"]["adressen"]
 
 
 def test_every_url_is_in_the_register():
-    screens, no_screen, existing = _register()
-    known = set(screens) | set(no_screen) | set(existing)
+    screens, built, no_screen, existing = _register()
+    known = set(screens) | set(built) | set(no_screen) | set(existing)
     missing = sorted(_app_routes() - known)
     assert not missing, (
-        f"Nieuw adres zonder design: {missing}. Is het een pagina, maak dan eerst een "
-        "design en laat de product-owner-agent het keuren (/mijlpaal, stap 3); zet het "
-        "daarna onder [schermen] in docs/design/schermen.toml met de map van het design. "
+        f"Nieuw adres dat niet in docs/design/schermen.toml staat: {missing}. Is het een "
+        "pagina, doe dan de toets van CLAUDE.md, Design vóór bouwen: een nieuwe flow of een "
+        "nieuw onderdeel krijgt eerst een design en komt onder [schermen] met de map; een "
+        "pagina op een bestaand patroon komt onder [opgebouwd], met dat patroon. "
         "Is het een actie of download zonder eigen pagina: onder [geen_scherm], met de reden."
     )
 
 
 def test_no_url_twice_and_none_gone():
-    screens, no_screen, existing = _register()
-    listed = [*screens, *no_screen, *existing]
+    screens, built, no_screen, existing = _register()
+    listed = [*screens, *built, *no_screen, *existing]
     doubles = sorted({r for r in listed if listed.count(r) > 1})
     assert not doubles, f"Staat in meer dan één tabel van schermen.toml: {doubles}"
     gone = sorted(set(listed) - _app_routes())
@@ -68,7 +70,7 @@ def test_no_url_twice_and_none_gone():
 
 
 def test_every_screen_has_a_design_from_claude_design():
-    screens, _, _ = _register()
+    screens, _, _, _ = _register()
     for route, folder in screens.items():
         path = DESIGN / folder
         assert path.is_dir(), f"{route}: docs/design/{folder} bestaat niet"
@@ -81,15 +83,21 @@ def test_every_screen_has_a_design_from_claude_design():
         assert images, f"{route}: docs/design/{folder} heeft geen schermafbeeldingen"
 
 
+def test_every_built_screen_names_its_pattern():
+    _, built, _, _ = _register()
+    for route, pattern in built.items():
+        assert isinstance(pattern, str) and pattern.strip(), f"{route}: geen patroon in [opgebouwd]"
+
+
 def test_every_no_screen_has_a_reason():
-    _, no_screen, _ = _register()
+    _, _, no_screen, _ = _register()
     for route, reason in no_screen.items():
         assert isinstance(reason, str) and reason.strip(), f"{route}: geen reden in [geen_scherm]"
 
 
 def test_existing_list_never_grows():
-    _, _, existing = _register()
+    _, _, _, existing = _register()
     assert len(existing) <= BESTAAND_MAX, (
-        "[bestaand] in docs/design/schermen.toml is gegroeid. Een nieuw scherm krijgt "
-        "eerst een design en gaat onder [schermen]."
+        "[bestaand] in docs/design/schermen.toml is gegroeid. Een nieuw scherm gaat onder "
+        "[schermen] of [opgebouwd]."
     )

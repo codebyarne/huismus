@@ -94,25 +94,13 @@ formulieren, htmx-verzoeken en downloads laat hij met rust.
 
 ## Eerst ontwerpen of direct bouwen?
 
-Het design systeem dekt de meeste schermen. De agent beslist zelf of een
-feature eerst een ontwerp nodig heeft (in Claude Design), niet Arne. Doe vóór
-elk UI-werk deze toets en zet de uitkomst in één regel in het plan:
+Het design system dekt de meeste schermen, dus meestal bouw je direct. De toets staat in
+`CLAUDE.md`, "Design vóór bouwen": een nieuwe flow of een nieuw soort onderdeel krijgt
+eerst een design. Wat er al is, vind je op `docs/design/componenten.html` en in de
+bestaande schermen (lijst, formulier, editor, dialoog, instellingensectie, rapport).
 
-1. Bestaat er een component op `docs/design/componenten.html`, een voorbeeld
-   in het archief of een bestaand scherm met hetzelfde patroon (lijst,
-   formulier, editor, dialoog, instellingensectie, rapport)? → Direct bouwen.
-2. Kan het met de bestaande klassen uit `huismus.css`, met hooguit een kleine
-   variant of een eenmalige afstand? → Direct bouwen.
-3. Anders eerst ontwerpen. Dat geldt als er een nieuw component of patroon
-   nodig is (nieuwe interactie, nieuw soort layout, grafiek, wizard, slepen),
-   als het buiten de webapp valt (zoals de desktop-app), of als er meerdere
-   redelijke vormen zijn en de keuze voor het product uitmaakt. Vraag dan
-   eerst de product-owner-agent en stel Arne een ontwerp voor, met één zin
-   waarom.
-
-Struikeldraad tijdens het bouwen: blijkt er toch een nieuwe componentklasse
-of meer dan een klein blok nieuwe CSS nodig, stop dan en ga naar stap 3.
-Improviseer geen ontwerp.
+Blijkt er tijdens het bouwen toch een nieuwe componentklasse of meer dan een klein blok
+nieuwe CSS nodig, stop dan en doe de toets opnieuw.
 
 ## Een scherm toevoegen
 

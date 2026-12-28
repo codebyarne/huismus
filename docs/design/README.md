@@ -41,19 +41,21 @@ tekening (`scripts/make_wordmark.py`).
 
 ## Een nieuw design maken
 
-Ziet de gebruiker iets nieuws, dan komt er eerst een design, vóór er code komt
-(`CLAUDE.md`, "Design vóór bouwen"). Hoe, staat in `/mijlpaal`, stap 3:
+Een nieuw concept, een nieuwe flow of een nieuw soort onderdeel krijgt eerst een design,
+vóór er code komt; de rest bouw je met wat er al is (`CLAUDE.md`, "Design vóór bouwen"). Hoe, staat in `/mijlpaal`, stap 3:
 
-- In **Claude Design**, op het Design System hierboven: een canvas met één artboard
-  per stand, telefoon (390 px) en desktop (1440 px), licht en donker, fictieve
-  data, Nederlandse teksten.
+- In **Claude Design**, op het Design System hierboven: een canvas met alleen de
+  nieuwe of gewijzigde schermen of het nieuwe onderdeel, op telefoonbreedte (390 px),
+  fictieve data, Nederlandse teksten.
 - Een map per ronde (`ronde-<issue>-<onderwerp>/`) met de schermafbeeldingen van
   de artboards en een `README.md`: de stappen, dat het canvas in Claude Design
   staat, en de datum van de keuring. De link naar het canvas staat in
   `huismus-intern/werkwijze.md`.
-- De `product-owner`-agent keurt het, vóór het bouwen.
+- De eigenaar keurt een nieuwe flow, de `product-owner`-agent een nieuw onderdeel, vóór het
+  bouwen.
 - Een nieuw adres in de app krijgt een regel in `schermen.toml`: onder
-  `[schermen]` met de map van zijn design, of onder `[geen_scherm]` met de reden.
+  `[schermen]` met de map van zijn design, onder `[opgebouwd]` met het bestaande patroon,
+  of onder `[geen_scherm]` met de reden.
   `tests/core/test_design_per_scherm.py` faalt op een adres dat er niet in staat,
   en op een map zonder schermafbeeldingen of zonder README die Claude Design noemt.
 

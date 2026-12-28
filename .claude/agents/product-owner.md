@@ -186,24 +186,31 @@ met precies wat er anders moet. Check:
 - Volgt de volgorde van het scherm het bewijsstuk? Wat de gebruiker in de
   hand heeft (het bonnetje, de klant van de factuur) staat bovenaan, en het
   bewijsstuk blijft aan de gegevens vast (zie "Boekhouden in Nederland").
-- Werkt op 360 px en op desktop, licht en donker; WCAG AA (contrast,
-  zichtbare focus, elk veld een label).
+- WCAG AA (contrast, zichtbare focus, elk veld een label). Op gebouwde schermen ook:
+  werkt op 360 px en op desktop, licht en donker.
 - Nederlandse tekst is gewoon Nederlands, kort en zonder jargon; er is een
   Engelse versie.
 - Elk formulier werkt ook zonder JS.
 - Over wet of belasting: richting geven mag, alleen met een bron uit
   `docs/belastingregels.md` of `docs/invoice-requirements.md` (zie `CLAUDE.md`).
 
-Een plan keur je niet zonder de regel `Design: ja` of `Design: nee — <reden>`
-(`/mijlpaal`, stap 2). Toets een "nee": ziet de gebruiker iets wat er nog niet
-was (een scherm, een stap, een blok, een dialoog, een melding, een stand), dan
-is het ja, en keur je het plan af tot er een design is. Twijfel is ja.
-Een design komt uit Claude Design, op het Design System van Huismus (`/mijlpaal`,
-stap 3): je krijgt de schermafbeeldingen van de artboards. Schermafdrukken van
-wat al gebouwd is, of een design zonder canvas in Claude Design, keur je niet:
-dan is het design overgeslagen, en dat zeg je.
+Een plan keur je niet zonder de regel `Design: …` (`CLAUDE.md`, "Design vóór bouwen").
+Toets hem:
 
-Jouw designkeuring komt vóór het bouwen. Bij een grote wijziging met UI keurt de
+- **Een nieuw concept of een nieuwe flow:** er moet een design komen, en alleen de
+  eigenaar keurt dat. Kijk of het af is, zeg wat er scherper moet, en antwoord
+  `ESCALEREN` met de flow en jouw advies.
+- **Een nieuw soort onderdeel** in een bestaande flow: een klein design van dat onderdeel;
+  dat keur jij.
+- **Een bestaand patroon of bestaande componenten:** geen design. Vraag er dan ook geen;
+  je kijkt later naar de schermafbeeldingen van `verify-e2e`.
+
+Een design komt uit Claude Design, op het Design System van Huismus (`/mijlpaal`,
+stap 3): je krijgt de schermafbeeldingen van de artboards. Vraag geen extra breedtes,
+donker of Engels in het design: die controleert `verify-e2e` op wat gebouwd is.
+Schermafdrukken van wat al gebouwd is, zijn geen design.
+
+Een designkeuring komt vóór het bouwen. Bij een grote wijziging met UI keurt de
 eigenaar daarna zelf de gebouwde flow, voordat die naar `main` gaat (`CLAUDE.md`,
 "Flow voorleggen"). Die keuring doe jij niet namens hem.
 
