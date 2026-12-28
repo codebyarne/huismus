@@ -14,7 +14,7 @@
 MAX_KEER=2
 
 # Bestanden en mappen die de werkwijze vastleggen (geen productcode).
-WORKFLOW='^(CLAUDE\.md|\.claude/|scripts/verify\.sh|\.github/workflows/)'
+WORKFLOW='^(CLAUDE\.md|\.claude/|docs/werkwijze/|scripts/(verify|poort)\.sh|scripts/lees\.py|\.github/workflows/)'
 
 input=$(cat)
 sessie=$(printf '%s' "$input" | python3 -c '
