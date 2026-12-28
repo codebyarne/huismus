@@ -58,7 +58,7 @@
             {% if nav_section == "expenses" and not viewer %}
             <div class="sub">
                 <a href="{% url 'expenses:category_list' %}"{% if nav_subsection == "categories" %} aria-current="page"{% endif %}>{% translate "Categorieën" %}</a>
-                {% if show_projects %}<a href="{% url 'expenses:project_list' %}"{% if nav_subsection == "projects" %} aria-current="page"{% endif %}>{% translate "Projecten" %}</a>{% endif %}
+                <a href="{% url 'expenses:project_list' %}"{% if nav_subsection == "projects" %} aria-current="page"{% endif %}>{% translate "Projecten" %}</a>
                 <a href="{% url 'reports:assets' %}">{% translate "Investeringen" %}</a>
             </div>
             {% endif %}{% endif %}

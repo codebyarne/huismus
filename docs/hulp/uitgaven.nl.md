@@ -128,8 +128,8 @@ van je bedrijf. Zo zie je wat een opdracht je opbracht en kostte, zonder
 categorieën als "Reiskosten project A" en "Reiskosten project B". Boekhouders
 noemen dit ook kostenplaatsen.
 
-- Je maakt projecten via **Projecten** bovenaan de pagina Categorieën. Daar
-  hernoem en sorteer je ze ook, net als categorieën.
+- Je maakt projecten via **Projecten** in het menu, onder Uitgaven. Op je
+  telefoon staat het onder **Meer**. Daar hernoem en sorteer je ze ook, net als categorieën.
 - Heb je een project, dan staat bij elke uitgaveregel het veld **Project**, en
   ook bij elke regel van een factuur, offerte of creditnota. Kiezen hoeft niet.
 - Geef je een artikel een project, dan krijgt een regel uit dat artikel het
