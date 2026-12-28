@@ -106,6 +106,8 @@ def test_the_qr_code_is_an_svg_of_25_mm():
     code = qr_code(SETTINGS_LINK)
     assert code.svg.startswith("data:image/svg+xml")
     assert code.width_mm == 25
+    # No white box on the user's letterhead (M56).
+    assert "fff" not in code.svg.lower()
 
 
 def test_a_long_link_makes_the_code_bigger_not_finer():

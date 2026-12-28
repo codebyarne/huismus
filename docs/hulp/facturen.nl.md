@@ -42,7 +42,7 @@ achtergrond onder elk nieuw document. Bekijk het met **Voorbeeld-pdf** bij een c
 - **Vrije ruimte:** bovenaan 14 mm, links en rechts 13 mm en onderaan ongeveer 15 mm.
   Onderaan staan de betaaltekst, je voettekst en met de KOR ook de KOR-tekst. Is je
   voettekst lang, dan neemt hij meer ruimte. Kijk het na met **Voorbeeld-pdf**.
-- **Kies lichte kleuren:** de tekst van Huismus is zwart.
+- **Kies lichte kleuren:** de tekst en de QR-code van Huismus zijn zwart.
 
 Wat je al hebt uitgegeven of verzonden, verandert niet: dat houdt het briefpapier van
 toen, of blijft zonder. Staat het briefpapier van een oud document niet meer in Huismus,
