@@ -35,27 +35,8 @@ if [ -z "$(git status --porcelain)" ] && [ -n "$(git branch -r --contains HEAD 2
   exit 0
 fi
 
-# Precies deze stand was de vorige keer al groen: niet opnieuw draaien.
-vingerafdruk=$(
-  {
-    git rev-parse HEAD
-    git diff HEAD
-    git ls-files --others --exclude-standard -z | xargs -0 -r sha1sum
-  } | sha1sum
-)
-groen="$(git rev-parse --git-dir)/huismus-verify-groen"
-if [ -f "$groen" ] && [ "$(cat "$groen")" = "$vingerafdruk" ]; then
-  rm -f "$teller"
-  exit 0
-fi
-
-# In de cloud: de Chromium van de container (zie session-start.sh).
-if [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] && [ -x /opt/pw-browsers/chromium ]; then
-  export HUISMUS_CHROMIUM_EXECUTABLE="${HUISMUS_CHROMIUM_EXECUTABLE:-/opt/pw-browsers/chromium}"
-fi
-
-if output=$(./scripts/verify.sh 2>&1); then
-  echo "$vingerafdruk" > "$groen"
+# scripts/poort.sh draait scripts/verify.sh, en slaat over wat al groen was.
+if output=$(./scripts/poort.sh 2>&1); then
   rm -f "$teller"
   exit 0
 fi
@@ -77,5 +58,5 @@ else
   echo "De verify-poort staat op rood (poging $pogingen van $MAX_POGINGEN)." >&2
   echo "Los de oorzaak op; verzwak nooit een check of test om groen te krijgen:" >&2
 fi
-printf '%s\n' "$output" | tail -n 80 >&2
+printf '%s\n' "$output" >&2
 exit 2
