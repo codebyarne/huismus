@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Rapporten › Investeringen (#124): the schedule of a year."""
+"""Uitgaven › Investeringen (#124): the schedule of a year."""
 
 from datetime import date
 
@@ -50,10 +50,8 @@ def test_written_off_before_the_year_it_is_not_there():
     assert not compute_asset_schedule(2027).rows
 
 
-def test_the_page_the_tab_and_the_csv(admin_client):
+def test_the_page_the_year_overview_and_the_csv(admin_client):
     _set_no_vat(False)
-    # The tab is always there (owner 2026-12-19): where you start.
-    assert "Investeringen" in admin_client.get(reverse("reports:year_overview")).content.decode()
     _laptop()
     page = admin_client.get(reverse("reports:assets"), {"jaar": "2026"}).content.decode()
     assert "Laptop met scherm" in page and "246,67" in page

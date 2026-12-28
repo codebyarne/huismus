@@ -8,13 +8,13 @@
 {% block shortcut_search %}{% if has_any %}{% include "core/_shortcut_search.html" %}{% endif %}{% endblock %}
 
 {% block content %}
+{% include "expenses/_tabs.html" %}
 <div class="page-head">
     <div class="titles">
         <h1>{% translate "Uitgaven" %}</h1>
         <p class="lede">{% translate "Bedragen zijn bruto: wat je echt betaald hebt, inclusief eventuele btw." %}</p>
     </div>
     <div class="actions">
-        <a class="btn btn-ghost" href="{% url 'expenses:category_list' %}">{% translate "Categorieën" %}</a>
         {% if tray_count or receipts_folder_on %}{% if not viewer %}<a class="btn btn-secondary" id="naar-bonnetjes" href="{% url 'expenses:tray' %}">{% translate "Bonnetjes" %}{% if tray_count %} ({{ tray_count }}){% endif %}</a>{% endif %}{% endif %}
         {% comment %}Everything that waits: the expenses to check and the receipts without an expense (Verwerken, huismus/expenses/stack.py).{% endcomment %}
         {% if process_count and not viewer %}<a class="btn btn-secondary" id="naar-verwerken" href="{% url 'expenses:process' %}">{% blocktranslate with count=process_count %}Verwerken ({{ count }}){% endblocktranslate %}</a>{% endif %}

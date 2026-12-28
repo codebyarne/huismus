@@ -23,21 +23,26 @@ SUBSECTIONS = {
         "project_list": "projects",
         "project_edit": "projects",
         "project_delete": "projects",
+        "assets": "investments",
     },
-    # Artikelen under Facturen (#167), like Categorieën under Uitgaven.
-    "documents": {
-        "article_list": "articles",
-        "article_edit": "articles",
-        "article_delete": "articles",
-    },
+}
+
+# Pages with a place in the menu other than their URL's (owner, 2026-12-28):
+# Investeringen belongs to Uitgaven, and Artikelen, for invoices and quotes
+# alike, is an item of its own.
+MOVED = {
+    ("reports", "assets"): "expenses",
+    ("documents", "article_list"): "articles",
+    ("documents", "article_edit"): "articles",
+    ("documents", "article_delete"): "articles",
 }
 
 
 def navigation(request):
-    """nav_section: the URL namespace ("documents", "expenses", ...), or
-    "home". nav_subsection: set only for SUBSECTIONS, so the sidebar marks
-    either a section ("Uitgaven") or one of its sub-items as the current
-    page, never both."""
+    """nav_section: the URL namespace ("documents", "expenses", ...), the
+    section a page moved to (MOVED), or "home". nav_subsection: set only for
+    SUBSECTIONS, so the sidebar marks either a section ("Uitgaven") or one of
+    its sub-items as the current page, never both."""
     match = request.resolver_match
     if match is None:
         return {"nav_section": None, "nav_subsection": None}
@@ -45,6 +50,7 @@ def navigation(request):
     # Apparaten is a page of Instellingen (issue #74).
     if section == "devices":
         section = "business"
+    section = MOVED.get((section, match.url_name), section)
     subsection = SUBSECTIONS.get(section, {}).get(match.url_name)
     return {"nav_section": section, "nav_subsection": subsection}
 
@@ -66,12 +72,10 @@ def parts(request):
     sidebar and under "Nieuw" (#260, overview.profile.parts_shown).
     menu_tab: what the tab bar's fourth place holds, "expenses", else "quotes",
     else "contacts" (huismus-intern/besluiten.md, 2026-11-22); the values
-    are URL namespaces, like nav_section. menu_more: the sections behind "Meer",
+    are the names nav_section has. menu_more: the sections behind "Meer",
     everything the tab bar has no place for; it lists their links and is
-    marked on their pages. Uitgaven's Categorieën is in it as "categories",
-    no section: its page marks the Uitgaven tab, like every expenses page;
-    Facturen's Artikelen likewise as "articles", and Projecten as "projects",
-    also without a project yet (owner, 2026-12-28)."""
+    marked on their pages. The sub-items of Uitgaven are not in it: on a phone
+    they are tabs above its pages (expenses/_tabs.html; owner, 2026-12-28)."""
     if not getattr(request, "user", None) or not request.user.is_authenticated:
         return {}
     shown = profile(stored_settings(request)).parts_shown
@@ -88,8 +92,6 @@ def parts(request):
     # Never in the tab bar: its fourth place stays as decided at #260.
     if HOURS in shown:
         meer.add("hours")
-    if EXPENSES in shown:
-        meer |= {"categories", "projects"}
     if MILEAGE in shown:
         meer.add("mileage")
     if BANK in shown:

@@ -570,6 +570,9 @@ input[type="search"]::-webkit-search-cancel-button {
 /* On a phone the tabs are smaller, so five or six take two rows instead of three or four. They
    wrap and never slide sideways: a row that scrolls hid tabs without showing it (BUGS-BY-HAND.md, 2026-10-31). */
 @media (max-width: 560px) { .tabs { gap: 6px; } .tab { gap: 5px; height: 32px; padding: 0 10px; font-size: var(--fs-xs); } .tab .count { font-size: 11px; } }
+/* The sidebar's sub-items as tabs: only on a phone, where there is no sidebar. */
+.sub-tabs { display: none; }
+@media (max-width: 760px) { .sub-tabs { display: flex; padding-block: 0; margin-bottom: var(--s-4); } }
 .tab:hover { color: var(--text); background: var(--surface-2); }
 .tab[aria-current="page"], .tab[aria-selected="true"] { background: var(--text); color: var(--surface); box-shadow: none; font-weight: var(--fw-semibold); }
 .tab .count { font-size: var(--fs-xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }

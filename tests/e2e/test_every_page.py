@@ -141,7 +141,7 @@ def _pages():
         f"/uitgaven/{bill.pk}/betaald/",
         f"/uitgaven/{paid_by_hand.pk}/",
         # An investment (#124): the expense with it, its page, a line to make
-        # one of, and Rapporten › Investeringen.
+        # one of, and Uitgaven › Investeringen.
         f"/uitgaven/{investment.expense_id}/",
         f"/uitgaven/{investment.expense_id}/regels/{investment.lines.first().pk}/investering/",
         f"/uitgaven/{plain_line.expense_id}/regels/{plain_line.pk}/investering/",
@@ -1071,11 +1071,19 @@ NAVIGATION_JS = """
 
 def test_everything_in_the_sidebar_can_be_reached_on_a_phone(app, history):
     """The phone has no sidebar: its top bar, tab bar and its + and "Meer"
-    menus must offer everything the sidebar does."""
+    menus must offer everything the sidebar does. The sub-items of Uitgaven
+    are tabs above its pages, one tap on Uitgaven away."""
     app.set_viewport_size({"width": WIDTHS[0], "height": 800})
+    app.goto(app.base + "/uitgaven/")
+    tabs = app.locator(".sub-tabs a:visible").evaluate_all(
+        "links => links.map((link) => link.getAttribute('href'))"
+    )
+    assert len(tabs) == 4
     found = []
     for path in _pages():
         app.goto(app.base + path)
         for missing in app.evaluate(NAVIGATION_JS):
+            if missing.split()[-1] in tabs:
+                continue
             found.append(f"{path} @ {WIDTHS[0]}px — niet op de telefoon: {missing!r}")
     assert found == [], "\n".join(found)

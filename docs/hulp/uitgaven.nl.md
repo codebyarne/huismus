@@ -109,8 +109,8 @@ Mis je een categorie terwijl je een uitgave invult? Typ de naam in het veld
 **Categorie**. Huismus maakt hem als je de uitgave opslaat. Een
 nieuwe regel begint met de categorie van de regel erboven.
 
-Via **Categorieën** op de pagina Uitgaven maak, hernoem en sorteer je je
-categorieën. Sleep een categorie aan de greep naar een andere plek, of gebruik
+Via **Categorieën** in het menu, onder Uitgaven, maak, hernoem en sorteer je je
+categorieën. Op je telefoon staat het boven aan Uitgaven. Sleep een categorie aan de greep naar een andere plek, of gebruik
 de pijltjes omhoog en omlaag. Huismus bewaart de volgorde meteen. In die
 volgorde staan ze ook in keuzelijsten. Klik op een categorie om de uitgaven
 erin te zien, van alle jaren.
@@ -129,7 +129,7 @@ categorieën als "Reiskosten project A" en "Reiskosten project B". Boekhouders
 noemen dit ook kostenplaatsen.
 
 - Je maakt projecten via **Projecten** in het menu, onder Uitgaven. Op je
-  telefoon staat het onder **Meer**. Daar hernoem en sorteer je ze ook, net als categorieën.
+  telefoon staat het boven aan Uitgaven. Daar hernoem en sorteer je ze ook, net als categorieën.
 - Heb je een project, dan staat bij elke uitgaveregel het veld **Project**, en
   ook bij elke regel van een factuur, offerte of creditnota. Kiezen hoeft niet.
 - Geef je een artikel een project, dan krijgt een regel uit dat artikel het
@@ -150,7 +150,7 @@ Iets wat je een paar jaar gebruikt, zoals een laptop, trek je niet in één
 keer af. Je verdeelt de kosten over de jaren
 ([Wat is afschrijven?](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/inkomstenbelasting_voor_ondernemers/afschrijving/wat_is_afschrijven)).
 
-1. Open **Rapporten → Investeringen** (ook onder **Uitgaven**). Onder
+1. Open **Uitgaven → Investeringen**. Onder
    **Mogelijke investeringen** staan je uitgaven van € 450 of meer die nog geen
    investering zijn. Klik op **Maak er een investering van**. Op zo'n uitgave
    zelf staat dezelfde link onder de regels. Huismus
@@ -170,7 +170,7 @@ Per jaar mag je hoogstens 20% van de aanschafwaarde afschrijven, bij goodwill
 Huismus verdeelt het bedrag gelijk over de maanden, vanaf de maand dat je het
 in gebruik nam. Wat in een jaar valt, staat in de
 **Winst-en-verliesrekening** onder **Afschrijvingen**. Per investering zie je
-het onder **Rapporten → Investeringen**, met de boekwaarde aan het begin en
+het onder **Uitgaven → Investeringen**, met de boekwaarde aan het begin en
 eind van het jaar. Een uitgave of regel met een investering verwijder je pas
 na **Geen investering meer**.
 

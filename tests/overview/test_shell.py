@@ -32,13 +32,45 @@ def test_expenses_subnavigation_only_shows_inside_expenses(logged_in):
     assert f'href="{categories}" aria-current="page"' in html
 
 
-def test_artikelen_is_a_sub_item_of_facturen_like_categorieen_of_uitgaven(logged_in):
-    """The owner, 2026-11-28: shown the way Categorieën is (#167)."""
+def test_investeringen_is_a_page_of_uitgaven(logged_in):
+    """The owner, 2026-12-28: a click under Uitgaven used to jump to Rapporten."""
+    investments = reverse("reports:assets")
+    html = logged_in.get(investments).content.decode()
+    sidebar = html.split('class="sidebar"', 1)[1].split("</aside>", 1)[0]
+    assert f'href="{investments}" aria-current="page"' in sidebar
+    assert f'href="{reverse("reports:index")}" aria-current="page"' not in sidebar
+    assert reverse("expenses:category_list") in sidebar
+    # Not a tab of the reports any more; the profit and loss statement links to it.
+    overview = logged_in.get(reverse("reports:year_overview")).content.decode()
+    assert "Btw-aangifte" in overview and f'class="tab" href="{investments}"' not in overview
+    assert f'href="{investments}?jaar=' in (
+        logged_in.get(reverse("reports:profit_and_loss")).content.decode()
+    )
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["expenses:list", "expenses:category_list", "expenses:project_list", "reports:assets"],
+)
+def test_the_sub_items_of_uitgaven_are_tabs_on_a_phone(logged_in, name):
+    """A phone has no sidebar (the owner, 2026-12-28); Meer leaves them out."""
+    html = logged_in.get(reverse(name)).content.decode()
+    tabs = html.split('class="tabs sub-tabs"', 1)[1].split("</nav>", 1)[0]
+    assert tabs.count('class="tab"') == 4
+    assert tabs.count("aria-current") == 1
+    assert f'href="{reverse(name)}" aria-current="page"' in tabs
+    meer = html.split('id="meer-menu"', 1)[1].split("</div>", 1)[0]
+    for sub_item in ("expenses:category_list", "expenses:project_list", "reports:assets"):
+        assert reverse(sub_item) not in meer
+
+
+def test_artikelen_is_an_item_of_its_own(logged_in):
+    """The owner, 2026-12-28: articles are for quotes as much as for invoices."""
     articles = reverse("documents:article_list")
     html = logged_in.get(reverse("documents:list")).content.decode()
     sidebar = html.split('class="sidebar"', 1)[1].split("</aside>", 1)[0]
     assert f'href="{articles}"' in sidebar
-    assert f'href="{reverse("documents:list")}" aria-current="page"' in sidebar
+    assert '<div class="sub">' not in sidebar
     html = logged_in.get(articles).content.decode()
     sidebar = html.split('class="sidebar"', 1)[1].split("</aside>", 1)[0]
     assert f'href="{articles}" aria-current="page"' in sidebar
@@ -122,7 +154,9 @@ def test_file_downloads_are_not_boosted(logged_in):
         ("expenses:receipt_upload", {"pk": 1}, "expenses", None),
         ("reports:year_overview_csv", {}, "reports", None),
         ("expenses:category_delete", {"pk": 1}, "expenses", "categories"),
-        ("documents:article_list", {}, "documents", "articles"),
+        ("documents:article_list", {}, "articles", None),
+        ("reports:assets", {}, "expenses", "investments"),
+        ("reports:assets_csv", {}, "reports", None),
         ("documents:edit", {"pk": 1}, "documents", None),
     ],
 )

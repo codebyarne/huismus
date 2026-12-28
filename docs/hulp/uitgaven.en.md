@@ -109,8 +109,8 @@ Missing a category while you fill in an expense? Type its name in the
 **Category** field. Huismus makes it when you save the expense. A
 new line starts with the category of the line above it.
 
-Under **Categories** on the Expenses page you add, rename and order your
-categories. Drag a category by its grip to another place, or use the up and
+Under **Categories** in the menu, below Expenses, you add, rename and order your
+categories. On your phone it is at the top of Expenses. Drag a category by its grip to another place, or use the up and
 down arrows. Huismus saves the order right away. They're in this order in
 drop-down lists too. Click a category to see its expenses, of every year.
 
@@ -129,7 +129,7 @@ categories like "Travel project A" and "Travel project B". Accountants also
 call these cost centres.
 
 - You add projects under **Projects** in the menu, below Expenses. On your
-  phone it is under **More**. There you also rename and order them, like categories.
+  phone it is at the top of Expenses. There you also rename and order them, like categories.
 - Once you have a project, every expense line has a **Project** field, and so
   does every line of an invoice, quote or credit note. You don't have to choose
   one.
@@ -150,7 +150,7 @@ Something you use for a few years, like a laptop, isn't deducted all at
 once. You spread the cost over the years
 ([What is depreciation?](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/inkomstenbelasting_voor_ondernemers/afschrijving/wat_is_afschrijven), in Dutch).
 
-1. Open **Reports → Investments** (also under **Expenses**). Under
+1. Open **Expenses → Investments**. Under
    **Possible investments** are your expenses of € 450 or more that aren't an
    investment yet. Click **Make it an investment**. The expense itself has the
    same link under its lines. Huismus
@@ -169,7 +169,7 @@ goodwill. Under € 450 you can deduct the amount all at once
 
 Huismus spreads the amount evenly over the months, starting the month you put
 it into use. The part for a year is in the **Profit and loss statement**
-under **Depreciation**. Per investment you see it under **Reports →
+under **Depreciation**. Per investment you see it under **Expenses →
 Investments**, with the book value at the start and end of the year. You
 delete an expense or line with an investment only after **Not an
 investment**.

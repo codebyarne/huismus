@@ -24,6 +24,8 @@
 <section class="card" style="margin-bottom:var(--s-5)">
     <div class="table-wrap">{% include "reports/_profit_and_loss_table.html" %}</div>
 </section>
+{% comment %}Where the depreciation comes from; Investeringen itself is under Uitgaven (owner, 2026-12-28).{% endcomment %}
+<p class="small" style="margin:0 0 var(--s-5)"><a href="{% url 'reports:assets' %}?jaar={{ year }}">{% blocktranslate %}Investeringen {{ year }}{% endblocktranslate %}</a></p>
 
 <h2 style="margin-bottom:var(--s-3)">{% translate "Zo telt Huismus" %}</h2>
 {% include "reports/_profit_and_loss_notes.html" %}
