@@ -41,7 +41,11 @@ deze verschillen:
   andere sessie hetzelfde scherm aanpakt; zo ja: stop en stem af.
 - Koppel de privé-repo `huismus-intern` (`CLAUDE.md`, "Privé: huismus-intern")
   en pull hem.
-- Lees `SPEC.md`, `huismus-intern/besluiten.md` en het plan in de opdracht.
+- Is `main` groen? `gh api 'repos/codebyarne/huismus/actions/runs?branch=main&status=completed&per_page=10' --jq '.workflow_runs[] | [.name, .conclusion, .head_sha[0:8]] | @tsv'`.
+  Staat de nieuwste CI of iOS op rood, dan los je dat eerst op, tenzij er al een PR voor is.
+- Lees het plan in de opdracht, `SPEC.md` sectie 1, 2 en 5, en zoek de rest op onderwerp:
+  `scripts/lees.py spec <woord>` en `scripts/lees.py besluiten <woord>`, dan `--toon` voor
+  wat ertoe doet. Nooit een van beide helemaal (`CLAUDE.md`, "Zuinig met context").
 - Geen onderwerp meegekregen? Neem het issue met het label `volgende`
   (`CLAUDE.md`, "Backlog: GitHub Issues"). Is er geen: meld dat en stop.
 - Lees het issue en zijn reacties met `gh api` (ook in de cloud): wat `codebyarne`
@@ -97,7 +101,9 @@ deze verschillen:
   achtergrond loopt. Nee alleen voor een tekst, een kleur of uitlijning, een
   bugfix die het oude gedrag terugbrengt, of werk zonder UI. Twijfel is ja.
   `product-owner` keurt het plan niet zonder die regel, en toetst het "nee".
-- Elke open vraag naar `product-owner`. `ESCALEREN` → vraag de eigenaar (zie 9) en
+- Alle open vragen en het plan in één keer naar `product-owner`, met de regelnummers van de
+  besluiten en specstukken die je al vond. Een latere vraag of keuring stuur je naar dezelfde
+  agent (`SendMessage`), zodat hij niet opnieuw begint. `ESCALEREN` → vraag de eigenaar (zie 9) en
   bouw intussen alleen wat er niet van afhangt.
 - Werk `SPEC.md` bij (mijlpaalnummer pas nu kiezen, na `git fetch`). Dit gaat
   mee in dezelfde PR als de code.
@@ -154,17 +160,27 @@ je door naar 4.
 
 ## 5. Controleren
 
-Alles moet slagen voordat je verder gaat:
+Tijdens het bouwen draaide je alleen de tests die je raakte. Nu, als alles gecommit is:
 
-1. `./scripts/verify.sh` groen.
-2. `review-invarianten` (als het domeinlogica raakt), `review-uitlegbaarheid`,
-   `review-spec`. Elke bevinding oplossen of met reden afwijzen.
-3. `verify-e2e` op de demo-server, met de stappen die een gebruiker zet.
-   Faalt een stap: oplossen en opnieuw.
+1. **Tegelijk, in één bericht:** `review-invarianten` (als het domeinlogica raakt),
+   `review-uitlegbaarheid`, `review-spec` en, als de gebruiker er iets van ziet,
+   `verify-e2e` op de demo-server met de stappen die een gebruiker zet. Geef elke reviewer
+   het plan in een paar regels mee.
+2. **Alle bevindingen in één keer** oplossen of met reden afwijzen. Daarna alleen de
+   reviewer die iets vond opnieuw, via `SendMessage` naar dezelfde agent, met alleen de
+   commits van de oplossing. Faalde een stap van `verify-e2e`: die stap en wat
+   ervan afhangt opnieuw.
+3. **Als laatste de poort, één keer.** Rebase eerst op de nieuwste `origin/main`, anders
+   draait hij voor niets. In een cloudsessie: `./scripts/poort.sh --snel` groen en dan
+   pushen (stap 6); CI draait de hele poort op vier machines, veel sneller dan de
+   container. Lokaal: `./scripts/poort.sh` groen, op de achtergrond, en wacht op de
+   melding zonder tussendoor te kijken. Nooit naast `verify-e2e`: samen maken ze elkaar
+   traag en de browsertests wankel.
 
 ## 6. Pull request
 
-- Rebase op de nieuwste `origin/main` (vertaalbestanden: zie `CLAUDE.md`).
+- Rebase op de nieuwste `origin/main` als die intussen veranderde (vertaalbestanden:
+  `docs/werkwijze/parallelle-sessies.md`).
   Push de branch, open de PR. Beschrijving in producttaal: wat de gebruiker
   merkt, de PO-besluiten, wat niet getest kon worden, en de regel
   `Design: docs/design/<map>` (of `Design: nee — <reden>` uit het plan).
@@ -180,21 +196,16 @@ Alles moet slagen voordat je verder gaat:
 
 ## 7. Mergen en release
 
-- CI groen (op een PR alleen `verify (chromium)`), geen conflict, geen open vraag van
+- CI groen (op een PR alleen `verify (chromium)`; niet wachten op iOS, zie `CLAUDE.md`, "Mergen"), geen conflict, geen open vraag van
   de eigenaar, en bij een grote wijziging met UI de flow goedgekeurd → zelf mergen met rebase (`CLAUDE.md`, "Mergen").
-- Een merge rolt niets uit (`CLAUDE.md`, "Releases"). Wacht tot CI op `main` groen is
-  (ook WebKit en Firefox, als die draaien), draai `review-veiligheid` over alles
-  sinds de vorige release (hoog of middel: eerst oplossen; laag: een issue),
-  draai `python3 scripts/desloppify_ronde.py` (zegt hij dat een ronde moet: die
-  eerst, als eigen onderwerp, `docs/desloppify.md`), en maak
-  dan een release volgens
-  `docs/desktop.md`, "Een release maken": een PR `chore(release): X.Y.Z` die alleen
-  de versie in `pyproject.toml` (en `uv.lock`) een patch ophoogt, mergen als CI groen
-  is, en daarna die commit taggen met `vX.Y.Z` en de tag pushen.
-- Wacht tot de workflow Release groen is en de release op GitHub staat. Mislukt hij:
-  oplossen, niet de tag verplaatsen; een nieuwe patch is goedkoper dan uitleg.
-- Alleen documentatie gewijzigd (`.md`, `docs/`): geen release (`CLAUDE.md`,
-  "Releases").
+- Na de merge: stop met de PR volgen (`unsubscribe_pr_activity`) en ga door naar stap 8.
+  Wacht niet op CI of iOS op `main`: de volgende sessie kijkt daarnaar (stap 1), en een
+  release doet het altijd.
+- **Een release hoort niet bij elke mijlpaal** (`CLAUDE.md`, "Releases"). Is het ongeveer
+  twee weken na de vorige, of is er een bug die niet kan wachten, dan is de release het
+  onderwerp van een eigen sessie: laat stap 10 die starten met de prompt
+  `Maak een release volgens docs/werkwijze/releases.md`. Zonder opvolger: noem het in je
+  melding.
 
 ## 8. Melden
 
@@ -206,10 +217,8 @@ Alles moet slagen voordat je verder gaat:
 - Workflow gewijzigd (`CLAUDE.md`, `.claude/`, `scripts/verify.sh`, CI)?
   Werk ook `codebyarne/agentic-playbook` bij en zet `Playbook: …` in een commit
   (`CLAUDE.md`, "Playbook bijhouden").
-- Pushmelding aan de eigenaar: welke versie klaarstaat en wat er nieuw is, in één of
-  twee zinnen producttaal, met hoe de Pi bijwerkt (`docker compose pull &&
-  docker compose up -d`),
-  plus de PO-besluiten van deze mijlpaal. Stuur de belangrijkste screenshots
+- Pushmelding aan de eigenaar: wat er nieuw is op `main` en dat het in de voorproef komt zodra
+  CI daar groen is, in één of twee zinnen producttaal, plus de PO-besluiten van deze mijlpaal. Stuur de belangrijkste screenshots
   mee met SendUserFile.
 
 ## 9. Escaleren

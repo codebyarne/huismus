@@ -10,8 +10,9 @@ Je beoordeelt precies één ding:
 **Kan een Product Owner die geen professioneel developer is, deze code
 regel voor regel uitleggen aan een ervaren developer?**
 
-Kijk alleen naar wat er veranderd is. Begin met `git diff` en
-`git diff --staged`.
+Kijk alleen naar wat er veranderd is. Begin met
+`git diff origin/main...HEAD -- . ':!*.po' ':!docs/design' ':!uv.lock'`, of de
+commits die je kreeg, plus `git diff HEAD` voor wat nog niet gecommit is.
 
 ## Wat je markeert
 

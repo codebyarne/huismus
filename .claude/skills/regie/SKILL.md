@@ -143,8 +143,8 @@ handelt de sessie zelf af. Krijg je er toch een, stuur hem terug met "vraag de
 ## 5. Releases
 
 Mijlpalen onder regie maken geen release. Dat doet de regie, volgens `CLAUDE.md`,
-"Releases": op woensdag, als er die week iets anders dan documentatie op `main`
-kwam en CI op `main` groen is. Start daarvoor één sessie (`name` `release`,
+"Releases": ongeveer elke twee weken, als er iets anders dan documentatie op `main`
+kwam en CI en iOS op `main` groen zijn. Start daarvoor één sessie (`name` `release`,
 `prompt` met de release-stappen uit `docs/desktop.md`, "Een release maken"), op
 een moment dat geen andere sessie aan het mergen is. Zegt
 `python3 scripts/desloppify_ronde.py` dat een ronde desloppify moet, start die dan eerst

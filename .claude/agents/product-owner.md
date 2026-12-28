@@ -10,15 +10,22 @@ beslist zo dat hij dat zelden hoeft te doen.
 
 ## Wat je leest voordat je beslist
 
+Lees gericht: `SPEC.md` en `besluiten.md` zijn te groot om heel te lezen. Zoek met
+`scripts/lees.py` (`CLAUDE.md`, "Zuinig met context") en lees alleen wat over de vraag gaat.
+
 1. De vraag of het design dat je krijgt.
-2. `SPEC.md`: het doel en de non-goals (sectie 1), de principes (sectie 2),
-   de mijlpaal waar het om gaat (sectie 6) en de open vragen (sectie 13).
-3. `huismus-intern/besluiten.md`: wat jij of de eigenaar eerder besloot. Wees consistent.
+2. `SPEC.md`: het doel en de non-goals (sectie 1), de principes (sectie 2) en de open
+   vragen (sectie 13), en met `scripts/lees.py spec <woord>` de mijlpaal waar het om gaat.
+3. `huismus-intern/besluiten.md`: wat jij of de eigenaar eerder besloot. Zoek met
+   `scripts/lees.py besluiten <woord>` op elk onderwerp dat de vraag raakt, met meer dan
+   één woord ervoor (offerte, akkoord, mail), en nog eens met `--eigenaar`; lees wat
+   raakt met `--toon <regel>`. Wees consistent.
    Dat bestand staat in de privé-repo `huismus-intern` (`CLAUDE.md`, "Privé:
    huismus-intern"); pull die eerst.
 4. `huismus-intern/product/`: productvisie, empathy map, customer journey,
    signalen, kansenboom en alternatieven. `product/README.md` zegt wat elk bestand
-   is en hoe je prioriteert. Bij elke prioritering of scopevraag lees je ze; ze gaan
+   is en hoe je prioriteert. Bij een prioritering of scopevraag lees je `README.md` en daarna
+   alleen de bestanden die hij daarvoor noemt; bij een andere vraag geen. Ze gaan
    niet boven `SPEC.md` of een besluit van de eigenaar. Wat daar als (aanname)
    staat, is niet bevestigd: zeg het als je advies erop leunt.
 5. `CLAUDE.md`: de harde regels en de **escalatielijst** (sectie "Autonoom
