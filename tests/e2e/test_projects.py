@@ -18,6 +18,18 @@ def _no_sideways_scroll(app):
     assert app.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
 
 
+def test_on_a_phone_the_menu_leads_to_the_first_project(app):
+    assert not Project.objects.exists()
+    app.set_viewport_size({"width": 360, "height": 780})
+    app.goto(app.base + "/")
+    app.click(".tabbar button[popovertarget=meer-menu]")
+    app.locator("#meer-menu").get_by_role("link", name="Projecten", exact=True).click()
+
+    app.get_by_label("Nieuw project").fill("Voorjaarsworkshop")
+    app.get_by_role("button", name="Toevoegen").click()
+    expect(app.get_by_text("Project aangemaakt.")).to_be_visible()
+
+
 def test_a_project_from_categories_to_the_year_overview(app, history):
     app.set_viewport_size({"width": 360, "height": 780})
     app.goto(app.base + "/uitgaven/categorieen/")

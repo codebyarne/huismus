@@ -148,12 +148,9 @@ def test_a_drag_saves_the_order_of_exactly_the_active_projects(logged_in):
     ]
 
 
-def test_categories_lead_to_projects_and_the_menu_follows_the_data(logged_in):
-    categories = logged_in.get(reverse("expenses:category_list")).content.decode()
-    assert reverse("expenses:project_list") in categories
-    assert categories.count(reverse("expenses:project_list")) == 1  # only the button
-
-    Project.at_the_bottom("Workshops")
+def test_projects_is_in_the_menu_before_there_is_one(logged_in):
+    """Hidden until there was one, nobody found where to make the first (owner, 2026-12-28)."""
+    assert not Project.objects.exists()
 
     categories = logged_in.get(reverse("expenses:category_list")).content.decode()
     assert categories.count(reverse("expenses:project_list")) == 3  # button, sidebar, Meer
