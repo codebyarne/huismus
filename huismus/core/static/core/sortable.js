@@ -71,22 +71,47 @@ function changed(list) {
   if (list.querySelector("[data-sortable-position]")) {
     list.dispatchEvent(new Event("change", { bubbles: true }));
   }
-  const ids = items(list).map((item) => item.dataset.id);
   if (!list.dataset.sortableUrl) return;
+  waiting.set(list, items(list).map((item) => item.dataset.id));
+  if (!saving.has(list)) save(list);
+}
+
+// One save at a time per list. Two at once can reach the server in the wrong
+// order, and then the older one is what stays. A change during a save waits,
+// and only the newest one is sent.
+const waiting = new WeakMap();
+const saving = new WeakSet();
+
+async function save(list) {
+  saving.add(list);
+  while (waiting.has(list)) {
+    const ids = waiting.get(list);
+    waiting.delete(list);
+    if (await post(list, ids)) {
+      stored.set(list, ids);
+    } else {
+      waiting.delete(list);
+      failed(list);
+    }
+  }
+  saving.delete(list);
+}
+
+async function post(list, ids) {
   const body = new FormData();
   for (const id of ids) body.append("volgorde", id);
   const token = JSON.parse(document.body.getAttribute("hx-headers") || "{}")["X-CSRFToken"];
-  fetch(list.dataset.sortableUrl, {
-    method: "POST",
-    body,
-    headers: token ? { "X-CSRFToken": token } : {},
-    credentials: "same-origin",
-  })
-    .then((response) => {
-      if (response.ok) stored.set(list, ids);
-      else failed(list);
-    })
-    .catch(() => failed(list));
+  try {
+    const response = await fetch(list.dataset.sortableUrl, {
+      method: "POST",
+      body,
+      headers: token ? { "X-CSRFToken": token } : {},
+      credentials: "same-origin",
+    });
+    return response.ok;
+  } catch {
+    return false; // Huismus can't be reached
+  }
 }
 
 function flash(item) {
