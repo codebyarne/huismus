@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Investments (#124) as a user makes one, on the demo history: from
-Mogelijke investeringen on Rapporten › Investeringen, a desk and its chair
+Mogelijke investeringen on Uitgaven › Investeringen, a desk and its chair
 as one investment, then the profit and loss statement, and back."""
 
 import pytest
@@ -38,7 +38,11 @@ def test_from_the_suggestions_to_an_investment_and_back(app, history):
     app.goto(app.base + f"/rapporten/investeringen/?jaar={LAST_DAY.year}")
     expect(app.locator("#investeringen").get_by_role("link", name="Bureau")).to_be_visible()
     expect(app.locator("#mogelijke-investeringen").get_by_text("Kantoorplein")).to_have_count(0)
+    app.locator(".sidebar").get_by_role("link", name="Rapporten").click()
     app.get_by_role("link", name="Winst en verlies").click()
+    app.get_by_role("link", name=f"Investeringen {LAST_DAY.year}").click()
+    expect(app.locator('.sidebar .sub [aria-current="page"]')).to_have_text("Investeringen")
+    app.go_back()
     expect(app.locator("#winst-en-verlies").get_by_text("Afschrijvingen").first).to_be_visible()
 
     app.goto(app.base + f"/uitgaven/{expense.pk}/")

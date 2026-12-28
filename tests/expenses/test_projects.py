@@ -153,7 +153,7 @@ def test_projects_is_in_the_menu_before_there_is_one(logged_in):
     assert not Project.objects.exists()
 
     categories = logged_in.get(reverse("expenses:category_list")).content.decode()
-    assert categories.count(reverse("expenses:project_list")) == 3  # button, sidebar, Meer
+    assert categories.count(reverse("expenses:project_list")) == 2  # sidebar, tab on a phone
 
 
 # --- The line -------------------------------------------------------------

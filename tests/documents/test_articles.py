@@ -271,7 +271,7 @@ def test_editing_and_deleting(logged_in):
 
 def _page_head(client, url):
     """The page's own buttons, without the sidebar and Meer (which always
-    have Artikelen, like Categorieën)."""
+    have Artikelen)."""
     return (
         client.get(url)
         .content.decode()
@@ -403,3 +403,12 @@ def test_offertes_links_to_articles_too_and_comes_back_there(logged_in):
         },
     )
     assert response["Location"] == url
+
+
+def test_from_the_menu_articles_has_no_way_back(logged_in):
+    """An item of its own (the owner, 2026-12-28): only a list's button is come back from."""
+    url = reverse("documents:article_list")
+    assert 'class="back"' not in logged_in.get(url).content.decode()
+    from_invoices = logged_in.get(url + "?terug=facturen").content.decode()
+    assert 'class="back" href="' + reverse("documents:list") in from_invoices
+    assert 'class="back"' not in logged_in.get(url + "?terug=elders").content.decode()

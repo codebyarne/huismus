@@ -72,7 +72,8 @@ only see this choice if you charge VAT.
 ## Products
 
 Do you use the same line often, like an hour of advice or a workshop? Save it
-as a product: on **Invoices** or **Quotes**, click **Products**. You fill in a
+as a product, under **Products** in the menu. On your phone that is under
+**More**. You fill in a
 description, unit, price and VAT rate. The price is without VAT. If **Prices include VAT** is
 on in your invoice, the line gets the price with VAT.
 

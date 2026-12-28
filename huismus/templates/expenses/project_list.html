@@ -7,9 +7,9 @@
 {% block content %}
 {% comment %}Projecten (#234, design docs/design/ronde-234-projecten): the pattern of
 Categorieën, plus Archiveren and the tabs of Klanten (product-owner agent 2026-12-20).{% endcomment %}
+{% include "expenses/_tabs.html" %}
 <div class="page-head">
     <div class="titles">
-        <a class="back" href="{% url 'expenses:category_list' %}"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{% translate "Categorieën" %}</a>
         <h1>{% translate "Projecten" %}</h1>
         <p class="lede">{% translate "Een project zegt waar een factuur, offerte of uitgave bij hoort: een opdracht, een klant of een onderdeel van je bedrijf. De categorie zegt wat voor kosten het zijn. In het jaaroverzicht zie je per project je omzet, kosten en winst. Boekhouders noemen dit ook kostenplaatsen." %}</p>
     </div>

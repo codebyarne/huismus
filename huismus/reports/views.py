@@ -210,7 +210,7 @@ def profit_and_loss_csv(request):
 
 @login_required
 def assets(request):
-    """Rapporten › Investeringen (#124, design ronde-124-investeringen): the
+    """Uitgaven › Investeringen (#124, design ronde-124-investeringen): the
     schedule of a year. The tab is there once you have an investment."""
     year = _requested_year(request)
     return render(
