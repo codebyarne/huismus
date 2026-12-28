@@ -94,13 +94,10 @@ deze verschillen:
 
   De antwoorden gaan mee naar `product-owner`, die ook de rij in de tabel van
   `huismus-intern/product/profiel-en-functies.md` (sectie 3) bijwerkt.
-- **Design: ja of nee.** Zet in het plan één regel `Design: ja` of
-  `Design: nee — <reden>`. Ja zodra de gebruiker iets ziet wat er nog niet was:
-  een nieuw scherm of adres, een nieuwe stap in een taak, een nieuw blok,
-  dialoog of melding op een bestaand scherm, of een stand van iets wat op de
-  achtergrond loopt. Nee alleen voor een tekst, een kleur of uitlijning, een
-  bugfix die het oude gedrag terugbrengt, of werk zonder UI. Twijfel is ja.
-  `product-owner` keurt het plan niet zonder die regel, en toetst het "nee".
+- **Design.** Doe de toets uit `CLAUDE.md`, "Design vóór bouwen", en zet de uitkomst in
+  één regel in het plan: `Design: flow — <wat er nieuw is>`,
+  `Design: onderdeel — <welk>` of `Design: nee — <patroon of componenten>`.
+  `product-owner` keurt het plan niet zonder die regel, en toetst hem.
 - Alle open vragen en het plan in één keer naar `product-owner`, met de regelnummers van de
   besluiten en specstukken die je al vond. Een latere vraag of keuring stuur je naar dezelfde
   agent (`SendMessage`), zodat hij niet opnieuw begint. `ESCALEREN` → vraag de eigenaar (zie 9) en
@@ -108,11 +105,10 @@ deze verschillen:
 - Werk `SPEC.md` bij (mijlpaalnummer pas nu kiezen, na `git fetch`). Dit gaat
   mee in dezelfde PR als de code.
 
-## 3. Design (bij `Design: ja`, altijd vóór het bouwen)
+## 3. Design (bij `flow` en `onderdeel`, altijd vóór het bouwen)
 
-Deze stap sla je niet over en doe je niet achteraf: schermafdrukken van wat al
-gebouwd is, zijn geen design (dat is `verify-e2e`, stap 5). Bij `Design: nee` ga
-je door naar 4.
+Schermafdrukken van wat al gebouwd is, zijn geen design (dat is `verify-e2e`, stap 5).
+Bij `Design: nee` ga je door naar 4.
 
 - **Maak het design in Claude Design**, op het Design System van Huismus (de link
   staat in `huismus-intern/werkwijze.md`, `docs/design/README.md`). Met de
@@ -121,30 +117,35 @@ je door naar 4.
   instructies die het meegeeft; lees het Design System met een eigen `read`
   (`design_systems: false` op de quickstart, want je hebt de link). Geen losse
   HTML met een eigen kopie van de CSS, geen design uit je hoofd.
-- Op het canvas: één artboard per stand die de gebruiker ziet, in de volgorde van
-  de taak, ook leeg, bezig, mislukt en de dialoog. Telefoon (390 px) en desktop
-  (1440 px), licht en donker, fictieve data, nl. Alleen tokens en componenten uit
-  het Design System; mist er een, zet hem dan als nieuw onderdeel apart op het
-  canvas, zodat `product-owner` hem ziet.
+- Houd het zo klein als de vraag. Bij een **flow**: de nieuwe of gewijzigde schermen in
+  de volgorde van de stappen, elk met één zin wat de gebruiker doet en ziet, ook waar het
+  mis kan gaan. Bij een **onderdeel**: alleen dat onderdeel, op één scherm. Bestaande
+  schermen teken je niet na. Eén breedte (de telefoon, 390 px) in licht is genoeg, tenzij
+  het ontwerp juist over de andere gaat: breedtes, donker en Engels controleer je op wat
+  gebouwd is (stap 5). Fictieve data, nl, alleen tokens en componenten uit het Design
+  System; een nieuw onderdeel staat apart op het canvas.
 - Maak van elke artboard een schermafbeelding (Playwright, op de bestanden die
   je publiceerde) en zet ze in een map voor de ronde onder `docs/design/`
   (`ronde-<issue>-<onderwerp>/`), met een `README.md`: welke stappen, dat het
   canvas in Claude Design staat, en de datum van de keuring. De link zelf is
   privé: die gaat in `huismus-intern/werkwijze.md`, niet in deze repo.
-- Laat `product-owner` keuren op die schermafbeeldingen. Afgekeurd → het canvas
-  aanpassen (hetzelfde artifact), nieuwe schermafbeeldingen, en opnieuw, tot
-  goedgekeurd. Hij legt het vast in `huismus-intern/besluiten.md`.
+- Keuren, op die schermafbeeldingen: een **onderdeel** keurt `product-owner`. Een **flow**
+  scherpt `product-owner` eerst aan, en daarna keurt de eigenaar hem (stap 9): de
+  schermen op volgorde met SendUserFile en één vraag. Bouw er niets van tot hij ja zegt.
+  Afgekeurd: hetzelfde canvas aanpassen en opnieuw. De keuring komt in
+  `huismus-intern/besluiten.md`.
 - Commit de designmap meteen, als eerste commit van je branch (`docs(design): …`),
   dus vóór de eerste regel code.
 - Nieuw adres in een `urls.py`: zet het in `docs/design/schermen.toml` onder
-  `[schermen]` met de map van het design (of onder `[geen_scherm]` met de reden,
-  voor een actie of download). `tests/core/test_design_per_scherm.py` maakt de
+  `[schermen]` met de map van het design, onder `[opgebouwd]` met het bestaande patroon
+  (bij `Design: nee`), of onder `[geen_scherm]` met de reden (een actie of download). `tests/core/test_design_per_scherm.py` maakt de
   poort rood voor een adres dat er niet in staat.
 
 ## 4. Bouwen
 
-- Bij `Design: ja` begin je pas als `product-owner` het design goedkeurde. Bouw
-  wat gekeurd is; wijkt het onderweg af, laat de afwijking dan opnieuw keuren.
+- Is er een design, dan begin je pas na de keuring. Bouw wat gekeurd is.
+- Heb je onderweg toch een stap nodig die niet in de flow zat, een nieuw soort component of
+  meer dan een klein blok nieuwe CSS: stop en doe de toets van stap 2 opnieuw.
 - Domeinlogica (geld, nummering, onveranderlijkheid, creditnota's, import):
   **tests eerst** (`CLAUDE.md`).
 - Kleine commits, één onderwerp per commit, conventionele berichten.
@@ -183,7 +184,7 @@ Tijdens het bouwen draaide je alleen de tests die je raakte. Nu, als alles gecom
   `docs/werkwijze/parallelle-sessies.md`).
   Push de branch, open de PR. Beschrijving in producttaal: wat de gebruiker
   merkt, de PO-besluiten, wat niet getest kon worden, en de regel
-  `Design: docs/design/<map>` (of `Design: nee — <reden>` uit het plan).
+  `Design: docs/design/<map>` (of de regel `Design: nee — …` uit het plan).
 - Raakt de PR iets van de escalatielijst (zoals een migratie die data
   wijzigt, of `scripts/verify.sh`): niet mergen, de eigenaar vragen (zie 9).
 - Een grote wijziging met UI (een nieuw scherm, of andere stappen in een taak):

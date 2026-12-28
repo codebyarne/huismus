@@ -22,11 +22,12 @@ en alleen dat?**
 - Een platform (Docker, de Mac-app, de Windows-app) waarvoor het plan iets
   belooft dat de wijziging niet doet, of dat het plan niet noemt terwijl de
   wijziging er anders werkt (`CLAUDE.md`, "Elk platform")
-- Iets nieuws wat de gebruiker ziet (een template, scherm, stap, dialoog of
-  melding) zonder goedgekeurd design uit Claude Design: geen map onder
-  `docs/design/` met schermafbeeldingen en een README in de wijziging of het plan, geen keuring in `huismus-intern/besluiten.md`, of de
-  designmap kwam pas ná de code (kijk met `git log` naar de volgorde). Het plan
-  zegt `Design: nee` terwijl dit gebeurt: ook markeren (`/mijlpaal`, stap 2 en 3)
+- UI-werk zonder regel `Design: …` in het plan (`CLAUDE.md`, "Design vóór bouwen"), een
+  nieuw concept of nieuwe flow zonder design dat de eigenaar keurde, of een nieuw soort
+  onderdeel zonder design dat `product-owner` keurde: geen map onder `docs/design/`, geen
+  keuring in `huismus-intern/besluiten.md`, of de designmap kwam pas ná de code (kijk met
+  `git log`). Zegt het plan `Design: nee`, dan markeer je alleen een onderdeel dat er
+  echt nog niet was of een taak waarvan de stappen veranderden
 - Een beslissing over iets dat in sectie 13 nog open staat
 - Een wijziging in de spec zelf die niet bij de code past, of andersom
   (`CLAUDE.md`: als code en spec het oneens zijn, stop en vraag)

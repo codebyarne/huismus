@@ -173,20 +173,30 @@ willen kijken.
 
 ### Design vóór bouwen
 
-Ziet de gebruiker iets wat er nog niet was (een scherm, een stap in een taak, een
-blok, dialoog of melding), dan komt er eerst een design in Claude Design, op het
-Design System van Huismus, en keurt de `product-owner`-agent dat; pas daarna wordt
-het gebouwd (besluit eigenaar 2026-12-01). Schermafdrukken achteraf tellen niet. Elk plan zegt `Design: ja` of
-`Design: nee — <reden>`; twijfel is ja (`/mijlpaal`, stap 2 en 3). De poort bewaakt
-het voor nieuwe adressen: `docs/design/schermen.toml` noemt bij elk scherm de map
-van zijn design (schermafbeeldingen van de artboards en een README), en
-`tests/core/test_design_per_scherm.py` faalt op een adres dat er niet in staat.
+Niet alles krijgt een design (besluit eigenaar 2026-12-28; verving "alles wat nieuw in
+beeld komt"). Stop bij het eerste ja:
+
+1. **Een nieuw concept of een nieuwe flow** (iets wat de gebruiker moet leren, een taak die
+   nog niet kon, of een taak met andere stappen): altijd een design, en de **eigenaar**
+   keurt het voordat er iets van gebouwd wordt.
+2. **Een nieuw soort onderdeel** (een component, patroon of opmaak die er nog niet is, iets
+   buiten de app, of meerdere vormen waarvan de keuze uitmaakt): een design van alleen dat
+   onderdeel. De `product-owner`-agent keurt het.
+3. **Anders geen design:** bouw met de patronen en componenten die er al zijn, en laat de
+   schermafbeeldingen van `verify-e2e` zien.
+
+Elk plan zegt `Design: flow — <wat>`, `Design: onderdeel — <welk>` of
+`Design: nee — <patroon of componenten die je gebruikt>`. Twijfel je tussen 1 en de rest,
+vraag het de eigenaar in één zin. Een design komt uit Claude Design, op het Design System
+van Huismus; schermafdrukken achteraf tellen niet (`/mijlpaal`, stap 2 en 3).
+`docs/design/schermen.toml` noemt bij elk adres zijn design of het patroon waarop het
+gebouwd is; `tests/core/test_design_per_scherm.py` faalt op een adres dat er niet in staat.
 
 ### Flow voorleggen
 
 Een grote wijziging met UI gaat pas naar `main` als de eigenaar de flow heeft
-gezien en goedgekeurd (besluit eigenaar 2026-11-05). De `product-owner`-agent keurt
-het design vooraf; de eigenaar keurt wat er echt gebouwd is.
+gezien en goedgekeurd (besluit eigenaar 2026-11-05). Dit staat los van het
+design vooraf: hier keurt de eigenaar wat er echt gebouwd is.
 
 - **Groot** is: een nieuw scherm, of een taak waarvan de stappen veranderen (een
   stap erbij, eraf of in een andere volgorde, een nieuwe weg naar iets). Niet: een
@@ -329,8 +339,9 @@ een advies:
 7. Huismus of de laptop bereikbaar maken vanaf internet (een tunnel, een
    open poort);
 8. iets wat `SPEC.md` of een eerder besluit van de eigenaar tegenspreekt;
-9. de flow van een grote wijziging met UI, voordat die naar `main` gaat (zie
-   "Flow voorleggen").
+9. het design van een nieuw concept of een nieuwe flow, vóór het bouwen (zie "Design
+   vóór bouwen"), en de flow van een grote wijziging met UI, voordat die naar `main`
+   gaat (zie "Flow voorleggen").
 
 Ga intussen door met werk dat er niet van afhangt. Na elke mijlpaal krijgt
 de eigenaar een melding: welke versie klaarstaat en wat er nieuw is, de besluiten

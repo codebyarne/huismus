@@ -1,11 +1,13 @@
 # Elk adres van Huismus, en waar zijn design staat (CLAUDE.md, "Design vóór bouwen").
 # tests/core/test_design_per_scherm.py houdt dit gelijk met de urls van de app.
 #
-# Nieuw adres in een urls.py? Zet het in precies één van deze twee tabellen:
+# Nieuw adres in een urls.py? Zet het in precies één van deze drie tabellen:
 #   [schermen]    een pagina die de gebruiker ziet: de map onder docs/design/ met het
-#                 design uit Claude Design dat de product-owner-agent goedkeurde, vóór
-#                 het bouwen (/mijlpaal, stap 3). In die map: README.md (welk canvas,
+#                 design uit Claude Design dat goedgekeurd is, vóór het bouwen
+#                 (/mijlpaal, stap 3). In die map: README.md (welk canvas,
 #                 welke keuring) en de schermafbeeldingen van de artboards.
+#   [opgebouwd]   een pagina zonder eigen design, gebouwd op een patroon dat er al is
+#                 (Design: nee): welk patroon, met een scherm als voorbeeld.
 #   [geen_scherm] een actie, download of eindpunt zonder eigen pagina, met de reden.
 #
 # [bestaand] zijn de adressen van voor deze regel (2026-12-01). Die lijst groeit nooit:
@@ -34,6 +36,8 @@
 "reports:assets" = "ronde-124-investeringen"
 "expenses:project_list" = "ronde-234-projecten"
 "expenses:project_edit" = "ronde-234-projecten"
+
+[opgebouwd]
 
 [geen_scherm]
 "app_store_notice_closed" = "actie (POST): het kruisje van de melding over de app op het Overzicht (B03, ronde-539-app-store); gaat terug naar het Overzicht, met htmx alleen de melding weg"
