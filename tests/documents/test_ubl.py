@@ -7,8 +7,10 @@ docs/invoice-requirements.md, "E-factuur (UBL)"."""
 
 import base64
 import hashlib
+import re
 from datetime import date
 from decimal import Decimal
+from importlib.util import find_spec
 from pathlib import Path
 
 import pytest
@@ -22,6 +24,7 @@ from huismus.documents import ubl
 from huismus.documents.drafts import create_credit_note
 from huismus.documents.issuing import issue
 from huismus.documents.models import Document, DocumentLine
+from tests.documents.ubl_validator import Validator
 
 pytestmark = pytest.mark.django_db
 
@@ -42,9 +45,9 @@ PDF = ("2026-0001.pdf", b"%PDF-1.4 voorbeeld")
 
 @pytest.fixture(scope="module")
 def validation():
-    saxonche = pytest.importorskip("saxonche")
-    processor = saxonche.PySaxonProcessor(license=False)
-    executable = processor.new_xslt30_processor().compile_stylesheet(stylesheet_file=str(XSL))
+    if find_spec("saxonche") is None:
+        pytest.skip("saxonche is not installed")
+    validator = Validator(XSL)
     schemas = {
         root: etree.XMLSchema(
             etree.parse(str(FIXTURES / "xsd" / "maindoc" / f"UBL-{root}-2.1.xsd"))
@@ -59,14 +62,14 @@ def validation():
         root = etree.QName(tree).localname
         schema = schemas[root]
         messages = [] if schema.validate(tree) else [str(e) for e in schema.error_log]
-        node = processor.parse_xml(xml_text=content.decode("utf-8"))
-        report = etree.fromstring(executable.transform_to_string(xdm_node=node).encode("utf-8"))
+        report = etree.fromstring(validator.report(content.decode("utf-8")).encode("utf-8"))
         for failed in report.iterfind(".//svrl:failed-assert", NS):
             text = failed.findtext("svrl:text", namespaces=NS)
             messages.append(f"{failed.get('flag')}: {' '.join(text.split())}")
         return messages
 
-    return check
+    yield check
+    validator.close()
 
 
 def _settings(**fields):
@@ -165,6 +168,20 @@ def test_the_schemas_are_the_ones_in_the_readme():
 
 
 # --- an invoice with VAT ---
+
+
+def test_only_the_validator_s_own_process_loads_saxonche():
+    """In a test's process it ends the pytest-xdist worker without a word,
+    in some later test (ubl_validator.py says why)."""
+    root = Path(__file__).parents[2]
+    imports = re.compile(r"^\s*(import|from) saxonche|importorskip\(.saxonche", re.MULTILINE)
+    found = [
+        path.relative_to(root).as_posix()
+        for folder in ("huismus", "desktop", "tests", "scripts")
+        for path in (root / folder).rglob("*.py")
+        if imports.search(path.read_text(encoding="utf-8"))
+    ]
+    assert found == ["tests/documents/ubl_validator.py"]
 
 
 def test_an_invoice_with_vat_passes_the_official_validation(validation):
