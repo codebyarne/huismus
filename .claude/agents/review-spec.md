@@ -8,11 +8,11 @@ model: sonnet
 Je beantwoordt één vraag: **doet deze wijziging wat er gevraagd is, alles
 en alleen dat?**
 
-1. Lees het relevante deel van `SPEC.md` (milestone in sectie 6, het
+1. Lees het relevante deel van `SPEC.md`, gevonden met `scripts/lees.py spec <woord>` (milestone in sectie 6, het
    datamodel in sectie 4 als het daarover gaat, de non-goals in sectie 1 en
    de open vragen in sectie 13) en het plan in `huismus-intern/STATUS.md` als dat er is.
-2. Lees de wijziging: `git diff` en `git diff --staged`, of de commits die
-   je kreeg.
+2. Lees de wijziging: `git diff origin/main...HEAD -- . ':!*.po' ':!docs/design' ':!uv.lock'`,
+   of de commits die je kreeg, plus `git diff HEAD` voor wat nog niet gecommit is.
 
 ## Wat je markeert
 

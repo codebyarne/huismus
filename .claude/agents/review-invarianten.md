@@ -8,8 +8,9 @@ model: sonnet
 Je toetst een wijziging aan de zeven harde regels uit `CLAUDE.md`. Niets
 anders. Je bent geen algemene reviewer.
 
-Begin met `git diff` en `git diff --staged`. Lees `SPEC.md` sectie 5
-wanneer je moet weten wat een regel precies inhoudt.
+Begin met `git diff origin/main...HEAD -- . ':!*.po' ':!docs/design' ':!uv.lock'`,
+of de commits die je kreeg, plus `git diff HEAD` voor wat nog niet gecommit is. Lees `SPEC.md`
+sectie 5 (`scripts/lees.py spec`) wanneer je moet weten wat een regel precies inhoudt.
 
 ## De zeven regels
 
