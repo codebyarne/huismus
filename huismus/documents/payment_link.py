@@ -41,12 +41,13 @@ class QrCode:
 
 
 def qr_code(data: str) -> QrCode:
-    """A payment link or an EPC payload as a QR code for the PDF: black on
-    white with the quiet zone of four squares around it that scanners need,
-    error correction M (as EPC069-12 asks)."""
+    """A payment link or an EPC payload as a QR code for the PDF: black,
+    without a background, so the user's letterhead shows through (M56). With
+    the quiet zone of four squares around it that scanners need and error
+    correction M (as EPC069-12 asks)."""
     code = segno.make(data, error="m", encoding="utf-8")
     modules, _height = code.symbol_size(border=QR_BORDER)
-    svg = code.svg_data_uri(scale=1, border=QR_BORDER, dark="#000", light="#fff")
+    svg = code.svg_data_uri(scale=1, border=QR_BORDER, dark="#000", light=None)
     return QrCode(svg=svg, width_mm=max(QR_WIDTH_MM, round(modules * QR_MIN_MODULE_MM, 1)))
 
 
