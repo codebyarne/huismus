@@ -1,0 +1,30 @@
+{% load i18n %}
+{% comment %}The form of Stel een vraag (huismus/website/question.py): on its own page (question.html) and in the panel of the button on the other pages (_question_widget.html). Never both on one page: the ids are fixed.{% endcomment %}
+<form class="question-form" method="post" action="{{ action_url }}" accept-charset="UTF-8">
+    {% for name, value in hidden_fields %}<input type="hidden" name="{{ name }}" value="{{ value }}">
+    {% endfor %}
+    <div class="field">
+        <label class="label" for="vraag-tekst">{% translate "Je vraag" %}</label>
+        <textarea class="textarea" id="vraag-tekst" name="vraag" rows="6" maxlength="{{ max_question }}" required></textarea>
+    </div>
+    <div class="field">
+        <label class="label" for="vraag-email">{% translate "Je e-mailadres" %}</label>
+        <input class="input" id="vraag-email" name="email" type="email" maxlength="{{ max_email }}" autocomplete="email" required aria-describedby="vraag-email-uitleg">
+        <span class="help" id="vraag-email-uitleg">{% translate "Hierop krijg je antwoord." %}</span>
+    </div>
+    <div class="field">
+        <label class="label" for="vraag-gebruik">{% translate "Waar gebruik je Huismus?" %} <span class="opt">({% translate "niet verplicht" %})</span></label>
+        <select class="select" id="vraag-gebruik" name="gebruik">
+            <option value=""></option>
+            {% for value, label in platforms %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+        </select>
+    </div>
+    {% comment %}The honeypot: people don't see it and screen readers skip it; a bot fills it in, and then the form on arnekrijnsen.com calls it spam.{% endcomment %}
+    <div class="question-trap" aria-hidden="true">
+        <label for="{{ honeypot }}">{% translate "Laat dit veld leeg" %}</label>
+        <input id="{{ honeypot }}" name="{{ honeypot }}" tabindex="-1" autocomplete="off">
+    </div>
+    <div>
+        <button class="btn btn-primary" type="submit">{% translate "Versturen" %}</button>
+    </div>
+</form>

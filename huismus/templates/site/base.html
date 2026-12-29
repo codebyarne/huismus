@@ -99,6 +99,8 @@
         {% if counter %}<p>{% translate "Deze site telt bezoeken met GoatCounter, zonder cookies." %}</p>{% endif %}
     </div>
 </footer>
+{% comment %}Not on Stel een vraag itself, and not on Uitleg, which is about tax: the maker gives no tax advice (huismus-intern/besluiten.md, 2026-11-25).{% endcomment %}
+{% if nav != "question" and nav != "guides" %}{% include "site/_question_widget.html" %}{% endif %}
 {% comment %}GoatCounter's counter without JS (site.COUNTER_VARIABLE): one image per page, the address of the page and nothing else.{% endcomment %}
 {% if counter %}<img class="counter" src="https://{{ counter }}.goatcounter.com/count?p={{ address|urlencode:'' }}" alt="" width="1" height="1">{% endif %}
 </body>

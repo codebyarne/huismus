@@ -426,13 +426,6 @@ def _pages(language: str, version: str) -> dict[str, tuple[str, dict]]:
                     "state": state,
                     # Verstuurd and Mislukt only follow the form.
                     "noindex": state != "form",
-                    "promise": question.PROMISE,
-                    "action_url": question.ACTION_URL,
-                    "hidden_fields": question.hidden_fields(language),
-                    "platforms": question.PLATFORMS,
-                    "honeypot": question.HONEYPOT,
-                    "max_question": question.MAX_QUESTION,
-                    "max_email": question.MAX_EMAIL,
                 },
             )
             for state in QUESTION_STATES
@@ -555,6 +548,20 @@ def _links(language: str) -> dict[str, str]:
     }
 
 
+def _question_form(language: str) -> dict:
+    """What the form of Stel een vraag needs (site/_question_form.html): on
+    every page, because the button at the bottom right opens it."""
+    return {
+        "promise": question.PROMISE,
+        "action_url": question.ACTION_URL,
+        "hidden_fields": question.hidden_fields(language),
+        "platforms": question.PLATFORMS,
+        "honeypot": question.HONEYPOT,
+        "max_question": question.MAX_QUESTION,
+        "max_email": question.MAX_EMAIL,
+    }
+
+
 def build(out: Path) -> list[str]:
     """Write the whole site into `out` (emptied first); returns the addresses.
 
@@ -585,7 +592,8 @@ def build(out: Path) -> list[str]:
                         "address": address,
                         "other_language": "en" if language == "nl" else "nl",
                     }
-                    | _links(language),
+                    | _links(language)
+                    | _question_form(language),
                 )
                 target = out / address.strip("/") / "index.html"
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -595,7 +603,7 @@ def build(out: Path) -> list[str]:
         (out / "404.html").write_text(
             render_to_string(
                 "site/404.html",
-                shared | {"address": "/404/", "nav": "404"} | _links("nl"),
+                shared | {"address": "/404/", "nav": "404"} | _links("nl") | _question_form("nl"),
             ),
             encoding="utf-8",
         )

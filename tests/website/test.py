@@ -737,6 +737,37 @@ def test_the_foot_and_the_help_link_to_the_question_but_uitleg_does_not(out, lan
     assert question_url not in menu
 
 
+@pytest.mark.parametrize("language", help.LANGUAGES)
+def test_the_question_button_is_on_every_page_but_uitleg_and_the_form_itself(out, language):
+    """The feedback button of the app, for a question (owner, 2026-12-29): the
+    same form in a panel. Not on Uitleg (tax), not twice on Stel een vraag."""
+
+    def html(address):
+        return (out / address.strip("/") / "index.html").read_text(encoding="utf-8")
+
+    whole = _Form()
+    whole.feed(html(pages.question_url(language)))
+    for address in (
+        pages.home_url(language),
+        pages.install_url(language),
+        pages.help_url(language, "facturen"),
+    ):
+        page = html(address)
+        assert page.count('popover="auto" role="dialog"') == 1, address
+        panel = _Form()
+        panel.feed(page.split('id="vraag-paneel"')[1])
+        assert panel.form == whole.form and panel.fields == whole.fields, address
+        assert panel.options == whole.options, address
+        ids = re.findall(r'\bid="([^"]+)"', page)
+        assert len(ids) == len(set(ids)), address
+    for address in (
+        pages.guides_url(language),
+        pages.guides_url(language, "kor"),
+        *(pages.question_url(language, state) for state in ("form", "sent", "failed")),
+    ):
+        assert "vraag-paneel" not in html(address), address
+
+
 def test_the_question_form_points_at_a_real_form_on_arnekrijnsen_com():
     """0 means the form on arnekrijnsen.com isn't there yet: the site would
     post to nothing and say nothing (huismus-intern/wordpress/, plugin 1.8.0)."""

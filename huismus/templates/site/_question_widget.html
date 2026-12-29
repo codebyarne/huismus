@@ -1,0 +1,11 @@
+{% load i18n %}
+{% comment %}The button Stel een vraag at the bottom right: the feedback button of the app (core/_feedback_widget.html), with the form of question.html in its panel. A popover, so no JS; a browser without popovers shows neither (site.css) and has the link in the foot.{% endcomment %}
+<button class="fb-knop" type="button" popovertarget="vraag-paneel"><svg class="i" aria-hidden="true"><use href="#chat"></use></svg><span>{% translate "Stel een vraag" %}</span></button>
+<div class="fb-paneel" id="vraag-paneel" popover="auto" role="dialog" aria-labelledby="vraag-titel">
+    <div class="fb-kop">
+        <h2 id="vraag-titel">{% translate "Stel een vraag" %}</h2>
+        <button class="btn btn-ghost btn-sm btn-icon" type="button" popovertarget="vraag-paneel" popovertargetaction="hide" aria-label="{% translate 'Sluiten' %}"><svg class="i" aria-hidden="true"><use href="#x"></use></svg></button>
+    </div>
+    <p class="question-promise">{{ promise }}</p>
+    {% include "site/_question_form.html" %}
+</div>

@@ -781,6 +781,14 @@ html { scroll-behavior: smooth; scroll-padding-top: calc(68px + var(--s-4)); }
 .question-page .page-head .kicker { margin-bottom: var(--s-1); }
 .question-form { display: flex; flex-direction: column; gap: var(--s-5); }
 .question-form .select { max-width: 22rem; }
+/* De knop Stel een vraag op de andere pagina's (site/_question_widget.html): de feedbackknop
+   van de app (.fb-knop, .fb-paneel). De site heeft geen tabbalk, dus hij staat op een telefoon
+   gewoon in de hoek, en de voet houdt er ruimte voor. */
+.site { --fb-rust: calc(var(--s-6) + env(safe-area-inset-bottom, 0px)); }
+.site:has(> .fb-knop) .site-foot { padding-bottom: calc(var(--s-10) + 56px); }
+.fb-paneel .question-form .select { max-width: none; }
+.question-promise { margin: 0 0 var(--s-4); color: var(--text-muted); }
+@supports not selector(:popover-open) { .site > .fb-knop, .site > .fb-paneel { display: none; } }
 .question-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .question-done { display: flex; flex-direction: column; align-items: center; gap: var(--s-4); margin-top: var(--s-8); text-align: center; }
 .question-done h1 { font-weight: var(--fw-bold); font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem); line-height: 1.1; letter-spacing: -0.02em; }

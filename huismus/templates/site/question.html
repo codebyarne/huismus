@@ -35,33 +35,6 @@
 
 <p>{% translate "Vragen over Huismus: installeren, overstappen, hoe iets werkt." %}</p>
 
-<form class="card card-pad question-form" method="post" action="{{ action_url }}" accept-charset="UTF-8">
-    {% for name, value in hidden_fields %}<input type="hidden" name="{{ name }}" value="{{ value }}">
-    {% endfor %}
-    <div class="field">
-        <label class="label" for="vraag">{% translate "Je vraag" %}</label>
-        <textarea class="textarea" id="vraag" name="vraag" rows="6" maxlength="{{ max_question }}" required></textarea>
-    </div>
-    <div class="field">
-        <label class="label" for="email">{% translate "Je e-mailadres" %}</label>
-        <input class="input" id="email" name="email" type="email" maxlength="{{ max_email }}" autocomplete="email" required aria-describedby="email-uitleg">
-        <span class="help" id="email-uitleg">{% translate "Hierop krijg je antwoord." %}</span>
-    </div>
-    <div class="field">
-        <label class="label" for="gebruik">{% translate "Waar gebruik je Huismus?" %} <span class="opt">({% translate "niet verplicht" %})</span></label>
-        <select class="select" id="gebruik" name="gebruik">
-            <option value=""></option>
-            {% for value, label in platforms %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
-        </select>
-    </div>
-    {% comment %}The honeypot: people don't see it and screen readers skip it; a bot fills it in, and then the form on arnekrijnsen.com calls it spam.{% endcomment %}
-    <div class="question-trap" aria-hidden="true">
-        <label for="{{ honeypot }}">{% translate "Laat dit veld leeg" %}</label>
-        <input id="{{ honeypot }}" name="{{ honeypot }}" tabindex="-1" autocomplete="off">
-    </div>
-    <div>
-        <button class="btn btn-primary btn-lg" type="submit">{% translate "Versturen" %}</button>
-    </div>
-</form>
+<div class="card card-pad">{% include "site/_question_form.html" %}</div>
 {% endif %}
 {% endblock %}
