@@ -251,6 +251,9 @@ uitdrukkelijk aan E koppelt.
   btw-nummer van de klant staat op de pdf als het bij de klant is ingevuld
   (niet op KOR-facturen). Vaste teksten voor intracommunautaire leveringen of
   vrijstellingen zijn er niet.
+- Het KvK-nummer is alleen verplicht "als u bij de KVK bent ingeschreven".
+  Daarom mag het bij Instellingen leeg blijven, en dan staat er geen KvK-regel
+  op de pdf. Een e-factuur is er dan niet (BR-NL-1).
 - Verplichte velden hierboven (naam/adres, KvK, factuurnummer, datum,
   omschrijving, bedrag excl. btw, btw-tarief, btw-bedrag) staan allemaal in
   `Document`/`DocumentLine`/`business_snapshot`/`contact_snapshot` en op

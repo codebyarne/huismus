@@ -37,7 +37,7 @@
         <section class="card settings-section">
             <div class="card-head"><h2>{% translate "Registratie" %}</h2></div>
             <div class="card-pad"><div class="fieldset">
-                {% field form.kvk_number span=3 extra_class="num" %}
+                {% field form.kvk_number span=3 extra_class="num" optional=True %}
                 {% field form.vat_number span=3 optional=True %}
             </div></div>
         </section>

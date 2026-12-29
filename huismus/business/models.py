@@ -54,7 +54,11 @@ class Settings(TimestampedModel):
     city = models.CharField(_("plaats"), max_length=100)
     country = models.CharField(_("land"), max_length=2, default="NL")
 
-    kvk_number = models.CharField(_("KvK-nummer"), max_length=8, validators=[validate_kvk_number])
+    # Optional: an invoice needs it only from a business registered with the
+    # KvK (docs/invoice-requirements.md).
+    kvk_number = models.CharField(
+        _("KvK-nummer"), max_length=8, blank=True, validators=[validate_kvk_number]
+    )
     vat_number = models.CharField(_("btw-nummer"), max_length=20, blank=True)
     iban = models.CharField(_("IBAN"), max_length=34, validators=[validate_iban])
     bic = models.CharField(_("BIC"), max_length=11, blank=True)
