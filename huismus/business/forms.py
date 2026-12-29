@@ -169,7 +169,7 @@ class SettingsForm(forms.ModelForm):
             *(name for _kind, _part, _language, name in MAIL_TEXT_FIELDS),
             *PART_FIELDS,
         ]
-        help_texts = {"kvk_number": _("Laat dit leeg als je niet bij de KvK staat.")}
+        help_texts = {"kvk_number": _("Laat leeg als je niet bent ingeschreven bij de KvK.")}
         widgets = {
             "kor_text": forms.Textarea(attrs={"rows": 3}),
             "exempt_text": forms.Textarea(attrs={"rows": 3}),

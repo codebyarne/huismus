@@ -905,7 +905,7 @@ msgstr "You've imported a bank statement, so Bank stays in the menu."
 msgid "Wachtwoord"
 msgstr "Password"
 
-msgid "Laat dit leeg als je niet bij de KvK staat."
+msgid "Laat leeg als je niet bent ingeschreven bij de KvK."
 msgstr "Leave this empty if you are not registered with the KvK."
 
 msgid "Algemene voorwaarden"
