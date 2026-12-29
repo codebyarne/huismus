@@ -94,6 +94,13 @@ def test_the_business_step_saves_and_goes_to_your_work(logged_in):
     assert (settings.business_name, settings.kvk_number) == ("Voorbeeld BV", "12345678")
 
 
+def test_the_business_step_goes_on_without_a_kvk_number(logged_in):
+    response = logged_in.post(_url("bedrijf"), {**BUSINESS, "kvk_number": ""})
+
+    assert response.url == _url("werk")
+    assert Settings.load().kvk_number == ""
+
+
 def test_the_business_step_validates_like_the_settings_page(logged_in):
     response = logged_in.post(_url("bedrijf"), {**BUSINESS, "iban": "NL00INVALID000000"})
 

@@ -75,6 +75,21 @@ def test_pdf_contains_business_and_customer_details_from_snapshots():
     assert "Klant BV" in text
 
 
+def test_pdf_without_a_kvk_number_has_no_kvk_line():
+    _configure_settings()
+    Settings.objects.update(kvk_number="", vat_number="NL000099998B57")
+    contact = Contact.objects.create(company_name="Klant BV", city="Utrecht")
+    invoice = Document.objects.create(kind="invoice", status="draft", contact=contact)
+    DocumentLine.objects.create(
+        document=invoice, description="Les", quantity="1", unit_price_cents=5000, tax_rate_bp=2100
+    )
+
+    text = _pdf_text(render_pdf(issue(invoice)))
+
+    assert "KvK" not in text
+    assert "Btw-nummer: NL000099998B57" in text
+
+
 def test_pdf_shows_the_delivery_date_when_set():
     # docs/invoice-requirements.md: the Belastingdienst requires "de datum
     # waarop de goederen of diensten zijn geleverd" — a real gap found

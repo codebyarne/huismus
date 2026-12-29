@@ -9,6 +9,7 @@ from django.utils import timezone
 from PIL import Image
 
 from huismus.business.models import Settings
+from huismus.business.topics import business_is_complete
 
 pytestmark = pytest.mark.django_db
 
@@ -408,3 +409,28 @@ def test_an_own_percentage_above_100_is_refused(client):
     assert response.status_code == 200
     assert not VatDeductionPercentage.objects.exists()
     assert Settings.load().vat_mixed is False
+
+
+def test_a_business_without_a_kvk_number_can_save_and_is_complete(client):
+    """Registered for VAT but not with the KvK: the number is only asked of
+    who has one (docs/invoice-requirements.md)."""
+    _login(client)
+    url = reverse("business:topic", args=["bedrijf"])
+
+    assert "Laat dit leeg als je niet bij de KvK staat." in client.get(url).content.decode()
+    response = client.post(url, _valid_form_data(kvk_number="", vat_number="NL000099998B57"))
+
+    assert response.status_code == 302
+    settings = Settings.load()
+    assert (settings.business_name, settings.kvk_number) == ("Voorbeeld BV", "")
+    assert business_is_complete(settings)
+
+
+def test_a_kvk_number_you_do_fill_in_is_still_checked(client):
+    _login(client)
+    url = reverse("business:topic", args=["bedrijf"])
+
+    response = client.post(url, _valid_form_data(kvk_number="N.v.t."))
+
+    assert response.status_code == 200
+    assert "Een KvK-nummer bestaat uit 8 cijfers." in response.content.decode()
