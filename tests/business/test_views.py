@@ -417,7 +417,7 @@ def test_a_business_without_a_kvk_number_can_save_and_is_complete(client):
     _login(client)
     url = reverse("business:topic", args=["bedrijf"])
 
-    assert "Laat dit leeg als je niet bij de KvK staat." in client.get(url).content.decode()
+    assert "Laat leeg als je niet bent ingeschreven bij de KvK." in client.get(url).content.decode()
     response = client.post(url, _valid_form_data(kvk_number="", vat_number="NL000099998B57"))
 
     assert response.status_code == 302

@@ -831,7 +831,7 @@ msgstr ""
 msgid "Wachtwoord"
 msgstr ""
 
-msgid "Laat dit leeg als je niet bij de KvK staat."
+msgid "Laat leeg als je niet bent ingeschreven bij de KvK."
 msgstr ""
 
 msgid "Algemene voorwaarden"
