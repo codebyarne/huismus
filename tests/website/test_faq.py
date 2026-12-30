@@ -74,8 +74,8 @@ def test_the_home_page_shows_a_few_and_links_to_all(out, language):
     assert f'href="{questions_url(language)}"' in page
     # The data for search engines is on the questions page only.
     assert not _faq_data(page)
-    # Between Waarom/Docker and the closing band.
-    assert page.index('class="wrap duo"') < page.index("home-faq") < page.index('id="downloaden"')
+    # Between the block about the maker and the closing band.
+    assert page.index("home-maker") < page.index("home-faq") < page.index('id="downloaden"')
 
 
 @pytest.mark.parametrize("language", help.LANGUAGES)

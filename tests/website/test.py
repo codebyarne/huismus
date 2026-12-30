@@ -437,14 +437,20 @@ def test_a_help_page_is_described_in_whole_words():
 
 
 @pytest.mark.parametrize("language", help.LANGUAGES)
-def test_why_huismus_exists_has_a_page_the_home_page_and_every_foot_link_to(out, language):
-    """Who makes Huismus and why (the owner, 2026-11-18)."""
+def test_over_huismus_has_a_page_the_home_page_the_menu_and_every_foot_link_to(out, language):
+    """Who makes Huismus and why, with a face (the owner, 2026-12-30). The
+    address is the one of Waarom Huismus bestaat, so old links still work."""
     why = pages.why_url(language)
+    assert why == {"nl": "/waarom/", "en": "/en/why/"}[language]
     page = (out / why.strip("/") / "index.html").read_text()
-    assert "https://www.arnekrijnsen.com" in page
-    home = _read(out, pages.home_url(language))
-    assert why in home.links
-    assert why in _read(out, pages.help_url(language)).links
+    assert "/beelden/fotos/arne.1200.webp" in page
+    assert f'href="{pages.question_url(language)}"' in page.split('<footer class="site-foot')[0]
+    home = (out / pages.home_url(language).strip("/") / "index.html").read_text()
+    maker = home[home.index("home-maker") : home.index("home-faq")]
+    assert f'href="{why}"' in maker and "/beelden/fotos/arne.1200.webp" in maker
+    for html in (home, (out / pages.help_url(language).strip("/") / "index.html").read_text()):
+        menu, foot = html.split('<main class="site-main')[0], html.split('<nav class="foot-nav"')[1]
+        assert f'href="{why}"' in menu and f'href="{why}"' in foot
 
 
 def test_the_films_are_on_the_dutch_home_page_and_the_receipts_help(out):

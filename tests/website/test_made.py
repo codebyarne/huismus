@@ -51,12 +51,12 @@ def _foot(html: str) -> str:
 
 
 @pytest.mark.parametrize("language", help.LANGUAGES)
-def test_the_page_is_reached_from_why_and_every_foot_but_not_from_the_menu(out, language):
+def test_the_page_is_reached_from_every_foot_but_not_from_the_menu(out, language):
     made = pages.made_url(language)
     page = _html(out, made)
     link = f'href="{made}"'
-    assert link in _html(out, pages.why_url(language)).split('<footer class="site-foot')[0]
-    assert link in _foot(_html(out, pages.help_url(language)))
+    for address in (pages.why_url(language), pages.help_url(language)):
+        assert link in _foot(_html(out, address))
     assert link not in _menu(page)
     assert f'href="{pages.why_url(language)}"' in page.split('<footer class="site-foot')[0]
     assert f"https://{pages.DOMAIN}{made}" in (out / "sitemap.xml").read_text()

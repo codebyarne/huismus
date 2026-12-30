@@ -70,7 +70,7 @@ html { scroll-behavior: smooth; scroll-padding-top: calc(68px + var(--s-4)); }
 .lang-menu .muted { margin-left: auto; font-weight: var(--fw-regular); }
 .btn .os { width: 18px; height: 18px; }
 
-@media (max-width: 980px) {
+@media (max-width: 1060px) {
   .site-head { flex-wrap: wrap; padding-block: var(--s-2); }
   .site-nav { order: 3; flex-wrap: wrap; width: 100%; margin: 0; }
   .site-nav .btn { margin-left: auto; }
@@ -115,7 +115,6 @@ html { scroll-behavior: smooth; scroll-padding-top: calc(68px + var(--s-4)); }
 .tile { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-3); padding: clamp(24px, 3vw, 40px); border-radius: var(--r-xl); background: var(--site-tint); box-shadow: inset 0 0 0 1px var(--site-edge); }
 .tile p:not(.kicker) { color: var(--text-muted); }
 .tile .btn, .tile .more { margin-top: var(--s-2); }
-.duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-6); }
 .downloads { display: flex; gap: var(--s-3); flex-wrap: wrap; }
 .downloads-note { color: var(--text-muted); text-wrap: balance; }
 .phone-only, .downloads-phone { display: none; }
@@ -135,13 +134,6 @@ html { scroll-behavior: smooth; scroll-padding-top: calc(68px + var(--s-4)); }
   .not-on-ios { display: none !important; }
 }
 .counter { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-
-/* Een foto tussen de tekst van een gewone pagina; drie kleine naast elkaar in een rij. */
-.page-photo { margin: 0; }
-.page-photo .photo { aspect-ratio: 16 / 9; }
-.page-photo-wide .photo { aspect-ratio: 5 / 2; }
-.photo-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 2vw, 16px); margin-top: var(--s-4); }
-.photo-row .photo { aspect-ratio: 1; border-radius: var(--r-lg); }
 
 /* ---------- Homepage ---------- */
 .home { gap: var(--section-gap); padding-top: 0; padding-bottom: var(--s-16); }
@@ -281,7 +273,7 @@ html { scroll-behavior: smooth; scroll-padding-top: calc(68px + var(--s-4)); }
 .check-group li .i { flex: none; margin-top: 2px; box-sizing: border-box; width: 20px; height: 20px; padding: 4px; border-radius: 50%; background: var(--site-accent); color: #FFFFFF; stroke-width: 3.4; }
 /* "Binnenkort verwacht": een stil labeltje, geen kleur die schreeuwt. */
 .checklist-more { margin-top: clamp(24px, 3vw, 40px); }
-.home > .duo { margin-top: calc(var(--section-gap) * -0.5); }
+.home > .home-server { margin-top: calc(var(--section-gap) * -0.5); }
 
 /* 8. Slot: petrol, zoals Overstappen (eigenaar, 2026-11-19: een framboos slot is afgekeurd). */
 .band-final { align-items: center; gap: var(--s-5); text-align: center; }
@@ -717,7 +709,7 @@ html { scroll-behavior: smooth; scroll-padding-top: calc(68px + var(--s-4)); }
   .person .photo { aspect-ratio: 1; }
 }
 @media (max-width: 640px) {
-  .duo, .kor-lines, .check-groups { grid-template-columns: minmax(0, 1fr); }
+  .kor-lines, .check-groups { grid-template-columns: minmax(0, 1fr); }
   .site { --head-h: 60px; }
   .site-head { gap: var(--s-1); }
   .site-logo .logo { height: 32px; }
@@ -795,3 +787,58 @@ html { scroll-behavior: smooth; scroll-padding-top: calc(68px + var(--s-4)); }
 .question-done .lede { max-width: 30em; color: var(--text-muted); font-size: 1.125rem; }
 .question-done .row { justify-content: center; gap: var(--s-3); }
 .ask-line { width: 100%; max-width: 760px; margin: var(--s-8) auto 0; color: var(--text-muted); }
+
+/* ---------- Over Huismus, en het blok over de maker op de homepage (docs/design/ronde-over/) ---------- */
+.over { gap: clamp(72px, 8vw, 120px); }
+.over h2, .home .over-vlak h2 { font-family: var(--font-display); font-weight: 700; font-size: clamp(2rem, 1.3rem + 2.4vw, 3rem); line-height: 1.06; letter-spacing: -0.03em; text-wrap: balance; margin: 0; }
+.over p, .over-vlak p { margin: 0; text-wrap: pretty; }
+/* Kop: de maker staat in de petrol kaart en steekt er bovenuit. */
+.over-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); min-height: 480px; margin-top: 88px; border-radius: var(--band-r); background: var(--hero); color: var(--hero-text); }
+.over-hero-text { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 20px; padding: clamp(28px, 5vw, 72px); padding-right: 0; }
+.over-hero h1 { margin: 0; color: inherit; font-family: var(--font-display); font-weight: 700; font-size: clamp(2.75rem, 1.2rem + 4.6vw, 5rem); line-height: .98; letter-spacing: -0.035em; text-wrap: balance; }
+.over-hero h1 span { color: var(--site-accent-on-petrol); }
+.over-hero .kicker { color: var(--site-accent-on-petrol); }
+.over-hero .lede { max-width: 30em; font-size: clamp(1.0625rem, 1rem + .35vw, 1.25rem); line-height: 1.5; color: rgb(255 255 255 / .88); }
+.over-portret { position: relative; clip-path: inset(-140px 0 0 -40px round 0 0 var(--band-r) 0); }
+.over-portret::before { content: ""; position: absolute; left: 50%; bottom: -90px; width: min(500px, 104%); aspect-ratio: 1; border-radius: 50%; background: #17686A; transform: translateX(-50%); }
+/* Vast op de onderrand: de foto is daar recht afgesneden. */
+.over-portret-in { position: absolute; left: 47%; bottom: 0; width: min(560px, 100%); transform: translateX(-50%); }
+/* De uitgeknipte foto: geen vlak, rand of ronde hoeken van .photo. */
+.over-portret-in > .photo, .over-foto > .photo { height: auto; border-radius: 0; background: none; outline: 0; }
+.over-mus { position: absolute; left: 77.5%; top: 42%; width: 15%; height: auto; }
+/* Verhaal */
+.over-verhaal { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px clamp(32px, 6vw, 96px); }
+.over-verhaal-tekst { display: flex; flex-direction: column; gap: 20px; max-width: 38em; font-size: 1.1875rem; line-height: 1.6; }
+.over-verhaal-tekst .over-knik { margin: 12px 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.25rem); line-height: 1.15; letter-spacing: -0.02em; color: var(--site-accent); }
+/* Vraag: een vlak; op de homepage met de maker, die er bovenuit steekt */
+.over-vlak { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); align-items: center; gap: clamp(24px, 5vw, 72px); margin-top: 48px; padding-inline: clamp(24px, 5vw, 72px); border-radius: var(--band-r); background: var(--site-accent-soft); }
+.over-foto { align-self: end; width: 100%; max-width: 440px; margin: -56px auto 0; }
+.over-vlak.is-zonder-foto { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); margin-top: 0; }
+.over-vlak-kop { display: flex; flex-direction: column; gap: 16px; }
+.over-vlak-tekst { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; padding-block: 56px; }
+.over-vlak-tekst p:not(.kicker) { max-width: 32em; font-size: 1.125rem; }
+/* Wat je misschien wilt weten */
+.over-weten { display: flex; flex-direction: column; gap: 40px; }
+.over-punten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px clamp(24px, 4vw, 56px); }
+.over-punt { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding-top: 20px; border-top: 1px solid var(--border-strong); }
+.over-punt h3 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.5rem; line-height: 1.2; letter-spacing: -0.012em; }
+.over-punt p { color: var(--text-muted); }
+@media (max-width: 1060px) {
+  .over-hero { min-height: 380px; margin-top: 64px; }
+  .over-hero-text { padding-right: 16px; }
+  .over-portret-in { left: 50%; }
+}
+@media (max-width: 860px) {
+  .over-hero { grid-template-columns: minmax(0, 1fr); margin-top: 0; overflow: hidden; }
+  .over-hero-text { padding: 36px 24px 8px; }
+  .over-portret { height: 320px; clip-path: none; }
+  .over-portret-in { left: 50%; bottom: -22px; width: 330px; }
+  .over-portret::before { width: 380px; bottom: -110px; }
+  .over-verhaal, .over-vlak, .over-vlak.is-zonder-foto, .over-punten { grid-template-columns: minmax(0, 1fr); }
+  .over-verhaal-tekst { font-size: 1.0625rem; }
+  .over-vlak { margin-top: 0; padding-inline: 24px; gap: 0; }
+  .over-vlak-tekst { padding-block: 40px 24px; order: 1; }
+  .over-vlak-kop { padding-top: 40px; }
+  .is-zonder-foto .over-vlak-tekst { padding-block: 20px 40px; }
+  .over-foto { order: 2; margin-top: 0; max-width: 300px; }
+}

@@ -218,18 +218,28 @@
     <p class="checklist-more"><a class="more" href="{{ features_url }}">{% translate "Alle functies, met uitleg" %} <span aria-hidden="true">→</span></a></p>
 </section>
 
-<section class="wrap duo" aria-label="{% translate 'Waarom Huismus, en op een eigen server' %}">
-    <div class="tile">
-        <p class="kicker">{% translate "Waarom" %}</p>
-        <h3>{% translate "Eén keer goed, voor iedereen" %}</h3>
-        <p>{% translate "Huismus maakt een boekhouding één keer goed, gratis voor iedereen. De broncode is openbaar en iedereen kan meebouwen." %}</p>
-        <a class="more" href="{{ why_url }}">{% translate "Waarom Huismus bestaat" %} <span aria-hidden="true">→</span></a>
-    </div>
+<section class="wrap home-server" aria-label="{% translate 'Huismus op een eigen server' %}">
     <div class="tile">
         <p class="kicker">Docker</p>
         <h3>{% translate "Liever op een eigen server?" %}</h3>
         <p>{% translate "Huismus draait ook op een Raspberry Pi of NAS, met Docker. Je opent hem dan in de browser, ook op je telefoon." %}</p>
         <a class="more" href="{{ help.docker }}">{% translate "Installeren met Docker" %} <span aria-hidden="true">→</span></a>
+    </div>
+</section>
+
+<section class="wrap home-maker" aria-labelledby="maker">
+    {% comment %}Who makes it, in short; the rest is on Over (site/why.html).{% endcomment %}
+    <div class="over-vlak">
+        <div class="over-foto">
+            {% translate "Arne, met rood haar, een korte baard en een wit T-shirt, lacht." as alt %}
+            {% include "site/_foto.html" with name="arne" alt=alt small=600 large=1200 width=1200 height=1200 sizes="(min-width: 861px) 440px, 300px" %}
+        </div>
+        <div class="over-vlak-tekst">
+            <p class="kicker">{% translate "Over de maker" %}</p>
+            <h2 id="maker">{% translate "Hoi, ik ben Arne" %}</h2>
+            <p>{% translate "Ik maak Huismus in de avonduren, naast mijn vaste baan. Het begon toen het gratis pakket van Moneybird stopte en ik geen gratis, open source alternatief vond. Veel andere ondernemers bleken geïnteresseerd, dus nu is Huismus er voor iedereen." %}</p>
+            <a class="more" href="{{ why_url }}">{% translate "Lees waarom ik Huismus maak" %} <span aria-hidden="true">→</span></a>
+        </div>
     </div>
 </section>
 
