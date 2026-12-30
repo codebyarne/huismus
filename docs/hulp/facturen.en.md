@@ -206,7 +206,8 @@ filled in with what's still open. A partial payment works too.
 Did your customer pay into your own account, or hand the money to you?
 Choose **Received privately** under **Record payment**, also when you got it in
 cash and kept it. Huismus books it as a
-private withdrawal.
+private withdrawal. No business account? Then
+[Huismus does that by itself](uitgaven.en.md).
 
 Many payments at once? Import your bank statement and Huismus records them
 itself. See [Import bank statement](bankafschrift.en.md).

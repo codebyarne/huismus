@@ -46,6 +46,7 @@ def bind_forms(request, instance, *, upload: bool, bank_line=None):
     # an expense added on the road is paid (product-owner agent 2026-12-18).
     shown = {
         "show_private": show_private,
+        "on_bank_line": on_bank_line,
         "show_to_pay": show_private and not device_identity.is_viewer(),
     }
     if request.method == "POST":

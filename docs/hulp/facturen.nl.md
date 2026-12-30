@@ -212,7 +212,8 @@ staat al ingevuld met wat er nog openstaat. Een deel betalen kan ook.
 Betaalde je klant op je eigen rekening, of gaf hij het geld aan jou? Kies dan
 bij **Betaling registreren** **Privé ontvangen**, ook als je het contant kreeg
 en zelf hield. Huismus boekt het als
-privé-opname.
+privé-opname. Heb je geen zakelijke rekening, dan
+[doet Huismus dat vanzelf](uitgaven.nl.md).
 
 Veel betalingen tegelijk? Lees je bankafschrift in, dan boekt Huismus ze
 zelf. Zie [Bankafschrift inlezen](bankafschrift.nl.md).

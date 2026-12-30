@@ -149,6 +149,7 @@ class SettingsForm(forms.ModelForm):
             "vat_number",
             "iban",
             "bic",
+            "only_private_account",
             "email",
             "phone",
             "website",

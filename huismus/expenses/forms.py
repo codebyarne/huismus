@@ -64,13 +64,25 @@ class ExpenseForm(forms.ModelForm):
             "description": forms.Textarea(attrs={"rows": 2}),
         }
 
-    def __init__(self, *args, show_private=False, show_to_pay=False, **kwargs):
+    def __init__(self, *args, show_private=False, show_to_pay=False, on_bank_line=False, **kwargs):
         """`show_private`: the page offers Privé betaald (#160); bind_forms
         decides. Elsewhere (a photo, the AI connection) the field isn't there,
         so a posted value is ignored and the expense stays as it was.
         `show_to_pay`: the page offers the block Betaling (#398): never on a
-        bank line, nor on a viewer (an expense on the road is paid)."""
+        bank line, nor on a viewer (an expense on the road is paid).
+        `on_bank_line`: the account of that line says whether it is private.
+
+        With only a private account (Settings.only_private_account, M59) every
+        expense that becomes paid here is private, on every page and way in:
+        nothing to tick. An older paid expense keeps the tick until it is
+        private, so the user can still put it right."""
         super().__init__(*args, **kwargs)
+        # Read now: clean() sets `to_pay` on the instance.
+        paid_before = self.instance.pk is not None and not self.instance.to_pay
+        only_private = Settings.load().only_private_account
+        self.becomes_private = only_private and not on_bank_line and not paid_before
+        if self.becomes_private or (only_private and self.instance.paid_privately):
+            show_private = False
         self.show_to_pay = show_to_pay
         if not show_to_pay:
             del self.fields["payment"]
@@ -99,6 +111,7 @@ class ExpenseForm(forms.ModelForm):
         (views._expense_form), so an error doesn't show the choice as saved."""
         cleaned = super().clean()
         if not self.show_to_pay:
+            self._set_private()
             return cleaned
         chosen = cleaned.get("payment")
         to_pay = chosen == self.TO_PAY if chosen else self.instance.to_pay
@@ -109,7 +122,14 @@ class ExpenseForm(forms.ModelForm):
         self.instance.to_pay = to_pay
         if not to_pay:
             cleaned["due_date"] = None
+        self._set_private()
         return cleaned
+
+    def _set_private(self):
+        """Only a private account: private once it is paid. Still to pay
+        gets it with its payment (PaidForm)."""
+        if self.becomes_private:
+            self.instance.paid_privately = not self.instance.to_pay
 
 
 def _used_for_help(line) -> str:
@@ -467,6 +487,16 @@ class PaidForm(forms.Form):
         super().__init__(*args, **kwargs)
         self.open_cents = open_cents
         self.fields["amount_cents"].initial = open_cents
+        # Only a private account (M59): always private, nothing to tick.
+        self.only_private = Settings.load().only_private_account
+        if self.only_private:
+            del self.fields["privately"]
+
+    def clean(self):
+        cleaned = super().clean()
+        if self.only_private:
+            cleaned["privately"] = True
+        return cleaned
 
     def clean_amount_cents(self):
         """Above zero and at most what is open: payment.mark_paid's rules,

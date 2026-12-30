@@ -29,6 +29,11 @@ betaalde. De uitgave telt gewoon
 mee in je kosten. Huismus zoekt er geen afschrijving bij en boekt het als
 privéstorting. Je boekhouder ziet het in de auditfile.
 
+**Geen zakelijke rekening?** Zet dan bij **Instellingen → Bedrijf** **Alleen een
+privérekening, geen zakelijke rekening** aan. Het vinkje verdwijnt en Huismus
+boekt elke nieuwe uitgave en betaling als privé. Klopt een oudere uitgave nog
+niet, open hem dan en vink **Privé betaald** aan.
+
 ## Nog te betalen
 
 Kreeg je een rekening die je later betaalt? Kies bij **Betaling** voor

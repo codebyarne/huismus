@@ -14,6 +14,7 @@ from huismus.documents.forms import MailForm, PaymentForm
     ("language", "fill_in", "date"),
     [("nl", "Vul dit in.", "Vul een datum in."), ("en", "Fill this in.", "Enter a date.")],
 )
+@pytest.mark.django_db
 def test_the_payment_form_says_what_to_fill_in(language, fill_in, date):
     with translation.override(language):
         form = PaymentForm(data={"amount_cents": "", "paid_on": "gisteren", "method": "Contant"})

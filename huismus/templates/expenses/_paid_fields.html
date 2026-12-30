@@ -5,5 +5,5 @@
 <p class="muted">{% if expense.supplier %}{{ expense.supplier }} · {% endif %}{% if paid_form.open_cents == expense.amount_cents %}{{ expense.amount_cents|money }}{% else %}{% blocktranslate with open=paid_form.open_cents|money %}nog {{ open }} open{% endblocktranslate %}{% endif %}</p>
 {% field paid_form.amount_cents money=True %}
 {% field paid_form.paid_on %}
-{% field paid_form.privately %}
-<p class="small muted">{% translate "Betaalde je van de zakelijke rekening? Dan koppelt Huismus de afschrijving later aan deze uitgave, als je je afschrift inleest." %}</p>
+{% if paid_form.privately %}{% field paid_form.privately %}
+<p class="small muted">{% translate "Betaalde je van de zakelijke rekening? Dan koppelt Huismus de afschrijving later aan deze uitgave, als je je afschrift inleest." %}</p>{% endif %}
