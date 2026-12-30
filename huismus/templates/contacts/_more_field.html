@@ -1,0 +1,9 @@
+{% load i18n forms %}{% comment %}One field of ContactForm.MORE_CARDS, folded or in view: "more" is the field.{% endcomment %}
+{% if more.name == "payment_terms_days" %}
+{% blocktranslate asvar terms_help count days=default_terms %}Laat leeg voor de standaard ({{ days }} dag).{% plural %}Laat leeg voor de standaard ({{ days }} dagen).{% endblocktranslate %}
+{% translate "dagen" as days_unit %}
+{% translate "Betalingstermijn" as terms_label %}
+{% field more span=3 extra_class="num" suffix=days_unit help=terms_help label=terms_label optional=optional %}
+{% elif more.name == "address_line2" or more.name == "notes" %}{% field more optional=optional %}
+{% elif more.name == "customer_number" or more.name == "kvk_number" or more.name == "iban" %}{% field more span=3 extra_class="num" optional=optional %}
+{% else %}{% field more span=3 optional=optional %}{% endif %}

@@ -58,6 +58,8 @@ Changing settings never alters issued documents (see snapshots).
 `customer_number`, `company_name`, `first_name`, `last_name`, `attention` (the "T.a.v." on its documents; Moneybird's `attention`), address fields, `country`, `email`, `quote_email` (quotes are mailed here when set; Moneybird's `send_estimates_to_email`), `delivery_method` (`email`, `post` or none; the mail page says when a customer wants post), `birth_date` (optional, never in the future; on new invoices and credit notes, M54), `phone`, `kvk_number`, `vat_number`, `iban`, `payment_terms_days` (override), `notes`, `archived`, `source`, `external_id`.
 Unique on (`source`, `external_id`) when set. `onderweg_id` (the id of the item it came from on a viewer, unique, M47).
 
+The form shows name, e-mail and address; the other fields fold away under "Meer gegevens", which starts open when one of them is filled in or refused. A field you use is in view instead (owner, 2026-12-30): what more than half of your last ten active customers have, and at least three; a date of birth once one customer has one; never the customer number.
+
 ### ContactPerson
 `contact` FK, `name`, `email`, `phone`, `department`.
 
@@ -763,7 +765,7 @@ Issue #234; product-owner agent 2026-12-20 (`huismus-intern/besluiten.md`, "#234
 
 ### M54 — A customer's date of birth on the invoice (#557, part 1)
 Issue #557; product-owner agent 2026-12-27 (`huismus-intern/besluiten.md`, "#557", plan and design `docs/design/ronde-557-geboortedatum-voorwaarden`, approved with requirements). For who works with people whose invoice has to name it. Huismus makes no claim about who needs it: the source is missing.
-- **The field.** `Contact.birth_date` (migration `contacts.0005`: an empty column): the last, optional field of the card Gegevens, for every customer. A date in the future is refused, also by the own-format import.
+- **The field.** `Contact.birth_date` (migration `contacts.0005`: an empty column): an optional field for every customer: under Meer gegevens, or in the card Gegevens once one customer has one (section 4, Contact). A date in the future is refused, also by the own-format import.
 - **On the document.** On every new invoice and credit note of a customer who has one, without a tick: on the PDF and the preview of a draft a line under Kenmerk (or in its place), outside the address block, which shows through a window envelope; on the invoice page, which has no Kenmerk, below the customer's address (2026-12-27). It is kept in the contact snapshot (invariant 5), and only there when it is filled in, so an invoice from before keeps its snapshot and PDF. Never on a quote nor in its snapshot; an imported document doesn't get it, since it wasn't on the original. "Klantgegevens zoals ze op de factuurdatum waren…" never appears on a quote or an import because of it.
 - **Nowhere else:** not in lists, search, mail texts, file names, logs, feedback or as a field of the e-invoice (whose PDF inside does show it). `klanten.csv` has the column "geboortedatum", and the own-format import reads it back.
 - **AI connection:** `add_contact` and `update_contact` set and clear it; answers only say whether there is one (`has_birth_date`). A linked device sends it along with a customer it adds.

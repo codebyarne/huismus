@@ -136,6 +136,12 @@ if (window.htmx) {
   scheduleToasts(document);
 }
 
+// A field the browser refuses inside a folded <details> can't be shown or
+// focused: saving would then do nothing, without a word. So open the fold.
+document.addEventListener("invalid", ({ target }) => {
+  for (let fold = target.closest("details"); fold; fold = fold.parentElement.closest("details")) fold.open = true;
+}, true);
+
 // "+ Contactpersoon" and the like: add an empty form to a Django formset.
 // The markup names the pieces with the formset's prefix:
 //   <button data-formset-add="persons">          the button

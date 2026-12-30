@@ -469,6 +469,7 @@ def test_on_the_road_a_customer_with_hours_and_a_trip_reach_the_main_device(app,
     try:
         page.goto(page.base + "/contacten/")
         page.get_by_role("link", name="Nieuwe klant").first.click()
+        page.locator("#meer-gegevens > summary").click()
         expect(page.get_by_text("Laat je het leeg, dan krijgt deze klant")).to_be_visible()
         page.get_by_label("Bedrijfsnaam").fill("Bakkerij Jansen")
         page.get_by_role("button", name="Opslaan").click()

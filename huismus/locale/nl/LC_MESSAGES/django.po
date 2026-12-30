@@ -6666,7 +6666,20 @@ msgstr ""
 msgid "Gegevens"
 msgstr ""
 
-msgid "Zakelijk en betaling"
+msgid "Straat en huisnummer"
+msgstr ""
+
+msgid "Meer gegevens"
+msgstr ""
+
+#, python-format
+msgid "%(fields)s en meer"
+msgstr ""
+
+msgid "Versturen en betalen"
+msgstr ""
+
+msgid "Voor jezelf"
 msgstr ""
 
 #, python-format

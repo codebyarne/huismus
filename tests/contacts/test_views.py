@@ -339,3 +339,103 @@ def test_saving_an_existing_contact_does_not_hand_out_a_number(client):
     client.post(reverse("contacts:edit", args=[contact.pk]), _contact_post(company_name="Oud BV"))
 
     assert Contact.objects.get().customer_number == ""
+
+
+def _fold_is_open(response):
+    return '<details class="fold" id="meer-gegevens" open>' in response.content.decode()
+
+
+def test_more_fields_of_a_new_contact_start_folded(client):
+    _login(client)
+
+    response = client.get(reverse("contacts:create"))
+
+    assert 'id="meer-gegevens"' in response.content.decode()
+    assert not _fold_is_open(response)
+
+
+def test_every_field_of_the_form_is_on_the_page(client):
+    # A field left out of the template would be emptied on saving.
+    _login(client)
+    response = client.get(reverse("contacts:create"))
+    html = response.content.decode()
+
+    assert [n for n in response.context["form"].fields if f'name="{n}"' not in html] == []
+
+
+@pytest.mark.parametrize(
+    ("fields", "is_open"),
+    [({"customer_number": "7", "email": "a@example.invalid"}, False), ({"vat_number": "X"}, True)],
+)
+def test_more_fields_open_when_one_is_filled_in(client, fields, is_open):
+    _login(client)
+    contact = Contact.objects.create(company_name="Oud BV", **fields)
+
+    response = client.get(reverse("contacts:edit", args=[contact.pk]))
+
+    assert _fold_is_open(response) is is_open
+
+
+def test_more_fields_open_on_an_error_in_them(client):
+    _login(client)
+
+    response = client.post(reverse("contacts:create"), _contact_post(kvk_number="12"))
+
+    assert response.context["form"]["kvk_number"].errors
+    assert _fold_is_open(response)
+
+
+def _in_view(client):
+    return client.get(reverse("contacts:create")).context["form"].in_view
+
+
+def test_a_field_most_recent_customers_have_is_in_view(client):
+    _login(client)
+    for n in range(2):
+        Contact.objects.create(company_name=f"Klant {n}", phone="06", customer_number=str(n))
+    assert _in_view(client) == set()  # two customers are no habit yet
+
+    Contact.objects.create(company_name="Klant 3", phone="06", customer_number="3")
+    assert _in_view(client) == {"phone"}
+
+    for n in range(3):
+        Contact.objects.create(company_name=f"Zonder {n}")
+    assert _in_view(client) == set()  # half is not most
+
+
+def test_only_the_last_ten_active_customers_count(client):
+    _login(client)
+    for n in range(10):
+        Contact.objects.create(company_name=f"Oud {n}", iban="NL91ABNA0417164300")
+    for n in range(6):
+        Contact.objects.create(company_name=f"Nieuw {n}", vat_number="NL1")
+    Contact.objects.create(company_name="Weg", iban="NL91ABNA0417164300", archived=True)
+
+    assert _in_view(client) == {"vat_number"}
+
+
+def test_every_field_is_on_the_page_once_also_when_all_are_in_use(client):
+    _login(client)
+    for n in range(3):
+        Contact.objects.create(
+            company_name=f"Klant {n}",
+            customer_number=str(n),
+            attention="Inkoop",
+            address_line2="Unit 2",
+            kvk_number="12345678",
+            vat_number="NL1",
+            birth_date="1985-03-14",
+            quote_email="a@example.invalid",
+            delivery_method="post",
+            iban="NL91ABNA0417164300",
+            payment_terms_days=14,
+            phone="06",
+            notes="Let op",
+        )
+
+    response = client.get(reverse("contacts:create"))
+    html = response.content.decode()
+
+    assert [n for n in response.context["form"].fields if html.count(f' name="{n}"') != 1] == []
+    fold = html.index('id="meer-gegevens"')
+    assert html.index(' name="notes"') < fold < html.index(' name="customer_number"')
