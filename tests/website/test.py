@@ -444,6 +444,7 @@ def test_over_huismus_has_a_page_the_home_page_the_menu_and_every_foot_link_to(o
     assert why == {"nl": "/waarom/", "en": "/en/why/"}[language]
     page = (out / why.strip("/") / "index.html").read_text()
     assert "/beelden/fotos/arne.1200.webp" in page
+    assert 'href="https://www.linkedin.com/in/arnekrijnsen"' in page
     assert f'href="{pages.question_url(language)}"' in page.split('<footer class="site-foot')[0]
     home = (out / pages.home_url(language).strip("/") / "index.html").read_text()
     maker = home[home.index("home-maker") : home.index("home-faq")]
