@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 10:40+0100\n"
+"POT-Creation-Date: 2026-12-30 12:21+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -10939,9 +10939,6 @@ msgstr ""
 msgid "Installeren"
 msgstr ""
 
-msgid "Meebouwen"
-msgstr ""
-
 msgctxt "menu"
 msgid "Over"
 msgstr ""
@@ -10984,6 +10981,9 @@ msgid "Over Huismus"
 msgstr ""
 
 msgid "Zo wordt het gemaakt"
+msgstr ""
+
+msgid "Meebouwen"
 msgstr ""
 
 msgid "Broncode"
@@ -12531,6 +12531,18 @@ msgstr ""
 msgid "Verzend een offerte en zet hem om als je klant ja zegt."
 msgstr ""
 
+msgid "Akkoord op een offerte per mail"
+msgstr ""
+
+msgid "Je klant klikt op een link en stuurt de mail die al klaarstaat."
+msgstr ""
+
+msgid "Je eigen briefpapier"
+msgstr ""
+
+msgid "Als pdf onder elke factuur, creditnota en offerte."
+msgstr ""
+
 msgid "Betalingen, ook in delen"
 msgstr ""
 
@@ -12593,6 +12605,15 @@ msgstr ""
 msgid "Huismus vult de uitgave zelf in, tot op de cent."
 msgstr ""
 
+msgid "Uitgaven die je nog moet betalen"
+msgstr ""
+
+msgid "Inkoopfacturen die openstaan, te laat zijn of betaald."
+msgstr ""
+
+msgid "Per opdracht zie je je omzet, je kosten en je winst."
+msgstr ""
+
 msgid "Je deelt je kosten in zoals jij dat wilt."
 msgstr ""
 
@@ -12616,6 +12637,13 @@ msgid ""
 msgstr ""
 
 msgid "Voor werk dat vrijgesteld is van btw. Jouw tekst op elke factuur."
+msgstr ""
+
+msgid "Werk met en zonder btw door elkaar"
+msgstr ""
+
+msgid ""
+"Per regel een tarief of vrijgesteld. Huismus verdeelt de btw van je kosten."
 msgstr ""
 
 msgid "Btw per regel, ook verlegd"
@@ -12649,6 +12677,12 @@ msgid "Privé-opnames en -stortingen"
 msgstr ""
 
 msgid "Wat je uit je zaak haalt of erin stopt, apart bijgehouden."
+msgstr ""
+
+msgid "Investeringen en afschrijving"
+msgstr ""
+
+msgid "Een laptop of een bus over een paar jaar afschrijven."
 msgstr ""
 
 msgid "Winst-en-verliesrekening"
@@ -12781,18 +12815,6 @@ msgstr ""
 msgid ""
 "Je hele jaar op een rij: wat je bezit, wat je schuldig bent en wat je "
 "verdiende."
-msgstr ""
-
-msgid "Investeringen en afschrijving"
-msgstr ""
-
-msgid "Een laptop of een bus over een paar jaar afschrijven."
-msgstr ""
-
-msgid "Uitgaven die je nog moet betalen"
-msgstr ""
-
-msgid "Inkoopfacturen die openstaan, te laat zijn of betaald."
 msgstr ""
 
 msgid "Overzicht voor je inkomstenbelasting"

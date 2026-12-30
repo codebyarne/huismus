@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 10:40+0100\n"
+"POT-Creation-Date: 2026-12-30 12:21+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -11827,9 +11827,6 @@ msgstr "Features"
 msgid "Installeren"
 msgstr "Install"
 
-msgid "Meebouwen"
-msgstr "Contribute"
-
 msgctxt "menu"
 msgid "Over"
 msgstr "About"
@@ -11873,6 +11870,9 @@ msgstr "About Huismus"
 
 msgid "Zo wordt het gemaakt"
 msgstr "How it's made"
+
+msgid "Meebouwen"
+msgstr "Contribute"
 
 msgid "Broncode"
 msgstr "Source code"
@@ -13771,6 +13771,18 @@ msgstr "Quotes, one click away from an invoice"
 msgid "Verzend een offerte en zet hem om als je klant ja zegt."
 msgstr "Send a quote and turn it into an invoice when your customer says yes."
 
+msgid "Akkoord op een offerte per mail"
+msgstr "Accepting a quote by mail"
+
+msgid "Je klant klikt op een link en stuurt de mail die al klaarstaat."
+msgstr "Your customer clicks a link and sends the mail that is ready."
+
+msgid "Je eigen briefpapier"
+msgstr "Your own letterhead"
+
+msgid "Als pdf onder elke factuur, creditnota en offerte."
+msgstr "As a PDF under every invoice, credit note and quote."
+
 msgid "Betalingen, ook in delen"
 msgstr "Payments, in parts too"
 
@@ -13835,6 +13847,15 @@ msgstr "E-invoices from suppliers"
 msgid "Huismus vult de uitgave zelf in, tot op de cent."
 msgstr "Huismus fills in the expense itself, to the cent."
 
+msgid "Uitgaven die je nog moet betalen"
+msgstr "Expenses you still have to pay"
+
+msgid "Inkoopfacturen die openstaan, te laat zijn of betaald."
+msgstr "Purchase invoices that are open, late or paid."
+
+msgid "Per opdracht zie je je omzet, je kosten en je winst."
+msgstr "For each job you see your revenue, your costs and your profit."
+
 msgid "Je deelt je kosten in zoals jij dat wilt."
 msgstr "You sort your costs the way you want."
 
@@ -13863,6 +13884,13 @@ msgstr ""
 
 msgid "Voor werk dat vrijgesteld is van btw. Jouw tekst op elke factuur."
 msgstr "For work that is exempt from VAT. Your text on every invoice."
+
+msgid "Werk met en zonder btw door elkaar"
+msgstr "Work with and without VAT side by side"
+
+msgid ""
+"Per regel een tarief of vrijgesteld. Huismus verdeelt de btw van je kosten."
+msgstr "A rate or exempt per line. Huismus splits the VAT on your costs."
 
 msgid "Btw per regel, ook verlegd"
 msgstr "VAT per line, reverse-charged too"
@@ -13901,6 +13929,12 @@ msgstr "Private withdrawals and deposits"
 
 msgid "Wat je uit je zaak haalt of erin stopt, apart bijgehouden."
 msgstr "What you take out of your business or put into it, kept separately."
+
+msgid "Investeringen en afschrijving"
+msgstr "Investments and depreciation"
+
+msgid "Een laptop of een bus over een paar jaar afschrijven."
+msgstr "Depreciate a laptop or a van over a few years."
 
 msgid "Winst-en-verliesrekening"
 msgstr "Profit and loss statement"
@@ -14052,18 +14086,6 @@ msgid ""
 "verdiende."
 msgstr ""
 "Your whole year in a row: what you own, what you owe and what you earned."
-
-msgid "Investeringen en afschrijving"
-msgstr "Investments and depreciation"
-
-msgid "Een laptop of een bus over een paar jaar afschrijven."
-msgstr "Depreciate a laptop or a van over a few years."
-
-msgid "Uitgaven die je nog moet betalen"
-msgstr "Expenses you still have to pay"
-
-msgid "Inkoopfacturen die openstaan, te laat zijn of betaald."
-msgstr "Purchase invoices that are open, late or paid."
 
 msgid "Overzicht voor je inkomstenbelasting"
 msgstr "Overview for your income tax"

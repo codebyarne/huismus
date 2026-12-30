@@ -59,6 +59,16 @@ FEATURES = (
                 "offertes",
             ),
             Feature(
+                _("Akkoord op een offerte per mail"),
+                _("Je klant klikt op een link en stuurt de mail die al klaarstaat."),
+                "offertes",
+            ),
+            Feature(
+                _("Je eigen briefpapier"),
+                _("Als pdf onder elke factuur, creditnota en offerte."),
+                "facturen",
+            ),
+            Feature(
                 _("Betalingen, ook in delen"),
                 _("Op het overzicht zie je wat openstaat en wat te laat is."),
             ),
@@ -114,6 +124,16 @@ FEATURES = (
                 _("Huismus vult de uitgave zelf in, tot op de cent."),
                 "uitgaven",
             ),
+            Feature(
+                _("Uitgaven die je nog moet betalen"),
+                _("Inkoopfacturen die openstaan, te laat zijn of betaald."),
+                "uitgaven",
+            ),
+            Feature(
+                _("Projecten"),
+                _("Per opdracht zie je je omzet, je kosten en je winst."),
+                "uitgaven",
+            ),
             Feature(_("Categorieën"), _("Je deelt je kosten in zoals jij dat wilt.")),
             Feature(_("Kilometers"), _("Je ritten bij je administratie."), "kilometers"),
         ),
@@ -137,6 +157,11 @@ FEATURES = (
             Feature(
                 _("Geen btw om een andere reden"),
                 _("Voor werk dat vrijgesteld is van btw. Jouw tekst op elke factuur."),
+                "kor-en-btw",
+            ),
+            Feature(
+                _("Werk met en zonder btw door elkaar"),
+                _("Per regel een tarief of vrijgesteld. Huismus verdeelt de btw van je kosten."),
                 "kor-en-btw",
             ),
             Feature(
@@ -168,6 +193,11 @@ FEATURES = (
                 _("Privé-opnames en -stortingen"),
                 _("Wat je uit je zaak haalt of erin stopt, apart bijgehouden."),
                 "bankafschrift",
+            ),
+            Feature(
+                _("Investeringen en afschrijving"),
+                _("Een laptop of een bus over een paar jaar afschrijven."),
+                "uitgaven",
             ),
             Feature(_("Winst-en-verliesrekening"), _("Per jaar."), "boekhouder"),
         ),
@@ -291,14 +321,6 @@ COMING = (
     Feature(
         _("Jaarrekening: balans en winst-en-verliesrekening"),
         _("Je hele jaar op een rij: wat je bezit, wat je schuldig bent en wat je verdiende."),
-    ),
-    Feature(
-        _("Investeringen en afschrijving"),
-        _("Een laptop of een bus over een paar jaar afschrijven."),
-    ),
-    Feature(
-        _("Uitgaven die je nog moet betalen"),
-        _("Inkoopfacturen die openstaan, te laat zijn of betaald."),
     ),
     Feature(
         _("Overzicht voor je inkomstenbelasting"),
