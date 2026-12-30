@@ -12,8 +12,9 @@ De Raspberry Pi van de eigenaar is een gewone Docker-installatie (besluit
 Adres van de Pi: `huismus-intern/werkwijze.md`.
 
 Eerder proberen dan een release kan met de voorproef (besluit eigenaar
-2026-11-20): na elke merge naar `main` die in CI groen is, bouwt de job
-`voorproef` in `ci.yml` het image `ghcr.io/codebyarne/huismus:main`. Dat is
+2026-11-20): bij elke merge naar `main` bouwt CI het image terwijl de tests lopen
+(`voorproef-bouwen` in `ci.yml`), nog zonder naam. Pas als alles groen is, maakt de job
+`voorproef` er `ghcr.io/codebyarne/huismus:main` van. Dat is
 geen release: `:latest` en de versietags blijven van `release.yml`. De
 eigenaar draait de voorproef op de echte administratie en gaat bij een
 release door naar die versie; ernaast draaien, op een kopie, kan ook
