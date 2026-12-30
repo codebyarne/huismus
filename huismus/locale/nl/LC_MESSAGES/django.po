@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 10:32+0100\n"
+"POT-Creation-Date: 2026-12-30 10:40+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -245,9 +245,7 @@ msgid ""
 "aanpassen."
 msgstr ""
 
-msgid ""
-"Daarna ligt het document vast en kun je het niet meer verwijderen. "
-"Corrigeren doe je met een creditnota."
+msgid "Daarna ligt het document vast. Corrigeren doe je met een creditnota."
 msgstr ""
 
 msgid ""
@@ -2388,6 +2386,11 @@ msgstr ""
 msgid "Artikel verwijderd."
 msgstr ""
 
+msgid ""
+"Je kunt alleen je laatste factuur verwijderen, zolang hij niet gemaild, "
+"betaald of gecrediteerd is. Corrigeer deze factuur met een creditnota."
+msgstr ""
+
 msgid "prijs per eenheid"
 msgstr ""
 
@@ -2661,6 +2664,15 @@ msgstr ""
 msgid "nummerreeksen"
 msgstr ""
 
+msgid "nummer"
+msgstr ""
+
+msgid "vrijgekomen nummer"
+msgstr ""
+
+msgid "vrijgekomen nummers"
+msgstr ""
+
 msgid "creditnota"
 msgstr ""
 
@@ -2680,9 +2692,6 @@ msgid "verlopen"
 msgstr ""
 
 msgid "uitgegeven"
-msgstr ""
-
-msgid "nummer"
 msgstr ""
 
 msgid "uitgiftedatum"
@@ -2859,46 +2868,13 @@ msgstr ""
 msgid "Een verstuurde e-mail is onveranderlijk."
 msgstr ""
 
-msgid "elke maand"
-msgstr ""
-
-msgid "elk kwartaal"
-msgstr ""
-
-msgid "elk jaar"
-msgstr ""
-
-msgid "hoe vaak"
-msgstr ""
-
-msgid "dag"
-msgstr ""
-
-msgid "volgende factuur op"
-msgstr ""
-
-msgid "gestopt op"
-msgstr ""
-
-msgid "periodieke factuur"
-msgstr ""
-
-msgid "periodieke facturen"
-msgstr ""
-
-msgid "gepland op"
-msgstr ""
-
-msgid "factuur in een periodieke reeks"
-msgstr ""
-
-msgid "facturen in een periodieke reeks"
-msgstr ""
-
 msgid "artikel"
 msgstr ""
 
 msgid "artikelen"
+msgstr ""
+
+msgid "Dit is niet het laatste nummer."
 msgstr ""
 
 msgid "[klantnummer]"
@@ -2989,6 +2965,42 @@ msgid "Alleen een uitgegeven factuur kan periodiek worden."
 msgstr ""
 
 msgid "Deze factuur is al periodiek."
+msgstr ""
+
+msgid "elke maand"
+msgstr ""
+
+msgid "elk kwartaal"
+msgstr ""
+
+msgid "elk jaar"
+msgstr ""
+
+msgid "hoe vaak"
+msgstr ""
+
+msgid "dag"
+msgstr ""
+
+msgid "volgende factuur op"
+msgstr ""
+
+msgid "gestopt op"
+msgstr ""
+
+msgid "periodieke factuur"
+msgstr ""
+
+msgid "periodieke facturen"
+msgstr ""
+
+msgid "gepland op"
+msgstr ""
+
+msgid "factuur in een periodieke reeks"
+msgstr ""
+
+msgid "facturen in een periodieke reeks"
 msgstr ""
 
 #, python-format
@@ -3123,6 +3135,10 @@ msgstr ""
 "de factuur. Vul die bij je volgende factuur in."
 
 msgid "Concept verwijderd."
+msgstr ""
+
+#, python-format
+msgid "Factuur verwijderd. Nummer %(number)s is weer vrij."
 msgstr ""
 
 msgid "Offerte opgeslagen."
@@ -8516,6 +8532,32 @@ msgstr ""
 msgid ""
 "De originele PDF uit Moneybird blijft bewaard, maar klopt na het bewerken "
 "niet meer met de factuur."
+msgstr ""
+
+msgid "Factuur verwijderen?"
+msgstr ""
+
+#, python-format
+msgid ""
+"Huismus verwijdert factuur %(number)s met al zijn regels. Dat kun je niet "
+"ongedaan maken. Nummer %(number)s komt weer vrij, dus je nummering krijgt "
+"geen gat."
+msgstr ""
+
+msgid ""
+"Heb je de pdf zelf al naar je klant gestuurd, of gemaild vanaf een ander "
+"apparaat? Maak dan een creditnota. Anders krijgen twee facturen hetzelfde "
+"nummer."
+msgstr ""
+
+#, python-format
+msgid ""
+"Je deed al aangifte over %(name)s. Verwijder je hem, dan klopt die aangifte "
+"niet meer."
+msgstr ""
+
+msgid ""
+"Is dit de enige factuur in zijn periodieke reeks, dan stopt die reeks ook."
 msgstr ""
 
 msgid "Periodiek maken"
