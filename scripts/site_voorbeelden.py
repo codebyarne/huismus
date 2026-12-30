@@ -336,7 +336,7 @@ def _document_docx(document) -> bytes:
     from docx.shared import Mm, Pt
 
     from huismus.core.templatetags.money import money
-    from huismus.documents.pdf import is_short
+    from huismus.documents.pdf import leaves_out_vat
     from huismus.documents.templatetags.documents_tags import line_quantity, line_vat
     from huismus.documents.totals import tax_rows
 
@@ -365,15 +365,18 @@ def _document_docx(document) -> bytes:
 
     word.add_paragraph()
     # Without any VAT no column, subtotal or row for it (#595), as on the PDF.
-    short = is_short(document, lines)
+    without_vat = leaves_out_vat(document, lines)
     widths = [Mm(22), Mm(84), Mm(30), Mm(30), Mm(18)]
-    if short:
+    if without_vat:
         widths = [Mm(22), Mm(102), Mm(30), Mm(30)]
     table = word.add_table(rows=0, cols=len(widths))
     right = tuple(range(2, len(widths)))
 
-    def add_row(*cells, bold=False):
-        return _row(table, list(cells)[: len(widths)], bold=bold, right=right)
+    def add_row(quantity, what, price, total, vat="", bold=False):
+        cells = [quantity, what, price, total]
+        if not without_vat:
+            cells.append(vat)
+        return _row(table, cells, bold=bold, right=right)
 
     header = add_row(
         "",
@@ -393,11 +396,11 @@ def _document_docx(document) -> bytes:
             line_vat(line),
         )
         _line_under(row)
-    if not short:
-        add_row("", "", app_says("Subtotaal"), money(document.subtotal_cents), "")
+    if not without_vat:
+        add_row("", "", app_says("Subtotaal"), money(document.subtotal_cents))
         for rate_bp, cents in tax_rows(document, lines):
-            add_row("", "", _tax_label(rate_bp), money(cents), "")
-    add_row("", "", app_says("Totaal"), money(document.total_cents), "", bold=True)
+            add_row("", "", _tax_label(rate_bp), money(cents))
+    add_row("", "", app_says("Totaal"), money(document.total_cents), bold=True)
     _widths(table, widths)
 
     if labels.footer:
@@ -411,7 +414,7 @@ def _document_xlsx(document, language: str) -> bytes:
     the document, for a preview that doesn't calculate."""
     from django.utils.translation import gettext as app_says
 
-    from huismus.documents.pdf import is_short
+    from huismus.documents.pdf import leaves_out_vat
     from huismus.documents.totals import tax_rows
 
     words, labels = WORDS[language], _document_labels(document)
@@ -440,13 +443,13 @@ def _document_xlsx(document, language: str) -> bytes:
     row += 2
 
     # Without any VAT no rate, subtotal or row for it (#595), as on the PDF.
-    short = is_short(document, lines)
+    without_vat = leaves_out_vat(document, lines)
     headings = [
         words["quantity"],
         words["unit"],
         app_says("Omschrijving"),
         words["price"],
-        None if short else words["vat_rate"],
+        None if without_vat else words["vat_rate"],
         app_says("Totaal"),
     ]
     for column, heading in zip("ABCDEF", headings, strict=True):
@@ -461,7 +464,7 @@ def _document_xlsx(document, language: str) -> bytes:
         sheet.put(f"B{row}", line.unit)
         sheet.put(f"C{row}", line.description)
         sheet.put(f"D{row}", _euros(line.unit_price_cents), num_format=EUROS)
-        if not short:
+        if not without_vat:
             sheet.put(f"E{row}", Decimal(line.tax_rate_bp) / 10000, num_format="0%")
         sheet.put_formula(
             f"F{row}",
@@ -472,7 +475,7 @@ def _document_xlsx(document, language: str) -> bytes:
     last = row
     row += 2
     add_up_lines = f"=SUM(F{first}:F{last})"
-    if short:
+    if without_vat:
         total_formula = add_up_lines
     else:
         amounts = [row]

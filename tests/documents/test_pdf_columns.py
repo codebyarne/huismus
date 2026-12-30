@@ -102,5 +102,5 @@ def test_every_word_stays_within_its_column_without_vat(language, cents, quantit
     document.tax_cents, document.total_cents = 0, cents * 2
     html = render_html(document, lines=lines)
 
-    assert 'class="lines short' in html
+    assert 'class="lines without-vat' in html
     assert _sticking_out(html) == []

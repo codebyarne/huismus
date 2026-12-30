@@ -66,12 +66,12 @@
 
 /* Zonder btw (#595): geen kolom Btw, en het totaal staat meteen onder de
    zwarte lijn van de laatste regel. */
-.pdf .short .total { padding-right: 0; }
-.pdf .short .totals .grand .total { border-top: 0; }
-.pdf .short .totals .grand td { padding-top: 2.4mm; }
+.pdf .without-vat .total { padding-right: 0; }
+.pdf .without-vat .totals .grand .total { border-top: 0; }
+.pdf .without-vat .totals .grand td { padding-top: 2.4mm; }
 /* De ene kolom met bedragen heeft de ruimte van twee: ook miljoenen passen. */
-.pdf .short:not(.with-quantities) col.total { width: 32mm; }
-.pdf .short:not(.with-quantities) .totals .label { padding-right: 4mm; }
+.pdf .without-vat:not(.with-quantities) col.total { width: 32mm; }
+.pdf .without-vat:not(.with-quantities) .totals .label { padding-right: 4mm; }
 
 /* Je eigen betaallink (#375): QR-code links, zwart op wit, de link ernaast;
    het blok blijft bij elkaar op één pagina. Een lange link breekt af. */
