@@ -23,6 +23,7 @@ def test_from_nothing_to_a_balance_sheet(app, history):
     OpeningBalance.objects.all().delete()
     app.goto(app.base + f"/rapporten/winst-en-verlies/?jaar={YEAR}")
     app.get_by_role("link", name="Balans", exact=True).click()
+    expect(app.get_by_role("heading", name="Begin met je beginbalans")).to_be_visible()
     app.goto(app.base + f"/rapporten/balans/?jaar={YEAR}")
     app.get_by_role("link", name="Beginbalans invullen").click()
 
