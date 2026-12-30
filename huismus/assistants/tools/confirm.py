@@ -69,10 +69,7 @@ def preview_issue(arguments):
         )
         action = "send_quote"
     else:
-        after = _(
-            "Daarna ligt het document vast en kun je het niet meer verwijderen. "
-            "Corrigeren doe je met een creditnota."
-        )
+        after = _("Daarna ligt het document vast. Corrigeren doe je met een creditnota.")
         action = "issue_document"
     return {
         "action": action,

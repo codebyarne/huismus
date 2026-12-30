@@ -1121,6 +1121,39 @@ def test_an_issued_invoice_can_be_reopened_after_a_warning(app, contact):
 
 
 @pytest.mark.parametrize("width", [1440, 390])
+def test_the_last_invoice_can_be_deleted_after_a_warning(app, contact, width):
+    from huismus.documents.issuing import issue
+    from huismus.documents.models import DocumentLine
+
+    first, last = (
+        Document.objects.create(kind="invoice", status="draft", contact=contact) for _ in range(2)
+    )
+    for draft in (first, last):
+        DocumentLine.objects.create(
+            document=draft, description="Uren", quantity="1", unit_price_cents=10000
+        )
+        issue(draft)
+    app.set_viewport_size({"width": width, "height": 800})
+    app.goto(f"{app.base}/facturen/{first.pk}/")
+    expect(app.get_by_role("button", name="Toch bewerken…")).to_be_visible()
+    expect(app.get_by_role("button", name="Verwijderen…")).to_have_count(0)
+
+    app.goto(f"{app.base}/facturen/{last.pk}/")
+    app.get_by_role("button", name="Verwijderen…").click()
+    dialog = app.locator("#verwijderen")
+    expect(dialog).to_contain_text(last.number)
+    dialog.get_by_role("button", name="Annuleren").click()
+    expect(dialog).to_be_hidden()
+    app.get_by_role("button", name="Verwijderen…").click()
+    dialog.get_by_role("button", name="Verwijderen").click()
+
+    expect(app.locator(".flash-success").first).to_contain_text(
+        f"Nummer {last.number} is weer vrij"
+    )
+    assert list(Document.objects.values_list("pk", flat=True)) == [first.pk]
+
+
+@pytest.mark.parametrize("width", [1440, 390])
 def test_annuleren_after_toch_bewerken_puts_the_invoice_back(app, contact, width):
     # Saved changes too: "Annuleren" means never mind, all of it.
     from huismus.documents.issuing import issue

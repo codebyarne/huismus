@@ -97,10 +97,33 @@ the number the invoice will get. With **Issue for good**:
 - the invoice gets the next number, with no gaps in the series;
 - Huismus records your business details and the customer's as they are now.
   If you change an address later, the invoice stays as you sent it;
-- the invoice is fixed. You can't change or delete it anymore.
+- the invoice is fixed. You correct it with a credit note. Only your last
+  invoice can still be [deleted](#deleting-your-last-invoice).
 
 Then download the PDF with **PDF**, or mail it with **Mail**. See
 [Mail](mailen.en.md).
+
+## Deleting your last invoice
+
+Issued by accident, or just a test? You can delete your last invoice again,
+without a credit note. Open the invoice and click **Delete…**. Its number is
+free again for your next invoice, so your numbers have no gap.
+
+The button is only there on the invoice with the last number, and only while:
+
+- you haven't issued an invoice in a new year yet, if your numbers start again
+  every year;
+- you haven't mailed it from Huismus, not even when that failed;
+- there is no payment on it;
+- it has no credit note, not even a draft.
+
+An imported invoice always stays, and so does an invoice whose number has
+another format than the one you use now. You delete on your main device, and
+only invoices you issued there.
+
+Did you send the PDF to your customer yourself, or just mail it from another
+device? Huismus doesn't know that.
+Make a credit note then, or two invoices will have the same number.
 
 ## E-invoice
 

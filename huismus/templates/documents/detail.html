@@ -41,6 +41,7 @@ the live settings or contact.{% endcomment %}
         <button class="btn btn-secondary" type="button" command="show-modal" commandfor="creditnota"><svg class="i" aria-hidden="true"><use href="#undo"></use></svg>{% translate "Creditnota maken…" %}</button>
         {% endif %}
         <button class="btn btn-ghost" type="button" command="show-modal" commandfor="heropenen"><svg class="i" aria-hidden="true"><use href="#edit"></use></svg>{% translate "Toch bewerken…" %}</button>
+        {% if can_delete %}<button class="btn btn-ghost" type="button" command="show-modal" commandfor="verwijderen"><svg class="i" aria-hidden="true"><use href="#trash"></use></svg>{% translate "Verwijderen…" %}</button>{% endif %}
         {% if document.kind == "invoice" %}
         <form method="post" action="{% url 'documents:copy' document.pk %}">{% csrf_token %}<button class="btn btn-secondary" type="submit"><svg class="i" aria-hidden="true"><use href="#copy"></use></svg>{% translate "Kopiëren" %}<span class="spinner"></span></button></form>
         {% if recurring_form %}<button class="btn btn-ghost" type="button" command="show-modal" commandfor="periodiek"><svg class="i" aria-hidden="true"><use href="#refresh"></use></svg>{% translate "Periodiek maken…" %}</button>{% endif %}
@@ -241,6 +242,24 @@ the live settings or contact.{% endcomment %}
         <div class="dialog-foot"><button type="button" class="btn btn-secondary" command="close" commandfor="heropenen">{% if can_reopen %}{% translate "Annuleren" %}{% else %}{% translate "Sluiten" %}{% endif %}</button>{% if can_reopen %}<button type="submit" class="btn btn-danger">{% translate "Toch bewerken" %}</button>{% endif %}</div>
     </form>
 </dialog>
+
+{% if can_delete %}
+<dialog id="verwijderen" class="dialog" aria-labelledby="verwijderen-titel">
+    <form method="post" action="{% url 'documents:delete_issued' document.pk %}">
+        {% csrf_token %}
+        <div class="dialog-body">
+            <span class="dialog-icon"><svg class="i i-lg" aria-hidden="true"><use href="#trash"></use></svg></span>
+            <h2 id="verwijderen-titel">{% translate "Factuur verwijderen?" %}</h2>
+            <p class="muted">{% blocktranslate with number=document.number %}Huismus verwijdert factuur {{ number }} met al zijn regels. Dat kun je niet ongedaan maken. Nummer {{ number }} komt weer vrij, dus je nummering krijgt geen gat.{% endblocktranslate %}</p>
+            <p class="muted">{% translate "Heb je de pdf zelf al naar je klant gestuurd, of gemaild vanaf een ander apparaat? Maak dan een creditnota. Anders krijgen twee facturen hetzelfde nummer." %}</p>
+            {% if document.time_entries.exists %}<p class="muted">{% translate "De uren komen weer vrij op Uren." %}</p>{% endif %}
+            {% if filed_in %}<p class="muted">{% blocktranslate with name=filed_in %}Je deed al aangifte over {{ name }}. Verwijder je hem, dan klopt die aangifte niet meer.{% endblocktranslate %}</p>{% endif %}
+            {% if series %}<p class="muted">{% translate "Is dit de enige factuur in zijn periodieke reeks, dan stopt die reeks ook." %}</p>{% endif %}
+        </div>
+        <div class="dialog-foot"><button type="button" class="btn btn-secondary" command="close" commandfor="verwijderen">{% translate "Annuleren" %}</button><button type="submit" class="btn btn-danger">{% translate "Verwijderen" %}</button></div>
+    </form>
+</dialog>
+{% endif %}
 
 {% if document.kind == "invoice" %}
 {% if recurring_form %}
