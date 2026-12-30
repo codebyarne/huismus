@@ -4,10 +4,11 @@
 annual accounts as PDF (issue #110, design ronde-110-balans)."""
 
 import io
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.utils import timezone
 from lxml import etree
 from pypdf import PdfReader
 
@@ -15,7 +16,7 @@ from huismus.business.models import OpeningBalance, Settings
 from huismus.export import xaf
 
 from ..export.test_bundle import _business, _invoice  # noqa: F401
-from ..ledger.test_bank import IBAN, _balance
+from ..ledger.test_bank import IBAN, _balance, _line, _statement
 
 pytestmark = pytest.mark.django_db
 
@@ -157,3 +158,37 @@ def test_the_auditfile_opens_with_the_balance_sheet():
     }
     assert lines == {"0500": "110.00", "1100": "121.00", "1200": "10.00", "1580": "21.00"}
     assert root.findall(".//x:transaction", ns) == []
+
+
+def test_a_side_of_the_balance_sheet_is_never_cut_in_two(logged_in):
+    # With more accounts it no longer fits on one page (verify-e2e, 2026-12-30:
+    # "Totaal passiva" under a heading without its rows).
+    _invoice(issue_date="2026-11-02", lines=((1, 10000, 2100),))
+    statement = _statement()
+    for number in range(12):
+        iban = f"NL{number:02d}TEST{number:010d}"
+        _balance(FIRST, 50000, date(2026, 1, 31), 50000, iban=iban)
+    _line(statement, date(2026, 5, 1), -700)
+    OpeningBalance(starts_on=FIRST, vat_to_pay_cents=2100).save()
+
+    pdf = logged_in.get("/rapporten/jaarrekening/pdf/?jaar=2026").content
+    pages = [page.extract_text() for page in PdfReader(io.BytesIO(pdf)).pages]
+
+    assert len(pages) == 3
+    whole = [page for page in pages if "Ondernemingsvermogen" in page]
+    assert len(whole) == 1
+    assert "Btw te betalen" in whole[0]
+    assert "Totaal passiva" in whole[0]
+
+
+def test_the_bank_filled_in_before_a_statement_comes_back(logged_in):
+    OpeningBalance(starts_on=FIRST, bank_cents=834250).save()
+    _balance(date(2026, 3, 1), 900000, date(2026, 3, 31), 900000)
+    assert 'value="8.342,50"' in _html(logged_in.get(FORM))
+
+
+def test_a_day_to_come_is_refused(logged_in):
+    tomorrow = timezone.localdate() + timedelta(days=1)
+    page = _html(_post(logged_in, day=tomorrow.isoformat(), bank_cents="10,00"))
+    assert "Kies een dag die al geweest is" in page
+    assert not OpeningBalance.objects.exists()

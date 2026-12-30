@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 21:53+0100\n"
+"POT-Creation-Date: 2026-12-30 22:34+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -5837,6 +5837,9 @@ msgstr "Your balance sheet begins on"
 msgid "Vul een jaar in met vier cijfers, zoals 2026."
 msgstr "Enter a year with four digits, like 2026."
 
+msgid "Kies een dag die al geweest is, of vandaag."
+msgstr "Choose a day that has already been, or today."
+
 msgid "Wat er aan het begin van die dag op je zakelijke rekening stond."
 msgstr "What was in your business account at the start of that day."
 
@@ -6027,11 +6030,9 @@ msgstr "Business equity"
 msgid "Totaal activa"
 msgstr "Total assets"
 
-msgid "Stand aan het begin"
-msgstr "At the start"
-
-msgid "Stand aan het eind"
-msgstr "At the end"
+#, python-format
+msgid "Stand op %(day)s"
+msgstr "At %(day)s"
 
 msgid "Totaal passiva"
 msgstr "Total liabilities and equity"
@@ -11309,10 +11310,6 @@ msgstr "Open"
 msgid "Draait op je eigen netwerk"
 msgstr "Runs on your own network"
 
-#, python-format
-msgid "Stand op %(day)s"
-msgstr "At %(day)s"
-
 msgid ""
 "Dit is de winst uit je administratie. Voor je aangifte pas je daar nog "
 "fiscale regels op toe."
@@ -14414,6 +14411,12 @@ msgstr "Windows app"
 
 msgid "Docker (in de browser)"
 msgstr "Docker (in your browser)"
+
+#~ msgid "Stand aan het begin"
+#~ msgstr "At the start"
+
+#~ msgid "Stand aan het eind"
+#~ msgstr "At the end"
 
 #~ msgid "Afschrijving geboekt als betaalde btw."
 #~ msgstr "Payment booked as VAT you paid."

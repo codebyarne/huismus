@@ -447,7 +447,7 @@ def _bank_line(line, bank_account: dict[str, str], rounding: dict[int, int]) -> 
     )
 
 
-def _account_of_the_bank(opening: OpeningBalance) -> str | None:
+def account_of_the_bank(opening: OpeningBalance) -> str | None:
     """The account the user meant with one amount for "Bank", filled in
     before Huismus read a statement (#110): the first one read since."""
     if opening.banks:
@@ -461,9 +461,9 @@ def _banks_at_start(opening: OpeningBalance) -> dict[str, int]:
     balance sheet begins or later: as filled in, or else what that statement
     opens with, for an account Huismus didn't know yet (a savings account
     read later). `_begin` and `_first_balance` both count with it, so its
-    money is there once. The account of `_account_of_the_bank` isn't in it:
+    money is there once. The account of `account_of_the_bank` isn't in it:
     its money is on Bank until its first statement."""
-    whole = _account_of_the_bank(opening)
+    whole = account_of_the_bank(opening)
     later = {
         b.account_iban: b.opening_cents
         for b in first_balances(opening.starts_on, date.max)
@@ -512,7 +512,7 @@ def _begin(opening: OpeningBalance) -> Transaction:
     }
     # One amount for the whole bank, and a statement read later that began
     # earlier: that part is on the account itself, not on Bank too.
-    whole = bank_account.get(_account_of_the_bank(opening) or "")
+    whole = bank_account.get(account_of_the_bank(opening) or "")
     target[BANK] = opening.bank_cents - (target[whole] if whole else 0)
     target[OPENING_SUSPENSE] = 0
     target |= dict.fromkeys(VAT_ACCOUNTS, 0)

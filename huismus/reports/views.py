@@ -7,6 +7,7 @@ from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.formats import date_format
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_POST
 
@@ -313,7 +314,7 @@ def _balance_sheet_rows(sheet: BalanceSheet) -> list[list]:
         [
             liabilities,
             equity,
-            _("Stand aan het begin"),
+            _("Stand op %(day)s") % {"day": date_format(sheet.first_day, "j F")},
             "BEivKapOnd",
             Amount(sheet.equity_start_cents),
             Amount(sheet.equity_start_cents),
@@ -325,7 +326,7 @@ def _balance_sheet_rows(sheet: BalanceSheet) -> list[list]:
         [
             liabilities,
             equity,
-            _("Stand aan het eind"),
+            _("Stand op %(day)s") % {"day": date_format(sheet.last_day, "j F")},
             "BEivKapOnd",
             "",
             Amount(sheet.equity_end_cents),

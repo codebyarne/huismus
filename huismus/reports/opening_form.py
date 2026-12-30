@@ -7,12 +7,14 @@ Huismus knows on that day (ledger.opening) or what was filled in before."""
 from datetime import date
 
 from django import forms
+from django.utils import timezone
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
 from huismus.business.models import OpeningBalance
 from huismus.core.forms import EuroCentsField, HTML5DateInput
+from huismus.ledger.journal import account_of_the_bank
 from huismus.ledger.opening import Known, KnownBank, quarter_start
 
 BANK_PREFIX = "bank_"
@@ -41,6 +43,8 @@ class DayForm(forms.Form):
         # Not a slip like the year 26: the ledger can't look before year 1.
         if day.year < 1900:
             raise forms.ValidationError(_("Vul een jaar in met vier cijfers, zoals 2026."))
+        if day > timezone.localdate():
+            raise forms.ValidationError(_("Kies een dag die al geweest is, of vandaag."))
         return day
 
 
@@ -57,7 +61,7 @@ class OpeningBalanceForm(DayForm):
                 BANK_PREFIX + bank.iban,
                 bank.name,
                 _bank_help(bank, known.day),
-                saved.banks.get(bank.iban, bank.cents) if saved else bank.cents,
+                _filled_in(saved, bank) if saved else bank.cents,
             )
         if not known.banks:
             self._amount(
@@ -89,9 +93,11 @@ class OpeningBalanceForm(DayForm):
 
     @property
     def equity_cents(self) -> int | None:
-        """None while an amount can't be read: no total rather than one
-        that counts it as 0."""
+        """None while an amount is empty or can't be read: no total rather
+        than one that counts it as 0."""
         if self.is_bound and not self.is_valid():
+            return None
+        if not self.is_bound and any(self.initial[name] is None for name in self.fields):
             return None
         banks = sum(self._cents(name) for name in self.fields if name.startswith(BANK_PREFIX))
         return self.known.equity_cents(banks, self._cents("vat_to_pay_cents"))
@@ -109,6 +115,14 @@ class OpeningBalanceForm(DayForm):
         opening.vat_to_pay_cents = self.cleaned_data.get("vat_to_pay_cents") or 0
         opening.save()
         return opening
+
+
+def _filled_in(saved: OpeningBalance, bank: KnownBank) -> int | None:
+    """What the user filled in for this account before, also when that was
+    one amount for the whole bank, before the first statement."""
+    if bank.iban == account_of_the_bank(saved):
+        return saved.bank_cents
+    return saved.banks.get(bank.iban, bank.cents)
 
 
 def _long(day: date) -> str:
