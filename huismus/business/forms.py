@@ -384,7 +384,9 @@ class SettingsForm(forms.ModelForm):
         # so a Pi's SD card doesn't slowly fill up with orphaned logos.
         new_logo = self.cleaned_data.get("logo")
         if (isinstance(new_logo, UploadedFile) or new_logo is False) and self.old_logo:
-            self.old_logo.delete(save=False)
+            # Not old_logo.delete(): that also empties the field on the
+            # instance, and with it the new logo.
+            self.old_logo.storage.delete(self.old_logo.name)
         self._put_pdf_on_instance("terms", terms.store)
         self._put_pdf_on_instance("letterhead", letterhead.store)
         instance = super().save(commit)

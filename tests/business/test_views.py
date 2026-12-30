@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from io import BytesIO
+from pathlib import Path
 
 import pytest
 from django.contrib.auth import get_user_model
@@ -12,6 +13,9 @@ from huismus.business.models import Settings
 from huismus.business.topics import business_is_complete
 
 pytestmark = pytest.mark.django_db
+
+
+SVG = b'<svg xmlns="http://www.w3.org/2000/svg" width="4" height="2"><rect width="4" height="2"/></svg>'
 
 
 def _login(client):
@@ -124,10 +128,29 @@ def test_uploading_a_new_logo_deletes_the_old_one(client):
 
     client.post(
         reverse("business:topic", args=["huisstijl"]),
-        data=_valid_form_data(logo=_png_upload("second.png")),
+        data=_valid_form_data(
+            logo=SimpleUploadedFile("second.svg", SVG, content_type="image/svg+xml")
+        ),
     )
 
     assert not storage.exists(first_logo_name)
+    # The new one is there (2026-12-30: clearing up the old file emptied it).
+    logo = Settings.objects.get().logo
+    assert logo.name.endswith(".svg")
+    assert b"<svg" in logo.read()
+
+
+def test_uploading_a_logo_of_the_same_type_keeps_the_new_one(client):
+    # Same address in the storage as the old one, so clearing up must not
+    # take the new file along.
+    _login(client)
+    page = reverse("business:topic", args=["huisstijl"])
+    client.post(page, data=_valid_form_data(logo=_png_upload()))
+    client.post(page, data=_valid_form_data(logo=_png_upload("second.png")))
+
+    logo = Settings.objects.get().logo
+    assert logo.name == "logo/logo.png"
+    assert logo.storage.exists(logo.name)
 
 
 def test_ticking_remove_logo_deletes_the_file_and_clears_the_field(client):
@@ -434,3 +457,11 @@ def test_a_kvk_number_you_do_fill_in_is_still_checked(client):
 
     assert response.status_code == 200
     assert "Een KvK-nummer bestaat uit 8 cijfers." in response.content.decode()
+
+
+def test_no_form_deletes_a_file_through_its_field():
+    # FieldFile.delete() also empties the field on the instance the form is
+    # filling, and so the file just chosen (BUGS-BY-HAND.md, 2026-12-30).
+    package = Path(__file__).resolve().parents[2] / "huismus"
+    wrong = [str(p) for p in package.rglob("forms.py") if ".delete(save=False)" in p.read_text()]
+    assert wrong == []
