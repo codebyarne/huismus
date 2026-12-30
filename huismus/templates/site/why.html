@@ -1,58 +1,66 @@
 {% extends "site/base.html" %}
 {% load i18n %}
 
-{% block title %}{% translate "Waarom Huismus bestaat" %} — Huismus{% endblock %}
-{% block og_title %}{% translate "Waarom Huismus bestaat" %}{% endblock %}
-{% block description %}{% translate "Een boekhouding heb je nodig als zzp’er. Huismus maakt hem één keer goed, gratis voor iedereen, en iedereen kan meebouwen." %}{% endblock %}
-{% block main_class %}wrap site-narrow why-page{% endblock %}
+{% block title %}{% translate "Over Huismus" %} — Huismus{% endblock %}
+{% block og_title %}{% translate "Over Huismus" %}{% endblock %}
+{% block description %}{% translate "Arne maakt Huismus, een gratis boekhoudapp voor zzp’ers. Lees waarom, en wat er met je administratie gebeurt als Huismus ooit stopt." %}{% endblock %}
+{% block main_class %}wrap over{% endblock %}
 
 {% block content %}
-{% comment %}Who makes Huismus and why, in the owner's words (huismus-intern/besluiten.md, 2026-11-18; text rewritten by the owner 2026-11-25): bookkeeping for everyone, one program made well instead of everyone having AI build their own, and everyone can build along.{% endcomment %}
-<div class="page-head">
-    <div class="titles">
-        <p class="kicker">{% translate "Waarom" %}</p>
-        <h1>{% translate "Waarom Huismus bestaat" %}</h1>
-        <p class="lede">{% translate "Elke zzp’er heeft een boekhouding nodig. Daarom hoort hij er voor iedereen te zijn: gratis, eenvoudig en van jezelf." %}</p>
+{% comment %}Who makes Huismus and why, in the first person and in the owner's own words (written by the owner, 2026-12-30; design: docs/design/ronde-over/). It replaced "Waarom Huismus bestaat" and kept its address, so old links still work. The one place on the site, with the block on the home page, that says "ik" (docs/schrijfwijzer.md).{% endcomment %}
+<section class="over-hero">
+    <div class="over-hero-text">
+        <p class="kicker">{% translate "Over Huismus" %}</p>
+        <h1>{% blocktranslate %}Hoi, ik ben <span>Arne</span>.{% endblocktranslate %}</h1>
+        <p class="lede">{% translate "Ik maak Huismus: een gratis boekhoudapp voor zzp’ers. Dat doe ik in de avonduren, naast mijn vaste baan. Op deze pagina lees je er meer over." %}</p>
     </div>
-</div>
-
-<figure class="page-photo">
-    {% translate "Een man zit aan de keukentafel bij een bureaulamp, achter een laptop met Huismus open. Naast hem ligt een stapel papieren." as alt %}
-    {% include "site/_foto.html" with name="keukentafel" screen=True alt=alt small=600 large=1200 width=1200 height=800 sizes="(min-width: 792px) 760px, 100vw" %}
-</figure>
-
-<section class="why-part">
-    <h2>{% translate "Boekhouden voor iedereen" %}</h2>
-    <p>{% translate "Facturen maken, bonnetjes bewaren, de bedragen voor je btw-aangifte bij elkaar zoeken: elke zzp’er doet het, of je nu meubels maakt, foto’s of teksten. Veel boekhoudapps kosten geld, terwijl software vandaag de dag niet veel hoeft te kosten." %}</p>
-    <p>{% translate "Daarom doet Huismus het anders: het is gratis, er is geen einddatum en je hoeft geen account te hebben, en je administratie staat alleen op je eigen computer." %}</p>
-    <div class="photo-row">
-        {% translate "Een fotograaf knielt in een park en stelt haar camera in." as alt %}
-        {% include "site/_foto.html" with name="fotograaf" alt=alt small=360 large=720 width=720 height=720 sizes="(min-width: 792px) 243px, 33vw" %}
-        {% translate "Een hovenier laadt gereedschap achter in zijn bus." as alt %}
-        {% include "site/_foto.html" with name="hovenier" alt=alt small=360 large=720 width=720 height=720 sizes="(min-width: 792px) 243px, 33vw" %}
-        {% translate "Een vrouw schrijft in een notitieboek aan een bureau bij het raam, met boeken om zich heen." as alt %}
-        {% include "site/_foto.html" with name="schrijver" alt=alt small=360 large=720 width=720 height=720 sizes="(min-width: 792px) 243px, 33vw" %}
+    <div class="over-portret">
+        <div class="over-portret-in">
+            {% translate "Arne, met rood haar, een korte baard en een wit T-shirt, lacht." as alt %}
+            {% include "site/_foto.html" with name="arne" alt=alt small=600 large=1200 width=1200 height=1200 sizes="(min-width: 861px) 560px, 330px" priority=True %}
+            <svg class="over-mus" viewBox="2 7 45 35" aria-hidden="true"><path d="M11 30 3.6 17.4c-.8-1.4.2-2.4 1.6-2L18 19Z" fill="#FFFFFF"/><circle cx="22" cy="28" r="13" fill="#FFFFFF"/><circle cx="31" cy="17" r="8.5" fill="#FFFFFF"/><path d="M38.5 14 45.5 17.3 38.5 20.5Z" fill="#F5A623"/><path d="M12.5 27.5c4.5-6 13.5-6 18.5-.5-4.5 7-14 7.5-18.5.5Z" fill="#5FC9C4"/><circle cx="33.5" cy="15.5" r="1.7" fill="#0B4F51"/></svg>
+        </div>
     </div>
 </section>
 
-<section class="why-part">
-    <h2>{% translate "Efficiënt gebruik van rekenkracht" %}</h2>
-    <p>{% translate "AI heeft software toegankelijk gemaakt. Iedereen kan nu software maken. Dat is mooi, maar het is niet gratis: elk stuk code dat AI schrijft, kost rekenkracht in een datacenter, met de stroom en de koeling die daarbij horen." %}</p>
-    <p>{% translate "Als elke zzp’er zijn eigen boekhoudprogramma laat bouwen, gebeurt hetzelfde werk duizenden keren, voor iets wat iedereen hetzelfde nodig heeft. Het is efficiënter als één programma goed gemaakt wordt en iedereen het kan gebruiken." %}</p>
-    <p>{% translate "Ook Huismus maakt gebruik van slimme coding-assistenten, in combinatie met veel testautomatisering, want een boekhouding moet 100% kloppen." %}</p>
-    <p class="why-links"><a class="more" href="{{ made_url }}">{% translate "Zo wordt Huismus gemaakt" %} <span aria-hidden="true">→</span></a></p>
+<section class="over-verhaal">
+    <h2>{% translate "Waarom ik Huismus maak" %}</h2>
+    <div class="over-verhaal-tekst">
+        <p>{% translate "Naast mijn baan doe ik af en toe een softwareklus. Het zijn maar een paar offertes en facturen per jaar, en slechts een handvol bonnetjes. Jarenlang deed ik dat met het gratis pakket van Moneybird." %}</p>
+        <p class="over-knik">{% translate "Toen stopte het gratis pakket." %}</p>
+        <p>{% translate "Moneybird is mooie software en absoluut niet duur voor wat het biedt. Maar als kleine ondernemer had het ook meer functies dan ik nodig had. Ik zocht een gratis, open source alternatief voor kleine ondernemers op de Nederlandse markt maar vond er geen. Daarom ben ik het zelf gaan maken." %}</p>
+        <p>{% translate "Toen ik het eenmaal af had en mijn eigen administratie had overgezet, en erover schreef op LinkedIn, bleken veel andere ondernemers geïnteresseerd. Daarom besloot ik het openbaar te maken, en toegankelijk voor iedereen door de broncode ook als desktop-app te verpakken. Daarom is Huismus er nu: gratis, zonder account, en op je eigen computer." %}</p>
+    </div>
 </section>
 
-<section class="why-part">
-    <h2>{% translate "Iedereen kan meebouwen" %}</h2>
-    <p>{% translate "De broncode staat openbaar, dus iedereen kan zien hoe Huismus is gemaakt. Mis je iets en ben je handig, dan kun je het zelf toevoegen, en dan heeft iedereen er wat aan. Dat kan code zijn, maar ook een vertaling, een test op Windows of een goed idee." %}</p>
-    <p>{% translate "Zo blijft Huismus van iedereen. Stopt de maker ooit, dan opent je export nog steeds zonder Huismus, en kan iedereen met de code verder." %}</p>
-    <p class="why-links"><a class="more" href="{{ contribute_url }}">{% translate "Zo bouw je mee" %} <span aria-hidden="true">→</span></a></p>
+<section class="over-vlak is-zonder-foto">
+    <div class="over-vlak-kop">
+        <p class="kicker">{% translate "Vragen? Of maatwerk nodig?" %}</p>
+        <h2>{% translate "Je vraag komt bij mij terecht" %}</h2>
+    </div>
+    <div class="over-vlak-tekst">
+        <p>{% translate "Loop je ergens op vast of mis je iets? Stuur me een berichtje. Ik antwoord vaak binnen twee werkdagen." %}</p>
+        <a class="btn btn-lg btn-primary" href="{{ question_url }}">{% translate "Stel me een vraag" %}</a>
+    </div>
 </section>
 
-<section class="why-part">
-    <h2>{% translate "Wie Huismus maakt" %}</h2>
-    <p>{% blocktranslate %}Huismus wordt gemaakt in Nederland door Arne Krijnsen. Over de maker en wat die nog meer doet, lees je op <a href="https://www.arnekrijnsen.com">arnekrijnsen.com</a>.{% endblocktranslate %}</p>
+<section class="over-weten">
+    <h2>{% translate "Wat je misschien nog wilt weten" %}</h2>
+    <div class="over-punten">
+        <div class="over-punt">
+            <h3>{% translate "Waarom het gratis is" %}</h3>
+            <p>{% translate "Huismus draait op je eigen computer. Ik hoef dus geen servers te betalen om het in de lucht te houden. Een back-up zet je in je eigen cloud." %}</p>
+        </div>
+        <div class="over-punt">
+            <h3>{% translate "Als ik ooit stop" %}</h3>
+            <p>{% translate "Dan blijft je administratie gewoon op je computer staan. Je export open je ook zonder Huismus, en met de openbare code kan iedereen verder." %}</p>
+        </div>
+        <div class="over-punt">
+            <h3>{% translate "Iedereen kan meebouwen" %}</h3>
+            <p>{% translate "De broncode staat openbaar. Mis je iets en ben je handig, dan kun je het zelf toevoegen. Een vertaling (Huismus is ook volledig in het Engels beschikbaar) of een goed idee is ook altijd welkom." %}</p>
+            <a class="more" href="{{ contribute_url }}">{% translate "Zo bouw je mee" %} <span aria-hidden="true">→</span></a>
+        </div>
+    </div>
 </section>
 
 <section class="band band-final" id="downloaden">

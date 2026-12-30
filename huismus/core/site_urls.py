@@ -73,13 +73,14 @@ def switching_url(language: str) -> str:
 
 
 def why_url(language: str) -> str:
+    """Over Huismus: who makes it and why. The page was called Waarom Huismus
+    bestaat until 2026-12-30; the address stayed, so old links still work."""
     return "/waarom/" if language == "nl" else "/en/why/"
 
 
 def made_url(language: str) -> str:
     """Zo wordt Huismus gemaakt: who decides, who writes, and what guards the
-    app (issue #313). Not in the menu; Waarom Huismus bestaat and the foot
-    link to it."""
+    app (issue #313). Not in the menu; the foot links to it."""
     return "/gemaakt/" if language == "nl" else "/en/made/"
 
 

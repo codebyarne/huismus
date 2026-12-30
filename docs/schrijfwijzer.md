@@ -24,7 +24,9 @@ tekst bij btw verlegd, tekst bij geen btw) blijven van de gebruiker.
 - **Eerlijk.** Kan iets niet, of heeft het een nadeel, zeg het gewoon: "Een
   back-up op dezelfde schijf helpt niet als die schijf kapotgaat."
 - **Geen ik.** Huismus is geen persoon en de maker schrijft hier niet als
-  blogger. "Huismus doet …" of de lezer aanspreken.
+  blogger. "Huismus doet …" of de lezer aanspreken. Eén uitzondering (besluit
+  eigenaar 2026-12-30): de pagina "Over Huismus" op de site en het blok over de
+  maker op de homepage. Daar vertelt de eigenaar zelf, in de ik-vorm.
 - **Geen grapjes in de app**, ook niet in lege schermen of foutmeldingen. In
   een hulppagina mag het iets losser, zolang het helpt.
 
@@ -74,7 +76,7 @@ tekst bij btw verlegd, tekst bij geen btw) blijven van de gebruiker.
 
 Op de site vertelt Huismus waarom het bestaat en hoe het gemaakt wordt. Wat
 de eigenaar daar zelf aan herschreef (pagina "Waarom Huismus bestaat",
-2026-11-25):
+2026-11-25; sinds 2026-12-30 "Over Huismus"):
 
 - **Een kopje noemt het onderwerp**, geen slogan: "Efficiënt gebruik van
   rekenkracht", niet "Eén keer goed, in plaats van duizend keer".

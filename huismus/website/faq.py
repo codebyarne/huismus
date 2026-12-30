@@ -55,7 +55,7 @@ QUESTIONS = (
             "Dropbox. Een centrale server van Huismus is er niet."
         ),
         WHY,
-        _("Waarom Huismus bestaat"),
+        _("Over Huismus"),
     ),
     Question(
         "abonnement",

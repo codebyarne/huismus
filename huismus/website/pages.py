@@ -115,8 +115,10 @@ FILM_SHARP_FROM = 1000
 FILM_WITH_HELP = {"bonnetjes": "bonnetjes"}
 # A still is 2560 px wide, for a sharp screen; a phone gets this width.
 SMALL_WIDTH = 1280
-# The photos of people at work (scripts/site_fotos.py), each in two widths.
+# The photos of people at work (scripts/site_fotos.py) and of the maker, each in two widths.
+# "arne" is the maker, cut out on a transparent background (docs/design/ronde-over/).
 PHOTOS = {
+    "arne": (600, 1200),
     "werkplaats": (800, 1600),
     "keukentafel": (600, 1200),
     "fotograaf": (360, 720),

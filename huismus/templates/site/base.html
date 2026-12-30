@@ -48,6 +48,7 @@
         <a href="{{ help_index_url }}"{% if nav == "help" %} aria-current="page"{% endif %}>{% translate "Hulp" %}</a>
         <a href="{{ install_url }}"{% if nav == "install" %} aria-current="page"{% endif %}>{% translate "Installeren" %}</a>
         <a href="{{ contribute_url }}"{% if nav == "contribute" %} aria-current="page"{% endif %}>{% translate "Meebouwen" %}</a>
+        <a href="{{ why_url }}"{% if nav == "why" %} aria-current="page"{% endif %}>{% translate "Over" context "menu" %}</a>
         <a class="btn btn-primary" href="{{ home_url }}{% if nav == 'home' %}?naar=downloaden{% endif %}#downloaden"><svg class="i" width="18" height="18" aria-hidden="true"><use href="#download"></use></svg>{% translate "Download" %}</a>
     </nav>
     {% if switch_url %}
@@ -87,7 +88,7 @@
             </div>
             <div class="foot-group">
                 <p class="foot-head">{% translate "Over" context "foot" %}</p>
-                <a href="{{ why_url }}"{% if nav == "why" %} aria-current="page"{% endif %}>{% translate "Waarom Huismus" %}</a>
+                <a href="{{ why_url }}"{% if nav == "why" %} aria-current="page"{% endif %}>{% translate "Over Huismus" %}</a>
                 <a href="{{ made_url }}"{% if nav == "made" %} aria-current="page"{% endif %}>{% translate "Zo wordt het gemaakt" %}</a>
                 <a href="{{ contribute_url }}">{% translate "Meebouwen" %}</a>
                 <a href="{{ repository }}">{% translate "Broncode" %}</a>
