@@ -52,6 +52,7 @@ flowchart TB
         Trip["Trip<br/>(rit)"]
     end
     subgraph business
+        OpeningBalance["OpeningBalance<br/>(beginbalans, één rij)"]
         Settings["Settings<br/>(één rij)"]
     end
     subgraph imports
@@ -214,7 +215,8 @@ uit het diagram haalt:
 
 `huismus/ledger` is geen app maar een pakket zonder modellen: het
 grootboek dat `reports` en `bank` uit facturen, uitgaven en bankregels
-afleiden (`journal.py`, `accounts.py`, `rgs.py`, `reconciliation.py`), en de
+afleiden (`journal.py`, `accounts.py`, `rgs.py`, `reconciliation.py`, `opening.py`,
+`vat_payments.py`), en de
 btw-rubrieken die het grootboek en de btw-aangifte allebei gebruiken (`vat_boxes.py`).
 
 Welke app welke andere gebruikt (imports in de code, zonder migraties en
@@ -227,7 +229,7 @@ tests):
 | `expenses` | `core`, `business`, `assistants`, `bank`, `devices`, `documents`, `imports`, `ledger`, `reports` (waarschuwen in een vastgelegde btw-periode) |
 | `hours` | `core`, `business`, `contacts`, `devices`, `documents` |
 | `mileage` | `core`, `devices`, `documents` (de afronding van een factuurregel, voor het bedrag per kilometer) |
-| `reports` | `core`, `business`, `documents`, `expenses`, `ledger`, `mileage`, `overview` |
+| `reports` | `core`, `business`, `devices`, `documents`, `expenses`, `ledger`, `mileage`, `overview` |
 | `imports` | `core`, `business`, `contacts`, `devices`, `documents`, `expenses`, `export` (het CSV-formaat) |
 | `bank` | `core`, `business`, `documents`, `expenses`, `ledger` |
 | `ledger` | `core`, `business`, `bank`, `documents`, `expenses` |

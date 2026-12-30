@@ -32,7 +32,7 @@
 <h2 style="margin-bottom:var(--s-3)">{% translate "Zo telt Huismus" %}</h2>
 <ul class="muted small stack" style="gap:var(--s-2);margin:0;padding-left:var(--s-5)">
     <li>{% translate "Huismus maakt de balans uit je facturen, uitgaven, investeringen en bankafschriften. Verander je iets in een eerder jaar, dan verandert de balans mee." %}</li>
-    <li>{% blocktranslate with start=sheet.first_day|date:"j F" end=sheet.last_day|date:"j F" %}Ondernemingsvermogen op {{ end }} = {{ start }} + resultaat − privé-opnamen + privé-stortingen.{% endblocktranslate %} <a href="https://www.belastingdienst.nl/wps/wcm/connect/fisin/fisin2026/winst_en_verliesrekening_en_balans" target="_blank" rel="noopener">{% translate "Winst-en-verliesrekening en balans" %}</a></li>
+    {% with source_balance="https://www.belastingdienst.nl/wps/wcm/connect/fisin/fisin2026/winst_en_verliesrekening_en_balans" %}<li>{% blocktranslate with start=sheet.first_day|date:"j F" end=sheet.last_day|date:"j F" %}Ondernemingsvermogen op {{ end }} = {{ start }} + resultaat − privé-opnamen + privé-stortingen.{% endblocktranslate %} <a href="{{ source_balance }}" target="_blank" rel="noopener">{% translate "Winst-en-verliesrekening en balans" %}</a></li>{% endwith %}
     <li>{% blocktranslate with day=opening.starts_on|date:"j F Y" %}Je balans begint op {{ day }}.{% endblocktranslate %}{% if can_open %} <a href="{% url 'reports:opening_balance' %}?jaar={{ year }}">{% translate "Beginbalans wijzigen" %}</a>{% endif %}</li>
 </ul>
 {% elif opening %}

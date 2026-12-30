@@ -60,6 +60,13 @@ doesn't count as revenue or costs. Your accountant sees it in the audit file.
 Made a mistake? Click **Undo** under **Recorded**. Skipped such a line before?
 **Skipped** has **Private** too.
 
+**VAT.** Did you pay VAT to the Belastingdienst, or get VAT back? Click **VAT**
+on that line. The amount then comes off the VAT still to pay on your
+[balance sheet](boekhouder.en.md#the-balance-sheet-and-the-annual-accounts).
+Is it less than € 6 away from what Huismus counted for that period? Then
+Huismus books the difference as **VAT rounding**. You see the button when you
+charge VAT, or did before.
+
 Huismus doesn't book money between two accounts of your business yet, like to
 a business savings account. Skip that line.
 

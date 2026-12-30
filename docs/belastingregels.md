@@ -659,6 +659,25 @@ Bron: [Ondernemer? Bekijk welke cijfers nodig zijn voor uw belastingaangifte 202
 (Belastingdienst), [Winst-en-verliesrekening en balans](https://www.belastingdienst.nl/wps/wcm/connect/fisin/fisin2026/winst_en_verliesrekening_en_balans)
 (Belastingdienst, Fiscale informatie 2026)
 
+### Rubrieken van de balans
+
+Voor issue #110 (balans). Nagekeken op 30 december 2026, Fiscale informatie 2026.
+
+- **Activa** (7.6): immateriële vaste activa, materiële vaste activa, financiële
+  vaste activa, voorraden, vorderingen, effecten, liquide middelen.
+- **Passiva** (7.7): het ondernemingsvermogen, de terugkeerreserve,
+  voorzieningen, langlopende schulden, kortlopende schulden.
+- Privé (6.4.2): "Privéstortingen zijn ontvangsten die tot een verhoging van het
+  ondernemingsvermogen leiden".
+- Huismus toont alleen de rubrieken waar het iets op boekt. "Nog in te delen"
+  (bankregels die nog niet verwerkt zijn) is van Huismus zelf.
+- Of de aangifte een begin- en een eindbalans vraagt, en hoe je de eerste balans
+  opstelt: **Bron ontbreekt**.
+
+Bron: [Winst-en-verliesrekening en balans](https://www.belastingdienst.nl/wps/wcm/connect/fisin/fisin2026/winst_en_verliesrekening_en_balans)
+(Belastingdienst, Fiscale informatie 2026), [Winst uit onderneming](https://www.belastingdienst.nl/wps/wcm/connect/fisin/fisin2026/winst_uit_onderneming)
+(Belastingdienst, Fiscale informatie 2026)
+
 ## 8. Kilometers en rittenregistratie
 
 Nagekeken op 28 november 2026. Wat de Belastingdienst zegt over zakelijke

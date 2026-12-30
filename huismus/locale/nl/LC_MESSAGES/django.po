@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 20:46+0100\n"
+"POT-Creation-Date: 2026-12-30 21:48+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -449,6 +449,9 @@ msgstr ""
 msgid "privé"
 msgstr ""
 
+msgid "btw"
+msgstr ""
+
 msgid "rekening"
 msgstr "rekening"
 
@@ -708,6 +711,12 @@ msgid "Afschrijving geboekt als privé-opname."
 msgstr ""
 
 msgid "Bijschrijving geboekt als privéstorting."
+msgstr ""
+
+msgid "Afschrijving geboekt als betaalde btw."
+msgstr ""
+
+msgid "Bijschrijving geboekt als btw die je terugkreeg."
 msgstr ""
 
 #, python-format
@@ -1181,6 +1190,21 @@ msgid "Kies de KOR of geen btw om een andere reden, niet allebei."
 msgstr ""
 
 msgid "Kies één antwoord op de vraag of je btw rekent."
+msgstr ""
+
+msgid "eerste dag"
+msgstr ""
+
+msgid "banksaldo per rekening"
+msgstr ""
+
+msgid "banksaldo zonder afschrift (cent)"
+msgstr ""
+
+msgid "btw te betalen (cent)"
+msgstr ""
+
+msgid "beginbalans"
 msgstr ""
 
 msgid ""
@@ -2395,9 +2419,6 @@ msgid ""
 msgstr ""
 
 msgid "prijs per eenheid"
-msgstr ""
-
-msgid "btw"
 msgstr ""
 
 msgid "aantal"
@@ -4878,6 +4899,9 @@ msgstr ""
 msgid "Btw 4b uit landen binnen de EU"
 msgstr ""
 
+msgid "Btw betaald en teruggekregen"
+msgstr ""
+
 msgid "Btw, niet in een rubriek"
 msgstr ""
 
@@ -4894,6 +4918,9 @@ msgid "Afschrijving auto's en andere vervoermiddelen"
 msgstr ""
 
 msgid "Afschrijving inventaris"
+msgstr ""
+
+msgid "Afronding btw"
 msgstr ""
 
 msgid "Omzet 1a hoog tarief"
@@ -4941,6 +4968,9 @@ msgid "Bankregel"
 msgstr ""
 
 msgid "Beginsaldo van het eerste afschrift"
+msgstr ""
+
+msgid "Beginbalans"
 msgstr ""
 
 #, python-format
@@ -5378,6 +5408,35 @@ msgstr ""
 msgid "De nepdata is weg. Je begint met een lege administratie."
 msgstr ""
 
+msgid "Bank, zonder afschrift"
+msgstr ""
+
+#, python-format
+msgid "Resultaat vanaf %(day)s"
+msgstr ""
+
+#, python-format
+msgid "Resultaat %(year)s"
+msgstr ""
+
+msgid "Immateriële vaste activa"
+msgstr ""
+
+msgid "Materiële vaste activa"
+msgstr ""
+
+msgid "Vorderingen"
+msgstr ""
+
+msgid "Liquide middelen"
+msgstr ""
+
+msgid "Nog in te delen"
+msgstr ""
+
+msgid "Btw te betalen"
+msgstr ""
+
 msgid "Je rekent geen btw, dus er is geen aangifte vast te leggen."
 msgstr ""
 
@@ -5393,9 +5452,6 @@ msgstr ""
 msgid "btw-nummer ontbreekt"
 msgstr ""
 
-msgid "eerste dag"
-msgstr ""
-
 msgid "laatste dag"
 msgstr ""
 
@@ -5406,6 +5462,51 @@ msgid "vastgelegde btw-aangifte"
 msgstr ""
 
 msgid "vastgelegde btw-aangiftes"
+msgstr ""
+
+msgid "Je balans begint op"
+msgstr ""
+
+msgid "Vul een jaar in met vier cijfers, zoals 2026."
+msgstr ""
+
+msgid "Wat er aan het begin van die dag op je zakelijke rekening stond."
+msgstr ""
+
+msgid "Btw die je nog moest betalen"
+msgstr ""
+
+msgid "Kies een dag waarvan je weet wat er op je bank stond, zoals 1 januari."
+msgstr ""
+
+#, python-format
+msgid "Je eerste bankafschrift begint op %(day)s."
+msgstr ""
+
+msgid "Uit je afschrift."
+msgstr ""
+
+#, python-format
+msgid ""
+"Je eerste afschrift van deze rekening begint op %(first)s. Vul in wat er op "
+"%(day)s op stond."
+msgstr ""
+
+#, python-format
+msgid "Vul in wat er op %(day)s op stond."
+msgstr ""
+
+#, python-format
+msgid ""
+"Je btw over het %(quarter)se kwartaal van %(year)s, zoals Huismus die telt. "
+"Had je hem al betaald? Vul dan 0 in. Kreeg je nog btw terug? Zet er dan een "
+"min voor."
+msgstr ""
+
+#, python-format
+msgid ""
+"Je btw vanaf %(since)s, zoals Huismus die telt. Had je een deel al betaald? "
+"Haal dat er dan af. Kreeg je nog btw terug? Zet er dan een min voor."
 msgstr ""
 
 #, python-format
@@ -5517,6 +5618,33 @@ msgid "Winst"
 msgstr ""
 
 msgid "regel"
+msgstr ""
+
+msgid "Beginbalans opgeslagen."
+msgstr ""
+
+msgid "kant"
+msgstr ""
+
+msgid "rgs-code"
+msgstr ""
+
+msgid "Activa"
+msgstr ""
+
+msgid "Passiva"
+msgstr ""
+
+msgid "Ondernemingsvermogen"
+msgstr ""
+
+msgid "Totaal activa"
+msgstr ""
+
+msgid "Stand aan het begin"
+msgstr ""
+
+msgid "Totaal passiva"
 msgstr ""
 
 msgid "boekwaarde 1 januari"
@@ -5805,6 +5933,12 @@ msgid "Privé-opname"
 msgstr ""
 
 msgid "Privéstorting"
+msgstr ""
+
+msgid "Btw betaald"
+msgstr ""
+
+msgid "Btw teruggekregen"
 msgstr ""
 
 #, python-format
@@ -10257,10 +10391,26 @@ msgid ""
 "maken."
 msgstr ""
 
-msgid "VOORBEELD"
+#, python-format
+msgid "Jaarrekening %(year)s"
 msgstr ""
 
 msgid "KvK"
+msgstr ""
+
+#, python-format
+msgid "Balans en winst-en-verliesrekening. Gemaakt met Huismus op %(date)s."
+msgstr ""
+
+#, python-format
+msgid "Balans %(year)s"
+msgstr ""
+
+#, python-format
+msgid "Winst-en-verliesrekening %(year)s"
+msgstr ""
+
+msgid "VOORBEELD"
 msgstr ""
 
 msgid "Btw-nummer"
@@ -10294,10 +10444,6 @@ msgid ""
 msgstr ""
 
 #, python-format
-msgid "Winst-en-verliesrekening %(year)s"
-msgstr ""
-
-#, python-format
 msgid "Gemaakt op %(date)s"
 msgstr ""
 
@@ -10323,6 +10469,10 @@ msgid "Openen"
 msgstr ""
 
 msgid "Draait op je eigen netwerk"
+msgstr ""
+
+#, python-format
+msgid "Stand op %(day)s"
 msgstr ""
 
 msgid ""
@@ -10385,6 +10535,9 @@ msgstr ""
 msgid "Winst en verlies"
 msgstr ""
 
+msgid "Balans"
+msgstr ""
+
 msgid "Btw-aangifte"
 msgstr ""
 
@@ -10442,6 +10595,74 @@ msgstr ""
 msgid "Afschrijving berekenen"
 msgstr ""
 
+msgid "Jaarrekening (pdf)"
+msgstr ""
+
+msgid "CSV"
+msgstr ""
+
+msgid ""
+"Wat je bedrijf bezit en wat het schuldig is, op de dag dat je balans begint "
+"en op de laatste dag van het jaar."
+msgstr ""
+
+msgid ""
+"Wat je bedrijf bezit en wat het schuldig is, op de eerste en de laatste dag "
+"van het jaar."
+msgstr ""
+
+msgid "Je hebt nog bankregels die niet verwerkt zijn."
+msgstr ""
+
+msgid "Verwerk ze op Bank, dan komt dit bedrag op de goede plek."
+msgstr ""
+
+msgid "Naar Bank"
+msgstr ""
+
+msgid "Zo telt Huismus"
+msgstr ""
+
+msgid ""
+"Huismus maakt de balans uit je facturen, uitgaven, investeringen en "
+"bankafschriften. Verander je iets in een eerder jaar, dan verandert de "
+"balans mee."
+msgstr ""
+
+#, python-format
+msgid ""
+"Ondernemingsvermogen op %(end)s = %(start)s + resultaat − privé-opnamen + "
+"privé-stortingen."
+msgstr ""
+
+msgid "Winst-en-verliesrekening en balans"
+msgstr ""
+
+#, python-format
+msgid "Je balans begint op %(day)s."
+msgstr ""
+
+msgid "Beginbalans wijzigen"
+msgstr ""
+
+#, python-format
+msgid "Geen balans voor %(year)s"
+msgstr ""
+
+msgid "Begin met je beginbalans"
+msgstr ""
+
+msgid ""
+"Daarin staat wat je bedrijf had en schuldig was op de dag dat je balans "
+"begint. Je vult het één keer in."
+msgstr ""
+
+msgid "Dat doe je op je computer."
+msgstr ""
+
+msgid "Beginbalans invullen"
+msgstr ""
+
 msgctxt "page title"
 msgid "Opgaaf ICP"
 msgstr ""
@@ -10490,10 +10711,27 @@ msgid ""
 "factuurdatum. Een creditnota telt af."
 msgstr ""
 
-msgid "Pdf downloaden"
+msgid ""
+"Wat je bedrijf had en schuldig was op de dag dat je balans begint. Wat "
+"Huismus al weet, staat er al."
 msgstr ""
 
-msgid "Zo telt Huismus"
+msgid "Je koos een andere dag. Kijk de bedragen na en sla dan op."
+msgstr ""
+
+msgid "Dit weet Huismus al"
+msgstr ""
+
+msgid "Facturen die nog open stonden"
+msgstr ""
+
+msgid "Uitgaven die je nog moest betalen"
+msgstr ""
+
+msgid "Dit rekent Huismus uit: wat je had, min wat je schuldig was."
+msgstr ""
+
+msgid "Pdf downloaden"
 msgstr ""
 
 msgid "Btw-instellingen"

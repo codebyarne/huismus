@@ -21,12 +21,40 @@ jij downloadt.
   staat wat in dat jaar valt onder **Afschrijvingen**. Inkoop van voorraad en
   rente staan er niet apart in: de andere uitgaven staan onder
   bedrijfskosten, in je eigen categorieën.
+- **De jaarrekening**: je balans en je winst-en-verliesrekening in één pdf.
+  Zie [De balans en de jaarrekening](#de-balans-en-de-jaarrekening).
 - **De btw-aangifte**, als je btw rekent: de bedragen per rubriek. Open
   **Rapporten → Btw-aangifte**, kies de periode en klik op **CSV downloaden**.
   Zie [Kleineondernemersregeling (KOR) en btw](kor-en-btw.nl.md#btw-aangifte).
 
 De pdf's in de export zijn dezelfde als die je klant kreeg. Bij elke uitgave
 zit het bonnetje, met het nummer van de uitgave ervoor.
+
+## De balans en de jaarrekening
+
+Op je balans staat wat je bedrijf bezit en wat het schuldig is, op 1 januari
+en op 31 december. Open **Rapporten → Balans**.
+
+De eerste keer vul je je **beginbalans** in. Dat doe je één keer:
+
+1. Klik op **Beginbalans invullen**.
+2. Kies de dag waarop je balans begint. Huismus stelt de eerste dag van je
+   eerste bankafschrift voor.
+3. Kijk na wat er op je bank stond en welke btw je nog moest betalen. Je open
+   facturen, uitgaven en investeringen weet Huismus al.
+4. Klik op **Opslaan**.
+
+Huismus rekent zelf uit wat je ondernemingsvermogen is. Klopt er later iets
+niet, dan wijzig je de beginbalans onder aan de pagina **Balans**.
+
+Klik op **Jaarrekening (pdf)** voor de balans en de winst-en-verliesrekening
+in één bestand. Verander je daarna nog iets in dat jaar, dan verandert de
+balans mee. Daarom staat op de pdf wanneer je hem maakte.
+
+Staat er iets bij **Bankregels nog te verwerken**? Verwerk die regels dan op
+**Bank**. Betaalde je btw? Klik bij die regel op
+[**Btw**](bankafschrift.nl.md#wat-huismus-doet). Lees je geen afschriften in,
+dan blijft betaalde btw op de balans staan als nog te betalen.
 
 ## De auditfile
 

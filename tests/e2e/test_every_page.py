@@ -196,6 +196,11 @@ def _pages():
         # year of the history.
         "/rapporten/winst-en-verlies/",
         "/rapporten/winst-en-verlies/?jaar=2025",
+        # The balance sheet (#110): this year, the year it begins, one before.
+        "/rapporten/balans/",
+        "/rapporten/balans/?jaar=2025",
+        "/rapporten/balans/?jaar=2024",
+        "/rapporten/balans/beginbalans/",
         # The VAT return (SPEC.md M21, part 4): a year of the history, with
         # imports and lines without a rate under "Niet meegeteld".
         "/rapporten/btw-aangifte/",
