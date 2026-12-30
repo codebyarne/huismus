@@ -5,6 +5,48 @@ wat je er nu mee kunt. De nieuwste staat bovenaan.
 
 Na een nieuwe versie wijst een melding op het overzicht je hierheen.
 
+## 0.2.2, 30 december 2026
+
+- **Je eigen briefpapier.** Kies je briefpapier als pdf bij **Instellingen →
+  Huisstijl**. Huismus legt het onder elke nieuwe factuur, creditnota en
+  offerte. Ernaast zie je meteen een voorbeeldfactuur, ook met je logo. Zie
+  [Facturen](facturen.nl.md#je-eigen-briefpapier).
+- **Akkoord op een offerte per mail.** In de mail met je offerte staat nu een
+  link **Akkoord geven**. Je klant klikt erop en verstuurt de mail die al voor
+  hem klaarstaat. Zie
+  [Offertes](offertes.nl.md#je-klant-akkoord-laten-geven-per-mail).
+- **Je algemene voorwaarden mee met een offerte.** Kies de pdf bij
+  **Instellingen → Mailen**. Hij gaat als bijlage mee met elke offerte die je
+  mailt. Zie [Mailen](mailen.nl.md#je-algemene-voorwaarden-meesturen).
+- **Projecten.** Zet een project bij een regel van een uitgave, factuur of
+  offerte. In het jaaroverzicht zie je per project je omzet, kosten en winst.
+  Een artikel kan een vast project hebben. Zie
+  [Uitgaven](uitgaven.nl.md#projecten).
+- **Uitgaven die je nog moet betalen.** Kies bij een uitgave **Nog te
+  betalen**. Huismus zet hem bij **Te doen** als hij bijna vervalt. Betalen in
+  delen kan ook. Zie [Uitgaven](uitgaven.nl.md#nog-te-betalen).
+- **Investeringen en afschrijving.** Maak van een uitgave, zoals een laptop,
+  een investering. Huismus verdeelt de kosten over de jaren. Zie
+  [Uitgaven](uitgaven.nl.md#investeringen).
+- **Werk met en zonder btw.** Doe je allebei? Kies bij **Instellingen → Btw**
+  voor **Deels, ik heb ook vrijgesteld werk**. Per regel kies je dan een tarief
+  of **vrijgesteld**. Zie
+  [KOR en btw](kor-en-btw.nl.md#werk-met-en-zonder-btw).
+- **Je laatste factuur verwijderen.** Per ongeluk uitgegeven? Zolang hij niet
+  gemaild of betaald is, kun je je laatste factuur verwijderen. Het nummer komt
+  weer vrij. Zie [Facturen](facturen.nl.md#je-laatste-factuur-verwijderen).
+- **De geboortedatum van je klant.** Vul hem in bij de klant, en hij staat op
+  elke nieuwe factuur en creditnota. Zie
+  [Facturen](facturen.nl.md#de-geboortedatum-van-je-klant).
+- **Een korter klantformulier.** Wat je zelden nodig hebt, staat onder **Meer
+  gegevens**. Het volgende klantnummer is al ingevuld.
+- **"Vrijgesteld" en "verlegd" op je factuur.** Die woorden staken op de pdf
+  buiten de tabel. Nu passen ze in de kolom **Btw**.
+- **Een lange voettekst past op je factuur.** Een voettekst van meer dan een
+  paar regels liep onderaan van de pdf af. Nu maakt Huismus er ruimte voor.
+- **Een vervangen logo blijft staan.** Koos je een ander logo en sloeg je op,
+  dan verdween het. Dat is opgelost.
+
 ## 0.2.1, 17 december 2026
 
 - **Huismus op een tweede apparaat.** Zet je administratie ook op een tweede

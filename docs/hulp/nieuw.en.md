@@ -5,6 +5,46 @@ version, what you can do with it now. The newest is at the top.
 
 After a new version, a notice on the overview points you here.
 
+## 0.2.2, 30 December 2026
+
+- **Your own letterhead.** Choose your letterhead as a PDF under **Settings →
+  Branding**. Huismus puts it under every new invoice, credit note and
+  quote. Next to it you see an example invoice right away, with your logo too.
+  See [Invoices](facturen.en.md#your-own-letterhead).
+- **Accepting a quote by mail.** The mail with your quote now has a link
+  **Accept quote**. Your customer clicks it and sends the mail that is ready for them.
+  See [Quotes](offertes.en.md#letting-your-customer-accept-by-mail).
+- **Your terms and conditions with a quote.** Choose the PDF under **Settings →
+  Mail**. It goes along as an attachment with every quote you mail. See
+  [Mail](mailen.en.md#sending-your-terms-and-conditions).
+- **Projects.** Put a project on a line of an expense, invoice or quote. In the
+  year overview you see your revenue, costs and profit per project. A product
+  can have a fixed project. See [Expenses](uitgaven.en.md#projects).
+- **Expenses you still have to pay.** Mark an expense as still to pay. Huismus
+  puts it under **To do** when it is almost due. Paying in parts works too. See
+  [Expenses](uitgaven.en.md#still-to-pay).
+- **Investments and depreciation.** Turn an expense, such as a laptop, into an
+  investment. Huismus spreads the costs over the years. See
+  [Expenses](uitgaven.en.md#investments).
+- **Work with and without VAT.** Do you do both? Under **Settings → VAT**,
+  choose **Partly, I also do VAT-exempt work**. For each line you then choose a
+  rate or **exempt**. See
+  [KOR and VAT](kor-en-btw.en.md#work-with-and-without-vat).
+- **Deleting your last invoice.** Issued by accident? As long as it isn't
+  mailed or paid, you can delete your last invoice. Its number is free again.
+  See [Invoices](facturen.en.md#deleting-your-last-invoice).
+- **Your customer's date of birth.** Fill it in with the customer, and it is on
+  every new invoice and credit note. See
+  [Invoices](facturen.en.md#your-customers-date-of-birth).
+- **A shorter customer form.** What you rarely need is under **More details**.
+  The next customer number is already filled in.
+- **"Exempt" and "reversed" on your invoice.** Those words could stick out of
+  the table on the PDF. Now they fit in the **VAT** column.
+- **A long footer text fits on your invoice.** A footer text of more than a few
+  lines ran off the bottom of the PDF. Now Huismus makes room for it.
+- **A replaced logo stays.** When you chose another logo and saved, it
+  disappeared. That is fixed.
+
 ## 0.2.1, 17 December 2026
 
 - **Huismus on a second device.** Put your administration on a second
