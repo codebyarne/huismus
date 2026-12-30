@@ -108,7 +108,7 @@ class ContactForm(forms.ModelForm):
     def more_cards(self) -> list[tuple[str, list]]:
         """The cards under "Meer gegevens" with their fields still folded."""
         cards = [
-            (title, [self[name] for name in names if name not in self.in_view])
+            (str(title), [self[name] for name in names if name not in self.in_view])
             for title, names in self.MORE_CARDS
         ]
         return [(title, fields) for title, fields in cards if fields]
@@ -127,7 +127,8 @@ class ContactForm(forms.ModelForm):
     @property
     def more_hint(self) -> str:
         names = [name for name in self.HINT_FIELDS if name not in self.in_view][:3]
-        return ", ".join(str(Contact._meta.get_field(name).verbose_name) for name in names)
+        labels = {field.name: str(field.verbose_name) for field in Contact._meta.fields}
+        return ", ".join(labels[name] for name in names)
 
     @property
     def more_open(self) -> bool:
