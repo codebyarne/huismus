@@ -143,6 +143,12 @@ def test_issue_open_and_mail_on_the_phone(app, settings, tmp_path, monkeypatch, 
         page.get_by_role("button", name="Versturen").click()
         expect(page.get_by_role("heading", name=f"Factuur B-{year}-")).to_be_visible()
         expect(page.locator(".htmx-request")).to_have_count(0)
+        # The page of the mail names the invoice too, so the heading alone
+        # doesn't say it is sent.
+        for _ in range(50):
+            if mail.outbox:
+                break
+            page.wait_for_timeout(100)
         shot("gemaild")
         [sent] = mail.outbox
         assert sent.attachments[0][1].startswith(b"%PDF")

@@ -15,6 +15,7 @@ What the app does that a browser doesn't, and these tests copy:
 """
 
 import pytest
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import expect
 
 from huismus.contacts.models import Contact
@@ -153,6 +154,25 @@ document.addEventListener("DOMContentLoaded", () => {
 """
 
 
+# What sits lowest on the page: the footer's line, or the last thing in the
+# content when there is no footer. True once the page is at its end, twice in
+# a row at the same height, with none of them behind the tab bar.
+NOTHING_BEHIND_THE_TAB_BAR = """() => {
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    const bottom = window.scrollY + window.innerHeight;
+    const reached = bottom >= document.documentElement.scrollHeight - 1;
+    const same = window.lastBottom === bottom;
+    window.lastBottom = bottom;
+    const bar = document.querySelector(".tabbar").getBoundingClientRect().top;
+    const lowest = [".app-footer > span:first-child", "main > :last-child"];
+    window.behindTheTabBar = lowest.filter((last) => {
+        const element = document.querySelector(last);
+        return element?.checkVisibility() && element.getBoundingClientRect().bottom > bar + 1;
+    });
+    return reached && same && window.behindTheTabBar.length === 0;
+}"""
+
+
 def test_nothing_ends_up_behind_the_tab_bar_on_an_iphone(ios_app):
     """The last line of a page fell behind the tab bar on an iPhone (owner,
     TestFlight 2026-12-18): the tab bar grows by the home indicator, the room
@@ -165,26 +185,10 @@ def test_nothing_ends_up_behind_the_tab_bar_on_an_iphone(ios_app):
         page.goto(page.base + path)
         expect(page.locator(".htmx-request")).to_have_count(0)
         # To the very bottom, again until the page stops growing (parts that
-        # load themselves, pictures).
-        page.wait_for_function(
-            """() => {
-                window.scrollTo(0, document.documentElement.scrollHeight);
-                const bottom = window.scrollY + window.innerHeight;
-                const reached = bottom >= document.documentElement.scrollHeight - 1;
-                const same = window.lastBottom === bottom;
-                window.lastBottom = bottom;
-                return reached && same;
-            }""",
-            polling=200,
-        )
-        tab_bar = page.locator(".tabbar").bounding_box()
-        # What sits lowest on the page: the footer's line, or the last thing
-        # in the content when there is no footer.
-        for last in (".app-footer > span:first-child", "main > :last-child"):
-            element = page.locator(last).first
-            if not element.count() or not element.is_visible():
-                continue
-            box = element.bounding_box()
-            if box["y"] + box["height"] > tab_bar["y"] + 1:
-                behind.append(f"{path} {last}")
+        # load themselves, pictures, text fields), and measured in the same
+        # moment: the page can still grow between two questions from here.
+        try:
+            page.wait_for_function(NOTHING_BEHIND_THE_TAB_BAR, polling=200, timeout=5000)
+        except PlaywrightTimeoutError:
+            behind.append(f"{path} {page.evaluate('window.behindTheTabBar')}")
     assert behind == [], "\n".join(behind)
