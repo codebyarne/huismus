@@ -249,3 +249,16 @@ def test_one_main_choice_per_line_going_out(client):
     assert "data-zelfde-bedrag" in page
     assert "Of maak een nieuwe uitgave" in page
     assert "Of kies een uitgave die er al is" not in page
+
+
+def test_an_expense_paid_by_hand_is_not_offered_as_nothing_open(client):
+    """Paid by hand, its bank line can still come, so it stays a choice. It
+    read "nog € 0,00 open" (verify-e2e, 2026-12-30)."""
+    hosting = _expense(10000)
+    Expense.objects.filter(pk=hosting.pk).update(to_pay=True)
+    hosting.payments.create(paid_on=date(2026, 9, 25), amount_cents=10000)
+
+    text = _text(_upload(client, _camt(("33.00", "Iemand Anders", "2026-09-26"))))
+
+    assert "Hosting Noord · € 100,00" in text
+    assert "€ 0,00 open" not in text
