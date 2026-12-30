@@ -25,6 +25,36 @@ class HTML5DateInput(forms.DateInput):
         super().__init__(attrs={"type": "date", **(attrs or {})}, format="%Y-%m-%d")
 
 
+# "voorbeeld.nl", "www.voorbeeld.nl/over?x=1", "voorbeeld.nl:8443": a name
+# with a dot, then perhaps a port and a path. No scheme and no "@".
+_BARE_ADDRESS = re.compile(r"[^\s/:?#@]+\.[^\s/:?#@]+(:\d+)?([/?#]\S*)?")
+
+
+class WebAddressInput(forms.TextInput):
+    """A web address, typed with or without https://: Huismus adds it. Not
+    type="url": there the browser itself refuses an address without it. Never
+    adds "www.": not every site answers there. Whether the address is right
+    is for the field's validators."""
+
+    def __init__(self, attrs=None):
+        super().__init__(
+            attrs={
+                "inputmode": "url",
+                "autocapitalize": "none",
+                "spellcheck": "false",
+                **(attrs or {}),
+            }
+        )
+
+    def value_from_datadict(self, data, files, name):
+        value = super().value_from_datadict(data, files, name)
+        if value is None:
+            return None
+        address = value.strip()
+        bare = address.removeprefix("//")
+        return f"https://{bare}" if _BARE_ADDRESS.fullmatch(bare) else address
+
+
 # The amounts EuroCentsField accepts (huismus-intern/besluiten.md, 2026-10-29). With a
 # comma, the comma is the decimal separator and dots group thousands
 # ("20.000,00"). Without one, a dot before 1 or 2 digits is a decimal point

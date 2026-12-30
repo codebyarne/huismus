@@ -604,6 +604,10 @@ def _problems_on(page, path, language, dutch, data):
     has_search = page.locator("main input[type=search]").count() > 0
     if hints_search != has_search:
         problems.append(f"sneltoets-hint '/' {hints_search}, zoekveld {has_search}")
+    # The browser refuses "voorbeeld.nl" in type=url before Huismus can add
+    # https:// (the owner, 2026-12-30): use core.forms.WebAddressInput.
+    if page.locator("input[type=url]").count():
+        problems.append("webadres met type=url: de browser eist https://")
     cut_off = page.evaluate(CUT_OFF_PLACEHOLDERS)
     if cut_off:
         problems.append(f"placeholder afgeknipt: {sorted(set(cut_off))}")

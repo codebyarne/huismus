@@ -331,6 +331,18 @@ def test_the_editor_refuses_a_link_without_https(logged_in):
     assert draft.payment_link == ""
 
 
+def test_the_editor_completes_a_link_typed_without_https(logged_in):
+    from django.urls import reverse
+
+    draft = _draft()
+    logged_in.post(
+        reverse("documents:edit", args=[draft.pk]),
+        _editor_form(draft, payment_link="betalen.example/x"),
+    )
+    draft.refresh_from_db()
+    assert draft.payment_link == "https://betalen.example/x"
+
+
 def test_the_editor_names_the_standard_link_only_when_there_is_one(logged_in):
     from django.urls import reverse
 
