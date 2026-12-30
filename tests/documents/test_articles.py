@@ -10,7 +10,9 @@ from django.urls import reverse
 
 from huismus.business.models import Settings
 from huismus.documents.articles import add_article_line, line_values
+from huismus.documents.forms import ArticleForm
 from huismus.documents.models import Article, Document, DocumentLine
+from huismus.documents.vat import line_choices
 
 pytestmark = pytest.mark.django_db
 
@@ -412,3 +414,86 @@ def test_from_the_menu_articles_has_no_way_back(logged_in):
     from_invoices = logged_in.get(url + "?terug=facturen").content.decode()
     assert 'class="back" href="' + reverse("documents:list") in from_invoices
     assert 'class="back"' not in logged_in.get(url + "?terug=elders").content.decode()
+
+
+# "Vrijgesteld" (#282): an article keeps it and gives it to the line.
+
+
+def _mixed():
+    settings = Settings.load()
+    settings.vat_mixed = True
+    settings.exempt_text = "Vrijgesteld van btw."
+    settings.save()
+    return settings
+
+
+def _choices():
+    return line_choices(Document(kind="invoice"), Settings.load())
+
+
+def test_every_vat_choice_of_the_article_form_is_saved_and_reaches_the_line(logged_in):
+    """Whatever the form offers can be saved, comes back in the form, and is
+    the choice of a line made from the article, also with prices including
+    VAT. "Vrijgesteld" was offered and gave a 500."""
+    settings = _mixed()
+    assert {"0", "2100", "verlegd", "vrijgesteld"} <= set(_choices())
+    for choice in _choices():
+        response = logged_in.post(
+            reverse("documents:article_list"),
+            {"description": choice, "unit_price_cents": "100", "tax_rate_bp": choice},
+        )
+        assert response.status_code == 302, choice
+        article = Article.objects.get(description=choice)
+        assert ArticleForm(instance=article, settings=settings).initial["tax_rate_bp"] == choice
+        for include_vat in (False, True):
+            values = line_values(
+                article, Document(kind="invoice"), settings, prices_include_vat=include_vat
+            )
+            assert values["tax_rate_bp"] == choice
+
+
+def test_an_exempt_article_is_stored_at_zero_and_shown_as_exempt(logged_in):
+    _mixed()
+    logged_in.post(
+        reverse("documents:article_list"),
+        {"description": "Les", "unit_price_cents": "50", "tax_rate_bp": "vrijgesteld"},
+    )
+    article = Article.objects.get()
+    assert (article.tax_rate_bp, article.reverse_charge, article.vat_exempt) == (0, False, True)
+    row = logged_in.get(reverse("documents:article_list")).content.decode().split("<tbody>")[1]
+    row = row.split("</tbody>")[0]
+    assert "· vrijgesteld" in row
+    assert "0% btw" not in row
+
+
+def test_an_exempt_article_with_another_choice_is_no_longer_exempt(logged_in):
+    _mixed()
+    article = _article(tax_rate_bp=0, vat_exempt=True)
+    logged_in.post(
+        reverse("documents:article_edit", args=[article.pk]),
+        {"description": "Les", "unit_price_cents": "50", "tax_rate_bp": "2100"},
+    )
+    article.refresh_from_db()
+    assert (article.tax_rate_bp, article.vat_exempt) == (2100, False)
+
+
+def test_an_exempt_article_without_exempt_work_any_more_gives_a_zero_line():
+    """As a copied line (documents.vat.vat_for_copy)."""
+    settings = _kor(False)
+    article = _article(tax_rate_bp=0, vat_exempt=True)
+    for include_vat in (False, True):
+        values = line_values(
+            article, Document(kind="invoice"), settings, prices_include_vat=include_vat
+        )
+        assert (values["tax_rate_bp"], values["unit_price_cents"]) == ("0", "950,00")
+
+
+def test_an_exempt_article_makes_an_exempt_line_on_the_invoice(logged_in):
+    _mixed()
+    article = _article(tax_rate_bp=0, vat_exempt=True)
+    data = _posted_editor()
+    data.update(_editor_post(), **{"lines-TOTAL_FORMS": "0"})
+    data = add_article_line(data, article, Document(kind="invoice"), Settings.load())
+    assert logged_in.post(reverse("documents:create"), data).status_code == 302
+    line = DocumentLine.objects.get()
+    assert (line.tax_rate_bp, line.vat_exempt) == (0, True)

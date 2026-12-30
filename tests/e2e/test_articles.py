@@ -6,6 +6,7 @@ invoice, and the line is there with the totals from the server."""
 import pytest
 from playwright.sync_api import expect
 
+from huismus.business.models import Settings
 from huismus.documents.models import Article, Document
 
 
@@ -143,3 +144,25 @@ def test_on_a_phone_a_long_project_wraps_and_the_page_stays_put(app, language):
     assert text["x"] + text["width"] <= actions["x"] or text["y"] >= actions["y"] + 1
     expect(app.locator("#artikel-formulier select[name=project]")).to_be_visible()
     assert app.evaluate("document.documentElement.scrollWidth") <= 360
+
+
+def test_an_exempt_article_makes_an_exempt_line(app, contact):
+    """ "Vrijgesteld" (#282) on an article: it saved with an error page."""
+    settings = Settings.load()
+    settings.vat_mixed = True
+    settings.exempt_text = "Vrijgesteld van btw."
+    settings.save()
+    app.goto(app.base + "/facturen/artikelen/")
+    app.fill("#id_description", "Les")
+    app.fill("#id_unit_price_cents", "50")
+    app.select_option("#id_tax_rate_bp", "vrijgesteld")
+    app.click("#artikel-formulier button[type=submit]")
+    expect(app.locator("table")).to_contain_text("vrijgesteld")
+
+    app.goto(app.base + "/facturen/nieuw/")
+    picker = app.locator(".article-pick input[role=combobox]")
+    picker.fill("les")
+    picker.press("Enter")
+    line = app.locator("[data-formset-forms=lines] .line").first
+    expect(line.locator("select[name$=-tax_rate_bp]")).to_have_value("vrijgesteld")
+    expect(app.locator("#totalen")).to_contain_text("Vrijgesteld")

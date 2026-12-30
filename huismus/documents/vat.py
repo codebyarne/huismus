@@ -91,25 +91,47 @@ def line_choices(document, settings) -> list[str]:
 
 def editor_value(line) -> str:
     """The editor's value for a saved line."""
-    # An article has no "vrijgesteld" (yet).
-    if getattr(line, "vat_exempt", False):
+    return choice_of(vat_of(line))
+
+
+def vat_of(line) -> dict:
+    """The VAT fields of a line or an article."""
+    return {
+        "tax_rate_bp": line.tax_rate_bp,
+        "reverse_charge": line.reverse_charge,
+        "vat_exempt": line.vat_exempt,
+    }
+
+
+def choice_of(vat: dict) -> str:
+    """The editor's choice for a line's VAT fields."""
+    if vat["vat_exempt"]:
         return EXEMPT
-    return REVERSE_CHARGE if line.reverse_charge else str(line.tax_rate_bp)
+    return REVERSE_CHARGE if vat["reverse_charge"] else str(vat["tax_rate_bp"])
+
+
+def fields_of_choice(choice: str) -> dict:
+    """The VAT fields for one of the editor's choices, the other way round
+    from choice_of(): "verlegd" and "vrijgesteld" are 0% with a flag. The
+    forms of a line and of an article both ask here, so a choice that one
+    knows, the other knows too."""
+    return {
+        "tax_rate_bp": 0 if choice in (REVERSE_CHARGE, EXEMPT) else int(choice),
+        "reverse_charge": choice == REVERSE_CHARGE,
+        "vat_exempt": choice == EXEMPT,
+    }
 
 
 def vat_for_copy(line, settings) -> dict:
     """A line's VAT fields when it is copied into a new invoice or quote (a
-    copy, or a quote turned into an invoice): without VAT that is 0%."""
+    copy, a quote turned into an invoice, or a picked article): without VAT
+    that is 0%."""
     if settings.no_vat:
         return {"tax_rate_bp": 0, "reverse_charge": False, "vat_exempt": False}
-    # An article has no "vrijgesteld" (yet): it copies as its rate.
-    exempt = getattr(line, "vat_exempt", False)
-    return {
-        "tax_rate_bp": line.tax_rate_bp,
-        "reverse_charge": line.reverse_charge,
-        # Without exempt work any more: a plain 0% line.
-        "vat_exempt": exempt and settings.vat_mixed,
-    }
+    vat = vat_of(line)
+    # Without exempt work any more: a plain 0% line.
+    vat["vat_exempt"] = line.vat_exempt and settings.vat_mixed
+    return vat
 
 
 def lines_have_reverse_charge(lines) -> bool:

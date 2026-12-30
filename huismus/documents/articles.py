@@ -22,7 +22,7 @@ from huismus.core.templatetags.money import euros
 
 from .drafts import LINES_PREFIX as PREFIX
 from .totals import price_including_vat_cents
-from .vat import REVERSE_CHARGE, default_rate, line_choices, vat_for_copy
+from .vat import choice_of, default_rate, fields_of_choice, line_choices, vat_for_copy
 
 _FIELDS = ("description", "quantity", "unit", "unit_price_cents", "tax_rate_bp")
 
@@ -31,13 +31,12 @@ def line_values(article, document, settings, *, prices_include_vat=False) -> dic
     """The fields of a new line of `document` made from `article`. With
     `prices_include_vat` (the document's checkbox, #362) the price gets the
     line's VAT added."""
-    vat = vat_for_copy(article, settings)
-    choice = REVERSE_CHARGE if vat["reverse_charge"] else str(vat["tax_rate_bp"])
+    choice = choice_of(vat_for_copy(article, settings))
     if choice not in line_choices(document, settings):
         choice = str(default_rate(settings))
     price = article.unit_price_cents
-    if prices_include_vat and choice != REVERSE_CHARGE:
-        price = price_including_vat_cents(price, int(choice))
+    if prices_include_vat:
+        price = price_including_vat_cents(price, fields_of_choice(choice)["tax_rate_bp"])
     values = {
         "description": article.description,
         # Always 1 (product-owner agent, 2026-11-28): you see it in the line.

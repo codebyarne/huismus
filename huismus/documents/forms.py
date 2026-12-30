@@ -21,7 +21,15 @@ from .models import (
     RecurringInvoice,
 )
 from .quantities import plain_quantity
-from .vat import EXEMPT, REVERSE_CHARGE, default_rate, editor_value, line_choices, rate_label
+from .vat import (
+    EXEMPT,
+    REVERSE_CHARGE,
+    default_rate,
+    editor_value,
+    fields_of_choice,
+    line_choices,
+    rate_label,
+)
 
 
 def default_attention(contact) -> str:
@@ -127,7 +135,7 @@ class DocumentLineForm(forms.ModelForm):
     # A choice, not a free number: a typo would silently make a wrong rate.
     # The choices are set per document in __init__ (documents.vat): a rate
     # in basis points as text, or "verlegd"; clean() turns it into the
-    # line's tax_rate_bp and reverse_charge.
+    # line's tax_rate_bp, reverse_charge and vat_exempt.
     tax_rate_bp = forms.ChoiceField(
         label=_("btw"),
         choices=[],
@@ -173,10 +181,7 @@ class DocumentLineForm(forms.ModelForm):
         cleaned = super().clean()
         choice = cleaned.get("tax_rate_bp")
         if choice is not None:
-            # "verlegd" and "vrijgesteld" are 0% with a flag (documents.vat).
-            cleaned["reverse_charge"] = choice == REVERSE_CHARGE
-            cleaned["vat_exempt"] = choice == EXEMPT
-            cleaned["tax_rate_bp"] = 0 if choice in (REVERSE_CHARGE, EXEMPT) else int(choice)
+            cleaned.update(fields_of_choice(choice))
         return cleaned
 
     def _post_clean(self):
@@ -292,17 +297,17 @@ class ArticleForm(forms.ModelForm):
         cleaned = super().clean()
         choice = cleaned.get("tax_rate_bp")
         if choice is not None:
-            cleaned["reverse_charge"] = choice == REVERSE_CHARGE
-            cleaned["tax_rate_bp"] = 0 if choice == REVERSE_CHARGE else int(choice)
+            cleaned.update(fields_of_choice(choice))
         return cleaned
 
     def _post_clean(self):
         # As DocumentLineForm: Django copies cleaned_data onto the instance
         # here, after clean(), so tax_rate_bp is already the number clean()
-        # made of the choice; reverse_charge is no field and is set by hand.
+        # made of the choice; the other two are no fields and are set by hand.
         super()._post_clean()
         if "tax_rate_bp" in self.fields:
             self.instance.reverse_charge = self.cleaned_data.get("reverse_charge", False)
+            self.instance.vat_exempt = self.cleaned_data.get("vat_exempt", False)
         # Not a field of Meta: added only once there is a project (above).
         if "project" in self.fields:
             self.instance.project = self.cleaned_data.get("project")
