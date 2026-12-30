@@ -127,3 +127,35 @@ def test_in_the_iphone_app_a_pdf_to_view_goes_to_the_viewer_of_ios(client, setti
     assert shown == ["bon.pdf"]
     # Without ?bekijken (the frame in Verwerken on an iPad) it stays the file.
     assert client.get("/data/attachments/test-media-probe/bon.pdf").status_code == 200
+
+
+def test_the_browser_asks_again_for_a_replaced_logo(client):
+    """A new logo can keep the address of the old one; the browser then showed
+    its old copy (found by verify-e2e, 2026-12-30). An unchanged file is a 304."""
+    default_storage.save("logo/test-media-probe-cache.png", ContentFile(b"picture"))
+    _logged_in(client)
+
+    response = client.get("/data/logo/test-media-probe-cache.png")
+    again = client.get(
+        "/data/logo/test-media-probe-cache.png",
+        headers={"if-modified-since": response["Last-Modified"]},
+    )
+
+    assert "no-cache" in response["Cache-Control"]
+    assert again.status_code == 304
+
+
+def test_a_pdf_the_browser_already_has_stays_out_of_the_sandbox(client):
+    """The headers of a 304 land on the copy the browser kept: with the
+    sandbox on it, a receipt would not open the second time."""
+    default_storage.save("attachments/test-media-probe/again.pdf", ContentFile(b"%PDF-1.7"))
+    _logged_in(client)
+    address = "/data/attachments/test-media-probe/again.pdf"
+
+    first = client.get(address)
+    again = client.get(address, headers={"if-modified-since": first["Last-Modified"]})
+
+    assert again.status_code == 304
+    for response in (first, again):
+        assert "sandbox" not in response.get("Content-Security-Policy", "")
+        assert response["X-Frame-Options"] == "SAMEORIGIN"
