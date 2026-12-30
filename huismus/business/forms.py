@@ -9,7 +9,7 @@ from django.db import transaction
 from django.utils.text import format_lazy
 from django.utils.translation import gettext_lazy as _
 
-from huismus.core.forms import EuroCentsField
+from huismus.core.forms import EuroCentsField, WebAddressInput
 from huismus.devices.letters import device_for_format, prefix
 from huismus.documents import mail_texts
 from huismus.documents.numbering import (
@@ -181,6 +181,8 @@ class SettingsForm(forms.ModelForm):
         help_texts = {"kvk_number": _("Laat leeg als je niet bent ingeschreven bij de KvK.")}
         widgets = {
             "logo": NewFileWins,
+            "website": WebAddressInput(attrs={"autocomplete": "url"}),
+            "payment_link": WebAddressInput(attrs={"autocomplete": "off"}),
             "kor_text": forms.Textarea(attrs={"rows": 3}),
             "exempt_text": forms.Textarea(attrs={"rows": 3}),
             "reverse_charge_text": forms.Textarea(attrs={"rows": 2}),

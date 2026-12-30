@@ -9,7 +9,7 @@ from django.utils.translation import pgettext_lazy
 
 from huismus.business.models import Settings
 from huismus.core.form_messages import NOT_AN_EMAIL_ADDRESS
-from huismus.core.forms import EuroCentsField, HTML5DateInput
+from huismus.core.forms import EuroCentsField, HTML5DateInput, WebAddressInput
 from huismus.expenses.forms import project_field
 
 from .models import (
@@ -74,7 +74,7 @@ class DocumentForm(forms.ModelForm):
             "intro_text": forms.Textarea(attrs={"rows": 2}),
             "footer_text": forms.Textarea(attrs={"rows": 2}),
             "notes": forms.Textarea(attrs={"rows": 2}),
-            "payment_link": forms.URLInput(attrs={"inputmode": "url", "autocomplete": "off"}),
+            "payment_link": WebAddressInput(attrs={"autocomplete": "off"}),
         }
 
     def __init__(self, *args, **kwargs):
