@@ -86,6 +86,7 @@ def test_history_shows_every_kind_of_thing_huismus_keeps():
     assert RecurringInvoice.objects.filter(stopped_on=None).exists()
     articles = Article.objects.all()
     assert articles.filter(reverse_charge=True).exists()
+    assert articles.filter(vat_exempt=True).exists()
     assert {2100, 900} <= set(articles.values_list("tax_rate_bp", flat=True))
     # #554: one with an active project, one with an archived one.
     assert articles.filter(project__archived=False).exists()

@@ -399,8 +399,9 @@ def _lines(rng: random.Random, document: Document, index: int) -> None:
 
 def _articles(index: int) -> None:
     """The services as articles (#167), at this year's rates, plus one that
-    is reverse charged. No random numbers: the rest of the history stays the
-    same. Two have a project (#554): website maintenance has the website,
+    is reverse charged and one that is exempt (#282). No random numbers: the
+    rest of the history stays the same. Two have a project (#554): website
+    maintenance has the website,
     the brand identity the archived job, whose project a new line doesn't
     get. tests/demo/test_history.py checks both."""
     website, _lessons, done = _projects()
@@ -423,6 +424,13 @@ def _articles(index: int) -> None:
         unit_price_cents=_hour_rate(index),
         tax_rate_bp=0,
         reverse_charge=True,
+    )
+    Article.objects.create(
+        description="Les beeldvorming (vrijgesteld onderwijs)",
+        unit="les",
+        unit_price_cents=45000,
+        tax_rate_bp=0,
+        vat_exempt=True,
     )
 
 

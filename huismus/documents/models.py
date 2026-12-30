@@ -742,6 +742,8 @@ class Article(TimestampedModel):
     # In a document the rate follows documents.articles.line_values.
     tax_rate_bp = models.PositiveIntegerField(_("btw-tarief (basispunten)"), default=2100)
     reverse_charge = models.BooleanField(_("btw verlegd"), default=False)
+    # Exempt work (#282), at 0% like reverse charge: goes along to the line.
+    vat_exempt = models.BooleanField(_("vrijgesteld van btw"), default=False)
     # What a line made from it is for (#554, SPEC.md M53 part 3): only an
     # active project goes along (documents.articles.line_values). An article
     # is no record, so deleting the project clears it (product-owner agent,
