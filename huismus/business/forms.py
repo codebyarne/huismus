@@ -401,17 +401,22 @@ class SettingsForm(forms.ModelForm):
                 smtp.set_password(self.cleaned_data["smtp_password"])
         return instance
 
+    def pdf_change(self, field):
+        """What Opslaan does with a PDF of the user's own ("terms" or
+        "letterhead"): the chosen file, which wins over the trash icon;
+        False when it is removed; None when it stays as it is."""
+        if uploaded := self.cleaned_data.get(field):
+            return uploaded
+        return False if self.cleaned_data.get(f"{field}_clear") else None
+
     def _put_pdf_on_instance(self, field, store):
-        """A chosen PDF replaces the one there is, also with "Verwijderen"
-        ticked. field: "terms" or "letterhead"."""
-        uploaded = self.cleaned_data.get(field)
-        if uploaded:
-            kept = store(uploaded.name, uploaded.read())
-            name, sha256 = kept.name, kept.sha256
-        elif self.cleaned_data.get(f"{field}_clear"):
-            name = sha256 = ""
-        else:
+        change = self.pdf_change(field)
+        if change is None:
             return
+        name = sha256 = ""
+        if change:
+            kept = store(change.name, change.read())
+            name, sha256 = kept.name, kept.sha256
         setattr(self.instance, f"{field}_name", name)
         setattr(self.instance, f"{field}_sha256", sha256)
 

@@ -3,6 +3,7 @@
 """The example invoice next to Instellingen › Huisstijl (SPEC.md M58): what
 it shows is what Opslaan would give, and nothing is kept."""
 
+import re
 from io import BytesIO
 
 import pytest
@@ -12,7 +13,10 @@ from PIL import Image
 
 from huismus.business import letterhead
 from huismus.business.models import Settings
-from huismus.documents.models import Document
+from huismus.contacts.models import Contact
+from huismus.documents.issuing import issue
+from huismus.documents.models import Document, DocumentLine
+from huismus.documents.pdf import render_pdf
 from huismus.documents.sample import sample_pdf
 from tests.letterheads import GREEN, PINK, edge_colours, texts
 from tests.letterheads import letterhead as paper
@@ -178,3 +182,73 @@ def test_a_wrong_file_is_named_and_the_rest_still_shows(admin_client, field, con
     assert message in html
     assert "Nog zonder je nieuwe bestand." in html
     assert "data:image/png;base64," in html
+
+
+CHOICES = {
+    "kor": {"kor_enabled": True, "kor_text": "KOR-TEKST"},
+    "geen btw": {"vat_exempt": True, "exempt_text": "VRIJ-TEKST"},
+    "btw": {},
+    "deels": {"vat_mixed": True, "exempt_text": "VRIJ-TEKST"},
+}
+
+
+@pytest.mark.parametrize("language", ["nl", "en"])
+@pytest.mark.parametrize("choice", CHOICES)
+def test_it_is_the_invoice_that_opslaan_gives(admin_client, choice, language):
+    """The same words as a real invoice, issued after Opslaan with the same
+    choices, for the same customer and lines."""
+    _set(
+        business_name="Praktijk Zonzij",
+        iban="NL91ABNA0417164300",
+        default_language=language,
+        **CHOICES[choice],
+    )
+    data = {"default_footer_text": "Bedankt.", "letterhead": _file(paper(GREEN))}
+    example = _text(_pdf(admin_client, data)).replace("VOORBEELD ", "").replace("PREVIEW ", "")
+
+    data["letterhead"] = _file(paper(GREEN))
+    page = reverse("business:topic", args=["huisstijl"])
+    assert admin_client.post(page, data).status_code == 302
+    settings = Settings.load()
+    english = language == "en"
+    contact = Contact.objects.create(
+        company_name="Sample customer" if english else "Voorbeeldklant",
+        address_line1="Sample Street 10" if english else "Voorbeeldstraat 10",
+        postal_code="1234 AB",
+        city="Example Town" if english else "Voorbeeldstad",
+    )
+    invoice = Document.objects.create(
+        kind="invoice",
+        status="draft",
+        contact=contact,
+        language=language,
+        footer_text=settings.default_footer_text,
+        prices_include_vat=settings.default_prices_include_vat,
+    )
+    lines = [
+        ("Flyer design" if english else "Ontwerp van een folder", 1, "", 45000, False),
+        ("Meeting" if english else "Overleg", 2, "hours" if english else "uur", 8500, False),
+        ("Printing" if english else "Drukwerk", 1, "", 12500, False),
+    ]
+    if choice == "deels":
+        lines.append(("Exempt work" if english else "Vrijgesteld werk", 1, "", 20000, True))
+    for position, (text, quantity, unit, cents, exempt) in enumerate(lines):
+        DocumentLine.objects.create(
+            document=invoice,
+            position=position,
+            description=text,
+            quantity=quantity,
+            unit=unit,
+            unit_price_cents=cents,
+            tax_rate_bp=0 if settings.no_vat or exempt else 2100,
+            vat_exempt=exempt,
+        )
+    invoice = issue(invoice)
+    real = _text(render_pdf(invoice)).replace(invoice.number, "NUMMER")
+    assert re.sub(r"\[(nummer|number)[^]]*\]", "NUMMER", example) == real
+
+
+def test_without_js_a_wrong_file_is_named_on_the_page(admin_client):
+    wrong = _file(paper(GREEN, css="size: A4 landscape"))
+    response = admin_client.post(_url(), {"letterhead": wrong}, follow=True)
+    assert "moet A4 staand zijn" in response.content.decode()

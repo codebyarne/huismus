@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 09:36+0100\n"
+"POT-Creation-Date: 2026-12-30 09:43+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -3020,7 +3020,7 @@ msgstr ""
 msgid "Voorbeeldklant"
 msgstr ""
 
-msgid "Voorbeeldstraat 1"
+msgid "Voorbeeldstraat 10"
 msgstr ""
 
 msgid "Voorbeeldstad"
@@ -6068,6 +6068,9 @@ msgid "Tekst onderaan"
 msgstr ""
 
 msgid "Voorbeeld"
+msgstr ""
+
+msgid "Groter: hele factuur"
 msgstr ""
 
 msgid "Groter"

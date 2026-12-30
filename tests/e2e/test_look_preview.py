@@ -126,3 +126,28 @@ def test_when_it_can_t_be_made_the_page_says_so_and_saving_works(app):
     app.get_by_role("button", name="Opslaan", exact=True).click()
     expect(app.locator(".toast")).to_contain_text("Instellingen opgeslagen.")
     assert Settings.load().default_footer_text == "Tot ziens."
+
+
+def test_an_error_of_opslaan_stays_until_another_choice(app):
+    app.goto(app.base + PAGE)
+    field = app.locator("#briefpapier input[type=file]")
+    wrong = paper(GREEN, css="size: A4 landscape")
+    field.set_input_files(_pdf("Liggend.pdf", wrong))
+    app.get_by_role("button", name="Opslaan", exact=True).click()
+    expect(app.get_by_role("alert")).to_be_visible()
+    expect(app.locator("#voorbeeld .look-page")).to_be_visible()
+    expect(app.locator("#briefpapier .error")).to_contain_text("moet A4 staand zijn")
+    field.set_input_files(_pdf("Staand.pdf", paper(GREEN)))
+    expect(app.locator("#briefpapier .error")).to_have_count(0)
+
+
+def test_a_new_file_takes_back_the_trash_icon(app):
+    kept = letterhead.store("Oud.pdf", paper(PINK))
+    Settings.objects.update(letterhead_name=kept.name, letterhead_sha256=kept.sha256)
+    app.goto(app.base + PAGE)
+    card = app.locator("#briefpapier")
+    card.get_by_title("Briefpapier verwijderen").click()
+    expect(card.get_by_text("Gaat weg als je opslaat.")).to_be_visible()
+    card.locator("input[type=file]").set_input_files(_pdf("Nieuw.pdf", paper(GREEN)))
+    expect(card.get_by_text("Gaat weg als je opslaat.")).to_be_hidden()
+    expect(card.locator(".fp-thumb")).to_have_css("opacity", "1")
