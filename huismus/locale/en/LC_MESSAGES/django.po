@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 10:31+0100\n"
+"POT-Creation-Date: 2026-12-30 09:25+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -254,8 +254,12 @@ msgstr ""
 "After that you can mail it or download the PDF. You can still edit the quote "
 "after that."
 
-msgid "Daarna ligt het document vast. Corrigeren doe je met een creditnota."
-msgstr "After that the document is final. To correct it, make a credit note."
+msgid ""
+"Daarna ligt het document vast en kun je het niet meer verwijderen. "
+"Corrigeren doe je met een creditnota."
+msgstr ""
+"After that the document is final and you can't delete it. To correct it, "
+"make a credit note."
 
 msgid ""
 "Alleen een uitgegeven factuur of creditnota, of een verzonden offerte, kun "
@@ -2534,11 +2538,6 @@ msgstr "Product saved."
 msgid "Artikel verwijderd."
 msgstr "Product deleted."
 
-msgid ""
-"Je kunt alleen je laatste factuur verwijderen, zolang hij niet gemaild, "
-"betaald of gecrediteerd is. Corrigeer deze factuur met een creditnota."
-msgstr "You can only delete your last invoice, as long as it hasn't been mailed, paid or credited. Correct this invoice with a credit note."
-
 msgid "prijs per eenheid"
 msgstr "unit price"
 
@@ -2681,8 +2680,8 @@ msgid ""
 "Je briefpapier staat niet meer in Huismus. Kies de pdf opnieuw bij "
 "Instellingen › Huisstijl, of verwijder hem daar."
 msgstr ""
-"Your letterhead is no longer in Huismus. Choose the PDF again under "
-"Settings › Branding, or remove it there."
+"Your letterhead is no longer in Huismus. Choose the PDF again under Settings "
+"› Branding, or remove it there."
 
 msgid "Vul eerst de tekst bij vrijgesteld werk in, bij Instellingen → Btw."
 msgstr "Fill in the text for exempt work first, under Settings → VAT."
@@ -2829,15 +2828,6 @@ msgstr "number sequence"
 msgid "nummerreeksen"
 msgstr "number sequences"
 
-msgid "nummer"
-msgstr "number"
-
-msgid "vrijgekomen nummer"
-msgstr "released number"
-
-msgid "vrijgekomen nummers"
-msgstr "released numbers"
-
 msgid "creditnota"
 msgstr "credit note"
 
@@ -2858,6 +2848,9 @@ msgstr "expired"
 
 msgid "uitgegeven"
 msgstr "issued"
+
+msgid "nummer"
+msgstr "number"
 
 msgid "uitgiftedatum"
 msgstr "issue date"
@@ -3033,14 +3026,47 @@ msgstr "sent e-mails"
 msgid "Een verstuurde e-mail is onveranderlijk."
 msgstr "A sent e-mail cannot be changed."
 
+msgid "elke maand"
+msgstr "every month"
+
+msgid "elk kwartaal"
+msgstr "every quarter"
+
+msgid "elk jaar"
+msgstr "every year"
+
+msgid "hoe vaak"
+msgstr "how often"
+
+msgid "dag"
+msgstr "day"
+
+msgid "volgende factuur op"
+msgstr "next invoice on"
+
+msgid "gestopt op"
+msgstr "stopped on"
+
+msgid "periodieke factuur"
+msgstr "recurring invoice"
+
+msgid "periodieke facturen"
+msgstr "recurring invoices"
+
+msgid "gepland op"
+msgstr "planned for"
+
+msgid "factuur in een periodieke reeks"
+msgstr "invoice in a recurring series"
+
+msgid "facturen in een periodieke reeks"
+msgstr "invoices in a recurring series"
+
 msgid "artikel"
 msgstr "product"
 
 msgid "artikelen"
 msgstr "products"
-
-msgid "Dit is niet het laatste nummer."
-msgstr "This isn't the last number."
 
 msgid "[klantnummer]"
 msgstr "[customer number]"
@@ -3138,42 +3164,6 @@ msgstr "Only an issued invoice can become recurring."
 
 msgid "Deze factuur is al periodiek."
 msgstr "This invoice is already recurring."
-
-msgid "elke maand"
-msgstr "every month"
-
-msgid "elk kwartaal"
-msgstr "every quarter"
-
-msgid "elk jaar"
-msgstr "every year"
-
-msgid "hoe vaak"
-msgstr "how often"
-
-msgid "dag"
-msgstr "day"
-
-msgid "volgende factuur op"
-msgstr "next invoice on"
-
-msgid "gestopt op"
-msgstr "stopped on"
-
-msgid "periodieke factuur"
-msgstr "recurring invoice"
-
-msgid "periodieke facturen"
-msgstr "recurring invoices"
-
-msgid "gepland op"
-msgstr "planned for"
-
-msgid "factuur in een periodieke reeks"
-msgstr "invoice in a recurring series"
-
-msgid "facturen in een periodieke reeks"
-msgstr "invoices in a recurring series"
 
 #, python-format
 msgid ""
@@ -3299,10 +3289,6 @@ msgstr ""
 msgid "Concept verwijderd."
 msgstr "Draft deleted."
 
-#, python-format
-msgid "Factuur verwijderd. Nummer %(number)s is weer vrij."
-msgstr "Invoice deleted. Number %(number)s is free again."
-
 msgid "Offerte opgeslagen."
 msgstr "Quote saved."
 
@@ -3312,9 +3298,6 @@ msgstr "Draft saved."
 #, python-format
 msgid "%(kind)s %(number)s is uitgegeven."
 msgstr "%(kind)s %(number)s has been issued."
-
-msgid "Je mailt hem zodra je internet hebt."
-msgstr "You'll email it as soon as you have internet."
 
 #, python-format
 msgid ""
@@ -3345,6 +3328,9 @@ msgstr "Your mail password is missing. Enter it under Settings → Mail."
 
 msgid "Je hoofdapparaat mailt hem zodra hij de pdf heeft gemaakt."
 msgstr "Your main device emails it as soon as it has made the PDF."
+
+msgid "Je mailt hem zodra je internet hebt."
+msgstr "You'll email it as soon as you have internet."
 
 #, python-format
 msgid "Herinnering gestuurd naar %(to)s."
@@ -3570,6 +3556,7 @@ msgstr "Fill in the VAT amount. No VAT paid? Then fill in 0."
 msgid "Kies het btw-tarief."
 msgstr "Choose the VAT rate."
 
+#, python-format
 msgid "Bij 0% of geen btw is het btw-bedrag € 0,00."
 msgstr "With 0% or no VAT, the VAT amount is € 0.00."
 
@@ -3686,6 +3673,7 @@ msgstr "Saved. Huismus picks up new receipts from %(place)s by itself."
 msgid "Bonnetje verwijderd."
 msgstr "Receipt deleted."
 
+#, python-format
 msgid "0% of geen btw"
 msgstr "0% or no VAT"
 
@@ -4218,6 +4206,7 @@ msgstr "High rate"
 msgid "Laag tarief"
 msgstr "Low rate"
 
+#, python-format
 msgid "0% of niet bij jou belast"
 msgstr "0% or not taxed with you"
 
@@ -5216,6 +5205,7 @@ msgstr "Revenue 1a high rate"
 msgid "Omzet 1b laag tarief"
 msgstr "Revenue 1b low rate"
 
+#, python-format
 msgid "Omzet 1e 0% of niet bij jou belast"
 msgstr "Revenue 1e 0% or not taxed with you"
 
@@ -5267,6 +5257,7 @@ msgstr "Supplies/services subject to the high VAT rate"
 msgid "Leveringen/diensten belast met laag tarief"
 msgstr "Supplies/services subject to the low VAT rate"
 
+#, python-format
 msgid "Leveringen/diensten belast met 0% of niet bij u belast"
 msgstr "Supplies/services taxed at 0% or not taxed to you"
 
@@ -5798,9 +5789,6 @@ msgstr "based on your own percentage"
 
 msgid "naar je omzet"
 msgstr "based on your revenue"
-
-msgid "Gedeelde kosten"
-msgstr "Shared costs"
 
 #, python-format
 msgid "Correctie over het jaar, %(percent)s%% over heel %(year)s"
@@ -6409,9 +6397,6 @@ msgstr "Set up"
 msgid "Deze pdf staat niet meer in Huismus. Kies hem opnieuw."
 msgstr "This PDF is no longer in Huismus. Choose it again."
 
-msgid "Verwijderen"
-msgstr "Delete"
-
 msgid "Sleep een nieuwe pdf hierheen"
 msgstr "Drag a new PDF here"
 
@@ -6855,6 +6840,9 @@ msgstr ""
 msgid "Bron"
 msgstr "Source"
 
+msgid "Percentage verwijderen"
+msgstr "Delete percentage"
+
 msgid "Tekst bij btw verlegd"
 msgstr "Reverse charge text"
 
@@ -6896,7 +6884,7 @@ msgid "Huidig logo"
 msgstr "Current logo"
 
 msgid "Logo verwijderen"
-msgstr "Remove logo"
+msgstr "Delete logo"
 
 msgid "Sleep een nieuw logo hierheen"
 msgstr "Drop a new logo here"
@@ -7134,8 +7122,8 @@ msgstr "Check now"
 msgid "Huismus %(version)s start zo vanzelf."
 msgstr "Huismus %(version)s will start by itself in a moment."
 
-msgid "Deze contactpersoon verwijderen bij opslaan"
-msgstr "Remove this contact person when saving"
+msgid "Contactpersoon verwijderen"
+msgstr "Delete contact person"
 
 msgid "Nieuwe klant"
 msgstr "New customer"
@@ -7227,6 +7215,9 @@ msgstr "Delete this customer?"
 
 msgid "Dat kun je niet ongedaan maken."
 msgstr "You can't undo this."
+
+msgid "Verwijderen"
+msgstr "Delete"
 
 msgid ""
 "Een klant die je niet meer nodig hebt, archiveer je. De facturen en offertes "
@@ -7444,6 +7435,9 @@ msgid ""
 "Bijvoorbeeld als al je werk vrijgesteld is, zoals sommige zorg of onderwijs."
 msgstr ""
 "For example if all your work is exempt, such as some healthcare or education."
+
+msgid "Gaat weg als je opslaat."
+msgstr "Deleted when you save."
 
 msgid "zoeken"
 msgstr "search"
@@ -8664,7 +8658,7 @@ msgid "Regel omlaag"
 msgstr "Move line down"
 
 msgid "Regel verwijderen"
-msgstr "Remove line"
+msgstr "Delete line"
 
 msgid "Prijs incl. btw"
 msgstr "Price incl. VAT"
@@ -9084,32 +9078,6 @@ msgid ""
 msgstr ""
 "The original PDF from Moneybird is kept, but after editing it no longer "
 "matches the invoice."
-
-msgid "Factuur verwijderen?"
-msgstr "Delete invoice?"
-
-#, python-format
-msgid ""
-"Huismus verwijdert factuur %(number)s met al zijn regels. Dat kun je niet "
-"ongedaan maken. Nummer %(number)s komt weer vrij, dus je nummering krijgt "
-"geen gat."
-msgstr "Huismus deletes invoice %(number)s and all its lines. You can't undo this. Number %(number)s is free again, so your numbering gets no gap."
-
-msgid ""
-"Heb je de pdf zelf al naar je klant gestuurd, of gemaild vanaf een ander "
-"apparaat? Maak dan een creditnota. Anders krijgen twee facturen hetzelfde "
-"nummer."
-msgstr "Did you already send the PDF to your customer yourself, or mail it from another device? Then make a credit note. Otherwise two invoices get the same number."
-
-#, python-format
-msgid ""
-"Je deed al aangifte over %(name)s. Verwijder je hem, dan klopt die aangifte "
-"niet meer."
-msgstr "You already filed a return for %(name)s. If you delete this invoice, that return no longer matches."
-
-msgid ""
-"Is dit de enige factuur in zijn periodieke reeks, dan stopt die reeks ook."
-msgstr "If this is the only invoice in its recurring series, that series stops too."
 
 msgid "Periodiek maken"
 msgstr "Make recurring"
@@ -11324,6 +11292,9 @@ msgstr ""
 msgid "Hoort in geen rubriek."
 msgstr "Goes in no box."
 
+msgid "Gedeelde kosten"
+msgstr "Shared costs"
+
 #, python-format
 msgid "%(percent)s%% van %(amount)s btw, naar je eigen percentage"
 msgstr "%(percent)s%% of %(amount)s VAT, based on your own percentage"
@@ -11752,10 +11723,6 @@ msgstr "Install"
 msgid "Meebouwen"
 msgstr "Contribute"
 
-msgctxt "menu"
-msgid "Over"
-msgstr "About"
-
 msgid "Download"
 msgstr "Download"
 
@@ -11790,8 +11757,8 @@ msgctxt "foot"
 msgid "Over"
 msgstr "About"
 
-msgid "Over Huismus"
-msgstr "About Huismus"
+msgid "Waarom Huismus"
+msgstr "Why Huismus"
 
 msgid "Zo wordt het gemaakt"
 msgstr "How it's made"
@@ -12476,9 +12443,6 @@ msgstr "Invoice 2026-014"
 msgid "€ 890,00"
 msgstr "€890.00"
 
-msgid "Waarom Huismus"
-msgstr "Why Huismus"
-
 msgid "Geen abonnement"
 msgstr "No subscription"
 
@@ -12774,8 +12738,24 @@ msgstr[1] ""
 msgid "Alle functies, met uitleg"
 msgstr "All features, explained"
 
-msgid "Huismus op een eigen server"
-msgstr "Huismus on your own server"
+msgid "Waarom Huismus, en op een eigen server"
+msgstr "Why Huismus, and on your own server"
+
+msgid "Waarom"
+msgstr "Why"
+
+msgid "Eén keer goed, voor iedereen"
+msgstr "Made well once, for everyone"
+
+msgid ""
+"Huismus maakt een boekhouding één keer goed, gratis voor iedereen. De "
+"broncode is openbaar en iedereen kan meebouwen."
+msgstr ""
+"Huismus makes bookkeeping once and well, free for everyone. The source code "
+"is public and anyone can help build it."
+
+msgid "Waarom Huismus bestaat"
+msgstr "Why Huismus exists"
 
 msgid "Liever op een eigen server?"
 msgstr "Prefer your own server?"
@@ -12789,29 +12769,6 @@ msgstr ""
 
 msgid "Installeren met Docker"
 msgstr "Install with Docker"
-
-msgid "Arne, met rood haar, een korte baard en een wit T-shirt, lacht."
-msgstr "Arne, with red hair, a short beard and a white T-shirt, laughing."
-
-msgid "Over de maker"
-msgstr "About the maker"
-
-msgid "Hoi, ik ben Arne"
-msgstr "Hi, I'm Arne"
-
-msgid ""
-"Ik maak Huismus in de avonduren, naast mijn vaste baan. Het begon toen het "
-"gratis pakket van Moneybird stopte en ik geen gratis, open source "
-"alternatief vond. Veel andere ondernemers bleken geïnteresseerd, dus nu is "
-"Huismus er voor iedereen."
-msgstr ""
-"I make Huismus in the evenings, next to my regular job. It started when "
-"Moneybird's free plan ended and I couldn't find a free, open source "
-"alternative. Many other business owners turned out to be interested, so now "
-"Huismus is there for everyone."
-
-msgid "Lees waarom ik Huismus maak"
-msgstr "Read why I make Huismus"
 
 msgid "Vragen"
 msgstr "Questions"
@@ -12929,28 +12886,6 @@ msgstr ""
 "The maker doesn't read the code itself line by line. The tests and the "
 "reviewers below do that. The maker keeps their own books in Huismus and "
 "tries a new version there first."
-
-msgid "Efficiënt gebruik van rekenkracht"
-msgstr "Using computing power efficiently"
-
-msgid ""
-"AI heeft software toegankelijk gemaakt. Iedereen kan nu software maken. Dat "
-"is mooi, maar het is niet gratis: elk stuk code dat AI schrijft, kost "
-"rekenkracht in een datacenter, met de stroom en de koeling die daarbij horen."
-msgstr ""
-"AI has made software accessible. Anyone can make software now. That’s great, "
-"but it isn’t free: every piece of code AI writes costs computing power in a "
-"data centre, with the electricity and cooling that come with it."
-
-msgid ""
-"Als elke zzp’er zijn eigen boekhoudprogramma laat bouwen, gebeurt hetzelfde "
-"werk duizenden keren, voor iets wat iedereen hetzelfde nodig heeft. Het is "
-"efficiënter als één programma goed gemaakt wordt en iedereen het kan "
-"gebruiken."
-msgstr ""
-"If every freelancer has their own bookkeeping program built, the same work "
-"happens thousands of times, for something everyone needs in the same way. "
-"It’s more efficient to make one program well that everyone can use."
 
 msgid "Vaste regels, in gewone tekst"
 msgstr "Fixed rules, in plain text"
@@ -13223,8 +13158,8 @@ msgid ""
 "href=\"mailto:hallo@mijnhuismus.nl\">hallo@mijnhuismus.nl</a>."
 msgstr ""
 "Your question wasn't sent. Go back with your browser's back button and try "
-"again later. Still not working? Email <a "
-"href=\"mailto:hallo@mijnhuismus.nl\">hallo@mijnhuismus.nl</a>."
+"again later. Still not working? Email <a href=\"mailto:hallo@mijnhuismus."
+"nl\">hallo@mijnhuismus.nl</a>."
 
 msgid "Vragen over Huismus: installeren, overstappen, hoe iets werkt."
 msgstr "Questions about Huismus: installing, switching, how something works."
@@ -13249,114 +13184,103 @@ msgid "Staat je vraag er niet bij?"
 msgstr "Is your question not here?"
 
 msgid ""
-"Arne maakt Huismus, een gratis boekhoudapp voor zzp’ers. Lees waarom, en wat "
-"er met je administratie gebeurt als Huismus ooit stopt."
+"Een boekhouding heb je nodig als zzp’er. Huismus maakt hem één keer goed, "
+"gratis voor iedereen, en iedereen kan meebouwen."
 msgstr ""
-"Arne makes Huismus, a free bookkeeping app for freelancers. Read why, and "
-"what happens to your records if Huismus ever stops."
-
-msgid "Hoi, ik ben <span>Arne</span>."
-msgstr "Hi, I'm <span>Arne</span>."
+"Every freelancer needs bookkeeping. Huismus makes it once and well, free for "
+"everyone, and anyone can help build it."
 
 msgid ""
-"Ik maak Huismus: een gratis boekhoudapp voor zzp’ers. Dat doe ik in de "
-"avonduren, naast mijn vaste baan. Op deze pagina lees je er meer over."
+"Elke zzp’er heeft een boekhouding nodig. Daarom hoort hij er voor iedereen "
+"te zijn: gratis, eenvoudig en van jezelf."
 msgstr ""
-"I make Huismus: a free bookkeeping app for freelancers. I do that in the "
-"evenings, next to my regular job. On this page you can read more about it."
+"Every freelancer needs bookkeeping. So it should be there for everyone: "
+"free, simple and your own."
 
-msgid "Waarom ik Huismus maak"
-msgstr "Why I make Huismus"
+msgid "Boekhouden voor iedereen"
+msgstr "Bookkeeping for everyone"
 
 msgid ""
-"Naast mijn baan doe ik af en toe een softwareklus. Het zijn maar een paar "
-"offertes en facturen per jaar, en slechts een handvol bonnetjes. Jarenlang "
-"deed ik dat met het gratis pakket van Moneybird."
+"Facturen maken, bonnetjes bewaren, de bedragen voor je btw-aangifte bij "
+"elkaar zoeken: elke zzp’er doet het, of je nu meubels maakt, foto’s of "
+"teksten. Veel boekhoudapps kosten geld, terwijl software vandaag de dag niet "
+"veel hoeft te kosten."
 msgstr ""
-"Next to my job I do a software project now and then. It's only a few quotes "
-"and invoices a year, and just a handful of receipts. For years I did that "
-"with Moneybird's free plan."
-
-msgid "Toen stopte het gratis pakket."
-msgstr "Then the free plan ended."
+"Making invoices, keeping receipts, gathering the amounts for your VAT "
+"return: every freelancer does it, whether you make furniture, photos or "
+"texts. Many bookkeeping apps cost money, while software doesn’t have to cost "
+"much these days."
 
 msgid ""
-"Moneybird is mooie software en absoluut niet duur voor wat het biedt. Maar "
-"als kleine ondernemer had het ook meer functies dan ik nodig had. Ik zocht "
-"een gratis, open source alternatief voor kleine ondernemers op de "
-"Nederlandse markt maar vond er geen. Daarom ben ik het zelf gaan maken."
+"Daarom doet Huismus het anders: het is gratis, er is geen einddatum en je "
+"hoeft geen account te hebben, en je administratie staat alleen op je eigen "
+"computer."
 msgstr ""
-"Moneybird is great software and not expensive at all for what it offers. But "
-"as a small business owner, I didn't need all its features. I looked for a "
-"free, open source alternative for small businesses on the Dutch market but "
-"couldn't find one. So I started making it myself."
+"That’s why Huismus does it differently: it’s free, there’s no end date, you "
+"don’t need an account, and your records are only on your own computer."
+
+msgid "Efficiënt gebruik van rekenkracht"
+msgstr "Using computing power efficiently"
 
 msgid ""
-"Toen ik het eenmaal af had en mijn eigen administratie had overgezet, en "
-"erover schreef op LinkedIn, bleken veel andere ondernemers geïnteresseerd. "
-"Daarom besloot ik het openbaar te maken, en toegankelijk voor iedereen door "
-"de broncode ook als desktop-app te verpakken. Daarom is Huismus er nu: "
-"gratis, zonder account, en op je eigen computer."
+"AI heeft software toegankelijk gemaakt. Iedereen kan nu software maken. Dat "
+"is mooi, maar het is niet gratis: elk stuk code dat AI schrijft, kost "
+"rekenkracht in een datacenter, met de stroom en de koeling die daarbij horen."
 msgstr ""
-"Once I had finished it, moved my own bookkeeping over and written about it "
-"on LinkedIn, many other business owners turned out to be interested. So I "
-"decided to make it public, and accessible to everyone by also packaging the "
-"source code as a desktop app. That's why Huismus is here now: free, without "
-"an account, and on your own computer."
-
-msgid "Meer over mij op LinkedIn"
-msgstr "More about me on LinkedIn"
-
-msgid "Vragen? Of maatwerk nodig?"
-msgstr "Questions? Or need custom work?"
-
-msgid "Je vraag komt bij mij terecht"
-msgstr "Your question comes to me"
+"AI has made software accessible. Anyone can make software now. That’s great, "
+"but it isn’t free: every piece of code AI writes costs computing power in a "
+"data centre, with the electricity and cooling that come with it."
 
 msgid ""
-"Loop je ergens op vast of mis je iets? Stuur me een berichtje. Ik antwoord "
-"vaak binnen twee werkdagen."
+"Als elke zzp’er zijn eigen boekhoudprogramma laat bouwen, gebeurt hetzelfde "
+"werk duizenden keren, voor iets wat iedereen hetzelfde nodig heeft. Het is "
+"efficiënter als één programma goed gemaakt wordt en iedereen het kan "
+"gebruiken."
 msgstr ""
-"Are you stuck, or is something missing? Send me a message. I often reply "
-"within two working days."
+"If every freelancer has their own bookkeeping program built, the same work "
+"happens thousands of times, for something everyone needs in the same way. "
+"It’s more efficient to make one program well that everyone can use."
 
-msgid "Stel me een vraag"
-msgstr "Ask me a question"
-
-msgid "Wat je misschien nog wilt weten"
-msgstr "What you may still want to know"
-
-msgid "Waarom het gratis is"
-msgstr "Why it's free"
-
+#, python-format
 msgid ""
-"Huismus draait op je eigen computer. Ik hoef dus geen servers te betalen om "
-"het in de lucht te houden. Een back-up zet je in je eigen cloud."
+"Ook Huismus maakt gebruik van slimme coding-assistenten, in combinatie met "
+"veel testautomatisering, want een boekhouding moet 100%% kloppen."
 msgstr ""
-"Huismus runs on your own computer, so I don't have to pay for servers to "
-"keep it running. You put a backup in your own cloud."
-
-msgid "Als ik ooit stop"
-msgstr "If I ever stop"
-
-msgid ""
-"Dan blijft je administratie gewoon op je computer staan. Je export open je "
-"ook zonder Huismus, en met de openbare code kan iedereen verder."
-msgstr ""
-"Then your records simply stay on your computer. You can open your export "
-"without Huismus too, and with the public code anyone can carry on."
+"Huismus also uses smart coding assistants, together with a lot of automated "
+"testing, because bookkeeping has to be 100%% right."
 
 msgid "Iedereen kan meebouwen"
 msgstr "Anyone can help build it"
 
 msgid ""
-"De broncode staat openbaar. Mis je iets en ben je handig, dan kun je het "
-"zelf toevoegen. Een vertaling (Huismus is ook volledig in het Engels "
-"beschikbaar) of een goed idee is ook altijd welkom."
+"De broncode staat openbaar, dus iedereen kan zien hoe Huismus is gemaakt. "
+"Mis je iets en ben je handig, dan kun je het zelf toevoegen, en dan heeft "
+"iedereen er wat aan. Dat kan code zijn, maar ook een vertaling, een test op "
+"Windows of een goed idee."
 msgstr ""
-"The source code is public. If you miss something and you're handy, you can "
-"add it yourself. A translation (Huismus is also fully available in English) "
-"or a good idea is always welcome too."
+"The source code is public, so anyone can see how Huismus is made. If you "
+"miss something and you’re handy, you can add it yourself, and then everyone "
+"benefits. That can be code, but also a translation, a test on Windows or a "
+"good idea."
+
+msgid ""
+"Zo blijft Huismus van iedereen. Stopt de maker ooit, dan opent je export nog "
+"steeds zonder Huismus, en kan iedereen met de code verder."
+msgstr ""
+"That keeps Huismus everyone’s. If its maker ever stops, your export still "
+"opens without Huismus, and anyone can carry on with the code."
+
+msgid "Wie Huismus maakt"
+msgstr "Who makes Huismus"
+
+msgid ""
+"Huismus wordt gemaakt in Nederland door Arne Krijnsen. Over de maker en wat "
+"die nog meer doet, lees je op <a href=\"https://www.arnekrijnsen."
+"com\">arnekrijnsen.com</a>."
+msgstr ""
+"Huismus is made in the Netherlands by Arne Krijnsen. You can read about him "
+"and his other work on <a href=\"https://www.arnekrijnsen.com\">arnekrijnsen."
+"com</a>."
 
 msgid "Niet vermeld"
 msgstr "Not stated"
@@ -13868,8 +13792,8 @@ msgid "Importeren uit andere pakketten en uit Excel"
 msgstr "Import from other bookkeeping apps and from Excel"
 
 msgid ""
-"Met het sjabloon, en een handleiding voor Rompslomp, Tellow, e-"
-"Boekhouden.nl, Jortt, Exact Online, SnelStart, MoneyMonk en Excel."
+"Met het sjabloon, en een handleiding voor Rompslomp, Tellow, e-Boekhouden."
+"nl, Jortt, Exact Online, SnelStart, MoneyMonk en Excel."
 msgstr ""
 "With the template, and a guide for Rompslomp, Tellow, e-Boekhouden.nl, "
 "Jortt, Exact Online, SnelStart, MoneyMonk and Excel."
@@ -14032,84 +13956,8 @@ msgstr "Windows app"
 msgid "Docker (in de browser)"
 msgstr "Docker (in your browser)"
 
-#~ msgid "Waarom"
-#~ msgstr "Why"
-
-#~ msgid "Eén keer goed, voor iedereen"
-#~ msgstr "Made well once, for everyone"
-
-#~ msgid ""
-#~ "Huismus maakt een boekhouding één keer goed, gratis voor iedereen. De "
-#~ "broncode is openbaar en iedereen kan meebouwen."
-#~ msgstr ""
-#~ "Huismus makes bookkeeping once and well, free for everyone. The source "
-#~ "code is public and anyone can help build it."
-
-#~ msgid "Waarom Huismus bestaat"
-#~ msgstr "Why Huismus exists"
-
-#~ msgid ""
-#~ "Een boekhouding heb je nodig als zzp’er. Huismus maakt hem één keer goed, "
-#~ "gratis voor iedereen, en iedereen kan meebouwen."
-#~ msgstr ""
-#~ "Every freelancer needs bookkeeping. Huismus makes it once and well, free "
-#~ "for everyone, and anyone can help build it."
-
-#~ msgid ""
-#~ "Elke zzp’er heeft een boekhouding nodig. Daarom hoort hij er voor "
-#~ "iedereen te zijn: gratis, eenvoudig en van jezelf."
-#~ msgstr ""
-#~ "Every freelancer needs bookkeeping. So it should be there for everyone: "
-#~ "free, simple and your own."
-
-#~ msgid "Boekhouden voor iedereen"
-#~ msgstr "Bookkeeping for everyone"
-
-#~ msgid ""
-#~ "Facturen maken, bonnetjes bewaren, de bedragen voor je btw-aangifte bij "
-#~ "elkaar zoeken: elke zzp’er doet het, of je nu meubels maakt, foto’s of "
-#~ "teksten. Veel boekhoudapps kosten geld, terwijl software vandaag de dag "
-#~ "niet veel hoeft te kosten."
-#~ msgstr ""
-#~ "Making invoices, keeping receipts, gathering the amounts for your VAT "
-#~ "return: every freelancer does it, whether you make furniture, photos or "
-#~ "texts. Many bookkeeping apps cost money, while software doesn’t have to "
-#~ "cost much these days."
-
-#~ msgid ""
-#~ "Daarom doet Huismus het anders: het is gratis, er is geen einddatum en je "
-#~ "hoeft geen account te hebben, en je administratie staat alleen op je "
-#~ "eigen computer."
-#~ msgstr ""
-#~ "That’s why Huismus does it differently: it’s free, there’s no end date, "
-#~ "you don’t need an account, and your records are only on your own computer."
-
-#, python-format
-#~ msgid ""
-#~ "Ook Huismus maakt gebruik van slimme coding-assistenten, in combinatie "
-#~ "met veel testautomatisering, want een boekhouding moet 100%% kloppen."
-#~ msgstr ""
-#~ "Huismus also uses smart coding assistants, together with a lot of "
-#~ "automated testing, because bookkeeping has to be 100%% right."
-
-#~ msgid ""
-#~ "Zo blijft Huismus van iedereen. Stopt de maker ooit, dan opent je export "
-#~ "nog steeds zonder Huismus, en kan iedereen met de code verder."
-#~ msgstr ""
-#~ "That keeps Huismus everyone’s. If its maker ever stops, your export still "
-#~ "opens without Huismus, and anyone can carry on with the code."
-
-#~ msgid "Wie Huismus maakt"
-#~ msgstr "Who makes Huismus"
-
-#~ msgid ""
-#~ "Huismus wordt gemaakt in Nederland door Arne Krijnsen. Over de maker en "
-#~ "wat die nog meer doet, lees je op <a href=\"https://"
-#~ "www.arnekrijnsen.com\">arnekrijnsen.com</a>."
-#~ msgstr ""
-#~ "Huismus is made in the Netherlands by Arne Krijnsen. You can read about "
-#~ "him and his other work on <a href=\"https://"
-#~ "www.arnekrijnsen.com\">arnekrijnsen.com</a>."
+#~ msgid "Deze contactpersoon verwijderen bij opslaan"
+#~ msgstr "Remove this contact person when saving"
 
 #~ msgid ""
 #~ "Kies bij die uitgaven eerst een ander project of Geen project, of "
@@ -14144,6 +13992,9 @@ msgstr "Docker (in your browser)"
 #, python-format
 #~ msgid "Kwijt of weg? Ontkoppel %(name)s."
 #~ msgstr "Lost or gone? Unlink %(name)s."
+
+#~ msgid "ziet alles van de laatste stand."
+#~ msgstr "sees everything as of the latest state."
 
 #~ msgid "Kijk mee met je administratie."
 #~ msgstr "View your administration."

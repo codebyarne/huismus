@@ -1,0 +1,9 @@
+{% load i18n %}
+{% comment %}Verwijderen, for something that goes with the page's Opslaan (SPEC.md M57): a trash icon that is the label of a checkbox, so it works without JS, and clicking it again takes it back. Around it: an element with the class "removable", which CSS dims while the box is ticked. The one place for this; what goes right away has a dialog instead. name: the checkbox; label: "Regel verwijderen"; checked: ticked in a form that came back with an error.{% endcomment %}
+<div class="remove">
+    <p class="remove-note" id="{{ name }}-weg">{% translate "Gaat weg als je opslaat." %}</p>
+    <label class="btn btn-ghost btn-sm btn-icon remove-toggle" title="{{ label }}">
+        <input type="checkbox" name="{{ name }}" class="sr-only" aria-describedby="{{ name }}-weg"{% if checked %} checked{% endif %}>
+        <svg class="i" aria-hidden="true"><use href="#trash"></use></svg><span class="sr-only">{{ label }}</span>
+    </label>
+</div>

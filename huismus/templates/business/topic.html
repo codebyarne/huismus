@@ -94,11 +94,11 @@
                     {{ percentages.management_form }}
                     {% for error in percentages.non_form_errors %}<p class="error"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg>{{ error }}</p>{% endfor %}
                     {% for row in percentages %}
-                    <div class="fieldset" role="group" aria-labelledby="eigen-label">
+                    <div class="fieldset removable" role="group" aria-labelledby="eigen-label">
                         {{ row.id }}
+                        {% if row.instance.pk %}{% translate "Percentage verwijderen" as remove_label %}{% include "core/_remove.html" with name=row.DELETE.html_name checked=row.DELETE.value label=remove_label %}{% endif %}
                         {% field row.year span=2 extra_class="num" %}
                         {% field row.percent span=2 extra_class="num" suffix="%" %}
-                        {% if row.instance.pk %}{% translate "Verwijderen" as delete_label %}{% field row.DELETE span=2 label=delete_label %}{% endif %}
                     </div>
                     {% endfor %}
                 </div>
@@ -152,18 +152,13 @@
                 <div class="field">
                     <span class="label">{% translate "Logo" %}</span>
                     <div class="row" style="gap:var(--s-4);align-items:stretch">
-                        <div class="logo-slot{% if settings.logo %} has-logo{% endif %}" style="width:160px;height:auto;min-height:88px;font-size:var(--fs-sm);padding:var(--s-2)">
-                            {% if settings.logo %}<img src="{{ settings.logo.url }}" alt="{% translate 'Huidig logo' %}" style="max-width:100%;max-height:72px">
-                            {% comment %}The trash icon is the label of the form's "logo-clear" checkbox: no JS, and
-                            CSS dims the logo while it's ticked. The file goes when the form is saved.{% endcomment %}
-                            <label class="logo-remove btn btn-ghost btn-sm btn-icon" title="{% translate 'Logo verwijderen' %}">
-                                <input type="checkbox" name="logo-clear" class="sr-only">
-                                <svg class="i" aria-hidden="true"><use href="#trash"></use></svg><span class="sr-only">{% translate "Logo verwijderen" %}</span>
-                            </label>{% else %}{% translate "Nog geen logo" %}{% endif %}
+                        <div class="logo-slot{% if form.old_logo %} has-logo removable{% endif %}" style="width:160px;height:auto;min-height:88px;font-size:var(--fs-sm);padding:var(--s-2)">
+                            {% if form.old_logo %}<img src="{{ form.old_logo.url }}" alt="{% translate 'Huidig logo' %}" style="max-width:100%;max-height:72px">
+                            {% translate "Logo verwijderen" as remove_label %}{% include "core/_remove.html" with name="logo-clear" checked=form.logo_clear_ticked label=remove_label %}{% else %}{% translate "Nog geen logo" %}{% endif %}
                         </div>
                         <label class="dropzone" style="flex:1;padding:var(--s-4)" data-dropzone>
                             <input type="file" name="logo" accept="image/png,image/jpeg,image/svg+xml"{% if form.logo.errors %} aria-invalid="true"{% endif %}>
-                            <strong class="small">{% if settings.logo %}{% translate "Sleep een nieuw logo hierheen" %}{% else %}{% translate "Sleep je logo hierheen" %}{% endif %}</strong>
+                            <strong class="small">{% if form.old_logo %}{% translate "Sleep een nieuw logo hierheen" %}{% else %}{% translate "Sleep je logo hierheen" %}{% endif %}</strong>
                             <span class="small">{% translate "PNG, JPG of SVG. Huismus bewaart hem als je opslaat." %}</span>
                         </label>
                     </div>
@@ -181,7 +176,7 @@
                 {% translate "Sleep je briefpapier hierheen" as drop_label %}
                 {% translate "of kies een bestand · pdf, A4 staand, hoogstens 5 MB. Huismus bewaart hem als je opslaat." as drop_help %}
                 {% if letterhead.has_two_pages %}{% translate "De eerste pagina ligt onder pagina 1, de tweede onder de volgende pagina's." as pages_help %}{% endif %}
-                {% include "business/_kept_pdf.html" with kept=letterhead field=form.letterhead summary_id="gekozen-briefpapier" note=pages_help %}
+                {% include "business/_kept_pdf.html" with kept=letterhead field=form.letterhead clear=form.letterhead_clear summary_id="gekozen-briefpapier" note=pages_help %}
                 {% if letterhead.path %}<p class="help" style="margin-top:var(--s-2)">{% translate "Bekijk het met Voorbeeld-pdf bij een concept. Wat je al hebt uitgegeven of verzonden, verandert niet." %}</p>{% endif %}
             </div>
         </section>
@@ -238,7 +233,7 @@
                 {% translate "Algemene voorwaarden verwijderen" as remove_label %}
                 {% translate "Sleep je voorwaarden hierheen" as drop_label %}
                 {% translate "of kies een bestand · pdf, hoogstens 10 MB. Huismus bewaart hem als je opslaat." as drop_help %}
-                {% include "business/_kept_pdf.html" with kept=terms field=form.terms summary_id="gekozen-voorwaarden" %}
+                {% include "business/_kept_pdf.html" with kept=terms field=form.terms clear=form.terms_clear summary_id="gekozen-voorwaarden" %}
                 {% if terms %}<p class="help" style="margin-top:var(--s-2)">{% translate "Offertes die je al mailde, houden de voorwaarden van toen." %}</p>{% endif %}
             </div>
         </section>

@@ -83,7 +83,8 @@ def test_choose_refuse_miss_and_remove_the_letterhead(app, contact, width, langu
 
     app.goto(f"{app.base}/instellingen/huisstijl/")
     _fits(app)
-    card.get_by_role("checkbox", name=words["remove"]).check()
+    card.get_by_title(words["remove"]).click()
+    expect(card.get_by_role("checkbox", name=words["remove"])).to_be_checked()
     save.click()
     # Not `row`: without its file the name was no link before Opslaan either.
     expect(card.locator(".f-name")).to_have_count(0)

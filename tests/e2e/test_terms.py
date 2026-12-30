@@ -70,8 +70,11 @@ def test_choose_the_terms_mail_a_quote_and_find_them_back(app, contact, width, l
         if language == "nl"
         else "Delete terms and conditions",
     )
-    remove.check()
-    remove.uncheck()
+    bin_ = card.locator(".remove-toggle")
+    bin_.click()
+    expect(remove).to_be_checked()
+    bin_.click()
+    expect(remove).not_to_be_checked()
 
     app.goto(f"{app.base}/offertes/{quote.pk}/mailen/")
     tick = app.locator("#voorwaarden-mee")

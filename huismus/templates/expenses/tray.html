@@ -44,7 +44,7 @@
             </a>
             <div class="r-row">
                 <span class="r-name" title="{{ receipt.filename }}">{{ receipt.filename }}</span>
-                <button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label="{% translate 'Bonnetje verwijderen' %}" command="show-modal" commandfor="verwijder-bon-{{ receipt.pk }}"><svg class="i i-sm" aria-hidden="true"><use href="#trash"></use></svg></button>
+                <button type="button" class="btn btn-danger-quiet btn-sm btn-icon" aria-label="{% translate 'Bonnetje verwijderen' %}" command="show-modal" commandfor="verwijder-bon-{{ receipt.pk }}"><svg class="i i-sm" aria-hidden="true"><use href="#trash"></use></svg></button>
             </div>
             <span class="muted">{% blocktranslate with moment=receipt.created_at|moment %}Opgehaald {{ moment }}{% endblocktranslate %}</span>
             {% if item.waiting %}<span class="small muted row" style="gap:var(--s-1)" data-bonnetje-bezig>{% include "core/_bird.svg" %}{% translate "Huismus leest dit bonnetje…" %}</span>
