@@ -17,7 +17,7 @@ from huismus.business import letterhead_pdf
 from huismus.business.models import Settings
 
 from .models import Document
-from .pdf import render_html
+from .pdf import pdf_of, render_html
 from .preview import fill_in
 
 # Enough lines for a second page, also with a long footer.
@@ -30,8 +30,6 @@ def sample_pdf(
     """The invoice as a PDF. settings: as they would be saved, not
     necessarily saved; long: over two pages; preview: "VOORBEELD" on every
     page, for a PDF someone can keep."""
-    from weasyprint import HTML  # not in the app for iPhone and iPad, see documents.pdf
-
     document = Document(kind="invoice", status="draft", language=settings.default_language)
     document.prices_include_vat = settings.default_prices_include_vat
     document.footer_text = settings.default_footer_text
@@ -49,7 +47,7 @@ def sample_pdf(
     # without a logo falls back on (documents.pdf.logo_of).
     logo = document.business_snapshot
     page = render_html(document, lines=lines, preview=preview, logo=logo)
-    pdf = HTML(string=page).write_pdf()
+    pdf = pdf_of(document, page)
     return letterhead_pdf.lay_behind(pdf, letterhead) if letterhead else pdf
 
 

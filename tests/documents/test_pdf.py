@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
+import time
 from datetime import date
 from io import BytesIO
 
@@ -30,7 +31,7 @@ def _configure_settings():
     return settings
 
 
-def _issued_invoice(**document_overrides):
+def _issued_invoice(tax_rate_bp=2100, **document_overrides):
     _configure_settings()
     contact = Contact.objects.create(company_name="Klant BV", city="Utrecht")
     fields = {"kind": "invoice", "status": "draft", "contact": contact}
@@ -41,7 +42,7 @@ def _issued_invoice(**document_overrides):
         description="Webdesign",
         quantity="3",
         unit_price_cents=7550,
-        tax_rate_bp=2100,
+        tax_rate_bp=tax_rate_bp,
     )
     return issue(document)
 
@@ -155,7 +156,7 @@ def test_pdf_is_rendered_in_the_documents_language(monkeypatch):
     monkeypatch.setattr(pdf, "render_to_string", spy)
     render_pdf(_issued_invoice(language="en"))
 
-    assert seen == ["en"]
+    assert seen == ["en", "en"]  # the footer on its own (its height), then the page
     assert translation.get_language() == "nl"  # back to the request's language
 
 
@@ -390,3 +391,46 @@ def test_the_legal_form_choice_changes_no_snapshot_or_pdf():
     assert _pdf_text(render_pdf(after)).replace(after.number, "") == pdf_before.replace(
         before.number, ""
     )
+
+
+@pytest.mark.parametrize("count", [0, 3, 7, 10, 20])
+def test_the_whole_footer_is_on_every_page(count):
+    # #566: about ten lines ran off the paper, and the KOR text went first.
+    settings = _configure_settings()
+    settings.kor_enabled = True
+    settings.kor_text = "Laatste zin van de KOR-tekst."
+    settings.save()
+    footer = "\n".join(f"Voetregel {n}." for n in range(1, count + 1))
+    pdf = render_pdf(_issued_invoice(tax_rate_bp=0, footer_text=footer))
+
+    for page in PdfReader(BytesIO(pdf)).pages:
+        heights = []
+
+        def keep(text, cm, tm, _font, _size, heights=heights):
+            if text.strip():
+                heights.append(float(cm[5] + tm[5] * cm[3]))
+
+        text = page.extract_text(visitor_text=keep)
+        assert "Laatste zin van de KOR-tekst." in text.replace("\n", " ")
+        assert all(f"Voetregel {n}." in text for n in range(1, count + 1))
+        # On the paper, with some room to its edge (5 mm).
+        assert min(heights) > 14
+    assert "226,50" in _pdf_text(pdf)
+
+
+def test_a_short_footer_leaves_the_page_as_it_was():
+    from huismus.documents.pdf import USUAL_BOTTOM_MM, _bottom_margin_mm
+
+    invoice = _issued_invoice(footer_text="Dank je wel.\nTot de volgende keer.")
+    assert _bottom_margin_mm(invoice) == USUAL_BOTTOM_MM
+
+
+@pytest.mark.parametrize("text", ["Regel.\n" * 5000, "woord " * 5000])
+def test_an_endless_footer_is_not_counted_line_by_line(text):
+    from huismus.documents.models import Document
+    from huismus.documents.pdf import MOST_BOTTOM_MM, _bottom_margin_mm
+
+    start = time.monotonic()
+    document = Document(kind="quote", footer_text=text, business_snapshot={})
+    assert _bottom_margin_mm(document) == MOST_BOTTOM_MM
+    assert time.monotonic() - start < 2
