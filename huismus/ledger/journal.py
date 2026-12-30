@@ -447,6 +447,31 @@ def _bank_line(line, bank_account: dict[str, str], rounding: dict[int, int]) -> 
     )
 
 
+def _account_of_the_bank(opening: OpeningBalance) -> str | None:
+    """The account the user meant with one amount for "Bank", filled in
+    before Huismus read a statement (#110): the first one read since."""
+    if opening.banks:
+        return None
+    firsts = [b for b in first_balances(date.min, date.max) if b.account_iban in bank_accounts()]
+    return min(firsts, key=lambda b: (b.opening_on, b.pk)).account_iban if firsts else None
+
+
+def _banks_at_start(opening: OpeningBalance) -> dict[str, int]:
+    """What was on each account whose first statement opens on the day the
+    balance sheet begins or later: as filled in, or else what that statement
+    opens with, for an account Huismus didn't know yet (a savings account
+    read later). `_begin` and `_first_balance` both count with it, so its
+    money is there once. The account of `_account_of_the_bank` isn't in it:
+    its money is on Bank until its first statement."""
+    whole = _account_of_the_bank(opening)
+    later = {
+        b.account_iban: b.opening_cents
+        for b in first_balances(opening.starts_on, date.max)
+        if b.account_iban != whole
+    }
+    return later | opening.banks
+
+
 def _first_balance(balance, account: str, opening: OpeningBalance | None) -> Transaction:
     """The opening balance of the first statement of an account, on its
     first day, against "Beginbalans, nog in te delen". Once the balance
@@ -455,7 +480,7 @@ def _first_balance(balance, account: str, opening: OpeningBalance | None) -> Tra
     the difference moves from there."""
     cents, other = balance.opening_cents, OPENING_SUSPENSE
     if opening is not None and balance.opening_on >= opening.starts_on:
-        cents -= opening.banks.get(balance.account_iban, 0)
+        cents -= _banks_at_start(opening).get(balance.account_iban, 0)
         other = BANK
     return Transaction(
         BANK_JOURNAL,
@@ -474,15 +499,21 @@ def _begin(opening: OpeningBalance) -> Transaction:
     what the user filled in, whatever the ledger had there, and equity takes
     the difference. What customers owed, what was still to pay to suppliers,
     investments and the bank lines still to process stay as they are."""
+    # Ends the day before, so this journal() doesn't come back here.
     before = balances(journal(date.min, opening.starts_on - timedelta(days=1)))
     bank_account = {iban: account.number for iban, account in bank_accounts().items()}
     # An account whose statements began earlier, and that wasn't there when
     # the user filled this in, keeps what its statements say.
     target = {number: before.get(number, 0) for number in bank_account.values()}
     target |= {
-        bank_account[iban]: cents for iban, cents in opening.banks.items() if iban in bank_account
+        bank_account[iban]: cents
+        for iban, cents in _banks_at_start(opening).items()
+        if iban in bank_account
     }
-    target[BANK] = opening.bank_cents
+    # One amount for the whole bank, and a statement read later that began
+    # earlier: that part is on the account itself, not on Bank too.
+    whole = bank_account.get(_account_of_the_bank(opening) or "")
+    target[BANK] = opening.bank_cents - (target[whole] if whole else 0)
     target[OPENING_SUSPENSE] = 0
     target |= dict.fromkeys(VAT_ACCOUNTS, 0)
     target[VAT_PAID] = -opening.vat_to_pay_cents

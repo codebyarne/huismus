@@ -20,6 +20,7 @@ h2 { font-size: 13pt; margin: 8mm 0 0; }
 {% include "reports/_balance_sheet_assets.html" %}
 {% include "reports/_balance_sheet_liabilities.html" %}
 <h2 class="next-page">{% blocktranslate %}Winst-en-verliesrekening {{ year }}{% endblocktranslate %}</h2>
+{% if sheet.begins_in_year %}<p class="muted">{% blocktranslate with day=sheet.first_day|date:"j F" %}Deze winst-en-verliesrekening gaat over het hele jaar. Het resultaat op de balans telt vanaf {{ day }}, de dag dat de balans begint.{% endblocktranslate %}</p>{% endif %}
 {% include "reports/_profit_and_loss_table.html" %}
 {% include "reports/_profit_and_loss_notes.html" %}
 </body>

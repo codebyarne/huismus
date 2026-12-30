@@ -617,9 +617,15 @@ def vat(request, pk):
         messages.error(request, _("Deze regel was al verwerkt."))
         return _back(request)
     if line.is_outgoing:
-        messages.success(request, _("Afschrijving geboekt als betaalde btw."))
+        messages.success(
+            request,
+            _("Geboekt als betaalde btw. Het bedrag gaat af van Btw te betalen op je balans."),
+        )
     else:
-        messages.success(request, _("Bijschrijving geboekt als btw die je terugkreeg."))
+        messages.success(
+            request,
+            _("Geboekt als btw die je terugkreeg. Je ziet het bij Btw te betalen op je balans."),
+        )
     return _back_to_statement_of(request, line)
 
 

@@ -76,7 +76,7 @@ def test_a_bank_line_is_vat(app, history, tmp_path):
     line.get_by_text("Verwerken").click()
     line.get_by_role("button", name="Btw", exact=True).click()
 
-    expect(app.get_by_text("Afschrijving geboekt als betaalde btw.")).to_be_visible()
+    expect(app.get_by_text("Geboekt als betaalde btw.")).to_be_visible()
     booked = app.locator("#geboekt li", has_text="Btw betaald")
     expect(booked).to_have_count(1)
     line = BankTransaction.objects.get(counterparty_name="Telefoonwinkel")

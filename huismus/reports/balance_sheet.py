@@ -20,6 +20,8 @@ from datetime import date
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 
+from huismus.bank.models import BankTransaction
+from huismus.bank.private_accounts import private_ibans
 from huismus.business.models import OpeningBalance
 from huismus.ledger.accounts import (
     ASSET_ACCOUNTS,
@@ -74,7 +76,8 @@ class BalanceSheet:
     equity_changes: list[Row] = field(default_factory=list)
     liabilities: list[Heading] = field(default_factory=list)
     # Bank lines the user still has to process.
-    suspense_cents: int = 0
+    # Bank lines the user still has to process, up to the last day.
+    has_waiting_lines: bool = False
 
     @property
     def begins_in_year(self) -> bool:
@@ -171,7 +174,7 @@ def compute_balance_sheet(year: int) -> BalanceSheet | None:
                 ],
             )
         ),
-        suspense_cents=waiting.end_cents,
+        has_waiting_lines=_waiting_lines(last_day),
     )
     if (sheet.assets_start_cents, sheet.assets_end_cents) != (
         sheet.liabilities_start_cents,
@@ -179,6 +182,20 @@ def compute_balance_sheet(year: int) -> BalanceSheet | None:
     ):
         raise UnplacedBalance(f"Balans {year} sluit niet")
     return sheet
+
+
+def _waiting_lines(last_day: date) -> bool:
+    """Whether a bank line isn't processed. Not whether "Bankregels nog te
+    verwerken" is zero: an expense of December paid in January is on it too,
+    and two lines can cancel out."""
+    state = BankTransaction.State
+    return (
+        BankTransaction.objects.filter(
+            booked_on__lte=last_day, state__in=(state.PROPOSED, state.OPEN, state.SKIPPED)
+        )
+        .exclude(account_iban__in=private_ibans())
+        .exists()
+    )
 
 
 def _filled(*headings: Heading) -> list[Heading]:

@@ -322,6 +322,14 @@ def _balance_sheet_rows(sheet: BalanceSheet) -> list[list]:
             [liabilities, equity, row.name, row.rgs, "", _amount(row.end_cents)]
             for row in sheet.equity_changes
         ),
+        [
+            liabilities,
+            equity,
+            _("Stand aan het eind"),
+            "BEivKapOnd",
+            "",
+            Amount(sheet.equity_end_cents),
+        ],
         *heading_rows(liabilities, sheet.liabilities),
         [liabilities, _("Totaal passiva"), "", "", start, end],
     ]

@@ -74,8 +74,6 @@ Een [investering](uitgaven.nl.md#investeringen) staat erin met de
 afschrijving per maand, en in de beginbalans van het jaar erna. In de export
 staat ook `investeringen.csv`.
 
-Wat er niet in staat, omdat Huismus het niet bijhoudt: je eigen vermogen.
-
 Las je bankafschriften in, dan staat elke rekening er met zijn saldo in, zoals
 op het afschrift. Een bankregel die je oversloeg of die Huismus niet herkende,
 staat op **Bankregels nog te verwerken**. Een bankregel die je **Privé**
@@ -83,9 +81,12 @@ noemde, staat op **Privé-opnamen** of **Privé-stortingen**. Een uitgave die je
 privé betaalde, staat op **Privé-stortingen**; een betaling die je privé
 ontving, op **Privé-opnamen**.
 
-Aan het begin van het jaar staan alleen wat klanten je toen nog moesten
-betalen en je banksaldo. Het bedrag ertegenover staat op **Beginbalans, nog in te delen**;
-dat deelt je boekhouder zelf in. Een echte beginstand invullen komt later.
+Vulde je je [beginbalans](boekhouder.nl.md#de-balans-en-de-jaarrekening) in?
+Dan begint elk jaar vanaf die dag met je hele balans, ook je eigen vermogen.
+Zonder beginbalans kent Huismus je eigen vermogen niet. Het jaar begint dan
+met wat Huismus wel weet, zoals open facturen en je banksaldo. Het bedrag
+ertegenover staat op **Beginbalans, nog in te delen**; dat deelt je
+boekhouder zelf in.
 
 ## Openen in een spreadsheet
 

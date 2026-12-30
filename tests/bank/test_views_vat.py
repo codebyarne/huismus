@@ -20,10 +20,14 @@ State = BankTransaction.State
 @pytest.mark.parametrize(
     ("statement", "message", "label"),
     [
-        (_debit_camt(), "Afschrijving geboekt als betaalde btw.", "Btw betaald"),
+        (
+            _debit_camt(),
+            "Geboekt als betaalde btw.",
+            "Btw betaald",
+        ),
         (
             _camt(("5.00", "Belastingdienst", "x")),
-            "Bijschrijving geboekt als btw die je terugkreeg.",
+            "Geboekt als btw die je terugkreeg.",
             "Btw teruggekregen",
         ),
     ],

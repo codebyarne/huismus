@@ -53,7 +53,7 @@ balance sheet changes too. That's why the PDF says when you made it.
 
 Is there something under **Bank lines to process**? Process those lines under
 **Bank**. Did you pay VAT? Click [**VAT**](bankafschrift.en.md#what-huismus-does)
-on that line. If you don't read in statements, VAT you paid stays on the
+on that line. If you don't read in statements, or paid from a private account, VAT you paid stays on the
 balance sheet as still to pay.
 
 ## The audit file

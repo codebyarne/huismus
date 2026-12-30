@@ -146,13 +146,12 @@ def auditfile(year: int) -> bytes:
     first_day, last_day = date(year, 1, 1), date(year, 12, 31)
 
     accounts = chart()
-    begun = OpeningBalance.current()
     # Begins on 1 January itself: then it is the opening balance below, not
     # a booking of the year too.
     transactions = [
         transaction
         for transaction in year_journal(year)
-        if transaction.reference != OPENING or begun is None or begun.starts_on != first_day
+        if not (transaction.reference == OPENING and transaction.day == first_day)
     ]
 
     opening = opening_debtors(first_day)
@@ -280,8 +279,10 @@ def _opening_lines(first_day: date, owed: int) -> list[tuple[str, int]]:
     process as they were at the end of the year before (#397, part 3),
     against "Beginbalans, nog in te delen"."""
     begun = OpeningBalance.current()
-    if begun is not None and begun.starts_on <= first_day:
-        # The balance sheet has begun (#110): all of it, with the equity.
+    if begun is not None and begun.starts_on.year <= first_day.year:
+        # The balance sheet has begun, or begins this year (#110): all of it,
+        # with the equity. The booking of the opening balance later this year
+        # counts from every account as it was.
         at_start = balances_at_start(first_day)
         equity = -sum(at_start.values())
         return sorted(at_start.items()) + ([(EQUITY, equity)] if equity else [])

@@ -4,6 +4,7 @@
 is the profit of the profit and loss statement, and equity at the end is
 the start plus the result, minus withdrawals, plus deposits."""
 
+from collections import Counter
 from datetime import date
 
 import pytest
@@ -11,6 +12,15 @@ import pytest
 from huismus.bank.models import BankTransaction
 from huismus.business.models import OpeningBalance, Settings
 from huismus.demo.history import create_history
+from huismus.export.xaf import _opening_lines
+from huismus.ledger.accounts import chart
+from huismus.ledger.journal import (
+    EQUITY_ACCOUNTS,
+    OPENING,
+    balances,
+    opening_debtors,
+    year_journal,
+)
 from huismus.ledger.opening import known_on, suggested_day
 from huismus.ledger.reconciliation import differences
 from huismus.reports.balance_sheet import compute_balance_sheet
@@ -115,7 +125,7 @@ def test_a_bank_line_still_to_process_is_shown_apart():
     sheet = _check(2026)
 
     assert sheet.assets[-1].name == "Nog in te delen"
-    assert sheet.suspense_cents == 700
+    assert sheet.has_waiting_lines
 
 
 def test_with_the_kor_there_is_no_vat_row(_business):  # noqa: F811
@@ -160,3 +170,70 @@ def test_the_suggestion_is_the_first_statement(_business):  # noqa: F811
 
 def test_without_a_statement_it_is_the_first_of_january():
     assert suggested_day(2026) == FIRST
+
+
+# What a review found (2026-12-30): statements read after the opening balance
+# was filled in, a balance sheet that begins during a year, another day.
+
+
+def test_a_statement_from_before_the_day_read_later_counts_once(_business):  # noqa: F811
+    _begin(bank_cents=800000)
+    _balance(date(2025, 12, 1), 800000, date(2026, 1, 31), 800000)
+    _statement()
+
+    sheet = _check(2026)
+
+    assert sheet.assets_start_cents == sheet.assets_end_cents == 800000
+    assert "Bank, zonder afschrift" not in _rows(sheet.assets)
+
+
+@pytest.mark.parametrize("filled_in", [{"banks": {IBAN: 5000}}, {"bank_cents": 5000}])
+def test_a_second_account_read_later_adds_its_money(_business, filled_in):  # noqa: F811
+    _balance(FIRST, 5000, date(2026, 1, 31), 5000)
+    _statement()
+    _begin(**filled_in)
+    _balance(date(2026, 3, 1), 1000000, date(2026, 3, 31), 1000000, iban=OTHER)
+
+    sheet = _check(2026)
+
+    assert sheet.assets_start_cents == sheet.assets_end_cents == 1005000
+    assert _rows(sheet.assets).get("Bank, zonder afschrift", (0, 0))[1] == 0
+    assert differences() == []
+
+
+@pytest.mark.parametrize("day", [FIRST, date(2026, 7, 1)])
+def test_the_auditfile_ends_where_the_next_year_opens(_business, day):  # noqa: F811
+    _invoice(issue_date="2025-03-02", lines=((1, 100000, 2100),))
+    _invoice(issue_date="2026-08-02", lines=((1, 10000, 2100),))
+    _begin(day, bank_cents=50000)
+
+    def opening(year):
+        first = date(year, 1, 1)
+        return dict(_opening_lines(first, sum(opening_debtors(first).values())))
+
+    closing = Counter(opening(2026))
+    closing.update(
+        balances([t for t in year_journal(2026) if (t.reference, t.day) != (OPENING, FIRST)])
+    )
+    on_sheet = {a.number for a in chart() if a.balance_sheet} - EQUITY_ACCOUNTS
+    assert {n: c for n, c in closing.items() if c and n in on_sheet} == {
+        n: c for n, c in opening(2027).items() if n in on_sheet
+    }
+    assert sum(closing.values()) == 0
+
+
+def test_another_day_suggests_the_vat_since_the_last_quarter_only(_business):  # noqa: F811
+    _invoice(issue_date="2025-03-02", lines=((1, 100000, 2100),))
+    _begin(date(2026, 4, 1))
+    assert known_on(date(2026, 7, 1)).vat_cents == 0
+
+
+def test_an_expense_paid_next_year_is_no_bank_line_to_process(_business):  # noqa: F811
+    _balance(FIRST, 5000, date(2026, 12, 31), 5700)
+    statement = _statement()
+    _begin(banks={IBAN: 5000})
+    _line(statement, date(2026, 5, 1), 700, state=State.PRIVATE)
+    assert not compute_balance_sheet(2026).has_waiting_lines
+    _line(statement, date(2026, 6, 1), 100, state=State.OPEN)
+    _line(statement, date(2026, 6, 2), -100, state=State.SKIPPED)
+    assert compute_balance_sheet(2026).has_waiting_lines

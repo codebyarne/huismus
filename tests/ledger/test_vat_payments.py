@@ -86,3 +86,10 @@ def test_undo_puts_the_vat_back(_business):  # noqa: F811
     totals = _all()
     assert VAT_PAID not in totals and VAT_ROUNDING not in totals
     assert totals[BANK_SUSPENSE] == 2100
+
+
+def test_a_quarter_in_which_the_balance_sheet_begins_is_one_payment():
+    # Still to pay on 1 February, plus what came in the rest of the quarter.
+    owed = {date(2026, 1, 10): 9900, date(2026, 3, 1): 5030}
+    payment = Paid(1, date(2026, 4, 20), 15000)
+    assert roundings([payment], owed, (date(2026, 2, 1), 10000)) == {1: 30}

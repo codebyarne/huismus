@@ -66,8 +66,14 @@ def _candidates(
     each kind first: quarters, then months, then the year."""
     start = opening[0] if opening and opening[0] <= day else None
     for first, last in _finished_periods(day):
-        if start is None or first >= start:
-            yield first, last, sum(c for on, c in vat_by_day.items() if first <= on <= last)
+        if start is not None and last < start:
+            continue
+        owed = sum(c for on, c in vat_by_day.items() if max(first, start or first) <= on <= last)
+        # The balance sheet begins within this period: what was still to pay
+        # then is its first part.
+        if start is not None and opening is not None and first < start:
+            owed += opening[1]
+        yield first, last, owed
     if start is not None and opening is not None:
         yield date.min, start - timedelta(days=1), opening[1]
 

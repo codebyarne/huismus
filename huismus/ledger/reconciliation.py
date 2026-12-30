@@ -80,9 +80,9 @@ def differences() -> list[Difference]:
     with_gap = {gap.account_iban for gap in balances.gaps()}
     last_day = BankBalance.objects.order_by("-closing_on").first().closing_on
     movements: dict[str, list[tuple[date, int]]] = defaultdict(list)
-    # Per account from its first statement's own balance: the ledger's
-    # booking of it, and where the balance sheet begins (#110), are not the
-    # bank's lines.
+    # Compare only the bank's own lines: start from what the first statement
+    # opens with, and skip the ledger's own bookings of that balance and of
+    # the opening balance (#110), which move money without a bank line.
     first_of = {b.account_iban: b for b in first_balances(date.min, last_day)}
     own_openings = {f"saldo-{balance.pk}" for balance in first_of.values()}
     for transaction in journal(rows.first().opening_on, last_day):
