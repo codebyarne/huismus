@@ -261,6 +261,7 @@ def test_a_kept_file_takes_the_customer_before_his_hours(data_dir, key):  # noqa
 def test_on_a_viewer_a_customer_hours_and_a_trip_become_items_in_order(on_viewer, key):  # noqa: F811
     from huismus.contacts.forms import ContactForm
 
+    assert not ContactForm(hand_out_number=False)["customer_number"].value()  # shows none
     form = ContactForm({"company_name": "Bakkerij Jansen", "country": "NL"}, hand_out_number=False)
     assert form.is_valid()
     contact = form.save()

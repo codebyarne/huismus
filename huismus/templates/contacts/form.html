@@ -42,6 +42,7 @@
             <section class="card card-pad stack">
                 <h2>{% translate "Gegevens" %}</h2>
                 <div class="fieldset">
+                    {% if form.suggested_number %}<input type="hidden" name="suggested_number" value="{{ form.suggested_number }}">{% endif %}
                     {% field form.customer_number span=2 extra_class="num" %}
                     {% field form.company_name span=4 %}
                     {% field form.first_name span=3 %}
