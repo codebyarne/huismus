@@ -13,6 +13,35 @@ from .base import ToolError
 
 CONTACT_FIELDS = tuple(ContactForm._meta.fields)
 
+# The same fields as the catalog describes them to the assistant.
+CONTACT_PROPERTIES: dict[str, dict] = {
+    **{name: {"type": "string"} for name in CONTACT_FIELDS},
+    "payment_terms_days": {"type": "integer"},
+    "delivery_method": {
+        "type": "string",
+        "enum": [value for value, _label in Contact._meta.get_field("delivery_method").choices]
+        + [""],
+    },
+    "country": {
+        "type": "string",
+        "description": (
+            "Two-letter ISO 3166 code, for example NL, BE or DE. A new customer gets NL "
+            "when it is left out."
+        ),
+    },
+    "birth_date": {
+        "type": "string",
+        "format": "date",
+        "description": (
+            "The customer's date of birth, YYYY-MM-DD; empty clears it. It is printed on new "
+            "invoices and credit notes. Answers only say whether there is one (has_birth_date)."
+        ),
+    },
+}
+
+# A contact stores a two-letter code. Assistants also write the home country out.
+_NETHERLANDS = ("NEDERLAND", "NETHERLANDS", "THE NETHERLANDS")
+
 
 def _any_contact(arguments) -> Contact:
     """A contact, archived or not: for changing or archiving it."""
@@ -45,9 +74,20 @@ def _save_contact(form) -> dict:
     return _contact_answer(form.save())
 
 
+def _given_fields(arguments) -> dict[str, str]:
+    """The fields the assistant filled in, as the form takes them. null
+    counts as left out; an empty text clears a field."""
+    data = {
+        name: str(arguments[name]) for name in CONTACT_FIELDS if arguments.get(name) is not None
+    }
+    if "country" in data:
+        country = data["country"].strip().upper()
+        data["country"] = "NL" if country in _NETHERLANDS else country
+    return data
+
+
 def add_contact(arguments):
-    data = {name: arguments[name] for name in CONTACT_FIELDS if name in arguments}
-    return _save_contact(ContactForm({name: str(value) for name, value in data.items()}))
+    return _save_contact(ContactForm(_given_fields(arguments)))
 
 
 def update_contact(arguments):
@@ -57,7 +97,7 @@ def update_contact(arguments):
     form = ContactForm(instance=contact)
     data = {name: form[name].value() for name in form.fields}
     data = {name: "" if value is None else value for name, value in data.items()}
-    data.update({name: str(arguments[name]) for name in CONTACT_FIELDS if name in arguments})
+    data.update(_given_fields(arguments))
     return _save_contact(ContactForm(data, instance=contact))
 
 
