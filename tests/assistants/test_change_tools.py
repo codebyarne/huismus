@@ -11,6 +11,8 @@ from django.core import mail
 from django.core.files.base import ContentFile
 from django.utils import timezone
 
+from huismus.assistants.tools import BY_NAME
+from huismus.assistants.tools.contacts import CONTACT_FIELDS
 from huismus.bank.models import BankStatement, BankTransaction
 from huismus.contacts.models import Contact
 from huismus.core.models import Attachment
@@ -395,6 +397,43 @@ def test_a_customer_needs_a_name(tool, business):
     _found, text, error = tool("add_contact", city="Groningen")
     assert error and "bedrijfsnaam" in text
     assert not Contact.objects.exists()
+
+
+def test_a_null_field_of_a_new_customer_counts_as_left_out(tool, business):
+    # Some assistants send every field, null when they have nothing for it.
+    nothing = {name: None for name in CONTACT_FIELDS if name != "company_name"}
+    found, text, error = tool("add_contact", company_name="Studio Noord", **nothing)
+    assert not error, text
+    contact = Contact.objects.get(pk=found["id"])
+    assert "None" not in [getattr(contact, name) for name in CONTACT_FIELDS]
+    assert contact.country == "NL"
+
+
+def test_a_null_field_leaves_a_customer_as_it_is(tool, business, customer):
+    before = {name: getattr(customer, name) for name in CONTACT_FIELDS}
+    nothing = dict.fromkeys(CONTACT_FIELDS)
+    _found, text, error = tool("update_contact", id=customer.pk, **nothing)
+    assert not error, text
+    customer.refresh_from_db()
+    assert {name: getattr(customer, name) for name in CONTACT_FIELDS} == before
+
+
+@pytest.mark.parametrize(
+    ("given", "stored"),
+    [("Nederland", "NL"), ("the Netherlands", "NL"), ("nl", "NL"), (" de ", "DE"), ("BE", "BE")],
+)
+def test_the_country_is_stored_as_its_code(tool, business, customer, given, stored):
+    found, text, error = tool("add_contact", company_name="Studio Noord", country=given)
+    assert not error, text
+    assert found["country"] == stored
+    found, text, error = tool("update_contact", id=customer.pk, country=given)
+    assert not error, text
+    assert found["country"] == stored
+
+
+def test_the_tools_tell_the_country_is_a_code():
+    for name in ("add_contact", "update_contact"):
+        assert "ISO 3166" in BY_NAME[name].properties["country"]["description"]
 
 
 def test_changing_a_customer_keeps_the_rest_and_its_persons(tool, business, customer):

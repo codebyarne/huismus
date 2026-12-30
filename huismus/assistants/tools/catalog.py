@@ -6,7 +6,6 @@ lists them."""
 from django.utils.translation import gettext_lazy
 
 from huismus.assistants import receipts
-from huismus.contacts.models import Contact
 from huismus.documents.forms import PAYMENT_METHOD_CHOICES
 from huismus.expenses.models import UsedFor, VatRate
 
@@ -27,7 +26,7 @@ from .confirm import (
     preview_mail,
     send_quote_tool,
 )
-from .contacts import CONTACT_FIELDS, add_contact, archive_contact, update_contact
+from .contacts import CONTACT_PROPERTIES, add_contact, archive_contact, update_contact
 from .documents import (
     QUOTE_ANSWERS,
     answer_quote,
@@ -181,21 +180,6 @@ _EXPENSE_FIELDS = {
     "date": {**_DATE, "description": "YYYY-MM-DD; default: today."},
     "supplier": {"type": "string"},
     "description": {"type": "string"},
-}
-_CONTACT_FIELDS = {
-    name: {"type": "integer"} if name == "payment_terms_days" else {"type": "string"}
-    for name in CONTACT_FIELDS
-}
-_CONTACT_FIELDS["delivery_method"] = {
-    "type": "string",
-    "enum": [value for value, _label in Contact._meta.get_field("delivery_method").choices] + [""],
-}
-_CONTACT_FIELDS["birth_date"] = {
-    **_DATE,
-    "description": (
-        "The customer's date of birth, YYYY-MM-DD; empty clears it. It is printed on new "
-        "invoices and credit notes. Answers only say whether there is one (has_birth_date)."
-    ),
 }
 _BANK_LINE = {"id": {"type": "integer", "description": "The bank line's id, from list_bank."}}
 _BANK_TARGET = {
@@ -497,7 +481,7 @@ TOOLS = (
         "change",
         "Add a customer: a company name, or a first and last name. Without "
         "customer_number Huismus gives the next one.",
-        _CONTACT_FIELDS,
+        CONTACT_PROPERTIES,
         (),
         add_contact,
     ),
@@ -508,7 +492,7 @@ TOOLS = (
         "Change a customer, archived or not. Fields left out stay as they are. Issued "
         "documents keep the details they were issued with. Contact persons the user "
         "manages in Huismus.",
-        {**_id_of("customer"), **_CONTACT_FIELDS},
+        {**_id_of("customer"), **CONTACT_PROPERTIES},
         ("id",),
         update_contact,
     ),
