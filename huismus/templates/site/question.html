@@ -19,10 +19,10 @@
     </div>
 </section>
 {% elif state == "failed" %}
-{% comment %}The browser's back button, not a link to the form: then the question someone typed is usually still there. The mail address is the way when the form itself is broken.{% endcomment %}
+{% comment %}The browser's back button, not a link to the form: then the question someone typed is usually still there.{% endcomment %}
 <section class="card card-pad question-done" role="alert">
     <h1>{% translate "Dat lukte niet" %}</h1>
-    <p class="lede">{% blocktranslate %}Je vraag is niet verstuurd. Ga terug met de terugknop van je browser en probeer het later nog eens. Lukt het weer niet, mail dan naar <a href="mailto:hallo@mijnhuismus.nl">hallo@mijnhuismus.nl</a>.{% endblocktranslate %}</p>
+    <p class="lede">{% blocktranslate %}Je vraag is niet verstuurd. Ga terug met de terugknop van je browser en probeer het later nog eens.{% endblocktranslate %}</p>
 </section>
 {% else %}
 <div class="page-head">

@@ -56,4 +56,4 @@ staat alles wat dat kan zijn.
 - Je administratie naar de appbouwer sturen.
 - Je gegevens verkopen of aan anderen geven.
 
-Vragen? Mail naar hallo@mijnhuismus.nl.
+Vragen? Stel ze via [het formulier op mijnhuismus.nl](https://mijnhuismus.nl/vraag/).
