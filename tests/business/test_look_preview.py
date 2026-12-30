@@ -178,6 +178,7 @@ def test_the_page_gets_pictures(admin_client):
         ("letterhead", paper(GREEN, css="size: A4 landscape"), "moet A4 staand zijn"),
         ("logo", b"geen plaatje", "PNG-, JPG- of SVG-bestand"),
     ],
+    ids=["briefpapier", "logo"],  # not the PDF itself: it differs per run
 )
 def test_a_wrong_file_is_named_and_the_rest_still_shows(admin_client, field, content, message):
     html = admin_client.post(_url(), {field: _file(content)}, **HTMX).content.decode()
