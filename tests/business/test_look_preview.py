@@ -33,6 +33,8 @@ def _url():
 
 def _pdf(client, data=None):
     response = client.post(_url(), data or {})
+    # A download: without JS the page stays, with what was chosen.
+    assert response["Content-Disposition"].startswith("attachment")
     assert response["Content-Type"] == "application/pdf"
     return response.content
 
