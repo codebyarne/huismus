@@ -24,8 +24,9 @@ def test_history_is_made_in_a_bounded_number_of_queries(django_assert_max_num_qu
     # "Probeer met nepdata" waits for this, also on a Raspberry Pi (#395):
     # each query costs there. 9178 before #395, 4259 after it. A new kind of
     # record adds a few; one that adds hundreds should be made in bulk.
+    # 4601 on 2026-12-30, after many new kinds a few at a time.
     # Measure: CaptureQueriesContext(connection) around create_history().
-    with django_assert_max_num_queries(4600):
+    with django_assert_max_num_queries(4700):
         create_history()
 
 
