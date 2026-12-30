@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 21:53+0100\n"
+"POT-Creation-Date: 2026-12-30 22:34+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -5473,6 +5473,9 @@ msgstr ""
 msgid "Vul een jaar in met vier cijfers, zoals 2026."
 msgstr ""
 
+msgid "Kies een dag die al geweest is, of vandaag."
+msgstr ""
+
 msgid "Wat er aan het begin van die dag op je zakelijke rekening stond."
 msgstr ""
 
@@ -5644,10 +5647,8 @@ msgstr ""
 msgid "Totaal activa"
 msgstr ""
 
-msgid "Stand aan het begin"
-msgstr ""
-
-msgid "Stand aan het eind"
+#, python-format
+msgid "Stand op %(day)s"
 msgstr ""
 
 msgid "Totaal passiva"
@@ -10481,10 +10482,6 @@ msgid "Openen"
 msgstr ""
 
 msgid "Draait op je eigen netwerk"
-msgstr ""
-
-#, python-format
-msgid "Stand op %(day)s"
 msgstr ""
 
 msgid ""

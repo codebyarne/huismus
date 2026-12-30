@@ -9,6 +9,8 @@ the same tables and notes as the pages.{% endcomment %}
 <style>
 {% include "pdf/_report_styles.html" %}
 h2 { font-size: 13pt; margin: 8mm 0 0; }
+/* One side of the balance sheet stays whole: half of it with a total under it looks wrong. */
+#activa, #passiva { break-inside: avoid; }
 .next-page { break-before: page; margin-top: 0; }
 </style>
 </head>
