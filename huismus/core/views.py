@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
+import mimetypes
 import posixpath
 
 from django.conf import settings
@@ -75,7 +76,10 @@ def media(request, path):
     if not normalized.startswith(SERVED_MEDIA_DIRS):
         raise Http404
     response = static_serve(request, normalized, document_root=settings.MEDIA_ROOT)
-    if response.get("Content-Type", "").startswith("application/pdf"):
+    # From the name, as static_serve does: a 304 has no Content-Type, and the
+    # browser puts the headers of a 304 on the copy it kept.
+    is_pdf = mimetypes.guess_type(normalized)[0] == "application/pdf"
+    if is_pdf:
         # Verwerken shows a PDF receipt in a frame on Huismus's own page
         # (process.html); every other response keeps DENY
         # (XFrameOptionsMiddleware leaves a header that is already set).
@@ -87,14 +91,15 @@ def media(request, path):
         # needs to run, so a PDF goes without.
         response["Content-Security-Policy"] = "sandbox"
     response["X-Content-Type-Options"] = "nosniff"
+    # A replaced logo can keep its address (logo/logo.png). Without this the
+    # browser shows its old copy for a while; now it asks first, and a file
+    # that didn't change costs a 304 (Last-Modified).
+    if normalized.startswith("logo/"):
+        response["Cache-Control"] = "private, no-cache"
     name = terms.file_name(normalized) or letterhead.file_name(normalized)
     if name:
         response["Content-Disposition"] = content_disposition_header(False, name)
-    if (
-        settings.IOS
-        and "bekijken" in request.GET
-        and response.get("Content-Type", "").startswith("application/pdf")
-    ):
+    if settings.IOS and "bekijken" in request.GET and is_pdf:
         # A PDF receipt in the app for iPhone and iPad: the viewer of iOS
         # shows it full screen, and the page stays (core.ios_downloads;
         # app.js asks with "?bekijken" when you tap "Bonnetje openen").
