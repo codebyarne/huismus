@@ -39,15 +39,15 @@ def look_preview(request):
     form.is_valid()
     paper = _letterhead(form)
     if "HX-Request" not in request.headers:
-        # Without JS: a button that opens the example as a PDF in a new tab.
-        # With a wrong file that tab says so.
+        # Without JS: a button that downloads the example as a PDF, so the
+        # page stays with what was chosen. A wrong file: the page says so.
         if form.errors:
             for error in (error for errors in form.errors.values() for error in errors):
                 messages.error(request, error)
             return redirect("business:topic", slug="huisstijl")
         pdf = sample_pdf(instance, paper, preview=True)
         response = HttpResponse(pdf, content_type="application/pdf")
-        response["Content-Disposition"] = 'inline; filename="voorbeeld.pdf"'
+        response["Content-Disposition"] = 'attachment; filename="voorbeeld.pdf"'
         return response
     large = "groot" in request.POST
     pages = pictures(sample_pdf(instance, paper, long=large), 2 if large else 1)

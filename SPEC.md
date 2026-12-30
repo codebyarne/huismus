@@ -814,7 +814,7 @@ Issue #574; the owner on 2026-12-30: check right there whether a logo and letter
 - **What it says:** the user's own business details and texts, the rates of their VAT choice (with VAT and exempt work also an exempt line), an invented customer, the language of new documents, "[nummer volgt]" for the number.
 - **Nothing is kept** (`business.look_preview`): no file, no setting, no number, no document. A wrong file is named in its card, and the example goes on without it. If it can't be made, the page says so and Opslaan still works.
 - **A file is a row** (`business/_file_row.html`): a small picture, its name, Wijzigen and the trash icon. A file can be dropped on it. Until Opslaan it says "Nog niet opgeslagen", and its trash icon lets go of the choice.
-- **How:** the PDF of WeasyPrint as a picture (pypdfium2), as a phone shows no PDF inside a page. Without JS: a button that opens the example as a PDF, marked "VOORBEELD".
+- **How:** the PDF of WeasyPrint as a picture (pypdfium2), as a phone shows no PDF inside a page. Without JS: a button that downloads the example as a PDF, marked "VOORBEELD".
 - **Every platform:** the same in Docker (also on a phone), the Mac app and the Windows app. Not in the app for iPhone and iPad: Huisstijl is set on the main device.
 *Done when:* tests that the example equals what Opslaan gives for each VAT choice and language, that nothing is stored, for a wrong and a missing file; a browser test at three widths that chooses, corrects, resets and enlarges.
 

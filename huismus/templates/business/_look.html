@@ -55,7 +55,7 @@
             <div class="look-wait"><svg class="i i-sm" aria-hidden="true"><use href="#clock"></use></svg><span>{% translate "Dit duurt een paar tellen." %}</span></div>
             <div class="look-failed"><svg class="i i-sm" aria-hidden="true"><use href="#alert"></use></svg><span>{% translate "Het voorbeeld maken lukte niet. Opslaan kan gewoon." %}</span></div>
         </div>
-        <noscript><button class="btn btn-secondary" type="submit" formaction="{% url 'business:look_preview' %}" formtarget="_blank">{% translate "Voorbeeld-pdf" %}</button></noscript>
+        <noscript><button class="btn btn-secondary" type="submit" formaction="{% url 'business:look_preview' %}">{% translate "Voorbeeld-pdf" %}</button></noscript>
     </section>
     <dialog id="voorbeeld-groot" class="dialog is-pdf" aria-labelledby="voorbeeld-groot-titel">
         <div class="dialog-body">
