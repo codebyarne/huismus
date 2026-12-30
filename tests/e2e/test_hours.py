@@ -188,7 +188,7 @@ def test_an_invoice_from_the_hours(app, customers, width):
     # Deleting the draft frees them (on a phone behind "Meer").
     if width < 720:
         app.locator(".actionbar-more-toggle").click()
-    app.get_by_role("button", name="Verwijderen", exact=True).click()
+    app.get_by_role("button", name="Verwijderen…").click()
     dialog = app.get_by_role("dialog", name="Conceptfactuur verwijderen?")
     expect(dialog).to_contain_text("De uren komen weer vrij op Uren.")
     dialog.get_by_role("button", name="Verwijderen").click()
