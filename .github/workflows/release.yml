@@ -50,7 +50,11 @@ jobs:
       - name: No known vulnerabilities in the dependencies
         run: |
           uv export --frozen --no-hashes --no-emit-project --format requirements-txt > "$RUNNER_TEMP/requirements.txt"
-          uvx pip-audit==2.10.1 -r "$RUNNER_TEMP/requirements.txt" --disable-pip --no-deps
+          # CVE-2026-137940: a crash in Pillow's ImageMath, which neither Huismus
+          # nor its Python packages use, and there is no fixed Pillow yet (owner,
+          # 2026-12-30). Only this one; it goes when Pillow has a fix (#589).
+          uvx pip-audit==2.10.1 -r "$RUNNER_TEMP/requirements.txt" --disable-pip --no-deps \
+            --ignore-vuln CVE-2026-137940
 
       - name: Django's deployment check, with Docker's settings
         env:
