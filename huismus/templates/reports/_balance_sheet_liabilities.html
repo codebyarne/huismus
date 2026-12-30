@@ -1,0 +1,21 @@
+{% load i18n money %}{% comment %}What the business owes, and the equity from the start to the end of the year (#110), on the page and in the PDF.{% endcomment %}
+<table class="table" id="passiva" style="table-layout:fixed">
+    <thead><tr><th scope="col" style="width:38%;text-align:left;font-weight:var(--fw-bold);color:inherit">{% translate "Passiva" %}</th><th scope="col" class="r" style="width:31%">{{ sheet.first_day|date:"j F" }}</th><th scope="col" class="r" style="width:31%">{{ sheet.last_day|date:"j F" }}</th></tr></thead>
+    <tbody>
+        <tr><th scope="rowgroup" colspan="3" style="text-align:left;font-weight:var(--fw-bold)">{% translate "Ondernemingsvermogen" %}</th></tr>
+        <tr><td style="padding-left:var(--s-4)">{% blocktranslate with day=sheet.first_day|date:"j F" %}Stand op {{ day }}{% endblocktranslate %}</td><td class="r amount">{{ sheet.equity_start_cents|money }}</td><td class="r amount">{{ sheet.equity_start_cents|money }}</td></tr>
+        {% for row in sheet.equity_changes %}
+        <tr><td style="padding-left:var(--s-4)">{{ row.name }}</td><td></td><td class="r amount">{{ row.end_cents|money }}</td></tr>
+        {% endfor %}
+        <tr><td style="font-weight:var(--fw-semibold)">{% blocktranslate with day=sheet.last_day|date:"j F" %}Stand op {{ day }}{% endblocktranslate %}</td><td></td><td class="r amount" style="font-weight:var(--fw-semibold)">{{ sheet.equity_end_cents|money }}</td></tr>
+    </tbody>
+    {% for heading in sheet.liabilities %}
+    <tbody>
+        <tr><th scope="rowgroup" colspan="3" style="text-align:left;font-weight:var(--fw-bold)">{{ heading.name }}</th></tr>
+        {% for row in heading.rows %}
+        <tr><td style="padding-left:var(--s-4);overflow-wrap:anywhere">{{ row.name }}</td><td class="r amount">{{ row.start_cents|money }}</td><td class="r amount">{{ row.end_cents|money }}</td></tr>
+        {% endfor %}
+    </tbody>
+    {% endfor %}
+    <tfoot><tr><td>{% translate "Totaal passiva" %}</td><td class="r amount">{{ sheet.liabilities_start_cents|money }}</td><td class="r amount">{{ sheet.liabilities_end_cents|money }}</td></tr></tfoot>
+</table>

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load i18n money forms %}
+
+{% block title %}{% translate "Beginbalans" %} — Huismus{% endblock %}
+
+{% block content %}
+{% comment %}Beginbalans (#110, design ronde-110-balans). A plain POST; with HTMX the equity counts along, and another day fetches the amounts of that day (reports.opening_form).{% endcomment %}
+<div class="page-head">
+    <div class="titles">
+        <a class="back" href="{% url 'reports:balance_sheet' %}?jaar={{ year }}"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{% translate "Balans" %}</a>
+        <h1>{% translate "Beginbalans" %}</h1>
+        <p class="lede">{% translate "Wat je bedrijf had en schuldig was op de dag dat je balans begint. Wat Huismus al weet, staat er al." %}</p>
+    </div>
+</div>
+<form class="card card-pad stack" id="beginbalans" method="post" style="gap:var(--s-5);max-width:720px">
+    {% csrf_token %}
+    <input type="hidden" name="voor" value="{{ known.day|date:'Y-m-d' }}">
+    {% if day_changed %}<div class="hint-banner is-warn" role="status"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg><span>{% translate "Je koos een andere dag. Kijk de bedragen na en sla dan op." %}</span></div>{% endif %}
+    {% for field in form %}{% field field %}{% endfor %}
+    <div class="stack" style="gap:var(--s-3);border-top:1px solid var(--border);padding-top:var(--s-4)">
+        <strong>{% translate "Dit weet Huismus al" %}</strong>
+        <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span>{% translate "Facturen die nog open stonden" %}</span><span class="amount">{{ known.debtors_cents|money }}</span></div>
+        <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span>{% translate "Uitgaven die je nog moest betalen" %}</span><span class="amount">{{ known.creditors_cents|money }}</span></div>
+        {% if known.assets_cents %}<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span>{% translate "Investeringen" %}</span><span class="amount">{{ known.assets_cents|money }}</span></div>{% endif %}
+        {% if known.suspense_cents %}<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span>{% translate "Bankregels nog te verwerken" %}</span><span class="amount">{{ known.suspense_cents|money }}</span></div>{% endif %}
+    </div>
+    <div class="stack" id="vermogen" style="gap:var(--s-2);border-top:1px solid var(--border);padding-top:var(--s-4)">
+        <div class="row" style="justify-content:space-between;flex-wrap:nowrap;font-weight:var(--fw-semibold)"><span>{% translate "Ondernemingsvermogen" %}</span><span class="amount">{{ form.equity_cents|money }}</span></div>
+        <span class="help">{% translate "Dit rekent Huismus uit: wat je had, min wat je schuldig was." %}</span>
+    </div>
+    <div class="row" style="justify-content:flex-end;gap:var(--s-2)"><a class="btn btn-secondary" href="{% url 'reports:balance_sheet' %}?jaar={{ year }}">{% translate "Annuleren" %}</a><button class="btn btn-primary" type="submit">{% translate "Opslaan" %}</button></div>
+</form>
+{% endblock %}

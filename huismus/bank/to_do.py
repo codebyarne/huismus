@@ -185,8 +185,9 @@ def to_do_and_unknown() -> tuple[list[Waiting], list[Waiting]]:
     return to_do, unknown
 
 
-# Lines with a place in the books: an invoice, an expense, or private (#160).
-HANDLED = (State.BOOKED, State.CONFIRMED, State.ALREADY_BOOKED, State.PRIVATE)
+# Lines with a place in the books: an invoice, an expense, private (#160),
+# or VAT (#110).
+HANDLED = (State.BOOKED, State.CONFIRMED, State.ALREADY_BOOKED, State.PRIVATE, State.VAT)
 
 
 def booked_lines(statement) -> list[BankTransaction]:
@@ -199,7 +200,8 @@ def booked_lines(statement) -> list[BankTransaction]:
     return [
         t
         for t in lines
-        if t.state in HANDLED and not (t.state == State.PRIVATE and t.account_iban in private)
+        if t.state in HANDLED
+        and not (t.state in (State.PRIVATE, State.VAT) and t.account_iban in private)
     ]
 
 

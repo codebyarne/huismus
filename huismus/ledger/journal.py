@@ -28,13 +28,13 @@ A booking line carries one signed number, debit positive.
 import calendar
 from collections import defaultdict
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, timedelta
 
 from django.utils.translation import gettext as _
 
 from huismus.bank.models import BankBalance, BankTransaction
 from huismus.bank.private_accounts import private_ibans
-from huismus.business.models import Settings
+from huismus.business.models import OpeningBalance, Settings
 from huismus.documents.models import Document, Payment
 from huismus.expenses.deduction import Share, Shares, input_vat_cents, year_corrections, year_share
 from huismus.expenses.depreciation import Plan
@@ -54,6 +54,7 @@ from .accounts import (
     BANK_SUSPENSE,
     CREDITORS,
     DEBTORS,
+    EQUITY,
     INPUT_VAT,
     NO_CATEGORY,
     OPENING_SUSPENSE,
@@ -62,16 +63,28 @@ from .accounts import (
     REVENUE,
     REVENUE_ELSEWHERE,
     VAT_ELSEWHERE,
+    VAT_PAID,
+    VAT_ROUNDING,
     VAT_TO_PAY,
     bank_accounts,
     category_account,
+    chart,
 )
 from .vat_boxes import PURCHASE_BOX_BY_RATE, customer_country, sales_box
+from .vat_payments import Paid, roundings
 
 SALES, BANK_JOURNAL, PURCHASES, GENERAL = "VK", "BNK", "IK", "MEM"
 # The reference of a correction for the year of the VAT on shared costs
 # (#282), followed by the year.
 YEAR_CORRECTION = "correctie-btw-"
+# The reference of the booking that begins the balance sheet (#110).
+OPENING = "beginbalans"
+# The accounts of what is owed and claimed back in the VAT return: not the
+# VAT that is in no box.
+VAT_RETURN_ACCOUNTS = {*VAT_TO_PAY.values(), INPUT_VAT}
+# What the opening balance sets: the user's own figures take the place of
+# what the ledger had there.
+VAT_ACCOUNTS = {*VAT_RETURN_ACCOUNTS, VAT_PAID, VAT_ELSEWHERE}
 
 
 # The VAT code of input VAT: box 5b of the VAT return.
@@ -401,45 +414,81 @@ def _expense_payment(paid: ExpensePayment, private: set[str]) -> Transaction:
     )
 
 
-def _bank_line(line, bank_account: dict[str, str]) -> Transaction:
+def _bank_line(line, bank_account: dict[str, str], rounding: dict[int, int]) -> Transaction:
     """A line of a statement: the bank of its IBAN against "Bankregels nog
     te verwerken". What it paid (a payment, an expense) books the other side
     of that account; a line nobody booked stays on it. A private line books
-    Privé-opnamen or Privé-stortingen instead (#160)."""
+    Privé-opnamen or Privé-stortingen instead (#160), and VAT paid or
+    received takes off the VAT to pay (#110), with the cents between the
+    return and its payment as rounding (`rounding`, per line)."""
     account = bank_account.get(line.account_iban, BANK)
-    if not line.is_private:
-        other = BANK_SUSPENSE
+    rest = -line.amount_cents
+    if line.is_vat:
+        cents = rounding.get(line.pk, 0)
+        others = [Line(VAT_PAID, rest + cents), Line(VAT_ROUNDING, -cents)]
+    elif not line.is_private:
+        others = [Line(BANK_SUSPENSE, rest)]
     elif line.is_outgoing:
-        other = PRIVATE_WITHDRAWALS  # money from the business to the owner
+        others = [Line(PRIVATE_WITHDRAWALS, rest)]  # from the business to the owner
     else:
-        other = PRIVATE_DEPOSITS  # the owner's own money into the business
+        others = [Line(PRIVATE_DEPOSITS, rest)]  # the owner's own money into the business
     return Transaction(
         BANK_JOURNAL,
         line.booked_on,
         " – ".join(filter(None, [line.counterparty_name, line.description[:100]]))
         or _("Bankregel"),
         line.bank_reference or f"bank-{line.pk}",
-        lines=[Line(account, line.amount_cents), Line(other, -line.amount_cents)],
+        lines=[Line(account, line.amount_cents), *others],
     )
 
 
-def _opening_balance(balance, account: str) -> Transaction:
+def _first_balance(balance, account: str, opening: OpeningBalance | None) -> Transaction:
     """The opening balance of the first statement of an account, on its
-    first day, against "Beginbalans, nog in te delen" (#126 gives it a
-    place)."""
+    first day, against "Beginbalans, nog in te delen". Once the balance
+    sheet has begun (#110), what was on the account is known already, and
+    what came in or went out since was booked on Bank without a statement:
+    the difference moves from there."""
+    cents, other = balance.opening_cents, OPENING_SUSPENSE
+    if opening is not None and balance.opening_on >= opening.starts_on:
+        cents -= opening.banks.get(balance.account_iban, 0)
+        other = BANK
     return Transaction(
         BANK_JOURNAL,
         balance.opening_on,
         _("Beginsaldo van het eerste afschrift"),
         f"saldo-{balance.pk}",
         lines=[
-            Line(account, balance.opening_cents),
-            Line(OPENING_SUSPENSE, -balance.opening_cents),
+            Line(account, cents),
+            Line(other, -cents),
         ],
     )
 
 
-def _first_balances(first_day: date, last_day: date) -> list:
+def _begin(opening: OpeningBalance) -> Transaction:
+    """The balance sheet begins (#110): the bank and the VAT to pay become
+    what the user filled in, whatever the ledger had there, and equity takes
+    the difference. What customers owed, what was still to pay to suppliers,
+    investments and the bank lines still to process stay as they are."""
+    before = balances(journal(date.min, opening.starts_on - timedelta(days=1)))
+    bank_account = {iban: account.number for iban, account in bank_accounts().items()}
+    # An account whose statements began earlier, and that wasn't there when
+    # the user filled this in, keeps what its statements say.
+    target = {number: before.get(number, 0) for number in bank_account.values()}
+    target |= {
+        bank_account[iban]: cents for iban, cents in opening.banks.items() if iban in bank_account
+    }
+    target[BANK] = opening.bank_cents
+    target[OPENING_SUSPENSE] = 0
+    target |= dict.fromkeys(VAT_ACCOUNTS, 0)
+    target[VAT_PAID] = -opening.vat_to_pay_cents
+    lines = [
+        Line(number, cents - before.get(number, 0)) for number, cents in sorted(target.items())
+    ]
+    lines.append(Line(EQUITY, -sum(line.cents for line in lines)))
+    return Transaction(GENERAL, opening.starts_on, _("Beginbalans"), OPENING, lines=lines)
+
+
+def first_balances(first_day: date, last_day: date) -> list:
     """Per account its first statement's balance, when it opens in the
     period. Of two pages of that first day the one no other page closes
     into, whichever was read first. A statement without an IBAN (a CAMT
@@ -461,27 +510,71 @@ def issued():
     return Document.objects.filter(kind__in=("invoice", "credit_note"), status="issued")
 
 
-def journal(first_day: date, last_day: date) -> list[Transaction]:
-    """Every booking from `first_day` up to and including `last_day`:
-    sales by invoice date and number, then payments, expenses, the opening
-    balance of a first statement and the bank lines, each by date. A
-    booking whose amounts are all 0 (an invoice of € 0) has no lines.
-    Raises UnbalancedBooking for a booking that doesn't close."""
-    sales = (
+def _sales(first_day: date, last_day: date) -> list[Transaction]:
+    """The invoices and credit notes of a period, by date and number."""
+    documents = (
         issued()
         .filter(issue_date__range=(first_day, last_day))
         .prefetch_related("vat_rows")
         .order_by("issue_date", "number", "pk")
     )
-    payments = (
-        Payment.objects.filter(paid_on__range=(first_day, last_day), document__in=issued())
-        .select_related("document", "bank_transaction", "bank_split__line")
-        .order_by("paid_on", "pk")
-    )
+    return [_sale(document) for document in documents]
+
+
+def _purchases(first_day: date, last_day: date) -> list[Transaction]:
+    """The expenses of a period by date, then the corrections for the year
+    of the VAT on shared costs."""
     expenses = (
         Expense.objects.filter(date__range=(first_day, last_day))
         .prefetch_related("lines", "bank_lines")
         .order_by("date", "pk")
+    )
+    cost_account = {c.pk: category_account(c) for c in ExpenseCategory.objects.all()}
+    asset_kind = dict(Asset.objects.values_list("pk", "kind"))
+    no_vat = Settings.load().no_vat
+    private, shares = private_ibans(), Shares()
+    transactions = [
+        _purchase(expense, cost_account, no_vat, private, asset_kind, shares)
+        for expense in expenses
+    ]
+    if not no_vat:
+        transactions += _year_corrections(first_day, last_day, cost_account, asset_kind)
+    return transactions
+
+
+def _vat_roundings(last_day: date, opening: OpeningBalance | None) -> dict[int, int]:
+    """The rounding of every VAT payment up to `last_day`
+    (ledger.vat_payments), all of them each time, so a period always goes
+    with the same payment, whichever period is asked for."""
+    lines = BankTransaction.objects.filter(
+        state=BankTransaction.State.VAT, booked_on__lte=last_day
+    ).exclude(account_iban__in=private_ibans())
+    payments = [Paid(line.pk, line.booked_on, -line.amount_cents) for line in lines]
+    if not payments:
+        return {}
+    first = min(payment.day for payment in payments)
+    # The year before the first payment: the longest return there is.
+    since = date(first.year - 1, 1, 1)
+    owed: dict[date, int] = defaultdict(int)
+    for transaction in _sales(since, last_day) + _purchases(since, last_day):
+        for line in transaction.lines:
+            if line.account in VAT_RETURN_ACCOUNTS:
+                owed[transaction.day] -= line.cents
+    begin = (opening.starts_on, opening.vat_to_pay_cents) if opening else None
+    return roundings(payments, owed, begin)
+
+
+def journal(first_day: date, last_day: date) -> list[Transaction]:
+    """Every booking from `first_day` up to and including `last_day`: the
+    beginning of the balance sheet (#110), sales by invoice date and number,
+    then payments, expenses, the opening balance of a first statement and
+    the bank lines, each by date. A booking whose amounts are all 0 (an
+    invoice of € 0) has no lines. Raises UnbalancedBooking for a booking
+    that doesn't close."""
+    payments = (
+        Payment.objects.filter(paid_on__range=(first_day, last_day), document__in=issued())
+        .select_related("document", "bank_transaction", "bank_split__line")
+        .order_by("paid_on", "pk")
     )
     # The payments of expenses still to pay, in the period (#398).
     expense_payments = (
@@ -489,32 +582,29 @@ def journal(first_day: date, last_day: date) -> list[Transaction]:
         .select_related("expense", "bank_line")
         .order_by("paid_on", "pk")
     )
-    cost_account = {c.pk: category_account(c) for c in ExpenseCategory.objects.all()}
     no_vat = Settings.load().no_vat
-
-    transactions = [_sale(document) for document in sales]
     private = private_ibans()
+    opening = OpeningBalance.current()
+
+    transactions = []
+    if opening is not None and first_day <= opening.starts_on <= last_day:
+        transactions.append(_begin(opening))
+    transactions += _sales(first_day, last_day)
     transactions += [_payment(payment, private) for payment in payments]
-    asset_kind = dict(Asset.objects.values_list("pk", "kind"))
-    shares = Shares()
-    transactions += [
-        _purchase(expense, cost_account, no_vat, private, asset_kind, shares)
-        for expense in expenses
-    ]
-    if not no_vat:
-        transactions += _year_corrections(first_day, last_day, cost_account, asset_kind)
+    transactions += _purchases(first_day, last_day)
     # Only what was in use by the end of the period can have a month in it.
     for asset in Asset.objects.filter(in_use_from__lte=last_day).prefetch_related("lines"):
         transactions += _depreciation(asset, asset_plan(asset, no_vat), first_day, last_day)
     transactions += [_expense_payment(paid, private) for paid in expense_payments]
     bank_account = {iban: account.number for iban, account in bank_accounts().items()}
     transactions += [
-        _opening_balance(balance, bank_account[balance.account_iban])
-        for balance in _first_balances(first_day, last_day)
+        _first_balance(balance, bank_account[balance.account_iban], opening)
+        for balance in first_balances(first_day, last_day)
         if balance.account_iban not in private
     ]
+    rounding = _vat_roundings(last_day, opening)
     transactions += [
-        _bank_line(line, bank_account)
+        _bank_line(line, bank_account, rounding)
         for line in BankTransaction.objects.filter(booked_on__range=(first_day, last_day)).exclude(
             account_iban__in=private
         )
@@ -542,6 +632,28 @@ def balances(transactions: list[Transaction]) -> dict[str, int]:
         for line in transaction.lines:
             totals[line.account] += line.cents
     return dict(totals)
+
+
+# Equity is what the other accounts of the balance sheet add up to: the
+# results and private money of earlier years are in it without a booking.
+EQUITY_ACCOUNTS = {EQUITY, PRIVATE_WITHDRAWALS, PRIVATE_DEPOSITS}
+
+
+def balances_at_start(day: date) -> dict[str, int]:
+    """Every account of the balance sheet at the start of `day`, debit
+    positive, without the ones at 0 and without equity: that is the sum
+    (EQUITY_ACCOUNTS). On the day the balance sheet begins, with its
+    opening balance (#110)."""
+    transactions = journal(date.min, day - timedelta(days=1))
+    opening = OpeningBalance.current()
+    if opening is not None and opening.starts_on == day:
+        transactions.append(_begin(opening))
+    on_sheet = {account.number for account in chart() if account.balance_sheet}
+    return {
+        account: cents
+        for account, cents in balances(transactions).items()
+        if cents and account in on_sheet - EQUITY_ACCOUNTS
+    }
 
 
 def opening_debtors(first_day: date) -> dict[int | None, int]:

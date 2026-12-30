@@ -1,0 +1,13 @@
+{% load i18n money %}{% comment %}What the business owns (#110), on the page and in the PDF.{% endcomment %}
+<table class="table" id="activa" style="table-layout:fixed">
+    <thead><tr><th scope="col" style="width:38%;text-align:left;font-weight:var(--fw-bold);color:inherit">{% translate "Activa" %}</th><th scope="col" class="r" style="width:31%">{{ sheet.first_day|date:"j F" }}</th><th scope="col" class="r" style="width:31%">{{ sheet.last_day|date:"j F" }}</th></tr></thead>
+    {% for heading in sheet.assets %}
+    <tbody>
+        <tr><th scope="rowgroup" colspan="3" style="text-align:left;font-weight:var(--fw-bold)">{{ heading.name }}</th></tr>
+        {% for row in heading.rows %}
+        <tr><td style="padding-left:var(--s-4);overflow-wrap:anywhere">{{ row.name }}</td><td class="r amount">{{ row.start_cents|money }}</td><td class="r amount">{{ row.end_cents|money }}</td></tr>
+        {% endfor %}
+    </tbody>
+    {% endfor %}
+    <tfoot><tr><td>{% translate "Totaal activa" %}</td><td class="r amount">{{ sheet.assets_start_cents|money }}</td><td class="r amount">{{ sheet.assets_end_cents|money }}</td></tr></tfoot>
+</table>

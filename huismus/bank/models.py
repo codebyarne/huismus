@@ -67,6 +67,9 @@ class BankTransaction(TimestampedModel):
         # PROPOSED, OPEN or SKIPPED (reading.mark_private); undo makes it
         # OPEN again. Booking on an invoice or expense refuses it.
         PRIVATE = "private", _("privé")
+        # VAT paid to, or received from, the Belastingdienst (#110): the
+        # ledger takes it off the VAT to pay. The same rules as PRIVATE.
+        VAT = "vat", _("btw")
 
     statement = models.ForeignKey(
         BankStatement,
@@ -149,6 +152,10 @@ class BankTransaction(TimestampedModel):
         return self.state == self.State.PRIVATE
 
     @property
+    def is_vat(self) -> bool:
+        return self.state == self.State.VAT
+
+    @property
     def invoice_payments(self) -> list[Payment]:
         """The payments booked from or found for this line: its one payment,
         or one per invoice of a transfer for several (#255)."""
@@ -162,7 +169,7 @@ class BankTransaction(TimestampedModel):
     def can_undo(self) -> bool:
         """Booked from this line, by Huismus or by the user: a payment that
         was there before the statement is never taken back."""
-        if self.is_private:
+        if self.is_private or self.is_vat:
             return True
         linked = self.expense_id is not None or bool(self.invoice_payments)
         return linked and self.state in (self.State.BOOKED, self.State.CONFIRMED)

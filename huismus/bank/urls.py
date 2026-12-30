@@ -15,5 +15,6 @@ urlpatterns = [
     path("<int:pk>/terugdraaien/", views.undo, name="undo"),
     path("<int:pk>/overslaan/", views.skip, name="skip"),
     path("<int:pk>/prive/", views.private, name="private"),
+    path("<int:pk>/btw/", views.vat, name="vat"),
     path("<int:pk>/terugzetten/", views.restore, name="restore"),
 ]

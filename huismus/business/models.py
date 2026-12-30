@@ -322,3 +322,35 @@ class Settings(TimestampedModel):
     def load(cls):
         obj, _created = cls.objects.get_or_create(pk=1)
         return obj
+
+
+class OpeningBalance(TimestampedModel):
+    """What the business had and owed on the day its balance sheet begins
+    (issue #110; the owner, 2026-12-30): one row, or none as long as the
+    user hasn't filled it in. Only what Huismus can't know from the
+    invoices, expenses and investments themselves; the ledger works out the
+    rest, and the equity, from the day itself (ledger.opening)."""
+
+    # At the start of this day, before its first booking.
+    starts_on = models.DateField(_("eerste dag"))
+    # Per IBAN of a statement, in cents: {"NL91...": 821430}.
+    banks = models.JSONField(_("banksaldo per rekening"), default=dict)
+    # The bank of who had no statement yet when filling this in.
+    bank_cents = models.BigIntegerField(_("banksaldo zonder afschrift (cent)"), default=0)
+    # Below zero: to get back.
+    vat_to_pay_cents = models.BigIntegerField(_("btw te betalen (cent)"), default=0)
+
+    class Meta:
+        verbose_name = _("beginbalans")
+        verbose_name_plural = _("beginbalans")
+
+    def __str__(self) -> str:
+        return str(self.starts_on)
+
+    def save(self, *args, **kwargs):
+        self.pk = 1  # one per administration, like Settings
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def current(cls) -> "OpeningBalance | None":
+        return cls.objects.filter(pk=1).first()

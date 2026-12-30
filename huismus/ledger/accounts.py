@@ -87,6 +87,9 @@ OPENING_SUSPENSE = "1290"
 # What a bank line was for passes through here (#397, part 3).
 BANK_SUSPENSE = "1291"
 INPUT_VAT = "1560"
+# VAT paid to and received from the Belastingdienst (#110), and what was
+# still to pay when the balance sheet begins.
+VAT_PAID = "1580"
 VAT_ELSEWHERE = "1590"
 CREDITORS = "1600"
 EQUITY = "0500"
@@ -95,6 +98,8 @@ PRIVATE_DEPOSITS = "0520"
 RESULT = "0590"
 REVENUE_ELSEWHERE = "8090"
 NO_CATEGORY = "4999"
+# The cents between a VAT return and its payment (ledger.vat_payments).
+VAT_ROUNDING = "4990"
 
 
 @dataclass(frozen=True)
@@ -152,12 +157,14 @@ FIXED_ACCOUNTS = [
     ("1540", gettext_lazy("Btw 4a uit landen buiten de EU"), "BSchBepBtwOlb"),
     ("1550", gettext_lazy("Btw 4b uit landen binnen de EU"), "BSchBepBtwOlu"),
     (INPUT_VAT, gettext_lazy("Voorbelasting"), "BSchBepBtwVoo"),
+    (VAT_PAID, gettext_lazy("Btw betaald en teruggekregen"), "BSchBepBtwOvm"),
     (VAT_ELSEWHERE, gettext_lazy("Btw, niet in een rubriek"), "BSchBepBtwOvm"),
     (CREDITORS, gettext_lazy("Crediteuren"), "BSchCreHac"),
     ("4910", gettext_lazy("Afschrijving goodwill"), "WAfsAivGoo"),
     ("4920", gettext_lazy("Afschrijving machines en installaties"), "WAfsAmvMei"),
     ("4930", gettext_lazy("Afschrijving auto's en andere vervoermiddelen"), "WAfsAmvTev"),
     ("4940", gettext_lazy("Afschrijving inventaris"), "WAfsAmvBei"),
+    (VAT_ROUNDING, gettext_lazy("Afronding btw"), "WBedAlkOal"),
     ("8010", gettext_lazy("Omzet 1a hoog tarief"), "WOmzNodOdh"),
     ("8020", gettext_lazy("Omzet 1b laag tarief"), "WOmzNodOdl"),
     ("8050", gettext_lazy("Omzet 1e 0% of niet bij jou belast"), "WOmzNodOdg"),
