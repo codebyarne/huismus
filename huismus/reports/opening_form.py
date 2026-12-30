@@ -66,7 +66,7 @@ class OpeningBalanceForm(DayForm):
                 _("Wat er aan het begin van die dag op je zakelijke rekening stond."),
                 saved.bank_cents if saved else None,
             )
-        if asks_vat or known.vat_cents:
+        if asks_vat or known.vat_cents or (saved and saved.vat_to_pay_cents):
             self._amount(
                 "vat_to_pay_cents",
                 _("Btw die je nog moest betalen"),
@@ -88,9 +88,11 @@ class OpeningBalanceForm(DayForm):
         return source.get(name) or 0
 
     @property
-    def equity_cents(self) -> int:
-        if self.is_bound:
-            self.is_valid()  # fills cleaned_data with what is readable
+    def equity_cents(self) -> int | None:
+        """None while an amount can't be read: no total rather than one
+        that counts it as 0."""
+        if self.is_bound and not self.is_valid():
+            return None
         banks = sum(self._cents(name) for name in self.fields if name.startswith(BANK_PREFIX))
         return self.known.equity_cents(banks, self._cents("vat_to_pay_cents"))
 
@@ -101,8 +103,8 @@ class OpeningBalanceForm(DayForm):
         opening.banks = {
             bank.iban: self.cleaned_data[BANK_PREFIX + bank.iban] for bank in self.known.banks
         }
-        # What was on the bank before there was a statement stays known: the
-        # first statement takes it over (ledger.journal).
+        # One amount for the whole bank, only while Huismus knows no account:
+        # from the first statement on it is asked per account, and this is 0.
         opening.bank_cents = self.cleaned_data.get("bank_cents") or 0
         opening.vat_to_pay_cents = self.cleaned_data.get("vat_to_pay_cents") or 0
         opening.save()

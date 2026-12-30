@@ -229,16 +229,17 @@ IBAN en "Bankregels nog te verwerken" zoals ze eindigden op 31 december ervoor;
 alles tegenover "Beginbalans, nog in te delen". Het totaal van Debiteuren is
 het eindsaldo van Debiteuren in de auditfile van het jaar ervoor.
 
-Heeft de gebruiker een beginbalans ingevuld (#110), dan opent elk jaar vanaf die
-dag met de hele balans: alle balansrekeningen, tegenover Eigen vermogen (0500).
-Begint de balans in de loop van een jaar, dan staat hij in dat jaar als boeking in
-het memoriaal.
+Heeft de gebruiker een beginbalans ingevuld (#110), dan opent elk jaar vanaf het
+jaar van die dag met de hele balans: alle balansrekeningen, tegenover Eigen vermogen (0500).
+Begint de balans in de loop van een jaar, dan opent dat jaar met wat het grootboek
+toen had, en staat de beginbalans er op die dag als boeking in het memoriaal.
 
 ## 5. Wat er niet in staat
 
-Eigen vermogen en privé-opnames en -stortingen: Huismus kent ze nog niet (`huismus-intern/besluiten.md`, 2026-11-13). Het
+Eigen vermogen, zolang de gebruiker geen beginbalans invulde (#110). Het
 banksaldo staat er wel in voor elke rekening waarvan je afschriften inlas (#397);
-zonder afschriften niet. Huismus weet ook niet of je een uitgave privé betaalde;
-een uitgave zonder bankregel staat tegenover Bank. Een echte beginstand is er zodra de gebruiker een beginbalans invulde (#110). Investeringen (#124) staan erin: de
+zonder afschriften niet. Een
+uitgave zonder bankregel staat tegenover Bank, of tegenover Privé-stortingen als de
+gebruiker zegt dat die privé betaald is. Investeringen (#124) staan erin: de
 aanschaf op de rekening van de soort, de afschrijving per maand in het memoriaal
 (MEM), en beide in de beginbalans (`docs/rgs.md`, sectie 7).

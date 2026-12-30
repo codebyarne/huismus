@@ -54,7 +54,7 @@ balans mee. Daarom staat op de pdf wanneer je hem maakte.
 Staat er iets bij **Bankregels nog te verwerken**? Verwerk die regels dan op
 **Bank**. Betaalde je btw? Klik bij die regel op
 [**Btw**](bankafschrift.nl.md#wat-huismus-doet). Lees je geen afschriften in,
-dan blijft betaalde btw op de balans staan als nog te betalen.
+of betaalde je vanaf een privérekening, dan blijft betaalde btw op de balans staan als nog te betalen.
 
 ## De auditfile
 

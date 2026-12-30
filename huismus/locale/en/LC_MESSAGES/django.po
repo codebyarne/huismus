@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 21:48+0100\n"
+"POT-Creation-Date: 2026-12-30 21:53+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -777,11 +777,18 @@ msgstr "Payment booked as a private withdrawal."
 msgid "Bijschrijving geboekt als privéstorting."
 msgstr "Payment booked as a private deposit."
 
-msgid "Afschrijving geboekt als betaalde btw."
-msgstr "Payment booked as VAT you paid."
+msgid ""
+"Geboekt als betaalde btw. Het bedrag gaat af van Btw te betalen op je balans."
+msgstr ""
+"Booked as VAT you paid. The amount comes off VAT payable on your balance "
+"sheet."
 
-msgid "Bijschrijving geboekt als btw die je terugkreeg."
-msgstr "Payment booked as VAT you got back."
+msgid ""
+"Geboekt als btw die je terugkreeg. Je ziet het bij Btw te betalen op je "
+"balans."
+msgstr ""
+"Booked as VAT you got back. You see it under VAT payable on your balance "
+"sheet."
 
 #, python-format
 msgid ""
@@ -6023,6 +6030,9 @@ msgstr "Total assets"
 msgid "Stand aan het begin"
 msgstr "At the start"
 
+msgid "Stand aan het eind"
+msgstr "At the end"
+
 msgid "Totaal passiva"
 msgstr "Total liabilities and equity"
 
@@ -11228,6 +11238,14 @@ msgstr "Balance sheet %(year)s"
 msgid "Winst-en-verliesrekening %(year)s"
 msgstr "Profit and loss statement %(year)s"
 
+#, python-format
+msgid ""
+"Deze winst-en-verliesrekening gaat over het hele jaar. Het resultaat op de "
+"balans telt vanaf %(day)s, de dag dat de balans begint."
+msgstr ""
+"This profit and loss statement covers the whole year. The result on the "
+"balance sheet counts from %(day)s, the day the balance sheet begins."
+
 msgid "VOORBEELD"
 msgstr "PREVIEW"
 
@@ -11454,8 +11472,8 @@ msgstr ""
 msgid "Je hebt nog bankregels die niet verwerkt zijn."
 msgstr "You have bank lines that aren't processed yet."
 
-msgid "Verwerk ze op Bank, dan komt dit bedrag op de goede plek."
-msgstr "Process them under Bank and this amount moves to the right place."
+msgid "Verwerk ze op Bank, dan komt het geld op de goede plek."
+msgstr "Process them under Bank and the money moves to the right place."
 
 msgid "Naar Bank"
 msgstr "Go to Bank"
@@ -14396,6 +14414,15 @@ msgstr "Windows app"
 
 msgid "Docker (in de browser)"
 msgstr "Docker (in your browser)"
+
+#~ msgid "Afschrijving geboekt als betaalde btw."
+#~ msgstr "Payment booked as VAT you paid."
+
+#~ msgid "Bijschrijving geboekt als btw die je terugkreeg."
+#~ msgstr "Payment booked as VAT you got back."
+
+#~ msgid "Verwerk ze op Bank, dan komt dit bedrag op de goede plek."
+#~ msgstr "Process them under Bank and this amount moves to the right place."
 
 #~ msgid "PNG, JPG of SVG. Huismus bewaart hem als je opslaat."
 #~ msgstr "PNG, JPG or SVG. Huismus keeps it when you save."

@@ -74,8 +74,6 @@ An [investment](uitgaven.en.md#investments) is in it with its depreciation
 per month, and in the opening balance of the next year. The export also has
 `investeringen.csv`.
 
-What isn't in it, because Huismus doesn't keep track of it: your equity.
-
 Did you import bank statements? Then each account is in it with its balance,
 as on the statement. A bank line you skipped or Huismus didn't recognise is on
 **Bank lines still to process**. A bank line you called **Private** is on
@@ -83,11 +81,13 @@ as on the statement. A bank line you skipped or Huismus didn't recognise is on
 is on **Private deposits**; a payment you received privately, on **Private
 withdrawals**.
 
-At the start of the year there's only what customers still owed you then, and
-your bank balance.
-The amount against it is on **Opening balance, to be allocated**; your
-accountant allocates it. Entering a real
-opening position comes later.
+Did you fill in your
+[opening balance](boekhouder.en.md#the-balance-sheet-and-the-annual-accounts)?
+Then every year from that day on begins with your whole balance sheet, your
+equity too. Without it, Huismus doesn't know your equity. The year then begins
+with what Huismus does know, like open invoices and your bank balance. The
+amount against it is on **Opening balance, to be allocated**; your accountant
+allocates it.
 
 ## Opening it in a spreadsheet
 

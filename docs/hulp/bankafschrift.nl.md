@@ -61,11 +61,11 @@ Klik onder **Geboekt** op **Terugdraaien**. Sloeg je zo'n regel eerder over?
 Onder **Overgeslagen** staat ook **Privé**.
 
 **Btw.** Betaalde je btw aan de Belastingdienst, of kreeg je btw terug? Klik
-dan bij die regel op **Btw**. Het bedrag gaat dan af van de btw die op je
-[balans](boekhouder.nl.md#de-balans-en-de-jaarrekening) nog te betalen staat.
+dan bij die regel op **Btw**. Huismus verwerkt het bedrag dan in **Btw te
+betalen** op je [balans](boekhouder.nl.md#de-balans-en-de-jaarrekening).
 Scheelt het minder dan € 6 met wat Huismus voor die periode telde? Dan boekt
 Huismus het verschil als **Afronding btw**. Je ziet de knop als je btw rekent
-of dat eerder deed.
+of dat eerder deed, en niet bij een privérekening.
 
 Geld tussen twee rekeningen van je zaak, zoals naar een zakelijke
 spaarrekening, boekt Huismus nog niet. Sla die regel over.

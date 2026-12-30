@@ -11,7 +11,7 @@ from datetime import date, timedelta
 from huismus.bank.models import BankTransaction
 
 from .accounts import ASSET_ACCOUNTS, BANK_SUSPENSE, CREDITORS, DEBTORS, bank_accounts
-from .journal import VAT_RETURN_ACCOUNTS, balances, first_balances, journal
+from .journal import OPENING, VAT_RETURN_ACCOUNTS, balances, first_balances, journal
 
 
 @dataclass(frozen=True)
@@ -83,7 +83,11 @@ def known_on(day: date) -> Known:
     # The last finished quarter, and what came after it: the VAT most people
     # haven't paid yet on that day.
     since = quarter_start(quarter_start(day) - timedelta(days=1))
-    recent = balances(journal(since, day - timedelta(days=1)))
+    # Without an opening balance filled in before: that booking takes off all
+    # the VAT until its day.
+    recent = balances(
+        [t for t in journal(since, day - timedelta(days=1)) if t.reference != OPENING]
+    )
     asset_accounts = [
         number
         for accounts in ASSET_ACCOUNTS.values()

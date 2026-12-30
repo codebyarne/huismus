@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 21:48+0100\n"
+"POT-Creation-Date: 2026-12-30 21:53+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -713,10 +713,13 @@ msgstr ""
 msgid "Bijschrijving geboekt als privéstorting."
 msgstr ""
 
-msgid "Afschrijving geboekt als betaalde btw."
+msgid ""
+"Geboekt als betaalde btw. Het bedrag gaat af van Btw te betalen op je balans."
 msgstr ""
 
-msgid "Bijschrijving geboekt als btw die je terugkreeg."
+msgid ""
+"Geboekt als btw die je terugkreeg. Je ziet het bij Btw te betalen op je "
+"balans."
 msgstr ""
 
 #, python-format
@@ -5644,6 +5647,9 @@ msgstr ""
 msgid "Stand aan het begin"
 msgstr ""
 
+msgid "Stand aan het eind"
+msgstr ""
+
 msgid "Totaal passiva"
 msgstr ""
 
@@ -10410,6 +10416,12 @@ msgstr ""
 msgid "Winst-en-verliesrekening %(year)s"
 msgstr ""
 
+#, python-format
+msgid ""
+"Deze winst-en-verliesrekening gaat over het hele jaar. Het resultaat op de "
+"balans telt vanaf %(day)s, de dag dat de balans begint."
+msgstr ""
+
 msgid "VOORBEELD"
 msgstr ""
 
@@ -10614,7 +10626,7 @@ msgstr ""
 msgid "Je hebt nog bankregels die niet verwerkt zijn."
 msgstr ""
 
-msgid "Verwerk ze op Bank, dan komt dit bedrag op de goede plek."
+msgid "Verwerk ze op Bank, dan komt het geld op de goede plek."
 msgstr ""
 
 msgid "Naar Bank"

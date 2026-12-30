@@ -26,7 +26,7 @@
 {% if sheet %}
 <p class="muted" style="margin:0 0 var(--s-4)">{% if sheet.begins_in_year %}{% translate "Wat je bedrijf bezit en wat het schuldig is, op de dag dat je balans begint en op de laatste dag van het jaar." %}{% else %}{% translate "Wat je bedrijf bezit en wat het schuldig is, op de eerste en de laatste dag van het jaar." %}{% endif %}</p>
 <section class="card" style="margin-bottom:var(--s-4)"><div class="table-wrap">{% include "reports/_balance_sheet_assets.html" %}</div></section>
-{% if sheet.suspense_cents %}<div class="hint-banner is-warn" id="nog-verwerken" style="margin-bottom:var(--s-4)"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg><span><strong>{% translate "Je hebt nog bankregels die niet verwerkt zijn." %}</strong> {% translate "Verwerk ze op Bank, dan komt dit bedrag op de goede plek." %}{% if can_open %} <a href="{% url 'bank:statement' %}">{% translate "Naar Bank" %}</a>{% endif %}</span></div>{% endif %}
+{% if sheet.has_waiting_lines %}<div class="hint-banner is-warn" id="nog-verwerken" style="margin-bottom:var(--s-4)"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg><span><strong>{% translate "Je hebt nog bankregels die niet verwerkt zijn." %}</strong> {% translate "Verwerk ze op Bank, dan komt het geld op de goede plek." %}{% if can_open %} <a href="{% url 'bank:statement' %}">{% translate "Naar Bank" %}</a>{% endif %}</span></div>{% endif %}
 <section class="card" style="margin-bottom:var(--s-5)"><div class="table-wrap">{% include "reports/_balance_sheet_liabilities.html" %}</div></section>
 
 <h2 style="margin-bottom:var(--s-3)">{% translate "Zo telt Huismus" %}</h2>
