@@ -194,6 +194,10 @@ def test_without_an_e_invoice_the_page_says_why_without_a_link(client_in):
     invoice = _invoice()
     page = client_in.get(reverse("documents:edit", args=[invoice.pk])).content.decode()
     assert "Geen e-factuur: je btw-nummer ontbrak" in page
+    # The name on a line of its own (#463).
+    assert (
+        f'"f-text"><span class="f-name">{invoice.get_kind_display()}-{invoice.number}.xml' in page
+    )
     assert reverse("documents:e_invoice", args=[invoice.pk]) not in page
 
 

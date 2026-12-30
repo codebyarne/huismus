@@ -202,7 +202,7 @@ the live settings or contact.{% endcomment %}
             {% comment %}The e-invoice (#169, documents.ubl): a download, or the sentence why there is none. Not in the app for iPhone and iPad (step 6b).{% endcomment %}
             {% if not makes_pdf %}
             {% elif e_invoice_problem %}
-            <div class="file-item" id="e-factuur"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#file"></use></svg></span><span><span class="f-name">{{ document.get_kind_display }}-{{ document.number }}.xml</span><span class="f-meta">{{ e_invoice_problem }}</span></span></div>
+            <div class="file-item" id="e-factuur"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#file"></use></svg></span><span class="f-text"><span class="f-name">{{ document.get_kind_display }}-{{ document.number }}.xml</span><span class="f-meta">{{ e_invoice_problem }}</span></span></div>
             {% else %}
             <a class="file-item file-link" id="e-factuur" href="{% url 'documents:e_invoice' document.pk %}" hx-boost="false" download><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#file"></use></svg></span><span><span class="f-name">{{ document.get_kind_display }}-{{ document.number }}.xml</span><span class="f-meta">{% translate "E-factuur (UBL), voor het boekhoudpakket van je klant" %}</span></span><svg class="i" aria-hidden="true"><use href="#download"></use></svg></a>
             {% endif %}
