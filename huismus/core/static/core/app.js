@@ -140,6 +140,9 @@ if (window.htmx) {
 // focused: saving would then do nothing, without a word. So open the fold.
 document.addEventListener("invalid", ({ target }) => {
   for (let fold = target.closest("details"); fold; fold = fold.parentElement.closest("details")) fold.open = true;
+  // Safari looks at the layout from before the fold opened, and then neither
+  // focuses the field nor says what is wrong: reading a size renews it.
+  target.getBoundingClientRect();
 }, true);
 
 // "+ Contactpersoon" and the like: add an empty form to a Django formset.
