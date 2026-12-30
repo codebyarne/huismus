@@ -149,6 +149,9 @@ def stored_receipt(uploaded_file):
         with Image.open(BytesIO(data)) as photo:
             if extension not in HEIF_EXTENSIONS and max(photo.size) <= PHOTO_LONG_SIDE:
                 return uploaded_file
+            # A big JPG is unpacked at 1/2, 1/4 or 1/8, never below the size
+            # that is kept: 13,000 x 13,000 pixels took 2 GB (#560).
+            photo.draft(photo.mode, (PHOTO_LONG_SIDE, PHOTO_LONG_SIDE))
             image = ImageOps.exif_transpose(photo)
             icc_profile = photo.info.get("icc_profile")
             image = image.convert("RGB")

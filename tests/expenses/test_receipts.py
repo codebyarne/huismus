@@ -7,6 +7,7 @@ from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from PIL import Image
 
+from huismus.expenses import receipts
 from huismus.expenses.receipts import MAX_RECEIPT_BYTES, stored_receipt, validate_receipt
 
 
@@ -237,3 +238,23 @@ def test_a_big_iphone_photo_with_a_second_picture_is_stored_as_a_smaller_jpg():
     stored = stored_receipt(SimpleUploadedFile("IMG_0001.jpeg", _mpo_bytes((4032, 3024))))
     with Image.open(BytesIO(stored.read())) as image:
         assert (image.format, image.size) == ("JPEG", (2000, 1500))
+
+
+def test_a_huge_jpg_is_never_unpacked_whole(monkeypatch):
+    """13,000 x 13,000 pixels took 2 GB (#560). What is kept stays the same
+    size and upright."""
+    unpacked = []
+    transpose = receipts.ImageOps.exif_transpose
+
+    def spy(photo):
+        photo.load()
+        unpacked.append(photo.size)
+        return transpose(photo)
+
+    monkeypatch.setattr(receipts.ImageOps, "exif_transpose", spy)
+    data = _photo_bytes(size=(8400, 4800), orientation=6)
+
+    stored = stored_receipt(SimpleUploadedFile("bon.jpg", data))
+
+    assert unpacked == [(4200, 2400)]
+    assert Image.open(BytesIO(stored.read())).size == (1143, 2000)
