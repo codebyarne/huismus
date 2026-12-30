@@ -64,7 +64,7 @@ def test_logo_and_letterhead_go_the_same_way(app, width):
         "document.documentElement.scrollWidth <= document.documentElement.clientWidth"
     )
 
-    # Another field is wrong: both are still there, and still ticked.
+    # A wrong file: both are still there, and the logo still ticked.
     app.locator("input[name=letterhead]").set_input_files(
         {"name": "geen.pdf", "mimeType": "application/pdf", "buffer": b"tekst"}
     )
@@ -72,7 +72,9 @@ def test_logo_and_letterhead_go_the_same_way(app, width):
     expect(app.locator("#briefpapier .error")).to_be_visible()
     expect(app.locator("#logo .fp-thumb img")).to_have_count(1)
     expect(app.get_by_role("checkbox", name="Logo verwijderen")).to_be_checked()
-    expect(app.get_by_role("checkbox", name="Briefpapier verwijderen")).to_be_checked()
+    # Choosing a file took the letterhead's tick back; the error is about that file.
+    expect(app.get_by_role("checkbox", name="Briefpapier verwijderen")).not_to_be_checked()
+    app.get_by_title("Briefpapier verwijderen").click()
 
     _save(app)
     expect(app.locator("#logo")).to_contain_text("Nog geen logo")
