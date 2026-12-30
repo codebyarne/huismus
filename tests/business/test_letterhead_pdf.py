@@ -7,6 +7,7 @@ from io import BytesIO
 
 import pytest
 from pypdf import PdfReader, PdfWriter
+from pypdf.actions import JavaScript
 from pypdf.generic import (
     ArrayObject,
     DecodedStreamObject,
@@ -75,7 +76,7 @@ def test_only_the_drawing_goes_along():
             BytesIO(letterhead(GREEN, extra='<a href="https://elders.example.invalid/">x</a>'))
         )
     )
-    writer.add_js("app.alert('hallo')")
+    writer.add_open_action(JavaScript("app.alert('hallo')"))
     writer.add_attachment("geheim.txt", b"geheim")
     out = BytesIO()
     writer.write(out)
