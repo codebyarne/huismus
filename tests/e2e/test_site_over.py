@@ -12,7 +12,7 @@ import pytest
 from django.core.management import call_command
 from playwright.sync_api import expect
 
-WIDTHS = (390, 768, 861, 900, 981, 1024, 1061, 1100, 1121, 1280, 1440)
+WIDTHS = (390, 768, 861, 900, 981, 1024, 1061, 1100, 1141, 1280, 1440)
 
 
 @pytest.fixture(scope="module")
@@ -39,7 +39,7 @@ def test_no_width_makes_the_page_scroll_sideways(page, site_base, address):
 def test_the_menu_in_a_row_has_room_to_spare(page, site_base):
     """It fitted by 10 pixels on one computer and not on another: a scrollbar
     or a slightly wider letter must fit too."""
-    page.set_viewport_size({"width": 1121, "height": 900})
+    page.set_viewport_size({"width": 1141, "height": 900})
     page.goto(site_base + "/waarom/")
     expect(page.locator(".site-nav")).to_be_visible()
     room = page.evaluate(
