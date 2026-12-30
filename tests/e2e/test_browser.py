@@ -465,7 +465,7 @@ def test_a_ghost_button_shows_the_same_focus_line_as_a_link(app):
 def test_the_bin_of_an_invoice_line_shows_that_focus_line_and_a_click_shows_none(app, contact):
     # The bin is a ghost label around a hidden checkbox: the line is on the label.
     app.goto(app.base + "/facturen/nieuw/")
-    bin_ = app.locator("label.line-delete").first
+    bin_ = app.locator("label.remove-toggle").first
     app.keyboard.press("Tab")
     bin_.locator("input").focus()
     line = bin_.evaluate(
@@ -921,8 +921,8 @@ def test_the_trash_icon_over_the_logo_removes_it(app):
     business.logo.save("logo.png", SimpleUploadedFile("logo.png", png), save=True)
 
     app.goto(app.base + "/instellingen/huisstijl/")
-    app.locator(".logo-remove").click()
-    expect(app.locator(".logo-slot img")).to_have_css("opacity", "0.3")
+    app.locator(".logo-slot .remove-toggle").click()
+    expect(app.locator(".logo-slot img")).to_have_css("opacity", "0.45")
     app.get_by_role("button", name="Opslaan", exact=True).click()
 
     expect(app.locator(".logo-slot img")).to_have_count(0)

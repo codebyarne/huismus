@@ -114,3 +114,7 @@ schermafbeeldingen achteraf; die zijn naslag.
    zet een instelling aan of uit die voor de hele app geldt, zoals in
    Instellingen. Een keuze uit een paar manieren (zoals Methode bij een betaling)
    is een keuzelijst of `.seg`, geen van beide.
+12. **Verwijderen** (eigenaar 2026-12-30): gaat iets weg bij **Opslaan**, dan is het het
+   prullenbakje van `core/_remove.html` in een `.removable`; het item wordt vaag en je
+   klikt nog eens om het te houden. Gaat iets meteen weg, dan vraagt een dialoog het eerst:
+   rood icoon, Annuleren, rood Verwijderen.

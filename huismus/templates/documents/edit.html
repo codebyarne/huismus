@@ -204,7 +204,7 @@
     {% comment %}The extra actions: in the bar on a wide screen, behind "Meer" on a phone (see .actionbar-more in huismus.css).{% endcomment %}
     <button class="btn btn-secondary actionbar-more-toggle" type="button" popovertarget="actiebalk-meer" aria-label="{% translate 'Meer' %}"><svg class="i" aria-hidden="true"><use href="#more"></use></svg></button>
     <div id="actiebalk-meer" class="actionbar-more" popover="auto">
-        {% if document.pk and document.is_deletable %}<button class="btn btn-ghost" type="button" command="show-modal" commandfor="verwijderen"><svg class="i" aria-hidden="true"><use href="#trash"></use></svg>{% translate "Verwijderen" %}</button>{% endif %}
+        {% if document.pk and document.is_deletable %}<button class="btn btn-danger-quiet" type="button" command="show-modal" commandfor="verwijderen"><svg class="i" aria-hidden="true"><use href="#trash"></use></svg>{% translate "Verwijderen…" %}</button>{% endif %}
         {% if document.before_reopening %}<button class="btn btn-ghost" type="submit" form="heropenen-ongedaan">{% translate "Annuleren" %}</button>{% else %}<a class="btn btn-ghost" href="{{ list_url }}">{% translate "Annuleren" %}</a>{% endif %}
         {% if document.pk and document.kind != "credit_note" and not viewer %}<button class="btn btn-ghost" type="submit" form="kopieren"><svg class="i" aria-hidden="true"><use href="#copy"></use></svg>{% translate "Kopiëren" %}</button>{% endif %}
         {% if is_quote and document.number %}<a class="btn btn-ghost" href="{% url 'quotes:mail' document.pk %}"><svg class="i" aria-hidden="true"><use href="#mail"></use></svg>{% translate "Mailen" %}</a>{% endif %}

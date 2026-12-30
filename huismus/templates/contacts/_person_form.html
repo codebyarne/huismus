@@ -1,13 +1,9 @@
 {% load i18n forms %}
-<div class="fieldset person-form">
+<div class="fieldset person-form removable">
     {{ pform.id }}
+    {% if pform.instance.pk %}{% translate "Contactpersoon verwijderen" as remove_label %}{% include "core/_remove.html" with name=pform.DELETE.html_name checked=pform.DELETE.value label=remove_label %}{% endif %}
     {% field pform.name span=3 %}
     {% field pform.department span=3 %}
     {% field pform.email span=3 %}
     {% field pform.phone span=3 %}
-    {% if pform.instance.pk %}
-    <div class="field">
-        <label class="check small">{{ pform.DELETE }}{% translate "Deze contactpersoon verwijderen bij opslaan" %}</label>
-    </div>
-    {% endif %}
 </div>

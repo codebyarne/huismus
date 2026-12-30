@@ -1,7 +1,7 @@
 {% load i18n documents_tags forms %}
 {% comment %}One line in the editor. `line_form` is a form of the line formset
 (or its empty_form, with __prefix__), `cents` its live line total or None.{% endcomment %}
-<div class="line{% if line_form.errors %} has-error{% endif %}" id="{{ line_form.prefix }}" data-sortable-item data-id="{{ line_form.prefix }}">
+<div class="line removable{% if line_form.errors %} has-error{% endif %}" id="{{ line_form.prefix }}" data-sortable-item data-id="{{ line_form.prefix }}">
     {{ line_form.id }}{{ line_form.ORDER }}
     <span class="grip" data-sortable-grip aria-hidden="true"><svg class="i"><use href="#grip"></use></svg></span>
     {% with n=line_form.prefix %}
@@ -13,8 +13,6 @@
     <div class="money line-price"><input class="input input-sm{% if not line_form.unit_price_cents.errors %} input-quiet{% endif %}" name="{{ line_form.unit_price_cents.html_name }}" value="{{ line_form.unit_price_cents.value|default_if_none:'' }}" type="text" inputmode="decimal" aria-label="{% translate 'Prijs per eenheid' %}"{% if line_form.unit_price_cents.errors %} aria-invalid="true" aria-describedby="{{ n }}-fout"{% endif %}></div>
     {{ line_form.tax_rate_bp }}
     <span class="line-total{% if cents is None %} muted{% endif %}" id="{{ n }}-totaal">{% if cents is None %}·{% else %}{{ cents|money_for:document }}{% endif %}</span>
-    {% comment %}The trash icon is the label of the formset's DELETE checkbox:
-    no JS needed, and CSS strikes the line through while it's checked.{% endcomment %}
     <div class="line-actions">
     {% comment %}The arrows (issue #428): submit buttons of the editor's form, so they work
     without JS; with JS core/sortable.js moves the line here and sets ORDER. Without JS
@@ -24,10 +22,8 @@
         <button type="submit" class="btn btn-ghost btn-sm btn-icon" name="verplaats" value="{{ line_form.prefix }}:omhoog" data-move="-1" formnovalidate{% if forloop.first %} disabled{% endif %} aria-label="{% translate 'Regel omhoog' %}" title="{% translate 'Omhoog' %}"><svg class="i i-sm" aria-hidden="true"><use href="#chevron-up"></use></svg></button>
         <button type="submit" class="btn btn-ghost btn-sm btn-icon" name="verplaats" value="{{ line_form.prefix }}:omlaag" data-move="1" formnovalidate{% if forloop.last %} disabled{% endif %} aria-label="{% translate 'Regel omlaag' %}" title="{% translate 'Omlaag' %}"><svg class="i i-sm" aria-hidden="true"><use href="#chevron-down"></use></svg></button>
     </div>
-    <label class="btn btn-ghost btn-sm btn-icon line-delete" title="{% translate 'Regel verwijderen' %}">
-        <input type="checkbox" name="{{ line_form.DELETE.html_name }}" class="sr-only"{% if line_form.DELETE.value %} checked{% endif %}>
-        <svg class="i" aria-hidden="true"><use href="#trash"></use></svg><span class="sr-only">{% translate "Regel verwijderen" %}</span>
-    </label>
+    {% translate "Regel verwijderen" as remove_label %}
+    {% include "core/_remove.html" with name=line_form.DELETE.html_name checked=line_form.DELETE.value label=remove_label %}
     </div>
     {% if "project" in line_form.fields %}
     {% comment %}Project (#550, design ronde-550-projecten-verkoop): only once there is one.{% endcomment %}

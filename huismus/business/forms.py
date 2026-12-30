@@ -124,6 +124,15 @@ PART_FIELDS = {
 }
 
 
+class NewFileWins(forms.ClearableFileInput):
+    """A chosen file replaces the one there is, also with its trash icon
+    ticked: Django itself refuses the two together. As with the PDFs
+    (_put_pdf_on_instance)."""
+
+    def value_from_datadict(self, data, files, name):
+        return files.get(name) or super().value_from_datadict(data, files, name)
+
+
 class SettingsForm(forms.ModelForm):
     class Meta:
         model = Settings
@@ -171,6 +180,7 @@ class SettingsForm(forms.ModelForm):
         ]
         help_texts = {"kvk_number": _("Laat leeg als je niet bent ingeschreven bij de KvK.")}
         widgets = {
+            "logo": NewFileWins,
             "kor_text": forms.Textarea(attrs={"rows": 3}),
             "exempt_text": forms.Textarea(attrs={"rows": 3}),
             "reverse_charge_text": forms.Textarea(attrs={"rows": 2}),
@@ -228,6 +238,8 @@ class SettingsForm(forms.ModelForm):
         # The files as saved, before this form's data is put on the instance.
         self.old_terms = terms.current(self.instance)
         self.old_letterhead = letterhead.current(self.instance)
+        # The page shows this one: is_valid() already takes a removed or
+        # replaced logo off the instance, also when another field is wrong.
         self.old_logo = self.instance.logo
         # A suggestion in the field, not a stored default: nothing is saved
         # until the user saves the form, and they can change it freely.
@@ -402,6 +414,11 @@ class SettingsForm(forms.ModelForm):
             return
         setattr(self.instance, f"{field}_name", name)
         setattr(self.instance, f"{field}_sha256", sha256)
+
+    @property
+    def logo_clear_ticked(self) -> bool:
+        """Its trash icon was ticked in the form that came back with an error."""
+        return "logo-clear" in self.data
 
     def clean_terms(self):
         uploaded = self.cleaned_data.get("terms")

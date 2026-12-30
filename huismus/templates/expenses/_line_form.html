@@ -1,9 +1,10 @@
 {% load i18n forms %}
 {% comment %}One line of an expense: a form of ExpenseLineFormSet, or its
 empty_form (with __prefix__) for "Regel toevoegen".{% endcomment %}
-<fieldset class="fieldset expense-line" style="padding-top:var(--s-4);border-top:1px solid var(--border)">
+<fieldset class="fieldset expense-line removable" style="padding-top:var(--s-4);border-top:1px solid var(--border)">
     <legend class="sr-only">{% translate "Regel" %}</legend>
     {{ line_form.id }}
+    {% if line_form.instance.pk and not line_form.instance.asset %}{% translate "Regel verwijderen" as remove_label %}{% include "core/_remove.html" with name=line_form.DELETE.html_name checked=line_form.DELETE.value label=remove_label %}{% endif %}
     {% comment %}With projects (#234, design ronde-234-projecten) the first row is description,
 category and project, a third each; without, as before.{% endcomment %}
     {% if "project" in line_form.fields %}{% field line_form.description span=2 optional=True %}{% else %}{% field line_form.description span=4 optional=True %}{% endif %}
@@ -17,7 +18,6 @@ category and project, a third each; without, as before.{% endcomment %}
     {% comment %}With exempt work (#282), or on a line that already has another choice.{% endcomment %}
     {% if "used_for" in line_form.fields %}{% field line_form.used_for span=2 %}{% endif %}
     {% with asset=line_form.instance.asset %}
-    {% if line_form.instance.pk and not asset %}{% translate "Regel verwijderen" as delete_label %}{% field line_form.DELETE span=2 label=delete_label %}{% endif %}
     {% comment %}An investment (#124, design ronde-124-investeringen): only on a saved
     line of the edit page. The buttons submit this form (it saves first, nothing typed
     is lost) and then open the page Investering (views._expense_form).{% endcomment %}

@@ -800,6 +800,14 @@ Issue #563; product-owner agent 2026-12-27 (`huismus-intern/besluiten.md`, "#563
 - **Every platform:** the same in Docker (also on a phone), the Mac app and the Windows app; the app for iPhone and iPad puts it behind the PDFs it makes, choosing is done on the main device.
 *Done when:* tests for one and two pages, bleed, a turned page, the edges, every refusal, replacing and removing, the login, the three kinds, Toch bewerken, import, the missing file (no number used), a linked device, export and e-invoice; a browser test on 360 px in both languages with a long file name; the sample data has a document on letterhead.
 
+### M57 — Deleting works the same everywhere (#575)
+Issue #575; the owner on 2026-12-30: removing the letterhead went differently from removing the logo, and there should be one way in the whole app. Plan approved by the product-owner agent the same day (`huismus-intern/besluiten.md`, "#575").
+- **It goes when you save** (`core/_remove.html`): the logo, the letterhead, the terms and conditions, a line of a document or an expense, a contact person, an own VAT percentage. A trash icon, the label of a tick box, so it works without JS. Clicked, the item is dimmed and "Gaat weg als je opslaat." shows; clicked again, it stays. On a document line, too narrow for the sentence, the text is struck through and only a screen reader gets the sentence. The choice stays after an error in the form; a newly chosen file wins.
+- **It goes right away:** Huismus asks first, always in the same dialog: a red icon, Annuleren and a red Verwijderen. The button that opens it is quiet red: "Verwijderen…" on the item's page, the trash icon in a list.
+- **Not deleting, so unchanged:** Ontkoppelen, Uitzetten, Stoppen, clearing the sample data.
+- **Every platform:** the same, also in the app for iPhone and iPad.
+*Done when:* a test turns red for a template with its own delete tick box or its own delete dialog (`tests/core/test_remove.py`), and a browser test clicks, takes back, saves, meets an error, and does it with the keyboard and without JS.
+
 ## 7. Moneybird import (M5)
 
 ### What Moneybird exports (as documented by Moneybird)
