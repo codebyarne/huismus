@@ -7155,8 +7155,21 @@ msgstr ""
 msgid "Gegevens"
 msgstr "Details"
 
-msgid "Zakelijk en betaling"
-msgstr "Business and payment"
+msgid "Straat en huisnummer"
+msgstr "Street and house number"
+
+msgid "Meer gegevens"
+msgstr "More details"
+
+#, python-format
+msgid "%(fields)s en meer"
+msgstr "%(fields)s and more"
+
+msgid "Versturen en betalen"
+msgstr "Sending and payment"
+
+msgid "Voor jezelf"
+msgstr "For yourself"
 
 #, python-format
 msgid "Laat leeg voor de standaard (%(days)s dag)."

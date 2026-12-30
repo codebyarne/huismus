@@ -860,6 +860,27 @@ def test_new_contact_from_the_editor_returns_with_the_contact_chosen(app, contac
     expect(app.locator("#id_contact option:checked")).to_have_text("Studio Noordwind")
 
 
+def test_more_fields_of_a_customer_unfold_and_never_hide_a_refused_one(app):
+    app.goto(f"{app.base}/contacten/nieuw/")
+    app.fill("[name=company_name]", "Studio Noordwind")
+    terms = app.locator("[name=payment_terms_days]")
+    expect(terms).to_be_hidden()
+    more = app.locator("#meer-gegevens > summary")
+    more.click()
+    terms.fill("-1")
+    more.click()
+    expect(terms).to_be_hidden()
+
+    # The browser refuses -1: the fold opens, so you see which field it is.
+    app.get_by_role("button", name="Opslaan").click()
+    expect(terms).to_be_visible()
+
+    terms.fill("14")
+    app.get_by_role("button", name="Opslaan").click()
+    app.wait_for_url(re.compile(r"/contacten/\d+/$"))
+    expect(app.locator("[name=payment_terms_days]")).to_be_visible()
+
+
 def test_a_link_in_the_editor_does_not_carry_the_form_along(app):
     # A boosted link inside a form made htmx send every field of the
     # invoice, CSRF token included, in the address of the next page:

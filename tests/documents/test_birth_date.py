@@ -157,11 +157,28 @@ def test_the_customer_form_takes_it_and_refuses_a_date_in_the_future():
     assert form.is_valid() and form.save().birth_date == BORN
 
 
-def test_the_customer_page_shows_the_field_last_with_its_value(client_in):
+def test_the_customer_page_shows_the_field_with_its_value(client_in):
     contact = _customer()
     page = client_in.get(reverse("contacts:edit", args=[contact.pk])).content.decode()
     assert 'value="1985-03-14"' in page
-    assert page.index("delivery_method") < page.index("birth_date") < page.index("address_line1")
+    assert page.count('name="birth_date"') == 1
+    # In view, so it doesn't open the fold below it.
+    assert page.index('name="birth_date"') < page.index('id="meer-gegevens">')
+
+
+def test_a_new_customer_shows_the_field_once_a_customer_has_one(client_in):
+    def page():
+        return client_in.get(reverse("contacts:create")).content.decode()
+
+    before = page()
+    assert before.count('name="birth_date"') == 1
+    assert before.index('id="meer-gegevens"') < before.index('name="birth_date"')
+
+    _customer()
+
+    after = page()
+    assert after.count('name="birth_date"') == 1
+    assert after.index('name="birth_date"') < after.index('id="meer-gegevens"')
 
 
 def test_not_in_the_customer_list_or_its_search(client_in):

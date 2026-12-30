@@ -1,5 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from collections import Counter
+from functools import cached_property
+
 from django import forms
 from django.forms import inlineformset_factory
 from django.utils.translation import gettext_lazy as _
@@ -11,6 +14,29 @@ from .numbering import next_customer_number
 
 
 class ContactForm(forms.ModelForm):
+    # What an ordinary invoice does without: folded away under "Meer
+    # gegevens" (contacts/form.html), in these cards, until it's in use.
+    MORE_CARDS = (
+        (
+            _("Op de factuur"),
+            (
+                "customer_number",
+                "attention",
+                "address_line2",
+                "kvk_number",
+                "vat_number",
+                "birth_date",
+            ),
+        ),
+        (
+            _("Versturen en betalen"),
+            ("quote_email", "delivery_method", "iban", "payment_terms_days"),
+        ),
+        (_("Voor jezelf"), ("phone", "notes")),
+    )
+    # The line next to "Meer gegevens" names the first three still folded.
+    HINT_FIELDS = ("vat_number", "kvk_number", "phone", "iban", "notes", "customer_number")
+
     class Meta:
         model = Contact
         fields = [
@@ -57,6 +83,62 @@ class ContactForm(forms.ModelForm):
         elif hand_out_number and not self.instance.pk:
             self.suggested_number = next_customer_number()
             self.initial["customer_number"] = self.suggested_number
+
+    @cached_property
+    def in_view(self) -> set[str]:
+        """The MORE_CARDS fields you use, shown with the name and address
+        (owner, 2026-12-30): what more than half of your last ten customers
+        have, and at least three, so one customer doesn't bring them all
+        back. A date of birth from the first customer on: it belongs on the
+        invoice. Never the customer number: it fills itself in."""
+        recent = Contact.objects.filter(archived=False).order_by("-created_at", "-pk")[:10]
+        filled = Counter(
+            name
+            for contact in recent
+            for _title, names in self.MORE_CARDS
+            for name in names
+            if getattr(contact, name) not in (None, "")
+        )
+        used = {name for name, count in filled.items() if count >= 3 and count * 2 > len(recent)}
+        if Contact.objects.filter(birth_date__isnull=False).exists():
+            used.add("birth_date")
+        return used - {"customer_number"}
+
+    @property
+    def more_cards(self) -> list[tuple[str, list]]:
+        """The cards under "Meer gegevens" with their fields still folded."""
+        cards = [
+            (title, [self[name] for name in names if name not in self.in_view])
+            for title, names in self.MORE_CARDS
+        ]
+        return [(title, fields) for title, fields in cards if fields]
+
+    @property
+    def more_in_view(self) -> list:
+        """The fields in view that belong under the name; those of the
+        address stand in the card Adres."""
+        return [
+            self[name]
+            for _title, names in self.MORE_CARDS
+            for name in names
+            if name in self.in_view and name not in ("attention", "address_line2")
+        ]
+
+    @property
+    def more_hint(self) -> str:
+        names = [name for name in self.HINT_FIELDS if name not in self.in_view][:3]
+        return ", ".join(str(Contact._meta.get_field(name).verbose_name) for name in names)
+
+    @property
+    def more_open(self) -> bool:
+        """Whether "Meer gegevens" starts open: something in it is filled in
+        or wrong. A customer number alone doesn't count: every customer has
+        one, and the page shows it at the top."""
+        return any(
+            field.errors or (field.name != "customer_number" and field.value() not in (None, ""))
+            for _title, fields in self.more_cards
+            for field in fields
+        )
 
     def save(self, commit=True):
         # A new contact without a typed customer number gets the next one, now

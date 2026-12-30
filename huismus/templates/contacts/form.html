@@ -42,41 +42,38 @@
             <section class="card card-pad stack">
                 <h2>{% translate "Gegevens" %}</h2>
                 <div class="fieldset">
-                    {% if form.suggested_number %}<input type="hidden" name="suggested_number" value="{{ form.suggested_number }}">{% endif %}
-                    {% field form.customer_number span=2 extra_class="num" %}
-                    {% field form.company_name span=4 %}
+                    {% field form.company_name %}
                     {% field form.first_name span=3 %}
                     {% field form.last_name span=3 %}
-                    {% field form.email span=3 %}
-                    {% field form.phone span=3 %}
-                    {% field form.quote_email span=3 optional=True %}
-                    {% field form.delivery_method span=3 optional=True %}
-                    {% field form.birth_date span=3 optional=True %}
+                    {% field form.email %}
+                    {% for more in form.more_in_view %}{% include "contacts/_more_field.html" with optional=True %}{% endfor %}
                 </div>
             </section>
             <section class="card card-pad stack">
                 <h2>{% translate "Adres" %}</h2>
                 <div class="fieldset">
-                    {% field form.attention optional=True %}
-                    {% field form.address_line1 %}
-                    {% field form.address_line2 optional=True %}
+                    {% translate "Straat en huisnummer" as street_label %}
+                    {% if "attention" in form.in_view %}{% field form.attention optional=True %}{% endif %}
+                    {% field form.address_line1 label=street_label %}
+                    {% if "address_line2" in form.in_view %}{% field form.address_line2 optional=True %}{% endif %}
                     {% field form.postal_code span=2 %}
                     {% field form.city span=2 %}
                     {% field form.country span=2 %}
                 </div>
             </section>
-            <section class="card card-pad stack">
-                <h2>{% translate "Zakelijk en betaling" %}</h2>
-                <div class="fieldset">
-                    {% field form.kvk_number span=3 extra_class="num" %}
-                    {% field form.vat_number span=3 optional=True %}
-                    {% field form.iban span=4 extra_class="num" %}
-                    {% blocktranslate asvar terms_help count days=default_terms %}Laat leeg voor de standaard ({{ days }} dag).{% plural %}Laat leeg voor de standaard ({{ days }} dagen).{% endblocktranslate %}
-                    {% translate "dagen" as days_unit %}
-                    {% translate "Betalingstermijn" as terms_label %}
-                    {% field form.payment_terms_days span=2 extra_class="num" suffix=days_unit help=terms_help label=terms_label %}
+            {% if form.suggested_number %}<input type="hidden" name="suggested_number" value="{{ form.suggested_number }}">{% endif %}
+            {% comment %}What an ordinary invoice does without; a field you use moves up (ContactForm.in_view). Open when something in it is filled in or wrong (more_open).{% endcomment %}
+            <details class="fold" id="meer-gegevens"{% if form.more_open %} open{% endif %}>
+                <summary class="section-head"><h2>{% translate "Meer gegevens" %}</h2><span class="fold-sub">{% blocktranslate with fields=form.more_hint %}{{ fields }} en meer{% endblocktranslate %}</span><svg class="i chev" aria-hidden="true"><use href="#chevron-down"></use></svg></summary>
+                <div class="stack" style="gap:var(--s-5)">
+                {% for title, fields in form.more_cards %}
+                <section class="card card-pad stack">
+                    <h2>{{ title }}</h2>
+                    <div class="fieldset">{% for more in fields %}{% include "contacts/_more_field.html" with optional=False %}{% endfor %}</div>
+                </section>
+                {% endfor %}
                 </div>
-            </section>
+            </details>
             {% if formset %}
             <section class="card card-pad stack">
                 <div class="row">
@@ -91,10 +88,6 @@
                 <template data-formset-empty="persons">{% include "contacts/_person_form.html" with pform=formset.empty_form %}</template>
             </section>
             {% endif %}
-            <section class="card card-pad stack">
-                <h2>{% translate "Notities" %}</h2>
-                {% field form.notes %}
-            </section>
         </div>
 
         {% if contact %}
