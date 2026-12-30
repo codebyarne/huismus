@@ -291,6 +291,47 @@ def test_a_customer_number_typed_by_the_user_is_kept(client):
     assert Contact.objects.get().customer_number == "K-7"
 
 
+def test_the_form_for_a_new_contact_shows_the_next_customer_number(client):
+    _login(client)
+    Contact.objects.create(company_name="Oud", customer_number="41")
+
+    form = client.get(reverse("contacts:create")).context["form"]
+
+    assert form["customer_number"].value() == "42"
+
+
+def test_a_shown_number_that_was_taken_meanwhile_becomes_the_next_one(client):
+    # A second tab or the back button: the form still shows 42.
+    _login(client)
+    Contact.objects.create(company_name="Intussen", customer_number="42")
+
+    client.post(
+        reverse("contacts:create"), _contact_post(customer_number="42", suggested_number="42")
+    )
+
+    assert Contact.objects.get(company_name="Nieuwe Klant BV").customer_number == "43"
+
+
+def test_a_number_typed_over_the_shown_one_is_kept(client):
+    _login(client)
+
+    client.post(
+        reverse("contacts:create"), _contact_post(customer_number="K-7", suggested_number="1")
+    )
+
+    assert Contact.objects.get().customer_number == "K-7"
+
+
+def test_the_form_of_an_existing_contact_without_a_number_stays_empty(client):
+    _login(client)
+    contact = Contact.objects.create(company_name="Oud BV")
+
+    response = client.get(reverse("contacts:edit", args=[contact.pk]))
+
+    assert response.context["form"]["customer_number"].value() == ""
+    assert 'name="suggested_number"' not in response.content.decode()
+
+
 def test_saving_an_existing_contact_does_not_hand_out_a_number(client):
     _login(client)
     contact = Contact.objects.create(company_name="Oud BV")

@@ -49,13 +49,24 @@ class ContactForm(forms.ModelForm):
             self.fields["customer_number"].help_text = _(
                 "Laat je het leeg, dan krijgt deze klant zijn klantnummer op je hoofdapparaat."
             )
+        # The number a new customer's form came with, sent back in a hidden
+        # field: save() sees from it whether the user typed one of their own.
+        self.suggested_number = ""
+        if self.is_bound:
+            self.suggested_number = self.data.get("suggested_number", "")
+        elif hand_out_number and not self.instance.pk:
+            self.suggested_number = next_customer_number()
+            self.initial["customer_number"] = self.suggested_number
 
     def save(self, commit=True):
-        # A new contact without a typed customer number gets the next one.
+        # A new contact without a typed customer number gets the next one, now
+        # and not as the form showed it: another customer may have taken that
+        # number since (a second tab, the back button).
         # An existing contact is left as it is: an old contact without a
         # number gets one when its first document is issued.
         contact = super().save(commit=False)
-        if self.hand_out_number and not contact.pk and not contact.customer_number.strip():
+        typed = contact.customer_number.strip() not in ("", self.suggested_number)
+        if self.hand_out_number and not contact.pk and not typed:
             contact.customer_number = next_customer_number()
         if commit:
             contact.save()
