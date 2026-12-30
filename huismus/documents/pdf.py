@@ -50,16 +50,17 @@ def render_pdf(document, *, lines=None, preview: bool = False) -> bytes:
     return letterhead.behind(document, HTML(string=page).write_pdf())
 
 
-def render_html(document, *, lines=None, preview: bool = False) -> str:
+def render_html(document, *, lines=None, preview: bool = False, logo: dict | None = None) -> str:
     """The page the PDF is made of. On its own only where no PDF can be
     made: the preview of a draft in the app for iPhone and iPad (issue
-    #74, step 6b, design P09)."""
+    #74, step 6b, design P09). `logo` is for documents.sample only: the
+    snapshot whose logo it gets, instead of logo_of()."""
     if lines is None:
         lines = list(document.lines.all())
     context = {
         "document": document,
         "lines": lines,
-        "logo": logo_of(document),
+        "logo": logo if logo is not None else logo_of(document),
         "preview": preview,
         # "21% btw € 47,57" under the subtotal, one per rate (documents.totals).
         "tax_per_rate": tax_rows(document, lines),

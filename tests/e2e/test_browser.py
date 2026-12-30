@@ -643,7 +643,6 @@ def test_moneybird_import_counts_names_a_discount_and_keeps_the_export(app):
 
 def test_moneybird_import_names_a_column_huismus_does_not_know(app, tmp_path):
     import zipfile
-    from io import BytesIO
 
     import openpyxl
 
@@ -907,27 +906,6 @@ def test_only_the_sidebar_morphs_between_pages(app):
                 .filter(name => name && name !== "none" && name !== "root")"""
         )
         assert names == ["sidebar"], f"{path}: {names}"
-
-
-def test_the_trash_icon_over_the_logo_removes_it(app):
-    from django.core.files.uploadedfile import SimpleUploadedFile
-
-    from huismus.business.models import Settings
-
-    buffer = BytesIO()
-    Image.new("RGB", (40, 20), "#0D6B6E").save(buffer, "PNG")
-    png = buffer.getvalue()
-    business = Settings.load()
-    business.logo.save("logo.png", SimpleUploadedFile("logo.png", png), save=True)
-
-    app.goto(app.base + "/instellingen/huisstijl/")
-    app.locator(".logo-slot .remove-toggle").click()
-    expect(app.locator(".logo-slot img")).to_have_css("opacity", "0.45")
-    app.get_by_role("button", name="Opslaan", exact=True).click()
-
-    expect(app.locator(".logo-slot img")).to_have_count(0)
-    expect(app.locator(".logo-slot")).to_contain_text("Nog geen logo")
-    assert not Settings.load().logo
 
 
 def _kor_on():
@@ -1911,9 +1889,6 @@ def test_an_expense_gets_a_second_line_in_another_category(app):
 def test_a_new_expense_gets_its_receipt_in_one_go(app, tmp_path):
     """The receipt is chosen in the form for a new expense, not only after
     saving it: the page shows the file's name, and Opslaan saves both."""
-    from io import BytesIO
-
-    from PIL import Image
 
     buffer = BytesIO()
     Image.new("RGB", (4, 4), color="red").save(buffer, format="PNG")

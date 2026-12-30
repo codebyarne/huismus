@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 09:25+0100\n"
+"POT-Creation-Date: 2026-12-30 09:36+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -3206,6 +3206,34 @@ msgstr ""
 "A credit note has already been issued for this invoice. Correct the invoice "
 "with a new credit note."
 
+msgid "Voorbeeldklant"
+msgstr "Sample customer"
+
+msgid "Voorbeeldstraat 1"
+msgstr "Sample Street 1"
+
+msgid "Voorbeeldstad"
+msgstr "Example Town"
+
+msgid "Ontwerp van een folder"
+msgstr "Flyer design"
+
+msgid "Overleg"
+msgstr "Meeting"
+
+msgid "uur"
+msgstr "hours"
+
+msgid "Drukwerk"
+msgstr "Printing"
+
+msgid "Vrijgesteld werk"
+msgstr "Exempt work"
+
+#, python-format
+msgid "Werk in week %(week)s"
+msgstr "Work in week %(week)s"
+
 msgid "onbetaald"
 msgstr "unpaid"
 
@@ -3688,9 +3716,6 @@ msgstr "Reverse charge: outside the EU"
 
 msgid "Werk met btw"
 msgstr "Work with VAT"
-
-msgid "Vrijgesteld werk"
-msgstr "Exempt work"
 
 msgid "Allebei"
 msgstr "Both"
@@ -4271,9 +4296,6 @@ msgstr "A rate can't be negative."
 msgid "Uren %(month)s"
 msgstr "Hours %(month)s"
 
-msgid "uur"
-msgstr "hours"
-
 #, python-format
 msgid "%(hours)s uur"
 msgid_plural "%(hours)s uur"
@@ -4840,9 +4862,6 @@ msgstr "Advice"
 
 msgid "Voorbeeldweg 1"
 msgstr "1 Example Road"
-
-msgid "Voorbeeldstad"
-msgstr "Example Town"
 
 msgid "Sam Voorbeeld"
 msgstr "Sam Example"
@@ -6394,11 +6413,104 @@ msgstr "Manage"
 msgid "Instellen"
 msgstr "Set up"
 
+msgid "Huidig logo"
+msgstr "Current logo"
+
+msgid "Nog niet opgeslagen"
+msgstr "Not saved yet"
+
+msgid "Kiezen"
+msgstr "Choose"
+
+msgid "Dit bestand toch niet gebruiken"
+msgstr "Don't use this file after all"
+
 msgid "Deze pdf staat niet meer in Huismus. Kies hem opnieuw."
 msgstr "This PDF is no longer in Huismus. Choose it again."
 
 msgid "Sleep een nieuwe pdf hierheen"
 msgstr "Drag a new PDF here"
+
+msgid "PNG, JPG of SVG"
+msgstr "PNG, JPG or SVG"
+
+msgid "Je logo"
+msgstr "Your logo"
+
+msgid "Opgeslagen"
+msgstr "Saved"
+
+msgid "Logo verwijderen"
+msgstr "Delete logo"
+
+msgid ""
+"Komt achter elke nieuwe factuur, creditnota en offerte. Laat je logo en "
+"bedrijfsgegevens weg op je briefpapier: die zet Huismus er zelf op."
+msgstr "Goes behind every new invoice, credit note and quote. Leave your logo and business details off your letterhead: Huismus adds those itself."
+
+msgid "Nog geen briefpapier"
+msgstr "No letterhead yet"
+
+msgid "Pdf, A4 staand, hoogstens 5 MB"
+msgstr "PDF, A4 portrait, 5 MB at most"
+
+msgid "Briefpapier verwijderen"
+msgstr "Delete letterhead"
+
+msgid "Twee pagina's"
+msgstr "Two pages"
+
+msgid "Eén pagina"
+msgstr "One page"
+
+msgid "Wat je al hebt uitgegeven of verzonden, verandert niet."
+msgstr "What you already issued or sent doesn't change."
+
+msgid "Voettekst"
+msgstr "Footer"
+
+msgid "Tekst onderaan"
+msgstr "Text at the bottom"
+
+msgid "Voorbeeld"
+msgstr "Preview"
+
+msgid "Groter"
+msgstr "Larger"
+
+msgid "Voorbeeld maken…"
+msgstr "Making the preview…"
+
+msgid "Hele factuur"
+msgstr "Whole invoice"
+
+msgid "Dit duurt een paar tellen."
+msgstr "This takes a few seconds."
+
+msgid "Het voorbeeld maken lukte niet. Opslaan kan gewoon."
+msgstr "The preview couldn't be made. You can still save."
+
+msgid "Voorbeeld-pdf"
+msgstr "Preview PDF"
+
+msgid "Met extra regels, zodat je ook de volgende pagina ziet."
+msgstr "With extra lines, so you see the next page too."
+
+msgid "Het voorbeeld maken lukte niet. Sluit dit en probeer het nog eens."
+msgstr "The preview couldn't be made. Close this and try again."
+
+#, python-format
+msgid "Voorbeeldfactuur, pagina %(number)s"
+msgstr "Sample invoice, page %(number)s"
+
+msgid "Voorbeeldfactuur met je logo, briefpapier en voettekst"
+msgstr "Sample invoice with your logo, letterhead and footer"
+
+msgid "Nog zonder je nieuwe bestand. Kies eerst een ander."
+msgstr "Still without your new file. Choose another one first."
+
+msgid "Zo ziet je factuur eruit als je opslaat."
+msgstr "This is your invoice once you save."
 
 #, python-format
 msgid "Volgende als je vandaag uitgeeft: %(number)s"
@@ -6880,54 +6992,6 @@ msgstr "General"
 msgid "Standaardtaal voor documenten"
 msgstr "Default language for documents"
 
-msgid "Huidig logo"
-msgstr "Current logo"
-
-msgid "Logo verwijderen"
-msgstr "Delete logo"
-
-msgid "Sleep een nieuw logo hierheen"
-msgstr "Drop a new logo here"
-
-msgid "Sleep je logo hierheen"
-msgstr "Drop your logo here"
-
-msgid "PNG, JPG of SVG. Huismus bewaart hem als je opslaat."
-msgstr "PNG, JPG or SVG. Huismus keeps it when you save."
-
-msgid ""
-"Komt als achtergrond onder elke nieuwe factuur, creditnota en offerte. "
-"Huismus zet je logo en bedrijfsgegevens er zelf op, dus laat die weg op je "
-"briefpapier."
-msgstr ""
-"Goes behind every new invoice, credit note and quote. Huismus adds your logo "
-"and business details itself, so leave those off your letterhead."
-
-msgid "Briefpapier verwijderen"
-msgstr "Delete letterhead"
-
-msgid "Sleep je briefpapier hierheen"
-msgstr "Drag your letterhead here"
-
-msgid ""
-"of kies een bestand · pdf, A4 staand, hoogstens 5 MB. Huismus bewaart hem "
-"als je opslaat."
-msgstr ""
-"or choose a file · PDF, A4 portrait, 5 MB at most. Huismus keeps it when you "
-"save."
-
-msgid ""
-"De eerste pagina ligt onder pagina 1, de tweede onder de volgende pagina's."
-msgstr ""
-"The first page goes behind page 1, the second behind the pages after it."
-
-msgid ""
-"Bekijk het met Voorbeeld-pdf bij een concept. Wat je al hebt uitgegeven of "
-"verzonden, verandert niet."
-msgstr ""
-"See it with Preview PDF on a draft. What you already issued or sent doesn't "
-"change."
-
 msgid ""
 "Bij Gmail vul je je Gmail-adres en een app-wachtwoord in. Bij Anders vul je "
 "de gegevens van je eigen mailserver in."
@@ -7398,9 +7462,6 @@ msgstr "Whole screen"
 msgid "Stoppen"
 msgstr "Stop"
 
-msgid "Nog niet opgeslagen"
-msgstr "Not saved yet"
-
 #, python-format
 msgid "Eén veld heeft aandacht nodig:"
 msgid_plural "%(counter)s velden hebben aandacht nodig:"
@@ -7666,8 +7727,11 @@ msgstr "More about the KOR"
 msgid "Alleen als je btw rekent:"
 msgstr "Only if you charge VAT:"
 
-msgid "PNG, JPG of SVG"
-msgstr "PNG, JPG or SVG"
+msgid "Sleep een nieuw logo hierheen"
+msgstr "Drop a new logo here"
+
+msgid "Sleep je logo hierheen"
+msgstr "Drop your logo here"
 
 msgid "Terug"
 msgstr "Back"
@@ -8566,9 +8630,6 @@ msgstr ""
 msgid "De uren komen weer vrij op Uren."
 msgstr "The hours become free again in Hours."
 
-msgid "Voorbeeld-pdf"
-msgstr "Preview PDF"
-
 msgid "Voorbeeld-pdf van je concept"
 msgstr "Preview PDF of your draft"
 
@@ -9275,17 +9336,11 @@ msgid ""
 msgstr ""
 "You don't have a no-VAT text yet. Without it you can't issue this invoice."
 
-msgid "Voettekst"
-msgstr "Footer"
-
 msgid "Voettekst (optioneel)"
 msgstr "Footer (optional)"
 
 msgid "(alleen voor jou, niet op het document)"
 msgstr "(only for you, not on the document)"
-
-msgid "Voorbeeld"
-msgstr "Preview"
 
 msgid "Concept opslaan"
 msgstr "Save draft"
@@ -9492,9 +9547,6 @@ msgstr "With receipt"
 #, python-format
 msgid "Uitgave van %(date)s kiezen"
 msgstr "Choose expense of %(date)s"
-
-msgid "Kiezen"
-msgstr "Choose"
 
 #, python-format
 msgid "Bonnetje hangt nu aan je uitgave van %(date)s (%(amount)s)."
@@ -13955,6 +14007,25 @@ msgstr "Windows app"
 
 msgid "Docker (in de browser)"
 msgstr "Docker (in your browser)"
+
+#~ msgid "Op al je facturen en offertes"
+#~ msgstr "On all your invoices and quotes"
+
+#~ msgid "Met een tweede pagina voor de volgende pagina's"
+#~ msgstr "With a second page for the pages after it"
+
+#~ msgid "PNG, JPG of SVG. Huismus bewaart hem als je opslaat."
+#~ msgstr "PNG, JPG or SVG. Huismus keeps it when you save."
+
+#~ msgid "Sleep je briefpapier hierheen"
+#~ msgstr "Drag your letterhead here"
+
+#~ msgid ""
+#~ "of kies een bestand · pdf, A4 staand, hoogstens 5 MB. Huismus bewaart hem "
+#~ "als je opslaat."
+#~ msgstr ""
+#~ "or choose a file · PDF, A4 portrait, 5 MB at most. Huismus keeps it when "
+#~ "you save."
 
 #~ msgid "Deze contactpersoon verwijderen bij opslaan"
 #~ msgstr "Remove this contact person when saving"

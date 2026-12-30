@@ -99,6 +99,7 @@ desktop apps, `pyobjc` only on the Mac, `pythonnet` only on Windows.
 | [pyobjc-framework-uniformtypeidentifiers](https://pypi.org/project/pyobjc-framework-uniformtypeidentifiers/) | MIT |
 | [pyobjc-framework-webkit](https://pypi.org/project/pyobjc-framework-webkit/) | MIT |
 | [pypdf](https://pypi.org/project/pypdf/) | BSD-3-Clause |
+| [pypdfium2](https://pypi.org/project/pypdfium2/) | BSD-3-Clause, Apache-2.0 and the licences of PDFium |
 | [pyphen](https://pypi.org/project/pyphen/) | GPL-2.0-or-later, LGPL-2.1-or-later or MPL-1.1 |
 | [pyrage](https://pypi.org/project/pyrage/) | MIT |
 | [pythonnet](https://pypi.org/project/pythonnet/) | MIT |

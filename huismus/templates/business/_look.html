@@ -1,0 +1,71 @@
+{% load i18n forms %}
+{% comment %}Instellingen › Huisstijl (SPEC.md M58): the settings, and next to them an example invoice that follows every change (business.look_preview). On a phone the example is on top, cut off. Inside the page's form, so each request brings the whole form along.{% endcomment %}
+<div class="look">
+    <div class="look-settings">
+        <section class="card settings-section" id="logo">
+            <div class="card-head"><h2>{% translate "Logo" %}</h2></div>
+            <div class="card-pad">
+                {% translate "Nog geen logo" as none %}
+                {% translate "PNG, JPG of SVG" as drop_help %}
+                {% translate "Je logo" as name %}
+                {% translate "Opgeslagen" as meta %}
+                {% translate "Logo verwijderen" as remove_label %}
+                {% include "business/_file_row.html" with field=form.logo accept="image/png,image/jpeg,image/svg+xml" saved=form.old_logo picture=form.old_logo_url icon="image" clear_name="logo-clear" clear_ticked=form.logo_clear_ticked %}
+            </div>
+        </section>
+        {% comment %}The PDF behind every new document (SPEC.md M56).{% endcomment %}
+        <section class="card settings-section" id="briefpapier">
+            <div class="card-head"><h2>{% translate "Briefpapier" %}</h2></div>
+            <div class="card-pad">
+                <p class="help" style="margin:0">{% translate "Komt achter elke nieuwe factuur, creditnota en offerte. Laat je logo en bedrijfsgegevens weg op je briefpapier: die zet Huismus er zelf op." %}</p>
+                {% translate "Nog geen briefpapier" as none %}
+                {% translate "Pdf, A4 staand, hoogstens 5 MB" as drop_help %}
+                {% translate "Briefpapier verwijderen" as remove_label %}
+                {% if letterhead.path %}{% if letterhead.has_two_pages %}{% translate "Twee pagina's" as meta %}{% else %}{% translate "Eén pagina" as meta %}{% endif %}
+                {% else %}{% translate "Deze pdf staat niet meer in Huismus. Kies hem opnieuw." as meta %}{% endif %}
+                {% include "business/_file_row.html" with field=form.letterhead accept="application/pdf,.pdf" saved=letterhead name=letterhead.name url=letterhead.url picture="" icon="file" clear_name=form.letterhead_clear.html_name clear_ticked=form.letterhead_clear.value %}
+                {% if letterhead %}<p class="help" style="margin:0">{% translate "Wat je al hebt uitgegeven of verzonden, verandert niet." %}</p>{% endif %}
+            </div>
+        </section>
+        <section class="card settings-section">
+            <div class="card-head"><h2>{% translate "Voettekst" %}</h2></div>
+            <div class="card-pad">
+                {% translate "Tekst onderaan" as footer_label %}
+                {% field form.default_footer_text optional=True label=footer_label %}
+            </div>
+        </section>
+    </div>
+    <section class="look-preview" aria-labelledby="voorbeeld-titel">
+        <div class="look-head">
+            <h2 id="voorbeeld-titel">{% translate "Voorbeeld" %}</h2>
+            <button type="button" class="btn btn-ghost btn-sm look-open" command="show-modal" commandfor="voorbeeld-groot"><svg class="i" aria-hidden="true"><use href="#search"></use></svg>{% translate "Groter" %}</button>
+        </div>
+        <div class="look-paper" id="voorbeeld" data-look-preview
+             hx-post="{% url 'business:look_preview' %}" hx-encoding="multipart/form-data" hx-sync="this:queue last"
+             hx-trigger="load, change from:.file-pick, input changed delay:800ms from:#{{ form.default_footer_text.auto_id }}, huismus:reset from:#instellingen"
+             hx-target="find .look-sheet" hx-swap="innerHTML transition:false">
+            <div class="look-sheet"></div>
+            <span class="look-busy" aria-hidden="true">{% translate "Voorbeeld maken…" %}</span>
+            <button type="button" class="btn btn-secondary btn-sm look-whole look-open" command="show-modal" commandfor="voorbeeld-groot"><svg class="i" aria-hidden="true"><use href="#search"></use></svg>{% translate "Hele factuur" %}</button>
+        </div>
+        <div class="look-status small muted" role="status">
+            <div id="voorbeeld-stand"></div>
+            <div class="look-wait"><svg class="i i-sm" aria-hidden="true"><use href="#clock"></use></svg><span>{% translate "Dit duurt een paar tellen." %}</span></div>
+            <div class="look-failed"><svg class="i i-sm" aria-hidden="true"><use href="#alert"></use></svg><span>{% translate "Het voorbeeld maken lukte niet. Opslaan kan gewoon." %}</span></div>
+        </div>
+        <noscript><button class="btn btn-secondary" type="submit" formaction="{% url 'business:look_preview' %}" formtarget="_blank">{% translate "Voorbeeld-pdf" %}</button></noscript>
+    </section>
+    <dialog id="voorbeeld-groot" class="dialog is-pdf" aria-labelledby="voorbeeld-groot-titel">
+        <div class="dialog-body">
+            <h2 id="voorbeeld-groot-titel">{% translate "Voorbeeld" %}</h2>
+            <p class="small muted" style="margin:0">{% translate "Met extra regels, zodat je ook de volgende pagina ziet." %}</p>
+            <div class="look-large" data-look-preview hx-post="{% url 'business:look_preview' %}" hx-encoding="multipart/form-data" hx-sync="this:queue last"
+                 hx-vals='{"groot": "1"}' hx-trigger="click from:.look-open" hx-target="find .look-sheet" hx-swap="innerHTML transition:false">
+                <div class="look-sheet"></div>
+                <span class="look-busy" role="status">{% translate "Voorbeeld maken…" %}</span>
+                <p class="look-failed">{% translate "Het voorbeeld maken lukte niet. Sluit dit en probeer het nog eens." %}</p>
+            </div>
+        </div>
+        <div class="dialog-foot"><button type="button" class="btn btn-secondary" command="close" commandfor="voorbeeld-groot" autofocus>{% translate "Sluiten" %}</button></div>
+    </dialog>
+</div>

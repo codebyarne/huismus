@@ -1,0 +1,12 @@
+{% load i18n %}
+{% comment %}The answer of business.look_preview: the picture, a line under it, and the errors in the cards of the files (out of band). Large: both pages, in the dialog.{% endcomment %}
+{% if large %}
+<div class="look-pages">
+    {% for page in pages %}<img class="look-page" src="{{ page }}" alt="{% blocktranslate with number=forloop.counter %}Voorbeeldfactuur, pagina {{ number }}{% endblocktranslate %}">{% endfor %}
+</div>
+{% else %}
+<img class="look-page" src="{{ pages.0 }}" alt="{% translate 'Voorbeeldfactuur met je logo, briefpapier en voettekst' %}">
+<div id="voorbeeld-stand" hx-swap-oob="true">{% if form.logo.errors or form.letterhead.errors %}<svg class="i i-sm" aria-hidden="true"><use href="#alert"></use></svg><span>{% translate "Nog zonder je nieuwe bestand. Kies eerst een ander." %}</span>{% else %}<svg class="i i-sm" aria-hidden="true"><use href="#check"></use></svg><span>{% translate "Zo ziet je factuur eruit als je opslaat." %}</span>{% endif %}</div>
+{% include "business/_file_errors.html" with field=form.logo oob=True %}
+{% include "business/_file_errors.html" with field=form.letterhead oob=True %}
+{% endif %}

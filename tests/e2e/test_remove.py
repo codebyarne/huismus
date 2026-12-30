@@ -43,8 +43,8 @@ def test_logo_and_letterhead_go_the_same_way(app, width):
     app.set_viewport_size({"width": width, "height": 900})
     app.goto(app.base + "/instellingen/huisstijl/")
     for item, label in (
-        (".logo-slot", "Logo verwijderen"),
-        ("#briefpapier .file-item", "Briefpapier verwijderen"),
+        ("#logo .file-pick", "Logo verwijderen"),
+        ("#briefpapier .file-pick", "Briefpapier verwijderen"),
     ):
         item = app.locator(item)
         bin_ = item.locator(".remove-toggle")
@@ -70,13 +70,13 @@ def test_logo_and_letterhead_go_the_same_way(app, width):
     )
     _save(app)
     expect(app.locator("#briefpapier .error")).to_be_visible()
-    expect(app.locator(".logo-slot img")).to_have_count(1)
+    expect(app.locator("#logo .fp-thumb img")).to_have_count(1)
     expect(app.get_by_role("checkbox", name="Logo verwijderen")).to_be_checked()
     expect(app.get_by_role("checkbox", name="Briefpapier verwijderen")).to_be_checked()
 
     _save(app)
-    expect(app.locator(".logo-slot")).to_contain_text("Nog geen logo")
-    expect(app.locator("#briefpapier .file-item")).to_have_count(0)
+    expect(app.locator("#logo")).to_contain_text("Nog geen logo")
+    expect(app.locator("#briefpapier")).to_contain_text("Nog geen briefpapier")
     settings = Settings.load()
     assert not settings.logo
     assert not settings.letterhead_sha256
@@ -122,6 +122,6 @@ def test_without_javascript(app, browser, browser_context_args):
     page.get_by_title("Briefpapier verwijderen").click()
     expect(page.locator("#briefpapier").get_by_text(NOTE)).to_be_visible()
     _save(page)
-    expect(page.locator("#briefpapier .file-item")).to_have_count(0)
+    expect(page.locator("#briefpapier")).to_contain_text("Nog geen briefpapier")
     context.close()
     assert letterhead.current() is None

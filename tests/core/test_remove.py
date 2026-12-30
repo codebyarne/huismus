@@ -24,8 +24,8 @@ def test_a_delete_tick_box_is_only_in_the_shared_part():
     own_way = []
     for name, text in _templates():
         rest = "\n".join(line.split(INCLUDE)[0] for line in text.splitlines())
-        # The letterhead and the terms hand their field to business/_kept_pdf.html.
-        rest = re.sub(r" clear=form\.(letterhead|terms)_clear", "", rest)
+        # Handed to business/_kept_pdf.html and business/_file_row.html, which use the part.
+        rest = re.sub(r' clear(_name|_ticked)?=("[\w-]+"|[\w.]+)', "", rest)
         if name != SHARED and re.search(r"\.DELETE\b|form\.\w+_clear\b|-clear\b", rest):
             own_way.append(name)
     assert not own_way, f"use {SHARED} for these: {own_way}"

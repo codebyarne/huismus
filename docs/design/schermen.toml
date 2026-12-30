@@ -59,6 +59,7 @@
 "expenses:project_delete" = "actie (POST) uit de dialoog op Projecten (#234, design ronde-234-projecten); gaat terug naar Projecten"
 "expenses:project_move" = "actie: een pijltje zonder JS verplaatst een project en gaat terug naar Projecten (#234)"
 "expenses:project_order" = "actie: core/sortable.js bewaart de volgorde van de projecten na slepen; antwoordt zonder pagina (#234)"
+"business:look_preview" = "deel van Instellingen › Huisstijl (POST): het voorbeeld naast de instellingen (#574, design ronde-574-voorbeeld)"
 "expenses:project_archive" = "actie (POST): Archiveren of Dearchiveren op Projecten (#234, design ronde-234-projecten); gaat terug naar Projecten"
 
 [bestaand]

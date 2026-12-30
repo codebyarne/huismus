@@ -417,7 +417,78 @@ document.addEventListener("reset", (event) => {
     const summary = document.getElementById(input.dataset.fileSummary ?? "");
     if (summary) summary.textContent = "";
   }
+  // The fields get their old values only after this event.
+  const form = event.target;
+  setTimeout(() => {
+    form.querySelectorAll("[data-file-pick]").forEach(showPick);
+    form.dispatchEvent(new Event("huismus:reset"));
+  });
 });
+
+// A file as a row (business/_file_row.html, data-file-pick): the chosen one
+// takes the place of the saved one until Opslaan, a file can be dropped on
+// the row, and data-let-go lets go of the choice.
+function showPick(row) {
+  const file = row.querySelector("input[type=file]").files[0];
+  const thumb = row.querySelector(".fp-thumb");
+  row.classList.toggle("is-chosen", Boolean(file));
+  row.savedThumb ??= [...thumb.childNodes];
+  thumb.replaceChildren(...row.savedThumb);
+  if (!file?.type.startsWith("image/")) return;
+  const reader = new FileReader();
+  reader.addEventListener("load", () => {
+    // Another choice in the meantime has its own picture.
+    if (row.querySelector("input[type=file]").files[0] !== file) return;
+    const picture = new Image();
+    picture.alt = "";
+    picture.src = reader.result;
+    thumb.replaceChildren(picture);
+  });
+  reader.readAsDataURL(file);
+}
+document.addEventListener("change", (event) => {
+  const row = event.target.closest?.("[data-file-pick]");
+  if (row && event.target.type === "file") showPick(row);
+});
+document.addEventListener("click", (event) => {
+  const row = event.target.closest?.("[data-let-go]")?.closest("[data-file-pick]");
+  if (!row) return;
+  const input = row.querySelector("input[type=file]");
+  input.value = "";
+  input.dispatchEvent(new Event("change", { bubbles: true }));
+  input.focus(); // the button is gone
+});
+for (const type of ["dragenter", "dragover", "dragleave", "drop"]) {
+  document.addEventListener(type, (event) => {
+    const row = event.target.closest?.("[data-file-pick]");
+    if (!row) return;
+    event.preventDefault();
+    row.classList.toggle("is-over", type === "dragenter" || type === "dragover");
+    if (type !== "drop" || !event.dataTransfer.files.length) return;
+    const input = row.querySelector("input[type=file]");
+    const first = new DataTransfer();
+    first.items.add(event.dataTransfer.files[0]);
+    input.files = first.files;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+}
+// Firefox puts a chosen file back after a reload.
+document.querySelectorAll("[data-file-pick]").forEach((row) => {
+  if (row.querySelector("input[type=file]").files.length) showPick(row);
+});
+
+// The example invoice of Instellingen › Huisstijl (business/_look.html):
+// when it can't be made, the page says so (.is-failed).
+for (const [type, failed] of [
+  ["htmx:beforeRequest", false],
+  ["htmx:responseError", true],
+  ["htmx:sendError", true],
+]) {
+  document.addEventListener(type, (event) => {
+    const { elt } = event.detail;
+    if (elt.matches?.("[data-look-preview]")) elt.classList.toggle("is-failed", failed);
+  });
+}
 
 // A field with data-keep-file (a new expense's receipt, only in the app for
 // iPhone and iPad, expenses/form.html): the chosen file is kept in this
