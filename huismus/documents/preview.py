@@ -51,7 +51,7 @@ def _typed_document(form, formset):
     settings = Settings.load()
 
     # The attributes render_pdf()'s template reads from a line, as on a
-    # DocumentLine; line_total_cents is filled in just below.
+    # DocumentLine; fill_in() adds line_total_cents.
     typed = [
         SimpleNamespace(
             description=data["description"],
@@ -64,8 +64,16 @@ def _typed_document(form, formset):
         )
         for _form, data in counted_forms(formset)
     ]
-    totals = compute_totals(typed, prices_include_vat=document.prices_include_vat)
-    for line, cents in zip(typed, totals.line_totals_cents, strict=True):
+    fill_in(document, typed, settings)
+    return document, typed
+
+
+def fill_in(document, lines, settings) -> None:
+    """What the PDF reads and a document that isn't saved lacks, on the
+    document and its lines, in memory. Also for the made-up invoice of
+    Instellingen › Huisstijl (documents.sample)."""
+    totals = compute_totals(lines, prices_include_vat=document.prices_include_vat)
+    for line, cents in zip(lines, totals.line_totals_cents, strict=True):
         line.line_total_cents = cents
 
     # No number yet, and none is taken. Shown where the number goes, also in
@@ -82,9 +90,8 @@ def _typed_document(form, formset):
         document.business_snapshot["letterhead_sha256"] = sha256
     document.contact_snapshot = contact_snapshot_for(document) if document.contact else None
     document.kor_text_snapshot = no_vat_text_for(document, settings)
-    document.reverse_charge_text_snapshot = reverse_charge_text_for(document, typed, settings)
-    document.exempt_text_snapshot = exempt_text_for(document, typed, settings)
+    document.reverse_charge_text_snapshot = reverse_charge_text_for(document, lines, settings)
+    document.exempt_text_snapshot = exempt_text_for(document, lines, settings)
     document.subtotal_cents = totals.subtotal_cents
     document.tax_cents = totals.tax_cents
     document.total_cents = totals.total_cents
-    return document, typed

@@ -18,6 +18,7 @@ dependencies = [
     "pyrage>=1.4",         # encrypts backups before they go to a cloud service, in the open age format (huismus/core/cloud_backups.py)
     "pypdf>=5.0",          # reads a PDF receipt for the AI connection: its text and a scanned page (huismus/assistants/receipts.py), and lays the letterhead behind the PDFs (huismus/business/letterhead_pdf.py)
     "pillow-heif>=1.8",    # reads HEIC photos from an iPhone and turns them into a JPG receipt (huismus/expenses/receipts.py)
+    "pypdfium2>=4.30",     # turns the example invoice of Instellingen › Huisstijl into a picture on the page (huismus/business/look_preview.py, issue #574); pypdf reads PDFs but can't draw them
     "segno>=1.6.6",        # draws the QR code for the payment link on an invoice PDF (huismus/documents/payment_link.py, issue #375)
 ]
 
@@ -43,7 +44,6 @@ dev = [
     "pytest-playwright>=0.9.0",  # browser tests (tests/e2e): HTMX, JS and language switching
     "pytest-xdist>=3.6",  # the gate runs the tests on every core: ~10 min to under 2 in a cloud session
     "python-docx>=1.1",  # writes the Word examples for the site (scripts/site_voorbeelden.py); tests compare them
-    "pypdfium2>=4.30",  # the first page of an example PDF as a picture, for the site (scripts/site_voorbeelden.py)
     "xlsxwriter>=3.2",  # writes the Excel examples: a formula together with its amount, which openpyxl cannot
     "saxonche>=12.5",  # runs the official SI-UBL 2.0 validation (XSLT 2.0, tests/fixtures/ubl) on every e-invoice in tests/documents/test_ubl.py
     "cryptography>=44",  # tests/core/test_age.py: the age format without pyrage, checked both ways against pyrage (issue #74, step 6a)
@@ -90,7 +90,7 @@ django_settings_module = "huismus.config.settings_test"
 
 # Libraries without type information: their calls are not checked, the rest is.
 [[tool.mypy.overrides]]
-module = ["defusedxml.*", "lxml.*", "markdown.*", "openpyxl.*", "pyrage", "weasyprint"]
+module = ["defusedxml.*", "lxml.*", "markdown.*", "openpyxl.*", "pypdfium2.*", "pyrage", "weasyprint"]
 ignore_missing_imports = true
 
 # Not checked yet: the modules that still had type errors when the check came

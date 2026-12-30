@@ -416,6 +416,10 @@ class SettingsForm(forms.ModelForm):
         setattr(self.instance, f"{field}_sha256", sha256)
 
     @property
+    def old_logo_url(self) -> str:
+        return self.old_logo.url if self.old_logo else ""
+
+    @property
     def logo_clear_ticked(self) -> bool:
         """Its trash icon was ticked in the form that came back with an error."""
         return "logo-clear" in self.data

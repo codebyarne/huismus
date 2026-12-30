@@ -1,0 +1,19 @@
+{% load i18n %}
+{% comment %}One file as a row: a small picture, its name, a button to choose (another) one and the trash icon (SPEC.md M58). A file can be dropped on the row too (app.js, data-file-pick), and until Opslaan the row shows the chosen one, with a trash icon that lets go of it. Without JS the button and Opslaan are enough.
+field: the form's file field; accept: its file types; saved: whether there is a file; name, url, meta: of that file; picture: its address, for a logo; none: "Nog geen logo", drop_help: under it; clear_name, clear_ticked, remove_label: for core/_remove.html.{% endcomment %}
+<div class="file-pick{% if saved %} removable{% endif %}" data-file-pick>
+    <span class="fp-thumb">{% if picture %}<img src="{{ picture }}" alt="{% translate 'Huidig logo' %}">{% else %}<svg class="i" aria-hidden="true"><use href="#{{ icon }}"></use></svg>{% endif %}</span>
+    <span class="fp-text fp-saved">
+        {% if not saved %}<span class="f-name">{{ none }}</span><span class="f-meta">{{ drop_help }}</span>
+        {% else %}{% if url %}<a class="f-name" href="{{ url }}" hx-boost="false" target="_blank" rel="noopener" data-view-receipt="bonnetje-bekijken" data-name="{{ name }}" data-label="{{ name }}"{% if not picture %} data-pdf{% endif %}>{{ name }}</a>{% else %}<span class="f-name">{{ name }}</span>{% endif %}
+        <span class="f-meta">{{ meta }}</span>{% endif %}
+    </span>
+    <span class="fp-text fp-chosen"><span class="f-name" id="{{ field.auto_id }}-gekozen"></span><span class="f-meta">{% translate "Nog niet opgeslagen" %}</span></span>
+    <label class="btn btn-secondary btn-sm">
+        <input type="file" class="sr-only" name="{{ field.html_name }}" id="{{ field.auto_id }}" accept="{{ accept }}" data-file-summary="{{ field.auto_id }}-gekozen" aria-describedby="{{ field.auto_id }}-fout"{% if field.errors %} aria-invalid="true"{% endif %}>
+        {% if saved %}{% translate "Wijzigen" %}{% else %}<span class="fp-first">{% translate "Kiezen" %}</span><span class="fp-again">{% translate "Wijzigen" %}</span>{% endif %}<span class="sr-only">: {{ field.label }}</span>
+    </label>
+    <button type="button" class="btn btn-ghost btn-sm btn-icon fp-let-go" title="{% translate 'Dit bestand toch niet gebruiken' %}" data-let-go><svg class="i" aria-hidden="true"><use href="#trash"></use></svg><span class="sr-only">{% translate "Dit bestand toch niet gebruiken" %}</span></button>
+    {% if saved %}{% include "core/_remove.html" with name=clear_name checked=clear_ticked label=remove_label %}{% endif %}
+</div>
+{% include "business/_file_errors.html" %}

@@ -31,7 +31,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 SRC = HERE / "src"
 
-NOT_IN_THE_APP = {"lxml", "pyrage", "pillow-heif", "gunicorn"}
+NOT_IN_THE_APP = {"pypdfium2", "lxml", "pyrage", "pillow-heif", "gunicorn"}
 # A package with compiled code exists for iOS only in the versions BeeWare
 # builds (pypi.anaconda.org/beeware), not always the one in uv.lock. Only
 # those differ here, each with the newest iOS version; the job `security`

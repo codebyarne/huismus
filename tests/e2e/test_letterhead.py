@@ -20,15 +20,17 @@ LONG = "Briefpapier_met_blad_en_vervolgpagina_" * 4 + "2027.pdf"
 WORDS = {
     "nl": {
         "remove": "Briefpapier verwijderen",
-        "two": "de tweede onder de volgende pagina's",
+        "two": "Twee pagina's",
         "a4": "Je briefpapier moet A4 staand zijn.",
         "gone": "staat niet meer in Huismus",
+        "none": "Nog geen briefpapier",
     },
     "en": {
         "remove": "Delete letterhead",
-        "two": "the second behind the pages after it",
+        "two": "Two pages",
         "a4": "Your letterhead must be A4 portrait.",
         "gone": "no longer in Huismus",
+        "none": "No letterhead yet",
     },
 }
 
@@ -53,7 +55,7 @@ def test_choose_refuse_miss_and_remove_the_letterhead(app, contact, width, langu
         card.locator("input[type=file]").set_input_files(
             {"name": name, "mimeType": "application/pdf", "buffer": content}
         )
-        expect(app.locator("#gekozen-briefpapier")).to_have_text(name)
+        expect(card.locator(".fp-chosen .f-name")).to_have_text(name)
         _fits(app)
         save.click()
 
@@ -87,5 +89,5 @@ def test_choose_refuse_miss_and_remove_the_letterhead(app, contact, width, langu
     expect(card.get_by_role("checkbox", name=words["remove"])).to_be_checked()
     save.click()
     # Not `row`: without its file the name was no link before Opslaan either.
-    expect(card.locator(".f-name")).to_have_count(0)
+    expect(card.locator(".fp-saved")).to_contain_text(words["none"])
     assert letterhead.current() is None

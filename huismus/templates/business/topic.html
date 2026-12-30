@@ -2,7 +2,7 @@
 {% load i18n forms %}
 
 {% block title %}{{ topic.title }} — {% translate "Instellingen" %} — Huismus{% endblock %}
-{% block content_class %}content-narrow{% endblock %}
+{% block content_class %}{% if topic.slug == "huisstijl" %}content-wide{% else %}content-narrow{% endif %}{% endblock %}
 
 {% block content %}
 <form id="instellingen" method="post" enctype="multipart/form-data">
@@ -146,40 +146,7 @@
                 {% field form.currency span=3 %}
             </div></div>
         </section>
-        {% elif topic.slug == "huisstijl" %}
-        <section class="card settings-section">
-            <div class="card-pad">
-                <div class="field">
-                    <span class="label">{% translate "Logo" %}</span>
-                    <div class="row" style="gap:var(--s-4);align-items:stretch">
-                        <div class="logo-slot{% if form.old_logo %} has-logo removable{% endif %}" style="width:160px;height:auto;min-height:88px;font-size:var(--fs-sm);padding:var(--s-2)">
-                            {% if form.old_logo %}<img src="{{ form.old_logo.url }}" alt="{% translate 'Huidig logo' %}" style="max-width:100%;max-height:72px">
-                            {% translate "Logo verwijderen" as remove_label %}{% include "core/_remove.html" with name="logo-clear" checked=form.logo_clear_ticked label=remove_label %}{% else %}{% translate "Nog geen logo" %}{% endif %}
-                        </div>
-                        <label class="dropzone" style="flex:1;padding:var(--s-4)" data-dropzone>
-                            <input type="file" name="logo" accept="image/png,image/jpeg,image/svg+xml"{% if form.logo.errors %} aria-invalid="true"{% endif %}>
-                            <strong class="small">{% if form.old_logo %}{% translate "Sleep een nieuw logo hierheen" %}{% else %}{% translate "Sleep je logo hierheen" %}{% endif %}</strong>
-                            <span class="small">{% translate "PNG, JPG of SVG. Huismus bewaart hem als je opslaat." %}</span>
-                        </label>
-                    </div>
-                    {% for error in form.logo.errors %}<p class="error"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg>{{ error }}</p>{% endfor %}
-                </div>
-                {% field form.default_footer_text optional=True %}
-            </div>
-        </section>
-        {% comment %}The PDF behind every new document (SPEC.md M56), saved with the page like the logo.{% endcomment %}
-        <section class="card settings-section" id="briefpapier">
-            <div class="card-head"><h2>{% translate "Briefpapier" %}</h2></div>
-            <div class="card-pad">
-                <p class="help" style="margin:0 0 var(--s-3)">{% translate "Komt als achtergrond onder elke nieuwe factuur, creditnota en offerte. Huismus zet je logo en bedrijfsgegevens er zelf op, dus laat die weg op je briefpapier." %}</p>
-                {% translate "Briefpapier verwijderen" as remove_label %}
-                {% translate "Sleep je briefpapier hierheen" as drop_label %}
-                {% translate "of kies een bestand · pdf, A4 staand, hoogstens 5 MB. Huismus bewaart hem als je opslaat." as drop_help %}
-                {% if letterhead.has_two_pages %}{% translate "De eerste pagina ligt onder pagina 1, de tweede onder de volgende pagina's." as pages_help %}{% endif %}
-                {% include "business/_kept_pdf.html" with kept=letterhead field=form.letterhead clear=form.letterhead_clear summary_id="gekozen-briefpapier" note=pages_help %}
-                {% if letterhead.path %}<p class="help" style="margin-top:var(--s-2)">{% translate "Bekijk het met Voorbeeld-pdf bij een concept. Wat je al hebt uitgegeven of verzonden, verandert niet." %}</p>{% endif %}
-            </div>
-        </section>
+        {% elif topic.slug == "huisstijl" %}{% include "business/_look.html" %}
         {% elif topic.slug == "mailen" %}
         <section class="card settings-section">
             <div class="card-pad">

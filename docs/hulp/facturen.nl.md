@@ -32,8 +32,10 @@ niet. Een factuur die je al uitgaf, verandert niet.
 ### Je eigen briefpapier
 
 Wil je je facturen, creditnota's en offertes op je eigen briefpapier? Kies de pdf bij
-**Instellingen → Huisstijl**, onder **Briefpapier**, en sla op. Huismus legt hem als
-achtergrond onder elk nieuw document. Bekijk het met **Voorbeeld-pdf** bij een concept.
+**Instellingen → Huisstijl**, onder **Briefpapier**. Ernaast staat een voorbeeldfactuur, op je
+telefoon erboven: zo zie je meteen of het goed uitziet, ook met je logo en je voettekst. Met
+**Groter** zie je ook de tweede pagina. Is het goed, sla dan op. Huismus legt je briefpapier
+als achtergrond onder elk nieuw document.
 
 - **De pdf:** A4 staand, met één of twee pagina's, hoogstens 5 MB. Kies er liefst een onder
   1 MB, want hij zit in elke pdf die je mailt. Van twee pagina's ligt de eerste onder
@@ -41,7 +43,7 @@ achtergrond onder elk nieuw document. Bekijk het met **Voorbeeld-pdf** bij een c
 - **Laat weg wat Huismus er zelf op zet:** je logo en je bedrijfsgegevens.
 - **Vrije ruimte:** bovenaan 14 mm, links en rechts 13 mm en onderaan ongeveer 15 mm.
   Onderaan staan de betaaltekst, je voettekst en met de KOR ook de KOR-tekst. Is je
-  voettekst lang, dan neemt hij meer ruimte. Kijk het na met **Voorbeeld-pdf**.
+  voettekst lang, dan neemt hij meer ruimte. Je ziet het in het voorbeeld.
 - **Kies lichte kleuren:** de tekst en de QR-code van Huismus zijn zwart.
 
 Wat je al hebt uitgegeven of verzonden, verandert niet: dat houdt het briefpapier van

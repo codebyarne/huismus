@@ -1468,11 +1468,64 @@ form > div > .settings-section .card-head { border-bottom: 0; padding-bottom: 0;
 .file-item > .remove { display: contents; }
 .file-item .remove-toggle { grid-column: 3; grid-row: 1; }
 .file-item .remove-note { grid-column: 2 / -1; grid-row: 2; }
-/* Het logo: het prullenbakje erover, de zin eronder. */
-.logo-slot > .remove { display: contents; }
-.logo-slot .remove-toggle { position: absolute; top: 4px; right: 4px; box-shadow: var(--sh-1); }
-.logo-slot .remove-toggle:not(:has(input:checked)) { background: var(--surface); }
-.logo-slot .remove-note { font-size: var(--fs-xs); }
+/* Een bestand als rij (business/_file_row.html): gekozen of erop gesleept, tot Opslaan
+   staat de nieuwe er (.is-chosen, app.js). */
+.file-pick { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto auto; gap: 4px var(--s-3); align-items: center; border-radius: var(--r-md); }
+.file-pick.is-over { outline: 2px dashed var(--primary); outline-offset: 6px; }
+.fp-thumb { width: 64px; height: 48px; border-radius: 8px; display: grid; place-items: center; overflow: hidden; background: var(--surface-2); color: var(--text-muted); }
+.fp-thumb img { max-width: 56px; max-height: 40px; }
+.fp-text .f-name { display: block; font-weight: var(--fw-semibold); font-size: var(--fs-sm); overflow-wrap: anywhere; }
+.fp-text .f-meta { display: block; font-size: var(--fs-sm); color: var(--text-muted); }
+.file-pick > * { grid-row: 1; }
+.fp-text { grid-column: 2; }
+.file-pick > .btn-secondary { grid-column: 3; }
+.file-pick .btn-icon { grid-column: 4; grid-row: 1; }
+.fp-again { display: none; }
+.file-pick.is-chosen .fp-first { display: none; }
+.file-pick.is-chosen .fp-again { display: inline; }
+.file-errors:empty { display: none; }
+.file-pick .btn-secondary:has(input:focus-visible) { box-shadow: 0 0 0 3px var(--ring); }
+.fp-chosen, .fp-let-go { display: none; }
+.fp-let-go { color: var(--text-muted); }
+.file-pick > .remove { display: contents; }
+.file-pick .remove-note { grid-column: 2 / -1; grid-row: 2; }
+.file-pick.is-chosen .fp-saved, .file-pick.is-chosen > .remove { display: none; }
+.file-pick.is-chosen .fp-chosen { display: block; }
+.file-pick.is-chosen .fp-let-go { display: inline-flex; }
+
+/* Instellingen › Huisstijl: links instellen, rechts het voorbeeld. Smaller dan 1080px staat
+   het voorbeeld bovenaan, afgesneden, met een knop naar de hele factuur. */
+.look { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); gap: var(--s-8); align-items: start; }
+.look .settings-section .card-head { border-bottom: 0; padding-inline: var(--s-6); padding-bottom: 0; }
+.look-preview { position: sticky; top: var(--s-6); display: flex; flex-direction: column; gap: var(--s-3); }
+.look-head { display: flex; align-items: center; justify-content: space-between; }
+.look-paper, .look-large { position: relative; }
+/* Een leeg vel tot het eerste voorbeeld er is, zodat er niets verspringt. */
+.look-paper .look-sheet { aspect-ratio: 210 / 297; border-radius: 4px; background: #fff; box-shadow: var(--sh-2); overflow: hidden; }
+.look-page { display: block; width: 100%; height: auto; }
+.look-whole { display: none; }
+.look-busy { display: none; position: absolute; top: 50%; left: 50%; translate: -50% -50%; padding: 12px 18px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh-2); font-weight: var(--fw-semibold); white-space: nowrap; }
+.htmx-request > .look-busy { display: block; }
+.htmx-request > .look-sheet > * { opacity: .4; }
+.look-status > div { display: flex; align-items: center; gap: 6px; }
+.look-status > .look-wait, .look-status > .look-failed, .look-failed { display: none; }
+.look-preview:has(.htmx-request) #voorbeeld-stand, .look-preview:has(.is-failed) #voorbeeld-stand { display: none; }
+.look-preview:has(.htmx-request) .look-wait, .look-preview:has(.is-failed:not(.htmx-request)) .look-status > .look-failed { display: flex; }
+.look-large.is-failed:not(.htmx-request) > .look-failed { display: block; }
+.look-large.is-failed > .look-sheet { display: none; }
+.look-large { max-height: calc(100dvh - 230px); overflow-y: auto; }
+.look-large .look-sheet { min-height: 200px; }
+.look-pages { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-5); }
+.look-pages .look-page { box-shadow: 0 0 0 1px var(--border), var(--sh-1); }
+@media (scripting: none) { .look-paper, .look-head .btn { display: none; } }
+@media (max-width: 1080px) {
+  .look { grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
+  .look-preview { position: static; order: -1; gap: var(--s-2); }
+  .look-head { display: none; }
+  .look-paper .look-sheet { aspect-ratio: auto; height: 250px; border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: none; }
+  .look-whole { display: inline-flex; position: absolute; right: 10px; bottom: 10px; }
+}
+@media (max-width: 760px) { .look-pages { grid-template-columns: 1fr; } }
 /* Een factuurregel is te smal voor de zin: vaag en doorgestreept. */
 .line .remove-note { display: none !important; }
 .line:has(.remove-toggle input:checked) .input { text-decoration: line-through; }

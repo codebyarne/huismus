@@ -32,8 +32,10 @@ you already issued doesn't change.
 ### Your own letterhead
 
 Do you want your invoices, credit notes and quotes on your own letterhead? Choose the PDF
-under **Settings → Branding**, at **Letterhead**, and save. Huismus puts it behind every
-new document as a background. See it with **Preview PDF** on a draft.
+under **Settings → Branding**, at **Letterhead**. Next to it is a sample invoice, on your
+phone above it: you see at once whether it looks right, also with your logo and footer.
+**Larger** shows the second page too. Happy with it? Then save. Huismus puts your letterhead
+behind every new document as a background.
 
 - **The PDF:** A4 portrait, with one or two pages, 5 MB at most. Under 1 MB is best, as
   it is in every PDF you email. With two pages, the first goes behind page 1 and the
@@ -41,7 +43,7 @@ new document as a background. See it with **Preview PDF** on a draft.
 - **Leave off what Huismus adds itself:** your logo and your business details.
 - **Free space:** 14 mm at the top, 13 mm left and right and about 15 mm at the bottom.
   At the bottom are the payment text, your footer and, with the KOR, the KOR text. A long
-  footer takes more room, so check it with **Preview PDF**.
+  footer takes more room: you see it in the preview.
 - **Choose light colours:** the text and QR code Huismus adds are black.
 
 What you already issued or sent doesn't change: it keeps the letterhead it had, or stays

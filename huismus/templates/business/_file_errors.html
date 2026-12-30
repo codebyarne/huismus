@@ -1,0 +1,1 @@
+<div class="file-errors" id="{{ field.auto_id }}-fout"{% if oob %} hx-swap-oob="true"{% endif %}>{% for error in field.errors %}<p class="error"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg>{{ error }}</p>{% endfor %}</div>

@@ -103,8 +103,8 @@ def test_a_chosen_pdf_is_kept_and_opens_under_its_own_name(client_in, data_dir, 
     assert _files(data_dir) == {green}
     page = client_in.get(PAGE).content.decode()
     assert "Briefpapier 2027.pdf" in page and kept.url in page
-    assert "Bekijk het met Voorbeeld-pdf bij een concept." in page
-    assert "De eerste pagina ligt onder pagina 1" not in page
+    assert "Wat je al hebt uitgegeven of verzonden, verandert niet." in page
+    assert "Twee pagina's" not in page
     response = client_in.get(kept.url)
     assert b"".join(response.streaming_content) == green
     assert 'filename="Briefpapier 2027.pdf"' in response["Content-Disposition"]
@@ -114,7 +114,7 @@ def test_a_chosen_pdf_is_kept_and_opens_under_its_own_name(client_in, data_dir, 
 
 def test_two_pages_are_explained(client_in):
     _save(client_in, paper(GREEN, PINK))
-    assert "De eerste pagina ligt onder pagina 1" in client_in.get(PAGE).content.decode()
+    assert "Twee pagina's" in client_in.get(PAGE).content.decode()
 
 
 @pytest.mark.parametrize(

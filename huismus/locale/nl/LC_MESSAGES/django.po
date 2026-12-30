@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 09:25+0100\n"
+"POT-Creation-Date: 2026-12-30 09:36+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -3017,6 +3017,34 @@ msgid ""
 "met een nieuwe creditnota."
 msgstr ""
 
+msgid "Voorbeeldklant"
+msgstr ""
+
+msgid "Voorbeeldstraat 1"
+msgstr ""
+
+msgid "Voorbeeldstad"
+msgstr ""
+
+msgid "Ontwerp van een folder"
+msgstr ""
+
+msgid "Overleg"
+msgstr ""
+
+msgid "uur"
+msgstr ""
+
+msgid "Drukwerk"
+msgstr ""
+
+msgid "Vrijgesteld werk"
+msgstr ""
+
+#, python-format
+msgid "Werk in week %(week)s"
+msgstr ""
+
 msgid "onbetaald"
 msgstr ""
 
@@ -3467,9 +3495,6 @@ msgid "Btw verlegd: buiten de EU"
 msgstr ""
 
 msgid "Werk met btw"
-msgstr ""
-
-msgid "Vrijgesteld werk"
 msgstr ""
 
 msgid "Allebei"
@@ -4038,9 +4063,6 @@ msgstr ""
 msgid "Uren %(month)s"
 msgstr ""
 
-msgid "uur"
-msgstr ""
-
 #, python-format
 msgid "%(hours)s uur"
 msgid_plural "%(hours)s uur"
@@ -4534,9 +4556,6 @@ msgid "Advies"
 msgstr ""
 
 msgid "Voorbeeldweg 1"
-msgstr ""
-
-msgid "Voorbeeldstad"
 msgstr ""
 
 msgid "Sam Voorbeeld"
@@ -5989,10 +6008,103 @@ msgstr ""
 msgid "Instellen"
 msgstr ""
 
+msgid "Huidig logo"
+msgstr ""
+
+msgid "Nog niet opgeslagen"
+msgstr ""
+
+msgid "Kiezen"
+msgstr ""
+
+msgid "Dit bestand toch niet gebruiken"
+msgstr ""
+
 msgid "Deze pdf staat niet meer in Huismus. Kies hem opnieuw."
 msgstr ""
 
 msgid "Sleep een nieuwe pdf hierheen"
+msgstr ""
+
+msgid "PNG, JPG of SVG"
+msgstr ""
+
+msgid "Je logo"
+msgstr ""
+
+msgid "Opgeslagen"
+msgstr ""
+
+msgid "Logo verwijderen"
+msgstr ""
+
+msgid ""
+"Komt achter elke nieuwe factuur, creditnota en offerte. Laat je logo en "
+"bedrijfsgegevens weg op je briefpapier: die zet Huismus er zelf op."
+msgstr ""
+
+msgid "Nog geen briefpapier"
+msgstr ""
+
+msgid "Pdf, A4 staand, hoogstens 5 MB"
+msgstr ""
+
+msgid "Briefpapier verwijderen"
+msgstr ""
+
+msgid "Twee pagina's"
+msgstr ""
+
+msgid "Eén pagina"
+msgstr ""
+
+msgid "Wat je al hebt uitgegeven of verzonden, verandert niet."
+msgstr ""
+
+msgid "Voettekst"
+msgstr ""
+
+msgid "Tekst onderaan"
+msgstr ""
+
+msgid "Voorbeeld"
+msgstr ""
+
+msgid "Groter"
+msgstr ""
+
+msgid "Voorbeeld maken…"
+msgstr ""
+
+msgid "Hele factuur"
+msgstr ""
+
+msgid "Dit duurt een paar tellen."
+msgstr ""
+
+msgid "Het voorbeeld maken lukte niet. Opslaan kan gewoon."
+msgstr ""
+
+msgid "Voorbeeld-pdf"
+msgstr ""
+
+msgid "Met extra regels, zodat je ook de volgende pagina ziet."
+msgstr ""
+
+msgid "Het voorbeeld maken lukte niet. Sluit dit en probeer het nog eens."
+msgstr ""
+
+#, python-format
+msgid "Voorbeeldfactuur, pagina %(number)s"
+msgstr ""
+
+msgid "Voorbeeldfactuur met je logo, briefpapier en voettekst"
+msgstr ""
+
+msgid "Nog zonder je nieuwe bestand. Kies eerst een ander."
+msgstr ""
+
+msgid "Zo ziet je factuur eruit als je opslaat."
 msgstr ""
 
 #, python-format
@@ -6421,47 +6533,6 @@ msgid "Algemeen"
 msgstr ""
 
 msgid "Standaardtaal voor documenten"
-msgstr ""
-
-msgid "Huidig logo"
-msgstr ""
-
-msgid "Logo verwijderen"
-msgstr ""
-
-msgid "Sleep een nieuw logo hierheen"
-msgstr ""
-
-msgid "Sleep je logo hierheen"
-msgstr ""
-
-msgid "PNG, JPG of SVG. Huismus bewaart hem als je opslaat."
-msgstr ""
-
-msgid ""
-"Komt als achtergrond onder elke nieuwe factuur, creditnota en offerte. "
-"Huismus zet je logo en bedrijfsgegevens er zelf op, dus laat die weg op je "
-"briefpapier."
-msgstr ""
-
-msgid "Briefpapier verwijderen"
-msgstr ""
-
-msgid "Sleep je briefpapier hierheen"
-msgstr ""
-
-msgid ""
-"of kies een bestand · pdf, A4 staand, hoogstens 5 MB. Huismus bewaart hem "
-"als je opslaat."
-msgstr ""
-
-msgid ""
-"De eerste pagina ligt onder pagina 1, de tweede onder de volgende pagina's."
-msgstr ""
-
-msgid ""
-"Bekijk het met Voorbeeld-pdf bij een concept. Wat je al hebt uitgegeven of "
-"verzonden, verandert niet."
 msgstr ""
 
 msgid ""
@@ -6899,9 +6970,6 @@ msgstr ""
 msgid "Stoppen"
 msgstr ""
 
-msgid "Nog niet opgeslagen"
-msgstr ""
-
 #, python-format
 msgid "Eén veld heeft aandacht nodig:"
 msgid_plural "%(counter)s velden hebben aandacht nodig:"
@@ -7149,7 +7217,10 @@ msgstr ""
 msgid "Alleen als je btw rekent:"
 msgstr ""
 
-msgid "PNG, JPG of SVG"
+msgid "Sleep een nieuw logo hierheen"
+msgstr ""
+
+msgid "Sleep je logo hierheen"
 msgstr ""
 
 msgid "Terug"
@@ -7963,9 +8034,6 @@ msgstr ""
 msgid "De uren komen weer vrij op Uren."
 msgstr ""
 
-msgid "Voorbeeld-pdf"
-msgstr ""
-
 msgid "Voorbeeld-pdf van je concept"
 msgstr ""
 
@@ -8622,16 +8690,10 @@ msgid ""
 "uitgeven."
 msgstr ""
 
-msgid "Voettekst"
-msgstr ""
-
 msgid "Voettekst (optioneel)"
 msgstr ""
 
 msgid "(alleen voor jou, niet op het document)"
-msgstr ""
-
-msgid "Voorbeeld"
 msgstr ""
 
 msgid "Concept opslaan"
@@ -8818,9 +8880,6 @@ msgstr ""
 
 #, python-format
 msgid "Uitgave van %(date)s kiezen"
-msgstr ""
-
-msgid "Kiezen"
 msgstr ""
 
 #, python-format

@@ -190,6 +190,7 @@ MAIN_ONLY = frozenset(
         "business:backups_unlink",
         "business:export",
         "business:export_zip",
+        "business:look_preview",
         "business:receipt_reading",
         "business:receipts_folder",
         "business:test_mail",

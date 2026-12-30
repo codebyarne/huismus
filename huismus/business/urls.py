@@ -8,6 +8,7 @@ from huismus.expenses import inbox_views, reading_views
 from huismus.export import views as export_views
 
 from . import views
+from .look_preview import look_preview
 
 app_name = "business"
 
@@ -32,5 +33,6 @@ urlpatterns = [
     path("wachtwoord/", password_views.page, name="password"),
     path("ai-assistenten/", assistant_views.page, name="assistants"),
     path("weergave/", appearance_views.page, name="appearance"),
+    path("huisstijl/voorbeeld/", look_preview, name="look_preview"),
     path("<slug:slug>/", views.topic_page, name="topic"),
 ]

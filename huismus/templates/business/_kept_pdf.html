@@ -1,5 +1,5 @@
 {% load i18n %}
-{% comment %}A PDF of the user's own that Huismus keeps (business.kept_pdfs), and the dropzone for another: the terms and conditions, the letterhead. Works without JS; both go with the page's Opslaan. kept: the PDF or None; field: the form's file field, clear: its "<name>_clear", ticked to remove the PDF; remove_label, drop_label, drop_help, summary_id; note: a line under the file.{% endcomment %}
+{% comment %}A PDF of the user's own that Huismus keeps (business.kept_pdfs), and the dropzone for another: the terms and conditions. Works without JS; both go with the page's Opslaan. kept: the PDF or None; field: the form's file field, clear: its "<name>_clear", ticked to remove the PDF; remove_label, drop_label, drop_help, summary_id; note: a line under the file.{% endcomment %}
 {% if kept %}
 <div class="file-item removable" style="margin-bottom:var(--s-3)">
     <span class="f-icon"><svg class="i" aria-hidden="true"><use href="#file"></use></svg></span>
