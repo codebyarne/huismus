@@ -4,6 +4,9 @@
 "vrijgesteld" stuck out on the right of the VAT column. Measured on the
 page WeasyPrint lays out, for every word that column can hold."""
 
+from decimal import Decimal
+from types import SimpleNamespace
+
 import pytest
 from weasyprint import HTML
 from weasyprint.formatting_structure import boxes
@@ -76,3 +79,28 @@ def test_every_word_stays_within_its_column(language, include_vat, cents, quanti
     document = _invoice(language, cents, quantity, include_vat, **line)
 
     assert _sticking_out(render_html(document)) == []
+
+
+@pytest.mark.parametrize("language", ["nl", "en"])
+@pytest.mark.parametrize(("cents", "quantity"), [(1234567890, None), (12345678, "2.5")])
+def test_every_word_stays_within_its_column_without_vat(language, cents, quantity):
+    """The two forms of a document without VAT (#595), with a long description."""
+    document = _invoice(language, cents, quantity, False)
+    # In memory only: the page is measured, the issued invoice stays as it is.
+    lines = [
+        SimpleNamespace(
+            description="Begeleiding van een heel lang traject met veel woorden " * 6,
+            quantity=Decimal(quantity) if quantity else None,
+            unit="dagdelen" if quantity else "",
+            unit_price_cents=cents,
+            line_total_cents=cents * 2,
+            tax_rate_bp=0,
+            reverse_charge=False,
+            vat_exempt=True,
+        )
+    ]
+    document.tax_cents, document.total_cents = 0, cents * 2
+    html = render_html(document, lines=lines)
+
+    assert 'class="lines short' in html
+    assert _sticking_out(html) == []

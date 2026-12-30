@@ -336,6 +336,7 @@ def _document_docx(document) -> bytes:
     from docx.shared import Mm, Pt
 
     from huismus.core.templatetags.money import money
+    from huismus.documents.pdf import is_short
     from huismus.documents.templatetags.documents_tags import line_quantity, line_vat
     from huismus.documents.totals import tax_rows
 
@@ -363,31 +364,41 @@ def _document_docx(document) -> bytes:
         word.add_paragraph(document.intro_text).paragraph_format.space_before = Pt(14)
 
     word.add_paragraph()
-    table = word.add_table(rows=0, cols=5)
-    right = (2, 3, 4)
-    header = _row(
-        table,
-        ["", app_says("Omschrijving"), app_says("Bedrag"), app_says("Totaal"), app_says("Btw")],
+    # Without any VAT no column, subtotal or row for it (#595), as on the PDF.
+    short = is_short(document, lines)
+    widths = [Mm(22), Mm(84), Mm(30), Mm(30), Mm(18)]
+    if short:
+        widths = [Mm(22), Mm(102), Mm(30), Mm(30)]
+    table = word.add_table(rows=0, cols=len(widths))
+    right = tuple(range(2, len(widths)))
+
+    def add_row(*cells, bold=False):
+        return _row(table, list(cells)[: len(widths)], bold=bold, right=right)
+
+    header = add_row(
+        "",
+        app_says("Omschrijving"),
+        app_says("Bedrag"),
+        app_says("Totaal"),
+        app_says("Btw"),
         bold=True,
-        right=right,
     )
     _line_under(header)
     for line in lines:
-        cells = [
+        row = add_row(
             line_quantity(line),
             line.description,
             money(line.unit_price_cents),
             money(line.line_total_cents),
             line_vat(line),
-        ]
-        _line_under(_row(table, cells, right=right))
-    _row(table, ["", "", app_says("Subtotaal"), money(document.subtotal_cents), ""], right=right)
-    for rate_bp, cents in tax_rows(document, lines):
-        _row(table, ["", "", _tax_label(rate_bp), money(cents), ""], right=right)
-    _row(
-        table, ["", "", app_says("Totaal"), money(document.total_cents), ""], bold=True, right=right
-    )
-    _widths(table, [Mm(22), Mm(84), Mm(30), Mm(30), Mm(18)])
+        )
+        _line_under(row)
+    if not short:
+        add_row("", "", app_says("Subtotaal"), money(document.subtotal_cents), "")
+        for rate_bp, cents in tax_rows(document, lines):
+            add_row("", "", _tax_label(rate_bp), money(cents), "")
+    add_row("", "", app_says("Totaal"), money(document.total_cents), "", bold=True)
+    _widths(table, widths)
 
     if labels.footer:
         word.sections[0].footer.paragraphs[0].text = labels.footer
@@ -400,6 +411,7 @@ def _document_xlsx(document, language: str) -> bytes:
     the document, for a preview that doesn't calculate."""
     from django.utils.translation import gettext as app_says
 
+    from huismus.documents.pdf import is_short
     from huismus.documents.totals import tax_rows
 
     words, labels = WORDS[language], _document_labels(document)
@@ -427,15 +439,19 @@ def _document_xlsx(document, language: str) -> bytes:
         sheet.put(f"A{row}", document.intro_text)
     row += 2
 
+    # Without any VAT no rate, subtotal or row for it (#595), as on the PDF.
+    short = is_short(document, lines)
     headings = [
         words["quantity"],
         words["unit"],
         app_says("Omschrijving"),
         words["price"],
-        words["vat_rate"],
+        None if short else words["vat_rate"],
         app_says("Totaal"),
     ]
     for column, heading in zip("ABCDEF", headings, strict=True):
+        if heading is None:
+            continue
         align = "right" if column in "DEF" else "left"
         sheet.put(f"{column}{row}", heading, bold=True, bottom=1, align=align)
     first = row + 1
@@ -445,7 +461,8 @@ def _document_xlsx(document, language: str) -> bytes:
         sheet.put(f"B{row}", line.unit)
         sheet.put(f"C{row}", line.description)
         sheet.put(f"D{row}", _euros(line.unit_price_cents), num_format=EUROS)
-        sheet.put(f"E{row}", Decimal(line.tax_rate_bp) / 10000, num_format="0%")
+        if not short:
+            sheet.put(f"E{row}", Decimal(line.tax_rate_bp) / 10000, num_format="0%")
         sheet.put_formula(
             f"F{row}",
             f"=ROUND(A{row}*D{row},2)",
@@ -454,31 +471,33 @@ def _document_xlsx(document, language: str) -> bytes:
         )
     last = row
     row += 2
-    amounts = [row]
-    sheet.put(f"E{row}", app_says("Subtotaal"))
-    sheet.put_formula(
-        f"F{row}",
-        f"=SUM(F{first}:F{last})",
-        shows=_euros(document.subtotal_cents),
-        num_format=EUROS,
-    )
-    # VAT per rate over the whole document, as documents.totals rounds it.
-    for rate_bp, cents in tax_rows(document, lines):
-        row += 1
-        amounts.append(row)
-        rate = Decimal(rate_bp) / 10000
-        sheet.put(f"E{row}", _tax_label(rate_bp))
+    add_up_lines = f"=SUM(F{first}:F{last})"
+    if short:
+        total_formula = add_up_lines
+    else:
+        amounts = [row]
+        sheet.put(f"E{row}", app_says("Subtotaal"))
         sheet.put_formula(
-            f"F{row}",
-            f"=ROUND(SUMIF(E{first}:E{last},{rate},F{first}:F{last})*{rate},2)",
-            shows=_euros(cents),
-            num_format=EUROS,
+            f"F{row}", add_up_lines, shows=_euros(document.subtotal_cents), num_format=EUROS
         )
-    row += 1
+        # VAT per rate over the whole document, as documents.totals rounds it.
+        for rate_bp, cents in tax_rows(document, lines):
+            row += 1
+            amounts.append(row)
+            rate = Decimal(rate_bp) / 10000
+            sheet.put(f"E{row}", _tax_label(rate_bp))
+            sheet.put_formula(
+                f"F{row}",
+                f"=ROUND(SUMIF(E{first}:E{last},{rate},F{first}:F{last})*{rate},2)",
+                shows=_euros(cents),
+                num_format=EUROS,
+            )
+        row += 1
+        total_formula = "=" + "+".join(f"F{r}" for r in amounts)
     sheet.put(f"E{row}", app_says("Totaal"), bold=True, top=1)
     sheet.put_formula(
         f"F{row}",
-        "=" + "+".join(f"F{r}" for r in amounts),
+        total_formula,
         shows=_euros(document.total_cents),
         num_format=EUROS,
         bold=True,

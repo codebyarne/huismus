@@ -88,6 +88,9 @@ def fill_in(document, lines, settings) -> None:
         # "Toch bewerken": it keeps the letterhead it had, or stays without (M56).
         sha256 = issued_with.get("letterhead_sha256", "")
         document.business_snapshot["letterhead_sha256"] = sha256
+        # And the layout without VAT it was issued with (#595).
+        short = issued_with.get("short_without_vat", False)
+        document.business_snapshot["short_without_vat"] = short
     document.contact_snapshot = contact_snapshot_for(document) if document.contact else None
     document.kor_text_snapshot = no_vat_text_for(document, settings)
     document.reverse_charge_text_snapshot = reverse_charge_text_for(document, lines, settings)

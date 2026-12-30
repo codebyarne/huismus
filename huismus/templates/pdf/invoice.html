@@ -54,6 +54,7 @@ the document's own footer text and the KOR text, as one paragraph.{% endcomment 
 
 {% if document.intro_text %}<p class="intro">{{ document.intro_text|linebreaksbr }}</p>{% endif %}
 
+{% if short %}{% include "pdf/_lines_without_vat.html" %}{% else %}
 {% comment %}The first column is the quantity ("2,5 uur"), without a
 heading, as in Moneybird; empty for a line that counts once.{% endcomment %}
 <table class="lines{% if lines|has_quantities %} with-quantities{% endif %}{% if lines|has_vat_words %} with-vat-words{% endif %}">
@@ -79,6 +80,7 @@ heading, as in Moneybird; empty for a line that counts once.{% endcomment %}
         <tr class="grand"><td colspan="2"></td><td class="r price">{% translate "Totaal" %}</td><td class="r total">{{ document.total_cents|money_for:document }}</td><td></td></tr>
     </tbody>
 </table>
+{% endif %}
 
 {% comment %}One QR code under the totals (#375): your own payment link with the link as text, or the code with your IBAN and the amount (EPC). The block stays on one page.{% endcomment %}
 {% if payment_qr %}<table class="payment-link"><tr>

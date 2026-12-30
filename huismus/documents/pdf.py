@@ -96,6 +96,21 @@ def _bottom_margin_mm(document) -> float:
     return min(FOOTER_AROUND_MM + lines * FOOTER_LINE_MM, MOST_BOTTOM_MM)
 
 
+def is_short(document, lines) -> bool:
+    """Whether the PDF shows only the lines and one total (#595): there is
+    no VAT anywhere on the document, so it says nothing about VAT but the
+    text of the exemption (docs/invoice-requirements.md, the KOR). Plain 0%
+    and reverse charge do need the rate and the VAT amount, and so does a
+    credit note under the KOR of an invoice with VAT. Only a document whose
+    snapshot says so: one issued before keeps its PDF."""
+    if not (document.business_snapshot or {}).get("short_without_vat"):
+        return False
+    if document.tax_cents or any(line.tax_rate_bp or line.reverse_charge for line in lines):
+        return False
+    all_exempt = bool(lines) and all(line.vat_exempt for line in lines)
+    return bool(document.kor_text_snapshot) or all_exempt
+
+
 def render_html(document, *, lines=None, preview: bool = False, logo: dict | None = None) -> str:
     """The page the PDF is made of. On its own only where no PDF can be
     made: the preview of a draft in the app for iPhone and iPad (issue
@@ -110,6 +125,7 @@ def render_html(document, *, lines=None, preview: bool = False, logo: dict | Non
         "preview": preview,
         # "21% btw € 47,57" under the subtotal, one per rate (documents.totals).
         "tax_per_rate": tax_rows(document, lines),
+        "short": is_short(document, lines),
     }
     # Under the totals one QR code (#375): your own payment link, or else
     # the code with your IBAN and the amount (EPC). Never both.
