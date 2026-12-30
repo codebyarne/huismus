@@ -87,6 +87,13 @@ def has_quantities(lines):
 
 
 @register.filter
+def has_vat_words(lines):
+    """Whether any line has a word instead of a rate in the VAT column
+    ("vrijgesteld", "verlegd"), so the PDF makes room for it."""
+    return any(line.reverse_charge or getattr(line, "vat_exempt", False) for line in lines)
+
+
+@register.filter
 def iban(value):
     """ "NL91ABNA0417164300" -> "NL91 ABNA 0417 1643 00", for reading."""
     compact = (value or "").replace(" ", "")
