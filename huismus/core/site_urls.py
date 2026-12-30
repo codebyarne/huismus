@@ -66,7 +66,7 @@ def features_url(language: str) -> str:
 
 
 def switching_url(language: str) -> str:
-    """Overstappen in the menu: the help page with the steps, per package
+    """Overstappen in the foot: the help page with the steps, per package
     (issue #122; owner 2026-11-13: live once the template import and the
     guides per package are)."""
     return help_url(language, help.SWITCHING)

@@ -577,9 +577,9 @@ def test_the_kor_is_written_out_before_it_is_called_kor(out, language):
 
 
 @pytest.mark.parametrize("language", help.LANGUAGES)
-def test_overstappen_in_the_menu_is_a_page_and_what_to_do_next_links_to_it(out, language):
+def test_overstappen_in_the_foot_is_a_page_and_what_to_do_next_links_to_it(out, language):
     """Issue #122: someone coming from another package finds the page with the
-    steps from the menu on every page, from the block on the home page, and
+    steps from the foot of every page, from the block on the home page, and
     from what to do after installing."""
     switching = pages.switching_url(language)
     assert switching == pages.help_url(language, help.SWITCHING)
@@ -590,9 +590,9 @@ def test_overstappen_in_the_menu_is_a_page_and_what_to_do_next_links_to_it(out, 
         *(pages.download_page_url(language, name) for name in pages.PLATFORMS),
     ):
         assert _read(out, address).links.count(switching) >= 1, address
-    # The menu, and "Zo stap je over" in the block Overstappen.
+    # The foot, and "Zo stap je over" in the block Overstappen.
     assert _read(out, pages.home_url(language)).links.count(switching) == 2
-    # Under "Daarna": the menu's link and one in the text.
+    # Under "Daarna": the foot's link and one in the text.
     assert _read(out, pages.install_url(language)).links.count(switching) == 2
     html = (out / switching.strip("/") / "index.html").read_text(encoding="utf-8")
     assert f'<a href="{switching}" aria-current="page">' in html
@@ -604,7 +604,7 @@ def test_overstappen_links_to_every_package_and_aan_de_slag_links_to_it(out, lan
     links = _read(out, switching).links
     for slug in ("moneybird", "importeren", *help.PACKAGES):
         assert pages.help_url(language, slug) in links, slug
-    # Aan de slag: the menu and the text.
+    # Aan de slag: the foot and the text.
     assert _read(out, pages.help_url(language, "beginnen")).links.count(switching) == 2
 
 
@@ -721,8 +721,36 @@ def test_sent_and_failed_are_pages_a_search_engine_skips(out, language):
         page = (out / address.strip("/") / "index.html").read_text()
         assert '<meta name="robots" content="noindex">' in page
         assert address not in sitemap and address not in llms
-    failed = (out / pages.question_url(language, "failed").strip("/") / "index.html").read_text()
-    assert "mailto:hallo@mijnhuismus.nl" in failed
+
+
+def test_the_site_and_the_help_show_no_mail_address(out):
+    """The form is the way to ask something (the owner, 2026-12-30)."""
+    for page in out.rglob("*.html"):
+        html = page.read_text(encoding="utf-8")
+        assert "mailto:" not in html and "@mijnhuismus.nl" not in html, page
+
+
+@pytest.mark.parametrize("language", help.LANGUAGES)
+def test_the_menu_has_four_pages_and_the_foot_has_the_rest(out, language):
+    """Home, Functies, Installeren, Over and Download, in that order (the
+    owner, 2026-12-30). What left the menu is in the foot."""
+    html = (out / pages.features_url(language).strip("/") / "index.html").read_text()
+    menu = html.split('id="site-nav"')[1].split("</nav>")[0]
+    home = pages.home_url(language)
+    assert re.findall(r'href="([^"]+)"', menu) == [
+        home,
+        pages.features_url(language),
+        pages.install_url(language),
+        pages.why_url(language),
+        f"{home}#downloaden",
+    ]
+    foot = html.split('class="foot-nav"')[1].split("</nav>")[0]
+    for address in (
+        pages.switching_url(language),
+        pages.help_url(language),
+        pages.contribute_url(language),
+    ):
+        assert f'href="{address}"' in foot, address
 
 
 @pytest.mark.parametrize("language", help.LANGUAGES)

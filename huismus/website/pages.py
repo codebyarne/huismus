@@ -459,7 +459,7 @@ def _pages(language: str, version: str) -> dict[str, tuple[str, dict]]:
         pages[help_url(language, slug)] = (
             "site/help_page.html",
             {
-                # Overstappen has its own place in the menu (issue #122).
+                # Overstappen has its own place in the foot (issue #122).
                 "nav": "switching" if slug == help.SWITCHING else "help",
                 "switch_url": help_url(other, slug),
                 "page": page,
