@@ -448,7 +448,11 @@ function showPick(row) {
 }
 document.addEventListener("change", (event) => {
   const row = event.target.closest?.("[data-file-pick]");
-  if (row && event.target.type === "file") showPick(row);
+  if (!row || event.target.type !== "file") return;
+  // A new file wins over the trash icon, so the row no longer says it goes.
+  const bin = row.querySelector(".remove-toggle input");
+  if (bin && event.target.files.length) bin.checked = false;
+  showPick(row);
 });
 document.addEventListener("click", (event) => {
   const row = event.target.closest?.("[data-let-go]")?.closest("[data-file-pick]");
@@ -485,8 +489,8 @@ for (const [type, failed] of [
   ["htmx:sendError", true],
 ]) {
   document.addEventListener(type, (event) => {
-    const { elt } = event.detail;
-    if (elt.matches?.("[data-look-preview]")) elt.classList.toggle("is-failed", failed);
+    const example = event.detail.elt.closest?.("[data-look-preview]");
+    example?.classList.toggle("is-failed", failed);
   });
 }
 

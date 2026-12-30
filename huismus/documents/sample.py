@@ -33,6 +33,7 @@ def sample_pdf(
     from weasyprint import HTML  # not in the app for iPhone and iPad, see documents.pdf
 
     document = Document(kind="invoice", status="draft", language=settings.default_language)
+    document.prices_include_vat = settings.default_prices_include_vat
     document.footer_text = settings.default_footer_text
     document.issue_date = timezone.localdate()
     with translation.override(document.language):
@@ -40,7 +41,7 @@ def sample_pdf(
         fill_in(document, lines, settings)
         document.contact_snapshot = {
             "display_name": _("Voorbeeldklant"),
-            "address_line1": _("Voorbeeldstraat 1"),
+            "address_line1": _("Voorbeeldstraat 10"),
             "postal_code": "1234 AB",
             "city": _("Voorbeeldstad"),
         }

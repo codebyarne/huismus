@@ -8,9 +8,10 @@ import base64
 from io import BytesIO
 from threading import Lock
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
 from huismus.documents.sample import sample_pdf
@@ -39,6 +40,11 @@ def look_preview(request):
     paper = _letterhead(form)
     if "HX-Request" not in request.headers:
         # Without JS: a button that opens the example as a PDF in a new tab.
+        # With a wrong file that tab says so.
+        if form.errors:
+            for error in (error for errors in form.errors.values() for error in errors):
+                messages.error(request, error)
+            return redirect("business:topic", slug="huisstijl")
         pdf = sample_pdf(instance, paper, preview=True)
         response = HttpResponse(pdf, content_type="application/pdf")
         response["Content-Disposition"] = 'inline; filename="voorbeeld.pdf"'
@@ -46,19 +52,21 @@ def look_preview(request):
     large = "groot" in request.POST
     pages = pictures(sample_pdf(instance, paper, long=large), 2 if large else 1)
     return render(
-        request, "business/_look_preview.html", {"form": form, "pages": pages, "large": large}
+        request,
+        "business/_look_preview.html",
+        {"form": form, "pages": pages, "large": large, "first": "eerste" in request.POST},
     )
 
 
 def _letterhead(form) -> bytes | None:
-    """The letterhead after Opslaan: the chosen one, none when it is
-    removed, or else the saved one while its file is there."""
-    uploaded = form.cleaned_data.get("letterhead")
-    if uploaded:
-        uploaded.seek(0)
-        return uploaded.read()
+    """The letterhead after Opslaan; None without one, or when the saved
+    one's file is gone."""
+    change = form.pdf_change("letterhead")
+    if change:
+        change.seek(0)
+        return change.read()
     kept = form.old_letterhead
-    if form.cleaned_data.get("letterhead_clear") or kept is None or kept.path is None:
+    if change is False or kept is None or kept.path is None:
         return None
     return kept.path.read_bytes()
 

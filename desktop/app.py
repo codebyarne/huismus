@@ -219,6 +219,7 @@ def check() -> int:
 
             pdf = weasyprint.HTML(string="<p>Huismus</p>").write_pdf()
         _expect(pdf.startswith(b"%PDF"), "geen PDF")
+        _check_the_example(pdf)
         _check_the_certificates()
         _check_heic()
     except Exception:
@@ -252,6 +253,14 @@ def _check_the_certificates():
         cafile = ssl.get_default_verify_paths().cafile or ""
         _expect(cafile.startswith(str(paths.bundle_dir())), f"certificaten buiten de app: {cafile}")
     _expect(ssl.create_default_context().cert_store_stats()["x509_ca"] > 0, "geen certificaten")
+
+
+def _check_the_example(pdf):
+    """The example of Instellingen › Huisstijl: pypdfium2's own library came
+    along into the app (huismus/business/look_preview.py)."""
+    from huismus.business.look_preview import pictures
+
+    _expect(pictures(pdf, 1)[0].startswith("data:image/png"), "geen voorbeeld")
 
 
 def _check_heic():

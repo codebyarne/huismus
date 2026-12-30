@@ -1,5 +1,7 @@
 {% load i18n forms %}
 {% comment %}Instellingen › Huisstijl (SPEC.md M58): the settings, and next to them an example invoice that follows every change (business.look_preview). On a phone the example is on top, cut off. Inside the page's form, so each request brings the whole form along.{% endcomment %}
+{% comment %}Without JS Enter saves, and doesn't open the example: the first button of a form is its Enter.{% endcomment %}
+<noscript><button type="submit" class="sr-only" tabindex="-1" aria-hidden="true"></button></noscript>
 <div class="look">
     <div class="look-settings">
         <section class="card settings-section" id="logo">
@@ -24,7 +26,7 @@
                 {% if letterhead.path %}{% if letterhead.has_two_pages %}{% translate "Twee pagina's" as meta %}{% else %}{% translate "Eén pagina" as meta %}{% endif %}
                 {% else %}{% translate "Deze pdf staat niet meer in Huismus. Kies hem opnieuw." as meta %}{% endif %}
                 {% include "business/_file_row.html" with field=form.letterhead accept="application/pdf,.pdf" saved=letterhead name=letterhead.name url=letterhead.url picture="" icon="file" clear_name=form.letterhead_clear.html_name clear_ticked=form.letterhead_clear.value %}
-                {% if letterhead %}<p class="help" style="margin:0">{% translate "Wat je al hebt uitgegeven of verzonden, verandert niet." %}</p>{% endif %}
+                {% if letterhead.path %}<p class="help" style="margin:0">{% translate "Wat je al hebt uitgegeven of verzonden, verandert niet." %}</p>{% endif %}
             </div>
         </section>
         <section class="card settings-section">
@@ -38,15 +40,15 @@
     <section class="look-preview" aria-labelledby="voorbeeld-titel">
         <div class="look-head">
             <h2 id="voorbeeld-titel">{% translate "Voorbeeld" %}</h2>
-            <button type="button" class="btn btn-ghost btn-sm look-open" command="show-modal" commandfor="voorbeeld-groot"><svg class="i" aria-hidden="true"><use href="#search"></use></svg>{% translate "Groter" %}</button>
+            <button type="button" class="btn btn-ghost btn-sm look-open" command="show-modal" commandfor="voorbeeld-groot" aria-label="{% translate 'Groter: hele factuur' %}"><svg class="i" aria-hidden="true"><use href="#search"></use></svg>{% translate "Groter" %}</button>
         </div>
         <div class="look-paper" id="voorbeeld" data-look-preview
              hx-post="{% url 'business:look_preview' %}" hx-encoding="multipart/form-data" hx-sync="this:queue last"
-             hx-trigger="load, change from:.file-pick, input changed delay:800ms from:#{{ form.default_footer_text.auto_id }}, huismus:reset from:#instellingen"
+             hx-trigger="change from:.file-pick, input changed delay:800ms from:#{{ form.default_footer_text.auto_id }}, huismus:reset from:#instellingen"
              hx-target="find .look-sheet" hx-swap="innerHTML transition:false">
-            <div class="look-sheet"></div>
+            <div class="look-sheet"><div hx-post="{% url 'business:look_preview' %}" hx-vals='{"eerste": "1"}' hx-trigger="load" hx-target="closest .look-sheet" hx-indicator="#voorbeeld"></div></div>
             <span class="look-busy" aria-hidden="true">{% translate "Voorbeeld maken…" %}</span>
-            <button type="button" class="btn btn-secondary btn-sm look-whole look-open" command="show-modal" commandfor="voorbeeld-groot"><svg class="i" aria-hidden="true"><use href="#search"></use></svg>{% translate "Hele factuur" %}</button>
+            <button type="button" class="btn btn-secondary btn-sm look-whole look-open" command="show-modal" commandfor="voorbeeld-groot" aria-label="{% translate 'Groter: hele factuur' %}"><svg class="i" aria-hidden="true"><use href="#search"></use></svg>{% translate "Hele factuur" %}</button>
         </div>
         <div class="look-status small muted" role="status">
             <div id="voorbeeld-stand"></div>
