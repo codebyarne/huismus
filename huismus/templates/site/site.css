@@ -70,7 +70,8 @@ html { scroll-behavior: smooth; scroll-padding-top: calc(68px + var(--s-4)); }
 .lang-menu .muted { margin-left: auto; font-weight: var(--fw-regular); }
 .btn .os { width: 18px; height: 18px; }
 
-@media (max-width: 1060px) {
+/* Ruim boven wat het menu nodig heeft: een schuifbalk of een iets bredere letter past er ook bij. */
+@media (max-width: 1120px) {
   .site-head { flex-wrap: wrap; padding-block: var(--s-2); }
   .site-nav { order: 3; flex-wrap: wrap; width: 100%; margin: 0; }
   .site-nav .btn { margin-left: auto; }
