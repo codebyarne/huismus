@@ -5,7 +5,7 @@ jaarrekening als pdf (balans en winst-en-verliesrekening).
 
 - Gemaakt in Claude Design, op het Design System van Huismus, vóór het bouwen: het canvas
   "Huismus — balans en jaarrekening (#110)" (de link staat in `huismus-intern/werkwijze.md`).
-- Nog niet gekeurd: dit is een nieuwe flow, dus de eigenaar keurt hem voor het bouwen.
+- Gekeurd door de eigenaar op 30 december 2026, met de afronding van de btw erbij.
 - De schermafbeeldingen zijn de artboards, in de volgorde van de taak:
   1. `Bank`: een betaling van btw aan de Belastingdienst krijgt een plek met de knop Btw, naast
      Privé. Zonder die knop loopt "Btw te betalen" op de balans elk jaar verder op.

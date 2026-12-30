@@ -55,7 +55,7 @@ from django.utils import timezone
 from PIL import Image, ImageDraw, ImageFont
 
 from huismus.business import terms
-from huismus.business.models import Settings
+from huismus.business.models import OpeningBalance, Settings
 from huismus.contacts.models import Contact, ContactPerson
 from huismus.documents.drafts import create_credit_note, recompute_stored_totals
 from huismus.documents.forms import RECEIVED_PRIVATELY
@@ -274,6 +274,7 @@ def _create(rng: random.Random, last_day: date) -> None:
     _trips(rng, last_day)
     _devices(rng, contacts, last_day)
     _vat_filings(last_day)
+    _opening_balance(last_day)
 
 
 # -- The business and its customers ---------------------------------------
@@ -1151,6 +1152,14 @@ def _private_account() -> None:
     from huismus.bank.models import PrivateAccount
 
     PrivateAccount.objects.create(iban=PRIVATE_ACCOUNT)
+
+
+def _opening_balance(last_day: date) -> None:
+    """The balance sheet begins a year ago (#110), so the reports show a
+    year without one, a full year and this one."""
+    OpeningBalance(
+        starts_on=date(last_day.year - 1, 1, 1), bank_cents=834_250, vat_to_pay_cents=245_800
+    ).save()
 
 
 def _received_privately(last_day: date) -> None:

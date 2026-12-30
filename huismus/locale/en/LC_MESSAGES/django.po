@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 20:46+0100\n"
+"POT-Creation-Date: 2026-12-30 21:48+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -485,6 +485,9 @@ msgstr "skipped"
 msgid "privé"
 msgstr "private"
 
+msgid "btw"
+msgstr "VAT"
+
 msgid "rekening"
 msgstr "account"
 
@@ -773,6 +776,12 @@ msgstr "Payment booked as a private withdrawal."
 
 msgid "Bijschrijving geboekt als privéstorting."
 msgstr "Payment booked as a private deposit."
+
+msgid "Afschrijving geboekt als betaalde btw."
+msgstr "Payment booked as VAT you paid."
+
+msgid "Bijschrijving geboekt als btw die je terugkreeg."
+msgstr "Payment booked as VAT you got back."
 
 #, python-format
 msgid ""
@@ -1270,6 +1279,21 @@ msgstr "Choose the KOR or no VAT for another reason, not both."
 
 msgid "Kies één antwoord op de vraag of je btw rekent."
 msgstr "Choose one answer to whether you charge VAT."
+
+msgid "eerste dag"
+msgstr "first day"
+
+msgid "banksaldo per rekening"
+msgstr "bank balance per account"
+
+msgid "banksaldo zonder afschrift (cent)"
+msgstr "bank balance without a statement (cents)"
+
+msgid "btw te betalen (cent)"
+msgstr "VAT to pay (cents)"
+
+msgid "beginbalans"
+msgstr "opening balance"
 
 msgid ""
 "Huismus kan de mailserver niet bereiken. Kijk of de SMTP-server en de poort "
@@ -2555,9 +2579,6 @@ msgstr ""
 
 msgid "prijs per eenheid"
 msgstr "unit price"
-
-msgid "btw"
-msgstr "VAT"
 
 msgid "aantal"
 msgstr "quantity"
@@ -5225,6 +5246,9 @@ msgstr "VAT 4a from countries outside the EU"
 msgid "Btw 4b uit landen binnen de EU"
 msgstr "VAT 4b from countries within the EU"
 
+msgid "Btw betaald en teruggekregen"
+msgstr "VAT paid and refunded"
+
 msgid "Btw, niet in een rubriek"
 msgstr "VAT, not in a box"
 
@@ -5242,6 +5266,9 @@ msgstr "Depreciation cars and other vehicles"
 
 msgid "Afschrijving inventaris"
 msgstr "Depreciation furniture and equipment"
+
+msgid "Afronding btw"
+msgstr "VAT rounding"
 
 msgid "Omzet 1a hoog tarief"
 msgstr "Revenue 1a high rate"
@@ -5289,6 +5316,9 @@ msgstr "Bank line"
 
 msgid "Beginsaldo van het eerste afschrift"
 msgstr "Opening balance of the first statement"
+
+msgid "Beginbalans"
+msgstr "Opening balance"
 
 #, python-format
 msgid "Voorstel van Huismus: %(description)s"
@@ -5738,6 +5768,35 @@ msgstr "Huismus is busy for a moment. Try again shortly."
 msgid "De nepdata is weg. Je begint met een lege administratie."
 msgstr "The sample data is gone. You're starting with empty records."
 
+msgid "Bank, zonder afschrift"
+msgstr "Bank, without statement"
+
+#, python-format
+msgid "Resultaat vanaf %(day)s"
+msgstr "Result from %(day)s"
+
+#, python-format
+msgid "Resultaat %(year)s"
+msgstr "Result %(year)s"
+
+msgid "Immateriële vaste activa"
+msgstr "Intangible fixed assets"
+
+msgid "Materiële vaste activa"
+msgstr "Tangible fixed assets"
+
+msgid "Vorderingen"
+msgstr "Receivables"
+
+msgid "Liquide middelen"
+msgstr "Cash and bank"
+
+msgid "Nog in te delen"
+msgstr "Still to be classified"
+
+msgid "Btw te betalen"
+msgstr "VAT payable"
+
 msgid "Je rekent geen btw, dus er is geen aangifte vast te leggen."
 msgstr "You don't charge VAT, so there is no return to record."
 
@@ -5753,9 +5812,6 @@ msgstr "This period is already recorded."
 msgid "btw-nummer ontbreekt"
 msgstr "VAT number missing"
 
-msgid "eerste dag"
-msgstr "first day"
-
 msgid "laatste dag"
 msgstr "last day"
 
@@ -5767,6 +5823,59 @@ msgstr "recorded VAT return"
 
 msgid "vastgelegde btw-aangiftes"
 msgstr "recorded VAT returns"
+
+msgid "Je balans begint op"
+msgstr "Your balance sheet begins on"
+
+msgid "Vul een jaar in met vier cijfers, zoals 2026."
+msgstr "Enter a year with four digits, like 2026."
+
+msgid "Wat er aan het begin van die dag op je zakelijke rekening stond."
+msgstr "What was in your business account at the start of that day."
+
+msgid "Btw die je nog moest betalen"
+msgstr "VAT you still had to pay"
+
+msgid "Kies een dag waarvan je weet wat er op je bank stond, zoals 1 januari."
+msgstr "Choose a day you know your bank balance of, like 1 January."
+
+#, python-format
+msgid "Je eerste bankafschrift begint op %(day)s."
+msgstr "Your first bank statement begins on %(day)s."
+
+msgid "Uit je afschrift."
+msgstr "From your statement."
+
+#, python-format
+msgid ""
+"Je eerste afschrift van deze rekening begint op %(first)s. Vul in wat er op "
+"%(day)s op stond."
+msgstr ""
+"Your first statement of this account begins on %(first)s. Enter what was in "
+"it on %(day)s."
+
+#, python-format
+msgid "Vul in wat er op %(day)s op stond."
+msgstr "Enter what was in it on %(day)s."
+
+#, python-format
+msgid ""
+"Je btw over het %(quarter)se kwartaal van %(year)s, zoals Huismus die telt. "
+"Had je hem al betaald? Vul dan 0 in. Kreeg je nog btw terug? Zet er dan een "
+"min voor."
+msgstr ""
+"Your VAT for quarter %(quarter)s of %(year)s, as Huismus counts it. Had you "
+"paid it already? Then enter 0. Were you still getting VAT back? Then put a "
+"minus in front."
+
+#, python-format
+msgid ""
+"Je btw vanaf %(since)s, zoals Huismus die telt. Had je een deel al betaald? "
+"Haal dat er dan af. Kreeg je nog btw terug? Zet er dan een min voor."
+msgstr ""
+"Your VAT from %(since)s, as Huismus counts it. Had you paid part of it "
+"already? Then take that off. Were you still getting VAT back? Then put a "
+"minus in front."
 
 #, python-format
 msgid "%(quarter)se kwartaal %(year)s"
@@ -5889,6 +5998,33 @@ msgstr "Profit"
 
 msgid "regel"
 msgstr "line"
+
+msgid "Beginbalans opgeslagen."
+msgstr "Opening balance saved."
+
+msgid "kant"
+msgstr "side"
+
+msgid "rgs-code"
+msgstr "rgs code"
+
+msgid "Activa"
+msgstr "Assets"
+
+msgid "Passiva"
+msgstr "Liabilities and equity"
+
+msgid "Ondernemingsvermogen"
+msgstr "Business equity"
+
+msgid "Totaal activa"
+msgstr "Total assets"
+
+msgid "Stand aan het begin"
+msgstr "At the start"
+
+msgid "Totaal passiva"
+msgstr "Total liabilities and equity"
 
 msgid "boekwaarde 1 januari"
 msgstr "book value 1 January"
@@ -6200,6 +6336,12 @@ msgstr "Private withdrawal"
 
 msgid "Privéstorting"
 msgstr "Private deposit"
+
+msgid "Btw betaald"
+msgstr "VAT paid"
+
+msgid "Btw teruggekregen"
+msgstr "VAT refunded"
 
 #, python-format
 msgid "Uitgave · %(name)s"
@@ -11066,11 +11208,28 @@ msgid ""
 msgstr ""
 "This amount is settled against invoice %(number)s. No payment is needed."
 
-msgid "VOORBEELD"
-msgstr "PREVIEW"
+#, python-format
+msgid "Jaarrekening %(year)s"
+msgstr "Annual accounts %(year)s"
 
 msgid "KvK"
 msgstr "KvK"
+
+#, python-format
+msgid "Balans en winst-en-verliesrekening. Gemaakt met Huismus op %(date)s."
+msgstr ""
+"Balance sheet and profit and loss statement. Made with Huismus on %(date)s."
+
+#, python-format
+msgid "Balans %(year)s"
+msgstr "Balance sheet %(year)s"
+
+#, python-format
+msgid "Winst-en-verliesrekening %(year)s"
+msgstr "Profit and loss statement %(year)s"
+
+msgid "VOORBEELD"
+msgstr "PREVIEW"
 
 msgid "Btw-nummer"
 msgstr "VAT number"
@@ -11105,10 +11264,6 @@ msgstr ""
 "amount, IBAN and invoice number are filled in for you."
 
 #, python-format
-msgid "Winst-en-verliesrekening %(year)s"
-msgstr "Profit and loss statement %(year)s"
-
-#, python-format
 msgid "Gemaakt op %(date)s"
 msgstr "Made on %(date)s"
 
@@ -11135,6 +11290,10 @@ msgstr "Open"
 
 msgid "Draait op je eigen netwerk"
 msgstr "Runs on your own network"
+
+#, python-format
+msgid "Stand op %(day)s"
+msgstr "At %(day)s"
 
 msgid ""
 "Dit is de winst uit je administratie. Voor je aangifte pas je daar nog "
@@ -11209,6 +11368,9 @@ msgstr "Year overview"
 msgid "Winst en verlies"
 msgstr "Profit and loss"
 
+msgid "Balans"
+msgstr "Balance sheet"
+
 msgid "Btw-aangifte"
 msgstr "VAT return"
 
@@ -11270,6 +11432,84 @@ msgstr ""
 msgid "Afschrijving berekenen"
 msgstr "Calculating depreciation"
 
+msgid "Jaarrekening (pdf)"
+msgstr "Annual accounts (PDF)"
+
+msgid "CSV"
+msgstr "CSV"
+
+msgid ""
+"Wat je bedrijf bezit en wat het schuldig is, op de dag dat je balans begint "
+"en op de laatste dag van het jaar."
+msgstr ""
+"What your business owns and owes, on the day your balance sheet begins and "
+"on the last day of the year."
+
+msgid ""
+"Wat je bedrijf bezit en wat het schuldig is, op de eerste en de laatste dag "
+"van het jaar."
+msgstr ""
+"What your business owns and owes, on the first and last day of the year."
+
+msgid "Je hebt nog bankregels die niet verwerkt zijn."
+msgstr "You have bank lines that aren't processed yet."
+
+msgid "Verwerk ze op Bank, dan komt dit bedrag op de goede plek."
+msgstr "Process them under Bank and this amount moves to the right place."
+
+msgid "Naar Bank"
+msgstr "Go to Bank"
+
+msgid "Zo telt Huismus"
+msgstr "How Huismus counts"
+
+msgid ""
+"Huismus maakt de balans uit je facturen, uitgaven, investeringen en "
+"bankafschriften. Verander je iets in een eerder jaar, dan verandert de "
+"balans mee."
+msgstr ""
+"Huismus builds the balance sheet from your invoices, expenses, investments "
+"and bank statements. If you change something in an earlier year, the balance "
+"sheet changes too."
+
+#, python-format
+msgid ""
+"Ondernemingsvermogen op %(end)s = %(start)s + resultaat − privé-opnamen + "
+"privé-stortingen."
+msgstr ""
+"Business equity on %(end)s = %(start)s + result − private withdrawals + "
+"private deposits."
+
+msgid "Winst-en-verliesrekening en balans"
+msgstr "Profit and loss statement and balance sheet"
+
+#, python-format
+msgid "Je balans begint op %(day)s."
+msgstr "Your balance sheet begins on %(day)s."
+
+msgid "Beginbalans wijzigen"
+msgstr "Change the opening balance"
+
+#, python-format
+msgid "Geen balans voor %(year)s"
+msgstr "No balance sheet for %(year)s"
+
+msgid "Begin met je beginbalans"
+msgstr "Start with your opening balance"
+
+msgid ""
+"Daarin staat wat je bedrijf had en schuldig was op de dag dat je balans "
+"begint. Je vult het één keer in."
+msgstr ""
+"It says what your business had and owed on the day your balance sheet "
+"begins. You fill it in once."
+
+msgid "Dat doe je op je computer."
+msgstr "You do that on your computer."
+
+msgid "Beginbalans invullen"
+msgstr "Fill in the opening balance"
+
 msgctxt "page title"
 msgid "Opgaaf ICP"
 msgstr "ICP declaration (EU sales list)"
@@ -11329,11 +11569,30 @@ msgstr ""
 "counts on its delivery date, if you filled one in, otherwise on the invoice "
 "date. A credit note counts negative."
 
+msgid ""
+"Wat je bedrijf had en schuldig was op de dag dat je balans begint. Wat "
+"Huismus al weet, staat er al."
+msgstr ""
+"What your business had and owed on the day your balance sheet begins. What "
+"Huismus knows is filled in already."
+
+msgid "Je koos een andere dag. Kijk de bedragen na en sla dan op."
+msgstr "You chose another day. Check the amounts and then save."
+
+msgid "Dit weet Huismus al"
+msgstr "Huismus knows this already"
+
+msgid "Facturen die nog open stonden"
+msgstr "Invoices that were still open"
+
+msgid "Uitgaven die je nog moest betalen"
+msgstr "Expenses you still had to pay"
+
+msgid "Dit rekent Huismus uit: wat je had, min wat je schuldig was."
+msgstr "Huismus works this out: what you had, minus what you owed."
+
 msgid "Pdf downloaden"
 msgstr "Download PDF"
-
-msgid "Zo telt Huismus"
-msgstr "How Huismus counts"
 
 msgid "Btw-instellingen"
 msgstr "VAT settings"

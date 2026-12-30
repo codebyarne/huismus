@@ -829,6 +829,17 @@ The owner on 2026-12-30: someone with one private account and few payments reads
 - **Later:** what is already there to private in one go, a question at the start, a field of its own in the AI connection.
 *Done when:* tests for every way in, for on and off, an older expense, a bank line and a new account, and that the reports stay the same with the KOR on and off; a browser test; Dutch and English; the help on expenses, invoices and bank statements.
 
+### M60 — Balance sheet and annual accounts (#110, part 1)
+Issue #110; plan by the product-owner agent on 2026-12-19, design approved by the owner on 2026-12-30 (`docs/design/ronde-110-balans`), who added the opening balance, the Btw button and the rounding. Builds on M28, M38 and M40.
+- **Rapporten › Balans** (`reports/balance_sheet.py`): what the business owns and owes on 1 January and 31 December, next to each other, in the headings of the tax return (`docs/belastingregels.md`, section 7). Derived from the ledger, no closing bookings: equity is what the other accounts add up to, and at the end of the year it is the start plus the result (the profit of M28), minus private withdrawals, plus deposits. A row shows only when it isn't zero on one of the two days; every account stays on its side, with a minus if need be.
+- **Opening balance** (`business.OpeningBalance`, one row): filled in once, changed any time. The day the balance sheet begins (suggested: the first day of the first statement, else 1 January), the bank per account and the VAT still to pay. Huismus fills in what it knows and works out the equity. The ledger books it on that day (`journal._begin`); a first statement after that day moves its opening balance from Bank instead of "Beginbalans, nog in te delen", so nothing counts twice. No balance sheet for a year before it; in a year it begins halfway, the first column is that day and the result counts from there. From then on the auditfile (M26) opens with the whole balance sheet.
+- **Btw on Bank:** a waiting or skipped line is VAT paid or received (`BankTransaction.State.VAT`), next to Privé, with Terugdraaien. Only for who charges VAT or did.
+- **Rounding** (`ledger/vat_payments.py`): a payment less than € 6 from what a finished quarter, month or year came to counts as its payment, and the difference is booked as "Afronding btw", in the costs. Nothing is stored.
+- **Jaarrekening (pdf):** the balance sheet and the profit and loss statement, each on its own page, with the day it was made. **CSV** with the RGS code per row.
+- **Every platform:** the same in Docker, the Mac app and the Windows app. A viewer (#74) sees the balance sheet and its CSV, without the PDF or changing the opening balance.
+- **Not in it:** VAT paid without a bank statement (it stays to pay), money between two accounts of the business, open invoices from another package one by one (#126), loans and stock, locking a year (#407), per partner, anything only for a bv.
+*Done when:* tests that it closes over nine years with the KOR on and off, that the result is the profit of M28, that the next year begins where this one ended, rounding and refunds; a browser test for the opening balance and the Btw button; Dutch and English; the help.
+
 ## 7. Moneybird import (M5)
 
 ### What Moneybird exports (as documented by Moneybird)

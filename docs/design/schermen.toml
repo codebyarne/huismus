@@ -14,6 +14,8 @@
 # krijgt een bestaand scherm een nieuw design, verhuis het dan naar [schermen].
 
 [schermen]
+"reports:balance_sheet" = "ronde-110-balans"
+"reports:opening_balance" = "ronde-110-balans"
 "bank:account" = "ronde-160-prive-deel-3"
 "devices:index" = "ronde-74-onderweg"
 "devices:add" = "ronde-74-onderweg"
@@ -51,6 +53,9 @@
 "devices:keep_file" = "download: Bewaren als bestand op K08b; het versleutelde bestand met wat nog niet in je cloud staat"
 "devices:unlink_self" = "actie (POST) uit de dialoog op K10 (zoals H14); gaat naar K08"
 "bank:private" = "Een actie (POST) op de pagina Bank: een bankregel privé maken. Het design van de knop staat in docs/design/ronde-160-prive/ (#160)."
+"bank:vat" = "Een actie (POST) op de pagina Bank: een bankregel is betaalde of teruggekregen btw (#110, design ronde-110-balans)."
+"reports:balance_sheet_csv" = "download: de balans van een jaar als CSV (#110, design ronde-110-balans)"
+"reports:annual_accounts_pdf" = "download: de jaarrekening als pdf, balans en winst en verlies (#110, design ronde-110-balans)"
 "expenses:category_move" = "actie: een pijltje zonder JS verplaatst een categorie en gaat terug naar Categorieën"
 "expenses:category_order" = "actie: core/sortable.js bewaart de volgorde na slepen; antwoordt zonder pagina"
 "expenses:asset_delete" = "actie (POST): Geen investering meer op de uitgave (#124, design ronde-124-investeringen); gaat terug naar de uitgave"

@@ -359,7 +359,12 @@ def _year_corrections(
     range: from or to the costs of each category, or the cost of an
     investment (so it is what line_cost_cents says), against input VAT."""
     found = []
-    for year in range(first_day.year, last_day.year + 1):
+    # From the first expense: a range from the very beginning has 2000 years
+    # with nothing in them.
+    first = Expense.objects.order_by("date").values_list("date", flat=True).first()
+    if first is None:
+        return []
+    for year in range(max(first_day.year, first.year), last_day.year + 1):
         day = date(year, 12, 31)
         if not first_day <= day <= last_day:
             continue

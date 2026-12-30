@@ -85,6 +85,8 @@ _ELSEWHERE = (
     "{{ source_figures }}",
     "{{ source_costs }}",
     "{{ source_kor }}",
+    # The Belastingdienst's page under the balance sheet (#110).
+    "{{ source_balance }}",
     # The Belastingdienst's pages on depreciation (#124).
     "{{ source_depreciation }}",
     "{{ what_is_url }}",

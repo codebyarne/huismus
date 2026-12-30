@@ -59,22 +59,27 @@ Rekeningen die Huismus zelf beheert. De omschrijving is de kolom
 
 | Rekening | Naam in Huismus | RGS-code | Omschrijving in RGS 3.8 | Boekingen |
 |---|---|---|---|---|
-| 0500 | Eigen vermogen | BEivKapOnd | Ondernemingsvermogen exclusief fiscale reserves fiscaal | nog niet (#160, #110) |
+| 0500 | Eigen vermogen | BEivKapOnd | Ondernemingsvermogen exclusief fiscale reserves fiscaal | de beginbalans; verder is het wat de andere rekeningen samen zijn (#110) |
 | 0510 | Privé-opnamen | BEivKapPro | Privé-opnamen | bankregels die je privé noemt, betalingen die je privé ontving of die van een privérekening kwamen (#160) |
 | 0520 | Privé-stortingen | BEivKapPrs | Privé-stortingen | bankregels die je privé noemt, uitgaven die je privé betaalde of van een privérekening (#160) |
-| 0590 | Resultaat lopend jaar | BEivOreRvh | Resultaat van het boekjaar | nog niet (#110) |
+| 0590 | Resultaat lopend jaar | BEivOreRvh | Resultaat van het boekjaar | geen: de balans telt het resultaat uit de opbrengsten en kosten (#110) |
 | 1100 | Debiteuren | BVorDebHad | Handelsdebiteuren nominaal | facturen, creditnota's, betalingen |
 | 1200 | Bank | BLimBanRba | Rekening-courant bank | betalingen en uitgaven zonder bankregel, behalve wat je privé ontving of betaalde |
 | 1201 en verder | Bank en de IBAN | BLimBanRba | Rekening-courant bank | beginsaldo van het eerste afschrift en elke bankregel |
 | 1290 | Beginbalans, nog in te delen | BVorTusTov | Tussenrekeningen overig | beginbalans, beginsaldo van een afschrift |
 | 1291 | Bankregels nog te verwerken | BVorTusTbt | Tussenrekeningen betalingen | bankregels, en de betalingen en uitgaven die erbij horen |
+| 1580 | Btw betaald en teruggekregen | BSchBepBtwOvm | Overige mutaties omzetbelasting | bankregels die je btw noemt, en de btw in de beginbalans (#110) |
 | 1600 | Crediteuren | BSchCreHac | Handelscrediteuren nominaal | nog niet (#398) |
 | 40001 en verder | de naam van de uitgavencategorie | WBedAlkOal | Algemene kosten | uitgaven |
+| 4990 | Afronding btw | WBedAlkOal | Algemene kosten | de centen tussen een btw-aangifte en de betaling ervan (#110) |
 | 4999 | Kosten zonder categorie | WBedAlkOal | Algemene kosten | uitgaven |
 
 De code van "Resultaat lopend jaar" is een aanname: hij staat in de selectie
-EZ/VOF, maar onder de overige reserves. #110 kijkt hem na (product-owner-agent
-2026-11-29).
+EZ/VOF, maar onder de overige reserves (product-owner-agent 2026-11-29). Alleen
+de CSV van de balans gebruikt hem. Voor #110 opnieuw bekeken: de omschrijving past,
+een betere code is niet gevonden. RGS heeft mogelijk een eigen code voor betaalde
+btw en voor afrondingen; die zijn niet in het bestand nagezocht, daarom staan 1580
+en 4990 op een algemene code die hier al gebruikt werd.
 
 Geen andere RGS-groep dan die in sectie 2 krijgt een soort. Komt er een code uit
 een nieuwe groep bij, dan staat de soort eerst daar.

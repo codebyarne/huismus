@@ -41,7 +41,7 @@ def test_the_draft_shows_its_total_like_one_made_in_the_editor():
 def test_history_shows_every_kind_of_thing_huismus_keeps():
     """What the demo set is for: every screen has something to show. A new
     feature that keeps something gets a line here and in huismus/demo/history.py."""
-    from huismus.business.models import Settings
+    from huismus.business.models import OpeningBalance, Settings
     from huismus.contacts.models import Contact, ContactPerson
     from huismus.documents.models import Article, EmailLog, RecurringInvoice
     from huismus.expenses.models import Expense, ExpenseLine
@@ -173,6 +173,9 @@ def test_history_shows_every_kind_of_thing_huismus_keeps():
     assert len(partly) == 2
     assert ExpensePayment.objects.filter(privately=True, expense__in=partly).exists()
     assert Payment.objects.filter(received_privately=True).count() == 1
+
+    # The balance sheet begins a year ago (#110).
+    assert OpeningBalance.objects.get().vat_to_pay_cents > 0
 
     # A private account (#160, part 3).
     from huismus.bank.models import PrivateAccount
