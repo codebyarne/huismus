@@ -29,6 +29,8 @@ def test_from_nothing_to_a_balance_sheet(app, history):
 
     day = app.get_by_label("Je balans begint op")
     expect(day).to_have_value(f"{YEAR}-01-01")
+    # The fields count along once htmx is done with the new page.
+    expect(app.locator(".htmx-settling, .htmx-added")).to_have_count(0)
     vat = app.get_by_label("Btw die je nog moest betalen")
     before = vat.input_value()
     # The equity counts along, on the server.
