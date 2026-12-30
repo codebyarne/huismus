@@ -253,7 +253,7 @@ uitdrukkelijk aan E koppelt.
   vrijstellingen zijn er niet.
 - Een document zonder enige btw (KOR, geen btw om een andere reden, of alle regels vrijgesteld) laat
   op de pdf het subtotaal, de btw-rij en de btw-kolom weg ("U vermeldt geen btw op uw facturen",
-  `documents.pdf.is_short`, #595). Gewoon 0% en verlegd houden het tarief en het btw-bedrag.
+  `documents.pdf.leaves_out_vat`, #595). Gewoon 0% en verlegd houden het tarief en het btw-bedrag.
 - Het KvK-nummer is alleen verplicht "als u bij de KVK bent ingeschreven".
   Daarom mag het bij Instellingen leeg blijven, en dan staat er geen KvK-regel
   op de pdf. Een e-factuur is er dan niet (BR-NL-1).

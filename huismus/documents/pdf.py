@@ -96,7 +96,7 @@ def _bottom_margin_mm(document) -> float:
     return min(FOOTER_AROUND_MM + lines * FOOTER_LINE_MM, MOST_BOTTOM_MM)
 
 
-def is_short(document, lines) -> bool:
+def leaves_out_vat(document, lines) -> bool:
     """Whether the PDF shows only the lines and one total (#595): there is
     no VAT anywhere on the document, so it says nothing about VAT but the
     text of the exemption (docs/invoice-requirements.md, the KOR). Plain 0%
@@ -125,7 +125,7 @@ def render_html(document, *, lines=None, preview: bool = False, logo: dict | Non
         "preview": preview,
         # "21% btw € 47,57" under the subtotal, one per rate (documents.totals).
         "tax_per_rate": tax_rows(document, lines),
-        "short": is_short(document, lines),
+        "leaves_out_vat": leaves_out_vat(document, lines),
     }
     # Under the totals one QR code (#375): your own payment link, or else
     # the code with your IBAN and the amount (EPC). Never both.

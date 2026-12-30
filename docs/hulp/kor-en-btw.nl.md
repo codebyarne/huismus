@@ -75,8 +75,9 @@ vrijgesteld werk** en vul de **Tekst bij vrijgesteld werk** in, bijvoorbeeld
 "Vrijgesteld van btw." Je rekent btw zoals met **Ja**, en doet btw-aangifte.
 
 Op een factuur kies je bij een vrijgestelde regel **vrijgesteld** in plaats
-van een tarief. Op de factuur staat dan "vrijgesteld", met je tekst eronder.
-Zonder die tekst geeft Huismus zo'n factuur niet uit.
+van een tarief. Je tekst komt onder de factuur. Staan er ook regels met
+btw op, dan staat bij de vrijgestelde regels "vrijgesteld".
+Zonder je tekst geeft Huismus zo'n factuur niet uit.
 
 Bij elke uitgaveregel kies je **Voor welk werk?**:
 

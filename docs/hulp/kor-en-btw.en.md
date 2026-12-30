@@ -72,9 +72,10 @@ therapy without? Under **Settings → VAT**, choose **Partly, I also do
 VAT-exempt work** and fill in the **Text for exempt work**, for example "Exempt
 from VAT." You charge VAT as with **Yes**, and file VAT returns.
 
-On an invoice, choose **exempt** instead of a rate for an exempt line. The
-invoice then says "exempt", with your text under it. Without that text,
-Huismus doesn't issue such an invoice.
+On an invoice, choose **exempt** instead of a rate for an exempt line. Your
+text goes under the invoice. If it also has lines with VAT, the exempt lines say
+"exempt". Without your text, Huismus doesn't issue
+such an invoice.
 
 For every expense line you choose **Which work is it for?**:
 
