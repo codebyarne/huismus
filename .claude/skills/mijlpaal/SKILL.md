@@ -197,7 +197,7 @@ Tijdens het bouwen draaide je alleen de tests die je raakte. Nu, als alles gecom
 
 ## 7. Mergen en release
 
-- CI groen (op een PR alleen `verify (chromium)`; niet wachten op iOS, zie `CLAUDE.md`, "Mergen"), geen conflict, geen open vraag van
+- CI groen (op een PR Chromium, en bij een wijziging in beeld ook WebKit; niet wachten op iOS, zie `CLAUDE.md`, "Mergen"), geen conflict, geen open vraag van
   de eigenaar, en bij een grote wijziging met UI de flow goedgekeurd → zelf mergen met rebase (`CLAUDE.md`, "Mergen").
 - Na de merge: stop met de PR volgen (`unsubscribe_pr_activity`) en ga door naar stap 8.
   Wacht niet op CI of iOS op `main`: de volgende sessie kijkt daarnaar (stap 1), en een

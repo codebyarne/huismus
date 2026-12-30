@@ -15,7 +15,7 @@ uv run python manage.py createsuperuser      # first-run login account
 uv run playwright install chromium           # once: browser for tests/e2e
 uv run pytest                                # tests (incl. browser tests in Chromium)
 uv run pytest -n auto                        # same, on every core (what the gate does)
-uv run pytest tests/e2e --browser webkit --browser firefox  # Safari/Firefox engines (CI: all three on main when templates, CSS, JS or translations change)
+uv run pytest tests/e2e --browser webkit --browser firefox  # Safari/Firefox engines (CI, when templates, CSS, JS or translations change: Safari on the PR too, all three on main)
 uv run ruff check . && uv run ruff format --check .
 uv run mypy                                  # typen (mypy + django-stubs); nog niet gecontroleerde modules: pyproject.toml
 SECRET_KEY=dev DEBUG=true uv run python manage.py makemigrations --check
@@ -147,10 +147,9 @@ Bij een botsing (nummers, `django.po`) of een andere sessie op jouw scherm:
 ### Mergen
 
 Claude mergt een eigen PR zelf naar `main`, zonder te vragen, zodra:
-CI op de laatste commit groen is (op een PR draait alleen `verify (chromium)`;
-WebKit en Firefox draaien na de merge op `main`, als de wijziging templates,
-CSS, JS, vertalingen of de browsertests raakt; maak geen release van een
-`main` die daar rood staat), er geen
+CI op de laatste commit groen is (raakt de wijziging templates, CSS, JS, vertalingen
+of de browsertests, dan draait op een PR ook WebKit, en na de merge op `main` ook
+Firefox; anders alleen Chromium; maak geen release van een `main` die rood staat), er geen
 merge-conflict is, en er geen open review-opmerking of vraag van de eigenaar ligt.
 Merge-methode: rebase (`main` heeft een rechte historie, geen
 merge-commits). Een merge rolt niets uit; dat doet pas een release (zie

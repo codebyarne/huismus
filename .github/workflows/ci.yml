@@ -20,23 +20,27 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Which browser engines this run needs. Fewer minutes (besluit 2026-10-29
-  # and 2026-10-30): a pull request runs Chromium only, like the local gate.
-  # A push to main runs all three only when it touches something a browser
-  # engine renders differently: templates, CSS, JS, translations, the
-  # browser tests themselves, or the dependencies and this workflow. A
-  # change to Python code only runs Chromium, which still runs every test.
+  # Which browser engines this run needs. A change that touches something a
+  # browser engine renders differently (templates, CSS, JS, translations,
+  # the browser tests themselves, or the dependencies and this workflow) runs
+  # Chromium and WebKit on a pull request and all three on main. WebKit
+  # belongs before the merge (owner, 2026-12-30): on that day a Safari-only
+  # failure showed on main first, and held up the preview for hours. Firefox
+  # rarely differs, so it waits for main. A change to Python code only runs
+  # Chromium, which still runs every test (besluit 2026-10-29 and 2026-10-30).
   # When in doubt (a new branch, a force push, a diff that can't be read)
-  # it runs all three.
+  # it runs them all.
   browsers:
     runs-on: ubuntu-latest
     outputs:
       list: ${{ steps.pick.outputs.list }}
     steps:
+      # Two commits deep: on a pull request GitHub checks out the merge of
+      # the branch into main, and its first parent is main.
       - uses: actions/checkout@v4
-        if: github.event_name == 'push'
+        if: github.event_name != 'workflow_dispatch'
         with:
-          fetch-depth: 1
+          fetch-depth: 2
       - id: pick
         env:
           EVENT: ${{ github.event_name }}
@@ -47,12 +51,14 @@ jobs:
           if [ "$EVENT" = workflow_dispatch ]; then
             echo "list=$all" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          if [ "$EVENT" != push ]; then
-            echo 'list=["chromium"]' >> "$GITHUB_OUTPUT"; exit 0
+          if [ "$EVENT" = pull_request ]; then
+            all='["chromium", "webkit"]'
+            BEFORE=HEAD^1 AFTER=HEAD
+          else
+            git fetch -q --depth=1 origin "$BEFORE" || true
           fi
-          if ! git fetch -q --depth=1 origin "$BEFORE" \
-             || ! changed=$(git diff --name-only "$BEFORE" "$AFTER"); then
-            echo "Diff niet te lezen: alle drie."
+          if ! changed=$(git diff --name-only "$BEFORE" "$AFTER"); then
+            echo "Diff niet te lezen: $all."
             echo "list=$all" >> "$GITHUB_OUTPUT"; exit 0
           fi
           echo "$changed"
@@ -140,15 +146,11 @@ jobs:
           echo "tests: $RESULT"
           [ "$RESULT" = success ]
 
-  voorproef:
-    # The preview image, ghcr.io/codebyarne/huismus:main: what is on main
-    # now, for trying it on a Pi before a release (docs/hulp/docker.nl.md,
-    # "Een voorproef draaien"). Only from a push to main, and only after
-    # every engine above is green. It moves no release tag (latest, X.Y,
-    # X.Y.Z): those belong to release.yml, so nobody gets this image without
-    # asking for it. The build is release.yml's, so a Dockerfile that broke
-    # shows here, weeks before the release would find it.
-    needs: verify
+  voorproef-bouwen:
+    # The preview image (see voorproef below), built while the tests run and
+    # pushed without a tag: nobody gets it until voorproef names it. The build
+    # is release.yml's, so a Dockerfile that broke shows here, weeks before
+    # the release would find it.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     # The arm64 half is emulated (QEMU) and slow when the cache is cold.
@@ -156,6 +158,8 @@ jobs:
     permissions:
       contents: read
       packages: write
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
     steps:
       - uses: actions/checkout@v4
 
@@ -172,14 +176,44 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and push (arm64 + amd64)
+      - name: Build and push, without a tag (arm64 + amd64)
+        id: build
         uses: docker/build-push-action@v6
         with:
           context: .
           platforms: linux/amd64,linux/arm64
-          push: true
-          tags: ghcr.io/${{ github.repository }}:main
+          outputs: type=image,name=ghcr.io/${{ github.repository }},push-by-digest=true,name-canonical=true,push=true
           # Which commit this is: `docker image inspect` shows it.
           labels: org.opencontainers.image.revision=${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  voorproef:
+    # The preview, ghcr.io/codebyarne/huismus:main: what is on main now, for
+    # trying it on a Pi before a release (docs/hulp/docker.nl.md, "Een
+    # voorproef draaien"). Only from a push to main, and only after every
+    # engine above is green: then the image built above gets its name. It
+    # moves no release tag (latest, X.Y, X.Y.Z): those belong to release.yml,
+    # so nobody gets this image without asking for it.
+    needs: [verify, voorproef-bouwen]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      packages: write
+    steps:
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Name it main
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}
+          DIGEST: ${{ needs.voorproef-bouwen.outputs.digest }}
+        run: docker buildx imagetools create --tag "$IMAGE:main" "$IMAGE@$DIGEST"
