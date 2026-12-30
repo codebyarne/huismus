@@ -54,4 +54,4 @@ everything that can be.
 - Send your records to the app's maker.
 - Sell your data or give it to others.
 
-Questions? Email hallo@mijnhuismus.nl.
+Questions? Ask them with [the form on mijnhuismus.nl](https://mijnhuismus.nl/en/question/).
