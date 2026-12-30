@@ -42,12 +42,58 @@ def render_pdf(document, *, lines=None, preview: bool = False) -> bytes:
     `lines` and `preview` are for documents.preview only: the lines of a
     document that is not saved, and a "VOORBEELD" mark on every page. A
     saved document renders its own lines."""
+    page = render_html(document, lines=lines, preview=preview)
+    return letterhead.behind(document, pdf_of(document, page))
+
+
+def pdf_of(document, page: str) -> bytes:
+    """The PDF of render_html()'s page, with room for the whole footer."""
     # Imported here: the app for iPhone and iPad has no WeasyPrint and never
     # gets here (core.abilities; issue #74, step 6b).
+    from weasyprint import CSS, HTML
+
+    margin = CSS(string=f"@page {{ margin-bottom: {_bottom_margin_mm(document)}mm !important }}")
+    return HTML(string=page).write_pdf(stylesheets=[margin])
+
+
+# The room for the text at the bottom of every page (invoice.css). A footer
+# of up to seven lines of 15pt fits in the usual 42 mm.
+USUAL_BOTTOM_MM = 42
+FOOTER_LINE_MM = 15 * 25.4 / 72
+FOOTER_LINES_THAT_FIT = 7
+# Above the text (padding) and below it, to the edge of the paper.
+FOOTER_AROUND_MM = 2.5 + 8
+# Half a page of footer at most: the lines need room too.
+MOST_BOTTOM_MM = 150
+MOST_FOOTER_CHARACTERS = 6000
+MOST_FOOTER_BREAKS = 40
+
+
+def _bottom_margin_mm(document) -> float:
+    """How much room the footer needs (#566). A long one ran off the paper,
+    and what comes last in it went first: the KOR text. CSS can't let the
+    margin of a page grow with its content, so the footer is first laid out
+    on its own, on pages of one line high: the pages are its lines."""
     from weasyprint import HTML
 
-    page = render_html(document, lines=lines, preview=preview)
-    return letterhead.behind(document, HTML(string=page).write_pdf())
+    with translation.override(document.language):
+        footer = render_to_string(
+            "pdf/_page_footer.html",
+            {"document": document, "business": document.business_snapshot},
+        )
+    # Longer than the most room there is: no need to count on (a page per
+    # line, so a very long text would take minutes).
+    if len(footer) > MOST_FOOTER_CHARACTERS or footer.count("<br>") > MOST_FOOTER_BREAKS:
+        return MOST_BOTTOM_MM
+    # The width of the page between its margins: 210 - 2 x 13 mm.
+    style = (
+        "@page { size: 184mm 15pt; margin: 0 } body { margin: 0; orphans: 1; widows: 1;"
+        ' font: 10pt/15pt Helvetica, Arial, "Liberation Sans", sans-serif }'
+    )
+    lines = len(HTML(string=f"<style>{style}</style>{footer}").render().pages)
+    if lines <= FOOTER_LINES_THAT_FIT:
+        return USUAL_BOTTOM_MM
+    return min(FOOTER_AROUND_MM + lines * FOOTER_LINE_MM, MOST_BOTTOM_MM)
 
 
 def render_html(document, *, lines=None, preview: bool = False, logo: dict | None = None) -> str:

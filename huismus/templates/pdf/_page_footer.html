@@ -1,0 +1,8 @@
+{% load i18n money documents_tags %}{% if document.kind != "quote" or document.footer_text or document.kor_text_snapshot or document.reverse_charge_text_snapshot or document.exempt_text_snapshot %}<div class="page-footer">
+    {% if document.kind == "invoice" %}{% if document.due_date %}{% blocktranslate with amount=document.total_cents|money date=document.due_date|date:"d-m-Y" iban=business.iban|iban name=business.business_name number=document.number %}We verzoeken je vriendelijk het bovenstaande bedrag van {{ amount }} vóór {{ date }} te voldoen op IBAN-nummer {{ iban }} t.n.v. {{ name }} onder vermelding van factuurnummer {{ number }}.{% endblocktranslate %}{% else %}{% blocktranslate with amount=document.total_cents|money iban=business.iban|iban name=business.business_name number=document.number %}We verzoeken je vriendelijk het bovenstaande bedrag van {{ amount }} te voldoen op IBAN-nummer {{ iban }} t.n.v. {{ name }} onder vermelding van factuurnummer {{ number }}.{% endblocktranslate %}{% endif %}{% if business.bic %} ({% translate "BIC" %} {{ business.bic }}){% endif %}
+    {% elif document.kind == "credit_note" %}{% blocktranslate with number=document.related_document.number %}Dit bedrag wordt verrekend met factuur {{ number }}. Je hoeft niets over te maken.{% endblocktranslate %}
+    {% endif %}{% if document.footer_text %}{{ document.footer_text|linebreaksbr }}{% endif %}
+    {% if document.kor_text_snapshot %}{{ document.kor_text_snapshot }}{% endif %}
+    {% if document.reverse_charge_text_snapshot %}{{ document.reverse_charge_text_snapshot }}{% endif %}
+    {% if document.exempt_text_snapshot %}{{ document.exempt_text_snapshot }}{% endif %}
+</div>{% endif %}
