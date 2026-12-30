@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 06:45+0100\n"
+"POT-Creation-Date: 2026-12-30 09:30+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -254,12 +254,8 @@ msgstr ""
 "After that you can mail it or download the PDF. You can still edit the quote "
 "after that."
 
-msgid ""
-"Daarna ligt het document vast en kun je het niet meer verwijderen. "
-"Corrigeren doe je met een creditnota."
-msgstr ""
-"After that the document is final and you can't delete it. To correct it, "
-"make a credit note."
+msgid "Daarna ligt het document vast. Corrigeren doe je met een creditnota."
+msgstr "After that the document is final. To correct it, make a credit note."
 
 msgid ""
 "Alleen een uitgegeven factuur of creditnota, of een verzonden offerte, kun "
@@ -902,11 +898,11 @@ msgstr "You've entered trips, so Mileage stays in the menu."
 msgid "Je hebt een bankafschrift ingelezen, dus Bank blijft in het menu."
 msgstr "You've imported a bank statement, so Bank stays in the menu."
 
-msgid "Wachtwoord"
-msgstr "Password"
-
 msgid "Laat leeg als je niet bent ingeschreven bij de KvK."
 msgstr "Leave this empty if you are not registered with the KvK."
+
+msgid "Wachtwoord"
+msgstr "Password"
 
 msgid "Algemene voorwaarden"
 msgstr "Terms and conditions"
@@ -1007,12 +1003,14 @@ msgstr "Your letterhead must be A4 portrait. Choose another PDF."
 msgid ""
 "Je briefpapier heeft meer dan twee pagina's. Kies een pdf met één of twee "
 "pagina's."
-msgstr "Your letterhead has more than two pages. Choose a PDF with one or two pages."
+msgstr ""
+"Your letterhead has more than two pages. Choose a PDF with one or two pages."
 
 msgid ""
 "Huismus kan deze pdf niet gebruiken. Sla hem opnieuw op als pdf, zonder "
 "wachtwoord."
-msgstr "Huismus can't use this PDF. Save it as a PDF again, without a password."
+msgstr ""
+"Huismus can't use this PDF. Save it as a PDF again, without a password."
 
 #, python-format
 msgid "Dit logo is groter dan %(max_mb)s MB. Kies een kleiner bestand."
@@ -2536,6 +2534,11 @@ msgstr "Product saved."
 msgid "Artikel verwijderd."
 msgstr "Product deleted."
 
+msgid ""
+"Je kunt alleen je laatste factuur verwijderen, zolang hij niet gemaild, "
+"betaald of gecrediteerd is. Corrigeer deze factuur met een creditnota."
+msgstr "You can only delete your last invoice, as long as it hasn't been mailed, paid or credited. Correct this invoice with a credit note."
+
 msgid "prijs per eenheid"
 msgstr "unit price"
 
@@ -2677,7 +2680,9 @@ msgstr "Fill in the reverse charge text first, under Settings → VAT."
 msgid ""
 "Je briefpapier staat niet meer in Huismus. Kies de pdf opnieuw bij "
 "Instellingen › Huisstijl, of verwijder hem daar."
-msgstr "Your letterhead is no longer in Huismus. Choose the PDF again under Settings › Branding, or remove it there."
+msgstr ""
+"Your letterhead is no longer in Huismus. Choose the PDF again under "
+"Settings › Branding, or remove it there."
 
 msgid "Vul eerst de tekst bij vrijgesteld werk in, bij Instellingen → Btw."
 msgstr "Fill in the text for exempt work first, under Settings → VAT."
@@ -2824,6 +2829,15 @@ msgstr "number sequence"
 msgid "nummerreeksen"
 msgstr "number sequences"
 
+msgid "nummer"
+msgstr "number"
+
+msgid "vrijgekomen nummer"
+msgstr "released number"
+
+msgid "vrijgekomen nummers"
+msgstr "released numbers"
+
 msgid "creditnota"
 msgstr "credit note"
 
@@ -2844,9 +2858,6 @@ msgstr "expired"
 
 msgid "uitgegeven"
 msgstr "issued"
-
-msgid "nummer"
-msgstr "number"
 
 msgid "uitgiftedatum"
 msgstr "issue date"
@@ -3063,6 +3074,9 @@ msgstr "product"
 
 msgid "artikelen"
 msgstr "products"
+
+msgid "Dit is niet het laatste nummer."
+msgstr "This isn't the last number."
 
 msgid "[klantnummer]"
 msgstr "[customer number]"
@@ -3285,6 +3299,10 @@ msgstr ""
 msgid "Concept verwijderd."
 msgstr "Draft deleted."
 
+#, python-format
+msgid "Factuur verwijderd. Nummer %(number)s is weer vrij."
+msgstr "Invoice deleted. Number %(number)s is free again."
+
 msgid "Offerte opgeslagen."
 msgstr "Quote saved."
 
@@ -3294,6 +3312,9 @@ msgstr "Draft saved."
 #, python-format
 msgid "%(kind)s %(number)s is uitgegeven."
 msgstr "%(kind)s %(number)s has been issued."
+
+msgid "Je mailt hem zodra je internet hebt."
+msgstr "You'll email it as soon as you have internet."
 
 #, python-format
 msgid ""
@@ -3324,9 +3345,6 @@ msgstr "Your mail password is missing. Enter it under Settings → Mail."
 
 msgid "Je hoofdapparaat mailt hem zodra hij de pdf heeft gemaakt."
 msgstr "Your main device emails it as soon as it has made the PDF."
-
-msgid "Je mailt hem zodra je internet hebt."
-msgstr "You'll email it as soon as you have internet."
 
 #, python-format
 msgid "Herinnering gestuurd naar %(to)s."
@@ -3552,7 +3570,6 @@ msgstr "Fill in the VAT amount. No VAT paid? Then fill in 0."
 msgid "Kies het btw-tarief."
 msgstr "Choose the VAT rate."
 
-#, python-format
 msgid "Bij 0% of geen btw is het btw-bedrag € 0,00."
 msgstr "With 0% or no VAT, the VAT amount is € 0.00."
 
@@ -3669,7 +3686,6 @@ msgstr "Saved. Huismus picks up new receipts from %(place)s by itself."
 msgid "Bonnetje verwijderd."
 msgstr "Receipt deleted."
 
-#, python-format
 msgid "0% of geen btw"
 msgstr "0% or no VAT"
 
@@ -4202,7 +4218,6 @@ msgstr "High rate"
 msgid "Laag tarief"
 msgstr "Low rate"
 
-#, python-format
 msgid "0% of niet bij jou belast"
 msgstr "0% or not taxed with you"
 
@@ -5201,7 +5216,6 @@ msgstr "Revenue 1a high rate"
 msgid "Omzet 1b laag tarief"
 msgstr "Revenue 1b low rate"
 
-#, python-format
 msgid "Omzet 1e 0% of niet bij jou belast"
 msgstr "Revenue 1e 0% or not taxed with you"
 
@@ -5253,7 +5267,6 @@ msgstr "Supplies/services subject to the high VAT rate"
 msgid "Leveringen/diensten belast met laag tarief"
 msgstr "Supplies/services subject to the low VAT rate"
 
-#, python-format
 msgid "Leveringen/diensten belast met 0% of niet bij u belast"
 msgstr "Supplies/services taxed at 0% or not taxed to you"
 
@@ -5786,6 +5799,9 @@ msgstr "based on your own percentage"
 msgid "naar je omzet"
 msgstr "based on your revenue"
 
+msgid "Gedeelde kosten"
+msgstr "Shared costs"
+
 #, python-format
 msgid "Correctie over het jaar, %(percent)s%% over heel %(year)s"
 msgstr "Correction for the year, %(percent)s%% for all of %(year)s"
@@ -6219,9 +6235,6 @@ msgstr "Main menu"
 msgid "Overzicht"
 msgstr "Overview"
 
-msgid "Artikelen"
-msgstr "Products"
-
 msgid "Categorieën"
 msgstr "Categories"
 
@@ -6230,6 +6243,9 @@ msgstr "Projects"
 
 msgid "Investeringen"
 msgstr "Investments"
+
+msgid "Artikelen"
+msgstr "Products"
 
 msgid "Rapporten"
 msgstr "Reports"
@@ -6895,7 +6911,9 @@ msgid ""
 "Komt als achtergrond onder elke nieuwe factuur, creditnota en offerte. "
 "Huismus zet je logo en bedrijfsgegevens er zelf op, dus laat die weg op je "
 "briefpapier."
-msgstr "Goes behind every new invoice, credit note and quote. Huismus adds your logo and business details itself, so leave those off your letterhead."
+msgstr ""
+"Goes behind every new invoice, credit note and quote. Huismus adds your logo "
+"and business details itself, so leave those off your letterhead."
 
 msgid "Briefpapier verwijderen"
 msgstr "Delete letterhead"
@@ -6906,16 +6924,21 @@ msgstr "Drag your letterhead here"
 msgid ""
 "of kies een bestand · pdf, A4 staand, hoogstens 5 MB. Huismus bewaart hem "
 "als je opslaat."
-msgstr "or choose a file · PDF, A4 portrait, 5 MB at most. Huismus keeps it when you save."
+msgstr ""
+"or choose a file · PDF, A4 portrait, 5 MB at most. Huismus keeps it when you "
+"save."
 
 msgid ""
 "De eerste pagina ligt onder pagina 1, de tweede onder de volgende pagina's."
-msgstr "The first page goes behind page 1, the second behind the pages after it."
+msgstr ""
+"The first page goes behind page 1, the second behind the pages after it."
 
 msgid ""
 "Bekijk het met Voorbeeld-pdf bij een concept. Wat je al hebt uitgegeven of "
 "verzonden, verandert niet."
-msgstr "See it with Preview PDF on a draft. What you already issued or sent doesn't change."
+msgstr ""
+"See it with Preview PDF on a draft. What you already issued or sent doesn't "
+"change."
 
 msgid ""
 "Bij Gmail vul je je Gmail-adres en een app-wachtwoord in. Bij Anders vul je "
@@ -8614,7 +8637,9 @@ msgstr ""
 msgid ""
 "Het briefpapier van dit document staat niet meer in Huismus. De pdf heeft nu "
 "geen achtergrond."
-msgstr "The letterhead of this document is no longer in Huismus. The PDF now has no background."
+msgstr ""
+"The letterhead of this document is no longer in Huismus. The PDF now has no "
+"background."
 
 msgid "Aantal"
 msgstr "Quantity"
@@ -9046,6 +9071,26 @@ msgid ""
 msgstr ""
 "The original PDF from Moneybird is kept, but after editing it no longer "
 "matches the invoice."
+
+msgid "Factuur verwijderen?"
+msgstr "Delete invoice?"
+
+#, python-format
+msgid "Huismus verwijdert factuur %(number)s met al zijn regels. Dat kun je niet ongedaan maken. Nummer %(number)s komt weer vrij, dus je nummering krijgt geen gat."
+msgstr "Huismus deletes invoice %(number)s and all its lines. You can't undo this. Number %(number)s is free again, so your numbering gets no gap."
+
+msgid "Heb je de pdf zelf al naar je klant gestuurd, of gemaild vanaf een ander apparaat? Maak dan een creditnota. Anders krijgen twee facturen hetzelfde nummer."
+msgstr "Did you already send the PDF to your customer yourself, or mail it from another device? Then make a credit note. Otherwise two invoices get the same number."
+
+#, python-format
+msgid ""
+"Je deed al aangifte over %(name)s. Verwijder je hem, dan klopt die aangifte "
+"niet meer."
+msgstr "You already filed a return for %(name)s. If you delete this invoice, that return no longer matches."
+
+msgid ""
+"Is dit de enige factuur in zijn periodieke reeks, dan stopt die reeks ook."
+msgstr "If this is the only invoice in its recurring series, that series stops too."
 
 msgid "Periodiek maken"
 msgstr "Make recurring"
@@ -11260,9 +11305,6 @@ msgstr ""
 msgid "Hoort in geen rubriek."
 msgstr "Goes in no box."
 
-msgid "Gedeelde kosten"
-msgstr "Shared costs"
-
 #, python-format
 msgid "%(percent)s%% van %(amount)s btw, naar je eigen percentage"
 msgstr "%(percent)s%% of %(amount)s VAT, based on your own percentage"
@@ -11609,6 +11651,24 @@ msgstr ""
 
 msgid "Meer over de desktop-app"
 msgstr "More about the desktop app"
+
+msgid "Je vraag"
+msgstr "Your question"
+
+msgid "Je e-mailadres"
+msgstr "Your email address"
+
+msgid "Hierop krijg je antwoord."
+msgstr "We'll answer you here."
+
+msgid "Waar gebruik je Huismus?"
+msgstr "Where do you use Huismus?"
+
+msgid "niet verplicht"
+msgstr "optional"
+
+msgid "Laat dit veld leeg"
+msgstr "Leave this field empty"
 
 msgid "Waarom vraagt Windows of je de app vertrouwt?"
 msgstr "Why does Windows ask whether you trust the app?"
@@ -13108,29 +13168,11 @@ msgid ""
 "href=\"mailto:hallo@mijnhuismus.nl\">hallo@mijnhuismus.nl</a>."
 msgstr ""
 "Your question wasn't sent. Go back with your browser's back button and try "
-"again later. Still not working? Email <a href=\"mailto:hallo@mijnhuismus."
-"nl\">hallo@mijnhuismus.nl</a>."
+"again later. Still not working? Email <a "
+"href=\"mailto:hallo@mijnhuismus.nl\">hallo@mijnhuismus.nl</a>."
 
 msgid "Vragen over Huismus: installeren, overstappen, hoe iets werkt."
 msgstr "Questions about Huismus: installing, switching, how something works."
-
-msgid "Je vraag"
-msgstr "Your question"
-
-msgid "Je e-mailadres"
-msgstr "Your email address"
-
-msgid "Hierop krijg je antwoord."
-msgstr "We'll answer you here."
-
-msgid "Waar gebruik je Huismus?"
-msgstr "Where do you use Huismus?"
-
-msgid "niet verplicht"
-msgstr "optional"
-
-msgid "Laat dit veld leeg"
-msgstr "Leave this field empty"
 
 msgid "Veelgestelde vragen over Huismus"
 msgstr "Frequently asked questions about Huismus"
@@ -13243,12 +13285,12 @@ msgstr "Who makes Huismus"
 
 msgid ""
 "Huismus wordt gemaakt in Nederland door Arne Krijnsen. Over de maker en wat "
-"die nog meer doet, lees je op <a href=\"https://www.arnekrijnsen."
-"com\">arnekrijnsen.com</a>."
+"die nog meer doet, lees je op <a href=\"https://"
+"www.arnekrijnsen.com\">arnekrijnsen.com</a>."
 msgstr ""
 "Huismus is made in the Netherlands by Arne Krijnsen. You can read about him "
-"and his other work on <a href=\"https://www.arnekrijnsen.com\">arnekrijnsen."
-"com</a>."
+"and his other work on <a href=\"https://"
+"www.arnekrijnsen.com\">arnekrijnsen.com</a>."
 
 msgid "Niet vermeld"
 msgstr "Not stated"
@@ -13760,8 +13802,8 @@ msgid "Importeren uit andere pakketten en uit Excel"
 msgstr "Import from other bookkeeping apps and from Excel"
 
 msgid ""
-"Met het sjabloon, en een handleiding voor Rompslomp, Tellow, e-Boekhouden."
-"nl, Jortt, Exact Online, SnelStart, MoneyMonk en Excel."
+"Met het sjabloon, en een handleiding voor Rompslomp, Tellow, e-"
+"Boekhouden.nl, Jortt, Exact Online, SnelStart, MoneyMonk en Excel."
 msgstr ""
 "With the template, and a guide for Rompslomp, Tellow, e-Boekhouden.nl, "
 "Jortt, Exact Online, SnelStart, MoneyMonk and Excel."
@@ -13957,9 +13999,6 @@ msgstr "Docker (in your browser)"
 #, python-format
 #~ msgid "Kwijt of weg? Ontkoppel %(name)s."
 #~ msgstr "Lost or gone? Unlink %(name)s."
-
-#~ msgid "ziet alles van de laatste stand."
-#~ msgstr "sees everything as of the latest state."
 
 #~ msgid "Kijk mee met je administratie."
 #~ msgstr "View your administration."

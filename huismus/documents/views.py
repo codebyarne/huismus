@@ -29,6 +29,7 @@ from huismus.reports import filing
 
 from . import quote_acceptance, ubl
 from .articles import add_article_line, line_values
+from .deleting import DeleteError, can_delete_issued, delete_issued
 from .detail import contact_changed_since_issue, timeline_events
 from .drafts import (
     copy_document,
@@ -187,6 +188,26 @@ def document_delete(request, pk, kind="invoice"):
     if credited_invoice is not None:
         return redirect("documents:edit", pk=credited_invoice.pk)
     return redirect("quotes:list" if kind == "quote" else "documents:list")
+
+
+@login_required
+def document_delete_issued(request, pk):
+    """ "Verwijderen" on the last issued invoice (documents.deleting). Only
+    by POST, from the confirmation dialog on its page."""
+    document = get_object_or_404(Document, pk=pk, kind="invoice", status="issued")
+    if request.method != "POST":
+        return redirect("documents:edit", pk=document.pk)
+    number = document.number
+    try:
+        delete_issued(document)
+    except DeleteError as error:
+        messages.error(request, str(error))
+        return redirect("documents:edit", pk=document.pk)
+    messages.success(
+        request,
+        _("Factuur verwijderd. Nummer %(number)s is weer vrij.") % {"number": number},
+    )
+    return redirect("documents:list")
 
 
 def _chosen_prices_include_vat(form, document) -> bool:
@@ -732,6 +753,8 @@ def _detail_context(document):
     context.update(
         {
             "document": invoice,
+            # Only the last invoice, while nobody has it (documents.deleting).
+            "can_delete": can_delete_issued(invoice),
             "paid_cents": invoice.paid_cents,
             "credited_cents": invoice.credited_cents,
             "outstanding_cents": outstanding,

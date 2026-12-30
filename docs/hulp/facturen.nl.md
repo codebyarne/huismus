@@ -99,10 +99,35 @@ bedrag en het nummer dat de factuur krijgt. Met **Definitief uitgeven**:
 - legt Huismus je bedrijfsgegevens en die van de klant vast zoals ze nu
   zijn. Verander je later een adres, dan blijft de factuur zoals je hem
   verstuurde;
-- staat de factuur vast. Je kunt hem niet meer wijzigen of verwijderen.
+- staat de factuur vast. Corrigeren doe je met een creditnota. Alleen je
+  laatste factuur kun je nog [verwijderen](#je-laatste-factuur-verwijderen).
 
 Daarna download je de pdf met **PDF**, of mail je hem met **Mailen**. Zie
 [Mailen](mailen.nl.md).
+
+## Je laatste factuur verwijderen
+
+Per ongeluk uitgegeven, of was het een proef? Je laatste factuur kun je weer
+verwijderen, zonder creditnota. Open de factuur en klik op **Verwijderen…**.
+Het nummer komt vrij voor je volgende factuur. Zo houd je geen gat in
+je nummers.
+
+De knop staat er alleen bij de factuur met het laatste nummer, en alleen
+zolang:
+
+- je in een nieuw jaar nog geen factuur hebt uitgegeven, als je nummers elk
+  jaar opnieuw beginnen;
+- je hem niet vanuit Huismus hebt gemaild, ook niet als dat mislukte;
+- er geen betaling op staat;
+- er geen creditnota bij hoort, ook geen concept.
+
+Een geïmporteerde factuur blijft altijd staan, net als een factuur met een
+nummer van een ander nummerformaat dan je nu gebruikt. Verwijderen doe je op
+je hoofdapparaat, en alleen facturen die je daar uitgaf.
+
+Heb je de pdf zelf al naar je klant gestuurd, of hem net gemaild vanaf een
+ander apparaat? Dat weet Huismus niet. Maak dan
+een creditnota, anders krijgen twee facturen hetzelfde nummer.
 
 ## E-factuur
 

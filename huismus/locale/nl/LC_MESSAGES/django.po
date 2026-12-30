@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 06:45+0100\n"
+"POT-Creation-Date: 2026-12-30 09:30+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -245,9 +245,7 @@ msgid ""
 "aanpassen."
 msgstr ""
 
-msgid ""
-"Daarna ligt het document vast en kun je het niet meer verwijderen. "
-"Corrigeren doe je met een creditnota."
+msgid "Daarna ligt het document vast. Corrigeren doe je met een creditnota."
 msgstr ""
 
 msgid ""
@@ -828,10 +826,10 @@ msgstr ""
 msgid "Je hebt een bankafschrift ingelezen, dus Bank blijft in het menu."
 msgstr ""
 
-msgid "Wachtwoord"
+msgid "Laat leeg als je niet bent ingeschreven bij de KvK."
 msgstr ""
 
-msgid "Laat leeg als je niet bent ingeschreven bij de KvK."
+msgid "Wachtwoord"
 msgstr ""
 
 msgid "Algemene voorwaarden"
@@ -2379,6 +2377,11 @@ msgstr ""
 msgid "Artikel verwijderd."
 msgstr ""
 
+msgid ""
+"Je kunt alleen je laatste factuur verwijderen, zolang hij niet gemaild, "
+"betaald of gecrediteerd is. Corrigeer deze factuur met een creditnota."
+msgstr ""
+
 msgid "prijs per eenheid"
 msgstr ""
 
@@ -2652,6 +2655,15 @@ msgstr ""
 msgid "nummerreeksen"
 msgstr ""
 
+msgid "nummer"
+msgstr ""
+
+msgid "vrijgekomen nummer"
+msgstr ""
+
+msgid "vrijgekomen nummers"
+msgstr ""
+
 msgid "creditnota"
 msgstr ""
 
@@ -2671,9 +2683,6 @@ msgid "verlopen"
 msgstr ""
 
 msgid "uitgegeven"
-msgstr ""
-
-msgid "nummer"
 msgstr ""
 
 msgid "uitgiftedatum"
@@ -2892,6 +2901,9 @@ msgstr ""
 msgid "artikelen"
 msgstr ""
 
+msgid "Dit is niet het laatste nummer."
+msgstr ""
+
 msgid "[klantnummer]"
 msgstr ""
 
@@ -3088,6 +3100,10 @@ msgstr ""
 msgid "Concept verwijderd."
 msgstr ""
 
+#, python-format
+msgid "Factuur verwijderd. Nummer %(number)s is weer vrij."
+msgstr ""
+
 msgid "Offerte opgeslagen."
 msgstr ""
 
@@ -3096,6 +3112,9 @@ msgstr ""
 
 #, python-format
 msgid "%(kind)s %(number)s is uitgegeven."
+msgstr ""
+
+msgid "Je mailt hem zodra je internet hebt."
 msgstr ""
 
 #, python-format
@@ -3124,9 +3143,6 @@ msgid "Je mailwachtwoord ontbreekt. Vul het in bij Instellingen → Mailen."
 msgstr ""
 
 msgid "Je hoofdapparaat mailt hem zodra hij de pdf heeft gemaakt."
-msgstr ""
-
-msgid "Je mailt hem zodra je internet hebt."
 msgstr ""
 
 #, python-format
@@ -3339,7 +3355,6 @@ msgstr ""
 msgid "Kies het btw-tarief."
 msgstr ""
 
-#, python-format
 msgid "Bij 0% of geen btw is het btw-bedrag € 0,00."
 msgstr ""
 
@@ -3453,7 +3468,6 @@ msgstr ""
 msgid "Bonnetje verwijderd."
 msgstr ""
 
-#, python-format
 msgid "0% of geen btw"
 msgstr ""
 
@@ -3973,7 +3987,6 @@ msgstr ""
 msgid "Laag tarief"
 msgstr ""
 
-#, python-format
 msgid "0% of niet bij jou belast"
 msgstr ""
 
@@ -4858,7 +4871,6 @@ msgstr ""
 msgid "Omzet 1b laag tarief"
 msgstr ""
 
-#, python-format
 msgid "Omzet 1e 0% of niet bij jou belast"
 msgstr ""
 
@@ -4910,7 +4922,6 @@ msgstr ""
 msgid "Leveringen/diensten belast met laag tarief"
 msgstr ""
 
-#, python-format
 msgid "Leveringen/diensten belast met 0% of niet bij u belast"
 msgstr ""
 
@@ -5424,6 +5435,9 @@ msgstr ""
 msgid "naar je omzet"
 msgstr ""
 
+msgid "Gedeelde kosten"
+msgstr ""
+
 #, python-format
 msgid "Correctie over het jaar, %(percent)s%% over heel %(year)s"
 msgstr ""
@@ -5825,9 +5839,6 @@ msgstr ""
 msgid "Overzicht"
 msgstr ""
 
-msgid "Artikelen"
-msgstr ""
-
 msgid "Categorieën"
 msgstr ""
 
@@ -5835,6 +5846,9 @@ msgid "Projecten"
 msgstr ""
 
 msgid "Investeringen"
+msgstr ""
+
+msgid "Artikelen"
 msgstr ""
 
 msgid "Rapporten"
@@ -8428,6 +8442,26 @@ msgid ""
 "niet meer met de factuur."
 msgstr ""
 
+msgid "Factuur verwijderen?"
+msgstr ""
+
+#, python-format
+msgid "Huismus verwijdert factuur %(number)s met al zijn regels. Dat kun je niet ongedaan maken. Nummer %(number)s komt weer vrij, dus je nummering krijgt geen gat."
+msgstr ""
+
+msgid "Heb je de pdf zelf al naar je klant gestuurd, of gemaild vanaf een ander apparaat? Maak dan een creditnota. Anders krijgen twee facturen hetzelfde nummer."
+msgstr ""
+
+#, python-format
+msgid ""
+"Je deed al aangifte over %(name)s. Verwijder je hem, dan klopt die aangifte "
+"niet meer."
+msgstr ""
+
+msgid ""
+"Is dit de enige factuur in zijn periodieke reeks, dan stopt die reeks ook."
+msgstr ""
+
 msgid "Periodiek maken"
 msgstr ""
 
@@ -10435,9 +10469,6 @@ msgstr ""
 msgid "Hoort in geen rubriek."
 msgstr ""
 
-msgid "Gedeelde kosten"
-msgstr ""
-
 #, python-format
 msgid "%(percent)s%% van %(amount)s btw, naar je eigen percentage"
 msgstr ""
@@ -10749,6 +10780,24 @@ msgstr ""
 
 msgid "Meer over de desktop-app"
 msgstr ""
+
+msgid "Je vraag"
+msgstr "Je vraag"
+
+msgid "Je e-mailadres"
+msgstr "Je e-mailadres"
+
+msgid "Hierop krijg je antwoord."
+msgstr "Hierop krijg je antwoord."
+
+msgid "Waar gebruik je Huismus?"
+msgstr "Waar gebruik je Huismus?"
+
+msgid "niet verplicht"
+msgstr "niet verplicht"
+
+msgid "Laat dit veld leeg"
+msgstr "Laat dit veld leeg"
 
 msgid "Waarom vraagt Windows of je de app vertrouwt?"
 msgstr ""
@@ -11977,24 +12026,6 @@ msgstr ""
 msgid "Vragen over Huismus: installeren, overstappen, hoe iets werkt."
 msgstr "Vragen over Huismus: installeren, overstappen, hoe iets werkt."
 
-msgid "Je vraag"
-msgstr "Je vraag"
-
-msgid "Je e-mailadres"
-msgstr "Je e-mailadres"
-
-msgid "Hierop krijg je antwoord."
-msgstr "Hierop krijg je antwoord."
-
-msgid "Waar gebruik je Huismus?"
-msgstr "Waar gebruik je Huismus?"
-
-msgid "niet verplicht"
-msgstr "niet verplicht"
-
-msgid "Laat dit veld leeg"
-msgstr "Laat dit veld leeg"
-
 msgid "Veelgestelde vragen over Huismus"
 msgstr ""
 
@@ -12079,8 +12110,8 @@ msgstr ""
 
 msgid ""
 "Huismus wordt gemaakt in Nederland door Arne Krijnsen. Over de maker en wat "
-"die nog meer doet, lees je op <a href=\"https://www.arnekrijnsen."
-"com\">arnekrijnsen.com</a>."
+"die nog meer doet, lees je op <a href=\"https://"
+"www.arnekrijnsen.com\">arnekrijnsen.com</a>."
 msgstr ""
 
 msgid "Niet vermeld"
@@ -12527,8 +12558,8 @@ msgid "Importeren uit andere pakketten en uit Excel"
 msgstr ""
 
 msgid ""
-"Met het sjabloon, en een handleiding voor Rompslomp, Tellow, e-Boekhouden."
-"nl, Jortt, Exact Online, SnelStart, MoneyMonk en Excel."
+"Met het sjabloon, en een handleiding voor Rompslomp, Tellow, e-"
+"Boekhouden.nl, Jortt, Exact Online, SnelStart, MoneyMonk en Excel."
 msgstr ""
 
 msgid "Auditfile voor je boekhouder"

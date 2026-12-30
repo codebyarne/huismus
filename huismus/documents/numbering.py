@@ -87,6 +87,63 @@ def allocate_number(kind: str, year: int | None, *, series: str | None = None) -
     return row.values_list("last_value", flat=True).get()
 
 
+def holds_last_number(
+    kind: str, *, template: str, year: int | None, customer: str, number: str
+) -> bool:
+    """Whether `number` is the last one this device's sequence gave, and
+    this device may still give numbers. Reads only, for the page."""
+    try:
+        check_may_issue()
+    except NumberingError:
+        return False
+    last = next_sequence_number(kind, year=year) - 1
+    return (
+        last > 0
+        and not _gave_a_later_year(kind, year)
+        and number == _formatted(template, year=year, seq=last, customer=customer)
+    )
+
+
+def release_last_number(
+    kind: str, *, template: str, year: int | None, customer: str, number: str
+) -> None:
+    """Take back the last number of this device's sequence: the next
+    document gets it again. The inverse of allocate_number(), inside the
+    transaction that deletes the document (documents.deleting). Raises
+    NumberingError when `number` isn't the last one; the caller's rollback
+    then undoes the UPDATE, which comes first because it takes SQLite's
+    write lock."""
+    if not transaction.get_connection().in_atomic_block:
+        raise RuntimeError("release_last_number() must be called inside transaction.atomic()")
+    check_may_issue()
+    row = NumberSequence.objects.filter(series=this_series(), kind=kind, year=year)
+    released = row.filter(last_value__gt=0).update(last_value=F("last_value") - 1)
+    last = row.values_list("last_value", flat=True).get() + 1 if released else 0
+    if (
+        not released
+        or _gave_a_later_year(kind, year)
+        or number != _formatted(template, year=year, seq=last, customer=customer)
+    ):
+        raise NumberingError(_("Dit is niet het laatste nummer."))
+
+
+def _gave_a_later_year(kind: str, year: int | None) -> bool:
+    """With a yearly reset the last number of 2026 is no longer the last
+    one once 2027 has a number."""
+    return (
+        year is not None
+        and NumberSequence.objects.filter(
+            series=this_series(), kind=kind, year__gt=year, last_value__gt=0
+        ).exists()
+    )
+
+
+def _formatted(template: str, *, year: int | None, seq: int, customer: str) -> str:
+    return format_number(
+        series_template(template, this_series()), year=year, seq=seq, customer=customer
+    )
+
+
 # Where the customer number goes when it isn't known yet: the settings
 # page shows the next number without a document or contact to take it from.
 CUSTOMER_PLACEHOLDER = gettext_lazy("[klantnummer]")

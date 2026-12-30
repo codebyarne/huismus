@@ -200,6 +200,7 @@ MAIN_ONLY = frozenset(
         "documents:article_edit",
         "documents:copy",
         "documents:credit_note_create",
+        "documents:delete_issued",
         "documents:payment_create",
         "documents:recurring_start",
         "documents:recurring_stop",

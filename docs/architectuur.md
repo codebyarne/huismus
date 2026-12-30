@@ -29,6 +29,7 @@ flowchart TB
         RecurringInvoiceDocument --> |document| Document
         Document --> |related_document| Document
         NumberSequence
+        ReleasedNumber
         Article["Article<br/>(vaste regel, geen koppeling)"]
     end
     subgraph core
@@ -122,6 +123,8 @@ uit het diagram haalt:
   `documents.numbering` uit; de Moneybird-import zet de teller daarnaast
   op het hoogste geïmporteerde nummer (`huismus/imports/commit.py`), zodat de
   nummering daarna doorloopt.
+- **`ReleasedNumber`** heeft ook geen relaties: het nummer en de oude id van een
+  verwijderde laatste factuur (`huismus/documents/deleting.py`). De factuur zelf is weg.
 - **`ImportRun`** legt elke import vast, ook een proefdraai, met de hashes
   van de bestanden en het rapport. Geïmporteerde rijen herken je aan `source`
   en `external_id` op `Contact`, `Document` en `Expense`.
@@ -272,8 +275,8 @@ achtergrond, in `SPEC.md` sectie 5. Hier alleen waar je ze in de code vindt:
 | Regel | Waar |
 | --- | --- |
 | 1. Geld in centen | Velden `*_cents` (`BigIntegerField`), btw-tarieven in basispunten; weergeven met `huismus/core/templatetags/money.py`. |
-| 2. Uitgegeven is onveranderlijk | `Document.save()`/`delete()`, `DocumentLine` en `DocumentVatRow` (btw per tarief, vastgelegd bij uitgeven) in `huismus/documents/models.py`, plus SQLite-triggers in `huismus/documents/migrations/0003_immutability_triggers.py` en `0008_document_reopened_at.py`, `0016_vat_rows.py` (en `0010_emaillog_append_only_triggers.py` voor `EmailLog`; zoek op `TRIGGER` in `huismus/documents/migrations/`). De enige uitzondering: `huismus/documents/reopening.py` ("Toch bewerken"). |
-| 3. Nummers zonder gaten | `huismus/documents/numbering.py` (`allocate_number`, via `number_for`), op dit moment alleen aangeroepen vanuit `huismus/documents/issuing.py` (factuur, creditnota) en `huismus/documents/quoting.py` (offerte versturen), binnen de transactie die het document uitgeeft of verstuurt. |
+| 2. Uitgegeven is onveranderlijk | `Document.save()`/`delete()`, `DocumentLine` en `DocumentVatRow` (btw per tarief, vastgelegd bij uitgeven) in `huismus/documents/models.py`, plus SQLite-triggers in `huismus/documents/migrations/0003_immutability_triggers.py` en `0008_document_reopened_at.py`, `0016_vat_rows.py` (en `0010_emaillog_append_only_triggers.py` voor `EmailLog`; zoek op `TRIGGER` in `huismus/documents/migrations/`). Twee uitzonderingen: `huismus/documents/reopening.py` ("Toch bewerken") en `huismus/documents/deleting.py` (de laatste factuur verwijderen; `0030_released_number.py`). |
+| 3. Nummers zonder gaten | `huismus/documents/numbering.py` (`allocate_number`, via `number_for`), op dit moment alleen aangeroepen vanuit `huismus/documents/issuing.py` (factuur, creditnota) en `huismus/documents/quoting.py` (offerte versturen), binnen de transactie die het document uitgeeft of verstuurt. Terug gaat een nummer alleen met `release_last_number`, vanuit `huismus/documents/deleting.py`. |
 | 4. Eén totalenfunctie | `huismus/documents/totals.py` (`compute_totals`), voor scherm, pdf en import. |
 | 5. Snapshots | `huismus/documents/snapshots.py`, vastgelegd in `huismus/documents/issuing.py`. |
 | 6. Import idempotent, eerst proefdraaien | `huismus/imports/pipeline.py` en `huismus/imports/commit.py`. Kolommen op koptekst: `huismus/imports/detect.py`; waar elke kolom heen gaat, en welke verplicht is: `huismus/imports/columns.py`. |
