@@ -10,7 +10,7 @@ blok over de maker op de homepage.
 - De foto is van de eigenaar, met de achtergrond eraf: `docs/site/fotos/arne.600.webp` en
   `arne.1200.webp`. `scripts/site-beelden.sh` maakt die niet opnieuw.
 - Anders dan het design: tussen telefoon en breed scherm staat de foto vast op de onderrand
-  van het vlak, en het menu wordt al onder 1120 pixels een knop, omdat er een item bij kwam.
+  van het vlak, en het menu wordt al onder 1140 pixels een knop, omdat er een item bij kwam.
 
 De schermafbeeldingen zijn de artboards: `Main` (computer), `Telefoon`, `Homeblok` en
 `HomeblokTelefoon`.
