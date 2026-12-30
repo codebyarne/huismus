@@ -497,3 +497,21 @@ def test_an_exempt_article_makes_an_exempt_line_on_the_invoice(logged_in):
     assert logged_in.post(reverse("documents:create"), data).status_code == 302
     line = DocumentLine.objects.get()
     assert (line.tax_rate_bp, line.vat_exempt) == (0, True)
+
+
+def test_an_exempt_article_keeps_its_choice_after_exempt_work_stops(logged_in):
+    """Changing only the price, in the form as the page shows it, doesn't
+    lose "vrijgesteld"; another article isn't offered it."""
+    settings = _kor(False)
+    exempt, other = _article(tax_rate_bp=0, vat_exempt=True), _article()
+    form = ArticleForm(instance=exempt, settings=settings)
+    offered = dict(form.fields["tax_rate_bp"].choices)
+    assert form.initial["tax_rate_bp"] in offered
+    for form in (ArticleForm(instance=other, settings=settings), ArticleForm(settings=settings)):
+        assert "vrijgesteld" not in dict(form.fields["tax_rate_bp"].choices)
+    logged_in.post(
+        reverse("documents:article_edit", args=[exempt.pk]),
+        {"description": "Les", "unit_price_cents": "60", "tax_rate_bp": "vrijgesteld"},
+    )
+    exempt.refresh_from_db()
+    assert (exempt.unit_price_cents, exempt.vat_exempt) == (6000, True)

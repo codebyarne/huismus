@@ -285,10 +285,13 @@ class ArticleForm(forms.ModelForm):
         # Prices are without VAT (huismus-intern/besluiten.md, 2026-11-28).
         self.fields["unit_price_cents"].label = _("prijs per eenheid, zonder btw")
         field = self.fields["tax_rate_bp"]
-        field.choices = [
-            (choice, _choice_label(choice))
-            for choice in line_choices(Document(kind="invoice"), settings)
-        ]
+        choices = line_choices(Document(kind="invoice"), settings)
+        # An exempt article stays exempt when only its price changes, also
+        # after the user stopped offering exempt work (product-owner agent,
+        # 2026-12-30). A line made from it is then a plain 0% line.
+        if self.instance.vat_exempt and EXEMPT not in choices:
+            choices.append(EXEMPT)
+        field.choices = [(choice, _choice_label(choice)) for choice in choices]
         field.initial = str(default_rate(settings))
         if self.instance.pk:
             self.initial["tax_rate_bp"] = editor_value(self.instance)
