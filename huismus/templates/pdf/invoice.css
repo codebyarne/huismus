@@ -46,11 +46,13 @@
 .pdf .lines col.price { width: 24.7mm; }
 .pdf .lines col.total { width: 25mm; }
 .pdf .lines col.tax { width: 12.7mm; }
+/* "vrijgesteld" or "verlegd" needs more room than "21%" (#579). */
+.pdf .lines.with-vat-words col.tax { width: 19mm; }
 .pdf .lines .qty { padding-right: 3mm; }
 .pdf .lines .desc { padding-right: 4mm; }
 .pdf .lines .total { padding-right: 1.6mm; }
 .pdf .lines .tax { padding-right: 1.4mm; }
-/* "verlegd" / "reverse charge" (M18) may wrap within the narrow VAT column. */
+/* "reverse charge" (M18) may wrap within the VAT column. */
 .pdf .lines td.tax { white-space: normal; }
 /* A head may take two lines ("Bedrag incl. btw", #362), at the bottom. */
 .pdf .lines th { vertical-align: bottom; }
