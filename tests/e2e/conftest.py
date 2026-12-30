@@ -7,6 +7,7 @@ huismus/core/static/core/app.js, page swaps with hx-boost and switching language
 One-time setup: `uv run playwright install chromium`.
 """
 
+import contextlib
 import json
 import os
 from pathlib import Path
@@ -135,6 +136,24 @@ def _forget_this_computer(settings):
         (Path(settings.DATA_DIR) / name).unlink(missing_ok=True)
 
 
+def _wait_before_leaving(page):
+    """goto() waits for the parts of the page that fetch themselves (the
+    example at Instellingen › Huisstijl). A test leaves faster than a person,
+    and WebKit reports a request it cuts off as an error."""
+    goto = page.goto
+
+    def patient_goto(url, **options):
+        # The page may be on its way out already: then there is nothing to
+        # wait for. A part that never comes stays the test's own business.
+        # A locator, not wait_for_function: that one evaluates a string in
+        # the page, which the page's security policy refuses.
+        with contextlib.suppress(PlaywrightError):
+            page.locator(".htmx-request").first.wait_for(state="detached", timeout=5000)
+        return goto(url, **options)
+
+    page.goto = patient_goto
+
+
 @pytest.fixture
 def app(live_server, page, transactional_db, settings, browser_name):
     """A page logged in as a fresh user, with business settings filled in.
@@ -241,6 +260,7 @@ def app(live_server, page, transactional_db, settings, browser_name):
     page.click("button[type=submit]")
     page.wait_for_url(f"{live_server.url}/")
     page.base = live_server.url
+    _wait_before_leaving(page)
     yield page
     # The live server's issued documents would make the next flush fail on
     # the immutability triggers; see tests/support.py.
