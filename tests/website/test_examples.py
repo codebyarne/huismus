@@ -186,6 +186,11 @@ def test_word_and_excel_show_the_amounts_of_the_pdf(example, language):
     for cents in (*totals.line_totals_cents, totals.subtotal_cents, totals.total_cents):
         assert cents in amounts
         assert _money(cents) in pdf and _money(cents) in word
+    if example == names.INVOICE_WITHOUT_VAT:
+        # It says nothing about VAT but its own text (#595).
+        for text in (pdf, word):
+            assert not re.search(r"Subtota|0%", text)
+        return
     for _rate_bp, cents in totals.tax_per_rate:
         assert cents in amounts
         assert _money(cents) in pdf and _money(cents) in word
@@ -213,6 +218,11 @@ def test_the_formulas_count_like_the_app(example, language):
     by_formula = {v: k for k, v in formulas.items() if isinstance(v, str) and v.startswith("=")}
     subtotal = by_formula[f"=SUM(F{first}:F{last})"]
     assert _cents(shown.get(subtotal, 0)) == totals.subtotal_cents
+    if example == names.INVOICE_WITHOUT_VAT:
+        # Without VAT the sum of the lines is the total (#595).
+        assert totals.total_cents == totals.subtotal_cents
+        assert len(by_formula) == len(lines) + 1
+        return
     taxes = []
     for rate_bp, cents in totals.tax_per_rate:
         rate = Decimal(rate_bp) / 10000

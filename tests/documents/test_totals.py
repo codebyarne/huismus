@@ -69,7 +69,7 @@ def test_tax_per_rate_lists_each_rate_group_lowest_rate_first():
 
 
 def test_tax_per_rate_keeps_a_zero_rate_group():
-    # Under the KOR every line is 0%: the PDF still shows "0% btw € 0,00".
+    # Under the KOR every line is 0%: the page still shows "0% btw € 0,00".
     totals = compute_totals([LineInput(quantity=None, unit_price_cents=7000, tax_rate_bp=0)])
     assert totals.tax_per_rate == [(0, 0)]
 

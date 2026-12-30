@@ -1,0 +1,20 @@
+{% load i18n money documents_tags %}{% comment %}The lines of a document without any VAT (#595, documents.pdf.is_short): no subtotal, no VAT row and no VAT column. If no line shows a quantity, its price is its total, so there is one column of amounts.{% endcomment %}
+{% with quantities=lines|has_quantities %}
+<table class="lines short{% if quantities %} with-quantities{% endif %}">
+    <colgroup><col class="qty"><col>{% if quantities %}<col class="price">{% endif %}<col class="total"></colgroup>
+    <thead><tr><th class="qty"></th><th class="desc">{% translate "Omschrijving" %}</th>{% if quantities %}<th class="r price">{% translate "Bedrag" %}</th><th class="r total">{% translate "Totaal" %}</th>{% else %}<th class="r total">{% translate "Bedrag" %}</th>{% endif %}</tr></thead>
+    <tbody class="items">
+        {% for line in lines %}
+        <tr>
+            <td class="qty">{{ line|line_quantity }}</td>
+            <td class="desc">{{ line.description|linebreaksbr }}</td>
+            {% if quantities %}<td class="r price">{{ line.unit_price_cents|money }}</td>{% endif %}
+            <td class="r total">{{ line.line_total_cents|money_for:document }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+    <tbody class="totals">
+        <tr class="grand"><td colspan="{% if quantities %}3{% else %}2{% endif %}" class="r label">{% translate "Totaal" %}</td><td class="r total">{{ document.total_cents|money_for:document }}</td></tr>
+    </tbody>
+</table>
+{% endwith %}
