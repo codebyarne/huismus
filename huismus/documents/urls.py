@@ -17,6 +17,7 @@ urlpatterns = [
     path("<int:pk>/voorbeeld-pdf/", views.document_pdf_preview, name="pdf_preview"),
     path("<int:pk>/uitgeven/", views.document_issue, name="issue"),
     path("<int:pk>/verwijderen/", views.document_delete, name="delete"),
+    path("<int:pk>/uitgegeven-verwijderen/", views.document_delete_issued, name="delete_issued"),
     path("<int:pk>/heropenen/", views.document_reopen, name="reopen"),
     path("<int:pk>/heropenen/ongedaan/", views.document_reopen_undo, name="reopen_undo"),
     path("<int:pk>/kopieren/", views.document_copy, name="copy"),

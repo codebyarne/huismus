@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 10:08+0100\n"
+"POT-Creation-Date: 2026-12-30 10:31+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -245,9 +245,7 @@ msgid ""
 "aanpassen."
 msgstr ""
 
-msgid ""
-"Daarna ligt het document vast en kun je het niet meer verwijderen. "
-"Corrigeren doe je met een creditnota."
+msgid "Daarna ligt het document vast. Corrigeren doe je met een creditnota."
 msgstr ""
 
 msgid ""
@@ -2379,6 +2377,11 @@ msgstr ""
 msgid "Artikel verwijderd."
 msgstr ""
 
+msgid ""
+"Je kunt alleen je laatste factuur verwijderen, zolang hij niet gemaild, "
+"betaald of gecrediteerd is. Corrigeer deze factuur met een creditnota."
+msgstr ""
+
 msgid "prijs per eenheid"
 msgstr ""
 
@@ -2652,6 +2655,15 @@ msgstr ""
 msgid "nummerreeksen"
 msgstr ""
 
+msgid "nummer"
+msgstr ""
+
+msgid "vrijgekomen nummer"
+msgstr ""
+
+msgid "vrijgekomen nummers"
+msgstr ""
+
 msgid "creditnota"
 msgstr ""
 
@@ -2671,9 +2683,6 @@ msgid "verlopen"
 msgstr ""
 
 msgid "uitgegeven"
-msgstr ""
-
-msgid "nummer"
 msgstr ""
 
 msgid "uitgiftedatum"
@@ -2850,46 +2859,13 @@ msgstr ""
 msgid "Een verstuurde e-mail is onveranderlijk."
 msgstr ""
 
-msgid "elke maand"
-msgstr ""
-
-msgid "elk kwartaal"
-msgstr ""
-
-msgid "elk jaar"
-msgstr ""
-
-msgid "hoe vaak"
-msgstr ""
-
-msgid "dag"
-msgstr ""
-
-msgid "volgende factuur op"
-msgstr ""
-
-msgid "gestopt op"
-msgstr ""
-
-msgid "periodieke factuur"
-msgstr ""
-
-msgid "periodieke facturen"
-msgstr ""
-
-msgid "gepland op"
-msgstr ""
-
-msgid "factuur in een periodieke reeks"
-msgstr ""
-
-msgid "facturen in een periodieke reeks"
-msgstr ""
-
 msgid "artikel"
 msgstr ""
 
 msgid "artikelen"
+msgstr ""
+
+msgid "Dit is niet het laatste nummer."
 msgstr ""
 
 msgid "[klantnummer]"
@@ -2980,6 +2956,42 @@ msgid "Alleen een uitgegeven factuur kan periodiek worden."
 msgstr ""
 
 msgid "Deze factuur is al periodiek."
+msgstr ""
+
+msgid "elke maand"
+msgstr ""
+
+msgid "elk kwartaal"
+msgstr ""
+
+msgid "elk jaar"
+msgstr ""
+
+msgid "hoe vaak"
+msgstr ""
+
+msgid "dag"
+msgstr ""
+
+msgid "volgende factuur op"
+msgstr ""
+
+msgid "gestopt op"
+msgstr ""
+
+msgid "periodieke factuur"
+msgstr ""
+
+msgid "periodieke facturen"
+msgstr ""
+
+msgid "gepland op"
+msgstr ""
+
+msgid "factuur in een periodieke reeks"
+msgstr ""
+
+msgid "facturen in een periodieke reeks"
 msgstr ""
 
 #, python-format
@@ -3088,6 +3100,10 @@ msgstr ""
 msgid "Concept verwijderd."
 msgstr ""
 
+#, python-format
+msgid "Factuur verwijderd. Nummer %(number)s is weer vrij."
+msgstr ""
+
 msgid "Offerte opgeslagen."
 msgstr ""
 
@@ -3096,6 +3112,9 @@ msgstr ""
 
 #, python-format
 msgid "%(kind)s %(number)s is uitgegeven."
+msgstr ""
+
+msgid "Je mailt hem zodra je internet hebt."
 msgstr ""
 
 #, python-format
@@ -3124,9 +3143,6 @@ msgid "Je mailwachtwoord ontbreekt. Vul het in bij Instellingen → Mailen."
 msgstr ""
 
 msgid "Je hoofdapparaat mailt hem zodra hij de pdf heeft gemaakt."
-msgstr ""
-
-msgid "Je mailt hem zodra je internet hebt."
 msgstr ""
 
 #, python-format
@@ -3339,7 +3355,6 @@ msgstr ""
 msgid "Kies het btw-tarief."
 msgstr ""
 
-#, python-format
 msgid "Bij 0% of geen btw is het btw-bedrag € 0,00."
 msgstr ""
 
@@ -3453,7 +3468,6 @@ msgstr ""
 msgid "Bonnetje verwijderd."
 msgstr ""
 
-#, python-format
 msgid "0% of geen btw"
 msgstr ""
 
@@ -3973,7 +3987,6 @@ msgstr ""
 msgid "Laag tarief"
 msgstr ""
 
-#, python-format
 msgid "0% of niet bij jou belast"
 msgstr ""
 
@@ -4858,7 +4871,6 @@ msgstr ""
 msgid "Omzet 1b laag tarief"
 msgstr ""
 
-#, python-format
 msgid "Omzet 1e 0% of niet bij jou belast"
 msgstr ""
 
@@ -4910,7 +4922,6 @@ msgstr ""
 msgid "Leveringen/diensten belast met laag tarief"
 msgstr ""
 
-#, python-format
 msgid "Leveringen/diensten belast met 0% of niet bij u belast"
 msgstr ""
 
@@ -5422,6 +5433,9 @@ msgid "naar je eigen percentage"
 msgstr ""
 
 msgid "naar je omzet"
+msgstr ""
+
+msgid "Gedeelde kosten"
 msgstr ""
 
 #, python-format
@@ -8441,6 +8455,32 @@ msgid ""
 "niet meer met de factuur."
 msgstr ""
 
+msgid "Factuur verwijderen?"
+msgstr ""
+
+#, python-format
+msgid ""
+"Huismus verwijdert factuur %(number)s met al zijn regels. Dat kun je niet "
+"ongedaan maken. Nummer %(number)s komt weer vrij, dus je nummering krijgt "
+"geen gat."
+msgstr ""
+
+msgid ""
+"Heb je de pdf zelf al naar je klant gestuurd, of gemaild vanaf een ander "
+"apparaat? Maak dan een creditnota. Anders krijgen twee facturen hetzelfde "
+"nummer."
+msgstr ""
+
+#, python-format
+msgid ""
+"Je deed al aangifte over %(name)s. Verwijder je hem, dan klopt die aangifte "
+"niet meer."
+msgstr ""
+
+msgid ""
+"Is dit de enige factuur in zijn periodieke reeks, dan stopt die reeks ook."
+msgstr ""
+
 msgid "Periodiek maken"
 msgstr ""
 
@@ -10446,9 +10486,6 @@ msgid ""
 msgstr ""
 
 msgid "Hoort in geen rubriek."
-msgstr ""
-
-msgid "Gedeelde kosten"
 msgstr ""
 
 #, python-format
@@ -12581,8 +12618,8 @@ msgid "Importeren uit andere pakketten en uit Excel"
 msgstr ""
 
 msgid ""
-"Met het sjabloon, en een handleiding voor Rompslomp, Tellow, e-Boekhouden."
-"nl, Jortt, Exact Online, SnelStart, MoneyMonk en Excel."
+"Met het sjabloon, en een handleiding voor Rompslomp, Tellow, e-"
+"Boekhouden.nl, Jortt, Exact Online, SnelStart, MoneyMonk en Excel."
 msgstr ""
 
 msgid "Auditfile voor je boekhouder"

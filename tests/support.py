@@ -17,6 +17,9 @@ _reverse_charge_migration = importlib.import_module(
 )
 _vat_rows_migration = importlib.import_module("huismus.documents.migrations.0016_vat_rows")
 _vat_exempt_migration = importlib.import_module("huismus.documents.migrations.0026_vat_exempt")
+_released_number_migration = importlib.import_module(
+    "huismus.documents.migrations.0030_released_number"
+)
 _email_triggers_migration = importlib.import_module(
     "huismus.documents.migrations.0010_emaillog_append_only_triggers"
 )
@@ -70,6 +73,10 @@ def clean_up_issued_documents_for_flush():
         # And 0026 once more (#282).
         cursor.executescript(
             _vat_exempt_migration.DROP_TRIGGERS + _vat_exempt_migration.CREATE_TRIGGERS
+        )
+        # 0030 replaced the delete trigger (#499).
+        cursor.executescript(
+            _released_number_migration.DROP_TRIGGERS + _released_number_migration.CREATE_TRIGGERS
         )
         cursor.executescript(_email_triggers_migration.CREATE_TRIGGERS)
         cursor.executescript(_vat_rows_migration.CREATE_TRIGGERS)

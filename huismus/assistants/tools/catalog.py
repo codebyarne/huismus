@@ -733,8 +733,8 @@ TOOLS = (
         "delete_draft",
         gettext_lazy("Concept verwijderen"),
         "confirm",
-        "Delete a draft invoice, credit note or quote that has no number. Issued "
-        "documents are never deleted. Call preview_delete first.",
+        "Delete a draft invoice, credit note or quote that has no number. An issued "
+        "document can't be deleted with this. Call preview_delete first.",
         _ID,
         ("id",),
         delete_draft_tool,

@@ -20,6 +20,7 @@ from huismus.core.templatetags.money import money
 from huismus.devices import identity as device_identity
 
 from . import mail_texts, ubl
+from .in_transit import being_mailed
 from .models import EmailLog
 from .payment_link import payment_link_for
 from .pdf import render_pdf
@@ -159,46 +160,48 @@ def send_document(
     html = ""
     if accept_link and offers_accept_link(document, reminder=reminder):
         body, html = with_accept_line(document, body, sender)
-    error = ""
-    # Reading the PDF is inside the try too: an original missing from data/
-    # (an OSError, like every send error) is logged, not an error page.
-    try:
-        name, content = attachment(document)
-        message = mail.EmailMultiAlternatives(
+    # From here until the log is written the document can't be deleted.
+    with being_mailed(document):
+        error = ""
+        # Reading the PDF is inside the try too: an original missing from data/
+        # (an OSError, like every send error) is logged, not an error page.
+        try:
+            name, content = attachment(document)
+            message = mail.EmailMultiAlternatives(
+                subject=subject,
+                body=body,
+                from_email=sender,
+                to=to,
+                bcc=bcc,
+                connection=smtp.connection(business),
+            )
+            if html:
+                message.attach_alternative(html, "text/html")
+            message.attach(name, content, "application/pdf")
+            # The form only has the tick when there is an e-invoice; asking
+            # again keeps a reminder or a stale form from sending one.
+            if e_invoice and offers_e_invoice(document, reminder=reminder):
+                xml_name, xml = e_invoice_attachment(document, (name, content))
+                message.attach(xml_name, xml, "application/xml")
+            if terms:
+                message.attach(terms.name, terms.read(), "application/pdf")
+            message.send()
+        except smtp.SEND_ERRORS as exc:
+            error = smtp.describe_error(exc)
+        return EmailLog.objects.create(
+            document=document,
+            to=", ".join(to),
+            bcc=", ".join(bcc),
             subject=subject,
             body=body,
-            from_email=sender,
-            to=to,
-            bcc=bcc,
-            connection=smtp.connection(business),
+            attachment_name=name,
+            attachment_sha256=hashlib.sha256(content).hexdigest() if content else "",
+            succeeded=not error,
+            error=error,
+            reminder=reminder,
+            e_invoice_name=xml_name,
+            e_invoice_sha256=hashlib.sha256(xml).hexdigest() if xml else "",
+            terms_name=terms.name if terms else "",
+            terms_sha256=terms.sha256 if terms else "",
+            onderweg_id=onderweg_id,
         )
-        if html:
-            message.attach_alternative(html, "text/html")
-        message.attach(name, content, "application/pdf")
-        # The form only has the tick when there is an e-invoice; asking
-        # again keeps a reminder or a stale form from sending one.
-        if e_invoice and offers_e_invoice(document, reminder=reminder):
-            xml_name, xml = e_invoice_attachment(document, (name, content))
-            message.attach(xml_name, xml, "application/xml")
-        if terms:
-            message.attach(terms.name, terms.read(), "application/pdf")
-        message.send()
-    except smtp.SEND_ERRORS as exc:
-        error = smtp.describe_error(exc)
-    return EmailLog.objects.create(
-        document=document,
-        to=", ".join(to),
-        bcc=", ".join(bcc),
-        subject=subject,
-        body=body,
-        attachment_name=name,
-        attachment_sha256=hashlib.sha256(content).hexdigest() if content else "",
-        succeeded=not error,
-        error=error,
-        reminder=reminder,
-        e_invoice_name=xml_name,
-        e_invoice_sha256=hashlib.sha256(xml).hexdigest() if xml else "",
-        terms_name=terms.name if terms else "",
-        terms_sha256=terms.sha256 if terms else "",
-        onderweg_id=onderweg_id,
-    )

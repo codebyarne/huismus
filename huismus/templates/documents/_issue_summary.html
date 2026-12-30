@@ -11,7 +11,7 @@
         {% if is_quote %}
         <li><svg class="i" aria-hidden="true"><use href="#check"></use></svg><span>{% if on_the_road %}{% translate "Daarna kun je hem mailen of de PDF downloaden. Aanpassen doe je dan op je hoofdapparaat." %}{% else %}{% translate "Daarna kun je hem mailen of de PDF downloaden. De offerte kun je daarna nog aanpassen." %}{% endif %}</span></li>
         {% else %}
-        <li><svg class="i" aria-hidden="true"><use href="#check"></use></svg><span>{% translate "Daarna ligt het document vast en kun je het niet meer verwijderen. Corrigeren doe je met een creditnota." %}</span></li>
+        <li><svg class="i" aria-hidden="true"><use href="#check"></use></svg><span>{% translate "Daarna ligt het document vast. Corrigeren doe je met een creditnota." %}</span></li>
         {% endif %}
         {% if kor_crossed %}
         <li class="is-warn"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg><span>{% if kor_crossed.level == "over" %}{% blocktranslate with revenue=kor_crossed.revenue_cents|money limit=kor_crossed.limit_cents|money %}Met deze factuur kom je op {{ revenue }}, boven je KOR-grens van {{ limit }}.{% endblocktranslate %}{% else %}{% blocktranslate with revenue=kor_crossed.revenue_cents|money percent=kor_crossed.percent limit=kor_crossed.limit_cents|money %}Met deze factuur kom je op {{ revenue }}: {{ percent }}% van je KOR-grens van {{ limit }}.{% endblocktranslate %}{% endif %}</span></li>

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 10:08+0100\n"
+"POT-Creation-Date: 2026-12-30 10:31+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -254,12 +254,8 @@ msgstr ""
 "After that you can mail it or download the PDF. You can still edit the quote "
 "after that."
 
-msgid ""
-"Daarna ligt het document vast en kun je het niet meer verwijderen. "
-"Corrigeren doe je met een creditnota."
-msgstr ""
-"After that the document is final and you can't delete it. To correct it, "
-"make a credit note."
+msgid "Daarna ligt het document vast. Corrigeren doe je met een creditnota."
+msgstr "After that the document is final. To correct it, make a credit note."
 
 msgid ""
 "Alleen een uitgegeven factuur of creditnota, of een verzonden offerte, kun "
@@ -2538,6 +2534,11 @@ msgstr "Product saved."
 msgid "Artikel verwijderd."
 msgstr "Product deleted."
 
+msgid ""
+"Je kunt alleen je laatste factuur verwijderen, zolang hij niet gemaild, "
+"betaald of gecrediteerd is. Corrigeer deze factuur met een creditnota."
+msgstr "You can only delete your last invoice, as long as it hasn't been mailed, paid or credited. Correct this invoice with a credit note."
+
 msgid "prijs per eenheid"
 msgstr "unit price"
 
@@ -2680,8 +2681,8 @@ msgid ""
 "Je briefpapier staat niet meer in Huismus. Kies de pdf opnieuw bij "
 "Instellingen › Huisstijl, of verwijder hem daar."
 msgstr ""
-"Your letterhead is no longer in Huismus. Choose the PDF again under Settings "
-"› Branding, or remove it there."
+"Your letterhead is no longer in Huismus. Choose the PDF again under "
+"Settings › Branding, or remove it there."
 
 msgid "Vul eerst de tekst bij vrijgesteld werk in, bij Instellingen → Btw."
 msgstr "Fill in the text for exempt work first, under Settings → VAT."
@@ -2828,6 +2829,15 @@ msgstr "number sequence"
 msgid "nummerreeksen"
 msgstr "number sequences"
 
+msgid "nummer"
+msgstr "number"
+
+msgid "vrijgekomen nummer"
+msgstr "released number"
+
+msgid "vrijgekomen nummers"
+msgstr "released numbers"
+
 msgid "creditnota"
 msgstr "credit note"
 
@@ -2848,9 +2858,6 @@ msgstr "expired"
 
 msgid "uitgegeven"
 msgstr "issued"
-
-msgid "nummer"
-msgstr "number"
 
 msgid "uitgiftedatum"
 msgstr "issue date"
@@ -3026,47 +3033,14 @@ msgstr "sent e-mails"
 msgid "Een verstuurde e-mail is onveranderlijk."
 msgstr "A sent e-mail cannot be changed."
 
-msgid "elke maand"
-msgstr "every month"
-
-msgid "elk kwartaal"
-msgstr "every quarter"
-
-msgid "elk jaar"
-msgstr "every year"
-
-msgid "hoe vaak"
-msgstr "how often"
-
-msgid "dag"
-msgstr "day"
-
-msgid "volgende factuur op"
-msgstr "next invoice on"
-
-msgid "gestopt op"
-msgstr "stopped on"
-
-msgid "periodieke factuur"
-msgstr "recurring invoice"
-
-msgid "periodieke facturen"
-msgstr "recurring invoices"
-
-msgid "gepland op"
-msgstr "planned for"
-
-msgid "factuur in een periodieke reeks"
-msgstr "invoice in a recurring series"
-
-msgid "facturen in een periodieke reeks"
-msgstr "invoices in a recurring series"
-
 msgid "artikel"
 msgstr "product"
 
 msgid "artikelen"
 msgstr "products"
+
+msgid "Dit is niet het laatste nummer."
+msgstr "This isn't the last number."
 
 msgid "[klantnummer]"
 msgstr "[customer number]"
@@ -3164,6 +3138,42 @@ msgstr "Only an issued invoice can become recurring."
 
 msgid "Deze factuur is al periodiek."
 msgstr "This invoice is already recurring."
+
+msgid "elke maand"
+msgstr "every month"
+
+msgid "elk kwartaal"
+msgstr "every quarter"
+
+msgid "elk jaar"
+msgstr "every year"
+
+msgid "hoe vaak"
+msgstr "how often"
+
+msgid "dag"
+msgstr "day"
+
+msgid "volgende factuur op"
+msgstr "next invoice on"
+
+msgid "gestopt op"
+msgstr "stopped on"
+
+msgid "periodieke factuur"
+msgstr "recurring invoice"
+
+msgid "periodieke facturen"
+msgstr "recurring invoices"
+
+msgid "gepland op"
+msgstr "planned for"
+
+msgid "factuur in een periodieke reeks"
+msgstr "invoice in a recurring series"
+
+msgid "facturen in een periodieke reeks"
+msgstr "invoices in a recurring series"
 
 #, python-format
 msgid ""
@@ -3289,6 +3299,10 @@ msgstr ""
 msgid "Concept verwijderd."
 msgstr "Draft deleted."
 
+#, python-format
+msgid "Factuur verwijderd. Nummer %(number)s is weer vrij."
+msgstr "Invoice deleted. Number %(number)s is free again."
+
 msgid "Offerte opgeslagen."
 msgstr "Quote saved."
 
@@ -3298,6 +3312,9 @@ msgstr "Draft saved."
 #, python-format
 msgid "%(kind)s %(number)s is uitgegeven."
 msgstr "%(kind)s %(number)s has been issued."
+
+msgid "Je mailt hem zodra je internet hebt."
+msgstr "You'll email it as soon as you have internet."
 
 #, python-format
 msgid ""
@@ -3328,9 +3345,6 @@ msgstr "Your mail password is missing. Enter it under Settings → Mail."
 
 msgid "Je hoofdapparaat mailt hem zodra hij de pdf heeft gemaakt."
 msgstr "Your main device emails it as soon as it has made the PDF."
-
-msgid "Je mailt hem zodra je internet hebt."
-msgstr "You'll email it as soon as you have internet."
 
 #, python-format
 msgid "Herinnering gestuurd naar %(to)s."
@@ -3556,7 +3570,6 @@ msgstr "Fill in the VAT amount. No VAT paid? Then fill in 0."
 msgid "Kies het btw-tarief."
 msgstr "Choose the VAT rate."
 
-#, python-format
 msgid "Bij 0% of geen btw is het btw-bedrag € 0,00."
 msgstr "With 0% or no VAT, the VAT amount is € 0.00."
 
@@ -3673,7 +3686,6 @@ msgstr "Saved. Huismus picks up new receipts from %(place)s by itself."
 msgid "Bonnetje verwijderd."
 msgstr "Receipt deleted."
 
-#, python-format
 msgid "0% of geen btw"
 msgstr "0% or no VAT"
 
@@ -4206,7 +4218,6 @@ msgstr "High rate"
 msgid "Laag tarief"
 msgstr "Low rate"
 
-#, python-format
 msgid "0% of niet bij jou belast"
 msgstr "0% or not taxed with you"
 
@@ -5205,7 +5216,6 @@ msgstr "Revenue 1a high rate"
 msgid "Omzet 1b laag tarief"
 msgstr "Revenue 1b low rate"
 
-#, python-format
 msgid "Omzet 1e 0% of niet bij jou belast"
 msgstr "Revenue 1e 0% or not taxed with you"
 
@@ -5257,7 +5267,6 @@ msgstr "Supplies/services subject to the high VAT rate"
 msgid "Leveringen/diensten belast met laag tarief"
 msgstr "Supplies/services subject to the low VAT rate"
 
-#, python-format
 msgid "Leveringen/diensten belast met 0% of niet bij u belast"
 msgstr "Supplies/services taxed at 0% or not taxed to you"
 
@@ -5789,6 +5798,9 @@ msgstr "based on your own percentage"
 
 msgid "naar je omzet"
 msgstr "based on your revenue"
+
+msgid "Gedeelde kosten"
+msgstr "Shared costs"
 
 #, python-format
 msgid "Correctie over het jaar, %(percent)s%% over heel %(year)s"
@@ -9073,6 +9085,32 @@ msgstr ""
 "The original PDF from Moneybird is kept, but after editing it no longer "
 "matches the invoice."
 
+msgid "Factuur verwijderen?"
+msgstr "Delete invoice?"
+
+#, python-format
+msgid ""
+"Huismus verwijdert factuur %(number)s met al zijn regels. Dat kun je niet "
+"ongedaan maken. Nummer %(number)s komt weer vrij, dus je nummering krijgt "
+"geen gat."
+msgstr "Huismus deletes invoice %(number)s and all its lines. You can't undo this. Number %(number)s is free again, so your numbering gets no gap."
+
+msgid ""
+"Heb je de pdf zelf al naar je klant gestuurd, of gemaild vanaf een ander "
+"apparaat? Maak dan een creditnota. Anders krijgen twee facturen hetzelfde "
+"nummer."
+msgstr "Did you already send the PDF to your customer yourself, or mail it from another device? Then make a credit note. Otherwise two invoices get the same number."
+
+#, python-format
+msgid ""
+"Je deed al aangifte over %(name)s. Verwijder je hem, dan klopt die aangifte "
+"niet meer."
+msgstr "You already filed a return for %(name)s. If you delete this invoice, that return no longer matches."
+
+msgid ""
+"Is dit de enige factuur in zijn periodieke reeks, dan stopt die reeks ook."
+msgstr "If this is the only invoice in its recurring series, that series stops too."
+
 msgid "Periodiek maken"
 msgstr "Make recurring"
 
@@ -11286,9 +11324,6 @@ msgstr ""
 msgid "Hoort in geen rubriek."
 msgstr "Goes in no box."
 
-msgid "Gedeelde kosten"
-msgstr "Shared costs"
-
 #, python-format
 msgid "%(percent)s%% van %(amount)s btw, naar je eigen percentage"
 msgstr "%(percent)s%% of %(amount)s VAT, based on your own percentage"
@@ -13188,8 +13223,8 @@ msgid ""
 "href=\"mailto:hallo@mijnhuismus.nl\">hallo@mijnhuismus.nl</a>."
 msgstr ""
 "Your question wasn't sent. Go back with your browser's back button and try "
-"again later. Still not working? Email <a href=\"mailto:hallo@mijnhuismus."
-"nl\">hallo@mijnhuismus.nl</a>."
+"again later. Still not working? Email <a "
+"href=\"mailto:hallo@mijnhuismus.nl\">hallo@mijnhuismus.nl</a>."
 
 msgid "Vragen over Huismus: installeren, overstappen, hoe iets werkt."
 msgstr "Questions about Huismus: installing, switching, how something works."
@@ -13833,8 +13868,8 @@ msgid "Importeren uit andere pakketten en uit Excel"
 msgstr "Import from other bookkeeping apps and from Excel"
 
 msgid ""
-"Met het sjabloon, en een handleiding voor Rompslomp, Tellow, e-Boekhouden."
-"nl, Jortt, Exact Online, SnelStart, MoneyMonk en Excel."
+"Met het sjabloon, en een handleiding voor Rompslomp, Tellow, e-"
+"Boekhouden.nl, Jortt, Exact Online, SnelStart, MoneyMonk en Excel."
 msgstr ""
 "With the template, and a guide for Rompslomp, Tellow, e-Boekhouden.nl, "
 "Jortt, Exact Online, SnelStart, MoneyMonk and Excel."
@@ -14069,12 +14104,12 @@ msgstr "Docker (in your browser)"
 
 #~ msgid ""
 #~ "Huismus wordt gemaakt in Nederland door Arne Krijnsen. Over de maker en "
-#~ "wat die nog meer doet, lees je op <a href=\"https://www.arnekrijnsen."
-#~ "com\">arnekrijnsen.com</a>."
+#~ "wat die nog meer doet, lees je op <a href=\"https://"
+#~ "www.arnekrijnsen.com\">arnekrijnsen.com</a>."
 #~ msgstr ""
 #~ "Huismus is made in the Netherlands by Arne Krijnsen. You can read about "
-#~ "him and his other work on <a href=\"https://www.arnekrijnsen."
-#~ "com\">arnekrijnsen.com</a>."
+#~ "him and his other work on <a href=\"https://"
+#~ "www.arnekrijnsen.com\">arnekrijnsen.com</a>."
 
 #~ msgid ""
 #~ "Kies bij die uitgaven eerst een ander project of Geen project, of "
@@ -14109,9 +14144,6 @@ msgstr "Docker (in your browser)"
 #, python-format
 #~ msgid "Kwijt of weg? Ontkoppel %(name)s."
 #~ msgstr "Lost or gone? Unlink %(name)s."
-
-#~ msgid "ziet alles van de laatste stand."
-#~ msgstr "sees everything as of the latest state."
 
 #~ msgid "Kijk mee met je administratie."
 #~ msgstr "View your administration."

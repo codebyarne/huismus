@@ -34,7 +34,7 @@ class TimeEntry(TimestampedModel):
     rate_cents = models.BigIntegerField(_("tarief per uur"), null=True, blank=True)
     # The invoice these hours are on (#81, hours.invoicing): they go on no
     # other one, and can't be changed while on it. SET_NULL: deleting a
-    # draft frees them again. An issued invoice is never deleted, and a
+    # draft, or the last invoice (documents.deleting), frees them again. A
     # credit note leaves them on the invoice (product-owner agent 2026-11-28).
     invoice = models.ForeignKey(
         "documents.Document",

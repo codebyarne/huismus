@@ -15,6 +15,10 @@ from huismus.core.templatetags.money import euros
 from huismus.core.text import Text
 from huismus.core.validators import validate_payment_link
 
+from .recurring_models import FREQUENCY_CHOICES as FREQUENCY_CHOICES
+from .recurring_models import RecurringInvoice as RecurringInvoice
+from .recurring_models import RecurringInvoiceDocument as RecurringInvoiceDocument
+
 # Credit notes share the invoice sequence/format (see huismus-intern/STATUS.md M3 plan):
 # Settings (M1) has invoice_number_format and quote_number_format only, no
 # separate credit-note format, and a credit note is financially in the
@@ -60,6 +64,25 @@ class NumberSequence(TimestampedModel):
 
     def __str__(self):
         return f"{self.series} {self.kind} {self.year or ''}".strip()
+
+
+class ReleasedNumber(TimestampedModel):
+    """The number of a deleted invoice, free again for the next one (#499).
+    Written only by documents.deleting, in the transaction that deletes the
+    invoice: without this row the model and the trigger (migration 0030)
+    refuse that. It stays, as the record that the number was used before.
+    No foreign key: the invoice is gone."""
+
+    document_id = models.BigIntegerField(_("document"), unique=True)
+    number = models.CharField(_("nummer"), max_length=50)
+
+    class Meta:
+        verbose_name = _("vrijgekomen nummer")
+        verbose_name_plural = _("vrijgekomen nummers")
+        ordering = ["pk"]
+
+    def __str__(self):
+        return self.number
 
 
 class ImmutableDocumentError(Exception):
@@ -428,11 +451,19 @@ class Document(TimestampedModel):
             raise ImmutableDocumentError(str(_("Uitgegeven documenten zijn onveranderlijk.")))
         super().save(*args, **kwargs)
 
+    def _number_is_released(self) -> bool:
+        """Only while documents.deleting deletes this invoice."""
+        return (
+            self.kind == Kind.INVOICE
+            and not self.source
+            and ReleasedNumber.objects.filter(document_id=self.pk, number=self.number).exists()
+        )
+
     def delete(self, *args, **kwargs):
         stored = self._stored("status", "number")
         if stored and stored[0] == Status.ISSUED:
             raise ImmutableDocumentError(str(_("Uitgegeven documenten zijn onveranderlijk.")))
-        if stored and stored[1] and self.kind != Kind.QUOTE:
+        if stored and stored[1] and self.kind != Kind.QUOTE and not self._number_is_released():
             raise ImmutableDocumentError(
                 str(_("Een document met een nummer kan niet worden verwijderd."))
             )
@@ -694,72 +725,6 @@ class EmailLog(TimestampedModel):
 
     def delete(self, *args, **kwargs):
         raise ImmutableDocumentError(str(_("Een verstuurde e-mail is onveranderlijk.")))
-
-
-FREQUENCY_CHOICES = [
-    ("month", _("elke maand")),
-    ("quarter", _("elk kwartaal")),
-    ("year", _("elk jaar")),
-]
-
-
-class RecurringInvoice(TimestampedModel):
-    """A recurring invoice (#82, SPEC.md M27): a series that makes a draft
-    every period, a copy of the latest invoice in it (documents.recurring).
-    It never issues anything; a number is still the user's click.
-
-    Never deleted: stopping sets stopped_on, and its invoices keep pointing
-    to it (RecurringInvoiceDocument)."""
-
-    frequency = models.CharField(_("hoe vaak"), max_length=10, choices=FREQUENCY_CHOICES)
-    # The day of the month the series runs on. next_date may be earlier in a
-    # short month (the 31st becomes 28 February); the month after, it is
-    # this day again.
-    day = models.PositiveSmallIntegerField(_("dag"))
-    next_date = models.DateField(_("volgende factuur op"))
-    stopped_on = models.DateField(_("gestopt op"), null=True, blank=True)
-
-    class Meta:
-        verbose_name = _("periodieke factuur")
-        verbose_name_plural = _("periodieke facturen")
-        ordering = ["next_date", "pk"]
-
-    def __str__(self):
-        return f"{self.get_frequency_display()} ({self.pk})"
-
-
-class RecurringInvoiceDocument(TimestampedModel):
-    """Which invoices belong to a series: the one it started from and every
-    draft it made, with the date that draft was planned for. Its own table,
-    so an issued invoice can join a series without its row changing
-    (invariant 1). A draft deleted by the user takes its link along; an
-    issued invoice is never deleted. An invoice can be in a stopped series
-    and later start a new one, so a document may have more than one link."""
-
-    series = models.ForeignKey(
-        RecurringInvoice,
-        on_delete=models.PROTECT,
-        related_name="links",
-        verbose_name=_("periodieke factuur"),
-    )
-    document = models.ForeignKey(
-        Document,
-        on_delete=models.CASCADE,
-        related_name="recurring_links",
-        verbose_name=_("document"),
-    )
-    # The period this draft is for ("gepland op 1 oktober"); empty for the
-    # invoice the series started from.
-    planned_on = models.DateField(_("gepland op"), null=True, blank=True)
-
-    class Meta:
-        verbose_name = _("factuur in een periodieke reeks")
-        verbose_name_plural = _("facturen in een periodieke reeks")
-        constraints = [
-            models.UniqueConstraint(
-                fields=["series", "document"], name="documents_unique_recurring_link"
-            )
-        ]
 
 
 class Article(TimestampedModel):
