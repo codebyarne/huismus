@@ -873,6 +873,7 @@ def test_more_fields_of_a_customer_unfold_and_never_hide_a_refused_one(app):
     # The browser refuses -1: the fold opens, so you see which field it is.
     app.get_by_role("button", name="Opslaan").click()
     expect(terms).to_be_visible()
+    expect(terms).to_be_focused()
 
     terms.fill("14")
     app.get_by_role("button", name="Opslaan").click()
