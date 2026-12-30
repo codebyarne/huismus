@@ -19,10 +19,9 @@ from huismus.expenses.models import Expense
 pytestmark = pytest.mark.django_db(transaction=True)
 
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures" / "moneybird-example-data"
-# A click that sends an import form waits until the next page has loaded.
 # The dry run and "doorvoeren" read a whole export, and Firefox and WebKit on
-# CI sometimes need more than the default 5 s for that (as with uitgeven).
-IMPORT_CLICK_TIMEOUT = 30000
+# CI sometimes need more than the default for that (16 s, 2026-12-30).
+IMPORT_TIMEOUT = 45000
 
 SIDEBAR = [
     ("Overzicht", "/"),
@@ -33,6 +32,13 @@ SIDEBAR = [
     ("Importeren", "/importeren/"),
     ("Instellingen", "/instellingen/"),
 ]
+
+
+def _send_import(page, button):
+    """Send an import form and wait for the next page. The click waits too in
+    Chromium, but in WebKit it can come back before the page is there."""
+    with page.expect_navigation(timeout=IMPORT_TIMEOUT):
+        page.click(button, timeout=IMPORT_TIMEOUT)
 
 
 def test_sidebar_navigation_reaches_every_section_and_marks_it(app):
@@ -578,13 +584,13 @@ def test_keyboard_shortcut_n_opens_a_new_invoice(app):
 def test_moneybird_import_dry_run_then_commit_without_choosing_files_again(app):
     app.goto(app.base + "/importeren/")
     app.set_input_files("input[name=files]", str(FIXTURES / "lindeboom_communicatie_2019.zip"))
-    app.click("button.btn-lg[type=submit]", timeout=IMPORT_CLICK_TIMEOUT)
+    _send_import(app, "button.btn-lg[type=submit]")
 
     expect(app.locator(".mode-banner")).to_contain_text("Proefdraai")
     expect(app.locator(".file-item").first).to_contain_text("Klanten")
     assert Document.objects.count() == 0
 
-    app.click("button[form=doorvoeren]", timeout=IMPORT_CLICK_TIMEOUT)
+    _send_import(app, "button[form=doorvoeren]")
     expect(app.locator("h1")).to_have_text("Je administratie is verhuisd")
     assert Document.objects.filter(kind="invoice").count() == 13
 
@@ -595,7 +601,7 @@ def test_the_dry_run_file_rows_stay_readable_with_many_tabs(app):
     app.goto(app.base + "/importeren/")
     zips = sorted(FIXTURES.glob("lindeboom_communicatie_*.zip"))
     app.set_input_files("input[name=files]", [str(z) for z in zips])
-    app.click("button.btn-lg[type=submit]", timeout=IMPORT_CLICK_TIMEOUT)
+    _send_import(app, "button.btn-lg[type=submit]")
     expect(app.locator(".mode-banner")).to_contain_text("Proefdraai")
 
     for width in (390, 900, 1280):
@@ -626,7 +632,7 @@ def test_moneybird_import_counts_names_a_discount_and_keeps_the_export(app):
 
     app.goto(app.base + "/importeren/")
     app.set_input_files("input[name=files]", str(FIXTURES / "lindeboom_communicatie_2014.zip"))
-    app.click("button.btn-lg[type=submit]", timeout=IMPORT_CLICK_TIMEOUT)
+    _send_import(app, "button.btn-lg[type=submit]")
 
     quotes = app.locator("details.report", has_text="Offertes")
     expect(quotes.locator(".stat-chip").first).to_have_text("14in de export")
@@ -634,7 +640,7 @@ def test_moneybird_import_counts_names_a_discount_and_keeps_the_export(app):
     expect(quotes.locator("h3", has_text="Korting")).to_be_visible()
     expect(quotes).to_contain_text("Offerte 2013-0011")
 
-    app.click("button[form=doorvoeren]", timeout=IMPORT_CLICK_TIMEOUT)
+    _send_import(app, "button[form=doorvoeren]")
     expect(app.locator(".celebrate")).to_contain_text(
         "Je originele export staat bewaard in Huismus, ook in je back-ups."
     )
@@ -663,7 +669,7 @@ def test_moneybird_import_names_a_column_huismus_does_not_know(app, tmp_path):
 
     app.goto(app.base + "/importeren/")
     app.set_input_files("input[name=files]", str(export))
-    app.click("button.btn-lg[type=submit]", timeout=IMPORT_CLICK_TIMEOUT)
+    _send_import(app, "button.btn-lg[type=submit]")
 
     expect(app.locator("details.report", has_text="Let op")).to_contain_text(
         "In verkoopfacturen_export.xlsx staat een kolom die Huismus niet kent: kostenplaats. "
@@ -795,7 +801,7 @@ def test_htmx_never_evaluates_code_from_a_page(app):
 def test_moneybird_dry_run_can_be_cancelled(app):
     app.goto(app.base + "/importeren/")
     app.set_input_files("input[name=files]", str(FIXTURES / "lindeboom_communicatie_2019.zip"))
-    app.click("button.btn-lg[type=submit]", timeout=IMPORT_CLICK_TIMEOUT)
+    _send_import(app, "button.btn-lg[type=submit]")
     expect(app.locator(".mode-banner")).to_contain_text("Proefdraai")
 
     app.click("form[action$='annuleren/'] button")
@@ -822,7 +828,7 @@ def test_the_submit_button_shows_a_spinner_while_the_request_runs(app):
         }, true)"""
     )
     app.set_input_files("input[name=files]", str(FIXTURES / "lindeboom_communicatie_2019.zip"))
-    app.click("button.btn-lg[type=submit]", timeout=IMPORT_CLICK_TIMEOUT)
+    _send_import(app, "button.btn-lg[type=submit]")
 
     expect(app.locator(".mode-banner")).to_contain_text("Proefdraai")
     loading, spinner = reports[0].split()
@@ -835,12 +841,12 @@ def test_the_dry_run_proposes_settings_from_the_export_and_saves_what_you_confir
 
     app.goto(app.base + "/importeren/")
     app.set_input_files("input[name=files]", str(FIXTURES / "lindeboom_communicatie_2019.zip"))
-    app.click("button.btn-lg[type=submit]", timeout=IMPORT_CLICK_TIMEOUT)
+    _send_import(app, "button.btn-lg[type=submit]")
 
     number_format = app.locator("input[name='settings-invoice_number_format']")
     expect(number_format).to_have_value("{customer}{seq:04d}")
     app.fill("input[name='settings-phone']", "020 123 4567")
-    app.click("button[form=doorvoeren]", timeout=IMPORT_CLICK_TIMEOUT)
+    _send_import(app, "button[form=doorvoeren]")
 
     expect(app.locator("h1")).to_have_text("Je administratie is verhuisd")
     settings = Settings.load()
@@ -1227,8 +1233,8 @@ def test_an_imported_invoice_s_pdf_page_switches_and_leads_back(app):
 
     app.goto(app.base + "/importeren/")
     app.set_input_files("input[name=files]", str(FIXTURES / "lindeboom_communicatie_2019.zip"))
-    app.click("button.btn-lg[type=submit]", timeout=IMPORT_CLICK_TIMEOUT)
-    app.click("button[form=doorvoeren]", timeout=IMPORT_CLICK_TIMEOUT)
+    _send_import(app, "button.btn-lg[type=submit]")
+    _send_import(app, "button[form=doorvoeren]")
     expect(app.locator("h1")).to_have_text("Je administratie is verhuisd")
 
     invoice = Attachment.objects.filter(kind="original_pdf").first().document
