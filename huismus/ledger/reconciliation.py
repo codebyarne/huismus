@@ -23,7 +23,7 @@ from huismus.bank import balances
 from huismus.bank.models import BankBalance, BankTransaction
 
 from .accounts import bank_accounts
-from .journal import journal
+from .journal import OPENING, first_balances, journal
 
 
 @dataclass(frozen=True)
@@ -80,7 +80,14 @@ def differences() -> list[Difference]:
     with_gap = {gap.account_iban for gap in balances.gaps()}
     last_day = BankBalance.objects.order_by("-closing_on").first().closing_on
     movements: dict[str, list[tuple[date, int]]] = defaultdict(list)
+    # Per account from its first statement's own balance: the ledger's
+    # booking of it, and where the balance sheet begins (#110), are not the
+    # bank's lines.
+    first_of = {b.account_iban: b for b in first_balances(date.min, last_day)}
+    own_openings = {f"saldo-{balance.pk}" for balance in first_of.values()}
     for transaction in journal(rows.first().opening_on, last_day):
+        if transaction.reference == OPENING or transaction.reference in own_openings:
+            continue
         for line in transaction.lines:
             movements[line.account].append((transaction.day, line.cents))
 
@@ -93,8 +100,9 @@ def differences() -> list[Difference]:
         # without balances is already in that statement's opening balance.
         first_day = min(b.opening_on for b in BankBalance.objects.filter(account_iban=iban))
         own = [(day, c) for day, c in movements[account.number] if day >= first_day]
+        start = first_of[iban].opening_cents
         for balance in statements:
-            ledger = sum(c for day, c in own if day <= balance.closing_on)
+            ledger = start + sum(c for day, c in own if day <= balance.closing_on)
             if ledger != balance.closing_cents:
                 found.append(
                     Difference(

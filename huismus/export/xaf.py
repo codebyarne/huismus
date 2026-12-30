@@ -21,7 +21,7 @@ from datetime import date, timedelta
 
 from django.utils.translation import gettext_lazy
 
-from huismus.business.models import Settings
+from huismus.business.models import OpeningBalance, Settings
 from huismus.contacts.models import Contact
 from huismus.core.updates import current_version
 from huismus.ledger.accounts import (
@@ -29,6 +29,7 @@ from huismus.ledger.accounts import (
     BANK_SUSPENSE,
     CREDITORS,
     DEBTORS,
+    EQUITY,
     INPUT_VAT,
     OPENING_SUSPENSE,
     VAT_TO_PAY,
@@ -38,11 +39,13 @@ from huismus.ledger.accounts import (
 from huismus.ledger.journal import (
     BANK_JOURNAL,
     GENERAL,
+    OPENING,
     PURCHASES,
     SALES,
     Line,
     Transaction,
     balances,
+    balances_at_start,
     journal,
     opening_debtors,
     year_journal,
@@ -143,7 +146,14 @@ def auditfile(year: int) -> bytes:
     first_day, last_day = date(year, 1, 1), date(year, 12, 31)
 
     accounts = chart()
-    transactions = year_journal(year)
+    begun = OpeningBalance.current()
+    # Begins on 1 January itself: then it is the opening balance below, not
+    # a booking of the year too.
+    transactions = [
+        transaction
+        for transaction in year_journal(year)
+        if transaction.reference != OPENING or begun is None or begun.starts_on != first_day
+    ]
 
     opening = opening_debtors(first_day)
     closing = defaultdict(int, opening)
@@ -269,6 +279,12 @@ def _opening_lines(first_day: date, owed: int) -> list[tuple[str, int]]:
     suppliers (#398), investments (#124), and the bank of each IBAN and the bank lines still to
     process as they were at the end of the year before (#397, part 3),
     against "Beginbalans, nog in te delen"."""
+    begun = OpeningBalance.current()
+    if begun is not None and begun.starts_on <= first_day:
+        # The balance sheet has begun (#110): all of it, with the equity.
+        at_start = balances_at_start(first_day)
+        equity = -sum(at_start.values())
+        return sorted(at_start.items()) + ([(EQUITY, equity)] if equity else [])
     before = balances(journal(date.min, first_day - timedelta(days=1)))
     carried = [(DEBTORS, owed)]
     carried += [

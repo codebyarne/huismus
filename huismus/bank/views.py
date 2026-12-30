@@ -27,6 +27,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy, ngettext
 from django.views.decorators.http import require_POST
 
+from huismus.business.models import Settings
 from huismus.core.query_params import shown_rows
 from huismus.core.templatetags.money import money
 from huismus.documents.models import Document
@@ -56,6 +57,15 @@ NOT_A_STATEMENT = gettext_lazy(
     "Download het bij je bank als CAMT.053 of MT940, of bij ING als CSV."
 )
 TOO_BIG = gettext_lazy("Dit bestand is groter dan 50 MB. Kies bij je bank een kortere periode.")
+
+
+def _shows_vat() -> bool:
+    """The Btw button (#110): for who charges VAT, and for who did, such as
+    the last return after switching to the KOR."""
+    return (
+        not Settings.load().no_vat
+        or Document.objects.filter(status="issued", tax_cents__gt=0).exists()
+    )
 
 
 def summary_text(summary: dict, waiting: int = 0) -> str:
@@ -348,6 +358,7 @@ def statement_page(request):
         "bank/statement.html",
         {
             "nav_section": "bank",
+            "shows_vat": _shows_vat(),
             "error": error,
             "statement": statement,
             "summary": summary,
@@ -385,6 +396,7 @@ def skipped_page(request):
         "bank/skipped.html",
         {
             "nav_section": "bank",
+            "shows_vat": _shows_vat(),
             "lines": BankTransaction.objects.filter(state=State.SKIPPED)
             .exclude(account_iban__in=private_ibans())
             .order_by("-booked_on"),
@@ -531,14 +543,14 @@ def _link(request, line, expense):
 def undo(request, pk):
     line = _line(pk)
     # Read before undo: afterwards the line waits again.
-    was_private = line.is_private
+    without_link = line.is_private or line.is_vat
     several = [p.document for p in line.invoice_payments]
     try:
         reading.undo(line)
     except reading.BookingRefused:
         messages.error(request, _("Deze betaling was al teruggedraaid."))
         return _back(request)
-    if was_private:
+    if without_link:
         messages.success(request, _("Teruggedraaid. De betaling wacht weer op je."))
     elif line.is_outgoing:
         messages.success(
@@ -591,6 +603,23 @@ def private(request, pk):
         messages.success(request, _("Afschrijving geboekt als privé-opname."))
     else:
         messages.success(request, _("Bijschrijving geboekt als privéstorting."))
+    return _back_to_statement_of(request, line)
+
+
+@login_required
+@require_POST
+def vat(request, pk):
+    """VAT paid to or received from the Belastingdienst (#110)."""
+    line = _line(pk)
+    try:
+        reading.mark_vat(line)
+    except reading.BookingRefused:
+        messages.error(request, _("Deze regel was al verwerkt."))
+        return _back(request)
+    if line.is_outgoing:
+        messages.success(request, _("Afschrijving geboekt als betaalde btw."))
+    else:
+        messages.success(request, _("Bijschrijving geboekt als btw die je terugkreeg."))
     return _back_to_statement_of(request, line)
 
 

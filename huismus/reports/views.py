@@ -11,17 +11,20 @@ from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_POST
 
 from huismus.business.kor_limit import kor_limit_status
-from huismus.business.models import Settings
+from huismus.business.models import OpeningBalance, Settings
 from huismus.core.csv_files import Amount, csv_response
 from huismus.core.query_params import int_param
+from huismus.devices import identity as device_identity
 from huismus.documents.models import Document
 from huismus.expenses.assets import HOW_MUCH
 from huismus.expenses.models import Expense
+from huismus.ledger.opening import known_on, suggested_day
 from huismus.mileage.listing import year_mileage
 from huismus.mileage.trips import DEDUCTION_SOURCE
 from huismus.overview.profile import profile
 
 from .assets import candidates, compute_asset_schedule
+from .balance_sheet import BalanceSheet, compute_balance_sheet
 from .filing import (
     FilingError,
     changed_filings,
@@ -35,6 +38,7 @@ from .filing import (
 from .icp import compute_icp
 from .icp_csv import header as icp_header
 from .icp_csv import rows as icp_rows
+from .opening_form import DayForm, OpeningBalanceForm
 from .periods import MONTH, QUARTER, YEAR, Period, period_name
 from .profit_and_loss import compute_profit_and_loss
 from .vat_return import EXEMPT_NOTE, KOR_NOTE, NOT_COUNTED_TITLES, compute_vat_return
@@ -178,15 +182,19 @@ def profit_and_loss_pdf(request):
     are today's settings, and the language is the user's (SPEC.md M28)."""
     year = _requested_year(request)
     context = _profit_and_loss_context(year)
+    return _report_pdf(request, "pdf/profit_and_loss.html", context, f"winst-en-verlies-{year}.pdf")
+
+
+def _report_pdf(request, template: str, context: dict, filename: str) -> HttpResponse:
     context["business"] = Settings.load()
     context["made_on"] = timezone.localdate()
     # No base_url: the template loads no files, its CSS is inline.
-    html = render_to_string("pdf/profit_and_loss.html", context, request=request)
+    html = render_to_string(template, context, request=request)
     # Imported here: the app for iPhone and iPad has no WeasyPrint (core/abilities.py).
     from weasyprint import HTML
 
     response = HttpResponse(HTML(string=html).write_pdf(), content_type="application/pdf")
-    response["Content-Disposition"] = f'attachment; filename="winst-en-verlies-{year}.pdf"'
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
     return response
 
 
@@ -206,6 +214,133 @@ def profit_and_loss_csv(request):
     rows.append([_("Winst"), "", Amount(statement.profit_cents)])
     header = [_("rubriek"), _("regel"), _("bedrag")]
     return csv_response(f"winst-en-verlies-{year}.csv", header, rows)
+
+
+def _balance_sheet_context(year: int) -> dict:
+    """What the page and the PDF of the annual accounts both show."""
+    return {"sheet": compute_balance_sheet(year), "year": year}
+
+
+@login_required
+def balance_sheet(request):
+    """Rapporten › Balans (#110, design ronde-110-balans). Without an opening
+    balance it asks for one; a year before it has no balance sheet."""
+    year = _requested_year(request)
+    context = _balance_sheet_context(year)
+    context["opening"] = OpeningBalance.current()
+    context["can_open"] = not device_identity.is_viewer()
+    context["this_year"] = timezone.localdate().year
+    context["show_icp"] = profile().shows_icp
+    return render(request, "reports/balance_sheet.html", context)
+
+
+@login_required
+def opening_balance(request):
+    """Beginbalans: filled in once, changed any time. `reken` only counts
+    again (HTMX, while filling in); another day than the form was made for
+    gives the amounts of that day first, before anything is saved."""
+    saved = OpeningBalance.current()
+    year = _requested_year(request)
+    day = saved.starts_on if saved else suggested_day(year)
+    same_day = True
+    if request.method == "POST":
+        typed = DayForm(request.POST)
+        # The day the amounts in the form are of.
+        shown = DayForm({"starts_on": request.POST.get("voor")})
+        if typed.is_valid():
+            day = typed.cleaned_data["starts_on"]
+            same_day = shown.is_valid() and shown.cleaned_data["starts_on"] == day
+        elif shown.is_valid():
+            day = shown.cleaned_data["starts_on"]
+    form = OpeningBalanceForm(
+        request.POST if request.method == "POST" and same_day else None,
+        known=known_on(day),
+        saved=saved,
+        asks_vat=charges_vat(),
+    )
+    only_count = "reken" in request.POST
+    if request.method == "POST" and same_day and not only_count and form.is_valid():
+        opening = form.save()
+        messages.success(request, _("Beginbalans opgeslagen."))
+        # The year asked for, unless it is over before the balance begins.
+        year = max(year, opening.starts_on.year)
+        return redirect(f"{reverse('reports:balance_sheet')}?jaar={year}")
+    return render(
+        request,
+        "reports/opening_balance.html",
+        {
+            "form": form,
+            "known": form.known,
+            "year": year,
+            "day_changed": request.method == "POST" and not same_day and not only_count,
+        },
+    )
+
+
+@login_required
+def balance_sheet_csv(request):
+    year = _requested_year(request)
+    sheet = compute_balance_sheet(year)
+    if sheet is None:
+        return redirect(f"{reverse('reports:balance_sheet')}?jaar={year}")
+    header = [
+        _("kant"),
+        _("rubriek"),
+        _("regel"),
+        _("rgs-code"),
+        sheet.first_day.isoformat(),
+        sheet.last_day.isoformat(),
+    ]
+    return csv_response(f"balans-{year}.csv", header, _balance_sheet_rows(sheet))
+
+
+def _balance_sheet_rows(sheet: BalanceSheet) -> list[list]:
+    """The rows as on the page, with the RGS code of each. The result and
+    private money have no amount on the first day."""
+
+    def heading_rows(side, headings):
+        return [
+            [side, h.name, row.name, row.rgs, _amount(row.start_cents), _amount(row.end_cents)]
+            for h in headings
+            for row in h.rows
+        ]
+
+    assets, liabilities, equity = _("Activa"), _("Passiva"), _("Ondernemingsvermogen")
+    start, end = Amount(sheet.assets_start_cents), Amount(sheet.assets_end_cents)
+    return [
+        *heading_rows(assets, sheet.assets),
+        [assets, _("Totaal activa"), "", "", start, end],
+        [
+            liabilities,
+            equity,
+            _("Stand aan het begin"),
+            "BEivKapOnd",
+            Amount(sheet.equity_start_cents),
+            Amount(sheet.equity_start_cents),
+        ],
+        *(
+            [liabilities, equity, row.name, row.rgs, "", _amount(row.end_cents)]
+            for row in sheet.equity_changes
+        ),
+        *heading_rows(liabilities, sheet.liabilities),
+        [liabilities, _("Totaal passiva"), "", "", start, end],
+    ]
+
+
+def _amount(cents: int | None):
+    return Amount(cents) if cents is not None else ""
+
+
+@login_required
+def annual_accounts_pdf(request):
+    """Jaarrekening: the balance sheet and the profit and loss statement,
+    each on its own page. A report like profit_and_loss_pdf, made from the
+    records as they are now, so it says when."""
+    year = _requested_year(request)
+    context = _profit_and_loss_context(year) | _balance_sheet_context(year)
+    if context["sheet"] is None:
+        return redirect(f"{reverse('reports:balance_sheet')}?jaar={year}")
+    return _report_pdf(request, "pdf/annual_accounts.html", context, f"jaarrekening-{year}.pdf")
 
 
 @login_required

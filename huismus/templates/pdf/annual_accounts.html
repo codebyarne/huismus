@@ -1,0 +1,26 @@
+{% load i18n %}<!DOCTYPE html>
+{% comment %}Rapporten › Balans › Jaarrekening (#110, design ronde-110-balans): the
+balance sheet and the profit and loss statement, each on its own page, with
+the same tables and notes as the pages.{% endcomment %}
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+<meta charset="utf-8">
+<title>{% blocktranslate %}Jaarrekening {{ year }}{% endblocktranslate %}</title>
+<style>
+{% include "pdf/_report_styles.html" %}
+h2 { font-size: 13pt; margin: 8mm 0 0; }
+.next-page { break-before: page; margin-top: 0; }
+</style>
+</head>
+<body>
+<p><strong>{{ business.business_name }}</strong>{% if business.kvk_number %}<br>{% translate "KvK" %}: {{ business.kvk_number }}{% endif %}</p>
+<h1>{% blocktranslate %}Jaarrekening {{ year }}{% endblocktranslate %}</h1>
+<p class="muted">{% blocktranslate with date=made_on|date:"j F Y" %}Balans en winst-en-verliesrekening. Gemaakt met Huismus op {{ date }}.{% endblocktranslate %}</p>
+<h2>{% blocktranslate %}Balans {{ year }}{% endblocktranslate %}</h2>
+{% include "reports/_balance_sheet_assets.html" %}
+{% include "reports/_balance_sheet_liabilities.html" %}
+<h2 class="next-page">{% blocktranslate %}Winst-en-verliesrekening {{ year }}{% endblocktranslate %}</h2>
+{% include "reports/_profit_and_loss_table.html" %}
+{% include "reports/_profit_and_loss_notes.html" %}
+</body>
+</html>

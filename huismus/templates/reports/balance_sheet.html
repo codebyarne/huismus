@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% blocktranslate %}Balans {{ year }}{% endblocktranslate %} — Huismus{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div class="titles"><span class="small muted">{% translate "Rapporten" %}</span><h1>{% blocktranslate %}Balans {{ year }}{% endblocktranslate %}</h1></div>
+    <div class="actions">
+        <nav class="year-nav" aria-label="{% translate 'Jaar' %}">
+            <a href="?jaar={{ year|add:'-1' }}" aria-label="{% translate 'Vorig jaar' %}"><svg class="i i-sm" aria-hidden="true"><use href="#chevron-left"></use></svg></a>
+            <a href="?jaar={{ year|add:'-1' }}">{{ year|add:"-1" }}</a>
+            <a href="?jaar={{ year }}" aria-current="page">{{ year }}</a>
+            {% if year < this_year %}<a href="?jaar={{ year|add:'1' }}">{{ year|add:"1" }}</a>{% endif %}
+            <a href="?jaar={{ year|add:'1' }}" aria-label="{% translate 'Volgend jaar' %}"><svg class="i i-sm" aria-hidden="true"><use href="#chevron-right"></use></svg></a>
+        </nav>
+        {% if sheet %}
+        {% if makes_pdf and can_open %}<a class="btn btn-secondary" href="{% url 'reports:annual_accounts_pdf' %}?jaar={{ year }}" hx-boost="false" data-file download><svg class="i" aria-hidden="true"><use href="#download"></use></svg>{% translate "Jaarrekening (pdf)" %}</a>{% endif %}
+        <a class="btn btn-secondary" href="{% url 'reports:balance_sheet_csv' %}?jaar={{ year }}" hx-boost="false" data-file download><svg class="i" aria-hidden="true"><use href="#download"></use></svg>{% translate "CSV" %}</a>
+        {% endif %}
+    </div>
+</div>
+
+{% include "reports/_tabs.html" with current="balance_sheet" %}
+
+{% if sheet %}
+<p class="muted" style="margin:0 0 var(--s-4)">{% if sheet.begins_in_year %}{% translate "Wat je bedrijf bezit en wat het schuldig is, op de dag dat je balans begint en op de laatste dag van het jaar." %}{% else %}{% translate "Wat je bedrijf bezit en wat het schuldig is, op de eerste en de laatste dag van het jaar." %}{% endif %}</p>
+<section class="card" style="margin-bottom:var(--s-4)"><div class="table-wrap">{% include "reports/_balance_sheet_assets.html" %}</div></section>
+{% if sheet.suspense_cents %}<div class="hint-banner is-warn" id="nog-verwerken" style="margin-bottom:var(--s-4)"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg><span><strong>{% translate "Je hebt nog bankregels die niet verwerkt zijn." %}</strong> {% translate "Verwerk ze op Bank, dan komt dit bedrag op de goede plek." %}{% if can_open %} <a href="{% url 'bank:statement' %}">{% translate "Naar Bank" %}</a>{% endif %}</span></div>{% endif %}
+<section class="card" style="margin-bottom:var(--s-5)"><div class="table-wrap">{% include "reports/_balance_sheet_liabilities.html" %}</div></section>
+
+<h2 style="margin-bottom:var(--s-3)">{% translate "Zo telt Huismus" %}</h2>
+<ul class="muted small stack" style="gap:var(--s-2);margin:0;padding-left:var(--s-5)">
+    <li>{% translate "Huismus maakt de balans uit je facturen, uitgaven, investeringen en bankafschriften. Verander je iets in een eerder jaar, dan verandert de balans mee." %}</li>
+    <li>{% blocktranslate with start=sheet.first_day|date:"j F" end=sheet.last_day|date:"j F" %}Ondernemingsvermogen op {{ end }} = {{ start }} + resultaat − privé-opnamen + privé-stortingen.{% endblocktranslate %} <a href="https://www.belastingdienst.nl/wps/wcm/connect/fisin/fisin2026/winst_en_verliesrekening_en_balans" target="_blank" rel="noopener">{% translate "Winst-en-verliesrekening en balans" %}</a></li>
+    <li>{% blocktranslate with day=opening.starts_on|date:"j F Y" %}Je balans begint op {{ day }}.{% endblocktranslate %}{% if can_open %} <a href="{% url 'reports:opening_balance' %}?jaar={{ year }}">{% translate "Beginbalans wijzigen" %}</a>{% endif %}</li>
+</ul>
+{% elif opening %}
+<div class="card"><div class="empty">
+    {% include "core/_empty_art.html" %}
+    <h2>{% blocktranslate %}Geen balans voor {{ year }}{% endblocktranslate %}</h2>
+    <p>{% blocktranslate with day=opening.starts_on|date:"j F Y" %}Je balans begint op {{ day }}.{% endblocktranslate %}</p>
+    {% if can_open %}<div class="row"><a class="btn btn-secondary" href="{% url 'reports:opening_balance' %}?jaar={{ year }}">{% translate "Beginbalans wijzigen" %}</a></div>{% endif %}
+</div></div>
+{% else %}
+<div class="card"><div class="empty">
+    {% include "core/_empty_art.html" %}
+    <h2>{% translate "Begin met je beginbalans" %}</h2>
+    <p>{% translate "Daarin staat wat je bedrijf had en schuldig was op de dag dat je balans begint. Je vult het één keer in." %}{% if not can_open %} {% translate "Dat doe je op je computer." %}{% endif %}</p>
+    {% if can_open %}<div class="row"><a class="btn btn-primary" href="{% url 'reports:opening_balance' %}?jaar={{ year }}">{% translate "Beginbalans invullen" %}</a></div>{% endif %}
+</div></div>
+{% endif %}
+{% endblock %}

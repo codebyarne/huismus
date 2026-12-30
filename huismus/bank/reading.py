@@ -695,7 +695,7 @@ def undo(line: BankTransaction):
     line = BankTransaction.objects.select_for_update().get(pk=line.pk)
     if not line.can_undo:
         raise BookingRefused(BookingRefused.NOTHING_TO_UNDO)
-    if line.is_private:
+    if line.is_private or line.is_vat:
         # Nothing was booked on an invoice or expense: the line waits again,
         # its proposal (if it had one) as the first choice.
         line.state = State.OPEN
@@ -741,10 +741,22 @@ def mark_private(line: BankTransaction):
     is private money (#160). The
     ledger books it as a private withdrawal or deposit; nothing else in
     Huismus changes."""
+    return _mark(line, State.PRIVATE)
+
+
+@transaction.atomic
+def mark_vat(line: BankTransaction):
+    """The user says a line that waits or was skipped is VAT paid to or
+    received from the Belastingdienst (#110). The ledger takes it off the
+    VAT to pay (ledger.vat_payments)."""
+    return _mark(line, State.VAT)
+
+
+def _mark(line: BankTransaction, state: str) -> BankTransaction:
     line = BankTransaction.objects.select_for_update().get(pk=line.pk)
     if line.state not in (State.PROPOSED, State.OPEN, State.SKIPPED):
         raise BookingRefused(BookingRefused.NOT_WAITING)
-    line.state = State.PRIVATE
+    line.state = state
     line.save(update_fields=["state", "updated_at"])
     return line
 

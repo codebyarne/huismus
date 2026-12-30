@@ -150,6 +150,9 @@ READ = frozenset(
         "reports:profit_and_loss",
         "reports:profit_and_loss_csv",
         "reports:assets",
+        "reports:balance_sheet",
+        "reports:balance_sheet_csv",
+        "reports:annual_accounts_pdf",
         "reports:assets_csv",
         "reports:profit_and_loss_pdf",
         "reports:vat_return",
@@ -162,6 +165,7 @@ READ = frozenset(
 MAIN_ONLY = frozenset(
     {
         "mcp",
+        "reports:opening_balance",
         "app_store_notice_closed",
         "onboarding",
         "onboarding_done",
@@ -177,6 +181,7 @@ MAIN_ONLY = frozenset(
         "bank:skipped",
         "bank:statement",
         "bank:undo",
+        "bank:vat",
         "imports:cancel",
         "imports:commit",
         "imports:template",
