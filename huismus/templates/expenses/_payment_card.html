@@ -23,8 +23,8 @@ dialog below), or paid on the day of its last payment. Under it its payments, ol
     <ul class="list" aria-labelledby="betalingen">
         {% for paid in bill_payments %}
         <li>
-            <span class="list-icon is-ok"><svg class="i i-sm" aria-hidden="true"><use href="#{% if paid.bank_line %}building{% elif paid.privately %}wallet{% else %}check{% endif %}"></use></svg></span>
-            <div class="grow"><span class="num">{{ paid.paid_on|date:"SHORT_DATE_FORMAT" }}</span> · <strong class="amount">{{ paid.amount_cents|money }}</strong><div class="small muted">{% if paid.bank_line %}{% translate "bankregel" %}{% elif paid.privately %}{% translate "privé" %}{% else %}{% translate "met de hand" %}{% endif %}</div></div>
+            <span class="list-icon is-ok"><svg class="i i-sm" aria-hidden="true"><use href="#{% if paid.bank_line %}building{% elif paid.privately and not only_private %}wallet{% else %}check{% endif %}"></use></svg></span>
+            <div class="grow"><span class="num">{{ paid.paid_on|date:"SHORT_DATE_FORMAT" }}</span> · <strong class="amount">{{ paid.amount_cents|money }}</strong><div class="small muted">{% if paid.bank_line %}{% translate "bankregel" %}{% elif paid.privately and not only_private %}{% translate "privé" %}{% else %}{% translate "met de hand" %}{% endif %}</div></div>
             {% if can_pay %}{% if paid.bank_line %}{% if paid.bank_line.can_undo %}<form method="post" action="{% url 'bank:undo' paid.bank_line.pk %}">{% csrf_token %}<input type="hidden" name="terug" value="{{ request.get_full_path }}"><button type="submit" class="btn btn-ghost btn-sm">{% translate "Terugdraaien" %}</button></form>{% endif %}{% else %}<form method="post" action="{% url 'expenses:paid_undo' bill.pk paid.pk %}">{% csrf_token %}<button type="submit" class="btn btn-ghost btn-sm">{% translate "Terugdraaien" %}</button></form>{% endif %}{% endif %}
         </li>
         {% endfor %}

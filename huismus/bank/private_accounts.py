@@ -11,7 +11,7 @@ both sides are spaceless and upper case."""
 from huismus.business.models import Settings
 
 from .lines import clean_iban
-from .models import PrivateAccount
+from .models import BankBalance, BankTransaction, PrivateAccount
 
 
 def business_iban() -> str:
@@ -27,3 +27,18 @@ def private_ibans() -> set[str]:
 
 def is_private(iban: str) -> bool:
     return bool(iban) and clean_iban(iban) in private_ibans()
+
+
+def mark_new_as_private(ibans: set[str]) -> None:
+    """With only a private account (Settings.only_private_account, SPEC.md
+    M59) an account Huismus never read before is a private one. One it
+    knows stays as it is: the user's choice on Bank."""
+    if not Settings.load().only_private_account:
+        return
+    for iban in ibans:
+        known = (
+            BankTransaction.objects.filter(account_iban=iban).exists()
+            or BankBalance.objects.filter(account_iban=iban).exists()
+        )
+        if iban and not known:
+            PrivateAccount.objects.get_or_create(iban=iban)

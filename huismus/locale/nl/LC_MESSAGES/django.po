@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 12:21+0100\n"
+"POT-Creation-Date: 2026-12-30 20:46+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -978,6 +978,9 @@ msgid "IBAN"
 msgstr ""
 
 msgid "BIC"
+msgstr ""
+
+msgid "alleen een privérekening, geen zakelijke rekening"
 msgstr ""
 
 msgid "e-mail"
@@ -3151,6 +3154,9 @@ msgstr ""
 msgid "%(kind)s %(number)s is uitgegeven."
 msgstr ""
 
+msgid "Je mailt hem zodra je internet hebt."
+msgstr ""
+
 #, python-format
 msgid ""
 "Er is al € %(paid)s betaald, meer dan het nieuwe totaal van € %(total)s. "
@@ -3177,9 +3183,6 @@ msgid "Je mailwachtwoord ontbreekt. Vul het in bij Instellingen → Mailen."
 msgstr ""
 
 msgid "Je hoofdapparaat mailt hem zodra hij de pdf heeft gemaakt."
-msgstr ""
-
-msgid "Je mailt hem zodra je internet hebt."
 msgstr ""
 
 #, python-format
@@ -3392,7 +3395,6 @@ msgstr ""
 msgid "Kies het btw-tarief."
 msgstr ""
 
-#, python-format
 msgid "Bij 0% of geen btw is het btw-bedrag € 0,00."
 msgstr ""
 
@@ -3506,7 +3508,6 @@ msgstr ""
 msgid "Bonnetje verwijderd."
 msgstr ""
 
-#, python-format
 msgid "0% of geen btw"
 msgstr ""
 
@@ -4023,7 +4024,6 @@ msgstr ""
 msgid "Laag tarief"
 msgstr ""
 
-#, python-format
 msgid "0% of niet bij jou belast"
 msgstr ""
 
@@ -4902,7 +4902,6 @@ msgstr ""
 msgid "Omzet 1b laag tarief"
 msgstr ""
 
-#, python-format
 msgid "Omzet 1e 0% of niet bij jou belast"
 msgstr ""
 
@@ -4954,7 +4953,6 @@ msgstr ""
 msgid "Leveringen/diensten belast met laag tarief"
 msgstr ""
 
-#, python-format
 msgid "Leveringen/diensten belast met 0% of niet bij u belast"
 msgstr ""
 
@@ -5466,6 +5464,9 @@ msgid "naar je eigen percentage"
 msgstr ""
 
 msgid "naar je omzet"
+msgstr ""
+
+msgid "Gedeelde kosten"
 msgstr ""
 
 #, python-format
@@ -6475,6 +6476,14 @@ msgid "Registratie"
 msgstr ""
 
 msgid "Controlegetal klopt"
+msgstr ""
+
+msgid "Alleen een privérekening, geen zakelijke rekening"
+msgstr ""
+
+msgid ""
+"Huismus boekt nieuwe uitgaven en betalingen dan als privé, zonder dat je "
+"iets aanvinkt. Wat er al in staat, verandert niet."
 msgstr ""
 
 msgid "Met de KOR"
@@ -10228,9 +10237,6 @@ msgstr ""
 msgid "Geen ritten in %(year)s"
 msgstr ""
 
-msgid "VOORBEELD"
-msgstr ""
-
 #, python-format
 msgid ""
 "We verzoeken je vriendelijk het bovenstaande bedrag van %(amount)s vóór "
@@ -10249,6 +10255,9 @@ msgstr ""
 msgid ""
 "Dit bedrag wordt verrekend met factuur %(number)s. Je hoeft niets over te "
 "maken."
+msgstr ""
+
+msgid "VOORBEELD"
 msgstr ""
 
 msgid "KvK"
@@ -10556,9 +10565,6 @@ msgid ""
 msgstr ""
 
 msgid "Hoort in geen rubriek."
-msgstr ""
-
-msgid "Gedeelde kosten"
 msgstr ""
 
 #, python-format
@@ -12723,8 +12729,8 @@ msgid "Importeren uit andere pakketten en uit Excel"
 msgstr ""
 
 msgid ""
-"Met het sjabloon, en een handleiding voor Rompslomp, Tellow, e-Boekhouden."
-"nl, Jortt, Exact Online, SnelStart, MoneyMonk en Excel."
+"Met het sjabloon, en een handleiding voor Rompslomp, Tellow, e-"
+"Boekhouden.nl, Jortt, Exact Online, SnelStart, MoneyMonk en Excel."
 msgstr ""
 
 msgid "Auditfile voor je boekhouder"

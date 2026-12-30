@@ -41,6 +41,7 @@ from . import camt, expense_matching, ing_csv, mt940
 from .lines import Statement, StatementLine, StatementReadError, clean_iban
 from .matching import LIKELY, SURE, OpenInvoice, fits_without_amount, match
 from .models import BankBalance, BankStatement, BankTransaction, SplitPayment
+from .private_accounts import mark_new_as_private
 from .splitting import split
 
 State = BankTransaction.State
@@ -301,6 +302,11 @@ def read_statement(filename: str, data: bytes) -> ReadResult:
         sha256=hashlib.sha256(data).hexdigest(),
         format=statements[0].format,
     )
+    # Before anything is stored: which accounts are new (M59).
+    for statement in statements:
+        mark_new_as_private(
+            statement.accounts | {balance.account_iban for balance in statement.balances}
+        )
     going_out = []
     for statement in statements:
         result.other_currency += statement.other_currency

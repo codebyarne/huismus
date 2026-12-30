@@ -342,9 +342,12 @@ class PaymentForm(forms.ModelForm):
     def __init__(self, *args, on_page=False, **kwargs):
         """`on_page`: Betaling registreren, which offers Privé ontvangen. The AI
         connection builds this form too and never can (#160): there "Privé"
-        is not a valid choice."""
+        is not a valid choice. With only a private account
+        (Settings.only_private_account, M59) every payment by hand is received
+        privately, whatever the method, so nobody offers it."""
         super().__init__(*args, **kwargs)
-        if on_page:
+        self.only_private = Settings.load().only_private_account
+        if on_page and not self.only_private:
             self.fields["method"].choices = PAGE_PAYMENT_METHOD_CHOICES
             self.fields["method"].help_text = _(
                 "Kreeg je het geld contant en hield je het zelf, of kwam het op je eigen "
@@ -353,7 +356,9 @@ class PaymentForm(forms.ModelForm):
 
     def _post_clean(self):
         super()._post_clean()
-        self.instance.received_privately = self.cleaned_data.get("method") == RECEIVED_PRIVATELY
+        self.instance.received_privately = (
+            self.only_private or self.cleaned_data.get("method") == RECEIVED_PRIVATELY
+        )
 
 
 class MailForm(forms.Form):

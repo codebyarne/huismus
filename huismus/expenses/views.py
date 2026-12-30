@@ -110,12 +110,14 @@ def expense_list(request):
     )
     rows = list(rows)
     ibans = private_ibans()
+    only_private = Settings.load().only_private_account
     for row in rows:
         # Open or Te laat on the row (#398); paid shows nothing, as before.
         row.payment_label = payment.status(row, today)
         # "Privé betaald": ticked, from a private account (#160), or a bill
-        # paid privately by hand (#398).
-        row.shows_private = (
+        # paid privately by hand (#398). Not with only a private account
+        # (M59): then it goes for every expense.
+        row.shows_private = not only_private and (
             row.paid_privately
             # Paid from a private account (#160, part 3).
             or any(line.account_iban in ibans for line in row.bank_lines.all())
@@ -380,6 +382,8 @@ def _expense_form(request, expense):
     bill = Expense.objects.get(pk=expense.pk) if expense else None
     if bill and bill.to_pay:
         context["bill"] = bill
+        # Only a private account (M59): "privé" at a payment says nothing.
+        context["only_private"] = Settings.load().only_private_account
         context["bill_payments"] = list(bill.payments.select_related("bank_line"))
         context["bill_paid_cents"] = payment.paid_cents(bill)
         context["bill_open_cents"] = payment.open_cents(bill)

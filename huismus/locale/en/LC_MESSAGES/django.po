@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 12:21+0100\n"
+"POT-Creation-Date: 2026-12-30 20:46+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1063,6 +1063,9 @@ msgstr "IBAN"
 
 msgid "BIC"
 msgstr "BIC"
+
+msgid "alleen een privérekening, geen zakelijke rekening"
+msgstr "only a private account, no business account"
 
 msgid "e-mail"
 msgstr "email"
@@ -2692,8 +2695,8 @@ msgid ""
 "Je briefpapier staat niet meer in Huismus. Kies de pdf opnieuw bij "
 "Instellingen › Huisstijl, of verwijder hem daar."
 msgstr ""
-"Your letterhead is no longer in Huismus. Choose the PDF again under Settings "
-"› Branding, or remove it there."
+"Your letterhead is no longer in Huismus. Choose the PDF again under "
+"Settings › Branding, or remove it there."
 
 msgid "Vul eerst de tekst bij vrijgesteld werk in, bij Instellingen → Btw."
 msgstr "Fill in the text for exempt work first, under Settings → VAT."
@@ -3352,6 +3355,9 @@ msgstr "Draft saved."
 msgid "%(kind)s %(number)s is uitgegeven."
 msgstr "%(kind)s %(number)s has been issued."
 
+msgid "Je mailt hem zodra je internet hebt."
+msgstr "You'll email it as soon as you have internet."
+
 #, python-format
 msgid ""
 "Er is al € %(paid)s betaald, meer dan het nieuwe totaal van € %(total)s. "
@@ -3381,9 +3387,6 @@ msgstr "Your mail password is missing. Enter it under Settings → Mail."
 
 msgid "Je hoofdapparaat mailt hem zodra hij de pdf heeft gemaakt."
 msgstr "Your main device emails it as soon as it has made the PDF."
-
-msgid "Je mailt hem zodra je internet hebt."
-msgstr "You'll email it as soon as you have internet."
 
 #, python-format
 msgid "Herinnering gestuurd naar %(to)s."
@@ -3609,7 +3612,6 @@ msgstr "Fill in the VAT amount. No VAT paid? Then fill in 0."
 msgid "Kies het btw-tarief."
 msgstr "Choose the VAT rate."
 
-#, python-format
 msgid "Bij 0% of geen btw is het btw-bedrag € 0,00."
 msgstr "With 0% or no VAT, the VAT amount is € 0.00."
 
@@ -3726,7 +3728,6 @@ msgstr "Saved. Huismus picks up new receipts from %(place)s by itself."
 msgid "Bonnetje verwijderd."
 msgstr "Receipt deleted."
 
-#, python-format
 msgid "0% of geen btw"
 msgstr "0% or no VAT"
 
@@ -4256,7 +4257,6 @@ msgstr "High rate"
 msgid "Laag tarief"
 msgstr "Low rate"
 
-#, python-format
 msgid "0% of niet bij jou belast"
 msgstr "0% or not taxed with you"
 
@@ -5249,7 +5249,6 @@ msgstr "Revenue 1a high rate"
 msgid "Omzet 1b laag tarief"
 msgstr "Revenue 1b low rate"
 
-#, python-format
 msgid "Omzet 1e 0% of niet bij jou belast"
 msgstr "Revenue 1e 0% or not taxed with you"
 
@@ -5301,7 +5300,6 @@ msgstr "Supplies/services subject to the high VAT rate"
 msgid "Leveringen/diensten belast met laag tarief"
 msgstr "Supplies/services subject to the low VAT rate"
 
-#, python-format
 msgid "Leveringen/diensten belast met 0% of niet bij u belast"
 msgstr "Supplies/services taxed at 0% or not taxed to you"
 
@@ -5833,6 +5831,9 @@ msgstr "based on your own percentage"
 
 msgid "naar je omzet"
 msgstr "based on your revenue"
+
+msgid "Gedeelde kosten"
+msgstr "Shared costs"
 
 #, python-format
 msgid "Correctie over het jaar, %(percent)s%% over heel %(year)s"
@@ -6926,6 +6927,16 @@ msgstr "Registration"
 
 msgid "Controlegetal klopt"
 msgstr "Check digits are valid"
+
+msgid "Alleen een privérekening, geen zakelijke rekening"
+msgstr "Only a private account, no business account"
+
+msgid ""
+"Huismus boekt nieuwe uitgaven en betalingen dan als privé, zonder dat je "
+"iets aanvinkt. Wat er al in staat, verandert niet."
+msgstr ""
+"Huismus then books new expenses and payments as private, without you ticking "
+"anything. What's already there doesn't change."
 
 msgid "Met de KOR"
 msgstr "With the KOR"
@@ -11030,9 +11041,6 @@ msgstr "No trips yet"
 msgid "Geen ritten in %(year)s"
 msgstr "No trips in %(year)s"
 
-msgid "VOORBEELD"
-msgstr "PREVIEW"
-
 #, python-format
 msgid ""
 "We verzoeken je vriendelijk het bovenstaande bedrag van %(amount)s vóór "
@@ -11057,6 +11065,9 @@ msgid ""
 "maken."
 msgstr ""
 "This amount is settled against invoice %(number)s. No payment is needed."
+
+msgid "VOORBEELD"
+msgstr "PREVIEW"
 
 msgid "KvK"
 msgstr "KvK"
@@ -11398,9 +11409,6 @@ msgstr ""
 
 msgid "Hoort in geen rubriek."
 msgstr "Goes in no box."
-
-msgid "Gedeelde kosten"
-msgstr "Shared costs"
 
 #, python-format
 msgid "%(percent)s%% van %(amount)s btw, naar je eigen percentage"
@@ -13978,8 +13986,8 @@ msgid "Importeren uit andere pakketten en uit Excel"
 msgstr "Import from other bookkeeping apps and from Excel"
 
 msgid ""
-"Met het sjabloon, en een handleiding voor Rompslomp, Tellow, e-Boekhouden."
-"nl, Jortt, Exact Online, SnelStart, MoneyMonk en Excel."
+"Met het sjabloon, en een handleiding voor Rompslomp, Tellow, e-"
+"Boekhouden.nl, Jortt, Exact Online, SnelStart, MoneyMonk en Excel."
 msgstr ""
 "With the template, and a guide for Rompslomp, Tellow, e-Boekhouden.nl, "
 "Jortt, Exact Online, SnelStart, MoneyMonk and Excel."
@@ -14224,12 +14232,12 @@ msgstr "Docker (in your browser)"
 
 #~ msgid ""
 #~ "Huismus wordt gemaakt in Nederland door Arne Krijnsen. Over de maker en "
-#~ "wat die nog meer doet, lees je op <a href=\"https://www.arnekrijnsen."
-#~ "com\">arnekrijnsen.com</a>."
+#~ "wat die nog meer doet, lees je op <a href=\"https://"
+#~ "www.arnekrijnsen.com\">arnekrijnsen.com</a>."
 #~ msgstr ""
 #~ "Huismus is made in the Netherlands by Arne Krijnsen. You can read about "
-#~ "him and his other work on <a href=\"https://www.arnekrijnsen."
-#~ "com\">arnekrijnsen.com</a>."
+#~ "him and his other work on <a href=\"https://"
+#~ "www.arnekrijnsen.com\">arnekrijnsen.com</a>."
 
 #~ msgid ""
 #~ "Kies bij die uitgaven eerst een ander project of Geen project, of "

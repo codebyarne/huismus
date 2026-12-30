@@ -44,6 +44,7 @@ from .drafts import (
 )
 from .editing import lines_in_order, preview_totals, shown_tax_rows
 from .forms import (
+    RECEIVED_PRIVATELY,
     MailForm,
     PaymentForm,
     attention_options,
@@ -744,6 +745,7 @@ def _detail_context(document):
 
     invoice = Document.objects.with_payment_totals().get(pk=document.pk)
     outstanding = invoice.outstanding_cents
+    only_private = Settings.load().only_private_account
     # Share of the invoice that is settled, for the progress bar.
     settled_cents = invoice.paid_cents + invoice.credited_cents
     if invoice.total_cents > 0:
@@ -762,6 +764,9 @@ def _detail_context(document):
             "payment_link": payment_link_for(invoice),
             "settled_percent": settled_percent,
             "payments": invoice.payments.select_related("bank_transaction", "bank_split__line"),
+            # Only a private account (M59): "privé" at a payment says nothing.
+            "only_private": only_private,
+            "hidden_method": RECEIVED_PRIVATELY if only_private else None,
             "credit_notes": Document.objects.filter(
                 kind="credit_note", related_document=invoice
             ).order_by("issue_date", "pk"),

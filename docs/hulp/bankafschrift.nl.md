@@ -72,7 +72,8 @@ factuur staat dan op Privé ontvangen, de uitgave op Privé betaald. De andere
 regels laat Huismus buiten je boekhouding en buiten het saldo van je zaak. Zet
 je het vinkje later uit, dan staan alle regels weer op Bank. Ook de rekening op je
 facturen kan een privérekening zijn: dan boekt Huismus betalingen van klanten
-erop als Privé ontvangen.
+erop als Privé ontvangen. Heb je helemaal geen zakelijke rekening, dan
+[stel je dat in één keer in](uitgaven.nl.md).
 
 Wat onder **Te doen** staat, blijft op de pagina, ook als je later terugkomt.
 Op het overzicht staat het bovenaan bij **Te doen**.

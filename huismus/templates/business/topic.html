@@ -47,6 +47,10 @@
                 {% if settings.iban and not form.iban.errors %}{% translate "Controlegetal klopt" as iban_ok %}{% endif %}
                 {% field form.iban span=4 extra_class="num" help=iban_ok %}
                 {% field form.bic span=2 optional=True %}
+                <div class="field">
+                    <label class="switch"><input type="checkbox" name="only_private_account" role="switch" aria-describedby="alleen-prive-hulp"{% if form.only_private_account.value %} checked{% endif %}>{% translate "Alleen een privérekening, geen zakelijke rekening" %}</label>
+                    <p class="help" id="alleen-prive-hulp">{% translate "Huismus boekt nieuwe uitgaven en betalingen dan als privé, zonder dat je iets aanvinkt. Wat er al in staat, verandert niet." %}</p>
+                </div>
             </div></div>
         </section>
         {% elif topic.slug == "kor" %}

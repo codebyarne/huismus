@@ -8,6 +8,7 @@ saved settings."""
 from dataclasses import dataclass
 
 from django.conf import settings as django_settings
+from django.db import models
 from django.urls import reverse
 from django.utils.translation import get_language, ngettext, pgettext_lazy
 from django.utils.translation import gettext_lazy as _
@@ -57,6 +58,7 @@ TOPICS = (
             "vat_number",
             "iban",
             "bic",
+            "only_private_account",
         ),
     ),
     Topic(
@@ -138,11 +140,13 @@ PART_NAMES = (
 
 
 def business_is_complete(settings: Settings) -> bool:
-    """Every field of Bedrijf that the settings require is filled in."""
+    """Every field of Bedrijf that the settings require is filled in. A
+    switch is an answer when it is off too."""
+    fields = [Settings._meta.get_field(name) for name in BY_SLUG["bedrijf"].fields]
     return all(
-        getattr(settings, name)
-        for name in BY_SLUG["bedrijf"].fields
-        if not Settings._meta.get_field(name).blank
+        getattr(settings, field.name)
+        for field in fields
+        if not field.blank and not isinstance(field, models.BooleanField)
     )
 
 

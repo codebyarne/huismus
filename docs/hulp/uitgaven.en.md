@@ -29,6 +29,11 @@ cash. The expense counts in
 your costs as usual. Huismus won't look for it in your bank statement and
 books it as a private deposit. Your accountant sees it in the audit file.
 
+**No business account?** Turn on **Only a private account, no business
+account** under **Settings → Business**. The tick box goes away and Huismus
+books every new expense and payment as private. Is an older expense not right
+yet? Open it and tick **Paid privately**.
+
 ## Still to pay
 
 Got a bill you'll pay later? Under **Payment**, choose **Still to pay** and
