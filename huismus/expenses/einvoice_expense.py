@@ -181,6 +181,8 @@ def _make(invoice: SupplierInvoice, receipt: Attachment) -> Expense | None:
             description=invoice_description(invoice),
             source=SOURCE,
             needs_review=True,
+            # No form here, so it follows the setting itself (M59).
+            paid_privately=Settings.load().only_private_account,
         )
         if not Attachment.objects.in_tray().filter(pk=receipt.pk).update(expense=expense):
             transaction.set_rollback(True)

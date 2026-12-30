@@ -96,6 +96,16 @@ def test_under_the_kor_the_expense_is_gross_too():
     assert expense.amount_cents == 14520
 
 
+@pytest.mark.parametrize("only_private", [True, False])
+def test_with_only_a_private_account_it_is_paid_privately(only_private):
+    """No form makes this expense, so it follows the setting itself (M59)."""
+    settings = Settings.load()
+    settings.only_private_account = only_private
+    settings.save()
+    expense = einvoice_expense.fill(_tray(invoice())).expense
+    assert expense.paid_privately is only_private
+
+
 def test_an_unreadable_xml_stays_in_the_tray_with_its_reason():
     receipt = _tray(b"<iets>anders</iets>")
     outcome = einvoice_expense.fill(receipt)
