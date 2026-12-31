@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 14:01+0100\n"
+"POT-Creation-Date: 2026-12-31 14:15+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -6554,6 +6554,9 @@ msgstr "Cancel"
 msgid "Opslaan"
 msgstr "Save"
 
+msgid "Lening toevoegen"
+msgstr "Add loan"
+
 msgid "Aflossing"
 msgstr "Repayment"
 
@@ -11988,9 +11991,6 @@ msgstr ""
 msgid "Lening wijzigen"
 msgstr "Edit loan"
 
-msgid "Lening toevoegen"
-msgstr "Add loan"
-
 msgid "Deze lening verwijderen?"
 msgstr "Delete this loan?"
 
@@ -12181,6 +12181,13 @@ msgstr "Received on %(date)s"
 
 msgid "Uit je bankafschrift."
 msgstr "From your bank statement."
+
+#, python-format
+msgid ""
+"Huismus telde %(amount)s. Het verschil staat op je balans bij Btw te betalen."
+msgstr ""
+"Huismus counted %(amount)s. The difference is on your balance sheet under "
+"VAT payable."
 
 msgid ""
 "Staat de betaling op je bankafschrift? Klik dan op Bank bij die regel op "

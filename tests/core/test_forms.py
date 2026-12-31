@@ -123,3 +123,16 @@ def test_html5_date_input_renders_existing_value_in_iso_format():
 def test_html5_date_input_still_sets_the_type_attribute():
     field = forms.DateField(widget=HTML5DateInput())
     assert field.widget.input_type == "date"
+
+
+def test_an_amount_sent_back_as_shown_has_not_changed():
+    """The page shows "8.000,00", `initial` is 800000: a form that asks
+    has_changed must see one amount."""
+    field = EuroCentsField(required=False)
+    for cents in (0, 5, 800000, -12345):
+        assert not field.has_changed(cents, field.prepare_value(cents))
+    assert field.has_changed(800000, "8.000,01")
+    assert field.has_changed(None, "0")
+    assert field.has_changed(800000, "")
+    assert field.has_changed(800000, "abc")
+    assert not field.has_changed(None, "")

@@ -135,6 +135,7 @@ now, and an own percentage replaces the revenue (huismus/expenses/deduction.py).
     <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span>{% if paid.received %}{% blocktranslate with date=paid.day|date:"j F Y" %}Teruggekregen op {{ date }}{% endblocktranslate %}{% else %}{% blocktranslate with date=paid.day|date:"j F Y" %}Betaald op {{ date }}{% endblocktranslate %}{% endif %}</span><span class="amount">{{ paid.cents|money }}</span></div>
     {% if paid.from_bank %}<span class="small muted">{% translate "Uit je bankafschrift." %}</span>
     {% elif paid.privately %}<span class="small muted">{% if paid.received %}{% translate "Op je privérekening" %}{% else %}{% translate "Privé betaald" %}{% endif %}</span>{% endif %}
+    {% if paid.counted_cents is not None %}<span class="small muted" id="betaling-verschil">{% blocktranslate with amount=paid.counted_cents|money %}Huismus telde {{ amount }}. Het verschil staat op je balans bij Btw te betalen.{% endblocktranslate %}</span>{% endif %}
     {% if not paid.from_bank and not viewer %}<form class="row" method="post" action="{% url 'reports:vat_payment_undo' %}" style="justify-content:flex-end">{% csrf_token %}<input type="hidden" name="periode" value="{{ period }}"><button class="btn btn-ghost btn-sm" type="submit">{% translate "Terugdraaien" %}</button></form>{% endif %}
 </section>
 {% endwith %}{% elif payment_card and not viewer %}

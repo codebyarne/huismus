@@ -313,3 +313,24 @@ def test_deleting_a_loan_names_the_closed_year(logged_in):  # noqa: F811
     _close()
     page = logged_in.get(reverse("reports:loan_edit", args=[loan.pk])).content.decode()
     assert "Je sloot 2025 al af. Verwijder je dit" in page
+
+
+def test_a_loan_or_opening_balance_as_shown_asks_nothing(logged_in):  # noqa: F811
+    from ..ledger.test_bank import _balance
+
+    loan = Loan.objects.create(name="Bus", opening_cents=800000)
+    closing = _close()
+    url = reverse("reports:loan_edit", args=[loan.pk])
+    form = {"name": "Busje", "lender": "", "long_term": "ja", "opening_cents": "8.000,00"}
+    assert logged_in.post(url, form).status_code == 302
+    assert "Je sloot 2025" in logged_in.post(url, form | {"opening_cents": "1"}).content.decode()
+
+    # After the first statement the one amount is asked per account.
+    _balance(date(2026, 3, 1), 100000, date(2026, 3, 31), 100000)
+    url = reverse("reports:opening_balance") + "?jaar=2025"
+    page = logged_in.get(url)
+    shown = page.context["form"]
+    form = {name: shown[name].value() for name in shown.fields}
+    form = {k: v.isoformat() if isinstance(v, date) else v for k, v in form.items()}
+    assert logged_in.post(url, form | {"voor": "2025-01-01"}).status_code == 302
+    assert not differences(closing, compute_balance_sheet(2025))
