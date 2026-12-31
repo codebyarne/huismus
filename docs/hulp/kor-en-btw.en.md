@@ -14,8 +14,8 @@ You can use the KOR if you're based in the Netherlands, your revenue in a
 calendar year stays at or below € 20,000 and your work is subject to VAT. For
 the exact conditions, see the [Belastingdienst](https://www.belastingdienst.nl/wps/wcm/connect/nl/btw/content/kor-voorwaarden) (in Dutch).
 
-Choose **No, I use the KOR** and fill in your **KOR text**. That text goes under
-every new invoice. Huismus doesn't suggest a text: you write it yourself.
+Choose **No, I use the KOR** and fill in your **KOR text**. That text goes on
+every new invoice, under the total. Huismus doesn't suggest a text: you write it yourself.
 While the KOR is on, Huismus won't issue an invoice without it.
 
 Every line then has 0% VAT.
@@ -53,7 +53,7 @@ register with the KVK. See
 [Ondernemer voor de btw](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/hoe_werkt_de_btw/voor_wie_geldt_de_btw/ondernemer) (in Dutch).
 
 Under **Settings → VAT**, choose **No, for another reason** and fill in the
-**No-VAT text**. It goes under every new invoice. For exempt work, say that an
+**No-VAT text**. It goes on every new invoice, under the total. For exempt work, say that an
 exemption applies, for example "Exempt from VAT.", in the invoice's language. The
 Belastingdienst prescribes no fixed wording. Without that text, Huismus won't
 issue an invoice.
@@ -73,8 +73,8 @@ VAT-exempt work** and fill in the **Text for exempt work**, for example "Exempt
 from VAT." You charge VAT as with **Yes**, and file VAT returns.
 
 On an invoice, choose **exempt** instead of a rate for an exempt line. Your
-text goes under the invoice. If it also has lines with VAT, the exempt lines say
-"exempt". Without your text, Huismus doesn't issue
+text goes under the total. If it also has lines with VAT, the exempt lines say
+"exempt" and your text goes at the bottom of the invoice. Without your text, Huismus doesn't issue
 such an invoice.
 
 For every expense line you choose **Which work is it for?**:

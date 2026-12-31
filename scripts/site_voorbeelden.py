@@ -295,8 +295,6 @@ def _document_labels(document) -> _Labels:
                 "number": document.number,
             }
         )
-    if document.kor_text_snapshot:
-        footer.append(document.kor_text_snapshot)
     return _Labels(
         title=f"{app_says('Offerte') if quote else app_says('Factuur')} {document.number}",
         dates=dates,
@@ -402,6 +400,10 @@ def _document_docx(document) -> bytes:
             add_row("", "", _tax_label(rate_bp), money(cents))
     add_row("", "", app_says("Totaal"), money(document.total_cents), bold=True)
     _widths(table, widths)
+    if without_vat:
+        # Right under the total, as on the PDF.
+        exemption = word.add_paragraph(document.kor_text_snapshot)
+        exemption.alignment = WD_ALIGN_PARAGRAPH.RIGHT
 
     if labels.footer:
         word.sections[0].footer.paragraphs[0].text = labels.footer
@@ -506,6 +508,10 @@ def _document_xlsx(document, language: str) -> bytes:
         bold=True,
         top=1,
     )
+    if without_vat:
+        # Under the total, as on the PDF.
+        row += 1
+        sheet.put_wide(f"A{row}:F{row}", document.kor_text_snapshot, height=32, align="right")
     if labels.footer:
         row += 2
         sheet.put_wide(f"A{row}:F{row}", labels.footer, height=48)
@@ -788,9 +794,10 @@ class _Sheet:
     def _look(self, look: dict):
         return self._book.add_format({"font_name": FONT, "font_size": 10} | look)
 
-    def put_wide(self, cells: str, text: str, height: int) -> None:
+    def put_wide(self, cells: str, text: str, height: int, align: str = "left") -> None:
         """A text over several columns ("A20:F20") that wraps."""
-        self._sheet.merge_range(cells, text, self._look({"text_wrap": True, "valign": "top"}))
+        look = {"text_wrap": True, "valign": "top", "align": align}
+        self._sheet.merge_range(cells, text, self._look(look))
         self._sheet.set_row(int(cells.split(":")[0][1:]) - 1, height)
 
     def saved(self) -> bytes:

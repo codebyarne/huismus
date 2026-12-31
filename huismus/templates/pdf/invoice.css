@@ -72,6 +72,11 @@
 /* De ene kolom met bedragen heeft de ruimte van twee: ook miljoenen passen. */
 .pdf .without-vat:not(.with-quantities) col.total { width: 32mm; }
 .pdf .without-vat:not(.with-quantities) .totals .label { padding-right: 4mm; }
+/* De tekst over de KOR of de vrijstelling: rechts, meteen onder het totaal,
+   en nooit los daarvan op de volgende pagina. Een lange tekst breekt af. */
+.pdf .without-vat .totals .exemption { page-break-before: avoid; }
+.pdf .without-vat .totals .exemption td { padding-top: 0.6mm; }
+.pdf .without-vat .totals .exemption div { margin-left: 74mm; text-align: right; }
 
 /* Je eigen betaallink (#375): QR-code links, zwart op wit, de link ernaast;
    het blok blijft bij elkaar op één pagina. Een lange link breekt af. */

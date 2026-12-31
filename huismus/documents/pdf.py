@@ -42,17 +42,20 @@ def render_pdf(document, *, lines=None, preview: bool = False) -> bytes:
     `lines` and `preview` are for documents.preview only: the lines of a
     document that is not saved, and a "VOORBEELD" mark on every page. A
     saved document renders its own lines."""
+    if lines is None:
+        lines = list(document.lines.all())
     page = render_html(document, lines=lines, preview=preview)
-    return letterhead.behind(document, pdf_of(document, page))
+    return letterhead.behind(document, pdf_of(document, page, lines))
 
 
-def pdf_of(document, page: str) -> bytes:
+def pdf_of(document, page: str, lines) -> bytes:
     """The PDF of render_html()'s page, with room for the whole footer."""
     # Imported here: the app for iPhone and iPad has no WeasyPrint and never
     # gets here (core.abilities; issue #74, step 6b).
     from weasyprint import CSS, HTML
 
-    margin = CSS(string=f"@page {{ margin-bottom: {_bottom_margin_mm(document)}mm !important }}")
+    bottom = _bottom_margin_mm(document, lines)
+    margin = CSS(string=f"@page {{ margin-bottom: {bottom}mm !important }}")
     return HTML(string=page).write_pdf(stylesheets=[margin])
 
 
@@ -69,7 +72,7 @@ MOST_FOOTER_CHARACTERS = 6000
 MOST_FOOTER_BREAKS = 40
 
 
-def _bottom_margin_mm(document) -> float:
+def _bottom_margin_mm(document, lines) -> float:
     """How much room the footer needs (#566). A long one ran off the paper,
     and what comes last in it went first: the KOR text. CSS can't let the
     margin of a page grow with its content, so the footer is first laid out
@@ -79,7 +82,11 @@ def _bottom_margin_mm(document) -> float:
     with translation.override(document.language):
         footer = render_to_string(
             "pdf/_page_footer.html",
-            {"document": document, "business": document.business_snapshot},
+            {
+                "document": document,
+                "business": document.business_snapshot,
+                "leaves_out_vat": leaves_out_vat(document, lines),
+            },
         )
     # Longer than the most room there is: no need to count on (a page per
     # line, so a very long text would take minutes).
@@ -99,7 +106,8 @@ def _bottom_margin_mm(document) -> float:
 def leaves_out_vat(document, lines) -> bool:
     """Whether the PDF shows only the lines and one total (#595): there is
     no VAT anywhere on the document, so it says nothing about VAT but the
-    text of the exemption (docs/invoice-requirements.md, the KOR). Plain 0%
+    text of the exemption, right under the total
+    (docs/invoice-requirements.md, the KOR). Plain 0%
     and reverse charge do need the rate and the VAT amount, and so does a
     credit note under the KOR of an invoice with VAT. Only a document whose
     snapshot says so: one issued before keeps its PDF."""

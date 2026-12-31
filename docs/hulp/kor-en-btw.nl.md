@@ -15,7 +15,7 @@ niet boven de € 20.000 komt en je werk met btw belast is. Kijk voor de
 precieze voorwaarden bij de [Belastingdienst](https://www.belastingdienst.nl/wps/wcm/connect/nl/btw/content/kor-voorwaarden).
 
 Kies **Nee, ik gebruik de KOR** en vul je **KOR-tekst** in. Die tekst komt
-onder elke nieuwe factuur. Huismus stelt geen tekst voor: je schrijft hem
+op elke nieuwe factuur, onder het totaal. Huismus stelt geen tekst voor: je schrijft hem
 zelf. Zolang de KOR aan staat, geeft Huismus geen factuur uit zonder die
 tekst.
 
@@ -55,7 +55,7 @@ Zie
 [Ondernemer voor de btw](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/hoe_werkt_de_btw/voor_wie_geldt_de_btw/ondernemer).
 
 Kies bij **Instellingen → Btw** voor **Nee, om een andere reden** en vul de
-**Tekst bij geen btw** in. Die komt onder elke nieuwe factuur. Bij vrijgesteld
+**Tekst bij geen btw** in. Die komt op elke nieuwe factuur, onder het totaal. Bij vrijgesteld
 werk zet je erin dat een vrijstelling van toepassing is, bijvoorbeeld
 "Vrijgesteld van btw." Een vaste formulering schrijft de Belastingdienst niet
 voor. Zonder die tekst geeft Huismus geen factuur uit.
@@ -75,8 +75,9 @@ vrijgesteld werk** en vul de **Tekst bij vrijgesteld werk** in, bijvoorbeeld
 "Vrijgesteld van btw." Je rekent btw zoals met **Ja**, en doet btw-aangifte.
 
 Op een factuur kies je bij een vrijgestelde regel **vrijgesteld** in plaats
-van een tarief. Je tekst komt onder de factuur. Staan er ook regels met
-btw op, dan staat bij de vrijgestelde regels "vrijgesteld".
+van een tarief. Je tekst komt onder het totaal. Staan er ook regels met
+btw op, dan staat bij de vrijgestelde regels "vrijgesteld" en komt je tekst
+onderaan de factuur.
 Zonder je tekst geeft Huismus zo'n factuur niet uit.
 
 Bij elke uitgaveregel kies je **Voor welk werk?**:
