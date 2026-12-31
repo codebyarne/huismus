@@ -56,6 +56,7 @@ WORDS = {
     "en": {
         "laptop": ("computer",),
         "pc": ("computer", "windows"),
+        "two": ("second",),
         "macbook": ("mac", "computer"),
         "mobile": ("phone",),
         "android": ("phone",),

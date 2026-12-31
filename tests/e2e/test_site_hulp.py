@@ -18,6 +18,7 @@ QUESTIONS = [
     ("/hulp/", "aanmaning", "Een herinnering sturen"),
     ("/hulp/", "hoe verwijder ik mijn laatste factuur", "Je laatste factuur verwijderen"),
     ("/en/help/", "restore a backup", "Restoring a backup"),
+    ("/en/help/", "two computers", "Devices"),
     ("/en/help/", "reminder", "Sending a reminder"),
 ]
 

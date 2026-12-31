@@ -1683,6 +1683,8 @@ form > div > .settings-section .card-head { border-bottom: 0; padding-bottom: 0;
 }
 @media (max-width: 760px) {
   .help-section { --topic-pad: 11px; }
+  /* Onder de vaste balk bovenaan, niet erachter. */
+  .app .help-text :is(h2, h3) { scroll-margin-top: calc(56px + env(safe-area-inset-top, 0px) + var(--s-4)); }
   .help-groups { display: block; }
   .app .help-groups { padding: 0 var(--s-4); }
   .found .help-groups { display: none; }

@@ -59,8 +59,9 @@ def test_searching_after_a_link_and_after_going_back(app):
     app.goto(app.base + "/")
     app.locator(".sidebar").get_by_role("link", name="Hulp").click()
     expect(app.locator("h1")).to_have_text("Hulp")
-    app.keyboard.press("/")
     field = app.get_by_role("combobox")
+    expect(field).to_be_visible()
+    app.keyboard.press("/")
     expect(field).to_be_focused()
     app.keyboard.type("twee computers")
     expect(app.get_by_role("option").first.locator(".hit-title")).to_have_text("Apparaten")
@@ -80,6 +81,17 @@ def test_searching_after_a_link_and_after_going_back(app):
     expect(app.locator("#een-back-up-terugzetten")).to_be_in_viewport()
     here = app.locator(".help-contents a[aria-current]")
     expect(here).to_have_text("Een back-up terugzetten")
+
+
+def test_enter_before_the_search_file_is_there_still_brings_you_to_the_answer(app):
+    held = []
+    app.route("**/hulp/zoeken.json", lambda route: held.append(route))
+    app.goto(app.base + "/hulp/")
+    app.get_by_role("combobox").fill("back-up terugzetten")
+    app.keyboard.press("Enter")
+    expect(app.locator(".help-hits")).to_be_hidden()
+    held[0].continue_()
+    expect(app).to_have_url(re.compile(r"/hulp/back-ups/#een-back-up-terugzetten$"))
 
 
 def test_nothing_found_leads_to_feedback(app):
@@ -110,3 +122,22 @@ def test_results_beside_a_topic_stay_inside_the_window(app):
         box = app.locator(".help-hits").bounding_box()
         assert box["x"] >= 0 and box["x"] + box["width"] <= width, width
         assert app.evaluate("document.documentElement.scrollWidth") <= width, width
+
+
+def test_on_a_phone_a_heading_you_jump_to_is_below_the_bar(app):
+    app.set_viewport_size({"width": 390, "height": 844})
+    app.goto(app.base + "/hulp/apparaten/")
+    app.locator(".help-fold summary").click()
+    app.locator(".help-fold").get_by_role("link", name="Een apparaat koppelen").click()
+    heading = app.locator("#een-apparaat-koppelen")
+    expect(heading).to_be_in_viewport()
+    bar = app.locator(".mtop").bounding_box()
+    assert heading.bounding_box()["y"] >= bar["y"] + bar["height"]
+
+
+def test_the_last_heading_is_marked_when_you_jump_to_it(app):
+    app.set_viewport_size({"width": 1280, "height": 900})
+    app.goto(app.base + "/hulp/apparaten/")
+    contents = app.locator(".help-contents")
+    contents.get_by_role("link").last.click()
+    expect(contents.get_by_role("link").last).to_have_attribute("aria-current", "true")

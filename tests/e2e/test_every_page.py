@@ -1004,6 +1004,10 @@ ACTIONS_JS = """
   const visible = (el) => el.checkVisibility();
   const reachable = (el) => {
     if (visible(el)) return true;
+    // Folded: the heading that opens it is there to press.
+    const opens = el.closest("details:not([open])")?.querySelector("summary")
+      ?? el.closest(".help-group")?.querySelector("label");
+    if (opens) return visible(opens);
     const menu = el.closest("[popover]");
     if (!menu || menu.matches(":popover-open")) return false;
     return [...document.querySelectorAll(`[popovertarget="${menu.id}"]`)].some(visible);
