@@ -26,56 +26,116 @@ MAX_ROUNDING_CENTS = 600
 MONTHS_BACK, QUARTERS_BACK, YEARS_BACK = 6, 2, 1
 
 
+Period = tuple[date, date]
+
+
 @dataclass(frozen=True)
 class Paid:
-    """A payment on a day: positive to the Belastingdienst, negative back."""
+    """A payment on a day: positive to the Belastingdienst, negative back.
+    `period` is the first and last day of its return, when that is known."""
 
     key: int
     day: date
     cents: int
+    period: Period | None = None
 
 
-def roundings(
+@dataclass(frozen=True)
+class ReturnPaid:
+    """The return a payment was for: its days, what it came to, and that
+    minus what was paid."""
+
+    first: date
+    last: date
+    owed_cents: int
+    difference_cents: int
+
+    @property
+    def rounding_cents(self) -> int:
+        """What the ledger books as rounding: nothing for a difference that
+        is more than that, so the rest stays to pay."""
+        paid = self.owed_cents - self.difference_cents
+        same_way = (self.owed_cents > 0) == (paid > 0)
+        close = abs(self.difference_cents) < MAX_ROUNDING_CENTS
+        return self.difference_cents if self.owed_cents and same_way and close else 0
+
+
+def returns_paid(
     payments: Iterable[Paid],
     vat_by_day: dict[date, int],
     opening: tuple[date, int] | None = None,
-) -> dict[int, int]:
-    """Per payment (by its key) what its period came to minus what was
-    paid; a payment without a period isn't in it. `vat_by_day` is the VAT
-    owed per day, input VAT off. `opening` is the first day of the balance
-    sheet and the VAT still to pay then: for a payment from that day on it
-    stands for every period before it. A period is paid once."""
-    found: dict[int, int] = {}
-    used: list[tuple[date, date]] = []
-    for payment in sorted(payments, key=lambda p: (p.day, p.key)):
-        for first, last, owed in _candidates(payment.day, vat_by_day, opening):
-            difference = owed - payment.cents
-            same_way = (owed > 0) == (payment.cents > 0)
+) -> dict[int, ReturnPaid]:
+    """Per payment (by its key) the return it was for; a payment that fits
+    none isn't in it. `vat_by_day` is the VAT owed per day, input VAT off.
+    `opening` is the first day of the balance sheet and the VAT still to pay
+    then: for a payment from that day on it stands for every period before
+    it. A period is paid once, and one the user named goes first."""
+    found: dict[int, ReturnPaid] = {}
+    used: list[Period] = []
+    ordered = sorted(payments, key=lambda p: (p.day, p.key))
+    for payment in ordered:
+        if payment.period is not None:
+            first, last = payment.period
+            taken, owed = _owed(first, last, payment.day, vat_by_day, opening)
+            found[payment.key] = ReturnPaid(first, last, owed, owed - payment.cents)
+            used.append(taken)
+    for payment in ordered:
+        if payment.period is not None:
+            continue
+        for (first, last), owed in _candidates(payment.day, vat_by_day, opening):
+            candidate = ReturnPaid(first, last, owed, owed - payment.cents)
             overlaps = any(first <= end and start <= last for start, end in used)
-            if owed and same_way and not overlaps and abs(difference) < MAX_ROUNDING_CENTS:
-                found[payment.key] = difference
+            if not overlaps and _fits(candidate):
+                found[payment.key] = candidate
                 used.append((first, last))
                 break
     return found
 
 
+def _fits(candidate: ReturnPaid) -> bool:
+    exact = candidate.owed_cents != 0 and candidate.difference_cents == 0
+    return exact or candidate.rounding_cents != 0
+
+
+def _owed(
+    first: date,
+    last: date,
+    paid_on: date,
+    vat_by_day: dict[date, int],
+    opening: tuple[date, int] | None,
+) -> tuple[Period, int]:
+    """What a period came to, and the days that stands for. Once the balance
+    sheet has begun, what was still to pay then is the first part of a period
+    it begins in, and all of a period before it."""
+    if opening is None or opening[0] > paid_on:
+        start = None
+    else:
+        start, still_to_pay = opening
+    if start is not None and last < start:
+        return (date.min, start - timedelta(days=1)), still_to_pay
+    owed = sum(c for on, c in vat_by_day.items() if max(first, start or first) <= on <= last)
+    if start is not None and first < start:
+        owed += still_to_pay
+    return (first, last), owed
+
+
 def _candidates(
     day: date, vat_by_day: dict[date, int], opening: tuple[date, int] | None
-) -> Iterator[tuple[date, date, int]]:
+) -> Iterator[tuple[Period, int]]:
     """The finished periods a payment on `day` can be for, the latest of
-    each kind first: quarters, then months, then the year."""
-    start = opening[0] if opening and opening[0] <= day else None
+    each kind first: quarters, then months, then the year; and last what was
+    still to pay when the balance sheet began."""
+    before_the_start = None
     for first, last in _finished_periods(day):
-        if start is not None and last < start:
-            continue
-        owed = sum(c for on, c in vat_by_day.items() if max(first, start or first) <= on <= last)
-        # The balance sheet begins within this period: what was still to pay
-        # then is its first part.
-        if start is not None and opening is not None and first < start:
-            owed += opening[1]
-        yield first, last, owed
-    if start is not None and opening is not None:
-        yield date.min, start - timedelta(days=1), opening[1]
+        period, owed = _owed(first, last, day, vat_by_day, opening)
+        if period == (first, last):
+            yield period, owed
+        else:
+            before_the_start = (period, owed)
+    if before_the_start is None and opening is not None and opening[0] <= day:
+        before_the_start = ((date.min, opening[0] - timedelta(days=1)), opening[1])
+    if before_the_start is not None:
+        yield before_the_start
 
 
 def _finished_periods(day: date) -> Iterator[tuple[date, date]]:

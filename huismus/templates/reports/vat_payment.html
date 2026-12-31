@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load i18n forms %}
+
+{% block title %}{% if form.received %}{% translate "Btw teruggekregen" %}{% else %}{% translate "Btw betaald" %}{% endif %} — Huismus{% endblock %}
+
+{% block content %}
+{% comment %}Btw betaald (#110, design ronde-110-aanvullen): a payment that is on no bank statement in Huismus.{% endcomment %}
+<div class="page-head">
+    <div class="titles">
+        <a class="back" href="{% url 'reports:vat_return' %}?periode={{ period }}"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{% translate "Btw-aangifte" %} {{ period_name }}</a>
+        <h1>{% if form.received %}{% translate "Btw teruggekregen" %}{% else %}{% translate "Btw betaald" %}{% endif %}</h1>
+    </div>
+</div>
+<form class="card card-pad stack" id="btw-betaald" method="post" style="gap:var(--s-5);max-width:720px">
+    {% csrf_token %}<input type="hidden" name="periode" value="{{ period }}">
+    {% for field in form %}{% field field %}{% endfor %}
+    <div class="row" style="justify-content:flex-end;gap:var(--s-2)"><a class="btn btn-secondary" href="{% url 'reports:vat_return' %}?periode={{ period }}">{% translate "Annuleren" %}</a><button class="btn btn-primary" type="submit">{% translate "Opslaan" %}</button></div>
+</form>
+{% endblock %}

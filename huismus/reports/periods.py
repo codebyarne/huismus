@@ -47,6 +47,13 @@ class Period:
         return cls.last_finished_quarter(today)
 
     @classmethod
+    def of_days(cls, first: date, last: date) -> "Period":
+        """The period that is exactly these days."""
+        kind = {1: MONTH, 3: QUARTER, 12: YEAR}[last.month - first.month + 1]
+        number = {MONTH: first.month, QUARTER: (first.month + 2) // 3, YEAR: 0}[kind]
+        return cls(kind, first.year, number, last)
+
+    @classmethod
     def last_finished_quarter(cls, today: date) -> "Period":
         quarter = (today.month - 1) // 3  # the current one is quarter + 1
         if quarter == 0:

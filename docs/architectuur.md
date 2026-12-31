@@ -73,6 +73,7 @@ flowchart TB
     end
     subgraph reports
         VatFiling["VatFiling<br/>(vastgelegde btw-aangifte)"]
+        VatPayment["VatPayment<br/>(btw betaald zonder afschrift)"]
     end
     subgraph overview
         Shell["geen modellen<br/>(overzicht, menu, hulp)"]
