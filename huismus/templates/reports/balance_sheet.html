@@ -24,7 +24,8 @@
 {% include "reports/_tabs.html" with current="balance_sheet" %}
 
 {% if closing %}
-<div class="hint-banner" id="afgesloten" style="margin-bottom:var(--s-4);flex-wrap:wrap"><svg class="i" aria-hidden="true"><use href="#lock"></use></svg><span style="flex:1 1 12rem">{% blocktranslate with day=closing.closed_at|date:"j F Y" %}<strong>{{ year }} is afgesloten</strong> op {{ day }}.{% endblocktranslate %}</span>{% if can_open %}<form method="post" action="{% url 'reports:reopen_year' %}?jaar={{ year }}">{% csrf_token %}<button class="btn btn-ghost btn-sm" type="submit">{% translate "Heropenen" %}</button></form>{% endif %}</div>
+<div class="hint-banner" id="afgesloten" style="margin-bottom:var(--s-4);flex-wrap:wrap"><svg class="i" aria-hidden="true"><use href="#lock"></use></svg><span style="flex:1 1 12rem">{% blocktranslate with day=closing.closed_at|date:"j F Y" %}<strong>{{ year }} is afgesloten</strong> op {{ day }}.{% endblocktranslate %}</span>{% if can_open %}<button class="btn btn-ghost btn-sm" type="submit" form="heropenen">{% translate "Heropenen" %}</button>{% endif %}</div>
+{% if can_open %}<form id="heropenen" method="post" action="{% url 'reports:reopen_year' %}?jaar={{ year }}">{% csrf_token %}</form>{% endif %}
 {% if closing_differences %}
 <section class="card" id="veranderd" style="margin-bottom:var(--s-4)"><div class="table-wrap"><table class="table">
     <thead><tr><th>{% translate "Veranderd" %}</th><th class="r">{% translate "Bij afsluiten" %}</th><th class="r">{% translate "Nu" %}</th></tr></thead>

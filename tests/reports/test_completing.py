@@ -174,8 +174,8 @@ def test_a_bank_line_is_paid_back_with_interest(logged_in):  # noqa: F811
     response = logged_in.get(book)
     assert response["Location"] == f"{reverse('reports:loan_add')}?regel={line.pk}"
     response = logged_in.post(response["Location"], {"name": "Bus", "long_term": "ja"})
-    assert response["Location"] == book
     loan = Loan.objects.get()
+    assert response["Location"] == f"{book}?lening={loan.pk}"
 
     form = {"loan": loan.pk, "interest_cents": "31,25"}
     counted = logged_in.post(book, form | {"reken": "1"}).content.decode()
@@ -250,3 +250,15 @@ def test_the_reports_name_the_stock_and_the_interest(logged_in):  # noqa: F811
     csv = logged_in.get(reverse("reports:profit_and_loss_csv"), {"jaar": 2025}).content.decode()
     assert "Rente op leningen;31,25" in csv
     assert "Verandering van je voorraad;-590,00" in csv
+
+
+def test_a_second_loan_added_from_a_bank_line_is_chosen_there(logged_in):  # noqa: F811
+    _begin()
+    _loan()
+    line = _line(_statement(), date(2025, 3, 1), 1000000)
+    add = f"{reverse('reports:loan_add')}?regel={line.pk}"
+    page = logged_in.get(reverse("bank:loan", args=[line.pk])).content.decode()
+    assert add in page
+    form = {"name": "Tweede", "lender": "", "long_term": "ja", "opening_cents": "0"}
+    page = logged_in.post(add, form, follow=True)
+    assert page.context["form"].initial["loan"] == Loan.objects.get(name="Tweede")
