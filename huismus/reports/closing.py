@@ -15,6 +15,7 @@ from datetime import date, datetime
 from django.db import IntegrityError, transaction
 from django.utils.translation import gettext as _
 
+from huismus.business.models import OpeningBalance
 from huismus.ledger.accounts import EQUITY, RESULT
 
 from .balance_sheet import BalanceSheet, compute_balance_sheet
@@ -48,9 +49,14 @@ def close_year(year: int, *, now: datetime, today: date) -> YearClosing:
 
 
 def closed_year_of(*days: date | None) -> int | None:
-    """The first closed year one of these days is in, or None."""
-    years = [day.year for day in days if day is not None]
-    return YearClosing.objects.filter(year__in=years).values_list("year", flat=True).first()
+    """The first closed year a change on one of these days shows in: its
+    own, or a later one, whose equity begins with it. Not for a day before
+    the balance sheet begins."""
+    opening = OpeningBalance.current()
+    if opening is None:
+        return None
+    years = [day.year for day in days if day is not None and day >= opening.starts_on]
+    return closed_year_from(min(years)) if years else None
 
 
 def closed_year_from(year: int) -> int | None:
@@ -82,14 +88,10 @@ def differences(closing: YearClosing, sheet: BalanceSheet | None) -> list[Differ
     first. An account without a row is 0; its name is then the one kept."""
     was = closing.amounts
     now = amounts(sheet) if sheet is not None else {}
-    rows = [
-        Difference(
-            number,
-            now[number][0] if number in now else was[number][0],
-            was[number][1] if number in was else 0,
-            now[number][1] if number in now else 0,
-        )
-        for number in dict.fromkeys([RESULT, *now, *was])
-        if number in now or number in was
-    ]
-    return [row for row in rows if row.difference_cents]
+    rows = []
+    for number in dict.fromkeys([RESULT, *now, *was]):
+        closed_name, closed_cents = was.get(number, ("", 0))
+        name, now_cents = now.get(number, (closed_name, 0))
+        if now_cents != closed_cents:
+            rows.append(Difference(number, name, closed_cents, now_cents))
+    return rows

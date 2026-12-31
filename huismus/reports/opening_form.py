@@ -17,6 +17,8 @@ from huismus.core.forms import EuroCentsField, HTML5DateInput
 from huismus.ledger.journal import account_of_the_bank
 from huismus.ledger.opening import Known, KnownBank, quarter_start
 
+from .closing import closed_year_from
+
 BANK_PREFIX = "bank_"
 # Worked out again on the server while the user fills it in: JS never
 # counts money (CLAUDE.md, hard rule 4).
@@ -102,17 +104,31 @@ class OpeningBalanceForm(DayForm):
         banks = sum(self._cents(name) for name in self.fields if name.startswith(BANK_PREFIX))
         return self.known.equity_cents(banks, self._cents("vat_to_pay_cents"))
 
-    def save(self) -> OpeningBalance:
-        before = OpeningBalance.current()
-        opening = before or OpeningBalance()
-        opening.starts_on = self.cleaned_data["starts_on"]
-        opening.banks = {
-            bank.iban: self.cleaned_data[BANK_PREFIX + bank.iban] for bank in self.known.banks
+    def _values(self) -> dict:
+        return {
+            "starts_on": self.cleaned_data["starts_on"],
+            "banks": {
+                bank.iban: self.cleaned_data[BANK_PREFIX + bank.iban] for bank in self.known.banks
+            },
+            # One amount for the whole bank, only while Huismus knows no
+            # account: from the first statement on it is asked per account,
+            # and this is 0.
+            "bank_cents": self.cleaned_data.get("bank_cents") or 0,
+            "vat_to_pay_cents": self.cleaned_data.get("vat_to_pay_cents") or 0,
         }
-        # One amount for the whole bank, only while Huismus knows no account:
-        # from the first statement on it is asked per account, and this is 0.
-        opening.bank_cents = self.cleaned_data.get("bank_cents") or 0
-        opening.vat_to_pay_cents = self.cleaned_data.get("vat_to_pay_cents") or 0
+
+    def closed_year_touched(self) -> int | None:
+        """The first closed year (#407) that saving changes."""
+        before = OpeningBalance.current()
+        values = self._values()
+        if before is None or all(getattr(before, name) == v for name, v in values.items()):
+            return None
+        return closed_year_from(min(before.starts_on, values["starts_on"]).year)
+
+    def save(self) -> OpeningBalance:
+        opening = OpeningBalance.current() or OpeningBalance()
+        for name, value in self._values().items():
+            setattr(opening, name, value)
         opening.save()
         return opening
 

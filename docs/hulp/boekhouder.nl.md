@@ -18,9 +18,10 @@ jij downloadt.
   en je winst, zoals een boekhouder hem kent. Open **Rapporten → Winst en
   verlies**, kies het jaar en klik op **Pdf downloaden** of **CSV
   downloaden**. Heb je een [investering](uitgaven.nl.md#investeringen), dan
-  staat wat in dat jaar valt onder **Afschrijvingen**. Inkoop van voorraad en
-  rente staan er niet apart in: de andere uitgaven staan onder
-  bedrijfskosten, in je eigen categorieën.
+  staat wat in dat jaar valt onder **Afschrijvingen**. Rente op een
+  [lening](#leningen) en een verandering van je [voorraad](#voorraad) staan er
+  apart in. De andere uitgaven staan onder bedrijfskosten, in je eigen
+  categorieën.
 - **De jaarrekening**: je balans en je winst-en-verliesrekening in één pdf.
   Zie [De balans en de jaarrekening](#de-balans-en-de-jaarrekening).
 - **De btw-aangifte**, als je btw rekent: de bedragen per rubriek. Open
@@ -72,7 +73,7 @@ rente is. De rente komt in **Winst en verlies**, de rest gaat van je schuld af.
 
 Verkoop je spullen? Tel dan aan het eind van het jaar wat je nog hebt liggen en
 klik onder je balans bij **Voorraad** op **Invullen**. Reken met wat je ervoor
-betaalde. Heb je meer liggen dan op 1 januari, dan gaat het verschil van je
+betaalde, zonder btw als je btw aftrekt. Heb je meer liggen dan op 1 januari, dan gaat het verschil van je
 kosten af.
 
 ### Een jaar afsluiten

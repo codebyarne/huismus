@@ -27,7 +27,7 @@ from huismus.overview.profile import profile
 from . import closing as year_closing
 from .assets import candidates, compute_asset_schedule
 from .balance_sheet import BalanceSheet, compute_balance_sheet
-from .closing import closed_year_from, closed_year_of
+from .closing import closed_year_of
 from .filing import (
     FilingError,
     changed_filings,
@@ -278,8 +278,7 @@ def opening_balance(request):
     )
     only_count = "reken" in request.POST
     save = request.method == "POST" and same_day and not only_count and form.is_valid()
-    # What the balance sheet begins with goes on in every year after it.
-    stop = closed_year_from(day.year) if save and "toch_opslaan" not in request.POST else None
+    stop = form.closed_year_touched() if save and "toch_opslaan" not in request.POST else None
     if save and stop is None:
         opening = form.save()
         messages.success(request, _("Beginbalans opgeslagen."))
