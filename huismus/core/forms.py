@@ -114,6 +114,17 @@ class EuroCentsField(forms.DecimalField):
             return None
         return int((euro_amount * 100).to_integral_value())
 
+    def has_changed(self, initial, data) -> bool:
+        """In cents, as `initial` is: "8.000,00" is 800000."""
+        if self.disabled:
+            return False
+        if not (data or "").strip():
+            return initial is not None
+        try:
+            return self.clean(data) != initial
+        except ValidationError:
+            return True
+
     def _with_decimal_point(self, value):
         text = (value or "").strip()
         if not text:

@@ -117,16 +117,24 @@ class OpeningBalanceForm(DayForm):
             "vat_to_pay_cents": self.cleaned_data.get("vat_to_pay_cents") or 0,
         }
 
+    def _is_unchanged(self, before: OpeningBalance | None) -> bool:
+        """The same day and the same amounts as shown. One amount for the
+        whole bank may be shown per account since the first statement: that
+        is the same money (account_of_the_bank)."""
+        same_day = before is not None and before.starts_on == self.cleaned_data["starts_on"]
+        return same_day and not self.has_changed()
+
     def closed_year_touched(self) -> int | None:
         """The first closed year (#407) that saving changes."""
         before = OpeningBalance.current()
-        values = self._values()
-        if before is None or all(getattr(before, name) == v for name, v in values.items()):
+        if before is None or self._is_unchanged(before):
             return None
-        return closed_year_from(min(before.starts_on, values["starts_on"]).year)
+        return closed_year_from(min(before.starts_on, self.cleaned_data["starts_on"]).year)
 
     def save(self) -> OpeningBalance:
         opening = OpeningBalance.current() or OpeningBalance()
+        if opening.pk and self._is_unchanged(opening):
+            return opening
         for name, value in self._values().items():
             setattr(opening, name, value)
         opening.save()
