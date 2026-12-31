@@ -1,0 +1,214 @@
+# SPDX-FileCopyrightText: 2026 Huismus contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Waar elk scherm in de hulp is uitgelegd. tests/core/test_hulp_per_scherm.py
+# faalt op een adres dat hier niet in staat, zodat een nieuw scherm niet zonder
+# uitleg naar main gaat (CLAUDE.md, Definition of done).
+#
+# [uitleg]: het adres = "onderwerp#kopje" uit docs/hulp/<onderwerp>.nl.md. Zonder
+# kopje: het hele onderwerp. Kies het kopje waar de gebruiker leest wat hij er doet.
+# [[geen_uitleg]]: adressen waar niets uit te leggen valt, met de reden.
+
+[uitleg]
+"home" = "waar-vind-je-wat#het-overzicht"
+"login" = "instellingen#wachtwoord"
+"onboarding_start" = "beginnen#stap-voor-stap-beginnen"
+"onboarding" = "beginnen#stap-voor-stap-beginnen"
+"onboarding_done" = "beginnen#klaar-om-te-factureren"
+"sample_data_fill" = "beginnen#eerst-rondkijken"
+"sample_data_clear" = "beginnen#eerst-rondkijken"
+"help:index" = "waar-vind-je-wat#elk-scherm-in-het-menu"
+"help:page" = "waar-vind-je-wat#elk-scherm-in-het-menu"
+"feedback" = "feedback#zo-gaat-het"
+"feedback_quick" = "feedback#de-knop-feedback"
+"documents:list" = "facturen#zoeken-en-sorteren"
+"documents:create" = "facturen#een-factuur-maken"
+"documents:edit" = "facturen#een-factuur-maken"
+"documents:issue" = "facturen#uitgeven"
+"documents:delete_issued" = "facturen#je-laatste-factuur-verwijderen"
+"documents:e_invoice" = "facturen#e-factuur"
+"documents:payment_create" = "facturen#betalingen"
+"documents:reminder" = "facturen#een-herinnering-sturen"
+"documents:mail" = "mailen"
+"documents:credit_note_create" = "facturen#iets-corrigeren"
+"documents:reopen" = "facturen#iets-corrigeren"
+"documents:copy" = "facturen#kopieren"
+"documents:recurring_list" = "facturen#periodiek"
+"documents:recurring_detail" = "facturen#periodiek"
+"documents:pdf_page" = "telefoon#een-pdf-delen"
+"documents:article_list" = "facturen#artikelen"
+"documents:article_edit" = "facturen#artikelen"
+"quotes:list" = "offertes"
+"quotes:create" = "offertes#een-offerte-maken-en-verzenden"
+"quotes:edit" = "offertes#een-offerte-maken-en-verzenden"
+"quotes:mail" = "offertes#een-offerte-maken-en-verzenden"
+"quotes:send" = "offertes#een-offerte-maken-en-verzenden"
+"quotes:pdf_page" = "telefoon#een-pdf-delen"
+"quotes:accept" = "offertes#het-antwoord-van-de-klant"
+"quotes:decline" = "offertes#het-antwoord-van-de-klant"
+"quotes:expire" = "offertes#het-antwoord-van-de-klant"
+"quotes:convert" = "offertes#van-offerte-naar-factuur"
+"hours:list" = "uren#de-lijst"
+"hours:edit" = "uren#wijzigen-of-verwijderen"
+"hours:invoice" = "uren#een-factuur-van-je-uren"
+"mileage:list" = "kilometers#de-lijst"
+"mileage:edit" = "kilometers#wijzigen-of-verwijderen"
+"expenses:list" = "uitgaven"
+"expenses:create" = "uitgaven#een-uitgave-toevoegen"
+"expenses:edit" = "uitgaven#een-uitgave-toevoegen"
+"expenses:photo" = "telefoon#een-uitgave-met-de-camera"
+"expenses:paid" = "uitgaven#nog-te-betalen"
+"expenses:tray" = "bonnetjes#een-uitgave-maken-van-een-bonnetje"
+"expenses:tray_attach" = "bonnetjes#een-uitgave-maken-van-een-bonnetje"
+"expenses:process" = "bonnetjes#alles-in-een-keer-verwerken"
+"expenses:process_item" = "bonnetjes#alles-in-een-keer-verwerken"
+"expenses:category_list" = "uitgaven#categorieen"
+"expenses:category_edit" = "uitgaven#categorieen"
+"expenses:project_list" = "uitgaven#projecten"
+"expenses:project_edit" = "uitgaven#projecten"
+"expenses:asset" = "uitgaven#investeringen"
+"reports:assets" = "uitgaven#investeringen"
+"bank:statement" = "bankafschrift#zo-lees-je-een-afschrift-in"
+"bank:skipped" = "bankafschrift#terugdraaien"
+"bank:account" = "bankafschrift"
+"contacts:list" = "klanten#zoeken-en-sorteren"
+"contacts:create" = "klanten#een-klant-toevoegen"
+"contacts:edit" = "klanten#een-klant-wijzigen"
+"contacts:archive_toggle" = "klanten#een-klant-archiveren"
+"reports:index" = "rapporten"
+"reports:year_overview" = "rapporten#jaaroverzicht"
+"reports:profit_and_loss" = "rapporten#winst-en-verlies"
+"reports:balance_sheet" = "rapporten#balans"
+"reports:opening_balance" = "boekhouder#de-balans-en-de-jaarrekening"
+"reports:vat_return" = "rapporten#btw-aangifte"
+"reports:vat_return_file" = "kor-en-btw#aangifte-gedaan"
+"reports:icp" = "rapporten#opgaaf-icp"
+"imports:upload" = "moneybird"
+"imports:upload_other" = "importeren"
+"imports:template" = "importeren#het-sjabloon-invullen"
+"business:overview" = "instellingen"
+"business:topic" = "instellingen"
+"business:receipts_folder" = "instellingen#bonnetjesmap"
+"business:receipt_reading" = "instellingen#bonnetjes-lezen-met-ai"
+"business:backups" = "instellingen#back-ups"
+"business:backups_folder" = "back-ups#een-map-kiezen"
+"business:backups_dropbox" = "back-ups#in-de-cloud-dropbox-of-webdav"
+"business:backups_webdav" = "back-ups#in-de-cloud-dropbox-of-webdav"
+"business:backups_code" = "back-ups#je-herstelcode"
+"business:backups_restore" = "back-ups#een-back-up-terugzetten"
+"business:export" = "instellingen#exporteren"
+"business:assistants" = "instellingen#ai-assistenten"
+"business:updates" = "instellingen#updates"
+"business:password" = "instellingen#wachtwoord"
+"business:appearance" = "instellingen#weergave"
+"devices:index" = "instellingen#apparaten"
+"devices:add" = "apparaten#een-apparaat-koppelen"
+"devices:add_code" = "apparaten#een-apparaat-koppelen"
+"devices:first_copy" = "apparaten#een-apparaat-koppelen"
+"devices:link_code" = "apparaten#een-apparaat-koppelen"
+"devices:pair" = "apparaten#een-apparaat-koppelen"
+"devices:pair_code" = "apparaten#een-apparaat-koppelen"
+"devices:pair_fetch" = "apparaten#een-apparaat-koppelen"
+"devices:this" = "instellingen#apparaten"
+"devices:device" = "apparaten#een-apparaat-ontkoppelen"
+"devices:unlinked" = "apparaten#een-apparaat-ontkoppelen"
+"devices:take_over" = "apparaten#een-apparaat-kwijt"
+"devices:begin" = "apparaten#de-app-voor-iphone-en-ipad"
+"devices:to_computer" = "apparaten#de-app-voor-iphone-en-ipad"
+"devices:from_phone" = "apparaten#de-app-voor-iphone-en-ipad"
+
+[[geen_uitleg]]
+waarom = "techniek: geen scherm dat iemand opent"
+adressen = [
+    "/favicon.ico",
+    "media",
+    "mcp",
+    "pwa_manifest",
+    "pwa_offline",
+    "pwa_service_worker",
+    "set_language",
+]
+
+[[geen_uitleg]]
+waarom = "een oud adres dat doorverwijst naar Rapporten"
+adressen = [
+    "/uitgaven/jaaroverzicht/",
+    "/uitgaven/jaaroverzicht/csv/",
+]
+
+[[geen_uitleg]]
+waarom = "een knop, download of onderdeel van een scherm dat hierboven staat; de uitleg staat bij dat scherm"
+adressen = [
+    "app_store_notice_closed",
+    "bank:book",
+    "bank:confirm",
+    "bank:private",
+    "bank:restore",
+    "bank:skip",
+    "bank:undo",
+    "bank:vat",
+    "business:backups_unlink",
+    "business:export_zip",
+    "business:look_preview",
+    "business:test_mail",
+    "business:updates_check",
+    "business:updates_install",
+    "contacts:delete",
+    "devices:keep_file",
+    "devices:link_status",
+    "devices:read_file",
+    "devices:relink",
+    "devices:turn_off",
+    "devices:unlink",
+    "devices:unlink_self",
+    "documents:article_delete",
+    "documents:delete",
+    "documents:original_pdf",
+    "documents:original_pdf_embed",
+    "documents:pdf",
+    "documents:pdf_embed",
+    "documents:pdf_preview",
+    "documents:pdf_preview_new",
+    "documents:preview",
+    "documents:preview_new",
+    "documents:recurring_start",
+    "documents:recurring_stop",
+    "documents:reopen_undo",
+    "expenses:asset_delete",
+    "expenses:category_delete",
+    "expenses:category_move",
+    "expenses:category_order",
+    "expenses:delete",
+    "expenses:new_receipts_notice",
+    "expenses:paid_undo",
+    "expenses:photo_upload",
+    "expenses:project_archive",
+    "expenses:project_delete",
+    "expenses:project_move",
+    "expenses:project_order",
+    "expenses:receipt_delete",
+    "expenses:receipt_upload",
+    "expenses:tray_attach_undo",
+    "expenses:tray_delete",
+    "hours:delete",
+    "imports:cancel",
+    "imports:commit",
+    "logout",
+    "mileage:delete",
+    "quotes:copy",
+    "quotes:delete",
+    "quotes:pdf_preview",
+    "quotes:pdf_preview_new",
+    "quotes:preview",
+    "quotes:preview_new",
+    "reports:annual_accounts_pdf",
+    "reports:assets_csv",
+    "reports:balance_sheet_csv",
+    "reports:icp_csv",
+    "reports:profit_and_loss_csv",
+    "reports:profit_and_loss_pdf",
+    "reports:vat_return_csv",
+    "reports:vat_return_undo",
+    "reports:year_overview_csv",
+    "updated_seen",
+]

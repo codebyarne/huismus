@@ -91,6 +91,18 @@ still change it in the line.
 Under the small business scheme (KOR), or without VAT, Huismus doesn't ask
 for a VAT rate for a product.
 
+### A product that is exempt from VAT
+
+1. Open **Settings → VAT** and choose **Partly, I also do VAT-exempt work**. Fill
+   in the **Text for exempt work** and click **Save**.
+2. Open **Products** and choose your product, or **New product**.
+3. Set **VAT** to **exempt** and save it.
+
+Don't see **exempt**? Then **Settings → VAT** is still at **Yes**. If all your
+work is exempt, choose **No, for another reason** there. You then don't have to
+fill in anything for any product. Which work is exempt is in
+[No VAT for another reason](kor-en-btw.en.md#no-vat-for-another-reason).
+
 ## Issuing
 
 Ready? Click **Issue…**. You first see a summary: the customer, the amount and

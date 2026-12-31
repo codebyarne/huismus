@@ -92,6 +92,18 @@ kun je het nog veranderen.
 Met de kleineondernemersregeling (KOR), of zonder btw, vraagt Huismus bij een
 artikel geen btw-tarief.
 
+### Een artikel dat vrijgesteld is van btw
+
+1. Open **Instellingen → Btw** en kies **Deels, ik heb ook vrijgesteld werk**.
+   Vul de **Tekst bij vrijgesteld werk** in en klik op **Opslaan**.
+2. Open **Artikelen** en kies je artikel, of **Nieuw artikel**.
+3. Zet **Btw** op **vrijgesteld** en sla het op.
+
+Zie je **vrijgesteld** niet staan? Dan staat er bij **Instellingen → Btw** nog
+**Ja**. Is al je werk vrijgesteld, kies daar dan **Nee, om een andere reden**. Je
+hoeft dan bij geen enkel artikel iets in te vullen. Welk werk is vrijgesteld, lees
+je bij [Geen btw om een andere reden](kor-en-btw.nl.md#geen-btw-om-een-andere-reden).
+
 ## Uitgeven
 
 Klaar? Klik op **Uitgeven…**. Je ziet eerst een samenvatting: de klant, het
