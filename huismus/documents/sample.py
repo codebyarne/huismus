@@ -47,7 +47,7 @@ def sample_pdf(
     # without a logo falls back on (documents.pdf.logo_of).
     logo = document.business_snapshot
     page = render_html(document, lines=lines, preview=preview, logo=logo)
-    pdf = pdf_of(document, page)
+    pdf = pdf_of(document, page, lines)
     return letterhead_pdf.lay_behind(pdf, letterhead) if letterhead else pdf
 
 

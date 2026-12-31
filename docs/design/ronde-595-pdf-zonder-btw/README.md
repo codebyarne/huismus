@@ -8,6 +8,8 @@ regel hetzelfde bedrag vier keer, plus een btw-rij van € 0,00.
   (`huismus/templates/pdf/invoice.css`), niet de tokens van de app: de pdf heeft een eigen stijl.
 - De eigenaar koos op 2026-12-30 voor een eenvoudiger pdf; de `product-owner`-agent keurde dit
   ontwerp op dezelfde dag.
+- Op 2026-12-31 koos de eigenaar een andere plek voor de tekst over de KOR of de vrijstelling: rechts,
+  meteen onder het totaal, in plaats van onderaan de pagina zoals op deze beelden.
 - Het bedrijf, de bedragen en de teksten zijn verzonnen.
 - De vormen:
   1. `Main`: geen enkele regel heeft een aantal, dus één kolom met bedragen.

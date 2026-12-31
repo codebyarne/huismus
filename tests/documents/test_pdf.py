@@ -401,7 +401,11 @@ def test_the_whole_footer_is_on_every_page(count):
     settings.kor_text = "Laatste zin van de KOR-tekst."
     settings.save()
     footer = "\n".join(f"Voetregel {n}." for n in range(1, count + 1))
-    pdf = render_pdf(_issued_invoice(tax_rate_bp=0, footer_text=footer))
+    invoice = _issued_invoice(tax_rate_bp=0, footer_text=footer)
+    # As issued before #595: since then the KOR text stands under the total
+    # (test_pdf_without_vat.py), and only these keep it in the footer.
+    invoice.business_snapshot["short_without_vat"] = False
+    pdf = render_pdf(invoice)
 
     for page in PdfReader(BytesIO(pdf)).pages:
         heights = []
@@ -422,7 +426,7 @@ def test_a_short_footer_leaves_the_page_as_it_was():
     from huismus.documents.pdf import USUAL_BOTTOM_MM, _bottom_margin_mm
 
     invoice = _issued_invoice(footer_text="Dank je wel.\nTot de volgende keer.")
-    assert _bottom_margin_mm(invoice) == USUAL_BOTTOM_MM
+    assert _bottom_margin_mm(invoice, list(invoice.lines.all())) == USUAL_BOTTOM_MM
 
 
 @pytest.mark.parametrize("text", ["Regel.\n" * 5000, "woord " * 5000])
@@ -432,5 +436,5 @@ def test_an_endless_footer_is_not_counted_line_by_line(text):
 
     start = time.monotonic()
     document = Document(kind="quote", footer_text=text, business_snapshot={})
-    assert _bottom_margin_mm(document) == MOST_BOTTOM_MM
+    assert _bottom_margin_mm(document, []) == MOST_BOTTOM_MM
     assert time.monotonic() - start < 2

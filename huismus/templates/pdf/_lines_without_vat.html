@@ -1,4 +1,4 @@
-{% load i18n money documents_tags %}{% comment %}The lines of a document without any VAT (#595, documents.pdf.leaves_out_vat): no subtotal, no VAT row and no VAT column. If no line shows a quantity, its price is its total, so there is one column of amounts.{% endcomment %}
+{% load i18n money documents_tags %}{% comment %}The lines of a document without any VAT (#595, documents.pdf.leaves_out_vat): no subtotal, no VAT row and no VAT column. If no line shows a quantity, its price is its total, so there is one column of amounts. The text of the exemption stands right under the total, not in the footer (_page_footer.html).{% endcomment %}
 {% with quantities=lines|has_quantities %}
 <table class="lines without-vat{% if quantities %} with-quantities{% endif %}">
     <colgroup><col class="qty"><col>{% if quantities %}<col class="price">{% endif %}<col class="total"></colgroup>
@@ -15,6 +15,7 @@
     </tbody>
     <tbody class="totals">
         <tr class="grand"><td colspan="{% if quantities %}3{% else %}2{% endif %}" class="r label">{% translate "Totaal" %}</td><td class="r total">{{ document.total_cents|money_for:document }}</td></tr>
+        <tr class="exemption"><td colspan="{% if quantities %}4{% else %}3{% endif %}"><div>{% if document.kor_text_snapshot %}{{ document.kor_text_snapshot|linebreaksbr }}{% endif %}{% if document.kor_text_snapshot and document.exempt_text_snapshot %}<br>{% endif %}{% if document.exempt_text_snapshot %}{{ document.exempt_text_snapshot|linebreaksbr }}{% endif %}</div></td></tr>
     </tbody>
 </table>
 {% endwith %}

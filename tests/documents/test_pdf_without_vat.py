@@ -4,15 +4,17 @@
 without a subtotal, a VAT row or a VAT column. Every other document, and
 every document issued before, keeps the layout it had."""
 
+import io
 import re
 
 import pytest
+from pypdf import PdfReader
 
 from huismus.business.models import Settings
 from huismus.contacts.models import Contact
 from huismus.documents.issuing import issue
 from huismus.documents.models import Document, DocumentLine
-from huismus.documents.pdf import render_html
+from huismus.documents.pdf import render_html, render_pdf
 from huismus.documents.preview import fill_in
 from huismus.documents.quoting import send_quote
 from huismus.documents.reopening import reopen
@@ -75,8 +77,9 @@ SITUATIONS = [
 def test_one_line_without_vat_has_its_amount_and_one_total(choice, line, text):
     _settings(**choice)
     document = issue(_draft(line))
-    assert _table(document) == "Omschrijving Bedrag Ontwerp € 450,00 Totaal € 450,00"
-    assert text in render_html(document)
+    assert _table(document) == f"Omschrijving Bedrag Ontwerp € 450,00 Totaal € 450,00 {text}"
+    # Right under the total, and not again at the bottom of the page.
+    assert render_html(document).count(text) == 1
 
 
 @pytest.mark.parametrize(("choice", "line", "text"), SITUATIONS)
@@ -85,14 +88,18 @@ def test_with_a_quantity_the_price_and_the_total_stay(choice, line, text):
     document = issue(_draft(line, line | {"quantity": "2.5", "unit": "uur"}))
     assert _table(document) == (
         "Omschrijving Bedrag Totaal Ontwerp € 450,00 € 450,00 "
-        "2,5 uur Ontwerp € 450,00 € 1.125,00 Totaal € 1.575,00"
+        f"2,5 uur Ontwerp € 450,00 € 1.125,00 Totaal € 1.575,00 {text}"
     )
 
 
 def test_a_quote_and_a_credit_note_too():
     _settings(kor_enabled=True)
     quote = send_quote(_draft(ZERO, kind="quote"))
-    assert _table(quote) == "Omschrijving Bedrag Ontwerp € 450,00 Totaal € 450,00"
+    assert _table(quote) == (
+        "Omschrijving Bedrag Ontwerp € 450,00 Totaal € 450,00 Tekst bij de KOR."
+    )
+    # Nothing left for the bottom of the page, so no empty rule there.
+    assert 'class="page-footer"' not in render_html(quote)
     invoice = issue(_draft(ZERO))
     credit = issue(
         _draft(ZERO, kind="credit_note", contact=invoice.contact, related_document=invoice)
@@ -112,6 +119,30 @@ def test_prices_including_vat_say_nothing_about_vat_when_there_is_none():
     _settings(vat_mixed=True)
     document = issue(_draft(EXEMPT, prices_include_vat=True))
     assert "btw" not in _table(document)
+
+
+def test_with_vat_next_to_it_the_text_stays_at_the_bottom():
+    _settings(vat_mixed=True)
+    document = issue(_draft(EXEMPT, HIGH))
+    assert "Tekst bij vrijgesteld." not in _table(document)
+    assert render_html(document).count("Tekst bij vrijgesteld.") == 1
+
+
+def test_a_very_long_text_is_on_the_paper_whole():
+    words = [f"woord{n}" for n in range(1500)]
+    _settings(kor_enabled=True, kor_text=" ".join(words))
+    reader = PdfReader(io.BytesIO(render_pdf(issue(_draft(ZERO)))))
+    text = " ".join(" ".join(page.extract_text() for page in reader.pages).split())
+    assert set(words) <= set(text.split())
+
+
+@pytest.mark.parametrize("count", range(16, 30))
+def test_the_text_is_on_the_page_of_the_total(count):
+    _settings(kor_enabled=True)
+    reader = PdfReader(io.BytesIO(render_pdf(issue(_draft(*[ZERO] * count)))))
+    total = f"{count * 450:,}".replace(",", ".") + ",00"
+    page = next(p.extract_text() for p in reader.pages if "Tekst bij de KOR." in p.extract_text())
+    assert re.search(rf"Totaal\s+€\s*{re.escape(total)}\s+Tekst bij de KOR\.", page)
 
 
 @pytest.mark.parametrize("lines", [(ZERO,), (REVERSED,), (EXEMPT, HIGH), (EXEMPT, ZERO), (HIGH,)])
