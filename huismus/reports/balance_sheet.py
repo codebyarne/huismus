@@ -17,6 +17,7 @@ agent 2026-12-19).
 from dataclasses import dataclass, field
 from datetime import date
 
+from django.db.models import QuerySet
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 
@@ -49,6 +50,8 @@ class Row:
     # None: no amount in that column (the result, private money).
     start_cents: int | None
     end_cents: int
+    # Its (first) account in the ledger: the name follows the language.
+    number: str = ""
 
 
 @dataclass
@@ -120,7 +123,7 @@ def compute_balance_sheet(year: int) -> BalanceSheet | None:
     def row(name: str, rgs: str, *numbers: str, sign: int = 1) -> Row:
         begin = sum(start.get(number, 0) for number in numbers)
         change = sum(moves.get(number, 0) for number in numbers)
-        return Row(name, rgs, sign * begin, sign * (begin + change))
+        return Row(name, rgs, sign * begin, sign * (begin + change), numbers[0])
 
     def asset_row(kind_accounts: AssetAccounts) -> Row:
         account = accounts[kind_accounts.cost]
@@ -148,9 +151,10 @@ def compute_balance_sheet(year: int) -> BalanceSheet | None:
             accounts[RESULT].rgs,
             None,
             result,
+            RESULT,
         ),
         *(
-            Row(accounts[number].name, accounts[number].rgs, None, -moves[number])
+            Row(accounts[number].name, accounts[number].rgs, None, -moves[number], number)
             for number in (PRIVATE_WITHDRAWALS, PRIVATE_DEPOSITS)
             if moves.get(number)
         ),
@@ -182,7 +186,7 @@ def compute_balance_sheet(year: int) -> BalanceSheet | None:
                 ],
             ),
         ),
-        has_waiting_lines=_waiting_lines(last_day),
+        has_waiting_lines=waiting_lines(last_day).exists(),
     )
     if (sheet.assets_start_cents, sheet.assets_end_cents) != (
         sheet.liabilities_start_cents,
@@ -192,18 +196,14 @@ def compute_balance_sheet(year: int) -> BalanceSheet | None:
     return sheet
 
 
-def _waiting_lines(last_day: date) -> bool:
-    """Whether a bank line isn't processed. Not whether "Bankregels nog te
+def waiting_lines(last_day: date) -> QuerySet[BankTransaction]:
+    """The bank lines that aren't processed. Not whether "Bankregels nog te
     verwerken" is zero: a line that differs from its expense leaves the
     difference there, and two lines can cancel out."""
     state = BankTransaction.State
-    return (
-        BankTransaction.objects.filter(
-            booked_on__lte=last_day, state__in=(state.PROPOSED, state.OPEN, state.SKIPPED)
-        )
-        .exclude(account_iban__in=private_ibans())
-        .exists()
-    )
+    return BankTransaction.objects.filter(
+        booked_on__lte=last_day, state__in=(state.PROPOSED, state.OPEN, state.SKIPPED)
+    ).exclude(account_iban__in=private_ibans())
 
 
 def _filled(*headings: Heading) -> list[Heading]:

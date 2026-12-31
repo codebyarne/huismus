@@ -11,7 +11,7 @@ What fits is taken over, without a message. What doesn't waits with its
 reason (design O08; product-owner agent 2026-12-02):
 
 - CATEGORY: a category the viewer chose is gone here;
-- FILED: it falls in a VAT period already filed;
+- FILED: it falls in a VAT period already filed, or a closed year;
 - FORM: the form refuses it (the KOR or "geen btw" changed meanwhile, ...),
   with the form's own message;
 - NEWER: made by a newer Huismus; retried every round, so it goes once
@@ -75,7 +75,8 @@ def reason_sentence(row: RoadItem) -> str:
         ) % {"name": row.detail}
     if row.reason == FILED:
         return _(
-            "Hij valt in een btw-periode die je al aangaf. Kijk hem na, dan neemt Huismus hem over."
+            "Hij valt in een btw-periode die je al aangaf, of in een jaar dat je afsloot. "
+            "Kijk hem na, dan neemt Huismus hem over."
         )
     if row.reason == CUSTOMER_GONE:
         return _(

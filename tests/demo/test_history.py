@@ -25,8 +25,10 @@ def test_history_is_made_in_a_bounded_number_of_queries(django_assert_max_num_qu
     # each query costs there. 9178 before #395, 4259 after it. A new kind of
     # record adds a few; one that adds hundreds should be made in bulk.
     # 4601 on 2026-12-30, after many new kinds a few at a time.
+    # 4843 on 2026-12-31: closing last year (#407) reads the whole ledger
+    # once, some 230 queries whatever the size of the administration.
     # Measure: CaptureQueriesContext(connection) around create_history().
-    with django_assert_max_num_queries(4700):
+    with django_assert_max_num_queries(4950):
         create_history()
 
 
@@ -178,6 +180,20 @@ def test_history_shows_every_kind_of_thing_huismus_keeps():
 
     # The balance sheet begins a year ago (#110).
     assert OpeningBalance.objects.get().vat_to_pay_cents > 0
+
+    # A loan, stock, and last year closed and changed since (#110, #407).
+    from huismus.business.models import Loan, StockCount
+    from huismus.reports.balance_sheet import compute_balance_sheet
+    from huismus.reports.closing import differences
+    from huismus.reports.models import YearClosing
+
+    closing = YearClosing.objects.get()
+    assert closing.year == LAST_DAY.year - 1
+    rows = differences(closing, compute_balance_sheet(closing.year))
+    assert rows[0].is_result
+    assert rows[0].difference_cents == -12100
+    assert Loan.objects.get().opening_cents > 0
+    assert StockCount.objects.get().year == closing.year
 
     # A private account (#160, part 3).
     from huismus.bank.models import PrivateAccount

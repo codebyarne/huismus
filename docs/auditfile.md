@@ -129,6 +129,9 @@ bestand `RGS 3.8-def.xlsx` (sha256
 | 0510 | Privé-opnamen | B | BEivKapPro | Privé-opnamen |
 | 0520 | Privé-stortingen | B | BEivKapPrs | Privé-stortingen |
 | 0590 | Resultaat lopend jaar | B | BEivOreRvh | Resultaat van het boekjaar |
+| 0600 en verder | de naam van de lening, langer dan een jaar | B | BLasOlsOsl | Hoofdsom overige schulden (langlopend) |
+| 0600 en verder | de naam van de lening, een jaar of korter | B | BSchOvsOvs | Overige schulden |
+| 0700 | Voorraad | B | BVrdHanVoo | Handelsgoederen, bruto handelsgoederen |
 | 1100 | Debiteuren | B | BVorDebHad | Handelsdebiteuren nominaal |
 | 1200 | Bank | B | BLimBanRba | Rekening-courant bank |
 | 1201 en verder | Bank en de IBAN | B | BLimBanRba | Rekening-courant bank |
@@ -148,6 +151,8 @@ bestand `RGS 3.8-def.xlsx` (sha256
 | 8080 | Omzet 3b binnen de EU | P | WOmzNodOdi | 3b. Netto-omzet uit verleende diensten naar landen binnen de EU |
 | 8090 | Omzet, niet in een rubriek | P | WOmzNoo | Overige netto-omzet |
 | 40001 en verder | de naam van de uitgavencategorie | P | de soort kosten van de categorie | zie `docs/rgs.md`, sectie 6 |
+| 4980 | Rente op leningen | P | WFbeRlsRle | Rentelasten overige leningen |
+| 7000 | Verandering van je voorraad | P | WKprVomVom | Voorraadmutatie inkoopwaarde handels- en productiegoederen |
 | 4999 | Kosten zonder categorie | P | WBedAlkOal | Algemene kosten |
 
 Soort: B = balans, P = winst en verlies (`accTp`). Elke uitgavencategorie
@@ -187,6 +192,9 @@ uit de bedragen van een uitgave zoals de gebruiker ze invoerde (harde regel 7).
 | Inkoop (`IK`) | uitgave, op de datum van de uitgave | Kosten per categorie, voorbelasting | Bank, of "Bankregels nog te verwerken" als hij van een bankregel komt: het bruto bedrag |
 | Bank (`BNK`) | uitgave waarvan de bankregel op een andere dag staat, op de dag van die regel | Crediteuren: daar stond hij sinds de datum van de uitgave (#110) | "Bankregels nog te verwerken" |
 | Bank (`BNK`) | bankregel van een afschrift, op de boekdatum | Bank van die IBAN (bij geld erin) | "Bankregels nog te verwerken" (andersom bij geld eruit) |
+| Bank (`BNK`) | bankregel van een lening, op de boekdatum (#110) | Bank van die IBAN (geleend geld) | de lening; bij een aflossing andersom, met de rente op "Rente op leningen" |
+| Memoriaal (`MEM`) | btw die je betaalde zonder afschrift, op de dag die je invult (#110) | "Btw betaald en teruggekregen" | Bank, of Privé-stortingen |
+| Memoriaal (`MEM`) | voorraad, op 31 december (#110) | Voorraad (bij meer voorraad) | "Verandering van je voorraad" |
 | Bank (`BNK`) | beginsaldo van het eerste afschrift van een IBAN, op de begindatum | Bank van die IBAN | "Beginbalans, nog in te delen" |
 
 Zo staat elke regel van een afschrift precies één keer op de bank van zijn

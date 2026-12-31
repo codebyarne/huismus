@@ -26,6 +26,7 @@ from huismus.devices import copy_pdfs, outbox, road_documents
 from huismus.devices import identity as device_identity
 from huismus.devices.series import ALL_SERIES, other_devices_sentence, series_filter
 from huismus.reports import filing
+from huismus.reports.closing import closed_year_of
 
 from . import quote_acceptance, ubl
 from .articles import add_article_line, line_values
@@ -281,6 +282,7 @@ def _editor_context(document, form, formset):
         "timeline": timeline_events(document) if is_quote and document.number else None,
         "articles": _article_choices(document, settings),
         # A date in a period whose VAT return the user recorded (#377).
+        "closed_year": _closed_year(document, issue_date),
         "filed_in": _filed_in(
             document,
             issue_date=issue_date,
@@ -362,6 +364,11 @@ def _running_series(document):
         return None
     series = series_of(document)
     return series if series is not None and series.stopped_on is None else None
+
+
+def _closed_year(document, issue_date) -> int | None:
+    """The year the user closed (#407) that this invoice or credit note is in."""
+    return None if document.kind == "quote" else closed_year_of(issue_date)
 
 
 def _filed_in(document, **dates) -> str:
@@ -721,6 +728,7 @@ def _detail_context(document):
         # documents.reopening refuses an invoice with an issued credit note;
         # the dialog says so instead of offering a button that fails.
         "filed_in": _filed_in(document),
+        "closed_year": _closed_year(document, document.issue_date),
         "can_reopen": not Document.objects.filter(
             kind="credit_note", status="issued", related_document=document
         ).exists(),

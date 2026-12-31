@@ -68,6 +68,7 @@
             <option value="open"{% if only_open %} selected{% endif %}>{% translate "Nog te betalen" %}</option>
         </select>{% endif %}
         {% if to_check %}<input type="hidden" name="nakijken" value="1">{% endif %}
+        {% if no_receipt %}<input type="hidden" name="bonnetje" value="geen">{% endif %}
         {% if sorted_by %}<input type="hidden" name="sorteer" value="{{ sorted_by }}">{% endif %}
         {% comment %}Stacked (phone) the list has no column headings: the same sort links sit in this menu.{% endcomment %}
         <button type="button" class="btn btn-secondary btn-sm sort-menu-btn{% if sorted_by %} is-active{% endif %}" id="sorteer-knop" popovertarget="sorteer-menu">{% translate "Sorteren" %}</button>
@@ -76,6 +77,7 @@
     </form>
     <div id="uitgaven-resultaat">
         {% if to_check %}<p class="small muted" id="filter-nakijken" style="padding:var(--s-3) var(--s-4) 0">{% translate "Alleen uitgaven om na te kijken." %} <a href="?">{% translate "Alle uitgaven" %}</a></p>{% endif %}
+        {% if no_receipt %}<p class="small muted" id="filter-zonder-bonnetje" style="padding:var(--s-3) var(--s-4) 0">{% translate "Alleen uitgaven zonder bonnetje." %} <a href="?">{% translate "Alle uitgaven" %}</a></p>{% endif %}
         {% if only_open %}<p class="small muted" id="filter-nog-te-betalen" style="padding:var(--s-3) var(--s-4) 0">{% translate "Alleen uitgaven die je nog moet betalen, van alle jaren." %} <a href="?">{% translate "Alle uitgaven" %}</a></p>{% endif %}
         {% if expenses %}
         <div class="table-wrap">

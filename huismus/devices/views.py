@@ -484,6 +484,7 @@ def take_over(request, item_id):
     """Overnemen (O08): the ordinary expense form with what was typed on the
     road, its receipt already attached. Saving takes it over."""
     from huismus.expenses import views as expense_views
+    from huismus.expenses.editing import filing_notice
     from huismus.reports import filing
 
     row = get_object_or_404(RoadItem, item_id=item_id, state=RoadItem.WAITING)
@@ -526,10 +527,7 @@ def take_over(request, item_id):
             "formset": formset,
             "expense": None,
             "new_receipt_form": None,
-            "filing_warning": bool(closed),
-            "filing_name": (
-                filing.filing_name(closed, today=timezone.localdate()) if closed else ""
-            ),
+            **filing_notice(closed or None, None, filing.NOTHING),
             "road_item": row,
             "road_device": names.get(row.letter, row.letter),
             "road_sentence": intake.reason_sentence(row),

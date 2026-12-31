@@ -11,6 +11,7 @@ from huismus.bank.models import BankTransaction
 from huismus.core.models import Attachment
 from huismus.devices import identity as device_identity
 from huismus.reports import filing
+from huismus.reports.closing import closed_year_of
 
 from . import einvoice_expense, payment
 from .forms import (
@@ -125,14 +126,15 @@ def save_expense(form, formset, *, receipt_form=None, tray_receipt=None) -> Expe
     return saved
 
 
-def filing_notice(closed, expense, before) -> dict:
+def filing_notice(closed: filing.Stop | None, expense, before) -> dict:
     """What expenses/_filing_notice.html shows: "Toch opslaan" when a save
-    stopped for a recorded return (`closed`), else a quiet notice on an
-    expense in a recorded period. By before[0], the date as saved:
+    stopped for a recorded return or a closed year (`closed`), else a quiet
+    notice on an expense in a recorded period. By before[0], the date as saved:
     validating may have put the new date on the expense by now."""
-    in_filing = closed or (expense and filing.filing_covering(before[0]))
+    in_filing = closed.filing if closed else expense and filing.filing_covering(before[0])
     return {
         "filing_warning": bool(closed),
+        "closed_year": closed.closed_year if closed else closed_year_of(before[0]),
         "filing_name": (
             filing.filing_name(in_filing, today=timezone.localdate()) if in_filing else ""
         ),

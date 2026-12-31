@@ -25,6 +25,8 @@ from huismus.core.query_params import int_param
 from huismus.ledger.loans import loan_years
 from huismus.ledger.stock import stock_at_start
 
+from .closing import closed_year_from
+
 # Worked out again on the server while the user fills it in.
 RECOUNT = {
     "hx-post": "",
@@ -64,6 +66,16 @@ def loans(request):
             "this_year": timezone.localdate().year,
         },
     )
+
+
+def _changed_from(form: "LoanForm") -> int | None:
+    """The closed year (#407) a loan changes: one with a debt when the
+    balance sheet began."""
+    opening = OpeningBalance.current()
+    if opening is None or not {"opening_cents", "long_term"} & set(form.changed_data):
+        return None
+    owed = form.cleaned_data["opening_cents"] or form.initial["opening_cents"]
+    return closed_year_from(opening.starts_on.year) if owed else None
 
 
 class LoanForm(forms.ModelForm):
@@ -127,7 +139,9 @@ def _loan_page(request, loan: Loan | None):
     year = _year(request)
     line = BankTransaction.objects.filter(pk=int_param(request.GET, "regel") or 0).first()
     form = LoanForm(request.POST or None, instance=loan, opening=OpeningBalance.current())
-    if request.method == "POST" and form.is_valid():
+    save = request.method == "POST" and form.is_valid()
+    stop = _changed_from(form) if save and "toch_opslaan" not in request.POST else None
+    if save and stop is None:
         saved = form.save()
         messages.success(request, _("%(loan)s opgeslagen.") % {"loan": saved.name})
         if line is not None:
@@ -140,6 +154,7 @@ def _loan_page(request, loan: Loan | None):
             "form": form,
             "loan": loan,
             "line": line,
+            "closed_year": stop,
             "year": year,
             # A loan with lines stays: they'd have no place in the books.
             "can_delete": loan is not None and not loan.bank_lines.exists(),
@@ -172,9 +187,11 @@ class StockForm(forms.Form):
         first_day = _first_day(opening, year)
         start.label = _("Voorraad op %(day)s") % {"day": date_format(first_day, "j F Y")}
         end.label = _("Voorraad op %(day)s") % {"day": date_format(date(year, 12, 31), "j F Y")}
-        count = _("Tel wat je nog hebt liggen en reken met wat je ervoor betaalde")
-        without_vat = "" if Settings.load().no_vat else _(", zonder btw")
-        end.help_text = f"{count}{without_vat}."
+        end.help_text = (
+            _("Tel wat je nog hebt liggen en reken met wat je ervoor betaalde.")
+            if Settings.load().no_vat
+            else _("Tel wat je nog hebt liggen en reken met wat je ervoor betaalde, zonder btw.")
+        )
         counted = StockCount.objects.filter(year=year).first()
         self.initial = {
             "start_cents": stock_at_start(opening, year),
@@ -201,6 +218,13 @@ class StockForm(forms.Form):
     def less_cents(self) -> int:
         return -(self.change_cents or 0)
 
+    @property
+    def first_changed_year(self) -> int:
+        """The stock on 1 January is that of the end of last year."""
+        changed = self.cleaned_data["start_cents"] != self.initial["start_cents"]
+        begins_here = self.opening.starts_on.year == self.year
+        return self.year - 1 if changed and not begins_here else self.year
+
     def save(self) -> None:
         start, end = self.cleaned_data["start_cents"], self.cleaned_data["end_cents"]
         if start != self.initial["start_cents"]:
@@ -225,8 +249,11 @@ def stock(request):
     if opening is None or not opening.starts_on.year <= year <= timezone.localdate().year:
         return redirect(f"{reverse('reports:balance_sheet')}?jaar={year}")
     form = StockForm(request.POST or None, opening=opening, year=year)
-    if request.method == "POST" and "reken" not in request.POST and form.is_valid():
+    save = request.method == "POST" and "reken" not in request.POST and form.is_valid()
+    confirmed = "toch_opslaan" in request.POST
+    stop = closed_year_from(form.first_changed_year) if save and not confirmed else None
+    if save and stop is None:
         form.save()
         messages.success(request, _("Voorraad opgeslagen."))
         return redirect(f"{reverse('reports:balance_sheet')}?jaar={year}")
-    return render(request, "reports/stock.html", {"form": form, "year": year})
+    return render(request, "reports/stock.html", {"form": form, "year": year, "closed_year": stop})
