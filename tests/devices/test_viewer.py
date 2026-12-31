@@ -26,7 +26,7 @@ pytestmark = pytest.mark.django_db
 
 
 def _app_routes() -> set[str]:
-    from tests.core.test_design_per_scherm import _app_routes as named_and_unnamed
+    from tests.core.routes import app_routes as named_and_unnamed
 
     return named_and_unnamed()
 
