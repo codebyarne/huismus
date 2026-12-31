@@ -17,7 +17,7 @@ from huismus.bank.models import BankTransaction
 from huismus.business.models import Settings
 from huismus.core.forms import EuroCentsField, HTML5DateInput
 from huismus.core.templatetags.money import money
-from huismus.ledger.journal import vat_returns_paid
+from huismus.ledger.vat_bookings import vat_returns_paid
 from huismus.ledger.vat_payments import MAX_ROUNDING_CENTS
 
 from .models import VatPayment

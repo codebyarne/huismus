@@ -93,7 +93,7 @@ ander jaar.
 
 Huismus maakt de boekingen zelf uit wat je al doet; je boekt nooit zelf debet
 en credit. Hij slaat ze niet op: bij elke vraag leidt hij ze af uit wat vastligt
-(`huismus/ledger/journal.py`). Een uitgave kun je nog wijzigen en "Toch
+(`huismus/ledger/journal.py`, met de delen in `sales.py`, `costs.py` en `vat_bookings.py`). Een uitgave kun je nog wijzigen en "Toch
 bewerken" zet een factuur terug naar concept; opgeslagen boekingen zouden dan uit
 de pas kunnen lopen. Welke boeking bij wat hoort: `docs/auditfile.md`, sectie 4.
 

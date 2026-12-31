@@ -11,7 +11,8 @@ from datetime import date, timedelta
 from huismus.bank.models import BankTransaction
 
 from .accounts import ASSET_ACCOUNTS, BANK_SUSPENSE, CREDITORS, DEBTORS, bank_accounts
-from .journal import OPENING, VAT_RETURN_ACCOUNTS, balances, first_balances, journal
+from .booking import VAT_RETURN_ACCOUNTS
+from .journal import OPENING, balances, first_balances, journal
 
 
 @dataclass(frozen=True)

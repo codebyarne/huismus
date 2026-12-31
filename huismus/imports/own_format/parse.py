@@ -526,7 +526,7 @@ def _expense_payment(row: Row) -> dict:
 @dataclass(frozen=True)
 class CsvAsset:
     """A row of investeringen.csv (#124). Its cost isn't read: Huismus
-    derives it from the lines (ledger.journal.line_cost_cents)."""
+    derives it from the lines (ledger.costs.line_cost_cents)."""
 
     name: str
     kind: str
