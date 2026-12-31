@@ -839,7 +839,7 @@ Issue #110; plan by the product-owner agent on 2026-12-19, design approved by th
 - **Jaarrekening (pdf):** the balance sheet and the profit and loss statement, each on its own page, with the day it was made. **CSV** with the RGS code per row.
 - **An expense and its bank line on two days** (a purchase of 30 December that leaves the account in January): on Crediteuren in between, not on "Bankregels nog te verwerken", because nothing waits for the user. The bank line first: below zero on Crediteuren, paid ahead. Costs and VAT stay on the day of the expense.
 - **Every platform:** the same in Docker, the Mac app and the Windows app. A viewer (#74) sees the balance sheet and its CSV, without the PDF or changing the opening balance.
-- **Not in it:** VAT paid without a bank statement or from a private account (it stays to pay), money between two accounts of the business, open invoices from another package one by one (#126), loans and stock, locking a year (#407), per partner, anything only for a bv.
+- **Not in it:** money between two accounts of the business, open invoices from another package one by one (#126), per partner, anything only for a bv. VAT paid without a statement, loans, stock and closing a year came with M61.
 *Done when:* tests that it closes over nine years with the KOR on and off, that the result is the profit of M28, that the next year begins where this one ended, rounding and refunds; a browser test for the opening balance and the Btw button; Dutch and English; the help.
 
 ### M61 — The name on the bank account
@@ -849,6 +849,18 @@ The owner on 2026-12-31: someone who works without a business account has an acc
 - **Snapshot:** it is in the business snapshot (invariant 5). An issued invoice doesn't change; one from before has no such name and shows the business name. After "Toch bewerken" it keeps the name it had, like the rest of the business. An imported invoice never gets it.
 - **Every platform:** the same in Docker, the Mac app and the Windows app. The app for iPhone and iPad follows the main device.
 *Done when:* tests for the sentence in both languages, the QR code, the e-invoice without it, an invoice issued before, reopened and imported, and the form; Dutch and English; the help.
+
+### M61 — VAT paid, loans, stock and closing a year (#110, part 2; #407)
+Issues #110 and #407; design approved by the owner on 2026-12-31 (`docs/design/ronde-110-aanvullen`) after comparing with Moneybird. Builds on M60.
+- **VAT paid without a statement** (`reports.VatPayment`): on Rapporten › Btw-aangifte, card Betaling, one payment or refund per return, from Bank or privately (always privately with only a private account). When the same amount is on a statement within 7 days, it counts once.
+- **Bank proposes Btw** (`bank/to_do.py`, `journal.proposed_returns`): a line to or from the Belastingdienst that is what a return came to, less than € 6 apart, waits as "Btw-aangifte <period>" with one click to confirm. Huismus never books it by itself.
+- **Loans** (`business.Loan`, `ledger/loans.py`): name, lender, term (longer than a year or not: long-term or short-term debts) and the debt on the day the balance sheet begins. On Bank a line is of a loan (`BankTransaction.State.LOAN`): money in is borrowed, money out paid back, with the part that is interest. What is owed follows from the lines and is stored nowhere. Leningen <year> has it per loan. A loan with lines can't be deleted.
+- **Stock** (`business.StockCount`, `ledger/stock.py`): once a year what is there on 31 December; the first is on the opening balance. The change is in the costs of that year. A year not filled in keeps the stock of the year before.
+- **In the reports:** the headings Voorraden and Langlopende schulden, a loan of a year or shorter under Kortlopende schulden; in profit and loss and the year overview the change of the stock and the interest on loans, in the costs but in no category. The auditfile (M26) has them as the ledger does.
+- **Closing a year** (`reports.YearClosing`, `reports/closing.py`): below the balance sheet of a year that is over, with a list to go over (bank lines, VAT returns, drafts, receipts, stock) that stops nothing. It keeps the balance sheet and the result as they were. Afterwards, as with a recorded VAT return (#377): before saving an expense, the stock, the opening balance, a loan's debt or a VAT payment that changes it, "Toch opslaan"; the editor of an invoice and the dialogs "Toch bewerken" and Verwijderen say so. A bank line or payment is not asked about; the balance sheet page shows every difference, whichever way it came in. Heropenen undoes it. Hard rule 2 is untouched: closing adds no way to change a document and takes none away.
+- **Every platform:** the same in Docker, the Mac app and the Windows app. A viewer (#74) sees the balance sheet and Leningen, and changes none of this.
+- **Not in it:** money between own accounts, a payment schedule for a loan, purchases of stock per article, a notice in Te doen when a closed year changes.
+*Done when:* tests that the balance sheet, profit and loss and the year overview agree with a loan and stock, that a repayment only counts its interest as a cost, that a closed year shows what changed and every warning; browser tests for each flow; Dutch and English; the help.
 
 ## 7. Moneybird import (M5)
 

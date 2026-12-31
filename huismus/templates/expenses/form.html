@@ -180,6 +180,7 @@ expense.pk.{% endcomment %}
             <h2 id="verwijder-uitgave-titel">{% translate "Deze uitgave verwijderen?" %}</h2>
             <p class="muted">{% translate "Huismus verwijdert de uitgave met de bonnetjes. Dat kun je niet ongedaan maken." %}</p>
             {% if filing_name %}<p class="muted">{% blocktranslate with name=filing_name %}Je deed al aangifte over {{ name }}. Verwijder je dit, dan klopt die aangifte niet meer.{% endblocktranslate %}</p>{% endif %}
+            {% if closed_year %}<p class="muted">{% blocktranslate %}Je sloot {{ closed_year }} al af. Verwijder je dit, dan veranderen je balans en je winst van dat jaar.{% endblocktranslate %}</p>{% endif %}
         </div>
         <div class="dialog-foot">
             <button type="button" class="btn" command="close" commandfor="verwijder-uitgave">{% translate "Annuleren" %}</button>

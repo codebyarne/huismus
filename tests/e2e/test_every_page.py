@@ -21,7 +21,7 @@ from pathlib import Path
 
 import pytest
 
-from huismus.business.models import Settings
+from huismus.business.models import Loan, Settings
 from huismus.contacts.models import Contact
 from huismus.core import help
 from huismus.core.models import Attachment
@@ -201,7 +201,14 @@ def _pages():
         "/rapporten/balans/?jaar=2025",
         "/rapporten/balans/?jaar=2024",
         "/rapporten/balans/beginbalans/",
-        "/rapporten/btw-aangifte/betaald/",
+        # VAT paid by hand, loans, stock (#110, part 2). 2025 is closed
+        # (#407), so /rapporten/balans/?jaar=2025 above shows what changed.
+        f"/rapporten/btw-aangifte/betaald/?periode={LAST_YEAR}-Q3",
+        "/rapporten/leningen/?jaar=2025",
+        "/rapporten/leningen/toevoegen/",
+        f"/rapporten/leningen/{_first(Loan.objects, 'loan').pk}/",
+        "/rapporten/voorraad/?jaar=2025",
+        "/rapporten/voorraad/",
         # The VAT return (SPEC.md M21, part 4): a year of the history, with
         # imports and lines without a rate under "Niet meegeteld".
         "/rapporten/btw-aangifte/",

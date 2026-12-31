@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% blocktranslate %}{{ year }} afsluiten{% endblocktranslate %} — Huismus{% endblock %}
+
+{% block content %}
+{% comment %}A year closed (#407, design ronde-110-aanvullen): a list to go over, which stops nothing (reports.closing_checks).{% endcomment %}
+<div class="page-head">
+    <div class="titles">
+        <a class="back" href="{% url 'reports:balance_sheet' %}?jaar={{ year }}"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{% translate "Balans" %}</a>
+        <h1>{% blocktranslate %}{{ year }} afsluiten{% endblocktranslate %}</h1>
+        <p class="lede">{% translate "Loop dit na voordat je het jaar afsluit. Je kunt ook afsluiten als er nog iets open staat." %}</p>
+    </div>
+</div>
+<div class="stack" style="gap:var(--s-4);max-width:720px">
+    <section class="card"><ul class="list" id="nalopen">
+        {% for check in checks %}
+        <li id="nalopen-{{ check.key }}" style="flex-wrap:nowrap"><span class="list-icon"><svg class="i i-sm" role="img" aria-label="{% if check.done %}{% translate "In orde" %}{% else %}{% translate "Nog open" %}{% endif %}"><use href="#{% if check.done %}check{% else %}alert{% endif %}"></use></svg></span><div class="grow"><strong>{{ check.title }}</strong><div class="small muted">{{ check.text }}</div></div>{% if not check.done %}<a class="btn btn-secondary btn-sm" href="{{ check.url }}">{% translate "Bekijken" %}</a>{% endif %}</li>
+        {% endfor %}
+    </ul></section>
+    <form class="card card-pad stack" id="jaar-afsluiten" method="post" action="?jaar={{ year }}" style="gap:var(--s-4)">
+        {% csrf_token %}
+        <p class="small muted" style="margin:0">{% blocktranslate %}Huismus legt je balans en je winst van {{ year }} vast. Verander je daarna een uitgave, een factuur of je balans van dat jaar, dan zegt Huismus het voordat je opslaat.{% endblocktranslate %}</p>
+        <div class="row" style="justify-content:flex-end"><button class="btn btn-primary" type="submit"><svg class="i" aria-hidden="true"><use href="#lock"></use></svg>{% blocktranslate %}{{ year }} afsluiten{% endblocktranslate %}</button></div>
+    </form>
+</div>
+{% endblock %}
