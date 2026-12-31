@@ -31,7 +31,7 @@ that are three sections, each of which you can fold open and shut. Money in
 and money out are mixed, by date, as on your statement.
 
 A line that waits for you has one button: **Process**. Click it to see what
-you can do: choose an invoice or expense, **Private** or **Skip**. When
+you can do: choose an invoice or expense, **Private**, **VAT**, **Loan** or **Skip**. When
 Huismus proposes something, click **Confirm**. The rest is then under
 **More**.
 
@@ -66,6 +66,13 @@ on that line. Huismus then counts the amount in **VAT payable** on your
 Is it less than € 6 away from what Huismus counted for that period? Then
 Huismus books the difference as **VAT rounding**. You see the button when you
 charge VAT, or did before, and not for a private account.
+
+Does a payment to the Belastingdienst match a VAT return? Then the line is under
+**To do**, with that return next to it. Click **Confirm** if it's right.
+
+**Loan.** Did you borrow money for your business, or are you paying it back? Click
+**Loan** on that line. For a repayment, enter which part is interest. See
+[Loans](boekhouder.en.md#loans).
 
 Huismus doesn't book money between two accounts of your business yet, like to
 a business savings account. Skip that line.

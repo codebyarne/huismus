@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 13:33+0100\n"
+"POT-Creation-Date: 2026-12-31 13:39+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -10963,11 +10963,11 @@ msgstr ""
 msgid "Je balans aanvullen"
 msgstr ""
 
-#, python-format
-msgid "Je balans begint op %(day)s."
+msgid "Leningen"
 msgstr ""
 
-msgid "Leningen"
+#, python-format
+msgid "Je balans begint op %(day)s."
 msgstr ""
 
 msgid "Geld dat je voor je bedrijf leende."
@@ -11099,6 +11099,9 @@ msgid "Lening wijzigen"
 msgstr ""
 
 msgid "Lening toevoegen"
+msgstr ""
+
+msgid "Deze lening verwijderen?"
 msgstr ""
 
 msgid ""

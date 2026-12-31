@@ -39,6 +39,7 @@ ronde-124-investeringen). The cost comes from the lines (expenses/assets.py).{% 
     {% field form.in_use_from %}
     {% field form.life_years %}
     {% field form.residual_cents money=True %}
+    {% include "reports/_closed_year.html" %}
     <div class="row"><button type="submit" class="btn btn-primary">{% translate "Opslaan" %}</button><a class="btn" href="{% url 'expenses:edit' expense.pk %}">{% translate "Annuleren" %}</a></div>
 </form>
 {% endblock %}

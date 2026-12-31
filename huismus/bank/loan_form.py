@@ -7,7 +7,7 @@ from django import forms
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
-from huismus.business.models import Loan
+from huismus.business.models import Loan, OpeningBalance
 from huismus.core.forms import EuroCentsField
 from huismus.ledger.loans import owed_now
 
@@ -61,7 +61,9 @@ class LoanLineForm(forms.Form):
 
     @property
     def interest(self) -> int:
-        return self.cleaned_data.get("interest_cents") or 0 if self.is_bound else 0
+        if not self.is_bound:
+            return 0
+        return self.cleaned_data.get("interest_cents") or 0
 
     @property
     def change_cents(self) -> int | None:
@@ -78,4 +80,8 @@ class LoanLineForm(forms.Form):
         loan = loan or self.initial["loan"]
         if change is None or loan is None:
             return None
+        opening = OpeningBalance.current()
+        if opening is not None and self.line.booked_on < opening.starts_on:
+            # In the debt filled in for that day already (ledger.loans).
+            return owed_now(loan)
         return owed_now(loan) + (-change if self.line.is_outgoing else change)

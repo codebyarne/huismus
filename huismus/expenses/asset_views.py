@@ -10,6 +10,7 @@ from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_POST
 
 from huismus.business.models import Settings
+from huismus.reports.closing import closed_year_of
 
 from . import assets
 from .models import Asset, Expense, ExpenseLine
@@ -28,7 +29,12 @@ def asset_edit(request, pk, line_pk):
     )
     no_vat = Settings.load().no_vat
     form = assets.AssetForm(request.POST or None, instance=asset, line=line, no_vat=no_vat)
-    if request.method == "POST" and form.is_valid():
+    save = request.method == "POST" and form.is_valid()
+    stop = None
+    if save and "toch_opslaan" not in request.POST and (form.has_changed() or asset.pk is None):
+        # From the purchase on its costs are spread over other years (#407).
+        stop = closed_year_of(expense.date)
+    if save and stop is None:
         form.save()
         messages.success(request, _("Investering bewaard."))
         return redirect("expenses:edit", pk=expense.pk)
@@ -40,6 +46,7 @@ def asset_edit(request, pk, line_pk):
             "expense": expense,
             "line": line,
             "form": form,
+            "closed_year": stop,
             "cost_cents": cost,
             "with_vat": no_vat,
             "below_once": cost < assets.ONCE_BELOW_CENTS,

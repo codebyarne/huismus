@@ -206,3 +206,47 @@ def test_the_line_of_a_payment_by_hand_is_proposed(_business):  # noqa: F811
     _by_hand(day=date(2026, 4, 18))
     line = _waiting()
     assert proposed_returns([line])[line.pk].difference_cents == 53
+
+
+def test_a_bank_line_stands_for_one_payment_by_hand():
+    from huismus.ledger.vat_bookings import _vat_by_hand
+    from huismus.reports.models import VatPayment
+
+    from .test_bank import _line, _statement
+
+    for month in (5, 6):
+        VatPayment.objects.create(
+            period=f"2025-0{month}",
+            first_day=date(2025, month, 1),
+            last_day=date(2025, month, 28),
+            paid_on=date(2025, 7, 1),
+            amount_cents=2100,
+        )
+    line = _line(_statement(), date(2025, 7, 2), -2100)
+    by_hand, on_a_line = _vat_by_hand([line])
+    assert [paid.period for paid in by_hand] == ["2025-06"]
+    assert on_a_line[line.pk].period == "2025-05"
+    assert len(_vat_by_hand([])[0]) == 2
+
+
+def test_a_payment_by_hand_keeps_its_return_once_it_is_on_a_statement():
+    from huismus.bank.models import BankTransaction
+    from huismus.ledger.vat_bookings import vat_returns_paid
+    from huismus.reports.models import VatPayment
+
+    from .test_bank import _line, _statement
+
+    # Three quarters late: by itself Huismus wouldn't look that far back.
+    VatPayment.objects.create(
+        period="2025-Q1",
+        first_day=date(2025, 1, 1),
+        last_day=date(2025, 3, 31),
+        paid_on=date(2025, 11, 1),
+        amount_cents=2100,
+    )
+    line = _line(_statement(), date(2025, 11, 3), -2100)
+    line.state = BankTransaction.State.VAT
+    line.save()
+    [(paid, payment)] = vat_returns_paid(date(2025, 12, 31))
+    assert payment == line
+    assert (paid.first, paid.last) == (date(2025, 1, 1), date(2025, 3, 31))
