@@ -13,6 +13,7 @@ from huismus.bank.demo import demo_statement
 from huismus.bank.models import BankTransaction
 from huismus.business.models import OpeningBalance
 from huismus.demo.history import LAST_DAY
+from huismus.reports.models import YearClosing
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
@@ -21,6 +22,7 @@ YEAR = LAST_DAY.year
 
 def test_from_nothing_to_a_balance_sheet(app, history):
     OpeningBalance.objects.all().delete()
+    YearClosing.objects.all().delete()  # else it asks "Toch opslaan" (#407)
     app.goto(app.base + f"/rapporten/winst-en-verlies/?jaar={YEAR}")
     app.get_by_role("link", name="Balans", exact=True).click()
     expect(app.get_by_role("heading", name="Begin met je beginbalans")).to_be_visible()

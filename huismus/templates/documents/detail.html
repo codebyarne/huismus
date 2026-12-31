@@ -233,6 +233,7 @@ the live settings or contact.{% endcomment %}
             {% endif %}
             {% if paid_cents %}<p class="muted">{% blocktranslate with amount=paid_cents|money %}Er is al {{ amount }} betaald. Die betaling blijft staan.{% endblocktranslate %}</p>{% endif %}
             {% if filed_in %}<p class="muted">{% blocktranslate with name=filed_in %}Je deed al aangifte over {{ name }}. Pas je hem aan, dan klopt die aangifte niet meer.{% endblocktranslate %}</p>{% endif %}
+            {% if closed_year %}<p class="muted">{% blocktranslate %}Je sloot {{ closed_year }} al af. Pas je hem aan, dan veranderen je balans en je winst van dat jaar.{% endblocktranslate %}</p>{% endif %}
             <p class="small muted">{% translate "Bedenk je je, dan zet Annuleren in de editor hem terug zoals je hem uitgaf." %}</p>
             {% if original_pdf %}<p class="small muted">{% if document.source == "csv" or document.onderweg_id %}{% translate "De originele PDF blijft bewaard, maar klopt na het bewerken niet meer met de factuur." %}{% else %}{% translate "De originele PDF uit Moneybird blijft bewaard, maar klopt na het bewerken niet meer met de factuur." %}{% endif %}</p>{% endif %}
             {% else %}
@@ -254,6 +255,7 @@ the live settings or contact.{% endcomment %}
             <p class="muted">{% translate "Heb je de pdf zelf al naar je klant gestuurd, of gemaild vanaf een ander apparaat? Maak dan een creditnota. Anders krijgen twee facturen hetzelfde nummer." %}</p>
             {% if document.time_entries.exists %}<p class="muted">{% translate "De uren komen weer vrij op Uren." %}</p>{% endif %}
             {% if filed_in %}<p class="muted">{% blocktranslate with name=filed_in %}Je deed al aangifte over {{ name }}. Verwijder je hem, dan klopt die aangifte niet meer.{% endblocktranslate %}</p>{% endif %}
+            {% if closed_year %}<p class="muted">{% blocktranslate %}Je sloot {{ closed_year }} al af. Verwijder je hem, dan veranderen je balans en je winst van dat jaar.{% endblocktranslate %}</p>{% endif %}
             {% if series %}<p class="muted">{% translate "Is dit de enige factuur in zijn periodieke reeks, dan stopt die reeks ook." %}</p>{% endif %}
         </div>
         <div class="dialog-foot"><button type="button" class="btn btn-secondary" command="close" commandfor="verwijderen">{% translate "Annuleren" %}</button><button type="submit" class="btn btn-danger">{% translate "Verwijderen" %}</button></div>
