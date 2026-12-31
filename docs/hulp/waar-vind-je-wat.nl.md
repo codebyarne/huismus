@@ -68,8 +68,6 @@ te zien wat je kunt doen.
 - **Uitgaven:** kosten en bonnetjes bijhouden; ook **Bonnetjes**,
   **Verwerken**, **Categorieën** en **Investeringen**. Zie
   [Uitgaven](uitgaven.nl.md).
-- **Projecten:** zien wat een opdracht opbrengt en kost. Zie
-  [Projecten](uitgaven.nl.md#projecten).
 - **Kilometers:** zakelijke ritten bijhouden. Zie
   [Kilometers](kilometers.nl.md).
 - **Bank:** een bankafschrift inlezen en betalingen koppelen. Zie
@@ -77,6 +75,8 @@ te zien wat je kunt doen.
 - **Klanten:** gegevens van klanten bewaren. Zie [Klanten](klanten.nl.md).
 - **Artikelen:** regels bewaren die je vaak gebruikt. Zie
   [Artikelen](facturen.nl.md#artikelen).
+- **Projecten:** zien wat een opdracht opbrengt en kost. Zie
+  [Projecten](uitgaven.nl.md#projecten).
 - **Rapporten:** je jaaroverzicht, winst en verlies, balans en btw-aangifte.
   Zie [Rapporten](rapporten.nl.md).
 - **Importeren:** je administratie uit een ander pakket overnemen. Zie

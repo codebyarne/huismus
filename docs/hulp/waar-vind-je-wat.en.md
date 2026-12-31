@@ -68,14 +68,14 @@ Click it to see what you can do.
 - **Expenses:** keep track of costs and receipts; also **Receipts**,
   **Process**, **Categories** and **Investments**. See
   [Expenses](uitgaven.en.md).
-- **Projects:** see what a job earns and costs. See
-  [Projects](uitgaven.en.md#projects).
 - **Mileage:** keep track of business trips. See [Mileage](kilometers.en.md).
 - **Bank:** read a bank statement and match payments. See
   [Reading a bank statement](bankafschrift.en.md).
 - **Customers:** save the details of customers. See [Customers](klanten.en.md).
 - **Products:** save lines you use often. See
   [Products](facturen.en.md#products).
+- **Projects:** see what a job earns and costs. See
+  [Projects](uitgaven.en.md#projects).
 - **Reports:** your year overview, profit and loss, balance sheet and VAT
   return. See [Reports](rapporten.en.md).
 - **Import:** take over your records from another bookkeeping app. See
