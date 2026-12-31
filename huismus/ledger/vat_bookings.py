@@ -28,20 +28,32 @@ TAX_OFFICE = "belastingdienst"
 SAME_PAYMENT_DAYS = 7
 
 
-def _vat_by_hand(lines: list[BankTransaction]) -> list[VatPayment]:
-    """The VAT payments filled in with the return (#110), without the ones
-    that are on a statement by now: that line (one of `lines`) counts then,
-    so the money leaves the bank once."""
-    return [
-        paid
-        for paid in VatPayment.objects.all()
-        if paid.privately
-        or not any(
-            -line.amount_cents == paid.amount_cents
-            and abs((line.booked_on - paid.paid_on).days) <= SAME_PAYMENT_DAYS
-            for line in lines
-        )
-    ]
+def _vat_by_hand(
+    lines: list[BankTransaction],
+) -> tuple[list[VatPayment], dict[int, VatPayment]]:
+    """The VAT payments filled in with the return (#110), and per bank line
+    (one of `lines`) the one it turns out to be. That one counts as the line
+    from then on, so the money leaves the bank once, and it stays the
+    payment of the return the user named. A line stands for one payment:
+    two of the same amount in a week need two lines."""
+    left = sorted(lines, key=lambda line: (line.booked_on, line.pk))
+    by_hand, on_a_line = [], {}
+    for paid in VatPayment.objects.order_by("paid_on", "pk"):
+        line = None if paid.privately else _same_payment(paid, left)
+        if line is None:
+            by_hand.append(paid)
+        else:
+            on_a_line[line.pk] = paid
+            left.remove(line)
+    return by_hand, on_a_line
+
+
+def _same_payment(paid: VatPayment, lines: list[BankTransaction]) -> BankTransaction | None:
+    for line in lines:
+        days_apart = abs((line.booked_on - paid.paid_on).days)
+        if -line.amount_cents == paid.amount_cents and days_apart <= SAME_PAYMENT_DAYS:
+            return line
+    return None
 
 
 def _vat_lines() -> list[BankTransaction]:
@@ -81,18 +93,24 @@ def vat_returns_paid(last_day: date) -> list[tuple[ReturnPaid, BankTransaction |
     them each time, so a period always goes with the same payment, whichever
     period is asked for."""
     lines = _vat_lines()
+    by_hand, on_a_line = _vat_by_hand(lines)
     by_key: dict[int, BankTransaction | VatPayment] = {
         **{line.pk: line for line in lines if line.booked_on <= last_day},
-        **{_hand_key(p): p for p in _vat_by_hand(lines) if p.paid_on <= last_day},
+        **{_hand_key(p): p for p in by_hand if p.paid_on <= last_day},
     }
-    found = _returns_paid([_paid(key, by_key[key]) for key in by_key], last_day)
+    payments = [_paid(key, payment, on_a_line.get(key)) for key, payment in by_key.items()]
+    found = _returns_paid(payments, last_day)
     return [(paid, by_key[key]) for key, paid in found.items()]
 
 
-def _paid(key: int, payment: BankTransaction | VatPayment) -> Paid:
+def _paid(
+    key: int, payment: BankTransaction | VatPayment, by_hand: VatPayment | None = None
+) -> Paid:
+    """`by_hand`: the payment filled in with a return that this bank line is."""
+    named = payment if isinstance(payment, VatPayment) else by_hand
+    period = (named.first_day, named.last_day) if named else None
     if isinstance(payment, BankTransaction):
-        return Paid(key, payment.booked_on, -payment.amount_cents)
-    period = (payment.first_day, payment.last_day)
+        return Paid(key, payment.booked_on, -payment.amount_cents, period)
     return Paid(key, payment.paid_on, payment.amount_cents, period)
 
 
@@ -110,16 +128,17 @@ def proposed_returns(waiting: list[BankTransaction]) -> dict[int, ReturnPaid]:
         return {}
     last_day = max(line.booked_on for line in waiting)
     lines = _vat_lines()
-    booked = {line.pk: line for line in lines}
-    found = _returns_paid([_paid(pk, line) for pk, line in booked.items()], last_day)
+    by_hand, on_a_line = _vat_by_hand([*lines, *waiting])
+    booked = [_paid(line.pk, line, on_a_line.get(line.pk)) for line in lines]
+    found = _returns_paid(booked, last_day)
     payments = [
         # Its return is taken, whatever waits.
-        replace(_paid(pk, line), period=(found[pk].first, found[pk].last))
-        for pk, line in booked.items()
-        if pk in found
+        replace(paid, period=(found[paid.key].first, found[paid.key].last))
+        for paid in booked
+        if paid.key in found
     ]
-    payments += [_paid(_hand_key(p), p) for p in _vat_by_hand([*lines, *waiting])]
-    payments += [_paid(line.pk, line) for line in waiting]
+    payments += [_paid(_hand_key(paid), paid) for paid in by_hand]
+    payments += [_paid(line.pk, line, on_a_line.get(line.pk)) for line in waiting]
     proposed = _returns_paid(payments, last_day)
     return {line.pk: proposed[line.pk] for line in waiting if line.pk in proposed}
 

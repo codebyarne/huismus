@@ -84,11 +84,12 @@ class VatPaymentForm(forms.Form):
         self.period = period
         self.received = balance_cents < 0
         counted = abs(balance_cents)
-        day, amount, private = self.fields.values()
+        day, amount = self.fields["paid_on"], self.fields["amount_cents"]
+        private = self.fields["privately"]
         day.label = _("Teruggekregen op") if self.received else _("Betaald op")
         day.initial = timezone.localdate()
-        # A return is in whole euros.
-        amount.initial = counted // 100 * 100 or counted
+        # A return is in whole euros; less than one stays as it is.
+        amount.initial = counted if counted < 100 else counted // 100 * 100
         amount.help_text = (
             _("Wat je echt terugkreeg.") if self.received else _("Wat je echt overmaakte.")
         )

@@ -38,8 +38,14 @@ class Check:
 
 
 def closing_checks(sheet: BalanceSheet, opening: OpeningBalance) -> list[Check]:
-    checks = [_bank(sheet.last_day), _vat(sheet), _drafts(sheet.year), _receipts(sheet.year)]
-    return [check for check in [*checks, _stock(sheet.year, opening)] if check is not None]
+    checks = [
+        _bank(sheet.last_day),
+        _vat(sheet),
+        _drafts(sheet.year),
+        _receipts(sheet.year),
+        _stock(sheet.year, opening),
+    ]
+    return [check for check in checks if check is not None]
 
 
 def _bank(last_day: date) -> Check | None:
@@ -55,8 +61,8 @@ def _bank(last_day: date) -> Check | None:
         "%(count)s bankregels zijn nog niet verwerkt.",
         count,
     ) % {"count": count}
-    skipped = not waiting.exclude(state=BankTransaction.State.SKIPPED).exists()
-    return Check("bank", title, text, reverse("bank:skipped" if skipped else "bank:statement"))
+    only_skipped = not waiting.exclude(state=BankTransaction.State.SKIPPED).exists()
+    return Check("bank", title, text, reverse("bank:skipped" if only_skipped else "bank:statement"))
 
 
 def _vat(sheet: BalanceSheet) -> Check | None:
