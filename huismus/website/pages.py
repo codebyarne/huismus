@@ -39,6 +39,7 @@ Visits are counted only when COUNTER_VARIABLE holds a GoatCounter code: a
 import json
 import os
 import shutil
+from functools import partial
 from pathlib import Path
 
 from django.conf import settings
@@ -638,7 +639,7 @@ def build(out: Path) -> list[str]:
     for language in help.LANGUAGES:
         section = _help_section(language)
         (out / section.search_file.strip("/")).write_text(
-            help_search.index(language, TOPICS, lambda slug, s=section: s.link(slug, "")),
+            help_search.index(language, TOPICS, partial(help_url, language)),
             encoding="utf-8",
         )
     # huismus.css loads its letters from fonts/, next to itself.

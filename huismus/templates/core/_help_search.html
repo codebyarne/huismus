@@ -1,5 +1,5 @@
 {% load i18n %}
-{% comment %}Search in the help (static/core/help.js, core/help_search.py). Hidden until the script runs: without JavaScript there is nothing to search with, and every topic is in the list.{% endcomment %}
+{% comment %}Search in the help (static/core/help.js, core/help_search.py). Hidden until the script runs: without JavaScript there is nothing to search with, and every topic is in the list. Goes inside an element with the class help-section, which the script marks while you search.{% endcomment %}
 <div class="help-search{% if small %} small-field{% endif %}" data-help-search="{{ search_file }}" data-one="{% translate '1 resultaat' %}" data-many="{% translate '#n resultaten' %}" data-more="{% translate 'De eerste #most van #n resultaten' %}" data-nothing="{% translate 'Niets gevonden voor “#q”.' %}" data-failed="{% translate 'Zoeken lukt nu niet. Probeer het zo nog eens.' %}" hidden>
     <div class="help-field">
         <svg class="i" aria-hidden="true"><use href="#search"></use></svg>

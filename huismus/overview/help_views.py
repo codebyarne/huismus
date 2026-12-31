@@ -35,7 +35,7 @@ def _search_file(language: str) -> str:
 @conditional_page
 def search(request):
     """What help.js searches in, in the language of the page."""
-    return HttpResponse(_search_file(section().language), content_type="application/json")
+    return HttpResponse(_search_file(help.current_language()), content_type="application/json")
 
 
 @login_required
