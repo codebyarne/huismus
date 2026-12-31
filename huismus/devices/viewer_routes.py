@@ -35,6 +35,7 @@ OWN = frozenset(
         "pwa_offline",
         "help:index",
         "help:page",
+        "help:search",
         "feedback",
         "feedback_quick",
         "updated_seen",

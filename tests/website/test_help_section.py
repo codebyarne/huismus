@@ -10,8 +10,8 @@ import re
 import pytest
 from django.core.management import call_command
 
-from huismus.core import help
-from huismus.website import documentation, pages, search
+from huismus.core import help, help_search, help_section
+from huismus.website import pages
 
 
 @pytest.fixture(scope="module")
@@ -26,7 +26,7 @@ def _html(out, address):
 
 
 def _index(out, language):
-    return json.loads((out / search.file_name(language)).read_text(encoding="utf-8"))
+    return json.loads((out / f"hulp-zoeken.{language}.json").read_text(encoding="utf-8"))
 
 
 @pytest.mark.parametrize("language", help.LANGUAGES)
@@ -47,16 +47,16 @@ def test_an_everyday_word_leads_to_a_word_the_help_uses(language):
     text = " ".join(
         re.sub(r"[^a-z0-9]+", " ", f"{heading} {body}".lower())
         for slug in pages.TOPICS
-        for heading, _anchor, body in search.parts(slug, language)
+        for heading, _anchor, body in help_search.parts(slug, language)
     )
-    for typed, meant in search.WORDS[language].items():
+    for typed, meant in help_search.WORDS[language].items():
         for word in meant:
             assert f" {word}" in text, (typed, word)
 
 
 @pytest.mark.parametrize("language", help.LANGUAGES)
 def test_go_to_leads_to_headings_that_exist(out, language):
-    for _name, slug, anchors in documentation.QUICK:
+    for _name, slug, anchors in help_section.QUICK:
         anchor = anchors[language].removeprefix("#")
         assert not anchor or f'id="{anchor}"' in _html(out, pages.help_url(language, slug))
 
@@ -94,7 +94,7 @@ def test_help_is_in_the_menu_and_only_its_pages_have_the_script(out, language):
         html = page.read_text(encoding="utf-8")
         scripts = re.findall(r"<script[^>]*src=[^>]*>", html)
         in_help = address.startswith(("/hulp/", "/en/help/"))
-        assert scripts == (['<script type="module" src="/hulp.js">'] if in_help else []), page
+        assert scripts == (['<script type="module" src="/help.js">'] if in_help else []), page
 
 
 def test_without_a_script_there_is_no_search_field(out):

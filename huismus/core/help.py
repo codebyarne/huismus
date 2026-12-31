@@ -76,7 +76,7 @@ GROUPS = (
         # First the page that says the order and what to look out for (issue
         # #122), then one page per package, each with its own copy of the AI
         # instructions (issue #164; tests/core/test_help.py keeps the shared part equal).
-        (SWITCHING, "moneybird", "importeren", *PACKAGES),
+        (SWITCHING, "moneybird", *PACKAGES, "importeren"),
     ),
     Group(_("Factureren"), ("facturen", "offertes", "klanten", "uren", "mailen")),
     Group(_("Kosten en bank"), ("uitgaven", "bonnetjes", "kilometers", "bankafschrift")),
@@ -121,7 +121,7 @@ class HelpPage:
     html: str
 
 
-def _language(language: str | None) -> str:
+def current_language(language: str | None = None) -> str:
     language = (language or get_language() or "nl")[:2]
     return language if language in LANGUAGES else "nl"
 
@@ -129,7 +129,7 @@ def _language(language: str | None) -> str:
 def source(slug: str, language: str | None = None) -> str:
     if slug not in TOPICS:
         raise KeyError(slug)
-    return (HELP_DIR / f"{slug}.{_language(language)}.md").read_text(encoding="utf-8")
+    return (HELP_DIR / f"{slug}.{current_language(language)}.md").read_text(encoding="utf-8")
 
 
 def split_title(text: str) -> tuple[str, str]:

@@ -24,6 +24,7 @@ from huismus.business.models import Settings
 from huismus.core import help
 
 from . import feedback
+from .help_context import page_context
 from .onboarding import Round
 
 # Where the card is, as the form's hidden "plek".
@@ -102,7 +103,7 @@ def render_help_page(request, **card):
     # After a POST the address is /vertel/, outside help's namespace: Hulp
     # stays marked in the menu anyway.
     context = {
-        "page": help.render(help.FEEDBACK),
+        **page_context(help.FEEDBACK),
         "nav_section": "help",
         **card_context(request, Settings.load(), **card),
     }

@@ -1,0 +1,24 @@
+{% load i18n %}
+{% comment %}The search field, "Snel naar" and every topic (core.help_section), in the app and on the site. ask_url, ask_text: where to go when nothing is found.{% endcomment %}
+<div class="help-find">
+    {% include "core/_help_search.html" %}
+    <p class="help-quick"><span class="muted">{% translate "Snel naar:" %}</span>
+        {% for url, name in quick %}<a href="{{ url }}">{{ name }}</a>
+        {% endfor %}</p>
+</div>
+
+{% comment %}On a wide screen every group is open and only a heading; on a phone it folds. Two lists of the same links would be read twice, so it is one list, and the stylesheet opens it.{% endcomment %}
+<div class="help-groups">
+    {% for group in groups %}
+    <section class="help-group{% if group.wide %} wide{% endif %}" aria-labelledby="help-group-{{ forloop.counter }}">
+        <input class="sr-only" type="checkbox" id="help-open-{{ forloop.counter }}" aria-label="{% blocktranslate with name=group.title %}{{ name }} uitklappen{% endblocktranslate %}"{% if forloop.first %} checked{% endif %}>
+        <h2 id="help-group-{{ forloop.counter }}">{{ group.title }}</h2>
+        <label for="help-open-{{ forloop.counter }}" aria-hidden="true"><svg class="i"><use href="#chevron-down"></use></svg></label>
+        <ul>
+            {% for topic in group.topics %}
+            <li><a href="{{ topic.url }}">{{ topic.name }}</a></li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endfor %}
+</div>

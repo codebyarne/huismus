@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 14:01+0100\n"
+"POT-Creation-Date: 2026-12-31 15:54+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1874,13 +1874,22 @@ msgstr ""
 msgid "Installeren en bijwerken"
 msgstr ""
 
+msgid "Twee computers"
+msgstr ""
+
+msgid "Zonder btw factureren"
+msgstr ""
+
+msgid "Overstappen uit Moneybird"
+msgstr ""
+
+msgid "Back-up terugzetten"
+msgstr ""
+
 msgid "Kopie ophalen…"
 msgstr ""
 
 msgid "Huismus zet de nieuwe kopie neer. Even geduld…"
-msgstr ""
-
-msgid "Back-up terugzetten"
 msgstr ""
 
 msgid "Huismus zet een back-up terug. Even geduld…"
@@ -7157,6 +7166,58 @@ msgid_plural "%(counter)s velden hebben aandacht nodig:"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "Staat je antwoord er niet bij?"
+msgstr "Staat je antwoord er niet bij?"
+
+msgid "Stel je vraag bij Feedback geven"
+msgstr ""
+
+msgid "Op deze pagina"
+msgstr ""
+
+msgid "Verder lezen"
+msgstr ""
+
+msgid "Vorige"
+msgstr ""
+
+msgid "Volgende"
+msgstr ""
+
+msgid "Snel naar:"
+msgstr ""
+
+#, python-format
+msgid "%(name)s uitklappen"
+msgstr ""
+
+msgid "1 resultaat"
+msgstr ""
+
+msgid "#n resultaten"
+msgstr ""
+
+msgid "De eerste #most van #n resultaten"
+msgstr ""
+
+msgid "Niets gevonden voor “#q”."
+msgstr ""
+
+msgid "Zoeken lukt nu niet. Probeer het zo nog eens."
+msgstr ""
+
+msgid "Zoek in de hulp"
+msgstr ""
+
+msgid "Wissen"
+msgstr ""
+
+msgid "Resultaten"
+msgstr ""
+
+msgid "Probeer een ander woord, of stel je vraag."
+msgstr ""
+
 #, python-format
 msgid "Omzet per maand in %(year)s"
 msgstr ""
@@ -7194,7 +7255,11 @@ msgstr ""
 msgid "Er wacht niets op je."
 msgstr ""
 
-msgid "Uitleg bij de versie van Huismus die je nu gebruikt."
+msgid ""
+"Uitleg bij elk scherm en elke instelling, van de versie die je nu gebruikt."
+msgstr ""
+
+msgid "Naar Feedback geven"
 msgstr ""
 
 msgid "Alles wat Huismus kan"
@@ -7645,9 +7710,6 @@ msgid ""
 msgstr ""
 
 msgid "Waar komt de kopie?"
-msgstr ""
-
-msgid "Volgende"
 msgstr ""
 
 msgid "Nog geen app op je iPhone of iPad?"
@@ -10994,9 +11056,6 @@ msgstr ""
 msgid "Naar de homepage"
 msgstr "Naar de homepage"
 
-msgid "Staat je antwoord er niet bij?"
-msgstr "Staat je antwoord er niet bij?"
-
 msgid "Stel een vraag"
 msgstr "Stel een vraag"
 
@@ -11104,33 +11163,6 @@ msgstr ""
 msgid ""
 "Liever geen waarschuwing van Windows? Haal Huismus uit de <a "
 "href=\"%(store_url)s\">Microsoft Store</a>."
-msgstr ""
-
-msgid "1 resultaat"
-msgstr ""
-
-msgid "#n resultaten"
-msgstr ""
-
-msgid "De eerste #most van #n resultaten"
-msgstr ""
-
-msgid "Niets gevonden voor “#q”."
-msgstr ""
-
-msgid "Zoeken lukt nu niet. Probeer het zo nog eens."
-msgstr ""
-
-msgid "Zoek in de hulp"
-msgstr ""
-
-msgid "Wissen"
-msgstr ""
-
-msgid "Resultaten"
-msgstr ""
-
-msgid "Probeer een ander woord, of stel je vraag."
 msgstr ""
 
 msgid "Open het gedownloade installatiebestand."
@@ -11795,17 +11827,7 @@ msgid ""
 "vind je dezelfde uitleg onder <strong>Hulp</strong>."
 msgstr ""
 
-msgid "Snel naar:"
-msgstr ""
-
-#, python-format
-msgid "%(name)s uitklappen"
-msgstr ""
-
 msgid "Alle onderwerpen"
-msgstr ""
-
-msgid "Op deze pagina"
 msgstr ""
 
 msgid ""
@@ -11816,12 +11838,6 @@ msgstr ""
 msgid ""
 "Van foto tot uitgave in een halve minuut. In de film leest een AI-dienst de "
 "bonnetjes. Die kies je zelf, en hij staat uit tot jij hem aanzet."
-msgstr ""
-
-msgid "Verder lezen"
-msgstr ""
-
-msgid "Vorige"
 msgstr ""
 
 msgid ""
@@ -12665,15 +12681,6 @@ msgid "Bedragen om over te nemen"
 msgstr ""
 
 msgid "Ook direct indienen"
-msgstr ""
-
-msgid "Twee computers"
-msgstr ""
-
-msgid "Zonder btw factureren"
-msgstr ""
-
-msgid "Overstappen uit Moneybird"
 msgstr ""
 
 msgid "Factuur met btw"

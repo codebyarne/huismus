@@ -138,7 +138,7 @@ def check(request):
 def _whats_new_url() -> str:
     """On the site, not in this Huismus: the new version brings its own text
     for Hulp → Wat is er nieuw, so only the site has it before updating."""
-    return site_urls.whats_new_url(help._language(get_language()))
+    return site_urls.whats_new_url(help.current_language())
 
 
 def _docker(release) -> dict:

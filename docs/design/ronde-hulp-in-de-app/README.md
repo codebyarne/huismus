@@ -6,7 +6,8 @@ De hulp in de app net zo makkelijk te doorzoeken als op de site
 - Gemaakt in Claude Design, op het Design System van Huismus en de echte schermen van de app,
   vóór het bouwen: de rijen "App" op het canvas "Huismus — documentatie op de site" (de link
   staat in `huismus-intern/werkwijze.md`).
-- Stand: ligt sinds 2026-12-31 bij de eigenaar. Nog niet gekeurd, dus nog niet bouwen.
+- Stand: goedgekeurd door de eigenaar op 2026-12-31, met één wijziging: de knop bij "Niets
+  gevonden" rustiger.
 
 De stappen:
 
@@ -20,7 +21,7 @@ Bij het bouwen:
 
 - De kaarten met samenvatting maken plaats voor de lijst per groep.
 - Naast een onderwerp staat geen lijst van alle onderwerpen: links staat het menu van de app al.
-- Eén zoekcode en één woordenlijst voor app en site (`huismus/website/search.py`, `hulp.js`).
+- Eén zoekcode en één woordenlijst voor app en site (`huismus/core/help_search.py`, `help.js`).
   Zoeken werkt zonder internet, ook op een meekijker. Zonder JavaScript is er geen zoekveld.
 - Bij "Niets gevonden" is de knop naar Feedback geven een gewone knop, geen primaire (eigenaar,
   2026-12-31); op de site krijgt Stel een vraag daar dezelfde.

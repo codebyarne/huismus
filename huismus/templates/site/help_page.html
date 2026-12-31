@@ -4,13 +4,14 @@
 {% block title %}{{ page.title }} — Huismus{% endblock %}
 {% block og_title %}{{ page.title }} — Huismus{% endblock %}
 {% block description %}{{ summary }}{% endblock %}
-{% block head %}<script type="module" src="/hulp.js"></script>{% endblock %}
+{% block head %}<script type="module" src="/help.js"></script>{% endblock %}
 {% block main_class %}wrap help-section help-topic{% endblock %}
 
 {% block content %}
 {% comment %}Three columns: every topic, the page, and what is on it. On a phone only the page, with the search field above it and "Op deze pagina" folded.{% endcomment %}
 <div class="help-side">
-    {% include "site/_help_search.html" with small=True %}
+    {% translate "Stel een vraag" as ask_text %}
+    {% include "core/_help_search.html" with small=True ask_url=question_url %}
     <nav class="help-topics" aria-label="{% translate 'Alle onderwerpen' %}">
         {% for group in groups %}
         <details{% if group.current %} open{% endif %}>
@@ -33,12 +34,7 @@
         </div>
     </div>
 
-    {% if contents %}
-    <details class="help-fold">
-        <summary>{% translate "Op deze pagina" %}<svg class="i" aria-hidden="true"><use href="#chevron-down"></use></svg></summary>
-        <ul>{% for anchor, heading in contents %}<li><a href="#{{ anchor }}">{{ heading }}</a></li>{% endfor %}</ul>
-    </details>
-    {% endif %}
+    {% include "core/_help_fold.html" %}
 
     {% if film %}
     {% comment %}Only here, not in the help inside the app: the film is a file of the site.{% endcomment %}
@@ -52,17 +48,9 @@
         {{ page.html|safe }}
     </article>
 
-    <nav class="help-next" aria-label="{% translate 'Verder lezen' %}">
-        {% if previous %}<a href="{{ previous.url }}" rel="prev"><span>{% translate "Vorige" %}</span>{{ previous.name }}</a>{% endif %}
-        {% if next %}<a class="next" href="{{ next.url }}" rel="next"><span>{% translate "Volgende" %}</span>{{ next.name }}</a>{% endif %}
-    </nav>
+    {% include "core/_help_next.html" %}
     {% include "site/_ask.html" %}
 </div>
 
-{% if contents %}
-<nav class="help-contents" aria-label="{% translate 'Op deze pagina' %}">
-    <p>{% translate "Op deze pagina" %}</p>
-    <ul>{% for anchor, heading in contents %}<li><a href="#{{ anchor }}">{{ heading }}</a></li>{% endfor %}</ul>
-</nav>
-{% endif %}
+{% include "core/_help_contents.html" %}
 {% endblock %}

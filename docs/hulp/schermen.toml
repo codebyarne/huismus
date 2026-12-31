@@ -190,6 +190,7 @@ adressen = [
     "expenses:receipt_upload",
     "expenses:tray_attach_undo",
     "expenses:tray_delete",
+    "help:search",
     "hours:delete",
     "imports:cancel",
     "imports:commit",
