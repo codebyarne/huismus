@@ -45,6 +45,9 @@
     {% if filed_in %}
     <div class="flash flash-warning" id="in-aangifte" style="max-width:860px;margin:0 auto var(--s-4)"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg><div class="flash-body small">{% blocktranslate with name=filed_in %}Je deed al aangifte over {{ name }}. Geef je dit uit, dan klopt die aangifte niet meer.{% endblocktranslate %}</div></div>
     {% endif %}
+    {% if closed_year %}
+    <div class="flash flash-warning" id="in-afgesloten-jaar" style="max-width:860px;margin:0 auto var(--s-4)"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg><div class="flash-body small">{% blocktranslate %}Je sloot {{ closed_year }} al af. Geef je dit uit, dan veranderen je balans en je winst van dat jaar.{% endblocktranslate %}</div></div>
+    {% endif %}
     {% if series %}
     <div class="flash flash-info" style="max-width:860px;margin:0 auto var(--s-4)"><svg class="i" aria-hidden="true"><use href="#refresh"></use></svg><div class="flash-body small">{% if series_planned_on %}{% blocktranslate with frequency=series.get_frequency_display date=series_planned_on|date:"j F Y" %}Periodieke factuur, {{ frequency }}, gepland op {{ date }}.{% endblocktranslate %}{% else %}{% blocktranslate with frequency=series.get_frequency_display %}Periodieke factuur, {{ frequency }}.{% endblocktranslate %}{% endif %} {% translate "Wat je hier aanpast, gaat mee naar de volgende." %} <a href="{% url 'documents:recurring_detail' series.pk %}">{% translate "Beheren" %}</a></div></div>
     {% endif %}

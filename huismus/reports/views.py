@@ -24,8 +24,10 @@ from huismus.mileage.listing import year_mileage
 from huismus.mileage.trips import DEDUCTION_SOURCE
 from huismus.overview.profile import profile
 
+from . import closing as year_closing
 from .assets import candidates, compute_asset_schedule
 from .balance_sheet import BalanceSheet, compute_balance_sheet
+from .closing import closed_year_from, closed_year_of
 from .filing import (
     FilingError,
     changed_filings,
@@ -39,7 +41,7 @@ from .filing import (
 from .icp import compute_icp
 from .icp_csv import header as icp_header
 from .icp_csv import rows as icp_rows
-from .models import VatPayment
+from .models import VatPayment, YearClosing
 from .opening_form import DayForm, OpeningBalanceForm
 from .periods import MONTH, QUARTER, YEAR, Period, period_name
 from .profit_and_loss import compute_profit_and_loss
@@ -239,6 +241,11 @@ def balance_sheet(request):
     context["opening"] = OpeningBalance.current()
     context["loan_count"] = Loan.objects.count()
     context["stock_filled_in"] = StockCount.objects.filter(year=year).exists()
+    closing = YearClosing.objects.filter(year=year).first()
+    context["closing"] = closing
+    context["closing_differences"] = (
+        year_closing.differences(closing, context["sheet"]) if closing is not None else []
+    )
     context["can_open"] = not device_identity.is_viewer()
     context["this_year"] = timezone.localdate().year
     context["show_icp"] = profile().shows_icp
@@ -270,7 +277,10 @@ def opening_balance(request):
         asks_vat=charges_vat(),
     )
     only_count = "reken" in request.POST
-    if request.method == "POST" and same_day and not only_count and form.is_valid():
+    save = request.method == "POST" and same_day and not only_count and form.is_valid()
+    # What the balance sheet begins with goes on in every year after it.
+    stop = closed_year_from(day.year) if save and "toch_opslaan" not in request.POST else None
+    if save and stop is None:
         opening = form.save()
         messages.success(request, _("Beginbalans opgeslagen."))
         # The year asked for, unless it is over before the balance begins.
@@ -282,6 +292,7 @@ def opening_balance(request):
         {
             "form": form,
             "known": form.known,
+            "closed_year": stop,
             "year": year,
             "day_changed": request.method == "POST" and not same_day and not only_count,
         },
@@ -550,7 +561,10 @@ def vat_payment(request):
     if card is None or card.payment:
         return _back_to_period(period)
     form = VatPaymentForm(request.POST or None, period=period, balance_cents=report.balance_cents)
-    if request.method == "POST" and form.is_valid():
+    save = request.method == "POST" and form.is_valid()
+    confirmed = "toch_opslaan" in request.POST
+    stop = closed_year_of(form.cleaned_data["paid_on"]) if save and not confirmed else None
+    if save and stop is None:
         if form.save():
             messages.success(request, _("Betaling van je btw opgeslagen."))
         else:
@@ -559,7 +573,12 @@ def vat_payment(request):
     return render(
         request,
         "reports/vat_payment.html",
-        {"form": form, "period": period, "period_name": period_name(period)},
+        {
+            "form": form,
+            "period": period,
+            "period_name": period_name(period),
+            "closed_year": stop,
+        },
     )
 
 

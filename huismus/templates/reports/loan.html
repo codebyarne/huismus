@@ -14,6 +14,7 @@
 <form class="card card-pad stack" id="lening" method="post" style="gap:var(--s-5);max-width:720px">
     {% csrf_token %}
     {% for field in form %}{% field field %}{% endfor %}
+    {% include "reports/_closed_year.html" %}
     <div class="row" style="justify-content:flex-end;gap:var(--s-2)">{% if can_delete %}<button class="btn btn-ghost" type="submit" form="lening-verwijderen" style="margin-right:auto">{% translate "Verwijderen" %}</button>{% endif %}<a class="btn btn-secondary" href="{% if line %}{% url 'bank:statement' %}{% elif loan %}{% url 'reports:loans' %}?jaar={{ year }}{% else %}{% url 'reports:balance_sheet' %}?jaar={{ year }}{% endif %}">{% translate "Annuleren" %}</a><button class="btn btn-primary" type="submit">{% translate "Opslaan" %}</button></div>
 </form>
 {% if can_delete %}<form id="lening-verwijderen" method="post" action="{% url 'reports:loan_delete' loan.pk %}">{% csrf_token %}</form>{% endif %}

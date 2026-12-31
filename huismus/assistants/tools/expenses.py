@@ -15,6 +15,7 @@ from huismus.expenses.forms import ExpenseCategoryForm
 from huismus.expenses.models import Expense, ExpenseCategory
 from huismus.overview.profile import EXPENSES
 from huismus.reports import filing
+from huismus.reports.closing import closed_year_of
 
 from .base import ToolError, WithContent, euros_text, iso_date
 from .drafts import part_shown
@@ -96,12 +97,18 @@ def _expense_lines(arguments, *, required: bool) -> list[adding.Line] | None:
 def _filed_return(before, after) -> dict:
     """A change to an expense in a period whose VAT return the user
     recorded (issue #377): the answer says so, as the expense page does
-    before saving. Not refused."""
+    before saving; so for a year they closed (#407). Not refused."""
+    if before == after:
+        return {}
+    answer = {}
+    if year := closed_year_of(before[0], after[0]):
+        note = _("Je sloot %(year)s al af. Je balans en je winst van dat jaar veranderen hierdoor.")
+        answer["closed_year"] = {"year": year, "note": note % {"year": year}}
     found = filing.expense_warning(before, after)
     if not found:
-        return {}
+        return answer
     name = filing.filing_name(found, today=timezone.localdate())
-    return {
+    return answer | {
         "filed_return": {
             "period": found.period,
             "note": _(
