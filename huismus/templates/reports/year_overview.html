@@ -76,13 +76,15 @@
 
 <section class="card card-pad" style="margin-bottom:var(--s-5)">
     <h2 style="margin-bottom:var(--s-5)">{% if overview.shows_input_vat %}{% translate "Kosten zonder btw per categorie" %}{% else %}{% translate "Kosten per categorie" %}{% endif %}</h2>
-    {% if categories %}
+    {% if categories or overview.expenses_cents %}
     <div class="hbars">
         {% for row in categories %}
         <div class="hbar"><span>{{ row.category.name }}</span><div class="hbar-track"><div class="hbar-fill" style="--v:{{ row.percent }}"></div></div><span class="amount">{{ row.category.amount_cents|money }}</span></div>
         {% endfor %}
     </div>
     {% if overview.depreciation_cents %}<div class="row" id="afschrijvingen" style="justify-content:space-between;margin-top:var(--s-4)"><span>{% translate "Afschrijvingen" %} <a class="small" href="{% url 'reports:assets' %}?jaar={{ overview.year }}">{% translate "Investeringen" %}</a></span><span class="amount">{{ overview.depreciation_cents|money }}</span></div>{% endif %}
+    {% if overview.stock_change_cents %}<div class="row" id="voorraadmutatie" style="justify-content:space-between;margin-top:var(--s-4)"><span>{% if overview.stock_change_cents < 0 %}{% translate "Meer voorraad (af van je kosten)" %}{% else %}{% translate "Minder voorraad (bij je kosten)" %}{% endif %}</span><span class="amount">{{ overview.stock_change_cents|money }}</span></div>{% endif %}
+    {% if overview.interest_cents %}<div class="row" id="rente" style="justify-content:space-between;margin-top:var(--s-4)"><span>{% translate "Rente op leningen" %}</span><span class="amount">{{ overview.interest_cents|money }}</span></div>{% endif %}
     <div class="row" style="justify-content:space-between;margin-top:var(--s-5);padding-top:var(--s-4);border-top:1px solid var(--border)"><strong>{% translate "Totaal" %}</strong><strong class="amount">{{ overview.expenses_cents|money }}</strong></div>
     {% else %}
     <p class="muted small">{% translate "Je hebt dit jaar geen uitgaven." %}</p>

@@ -11,8 +11,9 @@ ledger, so the statement, the auditfile and the year overview agree to the
 cent (CLAUDE.md, hard rule 4).
 
 Depreciation of investments (#124) has its own heading, shown only when
-there is any. Huismus doesn't know purchases of stock, or financial and
-extraordinary income and expenses, so those headings aren't shown.
+there is any. So have the change of the stock and the interest on loans
+(#110). Huismus doesn't know extraordinary income and expenses, so that
+heading isn't shown.
 """
 
 from dataclasses import dataclass
@@ -33,6 +34,9 @@ class ProfitAndLoss:
     # The year overview's, so the profit is counted in one place (hard rule 4).
     profit_cents: int
     depreciation_cents: int = 0
+    interest_cents: int = 0
+    # Below zero: more stock than at the start of the year.
+    stock_change_cents: int = 0
 
     @property
     def costs_cents(self) -> int:
@@ -55,4 +59,6 @@ def compute_profit_and_loss(year: int) -> ProfitAndLoss:
         costs_without_vat=overview.shows_input_vat,
         profit_cents=overview.profit_cents,
         depreciation_cents=overview.depreciation_cents,
+        interest_cents=overview.interest_cents,
+        stock_change_cents=overview.stock_change_cents,
     )
