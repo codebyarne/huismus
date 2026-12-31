@@ -11899,12 +11899,12 @@ msgstr "Go to Bank"
 msgid "Je balans aanvullen"
 msgstr "Complete your balance sheet"
 
+msgid "Leningen"
+msgstr "Loans"
+
 #, python-format
 msgid "Je balans begint op %(day)s."
 msgstr "Your balance sheet begins on %(day)s."
-
-msgid "Leningen"
-msgstr "Loans"
 
 msgid "Geld dat je voor je bedrijf leende."
 msgstr "Money you borrowed for your business."
@@ -12059,6 +12059,9 @@ msgstr "Edit loan"
 
 msgid "Lening toevoegen"
 msgstr "Add loan"
+
+msgid "Deze lening verwijderen?"
+msgstr "Delete this loan?"
 
 msgid ""
 "Het geld dat binnenkomt en wat je aflost, boek je op Bank bij de regel zelf."

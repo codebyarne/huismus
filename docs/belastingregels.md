@@ -678,7 +678,10 @@ Voor issue #110 (balans). Nagekeken op 30 december 2026, Fiscale informatie 2026
   **Bron ontbreekt**; Huismus zegt alleen wat het zelf doet.
 - **Voorraad** (nagekeken op 31 december 2026): je waardeert hem aan het eind van
   elk boekjaar, normaal tegen de kostprijs. Lager mag alleen bij goederen die
-  bijna niet meer te verkopen zijn (incourant). Bron:
+  bijna niet meer te verkopen zijn (incourant). Of dat met of zonder btw is, zegt
+  die pagina niet: **Bron ontbreekt**. Huismus rekent voorraad net als de kosten
+  waar hij vanaf gaat: zonder btw als je de btw aftrekt (hierboven, "Btw in omzet
+  en kosten"). Bron:
   [Waardering van voorraad](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/inkomstenbelasting_voor_ondernemers/waardering-van-voorraad)
   (Belastingdienst).
 - Of de aangifte een begin- en een eindbalans vraagt, en hoe je de eerste balans

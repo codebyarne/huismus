@@ -10,7 +10,7 @@ from django.urls import reverse
 from django.utils import timezone, translation
 
 from huismus.assistants.tools.expenses import _filed_return
-from huismus.business.models import OpeningBalance, StockCount
+from huismus.business.models import Loan, OpeningBalance, StockCount
 from huismus.documents.models import Document
 from huismus.expenses.models import Expense, VatRate
 from huismus.reports import filing
@@ -257,3 +257,59 @@ def test_closed_at_is_kept():
     now = timezone.make_aware(datetime(2026, 1, 12, 9))
     assert close_year(2025, now=now, today=TODAY).closed_at == now
     assert not VatFiling.objects.exists()
+
+
+def test_the_kept_accounts_dont_depend_on_the_process():
+    """VAT_ACCOUNTS is a set: its order differs per start of Huismus."""
+    from huismus.ledger.journal import VAT_ACCOUNTS
+
+    _expense(date(2025, 5, 3), (12100, 2100, VatRate.HIGH))
+    assert min(VAT_ACCOUNTS) in _close().amounts
+
+
+def test_saving_without_a_change_asks_nothing(logged_in):  # noqa: F811
+    _close()
+    stock = reverse("reports:stock") + "?jaar=2025"
+    assert logged_in.post(stock, {"start_cents": "0", "end_cents": ""}).status_code == 302
+    form = {
+        "voor": "2025-01-01",
+        "starts_on": "2025-01-01",
+        "bank_cents": "1.000,00",
+        "vat_to_pay_cents": "0",
+    }
+    opening = reverse("reports:opening_balance") + "?jaar=2025"
+    assert logged_in.post(opening, form).status_code == 302
+
+
+def test_a_year_before_a_closed_one_asks_too(logged_in):  # noqa: F811
+    OpeningBalance.objects.update(starts_on=date(2024, 1, 1))
+    _close()
+    early, before_the_start = _bought(date(2024, 5, 1)), _bought(date(2023, 5, 1))
+    for expense, asks in ((early, True), (before_the_start, False)):
+        form = _form(expense, expense.date.isoformat()) | {"lines-0-amount_cents": "50,00"}
+        page = logged_in.post(reverse("expenses:edit", args=[expense.pk]), form)
+        assert ("Je sloot 2025 al af." in page.content.decode()) is asks
+
+
+def test_an_investment_in_a_closed_year_asks_first(logged_in):  # noqa: F811
+    expense = _bought(cents=121000)
+    _close()
+    url = reverse("expenses:asset", args=[expense.pk, expense.lines.get().pk])
+    form = {
+        "name": "Laptop",
+        "kind": "inventory",
+        "in_use_from": "2025-11-03",
+        "life_years": "5",
+        "residual_cents": "0",
+    }
+    assert "Je sloot 2025 al af." in logged_in.post(url, form).content.decode()
+    assert not expense.assets.exists()
+    logged_in.post(url, form | {"toch_opslaan": "1"})
+    assert expense.assets.exists()
+
+
+def test_deleting_a_loan_names_the_closed_year(logged_in):  # noqa: F811
+    loan = Loan.objects.create(name="Bus", opening_cents=100)
+    _close()
+    page = logged_in.get(reverse("reports:loan_edit", args=[loan.pk])).content.decode()
+    assert "Je sloot 2025 al af. Verwijder je dit" in page
