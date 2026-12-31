@@ -28,6 +28,8 @@ en alleen dat?**
   keuring in `huismus-intern/besluiten.md`, of de designmap kwam pas ná de code (kijk met
   `git log`). Zegt het plan `Design: nee`, dan markeer je alleen een onderdeel dat er
   echt nog niet was of een taak waarvan de stappen veranderden
+- Iets nieuws of anders voor de gebruiker zonder uitleg in `docs/hulp/` (nl en en), of een
+  bestaande uitleg die door de wijziging niet meer klopt (`CLAUDE.md`, "Definition of done")
 - Een beslissing over iets dat in sectie 13 nog open staat
 - Een wijziging in de spec zelf die niet bij de code past, of andersom
   (`CLAUDE.md`: als code en spec het oneens zijn, stop en vraag)

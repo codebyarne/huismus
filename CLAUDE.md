@@ -118,7 +118,13 @@ Alles wat je leest, gaat bij elke volgende stap opnieuw mee. Dus:
 
 ## Definition of done (per milestone)
 
-Works in the running container, has tests, has Dutch and English strings, is documented in the README or `docs/`, and leaves `SPEC.md` accurate. If the spec needs to change, propose the change and update it in the same PR.
+Works in the running container, has tests, has Dutch and English strings, is documented in the README or `docs/`, is explained in the help (`docs/hulp/`, nl and en) where the user sees or sets something new, and leaves `SPEC.md` accurate. If the spec needs to change, propose the change and update it in the same PR.
+
+De hulp hoort bij de wijziging zelf, niet bij een latere PR (besluit eigenaar 2026-12-31).
+`docs/hulp/schermen.toml` noemt bij elk adres waar het is uitgelegd, en
+`tests/core/test_hulp_per_scherm.py` faalt op een nieuw scherm dat er niet in staat en op een
+nieuwe instelling die niet in `docs/hulp/instellingen.*.md` staat. Verandert er iets aan een
+bestaand scherm, pas dan de uitleg aan waar het register naar wijst: dat ziet de test niet.
 
 ## Releases
 
