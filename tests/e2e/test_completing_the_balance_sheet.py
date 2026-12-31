@@ -64,18 +64,20 @@ def test_closing_a_year_and_changing_it(app, history):
     # Closed in the history, and changed since.
     app.goto(page)
     expect(app.locator("#veranderd")).to_contain_text("Verschil in je resultaat")
-    # On a phone the button stood on top of the date.
-    app.set_viewport_size({"width": 390, "height": 844})
+    # On a phone the button stood on top of the date. Next to it is fine: with
+    # wider letters the date takes two lines, and they touch by part of a pixel.
     reopen = app.get_by_role("button", name="Heropenen")
     on_the_text = """button => {
         const own = button.getBoundingClientRect();
         const text = document.createRange();
         text.selectNodeContents(document.querySelector("#afgesloten > span"));
         return [...text.getClientRects()].some(line =>
-            line.left < own.right && own.left < line.right &&
-            line.top < own.bottom && own.top < line.bottom);
+            line.left < own.right - 1 && own.left < line.right - 1 &&
+            line.top < own.bottom - 1 && own.top < line.bottom - 1);
     }"""
-    assert not reopen.evaluate(on_the_text)
+    for width in (320, 390):
+        app.set_viewport_size({"width": width, "height": 844})
+        assert not reopen.evaluate(on_the_text), width
     reopen.click()
     expect(app.get_by_text(f"{BEFORE} is weer open.")).to_be_visible()
 
