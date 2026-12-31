@@ -22,7 +22,7 @@ from django.utils.translation import gettext as _
 
 from huismus.bank.models import BankTransaction
 from huismus.bank.private_accounts import private_ibans
-from huismus.business.models import OpeningBalance
+from huismus.business.models import Loan, OpeningBalance
 from huismus.ledger.accounts import (
     ASSET_ACCOUNTS,
     BANK,
@@ -33,9 +33,11 @@ from huismus.ledger.accounts import (
     PRIVATE_DEPOSITS,
     PRIVATE_WITHDRAWALS,
     RESULT,
+    STOCK,
     AssetAccounts,
     bank_accounts,
     chart,
+    loan_account,
 )
 from huismus.ledger.journal import OPENING, VAT_ACCOUNTS, balances, balances_at_start, journal
 
@@ -131,7 +133,11 @@ def compute_balance_sheet(year: int) -> BalanceSheet | None:
     banks.append(row(without, BANK_RGS, BANK))
     suspense = accounts[BANK_SUSPENSE]
     waiting = row(suspense.name, suspense.rgs, BANK_SUSPENSE)
-    debtors, creditors = accounts[DEBTORS], accounts[CREDITORS]
+    debtors, creditors, stock = accounts[DEBTORS], accounts[CREDITORS], accounts[STOCK]
+    loans: dict[bool, list[Row]] = {True: [], False: []}
+    for loan in Loan.objects.all():
+        account = loan_account(loan)
+        loans[loan.long_term].append(row(account.name, account.rgs, account.number, sign=-1))
 
     result = -sum(c for number, c in moves.items() if not accounts[number].balance_sheet)
     changes = [
@@ -157,6 +163,7 @@ def compute_balance_sheet(year: int) -> BalanceSheet | None:
         assets=_filled(
             Heading(_("Immateriële vaste activa"), [r for group, r in kinds if group == "BIva"]),
             Heading(_("Materiële vaste activa"), [r for group, r in kinds if group == "BMva"]),
+            Heading(_("Voorraden"), [row(stock.name, stock.rgs, STOCK)]),
             Heading(_("Vorderingen"), [row(debtors.name, debtors.rgs, DEBTORS)]),
             Heading(_("Liquide middelen"), banks),
             Heading(_("Nog in te delen"), [waiting]),
@@ -165,13 +172,15 @@ def compute_balance_sheet(year: int) -> BalanceSheet | None:
         equity_end_cents=equity_start + sum(change.end_cents for change in changes),
         equity_changes=changes,
         liabilities=_filled(
+            Heading(_("Langlopende schulden"), loans[True]),
             Heading(
                 _("Kortlopende schulden"),
                 [
+                    *loans[False],
                     row(creditors.name, creditors.rgs, CREDITORS, sign=-1),
                     row(_("Btw te betalen"), "BSchBepBtw", *VAT_ACCOUNTS, sign=-1),
                 ],
-            )
+            ),
         ),
         has_waiting_lines=_waiting_lines(last_day),
     )

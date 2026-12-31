@@ -14,6 +14,7 @@ takes the link away.
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
+from huismus.business.models import Loan
 from huismus.core.models import TimestampedModel
 from huismus.documents.models import Document, Payment
 from huismus.expenses.models import Expense
@@ -70,6 +71,9 @@ class BankTransaction(TimestampedModel):
         # VAT paid to, or received from, the Belastingdienst (#110): the
         # ledger takes it off the VAT to pay. The same rules as PRIVATE.
         VAT = "vat", _("btw")
+        # Of a loan (#110): money borrowed (in), or paid back with its
+        # interest (out). The same rules, with `loan` and `interest_cents`.
+        LOAN = "loan", _("lening")
 
     statement = models.ForeignKey(
         BankStatement,
@@ -129,6 +133,17 @@ class BankTransaction(TimestampedModel):
         related_name="bank_transaction",
         verbose_name=_("betaling"),
     )
+    # Only in the state LOAN. A loan with lines isn't deleted.
+    loan = models.ForeignKey(
+        Loan,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="bank_lines",
+        verbose_name=_("lening"),
+    )
+    # The part of a line going out that is interest.
+    interest_cents = models.BigIntegerField(_("rente (cent)"), default=0)
 
     class Meta:
         verbose_name = _("bankregel")
@@ -156,6 +171,21 @@ class BankTransaction(TimestampedModel):
         return self.state == self.State.VAT
 
     @property
+    def is_loan(self) -> bool:
+        return self.state == self.State.LOAN
+
+    @property
+    def is_marked(self) -> bool:
+        """Booked without an invoice or expense: private money, VAT or a loan."""
+        return self.is_private or self.is_vat or self.is_loan
+
+    @property
+    def loan_cents(self) -> int:
+        """What the line does to its loan: borrowed, or below zero paid back
+        (without the interest)."""
+        return self.amount_cents + self.interest_cents
+
+    @property
     def invoice_payments(self) -> list[Payment]:
         """The payments booked from or found for this line: its one payment,
         or one per invoice of a transfer for several (#255)."""
@@ -169,7 +199,7 @@ class BankTransaction(TimestampedModel):
     def can_undo(self) -> bool:
         """Booked from this line, by Huismus or by the user: a payment that
         was there before the statement is never taken back."""
-        if self.is_private or self.is_vat:
+        if self.is_marked:
             return True
         linked = self.expense_id is not None or bool(self.invoice_payments)
         return linked and self.state in (self.State.BOOKED, self.State.CONFIRMED)

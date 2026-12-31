@@ -3,7 +3,7 @@
 from django.urls import path
 from django.views.generic import RedirectView
 
-from . import views
+from . import completing, views
 
 app_name = "reports"
 
@@ -17,6 +17,11 @@ urlpatterns = [
     path("balans/", views.balance_sheet, name="balance_sheet"),
     path("balans/csv/", views.balance_sheet_csv, name="balance_sheet_csv"),
     path("balans/beginbalans/", views.opening_balance, name="opening_balance"),
+    path("leningen/", completing.loans, name="loans"),
+    path("leningen/toevoegen/", completing.loan_add, name="loan_add"),
+    path("leningen/<int:pk>/", completing.loan_edit, name="loan_edit"),
+    path("leningen/<int:pk>/verwijderen/", completing.loan_delete, name="loan_delete"),
+    path("voorraad/", completing.stock, name="stock"),
     path("jaarrekening/pdf/", views.annual_accounts_pdf, name="annual_accounts_pdf"),
     path("investeringen/", views.assets, name="assets"),
     path("investeringen/csv/", views.assets_csv, name="assets_csv"),

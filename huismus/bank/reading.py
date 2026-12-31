@@ -32,6 +32,7 @@ from django.conf import settings
 from django.db import transaction
 from django.db.models import Exists, OuterRef, Q
 
+from huismus.business.models import Loan
 from huismus.documents.listing import contact_name
 from huismus.documents.models import Document, Payment
 from huismus.expenses import payment as expense_payment
@@ -695,11 +696,12 @@ def undo(line: BankTransaction):
     line = BankTransaction.objects.select_for_update().get(pk=line.pk)
     if not line.can_undo:
         raise BookingRefused(BookingRefused.NOTHING_TO_UNDO)
-    if line.is_private or line.is_vat:
+    if line.is_marked:
         # Nothing was booked on an invoice or expense: the line waits again,
         # its proposal (if it had one) as the first choice.
         line.state = State.OPEN
-        line.save(update_fields=["state", "updated_at"])
+        line.loan, line.interest_cents = None, 0
+        line.save(update_fields=["state", "loan", "interest_cents", "updated_at"])
         return line
     if line.expense_id is not None:
         # Money out: only the link goes, the expense stays (still to pay:
@@ -750,6 +752,18 @@ def mark_vat(line: BankTransaction):
     received from the Belastingdienst (#110). The ledger takes it off the
     VAT to pay (ledger.vat_payments)."""
     return _mark(line, State.VAT)
+
+
+@transaction.atomic
+def mark_loan(line: BankTransaction, loan: Loan, interest_cents: int = 0):
+    """The user says a line that waits or was skipped is of a loan (#110):
+    money borrowed, or paid back with `interest_cents` of it interest."""
+    if not 0 <= interest_cents <= max(-line.amount_cents, 0):
+        raise ValueError("Meer rente dan de regel, of rente op geld dat binnenkomt")
+    marked = _mark(line, State.LOAN)
+    marked.loan, marked.interest_cents = loan, interest_cents
+    marked.save(update_fields=["loan", "interest_cents", "updated_at"])
+    return marked
 
 
 def _mark(line: BankTransaction, state: str) -> BankTransaction:

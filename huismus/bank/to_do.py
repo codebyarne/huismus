@@ -236,8 +236,9 @@ def proposed_vat(line: BankTransaction) -> Waiting | None:
 
 
 # Lines with a place in the books: an invoice, an expense, private (#160),
-# or VAT (#110).
-HANDLED = (State.BOOKED, State.CONFIRMED, State.ALREADY_BOOKED, State.PRIVATE, State.VAT)
+# VAT or a loan (#110).
+MARKED = (State.PRIVATE, State.VAT, State.LOAN)
+HANDLED = (State.BOOKED, State.CONFIRMED, State.ALREADY_BOOKED, *MARKED)
 
 
 def booked_lines(statement) -> list[BankTransaction]:
@@ -245,13 +246,12 @@ def booked_lines(statement) -> list[BankTransaction]:
     user, or before the statement came in."""
     if statement is None:
         return []
-    lines = statement.transactions.select_related("payment__document", "expense")
+    lines = statement.transactions.select_related("payment__document", "expense", "loan")
     private = private_ibans()
     return [
         t
         for t in lines
-        if t.state in HANDLED
-        and not (t.state in (State.PRIVATE, State.VAT) and t.account_iban in private)
+        if t.state in HANDLED and not (t.state in MARKED and t.account_iban in private)
     ]
 
 

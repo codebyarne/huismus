@@ -377,6 +377,8 @@ def booked_line_data(line) -> dict:
         ]
     elif line.expense_id:
         found["expense_id"] = line.expense_id
+    elif line.loan is not None:
+        found["loan"] = line.loan.name
     return found
 
 
