@@ -99,12 +99,12 @@ class HelpSection:
         """What stands around a topic: its group, its headings and its neighbours."""
         groups = self.groups(page.slug)
         at = self.topics.index(page.slug)
-        following = self.topics[at + 1 : at + 2]
+        is_last = at + 1 == len(self.topics)
         return {
             "groups": groups,
             "group_title": next(group["title"] for group in groups if group["current"]),
             "contents": contents(page.html),
             "previous": self.topic(self.topics[at - 1]) if at else None,
-            "next": self.topic(following[0]) if following else None,
+            "next": None if is_last else self.topic(self.topics[at + 1]),
             "search_file": self.search_file,
         }

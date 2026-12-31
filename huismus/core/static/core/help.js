@@ -125,7 +125,7 @@ function start(box) {
   const status = box.querySelector("[role=status]");
   const none = box.querySelector("[data-none]");
   const panel = box.querySelector("[data-results]");
-  const section = document.querySelector(".help-section");
+  const section = box.closest(".help-section");
   let index;
   let chosen = 0;
 
@@ -189,8 +189,11 @@ function start(box) {
       }),
     );
     const { one, many, more, nothing } = box.dataset;
-    const text = !results.length ? nothing : results.length === 1 ? one : results.length > MOST ? more : many;
-    status.textContent = text
+    let countLine = many;
+    if (!results.length) countLine = nothing;
+    else if (results.length === 1) countLine = one;
+    else if (results.length > MOST) countLine = more;
+    status.textContent = countLine
       .replace("#q", () => query)
       .replace("#most", MOST)
       .replace("#n", results.length);
@@ -268,7 +271,8 @@ document.addEventListener("scroll", mark, { passive: true });
 
 function enhance() {
   const box = document.querySelector("[data-help-search]");
-  if (box !== (field?.box ?? null)) field = box && start(box);
+  if (!box) field = null;
+  else if (box !== field?.box) field = start(box);
   links = [...document.querySelectorAll(".help-contents a")];
   headings = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
   mark();
