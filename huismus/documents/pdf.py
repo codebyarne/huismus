@@ -18,7 +18,7 @@ from huismus.business import letterhead
 from huismus.business.models import Settings
 
 from .payment_link import epc_payload, payment_link_for, qr_code
-from .snapshots import business_snapshot
+from .snapshots import business_snapshot, payee_name
 from .totals import tax_rows
 
 
@@ -85,6 +85,7 @@ def _bottom_margin_mm(document, lines) -> float:
             {
                 "document": document,
                 "business": document.business_snapshot,
+                "payee_name": payee_name(document),
                 "leaves_out_vat": leaves_out_vat(document, lines),
             },
         )
@@ -129,6 +130,7 @@ def render_html(document, *, lines=None, preview: bool = False, logo: dict | Non
     context = {
         "document": document,
         "lines": lines,
+        "payee_name": payee_name(document),
         "logo": logo if logo is not None else logo_of(document),
         "preview": preview,
         # "21% btw € 47,57" under the subtotal, one per rate (documents.totals).

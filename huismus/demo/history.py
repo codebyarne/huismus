@@ -261,6 +261,8 @@ def _create(rng: random.Random, last_day: date) -> None:
     contacts = _contacts()
     _make_projects()
     for index in range(LAST_YEAR - FIRST_YEAR + 1):
+        if index == LAST_YEAR - FIRST_YEAR:
+            _account_name()
         _year(rng, first_year + index, index, contacts, last_day)
     _open_work(rng, contacts, last_day)
     _recurring(contacts, first_year, last_day)
@@ -1151,6 +1153,14 @@ def _investments(first_year: int) -> None:
             expense=expense, name=name, in_use_from=expense.date, life_years=5
         )
         expense.lines.update(asset=asset)
+
+
+def _account_name() -> None:
+    """The account is in the owner's own name from the last year on (SPEC.md
+    M61): the invoices from before say the business name."""
+    settings = Settings.load()
+    settings.account_name = "E. de Vries"
+    settings.save()
 
 
 def _private_account() -> None:

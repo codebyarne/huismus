@@ -196,6 +196,10 @@ bedrag, je IBAN en het factuurnummer al ingevuld. Niet elke bankapp kan de
 code scannen. Daarom staat je IBAN er ook als tekst. Heb je een betaallink,
 dan staat de code van die link er in de plaats.
 
+Staat je rekening op een andere naam dan je bedrijf? Vul dan bij **Instellingen →
+Bedrijf** de **Naam op de rekening** in. Die staat dan in de code en achter
+t.n.v. op je nieuwe facturen. Een factuur die je al uitgaf, verandert niet.
+
 ## Een betaallink op de factuur
 
 Heb je een betaallink van je bank of een betaalapp? Vul hem in bij

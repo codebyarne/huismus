@@ -992,6 +992,9 @@ msgstr ""
 msgid "BIC"
 msgstr ""
 
+msgid "naam op de rekening"
+msgstr ""
+
 msgid "alleen een privérekening, geen zakelijke rekening"
 msgstr ""
 
@@ -6623,6 +6626,9 @@ msgid "Registratie"
 msgstr ""
 
 msgid "Controlegetal klopt"
+msgstr ""
+
+msgid "Staat achter t.n.v. op nieuwe facturen. Leeg: je bedrijfsnaam."
 msgstr ""
 
 msgid "Alleen een privérekening, geen zakelijke rekening"

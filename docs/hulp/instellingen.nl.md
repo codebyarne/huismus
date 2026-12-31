@@ -33,6 +33,11 @@ Je eigen gegevens. Ze staan op elke factuur en offerte.
 - **IBAN** en **BIC:** de rekening waarop je klanten betalen. Uit je IBAN
   maakt Huismus ook de [QR-code](facturen.nl.md#betalen-met-een-qr-code) op je
   factuur. Een BIC is niet nodig. Vul je hem in, dan staat hij achter je IBAN.
+- **Naam op de rekening:** staat je rekening op een andere naam dan je bedrijf,
+  bijvoorbeeld je eigen naam? Vul die naam hier in. Hij komt achter t.n.v. op
+  elke nieuwe factuur, en in de QR-code. Laat je het leeg, dan staat je
+  bedrijfsnaam er. Een factuur die je al uitgaf, verandert niet, ook niet met
+  Toch bewerken.
 - **Alleen een privérekening, geen zakelijke rekening:** standaard uit. Zet
   het aan als je geen aparte rekening voor je zaak hebt. Huismus boekt nieuwe
   uitgaven en betalingen dan als privé. Wat er al in staat, verandert niet.

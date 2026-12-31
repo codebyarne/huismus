@@ -577,3 +577,11 @@ def test_any_invoice_with_vat_passes_the_official_validation(validation, lines, 
         prices_include_vat=include_vat,
     )
     assert validation(ubl.render_ubl(invoice, pdf=PDF)) == []
+
+
+def test_the_name_on_the_account_stays_out(validation):
+    """The Dutch validation advises against it (BR-NL-30; SPEC.md M61)."""
+    _settings(account_name="J. de Vries")
+    content = ubl.render_ubl(_issued(_line()), pdf=PDF)
+    assert b"J. de Vries" not in content
+    assert validation(content) == []

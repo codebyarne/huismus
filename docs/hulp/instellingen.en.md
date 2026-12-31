@@ -32,6 +32,11 @@ Your own details. They are on every invoice and quote.
 - **IBAN** and **BIC:** the account your customers pay into. Huismus also makes
   the [QR code](facturen.en.md#paying-with-a-qr-code) on your invoice from your
   IBAN. You don't need a BIC. If you fill it in, it goes after your IBAN.
+- **Name on the account:** is your account in another name than your business,
+  such as your own? Fill in that name here. It becomes the name to pay to on
+  every new invoice, and in the QR code. If you leave it empty, your business
+  name is used. An invoice you already issued doesn't change, not even with
+  Edit anyway.
 - **Only a private account, no business account:** off by default. Switch it on
   if you have no separate account for your business. Huismus then books new
   expenses and payments as private. What is already there doesn't change.

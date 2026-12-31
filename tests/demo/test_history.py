@@ -45,6 +45,7 @@ def test_history_shows_every_kind_of_thing_huismus_keeps():
     from huismus.business.models import OpeningBalance, Settings
     from huismus.contacts.models import Contact, ContactPerson
     from huismus.documents.models import Article, EmailLog, RecurringInvoice
+    from huismus.documents.snapshots import payee_name
     from huismus.expenses.models import Expense, ExpenseLine
 
     create_history()
@@ -53,6 +54,8 @@ def test_history_shows_every_kind_of_thing_huismus_keeps():
     assert not settings.kor_enabled and settings.vat_number and settings.logo
     documents = Document.objects.with_payment_totals()
     invoices = documents.filter(kind="invoice", status="issued")
+    # The name on the account (M61): only on the latest invoices.
+    assert {payee_name(d) for d in invoices} == {"Atelier De Vries", "E. de Vries"}
     states = {d.payment_state for d in invoices}
     assert {"paid", "unpaid", "partial", "credited"} <= states
     assert sum(d.is_overdue for d in invoices) > 3
