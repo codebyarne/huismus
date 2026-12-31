@@ -74,6 +74,10 @@ An [investment](uitgaven.en.md#investments) is in it with its depreciation
 per month, and in the opening balance of the next year. The export also has
 `investeringen.csv`.
 
+Your [loans](boekhouder.en.md#loans) and your [stock](boekhouder.en.md#stock)
+are only in the audit file, not in the CSV files. A
+[backup](back-ups.en.md) takes everything along.
+
 Did you import bank statements? Then each account is in it with its balance,
 as on the statement. A bank line you skipped or Huismus didn't recognise is on
 **Bank lines still to process**. A bank line you called **Private** is on
