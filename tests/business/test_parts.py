@@ -100,7 +100,9 @@ def test_bank_off_leaves_the_menu(client_in):
 def test_expenses_off_leaves_menu_nieuw_overview_and_camera(client_in):
     _switch_off(expenses=True)
     html = _html(client_in)
-    assert reverse("expenses:list") not in html
+    # The whole link: Projecten stays, and its address begins with that of Uitgaven.
+    assert f'href="{reverse("expenses:list")}"' not in html
+    assert f'href="{reverse("expenses:project_list")}"' in html
     assert reverse("expenses:create") not in html
     assert reverse("expenses:category_list") not in html
     assert 'id="camera"' not in html
