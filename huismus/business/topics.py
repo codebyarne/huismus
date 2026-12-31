@@ -58,6 +58,7 @@ TOPICS = (
             "vat_number",
             "iban",
             "bic",
+            "account_name",
             "only_private_account",
         ),
     ),

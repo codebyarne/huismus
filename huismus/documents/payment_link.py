@@ -17,6 +17,8 @@ from dataclasses import dataclass
 
 import segno
 
+from .snapshots import payee_name
+
 
 def payment_link_for(document) -> str:
     if document.kind != "invoice":
@@ -75,7 +77,7 @@ def epc_payload(document) -> str:
     ):
         return ""
     cents = document.total_cents
-    name = " ".join((snapshot.get("business_name") or "").split())[:EPC_MAX_NAME]
+    name = " ".join(payee_name(document).split())[:EPC_MAX_NAME]
     elements = [
         "BCD",
         "002",  # version 2: the BIC may be left out within the EEA

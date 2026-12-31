@@ -62,6 +62,9 @@ class Settings(TimestampedModel):
     vat_number = models.CharField(_("btw-nummer"), max_length=20, blank=True)
     iban = models.CharField(_("IBAN"), max_length=34, validators=[validate_iban])
     bic = models.CharField(_("BIC"), max_length=11, blank=True)
+    # Who the account is in the name of, when that isn't the business name
+    # (SPEC.md M61). 70 characters: what the EPC QR code can hold.
+    account_name = models.CharField(_("naam op de rekening"), max_length=70, blank=True)
     # No business account (SPEC.md M59): what is entered from now on is stored
     # as paid or received privately, without a tick. Stored per expense and
     # payment, not derived from this: switching it never changes the past.

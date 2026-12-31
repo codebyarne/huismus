@@ -190,6 +190,10 @@ your IBAN and the invoice number are filled in. Not every banking app can
 scan the code. That's why your IBAN is on the invoice as text too. If you
 have a payment link, the code for that link takes its place.
 
+Is your account in another name than your business? Fill in the **Name on the
+account** under **Settings → Business**. It is then in the code, and the name to
+pay to on your new invoices. An invoice you already issued doesn't change.
+
 ## A payment link on the invoice
 
 Do you have a payment link from your bank or a payment app? Enter it under

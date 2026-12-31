@@ -32,6 +32,7 @@ def business_snapshot(settings: Settings) -> dict:
         "vat_number": settings.vat_number,
         "iban": settings.iban,
         "bic": settings.bic,
+        "account_name": settings.account_name,
         "email": settings.email,
         "phone": settings.phone,
         "website": settings.website,
@@ -65,17 +66,26 @@ def business_snapshot(settings: Settings) -> dict:
 
 def imported_business_snapshot(settings: Settings) -> dict:
     """The business snapshot of a document that came in through an import:
-    it was issued in another package, so without the payment link that is
-    in the settings now, without the QR code with IBAN and amount (#375,
-    invariant 5), without the letterhead (M56) and with the PDF's usual
-    subtotal and VAT (#595)."""
+    it was issued in another package, so without the payment link and the
+    name on the account that are in the settings now, without the QR code
+    with IBAN and amount (#375, invariant 5), without the letterhead (M56)
+    and with the PDF's usual subtotal and VAT (#595)."""
     return {
         **business_snapshot(settings),
         "payment_link": "",
+        "account_name": "",
         "epc_qr": False,
         "short_without_vat": False,
         "letterhead_sha256": "",
     }
+
+
+def payee_name(document) -> str:
+    """Who the customer transfers to: the name on the account, or the
+    business name when there is none (SPEC.md M61), as on every document
+    from before."""
+    snapshot = document.business_snapshot or {}
+    return snapshot.get("account_name") or snapshot.get("business_name") or ""
 
 
 def contact_snapshot(contact) -> dict:

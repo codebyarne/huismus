@@ -1080,6 +1080,9 @@ msgstr "IBAN"
 msgid "BIC"
 msgstr "BIC"
 
+msgid "naam op de rekening"
+msgstr "name on the account"
+
 msgid "alleen een privérekening, geen zakelijke rekening"
 msgstr "only a private account, no business account"
 
@@ -7086,6 +7089,9 @@ msgstr "Registration"
 
 msgid "Controlegetal klopt"
 msgstr "Check digits are valid"
+
+msgid "Staat achter t.n.v. op nieuwe facturen. Leeg: je bedrijfsnaam."
+msgstr "The name to pay to on new invoices. Empty: your business name."
 
 msgid "Alleen een privérekening, geen zakelijke rekening"
 msgstr "Only a private account, no business account"
