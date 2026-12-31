@@ -1,19 +1,20 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Searching the help on the Huismus site (docs/design/ronde-hulp-op-de-site/).
+"""Searching the help, in the app and on the Huismus site
+(docs/design/ronde-hulp-in-de-app/, docs/design/ronde-hulp-op-de-site/).
 
-The site is static, so the visitor's own browser searches: hulp.js fetches one
-file per language, made here from the help pages, the first time someone goes
-to the search field. What you type goes nowhere. A result is a part of a page
-(a heading with its text), so it lands on the answer and not on top of a long
-page.
+The browser searches: static/core/help.js fetches one file per language, made
+here from the help pages, the first time someone goes to the search field. So
+it also works on the static site, and without internet in the app. What you
+type goes nowhere. A result is a part of a page (a heading with its text), so it
+lands on the answer and not on top of a long page.
 """
 
 import json
+from collections.abc import Callable
 from html.parser import HTMLParser
 
 from huismus.core import help
-from huismus.core.site_urls import help_url
 
 # Everyday words for what Huismus calls something else: {typed: the words the
 # help uses}. Someone who doesn't know the term still finds the page.
@@ -91,10 +92,6 @@ SKIPPED = {
 }
 
 
-def file_name(language: str) -> str:
-    return f"hulp-zoeken.{language}.json"
-
-
 class _Parts(HTMLParser):
     """The parts of a help page: [heading, anchor, text], the text before the
     first heading under the page's own title. Without the blocks to copy
@@ -133,14 +130,15 @@ def parts(slug: str, language: str) -> list[list[str]]:
     return [[heading, anchor, " ".join(text.split())] for heading, anchor, text in parser.parts]
 
 
-def index(language: str, topics: tuple[str, ...]) -> str:
-    """The file hulp.js searches in: per topic its title, its address and its parts."""
+def index(language: str, topics: tuple[str, ...], link: Callable[[str], str]) -> str:
+    """The file help.js searches in: per topic its title, its address (`link`)
+    and its parts."""
     return json.dumps(
         {
             "topics": [
                 {
                     "title": help.title(slug, language),
-                    "url": help_url(language, slug),
+                    "url": link(slug),
                     "parts": parts(slug, language),
                     **({"history": True} if slug == help.WHATS_NEW else {}),
                 }

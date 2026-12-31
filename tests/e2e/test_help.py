@@ -5,6 +5,8 @@ the sidebar and the phone's Meer menu, and a link from a screen landing on
 the right heading. The pages in both languages and at every width:
 test_every_page.py."""
 
+import re
+
 import pytest
 from playwright.sync_api import expect
 
@@ -32,6 +34,7 @@ def test_help_from_the_meer_menu_on_a_phone(app):
 
     expect(app.locator("h1")).to_have_text("Hulp")
     # A wide code block scrolls by itself, not the page.
+    app.locator('label[for="help-open-6"]').click()
     app.locator("main").get_by_role("link", name="Back-ups", exact=True).click()
     expect(app.locator("pre").first).to_be_visible()
     assert app.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
@@ -48,3 +51,62 @@ def test_how_to_link_a_folder_lands_on_its_heading(app, settings, tmp_path, monk
     expect(app).to_have_url(app.base + "/hulp/back-ups/#een-map-koppelen")
     heading = app.get_by_role("heading", name="Een map koppelen")
     expect(heading).to_be_in_viewport()
+
+
+def test_searching_after_a_link_and_after_going_back(app):
+    """The app swaps pages without loading them again (hx-boost): the search
+    field has to work on each of them, and on one you return to."""
+    app.goto(app.base + "/")
+    app.locator(".sidebar").get_by_role("link", name="Hulp").click()
+    expect(app.locator("h1")).to_have_text("Hulp")
+    app.keyboard.press("/")
+    field = app.get_by_role("combobox")
+    expect(field).to_be_focused()
+    app.keyboard.type("twee computers")
+    expect(app.get_by_role("option").first.locator(".hit-title")).to_have_text("Apparaten")
+    app.keyboard.press("Escape")
+
+    app.locator("main").get_by_role("link", name="Mailen", exact=True).click()
+    expect(app.locator("h1")).to_have_text("Mailen")
+    field.fill("koppelcode")
+    expect(app.get_by_role("option").first).to_be_visible()
+
+    app.go_back()
+    expect(app.locator("h1")).to_have_text("Hulp")
+    expect(app.locator(".help-hits")).to_be_hidden()
+    field.fill("back-up terugzetten")
+    app.keyboard.press("Enter")
+    expect(app).to_have_url(re.compile(r"/hulp/back-ups/#een-back-up-terugzetten$"))
+    expect(app.locator("#een-back-up-terugzetten")).to_be_in_viewport()
+    here = app.locator(".help-contents a[aria-current]")
+    expect(here).to_have_text("Een back-up terugzetten")
+
+
+def test_nothing_found_leads_to_feedback(app):
+    app.goto(app.base + "/hulp/back-ups/")
+    app.get_by_role("combobox").fill("salarisstrook")
+    expect(app.locator(".hit-count")).to_have_text("Niets gevonden voor “salarisstrook”.")
+    app.get_by_role("link", name="Naar Feedback geven").click()
+    expect(app.locator("h1")).to_have_text("Feedback geven")
+    expect(app.locator("#vertel")).to_be_visible()
+
+
+def test_results_on_a_phone_push_the_list_away(app):
+    app.set_viewport_size({"width": 390, "height": 844})
+    app.goto(app.base + "/hulp/")
+    app.get_by_role("combobox").fill("bonnetje")
+    expect(app.get_by_role("option").first).to_be_visible()
+    expect(app.locator(".help-groups")).to_be_hidden()
+    app.get_by_role("button", name="Wissen").click()
+    expect(app.locator(".help-groups")).to_be_visible()
+
+
+def test_results_beside_a_topic_stay_inside_the_window(app):
+    for width in (761, 901, 1024, 1181, 1280, 1700):
+        app.set_viewport_size({"width": width, "height": 800})
+        app.goto(app.base + "/hulp/apparaten/")
+        app.get_by_role("combobox").fill("koppelcode")
+        expect(app.get_by_role("option").first).to_be_visible()
+        box = app.locator(".help-hits").bounding_box()
+        assert box["x"] >= 0 and box["x"] + box["width"] <= width, width
+        assert app.evaluate("document.documentElement.scrollWidth") <= width, width

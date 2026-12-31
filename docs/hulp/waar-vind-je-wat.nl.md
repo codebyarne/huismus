@@ -82,7 +82,8 @@ te zien wat je kunt doen.
 - **Importeren:** je administratie uit een ander pakket overnemen. Zie
   [Overstappen](overstappen.nl.md).
 - **Instellingen:** Huismus inrichten. Zie [Instellingen](instellingen.nl.md).
-- **Hulp:** deze uitleg.
+- **Hulp:** deze uitleg, met alle onderwerpen bij elkaar. Typ bovenaan wat je zoekt;
+  met de toets `/` spring je naar het zoekveld. Zoeken werkt ook zonder internet.
 
 Onder het menu staat **Uitloggen**. In de Mac-app en de Windows-app zie je dat
 alleen als je een wachtwoord instelde.

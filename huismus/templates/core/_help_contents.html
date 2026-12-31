@@ -1,0 +1,8 @@
+{% load i18n %}
+{% comment %}"Op deze pagina" beside the text; help.js marks where you are.{% endcomment %}
+{% if contents %}
+<nav class="help-contents" aria-label="{% translate 'Op deze pagina' %}">
+    <p>{% translate "Op deze pagina" %}</p>
+    <ul>{% for anchor, heading in contents %}<li><a href="#{{ anchor }}">{{ heading }}</a></li>{% endfor %}</ul>
+</nav>
+{% endif %}

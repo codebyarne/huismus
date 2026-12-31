@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 14:01+0100\n"
+"POT-Creation-Date: 2026-12-31 15:54+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1991,14 +1991,23 @@ msgstr "Backups and data"
 msgid "Installeren en bijwerken"
 msgstr "Installing and updating"
 
+msgid "Twee computers"
+msgstr "Two computers"
+
+msgid "Zonder btw factureren"
+msgstr "Invoicing without VAT"
+
+msgid "Overstappen uit Moneybird"
+msgstr "Moving from Moneybird"
+
+msgid "Back-up terugzetten"
+msgstr "Restore a backup"
+
 msgid "Kopie ophalen…"
 msgstr "Fetching the copy…"
 
 msgid "Huismus zet de nieuwe kopie neer. Even geduld…"
 msgstr "Huismus is putting the new copy in place. Please wait…"
-
-msgid "Back-up terugzetten"
-msgstr "Restore a backup"
 
 msgid "Huismus zet een back-up terug. Even geduld…"
 msgstr "Huismus is restoring a backup. One moment…"
@@ -7659,6 +7668,58 @@ msgid_plural "%(counter)s velden hebben aandacht nodig:"
 msgstr[0] "One field needs attention:"
 msgstr[1] "%(counter)s fields need attention:"
 
+msgid "Staat je antwoord er niet bij?"
+msgstr "Can't find your answer?"
+
+msgid "Stel je vraag bij Feedback geven"
+msgstr "Ask your question under Give feedback"
+
+msgid "Op deze pagina"
+msgstr "On this page"
+
+msgid "Verder lezen"
+msgstr "Read on"
+
+msgid "Vorige"
+msgstr "Previous"
+
+msgid "Volgende"
+msgstr "Next"
+
+msgid "Snel naar:"
+msgstr "Go to:"
+
+#, python-format
+msgid "%(name)s uitklappen"
+msgstr "Expand %(name)s"
+
+msgid "1 resultaat"
+msgstr "1 result"
+
+msgid "#n resultaten"
+msgstr "#n results"
+
+msgid "De eerste #most van #n resultaten"
+msgstr "The first #most of #n results"
+
+msgid "Niets gevonden voor “#q”."
+msgstr "Nothing found for “#q”."
+
+msgid "Zoeken lukt nu niet. Probeer het zo nog eens."
+msgstr "Search isn't working right now. Try again in a moment."
+
+msgid "Zoek in de hulp"
+msgstr "Search the help"
+
+msgid "Wissen"
+msgstr "Clear"
+
+msgid "Resultaten"
+msgstr "Results"
+
+msgid "Probeer een ander woord, of stel je vraag."
+msgstr "Try another word, or ask your question."
+
 #, python-format
 msgid "Omzet per maand in %(year)s"
 msgstr "Revenue per month in %(year)s"
@@ -7697,8 +7758,13 @@ msgstr "search"
 msgid "Er wacht niets op je."
 msgstr "Nothing is waiting for you."
 
-msgid "Uitleg bij de versie van Huismus die je nu gebruikt."
-msgstr "Explanations for the version of Huismus you're using now."
+msgid ""
+"Uitleg bij elk scherm en elke instelling, van de versie die je nu gebruikt."
+msgstr ""
+"Help with every screen and every setting, for the version you're using now."
+
+msgid "Naar Feedback geven"
+msgstr "Go to Give feedback"
 
 msgid "Alles wat Huismus kan"
 msgstr "Everything Huismus does"
@@ -8195,9 +8261,6 @@ msgstr ""
 
 msgid "Waar komt de kopie?"
 msgstr "Where does the copy go?"
-
-msgid "Volgende"
-msgstr "Next"
 
 msgid "Nog geen app op je iPhone of iPad?"
 msgstr "No app on your iPhone or iPad yet?"
@@ -11879,9 +11942,6 @@ msgstr "This page doesn’t exist. Start at the home page or look under Help."
 msgid "Naar de homepage"
 msgstr "To the home page"
 
-msgid "Staat je antwoord er niet bij?"
-msgstr "Can't find your answer?"
-
 msgid "Stel een vraag"
 msgstr "Ask a question"
 
@@ -11996,33 +12056,6 @@ msgid ""
 msgstr ""
 "Prefer no warning from Windows? Get Huismus from the <a "
 "href=\"%(store_url)s\">Microsoft Store</a>."
-
-msgid "1 resultaat"
-msgstr "1 result"
-
-msgid "#n resultaten"
-msgstr "#n results"
-
-msgid "De eerste #most van #n resultaten"
-msgstr "The first #most of #n results"
-
-msgid "Niets gevonden voor “#q”."
-msgstr "Nothing found for “#q”."
-
-msgid "Zoeken lukt nu niet. Probeer het zo nog eens."
-msgstr "Search isn't working right now. Try again in a moment."
-
-msgid "Zoek in de hulp"
-msgstr "Search the help"
-
-msgid "Wissen"
-msgstr "Clear"
-
-msgid "Resultaten"
-msgstr "Results"
-
-msgid "Probeer een ander woord, of stel je vraag."
-msgstr "Try another word, or ask your question."
 
 msgid "Open het gedownloade installatiebestand."
 msgstr "Open the downloaded installer."
@@ -12824,18 +12857,8 @@ msgstr ""
 "Help with every screen and every setting of Huismus %(version)s. The app has "
 "the same help under <strong>Help</strong>."
 
-msgid "Snel naar:"
-msgstr "Go to:"
-
-#, python-format
-msgid "%(name)s uitklappen"
-msgstr "Expand %(name)s"
-
 msgid "Alle onderwerpen"
 msgstr "All topics"
-
-msgid "Op deze pagina"
-msgstr "On this page"
 
 msgid ""
 "Film van een halve minuut, zonder geluid: foto's van bonnetjes gaan naar een "
@@ -12850,12 +12873,6 @@ msgid ""
 msgstr ""
 "From photo to expense in half a minute. In the video an AI service reads the "
 "receipts. You choose it yourself, and it stays off until you switch it on."
-
-msgid "Verder lezen"
-msgstr "Read on"
-
-msgid "Vorige"
-msgstr "Previous"
 
 msgid ""
 "Een meubelmaker met een stofmasker op schuurt een stoel in haar werkplaats. "
@@ -13878,15 +13895,6 @@ msgstr "Amounts to copy over"
 
 msgid "Ook direct indienen"
 msgstr "Also files it directly"
-
-msgid "Twee computers"
-msgstr "Two computers"
-
-msgid "Zonder btw factureren"
-msgstr "Invoicing without VAT"
-
-msgid "Overstappen uit Moneybird"
-msgstr "Moving from Moneybird"
 
 msgid "Factuur met btw"
 msgstr "Invoice with VAT"

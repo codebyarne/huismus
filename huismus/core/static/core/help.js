@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Huismus contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Searching the help on the site (huismus/website/search.py). Without this
-// script there is no search field and every topic is just in the list. The
-// browser searches in one file of the site itself: what you type goes nowhere.
+// Searching the help, in the app and on the site (huismus/core/help_search.py).
+// Without this script there is no search field and every topic is just in the
+// list. The browser searches in one file of Huismus itself: what you type goes
+// nowhere.
 
 const MOST = 8;
-const field = document.querySelector("[data-help-search]");
 
 // Lower case and without accents, letters and digits only; as long as the
 // original, so a place in one is the same place in the other.
@@ -205,6 +205,8 @@ function start(box) {
     return undefined;
   };
 
+  // htmx puts back a page you return to as you left it, results and all.
+  close();
   box.hidden = false;
   input.addEventListener("focus", () => load().catch(() => (index = undefined)), { once: true });
   input.addEventListener("focus", () => panel.hidden && input.value && show());
@@ -231,35 +233,45 @@ function start(box) {
   });
   // A result on the page you are on only jumps: put the list away.
   list.addEventListener("click", close);
-  document.addEventListener("click", (event) => {
-    if (!box.contains(event.target)) close();
-  });
   box.addEventListener("focusout", (event) => {
     if (event.relatedTarget && !box.contains(event.relatedTarget)) close();
   });
-  document.addEventListener("keydown", (event) => {
-    const typing = event.target.closest?.("input, textarea, select, [contenteditable]");
-    if (event.key !== "/" || typing || event.ctrlKey || event.metaKey || event.altKey) return;
-    event.preventDefault();
-    input.focus();
-    input.select();
-  });
+  return { box, input, close };
 }
 
-if (field) start(field);
+// In the app a link swaps the page and this script runs on (hx-boost), so what
+// listens to the whole document is here once, for the field now on the page.
+let field = null;
+document.addEventListener("click", (event) => {
+  if (field && !field.box.contains(event.target)) field.close();
+});
+document.addEventListener("keydown", (event) => {
+  const typing = event.target.closest?.("input, textarea, select, [contenteditable]");
+  if (event.key !== "/" || typing || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (!field) return;
+  event.preventDefault();
+  field.input.focus();
+  field.input.select();
+});
 
 // "Op deze pagina": the heading you are reading.
-const contents = document.querySelector(".help-contents");
-if (contents) {
-  const links = [...contents.querySelectorAll("a")];
-  const headings = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
-  const mark = () => {
-    const passed = headings.filter((h) => h.getBoundingClientRect().top < 160).length;
-    links.forEach((a, n) => {
-      if (n === passed - 1) a.setAttribute("aria-current", "true");
-      else a.removeAttribute("aria-current");
-    });
-  };
-  document.addEventListener("scroll", mark, { passive: true });
+let links = [];
+let headings = [];
+function mark() {
+  const passed = headings.filter((h) => h.getBoundingClientRect().top < 160).length;
+  links.forEach((a, n) => {
+    if (n === passed - 1) a.setAttribute("aria-current", "true");
+    else a.removeAttribute("aria-current");
+  });
+}
+document.addEventListener("scroll", mark, { passive: true });
+
+function enhance() {
+  const box = document.querySelector("[data-help-search]");
+  if (box !== (field?.box ?? null)) field = box && start(box);
+  links = [...document.querySelectorAll(".help-contents a")];
+  headings = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
   mark();
 }
+enhance();
+document.addEventListener("htmx:load", enhance);

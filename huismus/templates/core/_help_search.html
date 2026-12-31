@@ -1,5 +1,5 @@
 {% load i18n %}
-{% comment %}Search in the help (hulp.js, website/search.py). Hidden until the script runs: without JavaScript there is nothing to search with, and every topic is in the list.{% endcomment %}
+{% comment %}Search in the help (static/core/help.js, core/help_search.py). Hidden until the script runs: without JavaScript there is nothing to search with, and every topic is in the list.{% endcomment %}
 <div class="help-search{% if small %} small-field{% endif %}" data-help-search="{{ search_file }}" data-one="{% translate '1 resultaat' %}" data-many="{% translate '#n resultaten' %}" data-more="{% translate 'De eerste #most van #n resultaten' %}" data-nothing="{% translate 'Niets gevonden voor “#q”.' %}" data-failed="{% translate 'Zoeken lukt nu niet. Probeer het zo nog eens.' %}" hidden>
     <div class="help-field">
         <svg class="i" aria-hidden="true"><use href="#search"></use></svg>
@@ -12,7 +12,7 @@
         <div id="help-hits" role="listbox" aria-label="{% translate 'Resultaten' %}"></div>
         <div class="hit-none" data-none hidden>
             <p class="muted">{% translate "Probeer een ander woord, of stel je vraag." %}</p>
-            <a class="btn btn-primary" href="{{ question_url }}">{% translate "Stel een vraag" %}</a>
+            <a class="btn" href="{{ ask_url }}">{{ ask_text }}</a>
         </div>
     </div>
 </div>

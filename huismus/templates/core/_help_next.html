@@ -1,0 +1,6 @@
+{% load i18n %}
+{% comment %}The topic before and after this one.{% endcomment %}
+<nav class="help-next" aria-label="{% translate 'Verder lezen' %}">
+    {% if previous %}<a href="{{ previous.url }}" rel="prev"><span>{% translate "Vorige" %}</span>{{ previous.name }}</a>{% endif %}
+    {% if next %}<a class="next" href="{{ next.url }}" rel="next"><span>{% translate "Volgende" %}</span>{{ next.name }}</a>{% endif %}
+</nav>

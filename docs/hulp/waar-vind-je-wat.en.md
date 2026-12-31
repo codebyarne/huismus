@@ -81,7 +81,9 @@ Click it to see what you can do.
 - **Import:** take over your records from another bookkeeping app. See
   [Moving to Huismus](overstappen.en.md).
 - **Settings:** set up Huismus. See [Settings](instellingen.en.md).
-- **Help:** this explanation.
+- **Help:** this explanation, with every topic on one page. Type what you're looking
+  for at the top; the `/` key takes you to the search field. Searching also works
+  without internet.
 
 Below the menu is **Log out**. In the Mac app and the Windows app you only see it
 if you set a password.

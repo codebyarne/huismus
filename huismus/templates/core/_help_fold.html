@@ -1,0 +1,8 @@
+{% load i18n %}
+{% comment %}"Op deze pagina", folded: on a narrow screen, instead of _help_contents.html.{% endcomment %}
+{% if contents %}
+<details class="help-fold">
+    <summary>{% translate "Op deze pagina" %}<svg class="i" aria-hidden="true"><use href="#chevron-down"></use></svg></summary>
+    <ul>{% for anchor, heading in contents %}<li><a href="#{{ anchor }}">{{ heading }}</a></li>{% endfor %}</ul>
+</details>
+{% endif %}

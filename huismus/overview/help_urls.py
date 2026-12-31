@@ -7,5 +7,6 @@ from . import help_views
 app_name = "help"
 urlpatterns = [
     path("", help_views.index, name="index"),
+    path("zoeken.json", help_views.search, name="search"),
     path("<slug:slug>/", help_views.page, name="page"),
 ]
