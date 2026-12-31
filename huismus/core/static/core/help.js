@@ -128,6 +128,7 @@ function start(box) {
   const section = box.closest(".help-section");
   let index;
   let chosen = 0;
+  let shown = ""; // what the results in the list are for
 
   const load = () => {
     index ??= fetch(box.dataset.helpSearch).then((answer) => {
@@ -174,6 +175,7 @@ function start(box) {
     }
     if (query !== input.value.trim()) return undefined; // typed on meanwhile
     const results = search(data, query);
+    shown = query;
     list.replaceChildren(
       ...results.slice(0, MOST).map((result, n) => {
         const { topic, part } = result;
@@ -210,6 +212,12 @@ function start(box) {
 
   // htmx puts back a page you return to as you left it, results and all.
   close();
+  // Enter right after typing can come before the file has: wait for the results.
+  const open = async () => {
+    if (shown !== input.value.trim()) await show();
+    if (shown === input.value.trim() && !panel.hidden) list.children[chosen]?.click();
+  };
+
   box.hidden = false;
   input.addEventListener("focus", () => load().catch(() => (index = undefined)), { once: true });
   input.addEventListener("focus", () => panel.hidden && input.value && show());
@@ -224,8 +232,8 @@ function start(box) {
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       choose(chosen + (event.key === "ArrowDown" ? 1 : -1));
-    } else if (event.key === "Enter" && !panel.hidden) {
-      list.children[chosen]?.click();
+    } else if (event.key === "Enter") {
+      open();
     } else if (event.key === "Escape") {
       event.preventDefault();
       if (panel.hidden) input.value = "";
@@ -261,9 +269,16 @@ document.addEventListener("keydown", (event) => {
 let links = [];
 let headings = [];
 function mark() {
-  const passed = headings.filter((h) => h.getBoundingClientRect().top < 160).length;
+  let here = headings.filter((h) => h.getBoundingClientRect().top < 160).length - 1;
+  // At the end of the page the last headings can't reach the top any more: then
+  // the one you jumped to counts, or else the last.
+  const page = document.documentElement;
+  if (page.scrollTop > 0 && page.scrollTop + window.innerHeight >= page.scrollHeight - 2) {
+    const jumped = headings.findIndex((h) => h.id === decodeURIComponent(location.hash.slice(1)));
+    here = jumped > here ? jumped : headings.length - 1;
+  }
   links.forEach((a, n) => {
-    if (n === passed - 1) a.setAttribute("aria-current", "true");
+    if (n === here) a.setAttribute("aria-current", "true");
     else a.removeAttribute("aria-current");
   });
 }
