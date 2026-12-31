@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 13:52+0100\n"
+"POT-Creation-Date: 2026-12-31 14:01+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1856,10 +1856,16 @@ msgstr ""
 msgid "Overstappen"
 msgstr ""
 
-msgid "Het hele jaar"
+msgid "Factureren"
 msgstr ""
 
-msgid "Voor je boekhouder"
+msgid "Kosten en bank"
+msgstr ""
+
+msgid "Btw en rapporten"
+msgstr ""
+
+msgid "Back-ups en gegevens"
 msgstr ""
 
 msgid "Installeren en bijwerken"
@@ -11094,6 +11100,33 @@ msgid ""
 "href=\"%(store_url)s\">Microsoft Store</a>."
 msgstr ""
 
+msgid "1 resultaat"
+msgstr ""
+
+msgid "#n resultaten"
+msgstr ""
+
+msgid "De eerste #most van #n resultaten"
+msgstr ""
+
+msgid "Niets gevonden voor “#q”."
+msgstr ""
+
+msgid "Zoeken lukt nu niet. Probeer het zo nog eens."
+msgstr ""
+
+msgid "Zoek in de hulp"
+msgstr ""
+
+msgid "Wissen"
+msgstr ""
+
+msgid "Resultaten"
+msgstr ""
+
+msgid "Probeer een ander woord, of stel je vraag."
+msgstr ""
+
 msgid "Open het gedownloade installatiebestand."
 msgstr ""
 
@@ -11752,8 +11785,21 @@ msgstr ""
 
 #, python-format
 msgid ""
-"Uitleg bij Huismus %(version)s. In de app vind je dezelfde uitleg onder "
-"<strong>Hulp</strong>."
+"Uitleg bij elk scherm en elke instelling van Huismus %(version)s. In de app "
+"vind je dezelfde uitleg onder <strong>Hulp</strong>."
+msgstr ""
+
+msgid "Snel naar:"
+msgstr ""
+
+#, python-format
+msgid "%(name)s uitklappen"
+msgstr ""
+
+msgid "Alle onderwerpen"
+msgstr ""
+
+msgid "Op deze pagina"
 msgstr ""
 
 msgid ""
@@ -11764,6 +11810,12 @@ msgstr ""
 msgid ""
 "Van foto tot uitgave in een halve minuut. In de film leest een AI-dienst de "
 "bonnetjes. Die kies je zelf, en hij staat uit tot jij hem aanzet."
+msgstr ""
+
+msgid "Verder lezen"
+msgstr ""
+
+msgid "Vorige"
 msgstr ""
 
 msgid ""
@@ -12008,6 +12060,9 @@ msgstr ""
 msgid ""
 "Omzet, kosten en winst op één scherm. Voor je boekhouder download je alles "
 "in één keer."
+msgstr ""
+
+msgid "Voor je boekhouder"
 msgstr ""
 
 msgid ""
@@ -12546,9 +12601,6 @@ msgstr ""
 msgid "Open source"
 msgstr ""
 
-msgid "Factureren"
-msgstr ""
-
 msgid "Vanaf Professional"
 msgstr ""
 
@@ -12607,6 +12659,15 @@ msgid "Bedragen om over te nemen"
 msgstr ""
 
 msgid "Ook direct indienen"
+msgstr ""
+
+msgid "Twee computers"
+msgstr ""
+
+msgid "Zonder btw factureren"
+msgstr ""
+
+msgid "Overstappen uit Moneybird"
 msgstr ""
 
 msgid "Factuur met btw"

@@ -4,31 +4,65 @@
 {% block title %}{{ page.title }} — Huismus{% endblock %}
 {% block og_title %}{{ page.title }} — Huismus{% endblock %}
 {% block description %}{{ summary }}{% endblock %}
-{% block main_class %}wrap site-narrow{% endblock %}
+{% block head %}<script type="module" src="/hulp.js"></script>{% endblock %}
+{% block main_class %}wrap help-section help-topic{% endblock %}
 
 {% block content %}
-<div class="page-head">
-    <div class="titles">
-        <a class="small" href="{{ help_index_url }}">← {% translate "Hulp" %}</a>
-        <h1>{{ page.title }}</h1>
-    </div>
+{% comment %}Three columns: every topic, the page, and what is on it. On a phone only the page, with the search field above it and "Op deze pagina" folded.{% endcomment %}
+<div class="help-side">
+    {% include "site/_help_search.html" with small=True %}
+    <nav class="help-topics" aria-label="{% translate 'Alle onderwerpen' %}">
+        {% for group in groups %}
+        <details{% if group.current %} open{% endif %}>
+            <summary>{{ group.title }}<svg class="i" aria-hidden="true"><use href="#chevron-down"></use></svg></summary>
+            <ul>
+                {% for topic in group.topics %}
+                <li><a href="{{ topic.url }}"{% if topic.slug == page.slug %} aria-current="page"{% endif %}>{{ topic.name }}</a></li>
+                {% endfor %}
+            </ul>
+        </details>
+        {% endfor %}
+    </nav>
 </div>
 
-{% if film %}
-{% comment %}Only here, not in the help inside the app: the film is a file of the site.{% endcomment %}
-{% translate "Film van een halve minuut, zonder geluid: foto's van bonnetjes gaan naar een map, Huismus leest ze, en in Verwerken kijk je ze na." as label %}
-{% translate "Van foto tot uitgave in een halve minuut. In de film leest een AI-dienst de bonnetjes. Die kies je zelf, en hij staat uit tot jij hem aanzet." as caption %}
-{% include "site/_film.html" with name=film label=label caption=caption %}
+<div class="help-body">
+    <div class="page-head">
+        <div class="titles">
+            <p class="help-where"><a href="{{ help_index_url }}">{% translate "Hulp" %}</a> · {{ group_title }}</p>
+            <h1>{{ page.title }}</h1>
+        </div>
+    </div>
+
+    {% if contents %}
+    <details class="help-fold">
+        <summary>{% translate "Op deze pagina" %}<svg class="i" aria-hidden="true"><use href="#chevron-down"></use></svg></summary>
+        <ul>{% for anchor, heading in contents %}<li><a href="#{{ anchor }}">{{ heading }}</a></li>{% endfor %}</ul>
+    </details>
+    {% endif %}
+
+    {% if film %}
+    {% comment %}Only here, not in the help inside the app: the film is a file of the site.{% endcomment %}
+    {% translate "Film van een halve minuut, zonder geluid: foto's van bonnetjes gaan naar een map, Huismus leest ze, en in Verwerken kijk je ze na." as label %}
+    {% translate "Van foto tot uitgave in een halve minuut. In de film leest een AI-dienst de bonnetjes. Die kies je zelf, en hij staat uit tot jij hem aanzet." as caption %}
+    {% include "site/_film.html" with name=film label=label caption=caption %}
+    {% endif %}
+
+    {% comment %}Markdown from docs/hulp/, in the repository: trusted, rendered by core.help.{% endcomment %}
+    <article class="help-text">
+        {{ page.html|safe }}
+    </article>
+
+    <nav class="help-next" aria-label="{% translate 'Verder lezen' %}">
+        {% if previous %}<a href="{{ previous.url }}" rel="prev"><span>{% translate "Vorige" %}</span>{{ previous.name }}</a>{% endif %}
+        {% if next %}<a class="next" href="{{ next.url }}" rel="next"><span>{% translate "Volgende" %}</span>{{ next.name }}</a>{% endif %}
+    </nav>
+    {% include "site/_ask.html" %}
+</div>
+
+{% if contents %}
+<nav class="help-contents" aria-label="{% translate 'Op deze pagina' %}">
+    <p>{% translate "Op deze pagina" %}</p>
+    <ul>{% for anchor, heading in contents %}<li><a href="#{{ anchor }}">{{ heading }}</a></li>{% endfor %}</ul>
+</nav>
 {% endif %}
-
-{% comment %}Markdown from docs/hulp/, in the repository: trusted, rendered by core.help.{% endcomment %}
-<article class="card card-pad help-text">
-    {{ page.html|safe }}
-</article>
-
-{% include "site/_ask.html" %}
-
-<section class="band band-final" id="downloaden">
-    {% include "site/_final.html" %}
-</section>
 {% endblock %}

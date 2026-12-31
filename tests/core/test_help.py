@@ -171,8 +171,10 @@ def test_the_index_shows_the_groups_in_order_with_their_topics(client, django_us
     assert headings == [
         "Beginnen",
         "Overstappen",
-        "Het hele jaar",
-        "Voor je boekhouder",
+        "Factureren",
+        "Kosten en bank",
+        "Btw en rapporten",
+        "Back-ups en gegevens",
         "Installeren en bijwerken",
     ]
     # h1 → h2 (group) → h3 (card), no level skipped.
@@ -186,7 +188,7 @@ def test_the_index_shows_the_groups_in_order_with_their_topics(client, django_us
 
     client.cookies["django_language"] = "en"
     page = client.get(reverse("help:index")).content.decode()
-    assert ">First steps</h2>" in page and ">Throughout the year</h2>" in page
+    assert ">First steps</h2>" in page and ">VAT and reports</h2>" in page
 
 
 def test_a_page_shows_the_markdown_with_ids_on_its_headings(client, django_user_model):

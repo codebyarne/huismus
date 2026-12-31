@@ -38,7 +38,8 @@ WHATS_NEW = "nieuw"
 @dataclass(frozen=True)
 class Group:
     """A heading on /hulp/ with its topics, in the app and on the site
-    (issue #130; huismus-intern/besluiten.md, 2026-11-07)."""
+    (issue #130). These seven groups: the owner, 2026-12-31
+    (docs/design/ronde-hulp-op-de-site/)."""
 
     title: Text
     topics: tuple[str, ...]
@@ -77,42 +78,26 @@ GROUPS = (
         # instructions (issue #164; tests/core/test_help.py keeps the shared part equal).
         (SWITCHING, "moneybird", "importeren", *PACKAGES),
     ),
+    Group(_("Factureren"), ("facturen", "offertes", "klanten", "uren", "mailen")),
+    Group(_("Kosten en bank"), ("uitgaven", "bonnetjes", "kilometers", "bankafschrift")),
+    Group(_("Btw en rapporten"), ("kor-en-btw", "rapporten", "boekhouder", "exporteren")),
     Group(
-        _("Het hele jaar"),
+        _("Back-ups en gegevens"),
         (
-            "facturen",
-            # Right after Facturen: it is a page of Facturen (#77).
-            "bankafschrift",
-            "offertes",
-            "uren",
-            "klanten",
-            "mailen",
-            "uitgaven",
-            "bonnetjes",
-            # After Uitgaven, as in the menu (#125).
-            "kilometers",
-            "kor-en-btw",
-            "rapporten",
             "back-ups",
             # Issue #74: the copy for the other devices, next to the backups.
             "apparaten",
+            "telefoon",
+            # A one-off job, after what it refers to (issue #128).
+            "nieuwe-computer",
             "ai-assistenten",
             "gegevens",
         ),
     ),
-    Group(_("Voor je boekhouder"), ("boekhouder", "exporteren")),
     Group(
         _("Installeren en bijwerken"),
-        (
-            "desktop-app",
-            "docker",
-            "vps",
-            "telefoon",
-            # What is in an installation, under which license (issue #74, step 6d).
-            "licenties",
-            # Last: a one-off job, after everything it refers to (issue #128).
-            "nieuwe-computer",
-        ),
+        # Licenties: what is in an installation, under which license (issue #74, step 6d).
+        ("desktop-app", "docker", "vps", "licenties"),
     ),
 )
 TOPICS = tuple(slug for group in GROUPS for slug in group.topics)

@@ -6,7 +6,7 @@ en bij elk onderwerp een vaste zijlijst.
 - Gemaakt in Claude Design, op het Design System van Huismus en de CSS van de site, vóór het
   bouwen: het canvas "Huismus — documentatie op de site" (de link staat in
   `huismus-intern/werkwijze.md`).
-- Stand: ligt sinds 2026-12-31 bij de eigenaar. Nog niet gekeurd, dus nog niet bouwen.
+- Stand: goedgekeurd door de eigenaar op 2026-12-31, met Hulp in het bovenmenu, en gebouwd.
 
 De stappen:
 
@@ -22,5 +22,4 @@ Bij het bouwen:
   JavaScript is er geen zoekveld en staat het hele overzicht er gewoon.
 - Zoeken vindt ook gewone woorden (laptop, bon, herinnering), niet alleen de termen van Huismus.
 - De zeven groepen gelden ook voor Hulp in de app (`huismus/core/help.py`, `GROUPS`).
-- Hulp in het bovenmenu wijkt af van het besluit van 2026-12-30 (vier pagina's en Download) en
-  gebeurt alleen als de eigenaar daar ja op zegt.
+- Hulp in het bovenmenu vervangt daarvoor het besluit van 2026-12-30 (vier pagina's en Download).

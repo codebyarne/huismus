@@ -289,7 +289,7 @@ def test_every_help_link_of_a_feature_is_a_help_page():
 
 def test_nothing_is_loaded_from_another_site(out):
     """Letters, pictures and styles come with the site: no CDN, no web fonts
-    from elsewhere, no script."""
+    from elsewhere, no script (Hulp has one of its own, test_help_section)."""
     for name in pages._FONTS:
         assert (out / "fonts" / name).exists()
     for language in help.LANGUAGES:

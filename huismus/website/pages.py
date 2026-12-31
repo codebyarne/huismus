@@ -64,11 +64,10 @@ from huismus.core.site_urls import (
     why_url,
 )
 
-from . import compare, examples, faq, features, question
+from . import compare, documentation, examples, faq, features, question, search
+from .documentation import TOPICS
 
 REPOSITORY = "https://github.com/codebyarne/huismus"
-# "Feedback geven" asks you to fill in the form below it, which only the app has.
-TOPICS = tuple(slug for slug in help.TOPICS if slug != help.FEEDBACK)
 
 # The file the download buttons point at, the same name in every release
 # (release.yml uploads a copy under it), so "latest" always has it.
@@ -143,6 +142,7 @@ MADE_SOURCES = {
 _STATIC = Path(settings.BASE_DIR) / "huismus" / "core" / "static" / "core"
 _FONTS = ("inter-latin-wght-normal.woff2", "bricolage-grotesque-latin-opsz-normal.woff2")
 _SITE_CSS = Path(settings.BASE_DIR) / "huismus" / "templates" / "site" / "site.css"
+_HELP_JS = _SITE_CSS.with_name("hulp.js")
 
 
 def _thousands(number: int, language: str) -> str:
@@ -437,20 +437,7 @@ def _pages(language: str, version: str) -> dict[str, tuple[str, dict]]:
             {
                 "nav": "help",
                 "switch_url": help_url(other),
-                "groups": [
-                    (
-                        group.title,
-                        [
-                            (
-                                help_url(language, s),
-                                help.title(s, language),
-                                help.summary(s, language),
-                            )
-                            for s in group.topics
-                        ],
-                    )
-                    for group in help.groups(shown=TOPICS)
-                ],
+                **documentation.overview(language),
             },
         ),
     }
@@ -463,6 +450,7 @@ def _pages(language: str, version: str) -> dict[str, tuple[str, dict]]:
                 "nav": "switching" if slug == help.SWITCHING else "help",
                 "switch_url": help_url(other, slug),
                 "page": page,
+                **documentation.around(slug, language, page.html),
                 "summary": _short(help.summary(slug, language)),
                 "film": (
                     FILM_WITH_HELP[slug]
@@ -634,6 +622,11 @@ def build(out: Path) -> list[str]:
             shutil.copy(app_store.badge(language), out / "beelden" / f"app-store.{language}.svg")
     shutil.copy(_STATIC / "huismus.css", out / "huismus.css")
     shutil.copy(_SITE_CSS, out / "site.css")
+    shutil.copy(_HELP_JS, out / "hulp.js")
+    for language in help.LANGUAGES:
+        (out / search.file_name(language)).write_text(
+            search.index(language, TOPICS), encoding="utf-8"
+        )
     # huismus.css loads its letters from fonts/, next to itself.
     shutil.copytree(_STATIC / "fonts", out / "fonts")
     shutil.copy(_STATIC / "favicon.svg", out / "favicon.svg")

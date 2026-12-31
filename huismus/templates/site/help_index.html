@@ -4,37 +4,41 @@
 {% block title %}{% translate "Hulp" %} — Huismus{% endblock %}
 {% block og_title %}{% translate "Hulp" %} — Huismus{% endblock %}
 {% block description %}{% translate "Uitleg bij Huismus: beginnen, overstappen, facturen, bonnetjes, btw en back-ups." %}{% endblock %}
+{% block head %}<script type="module" src="/hulp.js"></script>{% endblock %}
 
-{% block main_class %}wrap help-index{% endblock %}
+{% block main_class %}wrap help-section help-start{% endblock %}
 
 {% block content %}
+{% comment %}The help as documentation (docs/design/ronde-hulp-op-de-site/, the owner, 2026-12-31).{% endcomment %}
 <div class="page-head">
     <div class="titles">
         <h1>{% translate "Hulp" %}</h1>
-        <p class="lede">{% blocktranslate %}Uitleg bij Huismus {{ version }}. In de app vind je dezelfde uitleg onder <strong>Hulp</strong>.{% endblocktranslate %}</p>
+        <p class="lede">{% blocktranslate %}Uitleg bij elk scherm en elke instelling van Huismus {{ version }}. In de app vind je dezelfde uitleg onder <strong>Hulp</strong>.{% endblocktranslate %}</p>
     </div>
 </div>
 
-{% comment %}The cards of /hulp/ in the app (core/help_index.html).{% endcomment %}
-{% for group_title, topics in groups %}
-<section class="help-group" aria-labelledby="help-group-{{ forloop.counter }}">
-    <h2 id="help-group-{{ forloop.counter }}">{{ group_title }}</h2>
-    <ul class="settings-topics">
-        {% for url, title, summary in topics %}
-        <li>
-            <a class="card card-pad" href="{{ url }}" aria-label="{{ title }}">
-                <h3>{{ title }}</h3>
-                <span class="small muted topic-intro">{{ summary }}</span>
-            </a>
-        </li>
-        {% endfor %}
-    </ul>
-</section>
-{% endfor %}
+<div class="help-find">
+    {% include "site/_help_search.html" %}
+    <p class="help-quick"><span class="muted">{% translate "Snel naar:" %}</span>
+        {% for url, name in quick %}<a href="{{ url }}">{{ name }}</a>
+        {% endfor %}</p>
+</div>
+
+{% comment %}On a wide screen every group is open and only a heading; on a phone it folds. Two lists of the same links would be read twice, so it is one list, and the stylesheet opens it.{% endcomment %}
+<div class="help-groups">
+    {% for group in groups %}
+    <section class="help-group{% if group.wide %} wide{% endif %}" aria-labelledby="help-group-{{ forloop.counter }}">
+        <input class="sr-only" type="checkbox" id="help-open-{{ forloop.counter }}" aria-label="{% blocktranslate with name=group.title %}{{ name }} uitklappen{% endblocktranslate %}"{% if forloop.first %} checked{% endif %}>
+        <h2 id="help-group-{{ forloop.counter }}">{{ group.title }}</h2>
+        <label for="help-open-{{ forloop.counter }}" aria-hidden="true"><svg class="i"><use href="#chevron-down"></use></svg></label>
+        <ul>
+            {% for topic in group.topics %}
+            <li><a href="{{ topic.url }}">{{ topic.name }}</a></li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endfor %}
+</div>
 
 {% include "site/_ask.html" %}
-
-<section class="band band-final" id="downloaden">
-    {% include "site/_final.html" %}
-</section>
 {% endblock %}
