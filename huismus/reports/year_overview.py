@@ -37,7 +37,10 @@ from huismus.documents.totals import net_line_totals_cents
 from huismus.expenses.deduction import year_share
 from huismus.expenses.models import ExpenseLine, Project, UsedFor
 from huismus.ledger.accounts import DEPRECIATION_ACCOUNTS, NO_CATEGORY, Kind, chart
-from huismus.ledger.journal import INPUT_VAT_CODE, issued, line_cost_cents, year_journal
+from huismus.ledger.booking import INPUT_VAT_CODE
+from huismus.ledger.costs import line_cost_cents
+from huismus.ledger.journal import year_journal
+from huismus.ledger.sales import issued
 
 COST_KINDS = (Kind.COSTS, Kind.COST_OF_SALES)
 

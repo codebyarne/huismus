@@ -36,14 +36,9 @@ from huismus.ledger.accounts import (
     bank_accounts,
     chart,
 )
+from huismus.ledger.booking import BANK_JOURNAL, GENERAL, PURCHASES, SALES, Line, Transaction
 from huismus.ledger.journal import (
-    BANK_JOURNAL,
-    GENERAL,
     OPENING,
-    PURCHASES,
-    SALES,
-    Line,
-    Transaction,
     balances,
     balances_at_start,
     journal,

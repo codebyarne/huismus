@@ -18,7 +18,8 @@ from huismus.ledger.accounts import (
     VAT_PAID,
     VAT_ROUNDING,
 )
-from huismus.ledger.journal import VAT_ACCOUNTS, proposed_returns
+from huismus.ledger.journal import VAT_ACCOUNTS
+from huismus.ledger.vat_bookings import proposed_returns
 from huismus.ledger.vat_payments import Paid, ReturnPaid, returns_paid
 from huismus.reports.models import VatPayment
 from huismus.reports.profit_and_loss import compute_profit_and_loss

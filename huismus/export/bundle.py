@@ -381,7 +381,7 @@ def _assets(expenses):
     """investeringen.csv (#124): every investment of the expenses in the
     export, with the positions of its lines (as in uitgaveregels.csv) and
     its cost as the ledger counts it."""
-    from huismus.ledger.journal import asset_cost_cents
+    from huismus.ledger.costs import asset_cost_cents
 
     no_vat = Settings.load().no_vat
     table = []
