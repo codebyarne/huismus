@@ -207,7 +207,7 @@ def test_an_investment_for_both_costs_what_the_ledger_books_after_the_correction
     # investment's own account, so it holds the cost the plan writes off.
     from huismus.expenses.models import Asset, AssetKind
     from huismus.ledger.accounts import ASSET_ACCOUNTS
-    from huismus.ledger.journal import asset_cost_cents
+    from huismus.ledger.costs import asset_cost_cents
 
     _invoice(date(2026, 2, 1), with_vat=10000)
     _invoice(date(2026, 11, 1), exempt=30000)
