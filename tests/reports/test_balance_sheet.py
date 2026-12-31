@@ -12,6 +12,7 @@ import pytest
 from huismus.bank.models import BankTransaction
 from huismus.business.models import OpeningBalance, Settings
 from huismus.demo.history import create_history
+from huismus.expenses.models import Expense
 from huismus.export.xaf import _opening_lines
 from huismus.ledger.accounts import chart
 from huismus.ledger.journal import (
@@ -237,3 +238,33 @@ def test_an_expense_paid_next_year_is_no_bank_line_to_process(_business):  # noq
     _line(statement, date(2026, 6, 1), 100, state=State.OPEN)
     _line(statement, date(2026, 6, 2), -100, state=State.SKIPPED)
     assert compute_balance_sheet(2026).has_waiting_lines
+
+
+@pytest.mark.parametrize(
+    ("receipt", "booked", "row"),
+    [
+        # Bought in December, off the account in January: still owed.
+        (date(2026, 12, 30), date(2027, 1, 2), (0, 2500)),
+        # Off the account in December, the invoice of January: paid ahead.
+        (date(2027, 1, 2), date(2026, 12, 30), (0, -2500)),
+    ],
+)
+def test_an_expense_and_its_bank_line_in_two_years(_business, receipt, booked, row):  # noqa: F811
+    """It was on "Bankregels nog te verwerken", though nothing waits (#110)."""
+    _balance(FIRST, 50000, date(2027, 12, 31), 47500)
+    expense = Expense.objects.create(date=receipt, supplier="Kantoorhuis", amount_cents=2500)
+    line = _line(_statement(), booked, -2500, state=State.CONFIRMED, expense=expense)
+    _begin(banks={IBAN: 50000})
+
+    first, second = _check(2026), _check(2027)
+
+    assert _rows(first.liabilities) == {"Crediteuren": row}
+    assert _rows(second.liabilities) == {"Crediteuren": (row[1], 0)}
+    for sheet in (first, second):
+        assert "Bankregels nog te verwerken" not in _rows(sheet.assets)
+        assert not sheet.has_waiting_lines
+    # Between the two days the balance sheet can also begin.
+    known = known_on(date(2027, 1, 1))
+    assert (known.creditors_cents, known.suspense_cents) == (row[1], 0)
+    assert line.expense == expense
+    assert differences() == []

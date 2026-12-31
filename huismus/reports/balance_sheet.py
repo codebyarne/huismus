@@ -75,7 +75,6 @@ class BalanceSheet:
     # From the start to the end: the result, private withdrawals, deposits.
     equity_changes: list[Row] = field(default_factory=list)
     liabilities: list[Heading] = field(default_factory=list)
-    # Bank lines the user still has to process.
     # Bank lines the user still has to process, up to the last day.
     has_waiting_lines: bool = False
 
@@ -186,8 +185,8 @@ def compute_balance_sheet(year: int) -> BalanceSheet | None:
 
 def _waiting_lines(last_day: date) -> bool:
     """Whether a bank line isn't processed. Not whether "Bankregels nog te
-    verwerken" is zero: an expense of December paid in January is on it too,
-    and two lines can cancel out."""
+    verwerken" is zero: a line that differs from its expense leaves the
+    difference there, and two lines can cancel out."""
     state = BankTransaction.State
     return (
         BankTransaction.objects.filter(

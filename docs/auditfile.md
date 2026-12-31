@@ -185,6 +185,7 @@ uit de bedragen van een uitgave zoals de gebruiker ze invoerde (harde regel 7).
 | Verkoop (`VK`) | creditnota | andersom | |
 | Bank (`BNK`) | betaling, op de betaaldatum | Bank, of "Bankregels nog te verwerken" als hij van een bankregel komt | Debiteuren |
 | Inkoop (`IK`) | uitgave, op de datum van de uitgave | Kosten per categorie, voorbelasting | Bank, of "Bankregels nog te verwerken" als hij van een bankregel komt: het bruto bedrag |
+| Bank (`BNK`) | uitgave waarvan de bankregel op een andere dag staat, op de dag van die regel | Crediteuren: daar stond hij sinds de datum van de uitgave (#110) | "Bankregels nog te verwerken" |
 | Bank (`BNK`) | bankregel van een afschrift, op de boekdatum | Bank van die IBAN (bij geld erin) | "Bankregels nog te verwerken" (andersom bij geld eruit) |
 | Bank (`BNK`) | beginsaldo van het eerste afschrift van een IBAN, op de begindatum | Bank van die IBAN | "Beginbalans, nog in te delen" |
 
