@@ -345,12 +345,22 @@ def _waiting_line(item) -> dict:
         if not item.line.is_outgoing and item.difference_cents:
             # More (positive) or less (negative) than what is open on it.
             found["difference"] = euros_text(item.difference_cents)
+    elif item.vat_return is not None:
+        found["proposal"] = vat_return_data(item)
     else:
         found["choices"] = [
             _bank_choice(choice, outgoing=item.line.is_outgoing)
             for choice in item.choices[:BANK_CHOICES]
         ]
     return found
+
+
+def vat_return_data(item) -> dict:
+    """VAT to or from the Belastingdienst, as the bank page proposes it (#110)."""
+    return {
+        "vat_return": item.vat_return_name or _("Btw uit je beginbalans"),
+        "vat_amount": euros_text(item.vat_owed_cents),
+    }
 
 
 def booked_line_data(line) -> dict:

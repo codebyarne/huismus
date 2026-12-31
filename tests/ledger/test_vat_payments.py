@@ -10,9 +10,17 @@ import pytest
 
 from huismus.bank import reading
 from huismus.bank.models import BankTransaction
-from huismus.ledger.accounts import BANK_SUSPENSE, VAT_PAID, VAT_ROUNDING
-from huismus.ledger.journal import VAT_ACCOUNTS
-from huismus.ledger.vat_payments import Paid, roundings
+from huismus.ledger.accounts import (
+    BANK,
+    BANK_SUSPENSE,
+    PRIVATE_DEPOSITS,
+    PRIVATE_WITHDRAWALS,
+    VAT_PAID,
+    VAT_ROUNDING,
+)
+from huismus.ledger.journal import VAT_ACCOUNTS, proposed_returns
+from huismus.ledger.vat_payments import Paid, ReturnPaid, returns_paid
+from huismus.reports.models import VatPayment
 from huismus.reports.profit_and_loss import compute_profit_and_loss
 
 from ..export.test_bundle import _business, _invoice  # noqa: F401
@@ -23,6 +31,11 @@ pytestmark = pytest.mark.django_db
 State = BankTransaction.State
 Q1, Q2 = date(2026, 2, 3), date(2026, 5, 3)
 APRIL, JULY = date(2026, 4, 20), date(2026, 7, 20)
+
+
+def roundings(*arguments):
+    """Per payment that has a return the cents booked as rounding."""
+    return {key: paid.rounding_cents for key, paid in returns_paid(*arguments).items()}
 
 
 def test_whole_euros_for_a_quarter():
@@ -93,3 +106,102 @@ def test_a_quarter_in_which_the_balance_sheet_begins_is_one_payment():
     owed = {date(2026, 1, 10): 9900, date(2026, 3, 1): 5030}
     payment = Paid(1, date(2026, 4, 20), 15000)
     assert roundings([payment], owed, (date(2026, 2, 1), 10000)) == {1: 30}
+
+
+def _by_hand(day=APRIL, cents=2100, privately=False, period="2026-Q1", months=(1, 3)):
+    first = date(2026, months[0], 1)
+    last = date(2026, months[1], 31)
+    return VatPayment.objects.create(
+        period=period,
+        first_day=first,
+        last_day=last,
+        paid_on=day,
+        amount_cents=cents,
+        privately=privately,
+    )
+
+
+def test_a_payment_with_its_period_takes_that_one_however_late():
+    january = (date(2026, 1, 1), date(2026, 3, 31))
+    late = Paid(1, date(2027, 5, 1), 138600, january)
+    assert roundings([late], {Q1: 138650}) == {1: 50}
+
+
+def test_a_payment_with_its_period_leaves_it_to_no_other():
+    january = (date(2026, 1, 1), date(2026, 3, 31))
+    by_hand, line = Paid(-1, JULY, 100000, january), Paid(1, APRIL, 138600)
+    # Too little to be rounding: the rest stays to pay, but Q1 is taken.
+    assert roundings([by_hand, line], {Q1: 138650}) == {-1: 0}
+
+
+@pytest.mark.parametrize(
+    ("privately", "account"), [(False, BANK), (True, PRIVATE_DEPOSITS)], ids=["bank", "private"]
+)
+def test_vat_paid_without_a_statement(_business, privately, account):  # noqa: F811
+    _invoice(issue_date="2026-02-02", lines=((1, 10250, 2100),))  # € 21,53 VAT
+    before = _all()
+    _by_hand(privately=privately)
+
+    totals = _all()
+
+    assert sum(totals.get(number, 0) for number in VAT_ACCOUNTS) == 0
+    assert totals[VAT_ROUNDING] == -53
+    assert totals[account] - before.get(account, 0) == -2100
+
+
+def test_vat_received_on_a_private_account(_business):  # noqa: F811
+    _by_hand(cents=-5000, privately=True)
+    totals = _all()
+    assert totals[PRIVATE_WITHDRAWALS] == 5000
+    assert totals[VAT_PAID] == -5000
+
+
+def test_a_payment_by_hand_and_its_bank_line_later_count_once(_business):  # noqa: F811
+    _invoice(issue_date="2026-02-02", lines=((1, 10250, 2100),))
+    _by_hand(day=date(2026, 4, 18))
+    line = _line(_statement(), APRIL, -2100)
+    reading.mark_vat(line)
+
+    totals = _all()
+
+    assert sum(totals.get(number, 0) for number in VAT_ACCOUNTS) == 0
+    assert totals[VAT_ROUNDING] == -53
+    assert BANK not in totals
+
+
+def _waiting(day=APRIL, cents=-2100, name="Belastingdienst", **links):
+    line = _line(_statement(), day, cents, **links)
+    line.counterparty_name = name
+    line.save()
+    return line
+
+
+def test_a_payment_to_the_tax_office_that_fits_is_proposed(_business):  # noqa: F811
+    _invoice(issue_date="2026-02-02", lines=((1, 10250, 2100),))
+    line = _waiting()
+    assert proposed_returns([line]) == {
+        line.pk: ReturnPaid(date(2026, 1, 1), date(2026, 3, 31), 2153, 53)
+    }
+
+
+@pytest.mark.parametrize(
+    "line",
+    [{"name": "Telefoonwinkel"}, {"cents": -9900}, {"cents": 2100}],
+    ids=["someone else", "another amount", "the other way"],
+)
+def test_what_does_not_fit_is_not_proposed(_business, line):  # noqa: F811
+    _invoice(issue_date="2026-02-02", lines=((1, 10250, 2100),))
+    assert proposed_returns([_waiting(**line)]) == {}
+
+
+def test_a_paid_return_is_not_proposed_again(_business):  # noqa: F811
+    _invoice(issue_date="2026-02-02", lines=((1, 10250, 2100),))
+    reading.mark_vat(_waiting())
+    assert proposed_returns([_waiting(day=date(2026, 5, 1))]) == {}
+
+
+def test_the_line_of_a_payment_by_hand_is_proposed(_business):  # noqa: F811
+    _invoice(issue_date="2026-02-02", lines=((1, 10250, 2100),))
+    _by_hand(day=date(2026, 4, 18))
+    line = _waiting()
+    assert proposed_returns([line])[line.pk].difference_cents == 53

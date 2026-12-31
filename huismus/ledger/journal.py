@@ -28,7 +28,7 @@ A booking line carries one signed number, debit positive.
 
 import calendar
 from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 
 from django.utils.translation import gettext as _
@@ -48,6 +48,7 @@ from huismus.expenses.models import (
     UsedFor,
     VatRate,
 )
+from huismus.reports.models import VatPayment
 
 from .accounts import (
     ASSET_ACCOUNTS,
@@ -72,12 +73,14 @@ from .accounts import (
     chart,
 )
 from .vat_boxes import PURCHASE_BOX_BY_RATE, customer_country, sales_box
-from .vat_payments import Paid, roundings
+from .vat_payments import Paid, ReturnPaid, returns_paid
 
 SALES, BANK_JOURNAL, PURCHASES, GENERAL = "VK", "BNK", "IK", "MEM"
 # The reference of a correction for the year of the VAT on shared costs
 # (#282), followed by the year.
 YEAR_CORRECTION = "correctie-btw-"
+# In the name or description of a bank line to or from the tax office.
+TAX_OFFICE = "belastingdienst"
 # The reference of the booking that begins the balance sheet (#110).
 OPENING = "beginbalans"
 # The accounts of what is owed and claimed back in the VAT return: not the
@@ -610,26 +613,128 @@ def _purchases(first_day: date, last_day: date) -> list[Transaction]:
     return transactions
 
 
-def _vat_roundings(last_day: date, opening: OpeningBalance | None) -> dict[int, int]:
-    """The rounding of every VAT payment up to `last_day`
-    (ledger.vat_payments), all of them each time, so a period always goes
-    with the same payment, whichever period is asked for."""
-    lines = BankTransaction.objects.filter(
-        state=BankTransaction.State.VAT, booked_on__lte=last_day
-    ).exclude(account_iban__in=private_ibans())
-    payments = [Paid(line.pk, line.booked_on, -line.amount_cents) for line in lines]
+# A payment of VAT filled in by hand, and a bank line with the same amount
+# this many days from it: the same payment, read from a statement later.
+SAME_PAYMENT_DAYS = 7
+
+
+def _vat_by_hand(lines: list[BankTransaction]) -> list[VatPayment]:
+    """The VAT payments filled in with the return (#110), without the ones
+    that are on a statement by now: that line (one of `lines`) counts then,
+    so the money leaves the bank once."""
+    return [
+        paid
+        for paid in VatPayment.objects.all()
+        if paid.privately
+        or not any(
+            -line.amount_cents == paid.amount_cents
+            and abs((line.booked_on - paid.paid_on).days) <= SAME_PAYMENT_DAYS
+            for line in lines
+        )
+    ]
+
+
+def _vat_lines() -> list[BankTransaction]:
+    """Every bank line the user marked as VAT."""
+    return list(
+        BankTransaction.objects.filter(state=BankTransaction.State.VAT).exclude(
+            account_iban__in=private_ibans()
+        )
+    )
+
+
+def _hand_key(paid: VatPayment) -> int:
+    """Its key among the payments of vat_payments: below zero, so it never
+    is the one of a bank line."""
+    return -paid.pk
+
+
+def _returns_paid(payments: list[Paid], last_day: date) -> dict[int, ReturnPaid]:
+    """The return each of these VAT payments was for (ledger.vat_payments)."""
     if not payments:
         return {}
-    first = min(payment.day for payment in payments)
     # The year before the first payment: the longest return there is.
-    since = date(first.year - 1, 1, 1)
+    first = min(date(payment.day.year - 1, 1, 1) for payment in payments)
+    since = min([first, *(payment.period[0] for payment in payments if payment.period)])
     owed: dict[date, int] = defaultdict(int)
     for transaction in _sales(since, last_day) + _purchases(since, last_day):
         for line in transaction.lines:
             if line.account in VAT_RETURN_ACCOUNTS:
                 owed[transaction.day] -= line.cents
+    opening = OpeningBalance.current()
     begin = (opening.starts_on, opening.vat_to_pay_cents) if opening else None
-    return roundings(payments, owed, begin)
+    return returns_paid(payments, owed, begin)
+
+
+def vat_returns_paid(last_day: date) -> list[tuple[ReturnPaid, BankTransaction | VatPayment]]:
+    """Every VAT payment up to `last_day` with the return it was for, all of
+    them each time, so a period always goes with the same payment, whichever
+    period is asked for."""
+    lines = _vat_lines()
+    by_key: dict[int, BankTransaction | VatPayment] = {
+        **{line.pk: line for line in lines if line.booked_on <= last_day},
+        **{_hand_key(p): p for p in _vat_by_hand(lines) if p.paid_on <= last_day},
+    }
+    found = _returns_paid([_paid(key, by_key[key]) for key in by_key], last_day)
+    return [(paid, by_key[key]) for key, paid in found.items()]
+
+
+def _paid(key: int, payment: BankTransaction | VatPayment) -> Paid:
+    if isinstance(payment, BankTransaction):
+        return Paid(key, payment.booked_on, -payment.amount_cents)
+    period = (payment.first_day, payment.last_day)
+    return Paid(key, payment.paid_on, payment.amount_cents, period)
+
+
+def proposed_returns(waiting: list[BankTransaction]) -> dict[int, ReturnPaid]:
+    """Of the bank lines that wait the ones that are a payment of VAT (the
+    owner, 2026-12-31), by pk with their return: to or from the
+    Belastingdienst, with the amount of a return that isn't paid yet. The
+    user confirms; the Belastingdienst collects other taxes too."""
+    waiting = [
+        line
+        for line in waiting
+        if TAX_OFFICE in f"{line.counterparty_name} {line.description}".casefold()
+    ]
+    if not waiting:
+        return {}
+    last_day = max(line.booked_on for line in waiting)
+    lines = _vat_lines()
+    booked = {line.pk: line for line in lines}
+    found = _returns_paid([_paid(pk, line) for pk, line in booked.items()], last_day)
+    payments = [
+        # Its return is taken, whatever waits.
+        replace(_paid(pk, line), period=(found[pk].first, found[pk].last))
+        for pk, line in booked.items()
+        if pk in found
+    ]
+    payments += [_paid(_hand_key(p), p) for p in _vat_by_hand([*lines, *waiting])]
+    payments += [_paid(line.pk, line) for line in waiting]
+    proposed = _returns_paid(payments, last_day)
+    return {line.pk: proposed[line.pk] for line in waiting if line.pk in proposed}
+
+
+def _vat_payment(paid: VatPayment, rounding: int) -> Transaction:
+    """VAT paid or received without a statement (#110): off the VAT to pay,
+    through the bank or privately, with the cents between the return and its
+    payment as rounding."""
+    if not paid.privately:
+        through = BANK
+    elif paid.amount_cents > 0:
+        through = PRIVATE_DEPOSITS  # the owner paid it for the business
+    else:
+        through = PRIVATE_WITHDRAWALS
+    return Transaction(
+        BANK_JOURNAL,
+        paid.paid_on,
+        _("Btw %(period)s") % {"period": paid.period},
+        f"btw-{paid.period}",
+        lines=[
+            Line(VAT_PAID, paid.amount_cents + rounding),
+            Line(VAT_ROUNDING, -rounding),
+            Line(through, -paid.amount_cents),
+        ],
+    )
 
 
 def journal(first_day: date, last_day: date) -> list[Transaction]:
@@ -671,7 +776,18 @@ def journal(first_day: date, last_day: date) -> list[Transaction]:
         for balance in first_balances(first_day, last_day)
         if balance.account_iban not in private
     ]
-    rounding = _vat_roundings(last_day, opening)
+    # Per VAT payment, by the bank line's or the payment's own key.
+    vat_paid = vat_returns_paid(last_day)
+    rounding = {
+        payment.pk: paid.rounding_cents
+        for paid, payment in vat_paid
+        if isinstance(payment, BankTransaction)
+    }
+    transactions += [
+        _vat_payment(payment, paid.rounding_cents)
+        for paid, payment in vat_paid
+        if isinstance(payment, VatPayment) and first_day <= payment.paid_on
+    ]
     transactions += [
         _bank_line(line, bank_account, rounding)
         for line in BankTransaction.objects.filter(booked_on__range=(first_day, last_day)).exclude(
