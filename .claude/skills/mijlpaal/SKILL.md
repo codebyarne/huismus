@@ -67,6 +67,8 @@ deze verschillen:
   de achtergrond, bestanden en rechten), dan beschrijf je per platform wat er
   gebeurt. Een platform overslaan kan alleen met een besluit van
   `product-owner`, met de reden in het plan.
+- Zet in het plan `Hulp: <onderwerp#kopje>`: waar in `docs/hulp/` de gebruiker leest wat er
+  nieuw of anders is, of `Hulp: nee — <reden>` als hij er niets van merkt.
 - **Plaats in het profiel.** Elke nieuwe functie krijgt in het plan een plek in
   het profiel (`profile()`, `huismus/overview/profile.py`), zodat het menu
   overzichtelijk blijft terwijl er functies bijkomen. Of iets in beeld is, hangt
@@ -155,6 +157,10 @@ Bij `Design: nee` ga je door naar 4.
   melding aan de eigenaar.
 - Elke tekst die een gebruiker leest, schrijf je volgens
   `docs/schrijfwijzer.md`.
+- Schrijf de hulp uit het plan in dezelfde PR, in `docs/hulp/` in nl en en. Nieuw adres → ook
+  in `docs/hulp/schermen.toml`; nieuwe instelling → ook in `instellingen.*.md`
+  (`tests/core/test_hulp_per_scherm.py`). Pas ook de tekst aan die door je wijziging niet
+  meer klopt: zoek in `docs/hulp/` op de namen van de knoppen en velden die je veranderde.
 - Nieuwe teksten in nl en en (`makemessages`, vertalingen invullen,
   `compilemessages`). Nieuwe pagina → in `_pages()` van
   `tests/e2e/test_every_page.py`. Nieuw interactief pad → een browsertest.
