@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load i18n money forms %}
+
+{% block title %}{% translate "Lening" %} — Huismus{% endblock %}
+
+{% block content %}
+{% comment %}Bank › Lening (#110, design ronde-110-aanvullen). A plain POST; with HTMX what is left to pay back counts along (bank.loan_form).{% endcomment %}
+<div class="page-head">
+    <div class="titles">
+        <a class="back" href="{% url 'bank:statement' %}"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{% translate "Bank" %}</a>
+        <h1>{% translate "Lening" %}</h1>
+    </div>
+</div>
+<form class="card card-pad stack" id="lening" method="post" style="gap:var(--s-5);max-width:720px">
+    {% csrf_token %}
+    <div class="row" style="gap:var(--s-3);flex-wrap:nowrap">{% include "bank/_line.html" %}</div>
+    {% for field in form %}{% field field %}{% endfor %}
+    <div class="stack" id="aflossing" style="gap:var(--s-3);border-top:1px solid var(--border);padding-top:var(--s-4)">
+        <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span>{% if line.is_outgoing %}{% translate "Aflossing" %}{% else %}{% translate "Geleend" %}{% endif %}</span><span class="amount">{% if form.change_cents is None %}–{% else %}{{ form.change_cents|money }}{% endif %}</span></div>
+        <div class="row" style="justify-content:space-between;flex-wrap:nowrap;font-weight:var(--fw-semibold)"><span>{% translate "Nog af te lossen" %}</span><span class="amount">{% if form.owed_after_cents is None %}–{% else %}{{ form.owed_after_cents|money }}{% endif %}</span></div>
+    </div>
+    <div class="row" style="justify-content:flex-end;gap:var(--s-2)"><a class="btn btn-secondary" href="{% url 'bank:statement' %}">{% translate "Annuleren" %}</a><button class="btn btn-primary" type="submit">{% translate "Boeken" %}</button></div>
+</form>
+{% endblock %}

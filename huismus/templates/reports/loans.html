@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load i18n money %}
+
+{% block title %}{% blocktranslate %}Leningen {{ year }}{% endblocktranslate %} — Huismus{% endblock %}
+
+{% block content %}
+{% comment %}Leningen (#110, design ronde-110-aanvullen): per loan the year, from its bank lines (ledger.loans).{% endcomment %}
+<div class="page-head">
+    <div class="titles">
+        <a class="back" href="{% url 'reports:balance_sheet' %}?jaar={{ year }}"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{% translate "Balans" %}</a>
+        <h1>{% blocktranslate %}Leningen {{ year }}{% endblocktranslate %}</h1>
+    </div>
+    <div class="actions">
+        <nav class="year-nav" aria-label="{% translate 'Jaar' %}">
+            <a href="?jaar={{ year|add:'-1' }}" aria-label="{% translate 'Vorig jaar' %}"><svg class="i i-sm" aria-hidden="true"><use href="#chevron-left"></use></svg></a>
+            <a href="?jaar={{ year }}" aria-current="page">{{ year }}</a>
+            {% if year < this_year %}<a href="?jaar={{ year|add:'1' }}" aria-label="{% translate 'Volgend jaar' %}"><svg class="i i-sm" aria-hidden="true"><use href="#chevron-right"></use></svg></a>{% endif %}
+        </nav>
+    </div>
+</div>
+<div class="stack" style="gap:var(--s-4);max-width:720px">
+    {% for row in years %}
+    <section class="card card-pad stack" id="lening-{{ row.loan.pk }}" style="gap:var(--s-3)">
+        <div><h2 style="overflow-wrap:anywhere">{{ row.loan.name }}</h2><span class="small muted" style="overflow-wrap:anywhere">{% if row.loan.lender %}{{ row.loan.lender }} · {% endif %}{% if row.loan.long_term %}{% translate "langer dan een jaar" %}{% else %}{% translate "een jaar of korter" %}{% endif %}</span></div>
+        <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span>{% blocktranslate with day=first_day|date:"j F" %}Schuld op {{ day }}{% endblocktranslate %}</span><span class="amount">{{ row.start_cents|money }}</span></div>
+        <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span>{% translate "Geleend" %}</span><span class="amount">{{ row.borrowed_cents|money }}</span></div>
+        <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span>{% translate "Afgelost" %}</span><span class="amount">{{ row.repaid_cents|money }}</span></div>
+        <div class="row" style="justify-content:space-between;flex-wrap:nowrap;font-weight:var(--fw-semibold);border-top:1px solid var(--border);padding-top:var(--s-3)"><span>{% translate "Schuld op 31 december" %}</span><span class="amount">{{ row.end_cents|money }}</span></div>
+        <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span>{% blocktranslate %}Rente in {{ year }}{% endblocktranslate %}</span><span class="amount">{{ row.interest_cents|money }}</span></div>
+        {% if not viewer %}<div class="row" style="justify-content:flex-end"><a class="btn btn-ghost btn-sm" href="{% url 'reports:loan_edit' row.loan.pk %}?jaar={{ year }}">{% translate "Wijzigen" %}</a></div>{% endif %}
+    </section>
+    {% empty %}
+    <p class="muted">{% translate "Nog geen leningen." %}</p>
+    {% endfor %}
+    {% if not viewer %}<div><a class="btn btn-secondary" href="{% url 'reports:loan_add' %}?jaar={{ year }}"><svg class="i" aria-hidden="true"><use href="#plus"></use></svg>{% translate "Lening toevoegen" %}</a></div>{% endif %}
+</div>
+{% endblock %}
