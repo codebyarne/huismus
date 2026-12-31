@@ -184,6 +184,18 @@ none of this.
 You can also download an export for your accountant. See
 [Exporting](exporteren.en.md).
 
+### VAT paid
+
+If you keep a [balance sheet](boekhouder.en.md#the-balance-sheet-and-the-annual-accounts),
+a period that is over shows under **Payment** whether the VAT is paid.
+
+- **Do you import bank statements?** On **Bank**, click
+  [**VAT**](bankafschrift.en.md#what-huismus-does) on that payment. That's all.
+- **No statements, or did you pay from a private account?** Click **VAT paid**
+  and fill in the date and the amount.
+
+**Undo** removes a payment you filled in yourself.
+
 ## ICP declaration
 
 If you invoice services, reverse charged, to a business in another EU country,

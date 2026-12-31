@@ -71,6 +71,7 @@
 "bank:statement" = "bankafschrift#zo-lees-je-een-afschrift-in"
 "bank:skipped" = "bankafschrift#terugdraaien"
 "bank:account" = "bankafschrift"
+"bank:loan" = "bankafschrift#wat-huismus-doet"
 "contacts:list" = "klanten#zoeken-en-sorteren"
 "contacts:create" = "klanten#een-klant-toevoegen"
 "contacts:edit" = "klanten#een-klant-wijzigen"
@@ -80,8 +81,14 @@
 "reports:profit_and_loss" = "rapporten#winst-en-verlies"
 "reports:balance_sheet" = "rapporten#balans"
 "reports:opening_balance" = "boekhouder#de-balans-en-de-jaarrekening"
+"reports:loans" = "boekhouder#leningen"
+"reports:loan_add" = "boekhouder#leningen"
+"reports:loan_edit" = "boekhouder#leningen"
+"reports:stock" = "boekhouder#voorraad"
+"reports:close_year" = "boekhouder#een-jaar-afsluiten"
 "reports:vat_return" = "rapporten#btw-aangifte"
 "reports:vat_return_file" = "kor-en-btw#aangifte-gedaan"
+"reports:vat_payment" = "kor-en-btw#btw-betaald"
 "reports:icp" = "rapporten#opgaaf-icp"
 "imports:upload" = "moneybird"
 "imports:upload_other" = "importeren"
@@ -205,8 +212,11 @@ adressen = [
     "reports:assets_csv",
     "reports:balance_sheet_csv",
     "reports:icp_csv",
+    "reports:loan_delete",
     "reports:profit_and_loss_csv",
     "reports:profit_and_loss_pdf",
+    "reports:reopen_year",
+    "reports:vat_payment_undo",
     "reports:vat_return_csv",
     "reports:vat_return_undo",
     "reports:year_overview_csv",
