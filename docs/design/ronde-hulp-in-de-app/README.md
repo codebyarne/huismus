@@ -22,5 +22,7 @@ Bij het bouwen:
 - Naast een onderwerp staat geen lijst van alle onderwerpen: links staat het menu van de app al.
 - Eén zoekcode en één woordenlijst voor app en site (`huismus/website/search.py`, `hulp.js`).
   Zoeken werkt zonder internet, ook op een meekijker. Zonder JavaScript is er geen zoekveld.
+- Bij "Niets gevonden" is de knop naar Feedback geven een gewone knop, geen primaire (eigenaar,
+  2026-12-31); op de site krijgt Stel een vraag daar dezelfde.
 - Overstappen loopt per kolom door (Moneybird direct onder "stap voor stap"), ook op de site.
 - Gelijk in Docker, de Mac-app en de Windows-app.
