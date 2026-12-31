@@ -133,8 +133,8 @@ business. That way you see what a job brought in and cost you, without
 categories like "Travel project A" and "Travel project B". Accountants also
 call these cost centres.
 
-- You add projects under **Projects** in the menu, below Expenses. On your
-  phone it is at the top of Expenses. There you also rename and order them, like categories.
+- You add projects under **Projects** in the menu. On your phone it is under
+  **More**. There you also rename and order them, like categories.
 - Once you have a project, every expense line has a **Project** field, and so
   does every line of an invoice, quote or credit note. You don't have to choose
   one.

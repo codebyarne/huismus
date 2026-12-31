@@ -152,8 +152,8 @@ def test_projects_is_in_the_menu_before_there_is_one(logged_in):
     """Hidden until there was one, nobody found where to make the first (owner, 2026-12-28)."""
     assert not Project.objects.exists()
 
-    categories = logged_in.get(reverse("expenses:category_list")).content.decode()
-    assert categories.count(reverse("expenses:project_list")) == 2  # sidebar, tab on a phone
+    overview = logged_in.get(reverse("home")).content.decode()
+    assert overview.count(reverse("expenses:project_list")) == 2  # sidebar, Meer on a phone
 
 
 # --- The line -------------------------------------------------------------

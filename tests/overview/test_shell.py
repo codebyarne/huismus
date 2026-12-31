@@ -8,6 +8,8 @@ from django.contrib.messages import constants as message_levels
 from django.urls import reverse
 from django.utils import translation
 
+from huismus.business.models import Settings
+
 pytestmark = pytest.mark.django_db
 
 
@@ -50,17 +52,17 @@ def test_investeringen_is_a_page_of_uitgaven(logged_in):
 
 @pytest.mark.parametrize(
     "name",
-    ["expenses:list", "expenses:category_list", "expenses:project_list", "reports:assets"],
+    ["expenses:list", "expenses:category_list", "reports:assets"],
 )
 def test_the_sub_items_of_uitgaven_are_tabs_on_a_phone(logged_in, name):
     """A phone has no sidebar (the owner, 2026-12-28); Meer leaves them out."""
     html = logged_in.get(reverse(name)).content.decode()
     tabs = html.split('class="tabs sub-tabs"', 1)[1].split("</nav>", 1)[0]
-    assert tabs.count('class="tab"') == 4
+    assert tabs.count('class="tab"') == 3
     assert tabs.count("aria-current") == 1
     assert f'href="{reverse(name)}" aria-current="page"' in tabs
     meer = html.split('id="meer-menu"', 1)[1].split("</div>", 1)[0]
-    for sub_item in ("expenses:category_list", "expenses:project_list", "reports:assets"):
+    for sub_item in ("expenses:category_list", "reports:assets"):
         assert reverse(sub_item) not in meer
 
 
@@ -77,6 +79,26 @@ def test_artikelen_is_an_item_of_its_own(logged_in):
     assert f'href="{reverse("documents:list")}" aria-current="page"' not in sidebar
     meer = html.split('id="meer-menu"', 1)[1].split("</div>", 1)[0]
     assert f'href="{articles}"' in meer
+
+
+@pytest.mark.parametrize("show_expenses", [True, False])
+def test_projecten_is_an_item_of_its_own(logged_in, show_expenses):
+    """The owner, 2026-12-31: a project is for invoices and quotes as much as
+    for expenses, so it stays in the menu when Uitgaven is hidden."""
+    Settings.objects.update_or_create(pk=1, defaults={"show_expenses": show_expenses})
+    projects = reverse("expenses:project_list")
+    html = logged_in.get(reverse("documents:list")).content.decode()
+    sidebar = html.split('class="sidebar"', 1)[1].split("</aside>", 1)[0]
+    assert sidebar.count(f'href="{projects}"') == 1
+    meer = html.split('id="meer-menu"', 1)[1].split("</div>", 1)[0]
+    assert f'href="{projects}"' in meer
+
+    html = logged_in.get(projects).content.decode()
+    sidebar = html.split('class="sidebar"', 1)[1].split("</aside>", 1)[0]
+    assert sidebar.count('aria-current="page"') == 1
+    assert f'href="{projects}" aria-current="page"' in sidebar
+    assert '<div class="sub">' not in sidebar
+    assert 'class="tabs sub-tabs"' not in html
 
 
 def test_the_year_overview_is_under_rapporten_not_under_uitgaven(logged_in):
@@ -155,6 +177,8 @@ def test_file_downloads_are_not_boosted(logged_in):
         ("reports:year_overview_csv", {}, "reports", None),
         ("expenses:category_delete", {"pk": 1}, "expenses", "categories"),
         ("documents:article_list", {}, "articles", None),
+        ("expenses:project_list", {}, "projects", None),
+        ("expenses:project_edit", {"pk": 1}, "projects", None),
         ("reports:assets", {}, "expenses", "investments"),
         ("reports:assets_csv", {}, "reports", None),
         ("documents:edit", {"pk": 1}, "documents", None),

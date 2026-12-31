@@ -1087,7 +1087,7 @@ def test_everything_in_the_sidebar_can_be_reached_on_a_phone(app, history):
     tabs = app.locator(".sub-tabs a:visible").evaluate_all(
         "links => links.map((link) => link.getAttribute('href'))"
     )
-    assert len(tabs) == 4
+    assert len(tabs) == 3
     found = []
     for path in _pages():
         app.goto(app.base + path)
