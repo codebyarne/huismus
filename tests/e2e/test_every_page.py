@@ -201,6 +201,7 @@ def _pages():
         "/rapporten/balans/?jaar=2025",
         "/rapporten/balans/?jaar=2024",
         "/rapporten/balans/beginbalans/",
+        "/rapporten/btw-aangifte/betaald/",
         # The VAT return (SPEC.md M21, part 4): a year of the history, with
         # imports and lines without a rate under "Niet meegeteld".
         "/rapporten/btw-aangifte/",

@@ -8,13 +8,14 @@ from django.utils.translation import gettext_lazy
 
 from huismus.bank import reading as bank_reading
 from huismus.bank.models import BankTransaction
+from huismus.bank.to_do import proposed_vat
 from huismus.documents.listing import contact_name
 from huismus.documents.models import Document
 
 from .base import ToolError, document_from, euros_text, iso_date
 from .documents import payment_effect
 from .expenses import expense_from
-from .read import bank_line_data, booked_line_data
+from .read import bank_line_data, booked_line_data, vat_return_data
 
 
 def _bank_transaction(arguments) -> BankTransaction:
@@ -61,6 +62,12 @@ def preview_bank_booking(arguments):
     line = _bank_transaction(arguments)
     found = {"line": bank_line_data(line)}
     if line.can_undo:
+        if line.is_private or line.is_vat:
+            return {
+                **found,
+                "action": "undo_bank_booking",
+                "after": _("De regel staat weer bij Te doen of Niet herkend."),
+            }
         if line.is_outgoing:
             return {
                 **found,
@@ -97,6 +104,8 @@ def preview_bank_booking(arguments):
     target = _chosen(line, arguments)
     action = "book_bank_line"
     if target is None:
+        if vat := proposed_vat(line):
+            return {**found, "action": "confirm_bank_match", **vat_return_data(vat)}
         target = _proposal(line)
         action = "confirm_bank_match"
     if target is None:
@@ -158,6 +167,10 @@ def _book_to(line, target) -> dict:
 
 def confirm_bank_match(arguments):
     line = _bank_transaction(arguments)
+    if proposed_vat(line):
+        bank_reading.mark_vat(line)
+        line.refresh_from_db()
+        return {**booked_line_data(line), "path": reverse("bank:statement")}
     target = _proposal(line)
     if target is None:
         raise ToolError(

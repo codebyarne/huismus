@@ -6,9 +6,14 @@ overview (overview.todo). The page (bank.views) and the AI connection
 (assistants.tools) both read these; no request, no messages."""
 
 from dataclasses import dataclass, field
+from datetime import date
 
 from django.utils.text import get_text_list
 from django.utils.translation import gettext as _
+
+from huismus.ledger.journal import proposed_returns
+from huismus.ledger.vat_payments import ReturnPaid
+from huismus.reports.periods import Period, period_name
 
 from . import expense_matching, reading
 from .expense_matching import OpenExpense
@@ -47,8 +52,33 @@ class Waiting:
     # amount, in the window of expense_matching, and is chosen first in the
     # list: "Er is al een uitgave met dit bedrag."
     same_amount: bool = False
+    # The VAT return this line pays, or the refund of one (#110; the owner,
+    # 2026-12-31). Bevestigen books it as Btw does.
+    vat_return: ReturnPaid | None = None
     # From a private account (#160, part 3): no Privé, it is all private.
     private_account: bool = False
+
+    @property
+    def is_proposal(self) -> bool:
+        """Huismus proposes something: Bevestigen, with the rest under Meer."""
+        return bool(self.proposal or self.several or self.vat_return)
+
+    @property
+    def vat_return_name(self) -> str:
+        """ "3e kwartaal 2026", or "" for the VAT of the opening balance."""
+        paid = self.vat_return
+        if paid is None or paid.first == date.min:
+            return ""
+        return period_name(Period.of_days(paid.first, paid.last))
+
+    @property
+    def vat_owed_cents(self) -> int:
+        """What the return came to, to pay or to get back."""
+        return abs(self.vat_return.owed_cents) if self.vat_return else 0
+
+    @property
+    def vat_rounding_cents(self) -> int:
+        return abs(self.vat_return.difference_cents) if self.vat_return else 0
 
     @property
     def offers_to_pay(self) -> bool:
@@ -174,7 +204,21 @@ def _waiting(open_invoices, open_expenses):
             # A private account shows only what fits (#160, part 3).
             continue
         found[kind].append(item)
+    _propose_vat(found)
     return found["proposed"], found["choose"], found["unknown"]
+
+
+def _propose_vat(found: dict[str, list[Waiting]]) -> None:
+    """A payment to the Belastingdienst that fits a VAT return becomes a
+    proposal, unless an invoice or expense is proposed for it already.
+    Worked out each time, as what a return comes to can still change."""
+    items = [i for i in found["choose"] + found["unknown"] if not i.private_account]
+    returns = proposed_returns([item.line for item in items])
+    for item in items:
+        item.vat_return = returns.get(item.line.pk)
+    for kind in ("choose", "unknown"):
+        found["proposed"] += [item for item in found[kind] if item.vat_return]
+        found[kind] = [item for item in found[kind] if not item.vat_return]
 
 
 def to_do_and_unknown() -> tuple[list[Waiting], list[Waiting]]:
@@ -183,6 +227,12 @@ def to_do_and_unknown() -> tuple[list[Waiting], list[Waiting]]:
     proposed, to_choose, unknown = _waiting(reading.open_invoices(), reading.open_expenses())
     to_do = sorted(proposed + to_choose, key=lambda item: (item.line.booked_on, item.line.pk))
     return to_do, unknown
+
+
+def proposed_vat(line: BankTransaction) -> Waiting | None:
+    """The line as it waits, when Huismus proposes a VAT return for it."""
+    to_do, _unknown = to_do_and_unknown()
+    return next((item for item in to_do if item.line.pk == line.pk and item.vat_return), None)
 
 
 # Lines with a place in the books: an invoice, an expense, private (#160),
