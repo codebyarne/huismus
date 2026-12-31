@@ -42,10 +42,10 @@ class LoanLineForm(forms.Form):
         widget=forms.TextInput(attrs={"inputmode": "decimal", **RECOUNT}),
     )
 
-    def __init__(self, *args, line: BankTransaction, **kwargs):
+    def __init__(self, *args, line: BankTransaction, chosen: Loan | None = None, **kwargs):
         super().__init__(*args, **kwargs)
         self.line = line
-        self.initial["loan"] = Loan.objects.first()
+        self.initial["loan"] = chosen or Loan.objects.first()
         if line.is_outgoing:
             self.initial["interest_cents"] = 0
         else:

@@ -4,7 +4,7 @@
 what the VAT return page shows of it, and Btw betaald, for a payment that
 is on no bank statement in Huismus or was made privately."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 
 from django import forms
@@ -18,7 +18,7 @@ from huismus.business.models import Settings
 from huismus.core.forms import EuroCentsField, HTML5DateInput
 from huismus.core.templatetags.money import money
 from huismus.ledger.vat_bookings import vat_returns_paid
-from huismus.ledger.vat_payments import MAX_ROUNDING_CENTS
+from huismus.ledger.vat_payments import MAX_ROUNDING_CENTS, ReturnPaid
 
 from .models import VatPayment
 from .periods import Period
@@ -34,6 +34,8 @@ class Payment:
     privately: bool = False
     # From a bank statement: undone on Bank, not here.
     from_bank: bool = False
+    # What the return came to, when the difference is more than a rounding.
+    counted_cents: int | None = None
 
     @property
     def cents(self) -> int:
@@ -60,9 +62,14 @@ def payment_card(period: Period, balance_cents: int) -> PaymentCard | None:
     overlapping = False
     for paid, payment in vat_returns_paid(period.today):
         if (paid.first, paid.last) == (period.first_day, period.last_day):
-            return PaymentCard(_shown(payment))
+            return PaymentCard(replace(_shown(payment), counted_cents=_counted(paid)))
         overlapping |= paid.first <= period.last_day and period.first_day <= paid.last
     return PaymentCard(None) if balance_cents and not overlapping else None
+
+
+def _counted(paid: ReturnPaid) -> int | None:
+    rounded = paid.difference_cents == paid.rounding_cents
+    return None if rounded else abs(paid.owed_cents)
 
 
 def _shown(payment: BankTransaction | VatPayment) -> Payment:

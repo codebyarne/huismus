@@ -146,7 +146,7 @@ def _loan_page(request, loan: Loan | None):
         saved = form.save()
         messages.success(request, _("%(loan)s opgeslagen.") % {"loan": saved.name})
         if line is not None:
-            return redirect("bank:loan", pk=line.pk)
+            return redirect(f"{reverse('bank:loan', args=[line.pk])}?lening={saved.pk}")
         return redirect(f"{reverse('reports:loans')}?jaar={year}")
     return render(
         request,

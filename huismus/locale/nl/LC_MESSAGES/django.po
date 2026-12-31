@@ -6155,6 +6155,9 @@ msgstr ""
 msgid "Opslaan"
 msgstr ""
 
+msgid "Lening toevoegen"
+msgstr ""
+
 msgid "Aflossing"
 msgstr ""
 
@@ -11169,9 +11172,6 @@ msgstr ""
 msgid "Lening wijzigen"
 msgstr ""
 
-msgid "Lening toevoegen"
-msgstr ""
-
 msgid "Deze lening verwijderen?"
 msgstr ""
 
@@ -11348,6 +11348,11 @@ msgid "Teruggekregen op %(date)s"
 msgstr ""
 
 msgid "Uit je bankafschrift."
+msgstr ""
+
+#, python-format
+msgid ""
+"Huismus telde %(amount)s. Het verschil staat op je balans bij Btw te betalen."
 msgstr ""
 
 msgid ""

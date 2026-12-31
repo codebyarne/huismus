@@ -157,3 +157,11 @@ def test_the_ai_connection_sees_and_confirms_the_proposal(sale):
 def test_the_ai_connection_can_undo_money_in_without_an_invoice(state):
     line = _line(_statement(), date(2025, 10, 28), 2100, state=state)
     assert preview_bank_booking({"id": line.pk})["action"] == "undo_bank_booking"
+
+
+def test_a_part_paid_says_what_was_counted(logged_in, sale):  # noqa: F811
+    _pay(logged_in, amount="10,00")
+    assert "Huismus telde €\xa021,53. Het verschil staat" in _page(logged_in)
+    logged_in.post(UNDO, {"periode": "2025-Q3"})
+    _pay(logged_in, amount="21,00")
+    assert "Huismus telde" not in _page(logged_in)

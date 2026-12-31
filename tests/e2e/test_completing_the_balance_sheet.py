@@ -64,7 +64,19 @@ def test_closing_a_year_and_changing_it(app, history):
     # Closed in the history, and changed since.
     app.goto(page)
     expect(app.locator("#veranderd")).to_contain_text("Verschil in je resultaat")
-    app.get_by_role("button", name="Heropenen").click()
+    # On a phone the button stood on top of the date.
+    app.set_viewport_size({"width": 390, "height": 844})
+    reopen = app.get_by_role("button", name="Heropenen")
+    on_the_text = """button => {
+        const own = button.getBoundingClientRect();
+        const text = document.createRange();
+        text.selectNodeContents(document.querySelector("#afgesloten > span"));
+        return [...text.getClientRects()].some(line =>
+            line.left < own.right && own.left < line.right &&
+            line.top < own.bottom && own.top < line.bottom);
+    }"""
+    assert not reopen.evaluate(on_the_text)
+    reopen.click()
     expect(app.get_by_text(f"{BEFORE} is weer open.")).to_be_visible()
 
     app.locator("#aanvullen-afsluiten").get_by_role("link", name="Afsluiten").click()

@@ -28,7 +28,7 @@ from django.utils.translation import gettext_lazy, ngettext
 from django.views.decorators.http import require_POST
 
 from huismus.business.models import Loan, Settings
-from huismus.core.query_params import shown_rows
+from huismus.core.query_params import int_param, shown_rows
 from huismus.core.templatetags.money import money
 from huismus.documents.models import Document
 from huismus.expenses.models import Expense
@@ -643,7 +643,9 @@ def loan(request, pk):
     if line.state not in WAITING or line.account_iban in private_ibans():
         messages.error(request, _("Deze regel was al verwerkt."))
         return redirect("bank:statement")
-    form = LoanLineForm(request.POST or None, line=line)
+    # Just added for this line: that one is chosen.
+    added = Loan.objects.filter(pk=int_param(request.GET, "lening") or 0).first()
+    form = LoanLineForm(request.POST or None, line=line, chosen=added)
     if request.method == "POST" and "reken" not in request.POST and form.is_valid():
         chosen = form.cleaned_data["loan"]
         try:
