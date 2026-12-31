@@ -94,7 +94,6 @@ def _posted_editor(**lines):
     data = {
         "contact": "",
         "language": "nl",
-        "currency": "EUR",
         "lines-TOTAL_FORMS": str(len(lines)),
         "lines-INITIAL_FORMS": "0",
         "lines-MIN_NUM_FORMS": "0",

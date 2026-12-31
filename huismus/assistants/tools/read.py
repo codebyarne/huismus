@@ -462,7 +462,6 @@ def get_settings(arguments):
         "kor": settings.kor_enabled,
         "no_vat_for_another_reason": settings.vat_exempt,
         "default_language": settings.default_language,
-        "currency": settings.currency,
         "payment_terms_days": settings.default_payment_terms_days,
         "numbering_restarts_yearly": settings.number_reset_yearly,
         # Nothing is reserved: issuing today would give these. Credit

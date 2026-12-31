@@ -88,7 +88,6 @@ TOPICS = (
             "next_invoice_number",
             "next_quote_number",
             "default_language",
-            "currency",
         ),
     ),
     Topic(

@@ -114,7 +114,6 @@
                     {% if settings.payment_link %}<dt></dt><dd class="small muted">{% translate "leeg: je vaste betaallink" %}</dd>{% endif %}
                     {% endif %}
                     <dt><label for="{{ form.language.id_for_label }}">{% translate "Taal" %}</label></dt><dd>{{ form.language|attr_class:"select input-sm" }}</dd>
-                    <dt><label for="{{ form.currency.id_for_label }}">{% translate "Valuta" %}</label></dt><dd>{{ form.currency|attr_class:"input input-sm" }}</dd>
                 </dl>
             </div>
 

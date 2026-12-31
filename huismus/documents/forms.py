@@ -69,7 +69,6 @@ class DocumentForm(forms.ModelForm):
             "due_date",
             "delivery_date",
             "language",
-            "currency",
             "intro_text",
             "footer_text",
             "notes",
@@ -115,6 +114,10 @@ class DocumentForm(forms.ModelForm):
         contact = cleaned_data.get("contact")
         if contact is not None and cleaned_data.get("attention_contact") != str(contact.pk):
             cleaned_data["attention"] = default_attention(contact)
+        # Every amount is in euros. A draft from when the editor had a field
+        # Valuta may say otherwise; a credit note follows its invoice.
+        if self.instance.kind != "credit_note":
+            self.instance.currency = "EUR"
         return cleaned_data
 
 

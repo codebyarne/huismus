@@ -151,7 +151,6 @@ def convert_to_invoice(quote: Document) -> Document:
             status="draft",
             contact=quote.contact,
             language=quote.language,
-            currency=quote.currency,
             intro_text=quote.intro_text,
             footer_text=quote.footer_text,
             attention=quote.attention,

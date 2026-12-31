@@ -188,7 +188,6 @@ def create_invoice(contact, month: date, per: str) -> Document:
             contact=contact,
             attention=default_attention(contact),
             language=language,
-            currency=settings.currency,
             intro_text=intro,
             footer_text=settings.default_footer_text,
             prices_include_vat=False,

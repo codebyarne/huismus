@@ -335,7 +335,7 @@ TOOLS = (
         gettext_lazy("Instellingen bekijken"),
         "read",
         "The settings an assistant needs: whether the KOR is on, or no VAT for another "
-        "reason, the default language, currency, payment terms, the next numbers if "
+        "reason, the default language, payment terms, the next numbers if "
         "issued now (nothing is reserved) and whether mailing is set up. Addresses, "
         "registration numbers, the bank account, passwords and keys are not given.",
         {},

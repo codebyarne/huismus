@@ -169,7 +169,6 @@ class SettingsForm(forms.ModelForm):
             "number_reset_yearly",
             "default_footer_text",
             "default_language",
-            "currency",
             "smtp_provider",
             "smtp_host",
             "smtp_port",

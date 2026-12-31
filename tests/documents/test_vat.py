@@ -233,7 +233,6 @@ def test_the_editor_s_live_totals_show_the_vat_per_rate():
     data = {
         "contact": document.contact_id,
         "language": "nl",
-        "currency": "EUR",
         "lines-TOTAL_FORMS": "2",
         "lines-INITIAL_FORMS": "0",
         "lines-MIN_NUM_FORMS": "0",

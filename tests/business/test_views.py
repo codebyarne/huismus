@@ -51,7 +51,6 @@ def _valid_form_data(**overrides):
         "number_reset_yearly": "on",
         "default_footer_text": "",
         "default_language": "nl",
-        "currency": "EUR",
         # A select: the page always sends one of its options.
         "smtp_security": "starttls",
     }

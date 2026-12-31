@@ -286,7 +286,6 @@ def _editor_form(draft, **fields):
         "contact": draft.contact.pk,
         "attention_contact": draft.contact.pk,
         "language": "nl",
-        "currency": "EUR",
         "lines-TOTAL_FORMS": "1",
         "lines-INITIAL_FORMS": "0",
         "lines-MIN_NUM_FORMS": "0",

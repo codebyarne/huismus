@@ -56,7 +56,6 @@ def _quote_form_data(**overrides):
         "delivery_date": "",
         "expiry_date": "",
         "language": "nl",
-        "currency": "EUR",
         "intro_text": "",
         "footer_text": "",
         "notes": "",

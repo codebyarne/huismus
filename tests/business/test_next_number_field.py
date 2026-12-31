@@ -28,7 +28,6 @@ def _facturen(**overrides):
         "quote_number_format",
         "number_reset_yearly",
         "default_language",
-        "currency",
     )
     data = {name: value for name, value in _valid_form_data().items() if name in names}
     data.update({"next_invoice_number": "1", "next_quote_number": "1"})

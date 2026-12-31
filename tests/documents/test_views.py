@@ -58,7 +58,6 @@ def _document_form_data(**overrides):
         "due_date": "",
         "delivery_date": "",
         "language": "nl",
-        "currency": "EUR",
         "intro_text": "",
         "footer_text": "",
         "notes": "",
