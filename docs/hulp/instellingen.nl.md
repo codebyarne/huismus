@@ -98,11 +98,9 @@ Afhankelijk van je antwoord zie je deze velden:
 
 Zo bouw je een nummerformaat:
 
-| In het formaat | Wordt |
-|---|---|
-| `{year}` | het jaar, zoals 2026 |
-| `{seq:04d}` | het volgnummer met vier cijfers, zoals 0042 |
-| `{customer}` | het klantnummer |
+- `{year}`: het jaar, zoals 2026
+- `{seq:04d}`: het volgnummer met vier cijfers, zoals 0042
+- `{customer}`: het klantnummer
 
 Standaard is dat `{year}-{seq:04d}` voor een factuur, dus 2026-0042, en
 `OFF-{year}-{seq:04d}` voor een offerte. `{seq}` moet er altijd in staan.

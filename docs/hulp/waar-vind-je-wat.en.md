@@ -58,22 +58,30 @@ Click it to see what you can do.
 
 ## Every screen in the menu
 
-| Screen | What you do there | Read more |
-|---|---|---|
-| **Overview** | see what is waiting for you | [The overview](#the-overview) |
-| **Invoices** | make, issue and follow invoices and credit notes; also **Recurring** | [Invoices](facturen.en.md) |
-| **Quotes** | make a quote and turn it into an invoice | [Quotes](offertes.en.md) |
-| **Hours** | keep track of hours and make an invoice of them | [Hours](uren.en.md) |
-| **Expenses** | keep track of costs and receipts; also **Receipts**, **Process**, **Categories** and **Investments** | [Expenses](uitgaven.en.md) |
-| **Projects** | see what a job earns and costs | [Projects](uitgaven.en.md#projects) |
-| **Mileage** | keep track of business trips | [Mileage](kilometers.en.md) |
-| **Bank** | read a bank statement and match payments | [Reading a bank statement](bankafschrift.en.md) |
-| **Customers** | save the details of customers | [Customers](klanten.en.md) |
-| **Products** | save lines you use often | [Products](facturen.en.md#products) |
-| **Reports** | your year overview, profit and loss, balance sheet and VAT return | [Reports](rapporten.en.md) |
-| **Import** | take over your records from another bookkeeping app | [Moving to Huismus](overstappen.en.md) |
-| **Settings** | set up Huismus | [Settings](instellingen.en.md) |
-| **Help** | this explanation | |
+- **Overview:** see what is waiting for you. See [The overview](#the-overview).
+- **Invoices:** make, issue and follow invoices and credit notes; also
+  **Recurring**. See [Invoices](facturen.en.md).
+- **Quotes:** make a quote and turn it into an invoice. See
+  [Quotes](offertes.en.md).
+- **Hours:** keep track of hours and make an invoice of them. See
+  [Hours](uren.en.md).
+- **Expenses:** keep track of costs and receipts; also **Receipts**,
+  **Process**, **Categories** and **Investments**. See
+  [Expenses](uitgaven.en.md).
+- **Projects:** see what a job earns and costs. See
+  [Projects](uitgaven.en.md#projects).
+- **Mileage:** keep track of business trips. See [Mileage](kilometers.en.md).
+- **Bank:** read a bank statement and match payments. See
+  [Reading a bank statement](bankafschrift.en.md).
+- **Customers:** save the details of customers. See [Customers](klanten.en.md).
+- **Products:** save lines you use often. See
+  [Products](facturen.en.md#products).
+- **Reports:** your year overview, profit and loss, balance sheet and VAT
+  return. See [Reports](rapporten.en.md).
+- **Import:** take over your records from another bookkeeping app. See
+  [Moving to Huismus](overstappen.en.md).
+- **Settings:** set up Huismus. See [Settings](instellingen.en.md).
+- **Help:** this explanation.
 
 Below the menu is **Log out**. In the Mac app and the Windows app you only see it
 if you set a password.

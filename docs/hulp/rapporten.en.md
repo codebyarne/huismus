@@ -8,13 +8,11 @@ At the top you choose a report with the tabs, and next to it the year or the
 period. Huismus works everything out from what you already filled in. You don't
 have to do anything for it.
 
-| Report | What for |
-|---|---|
-| **Year overview** | what you earned, spent and kept |
-| **Profit and loss** | the same profit, the way your accountant knows it |
-| **Balance sheet** | what your business owns and owes |
-| **VAT return** | the amounts for your return, per box |
-| **ICP declaration** | your services to businesses in other EU countries |
+- **Year overview:** what you earned, spent and kept
+- **Profit and loss:** the same profit, the way your accountant knows it
+- **Balance sheet:** what your business owns and owes
+- **VAT return:** the amounts for your return, per box
+- **ICP declaration:** your services to businesses in other EU countries
 
 ## Year overview
 
