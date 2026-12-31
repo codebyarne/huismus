@@ -58,6 +58,13 @@ def _exported_and_gone(make, *, language="nl") -> tuple[bytes, dict]:
     return content, figures
 
 
+def _expenses_cents(year: int) -> int:
+    """Without the stock and the interest (#110): those come from the balance
+    sheet and the bank, which the CSV files don't hold; a backup does."""
+    overview = compute_year_overview(year)
+    return overview.expenses_cents - overview.stock_change_cents - overview.interest_cents
+
+
 def _figures() -> dict:
     years = sorted(bundle.years())
     documents = Document.objects.with_payment_totals()
@@ -70,7 +77,7 @@ def _figures() -> dict:
         "years": {
             year: (
                 compute_year_overview(year).revenue_cents,
-                compute_year_overview(year).expenses_cents,
+                _expenses_cents(year),
             )
             for year in years
         },
