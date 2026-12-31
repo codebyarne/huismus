@@ -11,7 +11,7 @@ from datetime import date
 from django.utils.text import get_text_list
 from django.utils.translation import gettext as _
 
-from huismus.ledger.journal import proposed_returns
+from huismus.ledger.vat_bookings import proposed_returns
 from huismus.ledger.vat_payments import ReturnPaid
 from huismus.reports.periods import Period, period_name
 
