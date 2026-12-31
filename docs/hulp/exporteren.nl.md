@@ -74,6 +74,10 @@ Een [investering](uitgaven.nl.md#investeringen) staat erin met de
 afschrijving per maand, en in de beginbalans van het jaar erna. In de export
 staat ook `investeringen.csv`.
 
+Je [leningen](boekhouder.nl.md#leningen) en je
+[voorraad](boekhouder.nl.md#voorraad) staan alleen in de auditfile, niet in de
+CSV-bestanden. Een [back-up](back-ups.nl.md) neemt alles mee.
+
 Las je bankafschriften in, dan staat elke rekening er met zijn saldo in, zoals
 op het afschrift. Een bankregel die je oversloeg of die Huismus niet herkende,
 staat op **Bankregels nog te verwerken**. Een bankregel die je **Privé**
