@@ -14,7 +14,7 @@ from django.db import transaction
 from django.utils.translation import gettext_lazy as _
 
 from huismus.core.forms import EuroCentsField, HTML5DateInput
-from huismus.ledger.journal import line_cost_cents
+from huismus.ledger.costs import line_cost_cents
 
 from .depreciation import MAX_PERCENT, MAX_PERCENT_GOODWILL, max_percent_exceeded
 from .models import Asset, AssetKind, ExpenseLine

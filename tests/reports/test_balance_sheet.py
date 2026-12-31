@@ -15,13 +15,7 @@ from huismus.demo.history import create_history
 from huismus.expenses.models import Expense
 from huismus.export.xaf import _opening_lines
 from huismus.ledger.accounts import chart
-from huismus.ledger.journal import (
-    EQUITY_ACCOUNTS,
-    OPENING,
-    balances,
-    opening_debtors,
-    year_journal,
-)
+from huismus.ledger.journal import EQUITY_ACCOUNTS, OPENING, balances, opening_debtors, year_journal
 from huismus.ledger.opening import known_on, suggested_day
 from huismus.ledger.reconciliation import differences
 from huismus.reports.balance_sheet import compute_balance_sheet

@@ -11,7 +11,8 @@ import pytest
 from huismus.expenses.lines import ExpenseLineInput, create_expense
 from huismus.expenses.models import Asset, AssetKind, VatRate
 from huismus.ledger.accounts import ASSET_ACCOUNTS, chart
-from huismus.ledger.journal import asset_cost_cents, balances, journal, year_journal
+from huismus.ledger.costs import asset_cost_cents
+from huismus.ledger.journal import balances, journal, year_journal
 from huismus.reports.profit_and_loss import compute_profit_and_loss
 from huismus.reports.year_overview import compute_year_overview
 
