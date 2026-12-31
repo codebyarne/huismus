@@ -185,6 +185,18 @@ niets. Met de KOR zie je hier niets van.
 Voor je boekhouder kun je ook een export downloaden. Zie
 [Exporteren](exporteren.nl.md).
 
+### Btw betaald
+
+Houd je een [balans](boekhouder.nl.md#de-balans-en-de-jaarrekening) bij, dan zie
+je bij een periode die voorbij is onder **Betaling** of de btw betaald is.
+
+- **Lees je afschriften in?** Klik op **Bank** bij de betaling op
+  [**Btw**](bankafschrift.nl.md#wat-huismus-doet). Meer hoef je niet te doen.
+- **Lees je geen afschriften in, of betaalde je vanaf een privérekening?** Klik
+  op **Btw betaald** en vul de datum en het bedrag in.
+
+Met **Terugdraaien** haal je een betaling weg die je zelf invulde.
+
 ## Opgaaf ICP
 
 Factureer je diensten met btw verlegd aan een ondernemer in een ander EU-land,
