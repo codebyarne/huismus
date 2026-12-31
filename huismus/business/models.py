@@ -341,6 +341,8 @@ class OpeningBalance(TimestampedModel):
     bank_cents = models.BigIntegerField(_("banksaldo zonder afschrift (cent)"), default=0)
     # Below zero: to get back.
     vat_to_pay_cents = models.BigIntegerField(_("btw te betalen (cent)"), default=0)
+    # What was there to sell (StockCount has the end of each year since).
+    stock_cents = models.BigIntegerField(_("voorraad (cent)"), default=0)
 
     class Meta:
         verbose_name = _("beginbalans")
@@ -356,3 +358,42 @@ class OpeningBalance(TimestampedModel):
     @classmethod
     def current(cls) -> "OpeningBalance | None":
         return cls.objects.filter(pk=1).first()
+
+
+class Loan(TimestampedModel):
+    """Money borrowed for the business (issue #110; the owner, 2026-12-31).
+    What came in and what was paid back are bank lines
+    (bank.BankTransaction.loan); what is owed follows from those
+    (ledger.loans) and is stored nowhere."""
+
+    name = models.CharField(_("naam"), max_length=100)
+    lender = models.CharField(_("van wie je leende"), max_length=100, blank=True)
+    # Under Langlopende schulden on the balance sheet, else Kortlopende.
+    long_term = models.BooleanField(_("langer dan een jaar"), default=True)
+    # Owed on the day the balance sheet begins (OpeningBalance.starts_on).
+    opening_cents = models.BigIntegerField(_("schuld op de beginbalans (cent)"), default=0)
+
+    class Meta:
+        verbose_name = _("lening")
+        verbose_name_plural = _("leningen")
+        ordering = ["name", "pk"]
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class StockCount(TimestampedModel):
+    """What the business had to sell at the end of a year, at what it paid
+    for it (issue #110; the owner, 2026-12-31). A year without one has the
+    stock of the year before; the first is OpeningBalance.stock_cents."""
+
+    year = models.PositiveIntegerField(_("jaar"), unique=True)
+    cents = models.BigIntegerField(_("voorraad (cent)"))
+
+    class Meta:
+        verbose_name = _("voorraad")
+        verbose_name_plural = _("voorraad")
+        ordering = ["year"]
+
+    def __str__(self) -> str:
+        return str(self.year)

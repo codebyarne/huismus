@@ -62,7 +62,7 @@ def preview_bank_booking(arguments):
     line = _bank_transaction(arguments)
     found = {"line": bank_line_data(line)}
     if line.can_undo:
-        if line.is_private or line.is_vat:
+        if line.is_marked:
             return {
                 **found,
                 "action": "undo_bank_booking",

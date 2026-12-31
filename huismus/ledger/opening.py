@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 
 from huismus.bank.models import BankTransaction
+from huismus.business.models import Loan, OpeningBalance
 
 from .accounts import ASSET_ACCOUNTS, BANK_SUSPENSE, CREDITORS, DEBTORS, bank_accounts
 from .booking import VAT_RETURN_ACCOUNTS
@@ -37,6 +38,9 @@ class Known:
     assets_cents: int = 0
     # Bank lines still to process: money whose place isn't known yet.
     suspense_cents: int = 0
+    # Filled in apart, under Je balans aanvullen (#110).
+    stock_cents: int = 0
+    loans_cents: int = 0
     # The VAT since `vat_since`: the last return and what came after it.
     vat_since: date = date.min
     vat_cents: int = 0
@@ -44,7 +48,8 @@ class Known:
     def equity_cents(self, banks_cents: int, vat_to_pay_cents: int) -> int:
         """What the business had, minus what it owed."""
         had = banks_cents + self.debtors_cents + self.assets_cents + self.suspense_cents
-        return had - self.creditors_cents - vat_to_pay_cents
+        had += self.stock_cents
+        return had - self.creditors_cents - self.loans_cents - vat_to_pay_cents
 
 
 def suggested_day(year: int) -> date:
@@ -70,6 +75,7 @@ def quarter_start(day: date) -> date:
 def known_on(day: date) -> Known:
     """Everything before `day`, read from the ledger. The bank and the VAT
     are only a suggestion (OpeningBalance has what the user says)."""
+    opening = OpeningBalance.current()
     before = balances(journal(date.min, day - timedelta(days=1)))
     first_of = {b.account_iban: b for b in first_balances(date.min, date.max)}
     banks = []
@@ -101,6 +107,8 @@ def known_on(day: date) -> Known:
         creditors_cents=-before.get(CREDITORS, 0),
         assets_cents=sum(before.get(number, 0) for number in asset_accounts),
         suspense_cents=before.get(BANK_SUSPENSE, 0),
+        stock_cents=opening.stock_cents if opening else 0,
+        loans_cents=sum(loan.opening_cents for loan in Loan.objects.all()),
         vat_since=since,
         vat_cents=-sum(recent.get(number, 0) for number in VAT_RETURN_ACCOUNTS),
     )

@@ -53,6 +53,8 @@ flowchart TB
     end
     subgraph business
         OpeningBalance["OpeningBalance<br/>(beginbalans, één rij)"]
+        Loan["Loan<br/>(lening)"]
+        StockCount["StockCount<br/>(voorraad per jaar)"]
         Settings["Settings<br/>(één rij)"]
     end
     subgraph imports

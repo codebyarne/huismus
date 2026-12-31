@@ -29,11 +29,20 @@
 {% if sheet.has_waiting_lines %}<div class="hint-banner is-warn" id="nog-verwerken" style="margin-bottom:var(--s-4)"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg><span><strong>{% translate "Je hebt nog bankregels die niet verwerkt zijn." %}</strong> {% translate "Verwerk ze op Bank, dan komt het geld op de goede plek." %}{% if can_open %} <a href="{% url 'bank:statement' %}">{% translate "Naar Bank" %}</a>{% endif %}</span></div>{% endif %}
 <section class="card" style="margin-bottom:var(--s-5)"><div class="table-wrap">{% include "reports/_balance_sheet_liabilities.html" %}</div></section>
 
+{% if can_open %}
+<h2 style="margin-bottom:var(--s-3)">{% translate "Je balans aanvullen" %}</h2>
+<section class="card" id="aanvullen" style="margin-bottom:var(--s-5)">
+    <ul class="list">
+        <li id="aanvullen-beginbalans" style="flex-wrap:nowrap"><div class="grow"><strong>{% translate "Beginbalans" %}</strong><div class="small muted">{% blocktranslate with day=opening.starts_on|date:"j F Y" %}Je balans begint op {{ day }}.{% endblocktranslate %}</div></div><a class="btn btn-secondary btn-sm" href="{% url 'reports:opening_balance' %}?jaar={{ year }}">{% translate "Wijzigen" %}</a></li>
+        <li id="aanvullen-leningen" style="flex-wrap:nowrap"><div class="grow"><strong>{% translate "Leningen" %}</strong><div class="small muted">{% translate "Geld dat je voor je bedrijf leende." %}</div></div>{% if loan_count %}<a class="btn btn-secondary btn-sm" href="{% url 'reports:loans' %}?jaar={{ year }}">{% translate "Bekijken" %}</a>{% else %}<a class="btn btn-secondary btn-sm" href="{% url 'reports:loan_add' %}?jaar={{ year }}">{% translate "Toevoegen" %}</a>{% endif %}</li>
+        {% if year <= this_year %}<li id="aanvullen-voorraad" style="flex-wrap:nowrap"><div class="grow"><strong>{% translate "Voorraad" %}</strong><div class="small muted">{% if stock_filled_in %}{% translate "Ingevuld op 31 december." %}{% else %}{% translate "Wat je hebt liggen om te verkopen." %}{% endif %}</div></div><a class="btn btn-secondary btn-sm" href="{% url 'reports:stock' %}?jaar={{ year }}">{% if stock_filled_in %}{% translate "Wijzigen" %}{% else %}{% translate "Invullen" %}{% endif %}</a></li>{% endif %}
+    </ul>
+</section>
+{% endif %}
 <h2 style="margin-bottom:var(--s-3)">{% translate "Zo telt Huismus" %}</h2>
 <ul class="muted small stack" style="gap:var(--s-2);margin:0;padding-left:var(--s-5)">
     <li>{% translate "Huismus maakt de balans uit je facturen, uitgaven, investeringen en bankafschriften. Verander je iets in een eerder jaar, dan verandert de balans mee." %}</li>
     {% with source_balance="https://www.belastingdienst.nl/wps/wcm/connect/fisin/fisin2026/winst_en_verliesrekening_en_balans" %}<li>{% blocktranslate with start=sheet.first_day|date:"j F" end=sheet.last_day|date:"j F" %}Ondernemingsvermogen op {{ end }} = {{ start }} + resultaat − privé-opnamen + privé-stortingen.{% endblocktranslate %} <a href="{{ source_balance }}" target="_blank" rel="noopener">{% translate "Winst-en-verliesrekening en balans" %}</a></li>{% endwith %}
-    <li>{% blocktranslate with day=opening.starts_on|date:"j F Y" %}Je balans begint op {{ day }}.{% endblocktranslate %}{% if can_open %} <a href="{% url 'reports:opening_balance' %}?jaar={{ year }}">{% translate "Beginbalans wijzigen" %}</a>{% endif %}</li>
 </ul>
 {% elif opening %}
 <div class="card"><div class="empty">

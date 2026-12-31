@@ -33,7 +33,7 @@ from django.utils.translation import gettext as _
 
 from huismus.bank.models import BankBalance, BankTransaction
 from huismus.bank.private_accounts import private_ibans
-from huismus.business.models import OpeningBalance, Settings
+from huismus.business.models import Loan, OpeningBalance, Settings
 from huismus.documents.models import Payment
 from huismus.expenses.models import Asset, ExpensePayment
 from huismus.reports.models import VatPayment
@@ -43,14 +43,17 @@ from .accounts import (
     BANK_SUSPENSE,
     DEBTORS,
     EQUITY,
+    INTEREST,
     OPENING_SUSPENSE,
     PRIVATE_DEPOSITS,
     PRIVATE_WITHDRAWALS,
+    STOCK,
     VAT_ELSEWHERE,
     VAT_PAID,
     VAT_ROUNDING,
     bank_accounts,
     chart,
+    loan_account,
 )
 from .booking import BANK_JOURNAL, GENERAL, VAT_RETURN_ACCOUNTS, Line, Transaction
 from .costs import (
@@ -62,6 +65,7 @@ from .costs import (
     settlement_bookings,
 )
 from .sales import booking_sign, issued, sale_bookings
+from .stock import stock_bookings
 from .vat_bookings import vat_payment_booking, vat_returns_paid
 
 # The reference of the booking that begins the balance sheet (#110).
@@ -103,6 +107,10 @@ def _bank_line(line, bank_account: dict[str, str], rounding: dict[int, int]) -> 
     if line.is_vat:
         cents = rounding.get(line.pk, 0)
         others = [Line(VAT_PAID, rest + cents), Line(VAT_ROUNDING, -cents)]
+    elif line.is_loan:
+        # Borrowed, or paid back with its interest (#110).
+        loan = loan_account(line.loan).number
+        others = [Line(loan, -line.loan_cents), Line(INTEREST, line.interest_cents)]
     elif not line.is_private:
         others = [Line(BANK_SUSPENSE, rest)]
     elif line.is_outgoing:
@@ -167,10 +175,11 @@ def _first_balance(balance, account: str, opening: OpeningBalance | None) -> Tra
 
 
 def _begin(opening: OpeningBalance) -> Transaction:
-    """The balance sheet begins (#110): the bank and the VAT to pay become
-    what the user filled in, whatever the ledger had there, and equity takes
-    the difference. What customers owed, what was still to pay to suppliers,
-    investments and the bank lines still to process stay as they are."""
+    """The balance sheet begins (#110): the bank, the VAT to pay, the stock
+    and what is owed on loans become what the user filled in, whatever the
+    ledger had there, and equity takes the difference. What customers owed,
+    what was still to pay to suppliers, investments and the bank lines still
+    to process stay as they are."""
     # Ends the day before, so this journal() doesn't come back here.
     before = balances(journal(date.min, opening.starts_on - timedelta(days=1)))
     bank_account = {iban: account.number for iban, account in bank_accounts().items()}
@@ -189,6 +198,8 @@ def _begin(opening: OpeningBalance) -> Transaction:
     target[OPENING_SUSPENSE] = 0
     target |= dict.fromkeys(VAT_ACCOUNTS, 0)
     target[VAT_PAID] = -opening.vat_to_pay_cents
+    target[STOCK] = opening.stock_cents
+    target |= {loan_account(loan).number: -loan.opening_cents for loan in Loan.objects.all()}
     lines = [
         Line(number, cents - before.get(number, 0)) for number, cents in sorted(target.items())
     ]
@@ -252,6 +263,7 @@ def journal(first_day: date, last_day: date) -> list[Transaction]:
         for balance in first_balances(first_day, last_day)
         if balance.account_iban not in private
     ]
+    transactions += stock_bookings(opening, first_day, last_day)
     # Per VAT payment, by the bank line's or the payment's own key.
     vat_paid = vat_returns_paid(last_day)
     rounding = {
@@ -266,9 +278,9 @@ def journal(first_day: date, last_day: date) -> list[Transaction]:
     ]
     transactions += [
         _bank_line(line, bank_account, rounding)
-        for line in BankTransaction.objects.filter(booked_on__range=(first_day, last_day)).exclude(
-            account_iban__in=private
-        )
+        for line in BankTransaction.objects.filter(booked_on__range=(first_day, last_day))
+        .exclude(account_iban__in=private)
+        .select_related("loan")
     ]
     for transaction in transactions:
         transaction.lines = [line for line in transaction.lines if line.cents]

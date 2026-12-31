@@ -12,6 +12,12 @@ only the headings Huismus knows; the notes say what isn't in it.{% endcomment %}
         <tr><td style="padding-left:var(--s-6)">{% translate "Afschrijvingen" %}</td><td class="r amount">{{ statement.depreciation_cents|money }}</td></tr>
     </tbody>
     {% endif %}
+    {% if statement.stock_change_cents %}{% comment %}What was bought and is still there comes off the costs (#110).{% endcomment %}
+    <tbody id="voorraadmutatie">
+        <tr><th scope="rowgroup" colspan="2" style="text-align:left;font-weight:var(--fw-bold)">{% translate "Voorraad" %}</th></tr>
+        <tr><td style="padding-left:var(--s-6)">{% if statement.stock_change_cents < 0 %}{% translate "Meer voorraad (af van je kosten)" %}{% else %}{% translate "Minder voorraad (bij je kosten)" %}{% endif %}</td><td class="r amount">{{ statement.stock_change_cents|money }}</td></tr>
+    </tbody>
+    {% endif %}
     <tbody>
         <tr><th scope="rowgroup" colspan="2" style="text-align:left;font-weight:var(--fw-bold)">{% translate "Bedrijfskosten" %} <span class="muted small" style="font-weight:normal">{% if statement.costs_without_vat %}{% translate "zonder btw" %}{% else %}{% translate "met btw" %}{% endif %}</span></th></tr>
         {% for line in statement.cost_lines %}
@@ -21,5 +27,11 @@ only the headings Huismus knows; the notes say what isn't in it.{% endcomment %}
         {% endfor %}
         <tr><td style="font-weight:var(--fw-semibold)">{% translate "Totaal bedrijfskosten" %}</td><td class="r amount" style="font-weight:var(--fw-semibold)">{{ statement.costs_cents|money }}</td></tr>
     </tbody>
+    {% if statement.interest_cents %}
+    <tbody id="rente">
+        <tr><th scope="rowgroup" colspan="2" style="text-align:left;font-weight:var(--fw-bold)">{% translate "Financiële baten en lasten" %}</th></tr>
+        <tr><td style="padding-left:var(--s-6)">{% translate "Rente op leningen" %}</td><td class="r amount">{{ statement.interest_cents|money }}</td></tr>
+    </tbody>
+    {% endif %}
     <tfoot><tr><td>{% translate "Winst" %}</td><td class="r amount">{{ statement.profit_cents|money }}</td></tr></tfoot>
 </table>

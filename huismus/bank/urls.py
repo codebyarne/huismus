@@ -16,5 +16,6 @@ urlpatterns = [
     path("<int:pk>/overslaan/", views.skip, name="skip"),
     path("<int:pk>/prive/", views.private, name="private"),
     path("<int:pk>/btw/", views.vat, name="vat"),
+    path("<int:pk>/lening/", views.loan, name="loan"),
     path("<int:pk>/terugzetten/", views.restore, name="restore"),
 ]
