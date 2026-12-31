@@ -173,7 +173,7 @@ def auditfile(year: int) -> bytes:
     _add(header, "fiscalYear", year)
     _add(header, "startDate", first_day.isoformat())
     _add(header, "endDate", last_day.isoformat())
-    _add(header, "curCode", settings.currency or "EUR")
+    _add(header, "curCode", "EUR")
     _add(header, "dateCreated", date.today().isoformat())
     _add(header, "softwareDesc", "Huismus")
     _add(header, "softwareVersion", current_version()[:20])

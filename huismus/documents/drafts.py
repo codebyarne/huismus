@@ -199,7 +199,6 @@ def copy_document(document):
             status="draft",
             contact=document.contact,
             language=document.language,
-            currency=document.currency,
             intro_text=document.intro_text,
             footer_text=document.footer_text,
             attention=document.attention,

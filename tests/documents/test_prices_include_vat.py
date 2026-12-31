@@ -72,7 +72,6 @@ def _post_data(document=None, *, prices_include_vat):
         "contact": str(Contact.objects.create(company_name="Klant BV").pk),
         "issue_date": "2026-11-28",
         "language": "nl",
-        "currency": "EUR",
         "lines-TOTAL_FORMS": "1",
         "lines-INITIAL_FORMS": "0",
         "lines-MIN_NUM_FORMS": "0",

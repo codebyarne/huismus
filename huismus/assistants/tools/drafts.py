@@ -163,7 +163,6 @@ def create_draft(arguments):
         "contact": str(contact.pk),
         "issue_date": timezone.localdate().isoformat(),
         "language": settings.default_language,
-        "currency": settings.currency,
         "footer_text": settings.default_footer_text,
     }
     if settings.default_prices_include_vat:

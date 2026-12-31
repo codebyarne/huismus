@@ -329,7 +329,6 @@ def test_editing_and_issuing_a_reopened_invoice_through_the_editor(logged_in, se
         "due_date": invoice.due_date.isoformat(),
         "delivery_date": "",
         "language": "nl",
-        "currency": "EUR",
         "intro_text": "",
         "footer_text": "",
         "notes": "",

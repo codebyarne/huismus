@@ -45,7 +45,6 @@ def _form_data(**changes):
         "quote_number_format": "OFF-{year}-{seq:04d}",
         "number_reset_yearly": "on",
         "default_language": "nl",
-        "currency": "EUR",
         "smtp_provider": "",
         "smtp_host": "",
         "smtp_port": "",

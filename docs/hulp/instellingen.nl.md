@@ -94,7 +94,6 @@ Afhankelijk van je antwoord zie je deze velden:
 - **Standaardtaal voor documenten:** Nederlands of Engels, voor nieuwe
   facturen en offertes. Per document kun je een andere taal kiezen. De taal
   van Huismus zelf kies je bij [Weergave](#weergave).
-- **Valuta:** laat dit op EUR staan. Huismus rekent en toont alles in euro's.
 
 Zo bouw je een nummerformaat:
 

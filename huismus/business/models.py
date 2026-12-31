@@ -163,6 +163,8 @@ class Settings(TimestampedModel):
         choices=[("nl", "Nederlands"), ("en", "English")],
         default="nl",
     )
+    # On no screen, and nothing reads it: Huismus works in euros only, until
+    # invoices in another currency are built (#381).
     currency = models.CharField(_("valuta"), max_length=3, default="EUR")
 
     # Mailing documents (SPEC.md M10). No password field: the password is

@@ -33,7 +33,6 @@ def test_the_editor_saves_the_reference(client):
         "attention_contact": draft.contact.pk,
         "reference": "Kosten 2025",
         "language": "nl",
-        "currency": "EUR",
         "lines-TOTAL_FORMS": "1",
         "lines-INITIAL_FORMS": "0",
         "lines-MIN_NUM_FORMS": "0",

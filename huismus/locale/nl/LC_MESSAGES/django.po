@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: huismus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 22:34+0100\n"
+"POT-Creation-Date: 2026-12-31 13:52+0100\n"
 "PO-Revision-Date: 2026-09-25 08:36+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -6014,13 +6014,13 @@ msgstr ""
 msgid "Categorieën"
 msgstr ""
 
-msgid "Projecten"
-msgstr ""
-
 msgid "Investeringen"
 msgstr ""
 
 msgid "Artikelen"
+msgstr ""
+
+msgid "Projecten"
 msgstr ""
 
 msgid "Rapporten"
@@ -8854,9 +8854,6 @@ msgid "Kenmerk"
 msgstr ""
 
 msgid "leeg: je vaste betaallink"
-msgstr ""
-
-msgid "Valuta"
 msgstr ""
 
 msgid "Introductietekst"

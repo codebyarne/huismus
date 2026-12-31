@@ -58,7 +58,6 @@ def _post(draft, order=None, **extra):
         "due_date": "",
         "delivery_date": "",
         "language": "nl",
-        "currency": "EUR",
         "intro_text": "",
         "footer_text": "",
         "notes": "",

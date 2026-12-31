@@ -147,7 +147,6 @@
             <div class="card-pad"><div class="fieldset">
                 {% translate "Standaardtaal voor documenten" as language_label %}
                 {% field form.default_language span=3 label=language_label %}
-                {% field form.currency span=3 %}
             </div></div>
         </section>
         {% elif topic.slug == "huisstijl" %}{% include "business/_look.html" %}

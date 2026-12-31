@@ -94,8 +94,6 @@ on your answer you see these fields:
 - **Default language for documents:** Dutch or English, for new invoices and
   quotes. You can choose another language per document. You choose the language
   of Huismus itself under [Appearance](#appearance).
-- **Currency:** leave this at EUR. Huismus counts and shows everything in
-  euros.
 
 This is how you build a number format:
 

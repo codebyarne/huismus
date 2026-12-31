@@ -50,7 +50,6 @@ def _form(document, **line):
         "contact": document.contact.pk,
         "attention_contact": document.contact.pk,
         "language": "nl",
-        "currency": "EUR",
         "lines-TOTAL_FORMS": "1",
         "lines-INITIAL_FORMS": "1",
         "lines-MIN_NUM_FORMS": "0",
