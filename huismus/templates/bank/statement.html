@@ -54,7 +54,7 @@
     <section class="card">
         <ul class="list">
             {% for item in to_do %}{% with line=item.line %}
-            <li style="flex-wrap:wrap" id="regel-{{ line.pk }}"{% if item.proposal or item.several %} data-voorstel{% endif %}>
+            <li style="flex-wrap:wrap" id="regel-{{ line.pk }}"{% if item.is_proposal %} data-voorstel{% endif %}>
                 {% include "bank/_side.html" %}
                 {% include "bank/_handle.html" %}
             </li>

@@ -39,9 +39,11 @@ from .filing import (
 from .icp import compute_icp
 from .icp_csv import header as icp_header
 from .icp_csv import rows as icp_rows
+from .models import VatPayment
 from .opening_form import DayForm, OpeningBalanceForm
 from .periods import MONTH, QUARTER, YEAR, Period, period_name
 from .profit_and_loss import compute_profit_and_loss
+from .vat_payment import VatPaymentForm, payment_card
 from .vat_return import EXEMPT_NOTE, KOR_NOTE, NOT_COUNTED_TITLES, compute_vat_return
 from .vat_return_csv import header as vat_return_header
 from .vat_return_csv import rows as vat_return_rows
@@ -452,6 +454,7 @@ def vat_return(request):
                 (period.as_kind(YEAR), _("Jaar")),
             ],
             **({} if report.kor_on else _filing_context(period, today)),
+            "payment_card": None if report.kor_on else payment_card(period, report.balance_cents),
         },
     )
 
@@ -521,6 +524,47 @@ def vat_return_undo(request):
     # Under the KOR there is no button; what was recorded stays (#377).
     if charges_vat():
         undo_filing(period)
+    return _back_to_period(period)
+
+
+@login_required
+def vat_payment(request):
+    """Btw betaald (#110, design ronde-110-aanvullen): a payment that is on no
+    statement in Huismus. A period without the card has nothing to fill in."""
+    if request.method == "POST":
+        period = _posted_period(request)
+        if period is None:
+            return redirect("reports:vat_return")
+    else:
+        period = Period.parse(request.GET.get("periode"), today=timezone.localdate())
+    report = compute_vat_return(period)
+    card = None if report.kor_on else payment_card(period, report.balance_cents)
+    if card is None or card.payment:
+        return _back_to_period(period)
+    form = VatPaymentForm(request.POST or None, period=period, balance_cents=report.balance_cents)
+    if request.method == "POST" and form.is_valid():
+        if form.save():
+            messages.success(request, _("Betaling van je btw opgeslagen."))
+        else:
+            messages.error(request, _("Deze aangifte had al een betaling."))
+        return _back_to_period(period)
+    return render(
+        request,
+        "reports/vat_payment.html",
+        {"form": form, "period": period, "period_name": period_name(period)},
+    )
+
+
+@login_required
+@require_POST
+def vat_payment_undo(request):
+    """Terugdraaien of a payment filled in by hand; one from a statement is
+    undone on Bank."""
+    period = _posted_period(request)
+    if period is None:
+        return redirect("reports:vat_return")
+    if VatPayment.objects.filter(period=str(period)).delete()[0]:
+        messages.success(request, _("Betaling van je btw teruggedraaid."))
     return _back_to_period(period)
 
 

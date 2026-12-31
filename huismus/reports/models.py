@@ -3,6 +3,8 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
+from huismus.core.models import TimestampedModel
+
 
 class VatFiling(models.Model):
     """A VAT return the user said they filed (issue #377): the amounts
@@ -25,6 +27,31 @@ class VatFiling(models.Model):
     class Meta:
         verbose_name = _("vastgelegde btw-aangifte")
         verbose_name_plural = _("vastgelegde btw-aangiftes")
+        ordering = ["first_day"]
+
+    def __str__(self) -> str:
+        return self.period
+
+
+class VatPayment(TimestampedModel):
+    """VAT of a return paid or received without a line of a bank statement
+    (issue #110; the owner, 2026-12-31): from a bank without statements in
+    Huismus, or privately. The user fills it in with the VAT return. One
+    from a statement is a bank line (BankTransaction.State.VAT)."""
+
+    # The return it was for, as in VatFiling. One payment per return.
+    period = models.CharField(_("periode"), max_length=7, unique=True)
+    first_day = models.DateField(_("eerste dag"))
+    last_day = models.DateField(_("laatste dag"))
+    paid_on = models.DateField(_("betaald op"))
+    # Paid to the Belastingdienst; below zero: received from it.
+    amount_cents = models.BigIntegerField(_("bedrag (cent)"))
+    # From or to the owner's own account: a private deposit or withdrawal.
+    privately = models.BooleanField(_("privé betaald"), default=False)
+
+    class Meta:
+        verbose_name = _("btw-betaling")
+        verbose_name_plural = _("btw-betalingen")
         ordering = ["first_day"]
 
     def __str__(self) -> str:
