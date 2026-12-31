@@ -12,7 +12,7 @@ from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_POST
 
 from huismus.business.kor_limit import kor_limit_status
-from huismus.business.models import OpeningBalance, Settings
+from huismus.business.models import Loan, OpeningBalance, Settings, StockCount
 from huismus.core.csv_files import Amount, csv_response
 from huismus.core.query_params import int_param
 from huismus.devices import identity as device_identity
@@ -210,10 +210,16 @@ def profit_and_loss_csv(request):
     if statement.depreciation_cents:
         depreciation = _("Afschrijvingen")
         rows.append([depreciation, depreciation, Amount(statement.depreciation_cents)])
+    if statement.stock_change_cents:
+        change = Amount(statement.stock_change_cents)
+        rows.append([_("Voorraad"), _("Verandering van je voorraad"), change])
     rows += [[costs, line.name, Amount(line.amount_cents)] for line in statement.cost_lines]
     # Its own heading, so adding up a heading in a spreadsheet never counts
     # the costs twice.
     rows.append([_("Totaal bedrijfskosten"), statement.costs_label, Amount(statement.costs_cents)])
+    if statement.interest_cents:
+        interest = Amount(statement.interest_cents)
+        rows.append([_("Financiële baten en lasten"), _("Rente op leningen"), interest])
     rows.append([_("Winst"), "", Amount(statement.profit_cents)])
     header = [_("rubriek"), _("regel"), _("bedrag")]
     return csv_response(f"winst-en-verlies-{year}.csv", header, rows)
@@ -231,6 +237,8 @@ def balance_sheet(request):
     year = _requested_year(request)
     context = _balance_sheet_context(year)
     context["opening"] = OpeningBalance.current()
+    context["loan_count"] = Loan.objects.count()
+    context["stock_filled_in"] = StockCount.objects.filter(year=year).exists()
     context["can_open"] = not device_identity.is_viewer()
     context["this_year"] = timezone.localdate().year
     context["show_icp"] = profile().shows_icp
