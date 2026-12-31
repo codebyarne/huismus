@@ -9,7 +9,8 @@ auditfile, and for the ledger on 2026-11-29):
 - a payment: Bank to Debiteuren;
 - an expense: costs per category and input VAT to Bank; one still to pay
   (#398) to Crediteuren, and its payment Crediteuren to Bank on the day it
-  was paid.
+  was paid. So does one whose bank line has another day than its receipt
+  (#110): in between it is owed, or paid ahead.
 
 Derived, because an expense can still change and "Toch bewerken" can take
 an invoice back to draft: bookings stored next to them could drift apart.
@@ -345,8 +346,10 @@ def _purchase(
     if rest:
         lines.append(Line(NO_CATEGORY, rest, _("Bedrag zonder uitgaveregel")))
     # Still to pay (#398): owed to the supplier until it is paid
-    # (_expense_payment). Paid at once: straight from the bank, as before.
-    paid_from = CREDITORS if expense.to_pay else _paid_through(expense, private)
+    # (_expense_payment). Paid by a bank line of another day: on Crediteuren
+    # until that day (_settlement). Else straight from the bank.
+    on_creditors = expense.to_pay or _settled_on(expense, private) is not None
+    paid_from = CREDITORS if on_creditors else _paid_through(expense, private)
     lines.append(Line(paid_from, -expense.amount_cents))
     return transaction
 
@@ -394,6 +397,45 @@ def _year_corrections(
     return found
 
 
+def _settled_on(expense: Expense, private: set[str]) -> date | None:
+    """The day the bank line of an expense paid at once took its money, when
+    that isn't the day of the receipt (#110): a card payment of 31 December
+    leaves the account in January. None when the days are the same, without
+    a line, or for a line of a private account, which isn't in the books."""
+    line = expense.bank_line
+    if expense.to_pay or line is None or line.account_iban in private:
+        return None
+    return line.booked_on if line.booked_on != expense.date else None
+
+
+def _settlements(first_day: date, last_day: date, private: set[str]) -> list[Transaction]:
+    """What _purchase put on Crediteuren for a bank line of another day,
+    taken off on the day of that line, which books the bank itself
+    (_bank_line)."""
+    expenses = (
+        Expense.objects.filter(to_pay=False, bank_lines__booked_on__range=(first_day, last_day))
+        .prefetch_related("bank_lines")
+        .distinct()
+    )
+    found = []
+    for expense in expenses:
+        day = _settled_on(expense, private)
+        if day is not None and first_day <= day <= last_day:
+            found.append(_paid_off(expense, day, expense.amount_cents, BANK_SUSPENSE))
+    return sorted(found, key=lambda transaction: transaction.day)
+
+
+def _paid_off(expense: Expense, day: date, cents: int, through: str) -> Transaction:
+    """An amount off Crediteuren, paid through the account `through`."""
+    return Transaction(
+        BANK_JOURNAL,
+        day,
+        _("Betaling %(name)s") % {"name": expense.supplier or _("uitgave")},
+        f"uitgave-{expense.pk}",
+        lines=[Line(CREDITORS, cents), Line(through, -cents)],
+    )
+
+
 def _expense_payment(paid: ExpensePayment, private: set[str]) -> Transaction:
     """A payment of an expense still to pay (#398): Crediteuren against
     the bank line's suspense account (or the private account, for a line of
@@ -406,17 +448,7 @@ def _expense_payment(paid: ExpensePayment, private: set[str]) -> Transaction:
         through = PRIVATE_DEPOSITS
     else:
         through = BANK
-    expense = paid.expense
-    return Transaction(
-        BANK_JOURNAL,
-        paid.paid_on,
-        _("Betaling %(name)s") % {"name": expense.supplier or _("uitgave")},
-        f"uitgave-{expense.pk}",
-        lines=[
-            Line(CREDITORS, paid.amount_cents),
-            Line(through, -paid.amount_cents),
-        ],
-    )
+    return _paid_off(paid.expense, paid.paid_on, paid.amount_cents, through)
 
 
 def _bank_line(line, bank_account: dict[str, str], rounding: dict[int, int]) -> Transaction:
@@ -632,6 +664,7 @@ def journal(first_day: date, last_day: date) -> list[Transaction]:
     for asset in Asset.objects.filter(in_use_from__lte=last_day).prefetch_related("lines"):
         transactions += _depreciation(asset, asset_plan(asset, no_vat), first_day, last_day)
     transactions += [_expense_payment(paid, private) for paid in expense_payments]
+    transactions += _settlements(first_day, last_day, private)
     bank_account = {iban: account.number for iban, account in bank_accounts().items()}
     transactions += [
         _first_balance(balance, bank_account[balance.account_iban], opening)

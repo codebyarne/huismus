@@ -69,7 +69,7 @@ Rekeningen die Huismus zelf beheert. De omschrijving is de kolom
 | 1290 | Beginbalans, nog in te delen | BVorTusTov | Tussenrekeningen overig | beginbalans, beginsaldo van een afschrift |
 | 1291 | Bankregels nog te verwerken | BVorTusTbt | Tussenrekeningen betalingen | bankregels, en de betalingen en uitgaven die erbij horen |
 | 1580 | Btw betaald en teruggekregen | BSchBepBtwOvm | Overige mutaties omzetbelasting | bankregels die je btw noemt, en de btw in de beginbalans (#110) |
-| 1600 | Crediteuren | BSchCreHac | Handelscrediteuren nominaal | nog niet (#398) |
+| 1600 | Crediteuren | BSchCreHac | Handelscrediteuren nominaal | uitgaven die je nog moet betalen (#398), en een uitgave waarvan de bankregel op een andere dag staat, tot die dag (#110) |
 | 40001 en verder | de naam van de uitgavencategorie | WBedAlkOal | Algemene kosten | uitgaven |
 | 4990 | Afronding btw | WBedAlkOal | Algemene kosten | de centen tussen een btw-aangifte en de betaling ervan (#110) |
 | 4999 | Kosten zonder categorie | WBedAlkOal | Algemene kosten | uitgaven |
