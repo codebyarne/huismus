@@ -17,9 +17,9 @@ your accountant doesn't log in, but works with what you download.
   category and your profit, the way an accountant knows it. Open
   **Reports → Profit and loss**, choose the year and click **Download PDF**
   or **Download CSV**. If you have an [investment](uitgaven.en.md#investments),
-  the part for that year is under **Depreciation**. Purchases of stock and
-  interest aren't listed apart: the other expenses are under business costs,
-  in your own categories.
+  the part for that year is under **Depreciation**. Interest on a
+  [loan](#loans) and a change in your [stock](#stock) are listed apart. The
+  other expenses are under business costs, in your own categories.
 - **The annual accounts**: your balance sheet and your profit and loss
   statement in one PDF. See
   [The balance sheet and the annual accounts](#the-balance-sheet-and-the-annual-accounts).
@@ -70,7 +70,7 @@ interest. The interest goes to **Profit and loss**, the rest comes off your debt
 ### Stock
 
 Do you sell things? At the end of the year, count what you still have and click
-**Fill in** at **Stock** below your balance sheet. Use what you paid for it. If
+**Fill in** at **Stock** below your balance sheet. Use what you paid for it, without VAT if you deduct VAT. If
 you have more than on 1 January, the difference comes off your costs.
 
 ### Closing a year

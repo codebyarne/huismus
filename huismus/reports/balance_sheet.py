@@ -182,7 +182,7 @@ def compute_balance_sheet(year: int) -> BalanceSheet | None:
                 [
                     *loans[False],
                     row(creditors.name, creditors.rgs, CREDITORS, sign=-1),
-                    row(_("Btw te betalen"), "BSchBepBtw", *VAT_ACCOUNTS, sign=-1),
+                    row(_("Btw te betalen"), "BSchBepBtw", *sorted(VAT_ACCOUNTS), sign=-1),
                 ],
             ),
         ),

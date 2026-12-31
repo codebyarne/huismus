@@ -125,17 +125,13 @@ def _candidates(
     """The finished periods a payment on `day` can be for, the latest of
     each kind first: quarters, then months, then the year; and last what was
     still to pay when the balance sheet began."""
-    before_the_start = None
     for first, last in _finished_periods(day):
         period, owed = _owed(first, last, day, vat_by_day, opening)
+        # Else it was over before the balance sheet began: below, once.
         if period == (first, last):
             yield period, owed
-        else:
-            before_the_start = (period, owed)
-    if before_the_start is None and opening is not None and opening[0] <= day:
-        before_the_start = ((date.min, opening[0] - timedelta(days=1)), opening[1])
-    if before_the_start is not None:
-        yield before_the_start
+    if opening is not None and opening[0] <= day:
+        yield (date.min, opening[0] - timedelta(days=1)), opening[1]
 
 
 def _finished_periods(day: date) -> Iterator[tuple[date, date]]:

@@ -68,7 +68,7 @@ def loans(request):
     )
 
 
-def _changed_from(form: "LoanForm") -> int | None:
+def _closed_year_touched(form: "LoanForm") -> int | None:
     """The closed year (#407) a loan changes: one with a debt when the
     balance sheet began."""
     opening = OpeningBalance.current()
@@ -138,9 +138,10 @@ def loan_edit(request, pk):
 def _loan_page(request, loan: Loan | None):
     year = _year(request)
     line = BankTransaction.objects.filter(pk=int_param(request.GET, "regel") or 0).first()
-    form = LoanForm(request.POST or None, instance=loan, opening=OpeningBalance.current())
+    opening = OpeningBalance.current()
+    form = LoanForm(request.POST or None, instance=loan, opening=opening)
     save = request.method == "POST" and form.is_valid()
-    stop = _changed_from(form) if save and "toch_opslaan" not in request.POST else None
+    stop = _closed_year_touched(form) if save and "toch_opslaan" not in request.POST else None
     if save and stop is None:
         saved = form.save()
         messages.success(request, _("%(loan)s opgeslagen.") % {"loan": saved.name})
@@ -158,6 +159,10 @@ def _loan_page(request, loan: Loan | None):
             "year": year,
             # A loan with lines stays: they'd have no place in the books.
             "can_delete": loan is not None and not loan.bank_lines.exists(),
+            # Named in the dialog that asks before deleting.
+            "delete_closed_year": closed_year_from(opening.starts_on.year)
+            if opening is not None and loan is not None and loan.opening_cents
+            else None,
         },
     )
 
@@ -183,7 +188,7 @@ class StockForm(forms.Form):
     def __init__(self, *args, opening: OpeningBalance, year: int, **kwargs):
         super().__init__(*args, **kwargs)
         self.opening, self.year = opening, year
-        start, end = self.fields.values()
+        start, end = self.fields["start_cents"], self.fields["end_cents"]
         first_day = _first_day(opening, year)
         start.label = _("Voorraad op %(day)s") % {"day": date_format(first_day, "j F Y")}
         end.label = _("Voorraad op %(day)s") % {"day": date_format(date(year, 12, 31), "j F Y")}
@@ -218,12 +223,14 @@ class StockForm(forms.Form):
     def less_cents(self) -> int:
         return -(self.change_cents or 0)
 
-    @property
-    def first_changed_year(self) -> int:
-        """The stock on 1 January is that of the end of last year."""
-        changed = self.cleaned_data["start_cents"] != self.initial["start_cents"]
-        begins_here = self.opening.starts_on.year == self.year
-        return self.year - 1 if changed and not begins_here else self.year
+    def closed_year_touched(self) -> int | None:
+        """The first closed year (#407) that saving changes. The stock on
+        1 January is that of the end of last year."""
+        if self.cleaned_data["start_cents"] != self.initial["start_cents"]:
+            begins_here = self.opening.starts_on.year == self.year
+            return closed_year_from(self.year if begins_here else self.year - 1)
+        changed = self.cleaned_data["end_cents"] != self.initial["end_cents"]
+        return closed_year_from(self.year) if changed else None
 
     def save(self) -> None:
         start, end = self.cleaned_data["start_cents"], self.cleaned_data["end_cents"]
@@ -251,7 +258,7 @@ def stock(request):
     form = StockForm(request.POST or None, opening=opening, year=year)
     save = request.method == "POST" and "reken" not in request.POST and form.is_valid()
     confirmed = "toch_opslaan" in request.POST
-    stop = closed_year_from(form.first_changed_year) if save and not confirmed else None
+    stop = form.closed_year_touched() if save and not confirmed else None
     if save and stop is None:
         form.save()
         messages.success(request, _("Voorraad opgeslagen."))
