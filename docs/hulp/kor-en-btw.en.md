@@ -15,7 +15,8 @@ calendar year stays at or below € 20,000 and your work is subject to VAT. For
 the exact conditions, see the [Belastingdienst](https://www.belastingdienst.nl/wps/wcm/connect/nl/btw/content/kor-voorwaarden) (in Dutch).
 
 Choose **No, I use the KOR** and fill in your **KOR text**. That text goes on
-every new invoice, under the total. Huismus doesn't suggest a text: you write it yourself.
+every new invoice, under the total. Huismus fills in a
+suggestion, which you can change into your own text.
 While the KOR is on, Huismus won't issue an invoice without it.
 
 Every line then has 0% VAT.

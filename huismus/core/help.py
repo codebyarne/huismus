@@ -68,7 +68,7 @@ GROUPS = (
         _("Beginnen"),
         # WHATS_NEW: what each release brings, written on release day (CLAUDE.md,
         # Releases).
-        ("beginnen", WHATS_NEW, FEEDBACK),
+        ("beginnen", "waar-vind-je-wat", "instellingen", WHATS_NEW, FEEDBACK),
     ),
     Group(
         _("Overstappen"),
@@ -85,12 +85,14 @@ GROUPS = (
             "bankafschrift",
             "offertes",
             "uren",
+            "klanten",
             "mailen",
             "uitgaven",
             "bonnetjes",
             # After Uitgaven, as in the menu (#125).
             "kilometers",
             "kor-en-btw",
+            "rapporten",
             "back-ups",
             # Issue #74: the copy for the other devices, next to the backups.
             "apparaten",

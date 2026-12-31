@@ -68,6 +68,9 @@ to the right place.
 
 ## After that
 
+- **Finding your way:** every screen in a row is in
+  [Where to find things](waar-vind-je-wat.en.md), and everything you can set is
+  in [Settings](instellingen.en.md).
 - **Backups:** choose a folder for your backups, for example in iCloud Drive
   or OneDrive. See [Backups](back-ups.en.md).
 - **Mail:** to mail invoices from Huismus, set up your mail. See

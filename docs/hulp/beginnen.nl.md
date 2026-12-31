@@ -67,6 +67,9 @@ krijgt een vinkje. Met **Doen** ga je meteen naar de goede plek.
 
 ## Daarna
 
+- **De weg vinden:** elk scherm op een rij staat in
+  [Waar vind je wat](waar-vind-je-wat.nl.md), en alles wat je kunt instellen in
+  [Instellingen](instellingen.nl.md).
 - **Back-ups:** kies een map voor je back-ups, bijvoorbeeld in iCloud Drive
   of OneDrive. Zie [Back-ups](back-ups.nl.md).
 - **Mailen:** wil je facturen vanuit Huismus mailen, stel dan je mail in.

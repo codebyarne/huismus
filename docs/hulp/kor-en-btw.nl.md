@@ -15,8 +15,8 @@ niet boven de € 20.000 komt en je werk met btw belast is. Kijk voor de
 precieze voorwaarden bij de [Belastingdienst](https://www.belastingdienst.nl/wps/wcm/connect/nl/btw/content/kor-voorwaarden).
 
 Kies **Nee, ik gebruik de KOR** en vul je **KOR-tekst** in. Die tekst komt
-op elke nieuwe factuur, onder het totaal. Huismus stelt geen tekst voor: je schrijft hem
-zelf. Zolang de KOR aan staat, geeft Huismus geen factuur uit zonder die
+op elke nieuwe factuur, onder het totaal. Huismus vult een voorstel in. Je
+mag er je eigen tekst van maken. Zolang de KOR aan staat, geeft Huismus geen factuur uit zonder die
 tekst.
 
 Elke regel heeft dan 0% btw.
