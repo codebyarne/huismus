@@ -49,12 +49,14 @@ def expense_list(request):
     category filter, search on supplier or description, "Meer laden", and
     the total of everything that matches (not just the rows shown).
     ?nakijken=1 shows only what an AI assistant filled in, of every year.
+    ?bonnetje=geen only what has no receipt (closing a year, #407).
     ?betaling=open only what is still to pay (#398), always of every year: a
     bill from last year that is still open is never hidden by the year."""
     today = timezone.localdate()
     this_year = today.year
     to_check = request.GET.get("nakijken") == "1"
     only_open = request.GET.get("betaling") == "open"
+    no_receipt = request.GET.get("bonnetje") == "geen"
     if only_open or request.GET.get("jaar") == "alle" or (to_check and "jaar" not in request.GET):
         year = None
     else:
@@ -76,6 +78,9 @@ def expense_list(request):
         reading.mark_seen()
     if only_open:
         expenses = expenses.filter(pk__in=payment.open_expenses().values("pk"))
+    if no_receipt:
+        attached = Attachment.objects.filter(expense=OuterRef("pk"))
+        expenses = expenses.filter(~Exists(attached))
     if year is not None:
         expenses = expenses.filter(date__year=year)
     if lines is not None:
@@ -130,6 +135,7 @@ def expense_list(request):
         "project": project_pk or "",
         "nakijken": "1" if to_check else "",
         "betaling": "open" if only_open else "",
+        "bonnetje": "geen" if no_receipt else "",
         "sorteer": sort,
     }
 
@@ -148,6 +154,7 @@ def expense_list(request):
             "expenses": rows,
             "total": total,
             "total_cents": total_cents,
+            "no_receipt": no_receipt,
             "more_url": more_url,
             "sort": sort_headers(sort, EXPENSE_SORT_FIELDS, sort_url),
             "sorted_by": sort,

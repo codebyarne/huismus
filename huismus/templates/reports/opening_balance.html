@@ -30,6 +30,7 @@
         <div class="row" style="justify-content:space-between;flex-wrap:nowrap;font-weight:var(--fw-semibold)"><span>{% translate "Ondernemingsvermogen" %}</span><span class="amount">{% if form.equity_cents is None %}–{% else %}{{ form.equity_cents|money }}{% endif %}</span></div>
         <span class="help">{% translate "Dit rekent Huismus uit: wat je had, min wat je schuldig was." %}</span>
     </div>
+    {% include "reports/_closed_year.html" %}
     <div class="row" style="justify-content:flex-end;gap:var(--s-2)"><a class="btn btn-secondary" href="{% url 'reports:balance_sheet' %}?jaar={{ year }}">{% translate "Annuleren" %}</a><button class="btn btn-primary" type="submit">{% translate "Opslaan" %}</button></div>
 </form>
 {% endblock %}

@@ -26,6 +26,7 @@ from django.utils.translation import gettext_lazy as _
 from huismus.business.models import Settings
 from huismus.ledger.vat_boxes import BOX_LABELS, BOX_ORDER
 
+from .closing import closed_year_of
 from .models import VatFiling
 from .periods import Period, period_name
 from .vat_return import VatReturn, compute_vat_return
@@ -136,11 +137,25 @@ def counted(expense) -> tuple[date | None, list]:
     return expense.date, lines
 
 
-def needs_confirmation(before, after, *, confirmed: bool) -> VatFiling | None:
-    """The recorded return a save must stop for: a change it counted, not
-    yet confirmed with "Toch opslaan". None: save."""
-    found = expense_warning(before, after)
-    return None if confirmed else found
+@dataclass
+class Stop:
+    """What a change to an expense touches: a recorded VAT return, a year
+    the user closed (#407), or both."""
+
+    filing: VatFiling | None = None
+    closed_year: int | None = None
+
+    def __bool__(self) -> bool:
+        return self.filing is not None or self.closed_year is not None
+
+
+def needs_confirmation(before, after, *, confirmed: bool) -> Stop | None:
+    """What a save must stop for: a change to what was counted, not yet
+    confirmed with "Toch opslaan". None: save."""
+    if confirmed or before == after:
+        return None
+    found = Stop(expense_warning(before, after), closed_year_of(before[0], after[0]))
+    return found or None
 
 
 def expense_warning(before: tuple[date | None, list], after: tuple[date | None, list]):

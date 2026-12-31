@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n money %}
 
 {% block title %}{% blocktranslate %}Balans {{ year }}{% endblocktranslate %} — Huismus{% endblock %}
 
@@ -23,6 +23,16 @@
 
 {% include "reports/_tabs.html" with current="balance_sheet" %}
 
+{% if closing %}
+<div class="hint-banner" id="afgesloten" style="margin-bottom:var(--s-4);flex-wrap:wrap"><svg class="i" aria-hidden="true"><use href="#lock"></use></svg><span style="flex:1 1 12rem">{% blocktranslate with day=closing.closed_at|date:"j F Y" %}<strong>{{ year }} is afgesloten</strong> op {{ day }}.{% endblocktranslate %}</span>{% if can_open %}<form method="post" action="{% url 'reports:reopen_year' %}?jaar={{ year }}">{% csrf_token %}<button class="btn btn-ghost btn-sm" type="submit">{% translate "Heropenen" %}</button></form>{% endif %}</div>
+{% if closing_differences %}
+<section class="card" id="veranderd" style="margin-bottom:var(--s-4)"><div class="table-wrap"><table class="table">
+    <thead><tr><th>{% translate "Veranderd" %}</th><th class="r">{% translate "Bij afsluiten" %}</th><th class="r">{% translate "Nu" %}</th></tr></thead>
+    <tbody>{% for row in closing_differences %}<tr><td>{{ row.name }}</td><td class="r amount">{{ row.closed_cents|money }}</td><td class="r amount">{{ row.now_cents|money }}</td></tr>{% endfor %}</tbody>
+    {% with first=closing_differences.0 %}{% if first.is_result %}<tfoot><tr><td colspan="2">{% translate "Verschil in je resultaat" %}</td><td class="r amount">{{ first.difference_cents|money }}</td></tr></tfoot>{% endif %}{% endwith %}
+</table></div></section>
+{% endif %}
+{% endif %}
 {% if sheet %}
 <p class="muted" style="margin:0 0 var(--s-4)">{% if sheet.begins_in_year %}{% translate "Wat je bedrijf bezit en wat het schuldig is, op de dag dat je balans begint en op de laatste dag van het jaar." %}{% else %}{% translate "Wat je bedrijf bezit en wat het schuldig is, op de eerste en de laatste dag van het jaar." %}{% endif %}</p>
 <section class="card" style="margin-bottom:var(--s-4)"><div class="table-wrap">{% include "reports/_balance_sheet_assets.html" %}</div></section>
@@ -36,6 +46,7 @@
         <li id="aanvullen-beginbalans" style="flex-wrap:nowrap"><div class="grow"><strong>{% translate "Beginbalans" %}</strong><div class="small muted">{% blocktranslate with day=opening.starts_on|date:"j F Y" %}Je balans begint op {{ day }}.{% endblocktranslate %}</div></div><a class="btn btn-secondary btn-sm" href="{% url 'reports:opening_balance' %}?jaar={{ year }}">{% translate "Wijzigen" %}</a></li>
         <li id="aanvullen-leningen" style="flex-wrap:nowrap"><div class="grow"><strong>{% translate "Leningen" %}</strong><div class="small muted">{% translate "Geld dat je voor je bedrijf leende." %}</div></div>{% if loan_count %}<a class="btn btn-secondary btn-sm" href="{% url 'reports:loans' %}?jaar={{ year }}">{% translate "Bekijken" %}</a>{% else %}<a class="btn btn-secondary btn-sm" href="{% url 'reports:loan_add' %}?jaar={{ year }}">{% translate "Toevoegen" %}</a>{% endif %}</li>
         {% if year <= this_year %}<li id="aanvullen-voorraad" style="flex-wrap:nowrap"><div class="grow"><strong>{% translate "Voorraad" %}</strong><div class="small muted">{% if stock_filled_in %}{% translate "Ingevuld op 31 december." %}{% else %}{% translate "Wat je hebt liggen om te verkopen." %}{% endif %}</div></div><a class="btn btn-secondary btn-sm" href="{% url 'reports:stock' %}?jaar={{ year }}">{% if stock_filled_in %}{% translate "Wijzigen" %}{% else %}{% translate "Invullen" %}{% endif %}</a></li>{% endif %}
+        {% if year < this_year and not closing %}<li id="aanvullen-afsluiten" style="flex-wrap:nowrap"><div class="grow"><strong>{% translate "Jaar afsluiten" %}</strong><div class="small muted">{% blocktranslate %}Loop {{ year }} na en leg je balans vast.{% endblocktranslate %}</div></div><a class="btn btn-secondary btn-sm" href="{% url 'reports:close_year' %}?jaar={{ year }}">{% translate "Afsluiten" %}</a></li>{% endif %}
     </ul>
 </section>
 {% endif %}

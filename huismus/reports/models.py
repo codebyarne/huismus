@@ -56,3 +56,25 @@ class VatPayment(TimestampedModel):
 
     def __str__(self) -> str:
         return self.period
+
+
+class YearClosing(models.Model):
+    """A year the user closed (issue #407; the owner, 2026-12-31): the
+    balance sheet at its end and its result as Huismus counted them then, so
+    the page can say when they change later. As a VatFiling it refuses
+    nothing and changes no document or expense.
+
+    `amounts` (integer cents, CLAUDE.md hard rule 1): {account number:
+    [name, cents]}. reports.closing reads and writes it."""
+
+    year = models.PositiveIntegerField(_("jaar"), unique=True)
+    closed_at = models.DateTimeField(_("afgesloten op"))
+    amounts = models.JSONField(_("bedragen"))
+
+    class Meta:
+        verbose_name = _("afgesloten jaar")
+        verbose_name_plural = _("afgesloten jaren")
+        ordering = ["year"]
+
+    def __str__(self) -> str:
+        return str(self.year)
