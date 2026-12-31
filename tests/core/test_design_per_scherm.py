@@ -13,7 +13,7 @@ whether it needs a design (/mijlpaal, step 2).
 import tomllib
 from pathlib import Path
 
-from django.urls import URLPattern, URLResolver, get_resolver
+from tests.core.routes import app_routes
 
 ROOT = Path(__file__).resolve().parents[2]
 DESIGN = ROOT / "docs" / "design"
@@ -27,21 +27,6 @@ BESTAAND_MAX = 139
 IMAGES = {".png", ".jpg", ".jpeg", ".webp"}
 
 
-def _routes(resolver: URLResolver, namespace: str = "", prefix: str = ""):
-    for pattern in resolver.url_patterns:
-        if isinstance(pattern, URLResolver):
-            inner = f"{namespace}{pattern.namespace}:" if pattern.namespace else namespace
-            yield from _routes(pattern, inner, prefix + str(pattern.pattern))
-        elif isinstance(pattern, URLPattern):
-            # A URL without a name is known by its path, so it can't slip through.
-            yield f"{namespace}{pattern.name}" if pattern.name else f"/{prefix}{pattern.pattern}"
-
-
-def _app_routes():
-    # Django's own admin is not a screen of Huismus.
-    return {r for r in _routes(get_resolver()) if not r.startswith(("admin:", "/admin/"))}
-
-
 def _register():
     data = tomllib.loads(REGISTER.read_text(encoding="utf-8"))
     return data["schermen"], data["opgebouwd"], data["geen_scherm"], data["bestaand"]["adressen"]
@@ -50,7 +35,7 @@ def _register():
 def test_every_url_is_in_the_register():
     screens, built, no_screen, existing = _register()
     known = set(screens) | set(built) | set(no_screen) | set(existing)
-    missing = sorted(_app_routes() - known)
+    missing = sorted(app_routes() - known)
     assert not missing, (
         f"Nieuw adres dat niet in docs/design/schermen.toml staat: {missing}. Is het een "
         "pagina, doe dan de toets van CLAUDE.md, Design vóór bouwen: een nieuwe flow of een "
@@ -65,7 +50,7 @@ def test_no_url_twice_and_none_gone():
     listed = [*screens, *built, *no_screen, *existing]
     doubles = sorted({r for r in listed if listed.count(r) > 1})
     assert not doubles, f"Staat in meer dan één tabel van schermen.toml: {doubles}"
-    gone = sorted(set(listed) - _app_routes())
+    gone = sorted(set(listed) - app_routes())
     assert not gone, f"Staat in schermen.toml maar bestaat niet meer: {gone}"
 
 
