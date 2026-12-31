@@ -99,11 +99,9 @@ on your answer you see these fields:
 
 This is how you build a number format:
 
-| In the format | Becomes |
-|---|---|
-| `{year}` | the year, such as 2026 |
-| `{seq:04d}` | the sequence number with four digits, such as 0042 |
-| `{customer}` | the customer number |
+- `{year}`: the year, such as 2026
+- `{seq:04d}`: the sequence number with four digits, such as 0042
+- `{customer}`: the customer number
 
 The default is `{year}-{seq:04d}` for an invoice, so 2026-0042, and
 `OFF-{year}-{seq:04d}` for a quote. `{seq}` always has to be in it.

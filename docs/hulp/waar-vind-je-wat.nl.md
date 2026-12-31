@@ -59,22 +59,30 @@ te zien wat je kunt doen.
 
 ## Elk scherm in het menu
 
-| Scherm | Wat je er doet | Meer lezen |
-|---|---|---|
-| **Overzicht** | zien wat op je wacht | [Het overzicht](#het-overzicht) |
-| **Facturen** | facturen en creditnota's maken, uitgeven en volgen; ook **Periodiek** | [Facturen](facturen.nl.md) |
-| **Offertes** | een offerte maken en omzetten naar een factuur | [Offertes](offertes.nl.md) |
-| **Uren** | uren bijhouden en er een factuur van maken | [Uren](uren.nl.md) |
-| **Uitgaven** | kosten en bonnetjes bijhouden; ook **Bonnetjes**, **Verwerken**, **Categorieën** en **Investeringen** | [Uitgaven](uitgaven.nl.md) |
-| **Projecten** | zien wat een opdracht opbrengt en kost | [Projecten](uitgaven.nl.md#projecten) |
-| **Kilometers** | zakelijke ritten bijhouden | [Kilometers](kilometers.nl.md) |
-| **Bank** | een bankafschrift inlezen en betalingen koppelen | [Bankafschrift inlezen](bankafschrift.nl.md) |
-| **Klanten** | gegevens van klanten bewaren | [Klanten](klanten.nl.md) |
-| **Artikelen** | regels bewaren die je vaak gebruikt | [Artikelen](facturen.nl.md#artikelen) |
-| **Rapporten** | je jaaroverzicht, winst en verlies, balans en btw-aangifte | [Rapporten](rapporten.nl.md) |
-| **Importeren** | je administratie uit een ander pakket overnemen | [Overstappen](overstappen.nl.md) |
-| **Instellingen** | Huismus inrichten | [Instellingen](instellingen.nl.md) |
-| **Hulp** | deze uitleg | |
+- **Overzicht:** zien wat op je wacht. Zie [Het overzicht](#het-overzicht).
+- **Facturen:** facturen en creditnota's maken, uitgeven en volgen; ook
+  **Periodiek**. Zie [Facturen](facturen.nl.md).
+- **Offertes:** een offerte maken en omzetten naar een factuur. Zie
+  [Offertes](offertes.nl.md).
+- **Uren:** uren bijhouden en er een factuur van maken. Zie [Uren](uren.nl.md).
+- **Uitgaven:** kosten en bonnetjes bijhouden; ook **Bonnetjes**,
+  **Verwerken**, **Categorieën** en **Investeringen**. Zie
+  [Uitgaven](uitgaven.nl.md).
+- **Projecten:** zien wat een opdracht opbrengt en kost. Zie
+  [Projecten](uitgaven.nl.md#projecten).
+- **Kilometers:** zakelijke ritten bijhouden. Zie
+  [Kilometers](kilometers.nl.md).
+- **Bank:** een bankafschrift inlezen en betalingen koppelen. Zie
+  [Bankafschrift inlezen](bankafschrift.nl.md).
+- **Klanten:** gegevens van klanten bewaren. Zie [Klanten](klanten.nl.md).
+- **Artikelen:** regels bewaren die je vaak gebruikt. Zie
+  [Artikelen](facturen.nl.md#artikelen).
+- **Rapporten:** je jaaroverzicht, winst en verlies, balans en btw-aangifte.
+  Zie [Rapporten](rapporten.nl.md).
+- **Importeren:** je administratie uit een ander pakket overnemen. Zie
+  [Overstappen](overstappen.nl.md).
+- **Instellingen:** Huismus inrichten. Zie [Instellingen](instellingen.nl.md).
+- **Hulp:** deze uitleg.
 
 Onder het menu staat **Uitloggen**. In de Mac-app en de Windows-app zie je dat
 alleen als je een wachtwoord instelde.

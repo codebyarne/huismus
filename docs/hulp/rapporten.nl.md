@@ -7,13 +7,11 @@ Open **Rapporten** in het menu. Op je telefoon staat dat onder **Meer**.
 Bovenaan kies je met de tabs een rapport, en daarnaast het jaar of de periode.
 Huismus rekent alles uit wat je al invulde. Je hoeft er niets voor te doen.
 
-| Rapport | Waarvoor |
-|---|---|
-| **Jaaroverzicht** | wat je verdiende, uitgaf en overhield |
-| **Winst en verlies** | dezelfde winst, zoals je boekhouder hem kent |
-| **Balans** | wat je bedrijf bezit en schuldig is |
-| **Btw-aangifte** | de bedragen voor je aangifte, per rubriek |
-| **Opgaaf ICP** | je diensten aan ondernemers in andere EU-landen |
+- **Jaaroverzicht:** wat je verdiende, uitgaf en overhield
+- **Winst en verlies:** dezelfde winst, zoals je boekhouder hem kent
+- **Balans:** wat je bedrijf bezit en schuldig is
+- **Btw-aangifte:** de bedragen voor je aangifte, per rubriek
+- **Opgaaf ICP:** je diensten aan ondernemers in andere EU-landen
 
 ## Jaaroverzicht
 
