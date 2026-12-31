@@ -18,22 +18,23 @@ def _no_sideways_scroll(app):
     assert app.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
 
 
-def test_on_a_phone_uitgaven_leads_to_the_first_project(app):
+def test_on_a_phone_meer_leads_to_the_first_project(app):
     assert not Project.objects.exists()
     app.set_viewport_size({"width": 360, "height": 780})
     app.goto(app.base + "/")
-    app.locator(".tabbar").get_by_role("link", name="Uitgaven").click()
-    app.locator(".sub-tabs").get_by_role("link", name="Projecten", exact=True).click()
+    app.locator(".tabbar").get_by_role("button", name="Meer").click()
+    app.locator("#meer-menu").get_by_role("link", name="Projecten", exact=True).click()
 
     app.get_by_label("Nieuw project").fill("Voorjaarsworkshop")
     app.get_by_role("button", name="Toevoegen").click()
     expect(app.get_by_text("Project aangemaakt.")).to_be_visible()
 
 
-def test_a_project_from_categories_to_the_year_overview(app, history):
+def test_a_project_from_the_menu_to_the_year_overview(app, history):
     app.set_viewport_size({"width": 360, "height": 780})
-    app.goto(app.base + "/uitgaven/categorieen/")
-    app.get_by_role("link", name="Projecten", exact=True).first.click()
+    app.goto(app.base + "/uitgaven/")
+    app.locator(".tabbar").get_by_role("button", name="Meer").click()
+    app.locator("#meer-menu").get_by_role("link", name="Projecten", exact=True).click()
 
     expect(app.get_by_role("heading", name="Projecten", exact=True)).to_be_visible()
     app.get_by_label("Nieuw project").fill("Voorjaarsworkshop")

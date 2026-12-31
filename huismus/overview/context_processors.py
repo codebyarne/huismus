@@ -19,22 +19,22 @@ SUBSECTIONS = {
         "category_list": "categories",
         "category_edit": "categories",
         "category_delete": "categories",
-        # Projecten (#234), next to Categorieën.
-        "project_list": "projects",
-        "project_edit": "projects",
-        "project_delete": "projects",
         "assets": "investments",
     },
 }
 
 # Pages with a place in the menu other than their URL's (owner, 2026-12-28):
 # Investeringen belongs to Uitgaven, and Artikelen, for invoices and quotes
-# alike, is an item of its own.
+# alike, is an item of its own. So is Projecten (owner, 2026-12-31): a project
+# is for invoices, quotes and expenses.
 MOVED = {
     ("reports", "assets"): "expenses",
     ("documents", "article_list"): "articles",
     ("documents", "article_edit"): "articles",
     ("documents", "article_delete"): "articles",
+    ("expenses", "project_list"): "projects",
+    ("expenses", "project_edit"): "projects",
+    ("expenses", "project_delete"): "projects",
 }
 
 
@@ -86,7 +86,7 @@ def parts(request):
     else:
         tab = "contacts"
     # Named menu_*: a view's own "tab" (the tabs of Facturen) would win.
-    meer = {"reports", "imports", "business", "help", "articles"}
+    meer = {"reports", "imports", "business", "help", "articles", "projects"}
     if QUOTES in shown:
         meer.add("quotes")
     # Never in the tab bar: its fourth place stays as decided at #260.

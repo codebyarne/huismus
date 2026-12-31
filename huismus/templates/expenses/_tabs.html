@@ -4,7 +4,6 @@ sidebar (.sub-tabs; owner, 2026-12-28).{% endcomment %}
     <a class="tab" href="{% url 'expenses:list' %}"{% if not nav_subsection %} aria-current="page"{% endif %}>{% translate "Uitgaven" %}</a>
     {% if not viewer %}
     <a class="tab" href="{% url 'expenses:category_list' %}"{% if nav_subsection == "categories" %} aria-current="page"{% endif %}>{% translate "Categorieën" %}</a>
-    <a class="tab" href="{% url 'expenses:project_list' %}"{% if nav_subsection == "projects" %} aria-current="page"{% endif %}>{% translate "Projecten" %}</a>
     {% endif %}
     <a class="tab" href="{% url 'reports:assets' %}"{% if nav_subsection == "investments" %} aria-current="page"{% endif %}>{% translate "Investeringen" %}</a>
 </nav>
