@@ -40,6 +40,7 @@ def test_from_the_suggestions_to_an_investment_and_back(app, history):
     expect(app.locator("#mogelijke-investeringen").get_by_text("Kantoorplein")).to_have_count(0)
     app.locator(".sidebar").get_by_role("link", name="Rapporten").click()
     app.get_by_role("link", name="Winst en verlies").click()
+    expect(app.locator("#winst-en-verlies")).to_be_visible()
     # It opens on this year, which may be later than the history's.
     app.goto(app.base + f"/rapporten/winst-en-verlies/?jaar={LAST_DAY.year}")
     app.get_by_role("link", name=f"Investeringen {LAST_DAY.year}").click()
