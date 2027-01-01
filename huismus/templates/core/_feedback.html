@@ -1,5 +1,5 @@
 {% load i18n forms %}
-{% comment %}Hoe gebruik je Huismus? (huismus/overview/feedback_views.py). place: "welkom" (the done page of the step-by-step start) or "hulp" (the help page Feedback geven). On the done page the question goes once it is sent or skipped; on Hulp it stays, to send again. "Eerste klant toevoegen" stays the only primary button on the done page (huismus-intern/besluiten.md, 2026-11-02).{% endcomment %}
+{% comment %}Hoe gebruik je Huismus? (huismus/overview/feedback_views.py). place: "welkom" (the done page of the step-by-step start) or "hulp" (the help page Feedback geven). On the done page the question goes once it is sent or skipped; on Hulp it stays, to send again. The card is at the bottom of its page: both forms come back to it instead of to the top (#vertel without JS, hx-swap with HTMX). "Eerste klant toevoegen" stays the only primary button on the done page (huismus-intern/besluiten.md, 2026-11-02).{% endcomment %}
 <section class="card card-pad" id="vertel" style="margin-top:var(--s-6)">
     <h2 style="margin-bottom:var(--s-2)">{% translate "Hoe gebruik je Huismus?" %}</h2>
     {% if feedback_just_sent %}
@@ -10,7 +10,7 @@
         {% for label, value in feedback_outgoing %}<dt>{{ label }}</dt><dd style="white-space:pre-line;overflow-wrap:anywhere">{{ value|default:"—" }}</dd>{% endfor %}
     </dl>
     {% if feedback_failed %}<p class="error" id="vertel-mislukt" role="alert" style="margin-bottom:var(--s-4)">{% translate "Versturen lukte niet. Kijk of je internet hebt en probeer het nog eens." %}</p>{% endif %}
-    <form method="post" action="{% url 'feedback' %}">
+    <form method="post" action="{% url 'feedback' %}#vertel" hx-swap="innerHTML show:#vertel:top">
         {% csrf_token %}
         <input type="hidden" name="plek" value="{{ place }}">
         {% for field in feedback_form %}<input type="hidden" name="{{ field.html_name }}" value="{{ field.value|default:'' }}">{% endfor %}
@@ -22,7 +22,7 @@
     <p class="small muted" style="margin-top:var(--s-3)">{% translate "Pas als je op Versturen drukt, stuurt Huismus dit naar een formulier op arnekrijnsen.com." %}</p>
     {% else %}
     {% if place == "welkom" %}<p class="help" style="margin-bottom:var(--s-4)">{% translate "Huismus houdt niet bij wie het gebruikt. Vertel het de appbouwer als je wilt." %}</p>{% endif %}
-    <form method="post" action="{% url 'feedback' %}">
+    <form method="post" action="{% url 'feedback' %}#vertel" hx-swap="innerHTML show:#vertel:top">
         {% csrf_token %}
         <input type="hidden" name="plek" value="{{ place }}">
         <div class="fieldset">
