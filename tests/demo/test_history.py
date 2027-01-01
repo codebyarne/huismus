@@ -1,10 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Huismus contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from datetime import date
+
 import pytest
 from django.db.models import Count
 
 from huismus.demo.history import FIRST_YEAR, LAST_DAY, LAST_YEAR, create_history
 from huismus.documents.models import Document, DocumentLine
+from huismus.expenses.models import Expense
 
 pytestmark = pytest.mark.django_db
 
@@ -316,3 +319,11 @@ def test_history_has_projects_on_invoice_lines():
     revenue = {p.name: p.revenue_cents for p in overview.by_project}
     assert revenue["Lessen"] > 0 and revenue["Website Molenpad"] > 0
     assert sum(revenue.values()) + overview.without_project_revenue_cents == overview.revenue_cents
+
+
+@pytest.mark.parametrize("day", [(1, 1), (1, 2), (2, 4), (2, 5), (3, 1)])
+def test_the_history_is_made_early_in_a_year_too(day):
+    """ "Probeer met nepdata" goes up to today: on 1 January 2027 it failed."""
+    create_history(last_day=date(2027, *day))
+    assert not Document.objects.filter(issue_date__gt=date(2027, *day)).exists()
+    assert not Expense.objects.filter(date__gt=date(2027, *day)).exists()

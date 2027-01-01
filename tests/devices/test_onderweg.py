@@ -455,7 +455,7 @@ def test_a_viewer_adds_an_expense_with_the_ordinary_form(client, on_viewer, monk
     response = client.post(
         reverse("expenses:create"),
         {
-            "date": "2026-12-01",
+            "date": timezone.localdate().isoformat(),
             "supplier": "NS",
             "description": "",
             "lines-TOTAL_FORMS": "1",

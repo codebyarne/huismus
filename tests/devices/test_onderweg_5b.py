@@ -13,6 +13,7 @@ from decimal import Decimal
 
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 
 from huismus.business.models import Settings
 from huismus.contacts.models import Contact
@@ -357,18 +358,20 @@ def test_a_viewer_adds_a_customer_with_the_ordinary_form(client, on_viewer, quie
 
 def test_a_viewer_adds_hours_and_a_trip_with_the_quick_forms(client, on_viewer, quiet):  # noqa: F811
     _login(client)
+    # The lists open on this year and month.
+    today = timezone.localdate()
     contact = Contact.objects.create(company_name="Café De Zwaluw")
     hours_page = client.get(reverse("hours:list")).content.decode()
     assert 'id="uren-toevoegen"' in hours_page and "Factuur maken" not in hours_page
 
     client.post(
         reverse("hours:list"),
-        {"date": "2026-12-01", "contact": contact.pk, "hours": "1,5", "rate_cents": "90,00"},
+        {"date": today.isoformat(), "contact": contact.pk, "hours": "1,5", "rate_cents": "90,00"},
     )
     client.post(
         reverse("mileage:list"),
         {
-            "date": "2026-12-01",
+            "date": today.isoformat(),
             "origin": "Utrecht",
             "destination": "Amersfoort",
             "purpose": "Klant",
@@ -379,7 +382,7 @@ def test_a_viewer_adds_hours_and_a_trip_with_the_quick_forms(client, on_viewer, 
     entry, trip = TimeEntry.objects.get(), Trip.objects.get()
     assert entry.onderweg_id and trip.onderweg_id
     assert len(outbox.entries()) == 2
-    month = "?maand=2026-12"
+    month = f"?maand={today:%Y-%m}"
     assert "Nog niet in je cloud" in client.get(reverse("hours:list") + month).content.decode()
     assert "Nog niet in je cloud" in client.get(reverse("mileage:list")).content.decode()
     assert (
