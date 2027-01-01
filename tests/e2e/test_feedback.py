@@ -46,6 +46,38 @@ def test_fill_in_see_what_goes_and_send(app, sends):
     expect(app.locator("main .btn-primary")).to_have_count(1)
 
 
+@pytest.mark.parametrize("size", [(1280, 720), (390, 844)], ids=["desktop", "phone"])
+@pytest.mark.parametrize("address", ["/welkom/klaar/", "/hulp/feedback/"])
+def test_every_step_is_in_view(app, sends, address, size):
+    """The card is at the bottom of its page, and a new page starts at the
+    top: after each button the next step has to be on the screen."""
+    app.set_viewport_size({"width": size[0], "height": size[1]})
+    app.goto(app.base + address)
+    card = app.locator("#vertel")
+    heading = card.get_by_role("heading")
+    topbar = app.locator(".topbar")
+
+    def expect_heading_in_view():
+        expect(heading).to_be_in_viewport(ratio=1)
+        if topbar.is_visible():
+            bar = topbar.bounding_box()
+            assert heading.bounding_box()["y"] >= bar["y"] + bar["height"]
+
+    card.get_by_label("Wat mis je").fill("Uren bijhouden")
+    card.get_by_role("button", name="Controleer gegevens").click()
+    expect(card.get_by_role("button", name="Versturen")).to_be_in_viewport(ratio=1)
+    expect_heading_in_view()
+
+    card.get_by_role("button", name="Aanpassen").click()
+    expect(card.get_by_label("Wat mis je")).to_be_in_viewport(ratio=1)
+    expect_heading_in_view()
+
+    card.get_by_role("button", name="Controleer gegevens").click()
+    card.get_by_role("button", name="Versturen").click()
+    expect(card.locator("#vertel-verstuurd")).to_be_in_viewport(ratio=1)
+    expect_heading_in_view()
+
+
 def test_change_keeps_what_you_typed(app, sends):
     app.goto(app.base + "/welkom/klaar/")
     card = app.locator("#vertel")
