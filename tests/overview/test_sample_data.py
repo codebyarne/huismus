@@ -62,15 +62,20 @@ def _restored(data_dir: Path, query: str) -> list:
 # -- The data ----------------------------------------------------------------
 
 
-def test_the_years_move_with_the_day_given_and_nothing_lies_after_it():
+@pytest.mark.parametrize(
+    "last",
+    [date(2031, 1, 1), date(2031, 2, 4), date(2031, 3, 4), date(2031, 12, 31)],
+    ids=str,
+)
+def test_the_years_move_with_the_day_given_and_nothing_lies_after_it(last):
+    """Also in the first weeks of a year, when that year has hardly begun."""
     from huismus.demo.history import create_history
 
-    create_history(last_day=date(2031, 3, 4))
+    create_history(last_day=last)
 
     invoices = Document.objects.filter(kind="invoice")
     years = {d.year for d in invoices.dates("issue_date", "year")}
     assert years == set(range(2023, 2032))
-    last = date(2031, 3, 4)
     assert not Document.objects.filter(issue_date__gt=last).exists()
     assert not Payment.objects.filter(paid_on__gt=last).exists()
     assert not Expense.objects.filter(date__gt=last).exists()

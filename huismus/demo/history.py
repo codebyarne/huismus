@@ -1197,9 +1197,14 @@ def _received_privately(last_day: date) -> None:
 def _expense_day(rng: random.Random, year: int, last_day: date) -> date:
     """A day in the year, but not in the last five weeks: the bank statement
     of huismus/bank/demo.py matches those by amount and date."""
-    if year == last_day.year:
-        return _day(rng, year, last_day - timedelta(days=35))
-    return _day(rng, year, last_day)
+    five_weeks = timedelta(days=35)
+    if year != last_day.year:
+        return _day(rng, year, last_day)
+    if (last_day - five_weeks).year < year:
+        # In January the year has no such day yet: a day at the end of last
+        # year, as _year() does for its invoices.
+        return _day(rng, year, last_day) - five_weeks
+    return _day(rng, year, last_day - five_weeks)
 
 
 # -- Hours (#80) -----------------------------------------------------------

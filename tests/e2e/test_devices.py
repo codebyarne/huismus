@@ -6,6 +6,8 @@ the link code is claimed, linking as a viewer on an empty installation, a
 viewer that only reads, and every new page in both languages and three
 widths."""
 
+from datetime import date
+
 import pytest
 from django.conf import settings as django_settings
 from playwright.sync_api import expect
@@ -371,7 +373,7 @@ def test_on_the_road_an_expense_reaches_the_main_device_or_waits_there(app, clou
     try:
         page.goto(page.base + "/uitgaven/")
         page.get_by_role("link", name="Nieuwe uitgave").first.click()
-        page.get_by_label("Datum", exact=True).fill("2026-12-01")
+        page.get_by_label("Datum", exact=True).fill(date.today().isoformat())
         page.get_by_label("Leverancier").fill("NS")
         page.locator("[name=lines-0-amount_cents]").fill("23,40")
         page.locator("[name=lines-0-vat_info_cents]").fill("1,93")
