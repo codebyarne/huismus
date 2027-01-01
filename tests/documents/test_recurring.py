@@ -284,6 +284,7 @@ def test_a_made_draft_issues_with_the_next_number():
     invoice = _issued_invoice()
     start_series(invoice, "month", D(2026, 11, 1))
     [draft] = make_due_drafts(D(2026, 11, 1))
+    draft.issue_date = D(2026, 11, 1)  # left empty it is today, maybe a year later
     issue(draft)
     assert draft.number == "2026-0002"
 

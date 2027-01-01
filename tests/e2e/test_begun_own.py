@@ -7,6 +7,7 @@ delete both. The pages in both languages without a known kind of UI bug.
 (tests/e2e/test_ios_app.py puts its expense straight into the outbox.)"""
 
 import re
+from datetime import date
 
 import pytest
 from playwright.sync_api import expect
@@ -38,7 +39,7 @@ def test_your_own_expense_and_customer_change_and_go(app, width):
 
         # An expense through the form, then changed.
         page.goto(page.base + "/uitgaven/nieuw/")
-        page.get_by_label("Datum", exact=True).fill("2026-12-12")
+        page.get_by_label("Datum", exact=True).fill(date.today().isoformat())
         page.get_by_label("Leverancier").fill("Drukkerij Inkt")
         page.get_by_label("Bedrag").first.fill("48,40")
         page.get_by_role("button", name="Opslaan").click()
