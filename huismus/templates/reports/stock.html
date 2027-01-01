@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load i18n money forms %}
+
+{% block title %}{% blocktranslate %}Voorraad {{ year }}{% endblocktranslate %} — Huismus{% endblock %}
+
+{% block content %}
+{% comment %}Voorraad (#110, design ronde-110-aanvullen): once a year. A plain POST; with HTMX the difference counts along. The texts: docs/belastingregels.md, section 7.{% endcomment %}
+<div class="page-head">
+    <div class="titles">
+        <a class="back" href="{% url 'reports:balance_sheet' %}?jaar={{ year }}"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{% translate "Balans" %}</a>
+        <h1>{% blocktranslate %}Voorraad {{ year }}{% endblocktranslate %}</h1>
+    </div>
+</div>
+<form class="card card-pad stack" id="voorraad" method="post" style="gap:var(--s-5);max-width:720px">
+    {% csrf_token %}
+    {% for field in form %}{% field field %}{% endfor %}
+    <div class="stack" id="verschil" style="gap:var(--s-2);border-top:1px solid var(--border);padding-top:var(--s-4)">
+        <div class="row" style="justify-content:space-between;flex-wrap:nowrap;font-weight:var(--fw-semibold)"><span>{% if form.less_cents > 0 %}{% translate "Minder voorraad" %}{% else %}{% translate "Meer voorraad" %}{% endif %}</span><span class="amount">{% if form.change_cents is None %}–{% elif form.less_cents > 0 %}{{ form.less_cents|money }}{% else %}{{ form.change_cents|money }}{% endif %}</span></div>
+        <span class="help">{% if form.less_cents > 0 %}{% blocktranslate %}Dit komt bij je kosten: je verkocht of gebruikte het in {{ year }}, maar kocht het eerder.{% endblocktranslate %}{% else %}{% blocktranslate %}Dit gaat van je kosten af: je kocht het in {{ year }}, maar je hebt het nog.{% endblocktranslate %}{% endif %}</span>
+    </div>
+    {% include "reports/_closed_year.html" %}
+    <div class="row" style="justify-content:flex-end;gap:var(--s-2)"><a class="btn btn-secondary" href="{% url 'reports:balance_sheet' %}?jaar={{ year }}">{% translate "Annuleren" %}</a><button class="btn btn-primary" type="submit">{% translate "Opslaan" %}</button></div>
+</form>
+{% with source_stock="https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/inkomstenbelasting_voor_ondernemers/waardering-van-voorraad" %}<p class="muted small" style="margin-top:var(--s-4);max-width:720px">{% translate "Is iets bijna niet meer te verkopen, dan mag je soms een lagere waarde nemen." %} <a href="{{ source_stock }}" target="_blank" rel="noopener">{% translate "Waardering van voorraad" %}</a> (Belastingdienst)</p>{% endwith %}
+{% endblock %}

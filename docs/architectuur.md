@@ -53,6 +53,8 @@ flowchart TB
     end
     subgraph business
         OpeningBalance["OpeningBalance<br/>(beginbalans, één rij)"]
+        Loan["Loan<br/>(lening)"]
+        StockCount["StockCount<br/>(voorraad per jaar)"]
         Settings["Settings<br/>(één rij)"]
     end
     subgraph imports
@@ -73,6 +75,8 @@ flowchart TB
     end
     subgraph reports
         VatFiling["VatFiling<br/>(vastgelegde btw-aangifte)"]
+        VatPayment["VatPayment<br/>(btw betaald zonder afschrift)"]
+        YearClosing["YearClosing<br/>(afgesloten jaar)"]
     end
     subgraph overview
         Shell["geen modellen<br/>(overzicht, menu, hulp)"]
@@ -215,7 +219,7 @@ uit het diagram haalt:
 
 `huismus/ledger` is geen app maar een pakket zonder modellen: het
 grootboek dat `reports` en `bank` uit facturen, uitgaven en bankregels
-afleiden (`journal.py`, `accounts.py`, `rgs.py`, `reconciliation.py`, `opening.py`,
+afleiden (`journal.py` met `sales.py`, `costs.py`, `vat_bookings.py`, `stock.py` en `loans.py`, `accounts.py`, `rgs.py`, `reconciliation.py`, `opening.py`,
 `vat_payments.py`), en de
 btw-rubrieken die het grootboek en de btw-aangifte allebei gebruiken (`vat_boxes.py`).
 

@@ -17,9 +17,9 @@ your accountant doesn't log in, but works with what you download.
   category and your profit, the way an accountant knows it. Open
   **Reports → Profit and loss**, choose the year and click **Download PDF**
   or **Download CSV**. If you have an [investment](uitgaven.en.md#investments),
-  the part for that year is under **Depreciation**. Purchases of stock and
-  interest aren't listed apart: the other expenses are under business costs,
-  in your own categories.
+  the part for that year is under **Depreciation**. Interest on a
+  [loan](#loans) and a change in your [stock](#stock) are listed apart. The
+  other expenses are under business costs, in your own categories.
 - **The annual accounts**: your balance sheet and your profit and loss
   statement in one PDF. See
   [The balance sheet and the annual accounts](#the-balance-sheet-and-the-annual-accounts).
@@ -53,8 +53,36 @@ balance sheet changes too. That's why the PDF says when you made it.
 
 Is there something under **Bank lines to process**? Process those lines under
 **Bank**. Did you pay VAT? Click [**VAT**](bankafschrift.en.md#what-huismus-does)
-on that line. If you don't read in statements, or paid from a private account, VAT you paid stays on the
-balance sheet as still to pay.
+on that line. If a payment matches your VAT return, Huismus suggests it itself. Don't
+read in statements, or paid from a private account? Fill in the payment under
+**Reports → VAT return**, at **Payment**.
+
+### Loans
+
+Did you borrow money for your business? Below your balance sheet, click **Add**
+at **Loans**. If you already had the loan when your balance sheet began, enter
+what you still had to pay back then.
+
+You record the money that comes in and what you pay back on **Bank**. Click
+**Process** at the line and then **Loan**. For a repayment, enter which part is
+interest. The interest goes to **Profit and loss**, the rest comes off your debt.
+
+### Stock
+
+Do you sell things? At the end of the year, count what you still have and click
+**Fill in** at **Stock** below your balance sheet. Use what you paid for it, without VAT if you deduct VAT. If
+you have more than on 1 January, the difference comes off your costs.
+
+### Closing a year
+
+Once the year is over, click **Close** below your balance sheet. Huismus shows
+what is still open, such as bank lines, drafts and expenses without a receipt.
+You can also close the year when not everything is done.
+
+If you change an expense, an invoice or your balance sheet for that year
+afterwards, Huismus tells you before you save. You can still save it. **Balance
+sheet** shows what is different from when you closed. **Reopen** undoes the
+closing.
 
 ## The audit file
 

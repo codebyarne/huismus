@@ -55,8 +55,7 @@ def test_the_page_the_year_overview_and_the_csv(admin_client):
     _laptop()
     page = admin_client.get(reverse("reports:assets"), {"jaar": "2026"}).content.decode()
     assert "Laptop met scherm" in page and "246,67" in page
-    overview = admin_client.get(reverse("reports:year_overview"), {"jaar": "2026"})
-    assert "Investeringen" in overview.content.decode()
+    assert "Investeringen" in admin_client.get(reverse("reports:year_overview")).content.decode()
     empty = admin_client.get(reverse("reports:assets"), {"jaar": "2024"}).content.decode()
     assert "In 2024 had je geen investeringen." in empty
     csv = admin_client.get(reverse("reports:assets_csv"), {"jaar": "2026"})

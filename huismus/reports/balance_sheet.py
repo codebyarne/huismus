@@ -17,12 +17,13 @@ agent 2026-12-19).
 from dataclasses import dataclass, field
 from datetime import date
 
+from django.db.models import QuerySet
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 
 from huismus.bank.models import BankTransaction
 from huismus.bank.private_accounts import private_ibans
-from huismus.business.models import OpeningBalance
+from huismus.business.models import Loan, OpeningBalance
 from huismus.ledger.accounts import (
     ASSET_ACCOUNTS,
     BANK,
@@ -33,9 +34,11 @@ from huismus.ledger.accounts import (
     PRIVATE_DEPOSITS,
     PRIVATE_WITHDRAWALS,
     RESULT,
+    STOCK,
     AssetAccounts,
     bank_accounts,
     chart,
+    loan_account,
 )
 from huismus.ledger.journal import OPENING, VAT_ACCOUNTS, balances, balances_at_start, journal
 
@@ -47,6 +50,8 @@ class Row:
     # None: no amount in that column (the result, private money).
     start_cents: int | None
     end_cents: int
+    # Its (first) account in the ledger: the name follows the language.
+    number: str = ""
 
 
 @dataclass
@@ -118,7 +123,7 @@ def compute_balance_sheet(year: int) -> BalanceSheet | None:
     def row(name: str, rgs: str, *numbers: str, sign: int = 1) -> Row:
         begin = sum(start.get(number, 0) for number in numbers)
         change = sum(moves.get(number, 0) for number in numbers)
-        return Row(name, rgs, sign * begin, sign * (begin + change))
+        return Row(name, rgs, sign * begin, sign * (begin + change), numbers[0])
 
     def asset_row(kind_accounts: AssetAccounts) -> Row:
         account = accounts[kind_accounts.cost]
@@ -131,7 +136,11 @@ def compute_balance_sheet(year: int) -> BalanceSheet | None:
     banks.append(row(without, BANK_RGS, BANK))
     suspense = accounts[BANK_SUSPENSE]
     waiting = row(suspense.name, suspense.rgs, BANK_SUSPENSE)
-    debtors, creditors = accounts[DEBTORS], accounts[CREDITORS]
+    debtors, creditors, stock = accounts[DEBTORS], accounts[CREDITORS], accounts[STOCK]
+    loans: dict[bool, list[Row]] = {True: [], False: []}
+    for loan in Loan.objects.all():
+        account = loan_account(loan)
+        loans[loan.long_term].append(row(account.name, account.rgs, account.number, sign=-1))
 
     result = -sum(c for number, c in moves.items() if not accounts[number].balance_sheet)
     changes = [
@@ -142,9 +151,10 @@ def compute_balance_sheet(year: int) -> BalanceSheet | None:
             accounts[RESULT].rgs,
             None,
             result,
+            RESULT,
         ),
         *(
-            Row(accounts[number].name, accounts[number].rgs, None, -moves[number])
+            Row(accounts[number].name, accounts[number].rgs, None, -moves[number], number)
             for number in (PRIVATE_WITHDRAWALS, PRIVATE_DEPOSITS)
             if moves.get(number)
         ),
@@ -157,6 +167,7 @@ def compute_balance_sheet(year: int) -> BalanceSheet | None:
         assets=_filled(
             Heading(_("Immateriële vaste activa"), [r for group, r in kinds if group == "BIva"]),
             Heading(_("Materiële vaste activa"), [r for group, r in kinds if group == "BMva"]),
+            Heading(_("Voorraden"), [row(stock.name, stock.rgs, STOCK)]),
             Heading(_("Vorderingen"), [row(debtors.name, debtors.rgs, DEBTORS)]),
             Heading(_("Liquide middelen"), banks),
             Heading(_("Nog in te delen"), [waiting]),
@@ -165,15 +176,17 @@ def compute_balance_sheet(year: int) -> BalanceSheet | None:
         equity_end_cents=equity_start + sum(change.end_cents for change in changes),
         equity_changes=changes,
         liabilities=_filled(
+            Heading(_("Langlopende schulden"), loans[True]),
             Heading(
                 _("Kortlopende schulden"),
                 [
+                    *loans[False],
                     row(creditors.name, creditors.rgs, CREDITORS, sign=-1),
-                    row(_("Btw te betalen"), "BSchBepBtw", *VAT_ACCOUNTS, sign=-1),
+                    row(_("Btw te betalen"), "BSchBepBtw", *sorted(VAT_ACCOUNTS), sign=-1),
                 ],
-            )
+            ),
         ),
-        has_waiting_lines=_waiting_lines(last_day),
+        has_waiting_lines=waiting_lines(last_day).exists(),
     )
     if (sheet.assets_start_cents, sheet.assets_end_cents) != (
         sheet.liabilities_start_cents,
@@ -183,18 +196,14 @@ def compute_balance_sheet(year: int) -> BalanceSheet | None:
     return sheet
 
 
-def _waiting_lines(last_day: date) -> bool:
-    """Whether a bank line isn't processed. Not whether "Bankregels nog te
+def waiting_lines(last_day: date) -> QuerySet[BankTransaction]:
+    """The bank lines that aren't processed. Not whether "Bankregels nog te
     verwerken" is zero: a line that differs from its expense leaves the
     difference there, and two lines can cancel out."""
     state = BankTransaction.State
-    return (
-        BankTransaction.objects.filter(
-            booked_on__lte=last_day, state__in=(state.PROPOSED, state.OPEN, state.SKIPPED)
-        )
-        .exclude(account_iban__in=private_ibans())
-        .exists()
-    )
+    return BankTransaction.objects.filter(
+        booked_on__lte=last_day, state__in=(state.PROPOSED, state.OPEN, state.SKIPPED)
+    ).exclude(account_iban__in=private_ibans())
 
 
 def _filled(*headings: Heading) -> list[Heading]:

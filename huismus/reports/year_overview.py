@@ -36,10 +36,23 @@ from huismus.documents.models import DocumentLine
 from huismus.documents.totals import net_line_totals_cents
 from huismus.expenses.deduction import year_share
 from huismus.expenses.models import ExpenseLine, Project, UsedFor
-from huismus.ledger.accounts import DEPRECIATION_ACCOUNTS, NO_CATEGORY, Kind, chart
-from huismus.ledger.journal import INPUT_VAT_CODE, issued, line_cost_cents, year_journal
+from huismus.ledger.accounts import (
+    DEPRECIATION_ACCOUNTS,
+    INTEREST,
+    NO_CATEGORY,
+    STOCK_CHANGE,
+    Kind,
+    chart,
+)
+from huismus.ledger.booking import INPUT_VAT_CODE
+from huismus.ledger.costs import line_cost_cents
+from huismus.ledger.journal import year_journal
+from huismus.ledger.sales import issued
 
-COST_KINDS = (Kind.COSTS, Kind.COST_OF_SALES)
+# OTHER: the interest on loans (#110), the only one Huismus books.
+COST_KINDS = (Kind.COSTS, Kind.COST_OF_SALES, Kind.OTHER)
+# Costs that no expense is for, so they are in no category.
+NO_EXPENSE_ACCOUNTS = {*DEPRECIATION_ACCOUNTS, INTEREST, STOCK_CHANGE}
 
 
 @dataclass
@@ -93,6 +106,10 @@ class YearOverview:
     by_category: list[CategoryTotal] = field(default_factory=list)
     # Depreciation of investments (#124): in the costs, not in a category.
     depreciation_cents: int = 0
+    # The interest on loans, and the change of the stock: below zero when
+    # there is more of it (#110). In the costs, not in a category.
+    interest_cents: int = 0
+    stock_change_cents: int = 0
     # Revenue and costs per project (#234, #550), in the order of the page
     # Projecten; what's left of the revenue, and of the costs besides these
     # and the depreciation, is without a project.
@@ -178,7 +195,7 @@ def compute_year_overview(year: int) -> YearOverview:
                 uncategorised=number == NO_CATEGORY,
             )
             for number, cents in by_account.items()
-            if number not in DEPRECIATION_ACCOUNTS
+            if number not in NO_EXPENSE_ACCOUNTS
         ),
         key=lambda category: -category.amount_cents,
     )
@@ -197,6 +214,8 @@ def compute_year_overview(year: int) -> YearOverview:
         quarters=quarters,
         by_category=by_category,
         depreciation_cents=depreciation_cents,
+        interest_cents=by_account.get(INTEREST, 0),
+        stock_change_cents=by_account.get(STOCK_CHANGE, 0),
         by_project=by_project,
         without_project_revenue_cents=revenue_cents
         - sum(project.revenue_cents for project in by_project),

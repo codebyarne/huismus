@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from huismus.business.models import Settings
 from huismus.expenses.assets import expense_cost_cents, may_be_investment
 from huismus.expenses.models import Asset, Expense, ExpenseLine
-from huismus.ledger.journal import asset_plan, line_cost_cents
+from huismus.ledger.costs import asset_plan, line_cost_cents
 
 
 @dataclass

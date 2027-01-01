@@ -1,0 +1,2 @@
+{% load i18n %}{% comment %}In a form about the balance sheet (#407): saving changes a closed year. Shown once a save stopped for it.{% endcomment %}
+{% if closed_year %}<div class="hint-banner is-warn" id="afgesloten-jaar" style="align-items:flex-start;padding-block:12px"><svg class="i" aria-hidden="true"><use href="#alert"></use></svg><span class="stack" style="gap:var(--s-2)"><span>{% include "reports/_closed_year_text.html" %}</span><label class="check"><input type="checkbox" name="toch_opslaan" value="1">{% translate "Toch opslaan" %}</label></span></div>{% endif %}

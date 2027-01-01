@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load i18n forms %}
+
+{% block title %}{% if loan %}{% translate "Lening wijzigen" %}{% else %}{% translate "Lening toevoegen" %}{% endif %} — Huismus{% endblock %}
+
+{% block content %}
+{% comment %}A loan (#110, design ronde-110-aanvullen). `line`: the bank line that is booked on it next.{% endcomment %}
+<div class="page-head">
+    <div class="titles">
+        <a class="back" href="{% if line %}{% url 'bank:statement' %}{% elif loan %}{% url 'reports:loans' %}?jaar={{ year }}{% else %}{% url 'reports:balance_sheet' %}?jaar={{ year }}{% endif %}"><svg class="i i-sm" aria-hidden="true"><use href="#arrow-left"></use></svg>{% if line %}{% translate "Bank" %}{% elif loan %}{% translate "Leningen" %}{% else %}{% translate "Balans" %}{% endif %}</a>
+        <h1>{% if loan %}{% translate "Lening wijzigen" %}{% else %}{% translate "Lening toevoegen" %}{% endif %}</h1>
+    </div>
+</div>
+<form class="card card-pad stack" id="lening" method="post" style="gap:var(--s-5);max-width:720px">
+    {% csrf_token %}
+    {% for field in form %}{% field field %}{% endfor %}
+    {% include "reports/_closed_year.html" %}
+    <div class="row" style="justify-content:flex-end;gap:var(--s-2)">{% if can_delete %}<button class="btn btn-danger-quiet" type="button" command="show-modal" commandfor="verwijder-lening" style="margin-right:auto">{% translate "Verwijderen…" %}</button>{% endif %}<a class="btn btn-secondary" href="{% if line %}{% url 'bank:statement' %}{% elif loan %}{% url 'reports:loans' %}?jaar={{ year }}{% else %}{% url 'reports:balance_sheet' %}?jaar={{ year }}{% endif %}">{% translate "Annuleren" %}</a><button class="btn btn-primary" type="submit">{% translate "Opslaan" %}</button></div>
+</form>
+{% if can_delete %}
+<dialog class="dialog" id="verwijder-lening" aria-labelledby="verwijder-lening-titel">
+    <form method="post" action="{% url 'reports:loan_delete' loan.pk %}">
+        {% csrf_token %}
+        <div class="dialog-body">
+            <div class="dialog-icon is-danger"><svg class="i" aria-hidden="true"><use href="#trash"></use></svg></div>
+            <h2 id="verwijder-lening-titel">{% translate "Deze lening verwijderen?" %}</h2>
+            <p class="muted">{% translate "Dat kun je niet ongedaan maken." %}</p>
+            {% if delete_closed_year %}<p class="muted">{% blocktranslate with closed_year=delete_closed_year %}Je sloot {{ closed_year }} al af. Verwijder je dit, dan veranderen je balans en je winst van dat jaar.{% endblocktranslate %}</p>{% endif %}
+        </div>
+        <div class="dialog-foot">
+            <button type="button" class="btn" command="close" commandfor="verwijder-lening">{% translate "Annuleren" %}</button>
+            <button type="submit" class="btn btn-danger">{% translate "Verwijderen" %}</button>
+        </div>
+    </form>
+</dialog>
+{% endif %}
+<p class="muted small" style="margin-top:var(--s-4);max-width:720px">{% translate "Het geld dat binnenkomt en wat je aflost, boek je op Bank bij de regel zelf." %}</p>
+{% endblock %}

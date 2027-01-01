@@ -27,8 +27,8 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy, ngettext
 from django.views.decorators.http import require_POST
 
-from huismus.business.models import Settings
-from huismus.core.query_params import shown_rows
+from huismus.business.models import Loan, Settings
+from huismus.core.query_params import int_param, shown_rows
 from huismus.core.templatetags.money import money
 from huismus.documents.models import Document
 from huismus.expenses.models import Expense
@@ -36,6 +36,7 @@ from huismus.ledger import reconciliation
 
 from . import balances, ing_csv, reading
 from .lines import StatementReadError, clean_iban
+from .loan_form import LoanLineForm
 from .matching import match
 from .models import BankBalance, BankStatement, BankTransaction, PrivateAccount
 from .private_accounts import business_iban, private_ibans
@@ -48,6 +49,8 @@ from .to_do import (
 )
 
 State = BankTransaction.State
+# What a line can be booked from by hand.
+WAITING = (State.PROPOSED, State.OPEN, State.SKIPPED)
 
 MAX_UPLOAD_BYTES = 50 * 1024 * 1024
 
@@ -543,7 +546,7 @@ def _link(request, line, expense):
 def undo(request, pk):
     line = _line(pk)
     # Read before undo: afterwards the line waits again.
-    without_link = line.is_private or line.is_vat
+    without_link = line.is_marked
     several = [p.document for p in line.invoice_payments]
     try:
         reading.undo(line)
@@ -627,6 +630,32 @@ def vat(request, pk):
             _("Geboekt als btw die je terugkreeg. Je ziet het bij Btw te betalen op je balans."),
         )
     return _back_to_statement_of(request, line)
+
+
+@login_required
+def loan(request, pk):
+    """Lening (#110, design ronde-110-aanvullen): money borrowed, or paid
+    back with interest. `reken` only counts again (HTMX). Without a loan
+    yet: add it first, and come back here."""
+    line = _line(pk)
+    if not Loan.objects.exists():
+        return redirect(f"{reverse('reports:loan_add')}?regel={line.pk}")
+    if line.state not in WAITING or line.account_iban in private_ibans():
+        messages.error(request, _("Deze regel was al verwerkt."))
+        return redirect("bank:statement")
+    # Just added for this line: that one is chosen.
+    added = Loan.objects.filter(pk=int_param(request.GET, "lening") or 0).first()
+    form = LoanLineForm(request.POST or None, line=line, chosen=added)
+    if request.method == "POST" and "reken" not in request.POST and form.is_valid():
+        chosen = form.cleaned_data["loan"]
+        try:
+            reading.mark_loan(line, chosen, form.interest)
+        except reading.BookingRefused:
+            messages.error(request, _("Deze regel was al verwerkt."))
+        else:
+            messages.success(request, _("Geboekt op %(loan)s.") % {"loan": chosen.name})
+        return _back_to_statement_of(request, line)
+    return render(request, "bank/loan.html", {"nav_section": "bank", "line": line, "form": form})
 
 
 @login_required

@@ -31,8 +31,8 @@ Daaronder drie delen, die je elk in- en uitklapt. Bij en af staan door
 elkaar, op datum, zoals op je afschrift.
 
 Een regel die op je wacht, heeft één knop: **Verwerken**. Klik erop en je
-ziet wat je kunt doen: een factuur of uitgave kiezen, **Privé** of
-**Overslaan**. Stelt Huismus iets voor, dan klik je op **Bevestigen**. De
+ziet wat je kunt doen: een factuur of uitgave kiezen, **Privé**,
+**Btw**, **Lening** of **Overslaan**. Stelt Huismus iets voor, dan klik je op **Bevestigen**. De
 rest staat dan onder **Meer**.
 
 - **Te doen.** Past er een factuur, maar niet zeker? Bijvoorbeeld het nummer
@@ -66,6 +66,13 @@ betalen** op je [balans](boekhouder.nl.md#de-balans-en-de-jaarrekening).
 Scheelt het minder dan € 6 met wat Huismus voor die periode telde? Dan boekt
 Huismus het verschil als **Afronding btw**. Je ziet de knop als je btw rekent
 of dat eerder deed, en niet bij een privérekening.
+
+Past een betaling aan de Belastingdienst bij een aangifte? Dan staat de regel bij
+**Te doen**, met die aangifte erbij. Klik op **Bevestigen** als het klopt.
+
+**Lening.** Leende je geld voor je bedrijf, of los je af? Klik bij die regel op
+**Lening**. Bij een aflossing vul je in welk deel rente is. Zie
+[Leningen](boekhouder.nl.md#leningen).
 
 Geld tussen twee rekeningen van je zaak, zoals naar een zakelijke
 spaarrekening, boekt Huismus nog niet. Sla die regel over.

@@ -1,9 +1,9 @@
 {% load i18n %}{% comment %}A line that waits, folded so a long list stays calm (owner 2026-12-01, #160): the line itself opens its choices (.line-fold), with one button on the right. Without a proposal that is Verwerken. With one it is Meer, next to Bevestigen, the same pattern; the proposal shows under the line. A <details>, so it works without JS. Expects `line`, `item` and `here`.{% endcomment %}
-<details class="line-fold"{% if item.proposal or item.several %} style="flex:1 1 24rem"{% endif %}>
+<details class="line-fold"{% if item.is_proposal %} style="flex:1 1 24rem"{% endif %}>
     <summary>
         {% include "bank/_line.html" %}
-        <span class="btn {% if item.proposal or item.several %}btn-ghost{% else %}btn-secondary{% endif %} btn-sm">{% if item.proposal or item.several %}{% translate "Meer" %}{% else %}{% translate "Verwerken" %}{% endif %}<svg class="i i-sm chev" aria-hidden="true"><use href="#chevron-down"></use></svg></span>
-        {% if item.proposal or item.several %}{% include "bank/_proposal.html" %}{% endif %}
+        <span class="btn {% if item.is_proposal %}btn-ghost{% else %}btn-secondary{% endif %} btn-sm">{% if item.is_proposal %}{% translate "Meer" %}{% else %}{% translate "Verwerken" %}{% endif %}<svg class="i i-sm chev" aria-hidden="true"><use href="#chevron-down"></use></svg></span>
+        {% if item.is_proposal %}{% include "bank/_proposal.html" %}{% endif %}
         {% if item.several_numbers and not item.several %}<p class="small muted" style="flex-basis:100%;margin:0" data-meer-facturen>{% translate "Deze betaling noemt meer dan één factuur. Kies ze bij Meer facturen tegelijk." %}</p>{% endif %}
         {% if item.same_amount %}<p class="small muted" style="flex-basis:100%;margin:0" data-zelfde-bedrag>{% translate "Er is al een uitgave met dit bedrag. Is het die? Kies hem dan en boek." %}</p>{% endif %}
     </summary>
@@ -17,7 +17,7 @@
         {% include "bank/_choose.html" %}
         {% include "bank/_choose_several.html" %}
         {% endif %}
-        <div class="row" style="gap:var(--s-2);flex-wrap:wrap">{% if not item.private_account %}{% include "bank/_private.html" %}{% include "bank/_vat.html" %}{% endif %}{% include "bank/_skip.html" %}</div>
+        <div class="row" style="gap:var(--s-2);flex-wrap:wrap">{% if not item.private_account %}{% include "bank/_private.html" %}{% if not item.vat_return %}{% include "bank/_vat.html" %}{% endif %}{% include "bank/_loan.html" %}{% endif %}{% include "bank/_skip.html" %}</div>
         {% if line.is_outgoing and not item.proposal %}{% if item.same_amount %}
         <a class="small" href="{% url 'expenses:create' %}?afschrijving={{ line.pk }}&amp;terug={{ here|urlencode }}">{% translate "Of maak een nieuwe uitgave" %}</a>
         {% else %}
@@ -29,4 +29,5 @@
     </div>
 </details>
 {% if item.several %}<form method="post" action="{% url 'bank:book' line.pk %}" style="margin-left:auto;align-self:flex-start">{% csrf_token %}<input type="hidden" name="terug" value="{{ here }}">{% for invoice in item.several %}<input type="hidden" name="factuur" value="{{ invoice.pk }}">{% endfor %}<button type="submit" class="btn btn-primary btn-sm">{% translate "Bevestigen" %}</button></form>
+{% elif item.vat_return %}<form method="post" action="{% url 'bank:vat' line.pk %}" style="margin-left:auto;align-self:flex-start">{% csrf_token %}<input type="hidden" name="terug" value="{{ here }}"><button type="submit" class="btn btn-primary btn-sm">{% translate "Bevestigen" %}</button></form>
 {% elif item.proposal %}<form method="post" action="{% url 'bank:confirm' line.pk %}" style="margin-left:auto;align-self:flex-start">{% csrf_token %}<input type="hidden" name="terug" value="{{ here }}"><button type="submit" class="btn btn-primary btn-sm">{% translate "Bevestigen" %}</button></form>{% endif %}

@@ -10,18 +10,12 @@ from datetime import date
 import pytest
 
 from huismus.bank.models import BankTransaction
-from huismus.business.models import OpeningBalance, Settings
+from huismus.business.models import Loan, OpeningBalance, Settings
 from huismus.demo.history import create_history
 from huismus.expenses.models import Expense
 from huismus.export.xaf import _opening_lines
 from huismus.ledger.accounts import chart
-from huismus.ledger.journal import (
-    EQUITY_ACCOUNTS,
-    OPENING,
-    balances,
-    opening_debtors,
-    year_journal,
-)
+from huismus.ledger.journal import EQUITY_ACCOUNTS, OPENING, balances, opening_debtors, year_journal
 from huismus.ledger.opening import known_on, suggested_day
 from huismus.ledger.reconciliation import differences
 from huismus.reports.balance_sheet import compute_balance_sheet
@@ -147,7 +141,8 @@ def test_it_closes_over_nine_years(kor):
     settings.kor_enabled = kor
     settings.save()
     _begin(date(2018, 1, 1), bank_cents=250000)
-    end = 250000
+    # The history owes a loan from the first day (#110).
+    end = 250000 - Loan.objects.get().opening_cents
     for year in range(2018, 2027):
         sheet = _check(year)
         assert sheet.equity_start_cents == end

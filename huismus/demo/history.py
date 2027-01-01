@@ -55,7 +55,7 @@ from django.utils import timezone
 from PIL import Image, ImageDraw, ImageFont
 
 from huismus.business import terms
-from huismus.business.models import OpeningBalance, Settings
+from huismus.business.models import Loan, OpeningBalance, Settings, StockCount
 from huismus.contacts.models import Contact, ContactPerson
 from huismus.documents.drafts import create_credit_note, recompute_stored_totals
 from huismus.documents.forms import RECEIVED_PRIVATELY
@@ -277,6 +277,7 @@ def _create(rng: random.Random, last_day: date) -> None:
     _devices(rng, contacts, last_day)
     _vat_filings(last_day)
     _opening_balance(last_day)
+    _closed_year(last_day)
 
 
 # -- The business and its customers ---------------------------------------
@@ -1176,8 +1177,29 @@ def _opening_balance(last_day: date) -> None:
     """The balance sheet begins a year ago (#110), so the reports show a
     year without one, a full year and this one."""
     OpeningBalance(
-        starts_on=date(last_day.year - 1, 1, 1), bank_cents=834_250, vat_to_pay_cents=245_800
+        starts_on=date(last_day.year - 1, 1, 1),
+        bank_cents=834_250,
+        vat_to_pay_cents=245_800,
+        stock_cents=125_000,
     ).save()
+    Loan.objects.create(name="Lening bestelbus", lender="Familie", opening_cents=800_000)
+    StockCount.objects.create(year=last_day.year - 1, cents=184_000)
+
+
+def _closed_year(last_day: date) -> None:
+    """Last year closed (#407), and one expense found after that."""
+    from huismus.reports.closing import close_year
+
+    closed_on = date(last_day.year, 1, 12)
+    moment = datetime.combine(closed_on, time(10, 0), tzinfo=UTC)
+    close_year(last_day.year - 1, now=moment, today=closed_on)
+    create_expense(
+        # Second-hand, without VAT: the VAT return of that quarter stays as it is.
+        [_line(12100, VatRate.ZERO, ExpenseCategory.objects.get(name="Kantoor"), "Bureaustoel")],
+        date=date(last_day.year - 1, 11, 20),
+        supplier="Kringloop Utrecht",
+        description="Gevonden na het afsluiten",
+    )
 
 
 def _received_privately(last_day: date) -> None:
@@ -1196,15 +1218,11 @@ def _received_privately(last_day: date) -> None:
 
 def _expense_day(rng: random.Random, year: int, last_day: date) -> date:
     """A day in the year, but not in the last five weeks: the bank statement
-    of huismus/bank/demo.py matches those by amount and date."""
-    five_weeks = timedelta(days=35)
-    if year != last_day.year:
-        return _day(rng, year, last_day)
-    if (last_day - five_weeks).year < year:
-        # In January the year has no such day yet: a day at the end of last
-        # year, as _year() does for its invoices.
-        return _day(rng, year, last_day) - five_weeks
-    return _day(rng, year, last_day - five_weeks)
+    of huismus/bank/demo.py matches those by amount and date. In the first
+    five weeks of a year there is no such day: then 1 January."""
+    if year == last_day.year:
+        return _day(rng, year, max(last_day - timedelta(days=35), date(year, 1, 1)))
+    return _day(rng, year, last_day)
 
 
 # -- Hours (#80) -----------------------------------------------------------

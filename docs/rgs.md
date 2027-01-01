@@ -63,6 +63,9 @@ Rekeningen die Huismus zelf beheert. De omschrijving is de kolom
 | 0510 | Privé-opnamen | BEivKapPro | Privé-opnamen | bankregels die je privé noemt, betalingen die je privé ontving of die van een privérekening kwamen (#160) |
 | 0520 | Privé-stortingen | BEivKapPrs | Privé-stortingen | bankregels die je privé noemt, uitgaven die je privé betaalde of van een privérekening (#160) |
 | 0590 | Resultaat lopend jaar | BEivOreRvh | Resultaat van het boekjaar | geen: de balans telt het resultaat uit de opbrengsten en kosten (#110) |
+| 0600 en verder | de naam van de lening, langer dan een jaar | BLasOlsOsl | Hoofdsom overige schulden (langlopend) | wat je leent en aflost, op Bank, en de schuld op de beginbalans (#110) |
+| 0600 en verder | de naam van de lening, een jaar of korter | BSchOvsOvs | Overige schulden | zoals hierboven |
+| 0700 | Voorraad | BVrdHanVoo | Handelsgoederen, bruto handelsgoederen | de beginbalans, en op 31 december wat er veranderde (#110) |
 | 1100 | Debiteuren | BVorDebHad | Handelsdebiteuren nominaal | facturen, creditnota's, betalingen |
 | 1200 | Bank | BLimBanRba | Rekening-courant bank | betalingen en uitgaven zonder bankregel, behalve wat je privé ontving of betaalde |
 | 1201 en verder | Bank en de IBAN | BLimBanRba | Rekening-courant bank | beginsaldo van het eerste afschrift en elke bankregel |
@@ -71,8 +74,16 @@ Rekeningen die Huismus zelf beheert. De omschrijving is de kolom
 | 1580 | Btw betaald en teruggekregen | BSchBepBtwOvm | Overige mutaties omzetbelasting | bankregels die je btw noemt, en de btw in de beginbalans (#110) |
 | 1600 | Crediteuren | BSchCreHac | Handelscrediteuren nominaal | uitgaven die je nog moet betalen (#398), en een uitgave waarvan de bankregel op een andere dag staat, tot die dag (#110) |
 | 40001 en verder | de naam van de uitgavencategorie | WBedAlkOal | Algemene kosten | uitgaven |
+| 4980 | Rente op leningen | WFbeRlsRle | Rentelasten overige leningen | het deel van een aflossing dat rente is (#110) |
 | 4990 | Afronding btw | WBedAlkOal | Algemene kosten | de centen tussen een btw-aangifte en de betaling ervan (#110) |
 | 4999 | Kosten zonder categorie | WBedAlkOal | Algemene kosten | uitgaven |
+| 7000 | Verandering van je voorraad | WKprVomVom | Voorraadmutatie inkoopwaarde handels- en productiegoederen | op 31 december, tegenover Voorraad (#110) |
+
+De codes voor leningen, voorraad en rente zijn op 31 december 2026 nagekeken op
+[boekhoudplaza.nl](https://www.boekhoudplaza.nl/cmm/rgs/referentiegrootboekschema_rgs.php),
+dat geen RGS-versie noemt; niet in het bestand hierboven. Alle vijf gelden daar voor
+een eenmanszaak. Voor een lening van een bank heeft RGS een eigen code; Huismus vraagt
+niet of het een bank is.
 
 De code van "Resultaat lopend jaar" is een aanname: hij staat in de selectie
 EZ/VOF, maar onder de overige reserves (product-owner-agent 2026-11-29). Alleen
@@ -93,7 +104,7 @@ ander jaar.
 
 Huismus maakt de boekingen zelf uit wat je al doet; je boekt nooit zelf debet
 en credit. Hij slaat ze niet op: bij elke vraag leidt hij ze af uit wat vastligt
-(`huismus/ledger/journal.py`). Een uitgave kun je nog wijzigen en "Toch
+(`huismus/ledger/journal.py`, met de delen in `sales.py`, `costs.py` en `vat_bookings.py`). Een uitgave kun je nog wijzigen en "Toch
 bewerken" zet een factuur terug naar concept; opgeslagen boekingen zouden dan uit
 de pas kunnen lopen. Welke boeking bij wat hoort: `docs/auditfile.md`, sectie 4.
 

@@ -8,6 +8,7 @@ import threading
 
 import pytest
 from django.db import close_old_connections
+from django.utils import timezone
 
 from huismus.business.models import Settings
 from huismus.contacts.models import Contact
@@ -280,11 +281,12 @@ def test_the_vat_of_a_copy_follows_the_settings():
     assert draft.total_cents == 5000
 
 
-def test_a_made_draft_issues_with_the_next_number():
+def test_a_made_draft_issues_with_the_next_number(monkeypatch):
+    # Issued today: another year has its own numbers.
+    monkeypatch.setattr(timezone, "localdate", lambda *args: D(2026, 11, 1))
     invoice = _issued_invoice()
     start_series(invoice, "month", D(2026, 11, 1))
     [draft] = make_due_drafts(D(2026, 11, 1))
-    draft.issue_date = D(2026, 11, 1)  # left empty it is today, maybe a year later
     issue(draft)
     assert draft.number == "2026-0002"
 
@@ -340,8 +342,6 @@ def logged_in(client):
 
 
 def _today(monkeypatch, day):
-    from django.utils import timezone
-
     monkeypatch.setattr(timezone, "localdate", lambda *args: day)
 
 

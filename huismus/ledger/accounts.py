@@ -14,6 +14,7 @@ from django.utils.translation import gettext_lazy
 
 from huismus.bank.models import BankBalance, BankTransaction
 from huismus.bank.private_accounts import private_ibans
+from huismus.business.models import Loan
 from huismus.expenses.models import AssetKind, ExpenseCategory
 
 from . import rgs as category_codes
@@ -98,6 +99,11 @@ PRIVATE_DEPOSITS = "0520"
 RESULT = "0590"
 REVENUE_ELSEWHERE = "8090"
 NO_CATEGORY = "4999"
+# What is there to sell, and its change over a year in the costs (#110).
+STOCK = "0700"
+STOCK_CHANGE = "7000"
+# The interest on loans (#110); a loan itself has an account of its own.
+INTEREST = "4980"
 # The cents between a VAT return and its payment (ledger.vat_payments).
 VAT_ROUNDING = "4990"
 
@@ -147,6 +153,7 @@ FIXED_ACCOUNTS = [
     # In the EZ/VOF selection, but under "overige reserves": an assumption
     # for #110 to check (product-owner agent 2026-11-29, docs/rgs.md).
     (RESULT, gettext_lazy("Resultaat lopend jaar"), "BEivOreRvh"),
+    (STOCK, gettext_lazy("Voorraad"), "BVrdHanVoo"),
     (DEBTORS, gettext_lazy("Debiteuren"), "BVorDebHad"),
     (BANK, gettext_lazy("Bank"), BANK_RGS),
     (OPENING_SUSPENSE, gettext_lazy("Beginbalans, nog in te delen"), "BVorTusTov"),
@@ -164,7 +171,9 @@ FIXED_ACCOUNTS = [
     ("4920", gettext_lazy("Afschrijving machines en installaties"), "WAfsAmvMei"),
     ("4930", gettext_lazy("Afschrijving auto's en andere vervoermiddelen"), "WAfsAmvTev"),
     ("4940", gettext_lazy("Afschrijving inventaris"), "WAfsAmvBei"),
+    (INTEREST, gettext_lazy("Rente op leningen"), "WFbeRlsRle"),
     (VAT_ROUNDING, gettext_lazy("Afronding btw"), "WBedAlkOal"),
+    (STOCK_CHANGE, gettext_lazy("Verandering van je voorraad"), "WKprVomVom"),
     ("8010", gettext_lazy("Omzet 1a hoog tarief"), "WOmzNodOdh"),
     ("8020", gettext_lazy("Omzet 1b laag tarief"), "WOmzNodOdl"),
     ("8050", gettext_lazy("Omzet 1e 0% of niet bij jou belast"), "WOmzNodOdg"),
@@ -173,6 +182,8 @@ FIXED_ACCOUNTS = [
 ]
 # The costs without a category: Algemene kosten.
 COSTS_RGS = "WBedAlkOal"
+# "Hoofdsom overige schulden (langlopend)" and "Overige schulden".
+LONG_TERM_LOAN_RGS, SHORT_TERM_LOAN_RGS = "BLasOlsOsl", "BSchOvsOvs"
 
 
 def category_account(category: ExpenseCategory) -> str:
@@ -180,6 +191,12 @@ def category_account(category: ExpenseCategory) -> str:
     stays the same when categories are added or put in another order. From
     category 10000 on it has six digits; the auditfile allows 35."""
     return f"4{category.pk:04d}"
+
+
+def loan_account(loan: Loan) -> Account:
+    """The account of a loan, numbered by the loan itself as a category's."""
+    rgs = LONG_TERM_LOAN_RGS if loan.long_term else SHORT_TERM_LOAN_RGS
+    return Account(f"06{loan.pk:04d}", loan.name, rgs)
 
 
 def _grouped(iban: str) -> str:
@@ -210,14 +227,16 @@ def bank_accounts() -> dict[str, Account]:
 
 
 def chart() -> list[Account]:
-    """Every account: the fixed ones with a bank account per IBAN after
-    Bank, then one per category in the order of the list, then the costs
-    without a category."""
+    """Every account: the fixed ones with an account per loan after equity
+    and a bank account per IBAN after Bank, then one per category in the
+    order of the list, then the costs without a category."""
     accounts = []
     for number, name, rgs in FIXED_ACCOUNTS:
         accounts.append(Account(number, str(name), rgs))
         if number == BANK:
             accounts += bank_accounts().values()
+        if number == RESULT:
+            accounts += [loan_account(loan) for loan in Loan.objects.all()]
     accounts += [
         Account(category_account(category), category.name[:255], category_codes.code_of(category))
         for category in ExpenseCategory.objects.order_by("sort_order", "name", "pk")

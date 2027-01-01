@@ -13,6 +13,7 @@ from decimal import Decimal
 
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 
 from huismus.business.models import Settings
 from huismus.contacts.models import Contact
@@ -357,12 +358,12 @@ def test_a_viewer_adds_a_customer_with_the_ordinary_form(client, on_viewer, quie
 
 def test_a_viewer_adds_hours_and_a_trip_with_the_quick_forms(client, on_viewer, quiet):  # noqa: F811
     _login(client)
+    # The lists open on this year and month.
+    today = timezone.localdate()
     contact = Contact.objects.create(company_name="Café De Zwaluw")
     hours_page = client.get(reverse("hours:list")).content.decode()
     assert 'id="uren-toevoegen"' in hours_page and "Factuur maken" not in hours_page
 
-    # Today: the lists show this month or this year.
-    today = date.today()
     client.post(
         reverse("hours:list"),
         {"date": today.isoformat(), "contact": contact.pk, "hours": "1,5", "rate_cents": "90,00"},

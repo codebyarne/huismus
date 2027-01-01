@@ -12,7 +12,7 @@ from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_POST
 
 from huismus.business.kor_limit import kor_limit_status
-from huismus.business.models import OpeningBalance, Settings
+from huismus.business.models import Loan, OpeningBalance, Settings, StockCount
 from huismus.core.csv_files import Amount, csv_response
 from huismus.core.query_params import int_param
 from huismus.devices import identity as device_identity
@@ -24,8 +24,10 @@ from huismus.mileage.listing import year_mileage
 from huismus.mileage.trips import DEDUCTION_SOURCE
 from huismus.overview.profile import profile
 
+from . import closing as year_closing
 from .assets import candidates, compute_asset_schedule
 from .balance_sheet import BalanceSheet, compute_balance_sheet
+from .closing import closed_year_of
 from .filing import (
     FilingError,
     changed_filings,
@@ -39,9 +41,11 @@ from .filing import (
 from .icp import compute_icp
 from .icp_csv import header as icp_header
 from .icp_csv import rows as icp_rows
+from .models import VatPayment, YearClosing
 from .opening_form import DayForm, OpeningBalanceForm
 from .periods import MONTH, QUARTER, YEAR, Period, period_name
 from .profit_and_loss import compute_profit_and_loss
+from .vat_payment import VatPaymentForm, payment_card
 from .vat_return import EXEMPT_NOTE, KOR_NOTE, NOT_COUNTED_TITLES, compute_vat_return
 from .vat_return_csv import header as vat_return_header
 from .vat_return_csv import rows as vat_return_rows
@@ -208,10 +212,16 @@ def profit_and_loss_csv(request):
     if statement.depreciation_cents:
         depreciation = _("Afschrijvingen")
         rows.append([depreciation, depreciation, Amount(statement.depreciation_cents)])
+    if statement.stock_change_cents:
+        change = Amount(statement.stock_change_cents)
+        rows.append([_("Voorraad"), _("Verandering van je voorraad"), change])
     rows += [[costs, line.name, Amount(line.amount_cents)] for line in statement.cost_lines]
     # Its own heading, so adding up a heading in a spreadsheet never counts
     # the costs twice.
     rows.append([_("Totaal bedrijfskosten"), statement.costs_label, Amount(statement.costs_cents)])
+    if statement.interest_cents:
+        interest = Amount(statement.interest_cents)
+        rows.append([_("Financiële baten en lasten"), _("Rente op leningen"), interest])
     rows.append([_("Winst"), "", Amount(statement.profit_cents)])
     header = [_("rubriek"), _("regel"), _("bedrag")]
     return csv_response(f"winst-en-verlies-{year}.csv", header, rows)
@@ -229,6 +239,13 @@ def balance_sheet(request):
     year = _requested_year(request)
     context = _balance_sheet_context(year)
     context["opening"] = OpeningBalance.current()
+    context["loan_count"] = Loan.objects.count()
+    context["stock_filled_in"] = StockCount.objects.filter(year=year).exists()
+    closing = YearClosing.objects.filter(year=year).first()
+    context["closing"] = closing
+    context["closing_differences"] = (
+        year_closing.differences(closing, context["sheet"]) if closing is not None else []
+    )
     context["can_open"] = not device_identity.is_viewer()
     context["this_year"] = timezone.localdate().year
     context["show_icp"] = profile().shows_icp
@@ -260,7 +277,9 @@ def opening_balance(request):
         asks_vat=charges_vat(),
     )
     only_count = "reken" in request.POST
-    if request.method == "POST" and same_day and not only_count and form.is_valid():
+    save = request.method == "POST" and same_day and not only_count and form.is_valid()
+    stop = form.closed_year_touched() if save and "toch_opslaan" not in request.POST else None
+    if save and stop is None:
         opening = form.save()
         messages.success(request, _("Beginbalans opgeslagen."))
         # The year asked for, unless it is over before the balance begins.
@@ -272,6 +291,7 @@ def opening_balance(request):
         {
             "form": form,
             "known": form.known,
+            "closed_year": stop,
             "year": year,
             "day_changed": request.method == "POST" and not same_day and not only_count,
         },
@@ -452,6 +472,7 @@ def vat_return(request):
                 (period.as_kind(YEAR), _("Jaar")),
             ],
             **({} if report.kor_on else _filing_context(period, today)),
+            "payment_card": None if report.kor_on else payment_card(period, report.balance_cents),
         },
     )
 
@@ -521,6 +542,55 @@ def vat_return_undo(request):
     # Under the KOR there is no button; what was recorded stays (#377).
     if charges_vat():
         undo_filing(period)
+    return _back_to_period(period)
+
+
+@login_required
+def vat_payment(request):
+    """Btw betaald (#110, design ronde-110-aanvullen): a payment that is on no
+    statement in Huismus. A period without the card has nothing to fill in."""
+    if request.method == "POST":
+        period = _posted_period(request)
+        if period is None:
+            return redirect("reports:vat_return")
+    else:
+        period = Period.parse(request.GET.get("periode"), today=timezone.localdate())
+    report = compute_vat_return(period)
+    card = None if report.kor_on else payment_card(period, report.balance_cents)
+    if card is None or card.payment:
+        return _back_to_period(period)
+    form = VatPaymentForm(request.POST or None, period=period, balance_cents=report.balance_cents)
+    save = request.method == "POST" and form.is_valid()
+    confirmed = "toch_opslaan" in request.POST
+    stop = closed_year_of(form.cleaned_data["paid_on"]) if save and not confirmed else None
+    if save and stop is None:
+        if form.save():
+            messages.success(request, _("Betaling van je btw opgeslagen."))
+        else:
+            messages.error(request, _("Deze aangifte had al een betaling."))
+        return _back_to_period(period)
+    return render(
+        request,
+        "reports/vat_payment.html",
+        {
+            "form": form,
+            "period": period,
+            "period_name": period_name(period),
+            "closed_year": stop,
+        },
+    )
+
+
+@login_required
+@require_POST
+def vat_payment_undo(request):
+    """Terugdraaien of a payment filled in by hand; one from a statement is
+    undone on Bank."""
+    period = _posted_period(request)
+    if period is None:
+        return redirect("reports:vat_return")
+    if VatPayment.objects.filter(period=str(period)).delete()[0]:
+        messages.success(request, _("Betaling van je btw teruggedraaid."))
     return _back_to_period(period)
 
 

@@ -34,6 +34,9 @@ msgstr ""
 msgid "Deze bankregel staat niet in Huismus."
 msgstr ""
 
+msgid "De regel staat weer bij Te doen of Niet herkend."
+msgstr ""
+
 msgid ""
 "Alleen de koppeling gaat weg. De uitgave blijft staan en de afschrijving "
 "staat weer bij Te doen."
@@ -358,6 +361,12 @@ msgstr ""
 
 #, python-format
 msgid ""
+"Je sloot %(year)s al af. Je balans en je winst van dat jaar veranderen "
+"hierdoor."
+msgstr ""
+
+#, python-format
+msgid ""
 "Je deed al aangifte over %(period)s. Door deze wijziging klopt die aangifte "
 "niet meer."
 msgstr ""
@@ -380,6 +389,9 @@ msgid "Deze categorie bestaat niet in Huismus."
 msgstr ""
 
 msgid "Uitgave"
+msgstr ""
+
+msgid "Btw uit je beginbalans"
 msgstr ""
 
 msgid ""
@@ -408,6 +420,23 @@ msgstr ""
 msgid ""
 "Kijk nu in de Claude-app en bevestig daar dat je Huismus wilt installeren. "
 "Daarna kun je Claude vragen naar je administratie."
+msgstr ""
+
+msgid "Lening"
+msgstr ""
+
+msgid "Waarvan rente"
+msgstr ""
+
+msgid ""
+"Dat staat op het overzicht van wie je het geld leende. De rente komt in "
+"Winst en verlies, de rest gaat van je schuld af."
+msgstr ""
+
+msgid "Vul nul in, of een bedrag boven nul."
+msgstr ""
+
+msgid "De rente kan niet meer zijn dan je betaalde."
 msgstr ""
 
 msgid "bestandsnaam"
@@ -452,6 +481,9 @@ msgstr ""
 msgid "btw"
 msgstr ""
 
+msgid "lening"
+msgstr ""
+
 msgid "rekening"
 msgstr "rekening"
 
@@ -492,6 +524,9 @@ msgid "uitgave"
 msgstr ""
 
 msgid "betaling"
+msgstr ""
+
+msgid "rente (cent)"
 msgstr ""
 
 msgid "bankregel"
@@ -720,6 +755,10 @@ msgstr ""
 msgid ""
 "Geboekt als btw die je terugkreeg. Je ziet het bij Btw te betalen op je "
 "balans."
+msgstr ""
+
+#, python-format
+msgid "Geboekt op %(loan)s."
 msgstr ""
 
 #, python-format
@@ -1210,7 +1249,28 @@ msgstr ""
 msgid "btw te betalen (cent)"
 msgstr ""
 
+msgid "voorraad (cent)"
+msgstr ""
+
 msgid "beginbalans"
+msgstr ""
+
+msgid "van wie je leende"
+msgstr ""
+
+msgid "langer dan een jaar"
+msgstr ""
+
+msgid "schuld op de beginbalans (cent)"
+msgstr ""
+
+msgid "leningen"
+msgstr ""
+
+msgid "jaar"
+msgstr ""
+
+msgid "voorraad"
 msgstr ""
 
 msgid ""
@@ -2108,8 +2168,8 @@ msgid ""
 msgstr ""
 
 msgid ""
-"Hij valt in een btw-periode die je al aangaf. Kijk hem na, dan neemt Huismus "
-"hem over."
+"Hij valt in een btw-periode die je al aangaf, of in een jaar dat je afsloot. "
+"Kijk hem na, dan neemt Huismus hem over."
 msgstr ""
 
 #, python-format
@@ -2695,9 +2755,6 @@ msgid "factuur"
 msgstr ""
 
 msgid "reeks"
-msgstr ""
-
-msgid "jaar"
 msgstr ""
 
 msgid "laatste waarde"
@@ -4896,6 +4953,9 @@ msgstr ""
 msgid "Resultaat lopend jaar"
 msgstr ""
 
+msgid "Voorraad"
+msgstr ""
+
 msgid "Debiteuren"
 msgstr ""
 
@@ -4941,7 +5001,13 @@ msgstr ""
 msgid "Afschrijving inventaris"
 msgstr ""
 
+msgid "Rente op leningen"
+msgstr ""
+
 msgid "Afronding btw"
+msgstr ""
+
+msgid "Verandering van je voorraad"
 msgstr ""
 
 msgid "Omzet 1a hoog tarief"
@@ -4967,10 +5033,6 @@ msgid "Kosten zonder categorie"
 msgstr ""
 
 #, python-format
-msgid "Betaling %(number)s"
-msgstr ""
-
-#, python-format
 msgid "Afschrijving %(name)s"
 msgstr ""
 
@@ -4985,6 +5047,10 @@ msgstr ""
 msgid "Betaling %(name)s"
 msgstr ""
 
+#, python-format
+msgid "Betaling %(number)s"
+msgstr ""
+
 msgid "Bankregel"
 msgstr ""
 
@@ -4996,6 +5062,14 @@ msgstr ""
 
 #, python-format
 msgid "Voorstel van Huismus: %(description)s"
+msgstr ""
+
+#, python-format
+msgid "Voorraad %(year)s"
+msgstr ""
+
+#, python-format
+msgid "Btw %(period)s"
 msgstr ""
 
 msgid "Leveringen/diensten belast met hoog tarief"
@@ -5446,6 +5520,9 @@ msgstr ""
 msgid "Materiële vaste activa"
 msgstr ""
 
+msgid "Voorraden"
+msgstr ""
+
 msgid "Vorderingen"
 msgstr ""
 
@@ -5456,6 +5533,120 @@ msgid "Nog in te delen"
 msgstr ""
 
 msgid "Btw te betalen"
+msgstr ""
+
+msgid "Ondernemingsvermogen bij het begin"
+msgstr ""
+
+msgid "Dit jaar is nog niet voorbij."
+msgstr ""
+
+msgid "Van dit jaar is er geen balans."
+msgstr ""
+
+msgid "Dit jaar is al afgesloten."
+msgstr ""
+
+msgid "Bankregels"
+msgstr ""
+
+msgid "Alles is verwerkt."
+msgstr ""
+
+#, python-format
+msgid "%(count)s bankregel is nog niet verwerkt."
+msgid_plural "%(count)s bankregels zijn nog niet verwerkt."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Btw-aangiftes"
+msgstr ""
+
+msgid "Voor het hele jaar vastgelegd."
+msgstr ""
+
+msgid "Nog niet voor het hele jaar vastgelegd."
+msgstr ""
+
+msgid "Er staat niets meer in concept."
+msgstr ""
+
+#, python-format
+msgid "%(count)s factuur van %(year)s staat nog in concept."
+msgid_plural "%(count)s facturen van %(year)s staan nog in concept."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Elke uitgave heeft een bonnetje."
+msgstr ""
+
+#, python-format
+msgid "%(count)s uitgave heeft geen bonnetje."
+msgid_plural "%(count)s uitgaven hebben geen bonnetje."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Ingevuld op 31 december."
+msgstr ""
+
+msgid "Je hebt geen voorraad ingevuld."
+msgstr ""
+
+msgid "Nog niet geteld op 31 december."
+msgstr ""
+
+#, python-format
+msgid "%(year)s is afgesloten."
+msgstr ""
+
+#, python-format
+msgid "%(year)s is weer open."
+msgstr ""
+
+msgid "Looptijd"
+msgstr ""
+
+msgid "Langer dan een jaar"
+msgstr ""
+
+msgid "Een jaar of korter"
+msgstr ""
+
+msgid "Daarmee zet Huismus hem bij de langlopende of de kortlopende schulden."
+msgstr ""
+
+#, python-format
+msgid "Schuld op %(day)s"
+msgstr ""
+
+msgid ""
+"Had je de lening al toen je balans begon? Vul in wat je toen nog moest "
+"aflossen."
+msgstr ""
+
+#, python-format
+msgid "%(loan)s opgeslagen."
+msgstr ""
+
+msgid "Op deze lening staan nog bankregels. Draai die eerst terug."
+msgstr ""
+
+#, python-format
+msgid "%(loan)s verwijderd."
+msgstr ""
+
+#, python-format
+msgid "Voorraad op %(day)s"
+msgstr ""
+
+msgid "Tel wat je nog hebt liggen en reken met wat je ervoor betaalde."
+msgstr ""
+
+msgid ""
+"Tel wat je nog hebt liggen en reken met wat je ervoor betaalde, zonder btw."
+msgstr ""
+
+msgid "Voorraad opgeslagen."
 msgstr ""
 
 msgid "Je rekent geen btw, dus er is geen aangifte vast te leggen."
@@ -5483,6 +5674,21 @@ msgid "vastgelegde btw-aangifte"
 msgstr ""
 
 msgid "vastgelegde btw-aangiftes"
+msgstr ""
+
+msgid "btw-betaling"
+msgstr ""
+
+msgid "btw-betalingen"
+msgstr ""
+
+msgid "afgesloten op"
+msgstr ""
+
+msgid "afgesloten jaar"
+msgstr ""
+
+msgid "afgesloten jaren"
 msgstr ""
 
 msgid "Je balans begint op"
@@ -5535,6 +5741,36 @@ msgstr ""
 
 #, python-format
 msgid "%(quarter)se kwartaal %(year)s"
+msgstr ""
+
+msgid "Teruggekregen op"
+msgstr ""
+
+msgid "Wat je echt terugkreeg."
+msgstr ""
+
+msgid "Wat je echt overmaakte."
+msgstr ""
+
+#, python-format
+msgid ""
+"Huismus telde %(amount)s. Een verschil tot %(limit)s boekt Huismus als "
+"afronding."
+msgstr ""
+
+msgid "Op je privérekening"
+msgstr ""
+
+msgid "Het bedrag telt dan als privé-opname."
+msgstr ""
+
+msgid "Van je eigen rekening. Het bedrag telt dan als privéstorting."
+msgstr ""
+
+msgid "Kies een dag na het einde van deze periode."
+msgstr ""
+
+msgid "Vul een bedrag boven nul in."
 msgstr ""
 
 msgid "Facturen zonder btw per tarief"
@@ -5638,6 +5874,9 @@ msgstr ""
 msgid "Totaal bedrijfskosten"
 msgstr ""
 
+msgid "Financiële baten en lasten"
+msgstr ""
+
 msgid "Winst"
 msgstr ""
 
@@ -5700,6 +5939,15 @@ msgid "Kwartaal"
 msgstr ""
 
 msgid "Maand"
+msgstr ""
+
+msgid "Betaling van je btw opgeslagen."
+msgstr ""
+
+msgid "Deze aangifte had al een betaling."
+msgstr ""
+
+msgid "Betaling van je btw teruggedraaid."
 msgstr ""
 
 msgid "Kosten zonder btw"
@@ -5785,6 +6033,22 @@ msgid ""
 msgstr ""
 
 msgid "Wijzigen"
+msgstr ""
+
+#, python-format
+msgid "Btw uit je beginbalans · %(owed)s"
+msgstr ""
+
+#, python-format
+msgid "Btw-aangifte %(name)s · te betalen %(owed)s"
+msgstr ""
+
+#, python-format
+msgid "Btw-aangifte %(name)s · terug te krijgen %(owed)s"
+msgstr ""
+
+#, python-format
+msgid "Het verschil van %(amount)s boekt Huismus als afronding."
 msgstr ""
 
 #, python-format
@@ -5889,6 +6153,18 @@ msgid "Annuleren"
 msgstr ""
 
 msgid "Opslaan"
+msgstr ""
+
+msgid "Lening toevoegen"
+msgstr ""
+
+msgid "Aflossing"
+msgstr ""
+
+msgid "Geleend"
+msgstr ""
+
+msgid "Nog af te lossen"
 msgstr ""
 
 msgid "Overgeslagen"
@@ -8744,6 +9020,12 @@ msgid ""
 "niet meer."
 msgstr ""
 
+#, python-format
+msgid ""
+"Je sloot %(closed_year)s al af. Pas je hem aan, dan veranderen je balans en "
+"je winst van dat jaar."
+msgstr ""
+
 msgid ""
 "Bedenk je je, dan zet Annuleren in de editor hem terug zoals je hem uitgaf."
 msgstr ""
@@ -8778,6 +9060,12 @@ msgstr ""
 msgid ""
 "Je deed al aangifte over %(name)s. Verwijder je hem, dan klopt die aangifte "
 "niet meer."
+msgstr ""
+
+#, python-format
+msgid ""
+"Je sloot %(closed_year)s al af. Verwijder je hem, dan veranderen je balans "
+"en je winst van dat jaar."
 msgstr ""
 
 msgid ""
@@ -8869,6 +9157,12 @@ msgstr ""
 msgid ""
 "Je deed al aangifte over %(name)s. Geef je dit uit, dan klopt die aangifte "
 "niet meer."
+msgstr ""
+
+#, python-format
+msgid ""
+"Je sloot %(closed_year)s al af. Geef je dit uit, dan veranderen je balans en "
+"je winst van dat jaar."
 msgstr ""
 
 #, python-format
@@ -9553,6 +9847,12 @@ msgid ""
 "niet meer."
 msgstr ""
 
+#, python-format
+msgid ""
+"Je sloot %(closed_year)s al af. Verwijder je dit, dan veranderen je balans "
+"en je winst van dat jaar."
+msgstr ""
+
 msgid "Bedragen zijn bruto: wat je echt betaald hebt, inclusief eventuele btw."
 msgstr ""
 
@@ -9590,6 +9890,9 @@ msgid "Leverancier"
 msgstr ""
 
 msgid "Alleen uitgaven om na te kijken."
+msgstr ""
+
+msgid "Alleen uitgaven zonder bonnetje."
 msgstr ""
 
 msgid "Alleen uitgaven die je nog moet betalen, van alle jaren."
@@ -10555,6 +10858,12 @@ msgstr ""
 msgid "Draait op je eigen netwerk"
 msgstr ""
 
+#, python-format
+msgid ""
+"<strong>Je sloot %(closed_year)s al af.</strong> Sla je dit op, dan "
+"veranderen je balans en je winst van dat jaar."
+msgstr ""
+
 msgid ""
 "Dit is de winst uit je administratie. Voor je aangifte pas je daar nog "
 "fiscale regels op toe."
@@ -10591,13 +10900,19 @@ msgid ""
 msgstr ""
 
 msgid ""
-"Kocht je grondstoffen of voorraad in, of betaalde je rente op een lening? "
-"Dan hoort dat in je aangifte bij een andere rubriek."
+"Kocht je grondstoffen of voorraad in? Dan hoort dat in je aangifte bij een "
+"andere rubriek."
 msgstr ""
 
 msgid ""
 "Een investering verdeel je over de jaren dat je hem gebruikt. Wat in dit "
 "jaar valt, staat onder Afschrijvingen."
+msgstr ""
+
+msgid "Meer voorraad (af van je kosten)"
+msgstr ""
+
+msgid "Minder voorraad (bij je kosten)"
 msgstr ""
 
 msgid "zonder btw"
@@ -10681,6 +10996,25 @@ msgstr ""
 msgid "CSV"
 msgstr ""
 
+#, python-format
+msgid "<strong>%(year)s is afgesloten</strong> op %(day)s."
+msgstr ""
+
+msgid "Heropenen"
+msgstr ""
+
+msgid "Veranderd"
+msgstr ""
+
+msgid "Bij afsluiten"
+msgstr ""
+
+msgid "Nu"
+msgstr ""
+
+msgid "Verschil in je resultaat"
+msgstr ""
+
 msgid ""
 "Wat je bedrijf bezit en wat het schuldig is, op de dag dat je balans begint "
 "en op de laatste dag van het jaar."
@@ -10698,6 +11032,35 @@ msgid "Verwerk ze op Bank, dan komt het geld op de goede plek."
 msgstr ""
 
 msgid "Naar Bank"
+msgstr ""
+
+msgid "Je balans aanvullen"
+msgstr ""
+
+msgid "Leningen"
+msgstr ""
+
+#, python-format
+msgid "Je balans begint op %(day)s."
+msgstr ""
+
+msgid "Geld dat je voor je bedrijf leende."
+msgstr ""
+
+msgid "Wat je hebt liggen om te verkopen."
+msgstr ""
+
+msgid "Invullen"
+msgstr ""
+
+msgid "Jaar afsluiten"
+msgstr ""
+
+#, python-format
+msgid "Loop %(year)s na en leg je balans vast."
+msgstr ""
+
+msgid "Afsluiten"
 msgstr ""
 
 msgid "Zo telt Huismus"
@@ -10719,14 +11082,10 @@ msgid "Winst-en-verliesrekening en balans"
 msgstr ""
 
 #, python-format
-msgid "Je balans begint op %(day)s."
+msgid "Geen balans voor %(year)s"
 msgstr ""
 
 msgid "Beginbalans wijzigen"
-msgstr ""
-
-#, python-format
-msgid "Geen balans voor %(year)s"
 msgstr ""
 
 msgid "Begin met je beginbalans"
@@ -10741,6 +11100,25 @@ msgid "Dat doe je op je computer."
 msgstr ""
 
 msgid "Beginbalans invullen"
+msgstr ""
+
+#, python-format
+msgid "%(year)s afsluiten"
+msgstr ""
+
+msgid ""
+"Loop dit na voordat je het jaar afsluit. Je kunt ook afsluiten als er nog "
+"iets open staat."
+msgstr ""
+
+msgid "In orde"
+msgstr ""
+
+#, python-format
+msgid ""
+"Huismus legt je balans en je winst van %(year)s vast. Verander je daarna een "
+"uitgave, een factuur of je balans van dat jaar, dan zegt Huismus het voordat "
+"je opslaat."
 msgstr ""
 
 msgctxt "page title"
@@ -10791,6 +11169,36 @@ msgid ""
 "factuurdatum. Een creditnota telt af."
 msgstr ""
 
+msgid "Lening wijzigen"
+msgstr ""
+
+msgid "Deze lening verwijderen?"
+msgstr ""
+
+msgid ""
+"Het geld dat binnenkomt en wat je aflost, boek je op Bank bij de regel zelf."
+msgstr ""
+
+#, python-format
+msgid "Leningen %(year)s"
+msgstr ""
+
+msgid "een jaar of korter"
+msgstr ""
+
+msgid "Afgelost"
+msgstr ""
+
+msgid "Schuld op 31 december"
+msgstr ""
+
+#, python-format
+msgid "Rente in %(year)s"
+msgstr ""
+
+msgid "Nog geen leningen."
+msgstr ""
+
 msgid ""
 "Wat je bedrijf had en schuldig was op de dag dat je balans begint. Wat "
 "Huismus al weet, staat er al."
@@ -10812,6 +11220,30 @@ msgid "Dit rekent Huismus uit: wat je had, min wat je schuldig was."
 msgstr ""
 
 msgid "Pdf downloaden"
+msgstr ""
+
+msgid "Minder voorraad"
+msgstr ""
+
+msgid "Meer voorraad"
+msgstr ""
+
+#, python-format
+msgid ""
+"Dit komt bij je kosten: je verkocht of gebruikte het in %(year)s, maar kocht "
+"het eerder."
+msgstr ""
+
+#, python-format
+msgid ""
+"Dit gaat van je kosten af: je kocht het in %(year)s, maar je hebt het nog."
+msgstr ""
+
+msgid ""
+"Is iets bijna niet meer te verkopen, dan mag je soms een lagere waarde nemen."
+msgstr ""
+
+msgid "Waardering van voorraad"
 msgstr ""
 
 msgid "Btw-instellingen"
@@ -10853,9 +11285,6 @@ msgid "Rubriek"
 msgstr ""
 
 msgid "Bij je aangifte"
-msgstr ""
-
-msgid "Nu"
 msgstr ""
 
 msgid "Verschil"
@@ -10912,6 +11341,23 @@ msgstr ""
 
 #, python-format
 msgid "waarvan verlegd: %(amount)s"
+msgstr ""
+
+#, python-format
+msgid "Teruggekregen op %(date)s"
+msgstr ""
+
+msgid "Uit je bankafschrift."
+msgstr ""
+
+#, python-format
+msgid ""
+"Huismus telde %(amount)s. Het verschil staat op je balans bij Btw te betalen."
+msgstr ""
+
+msgid ""
+"Staat de betaling op je bankafschrift? Klik dan op Bank bij die regel op "
+"Btw. Anders vul je hem hier in."
 msgstr ""
 
 msgid ""

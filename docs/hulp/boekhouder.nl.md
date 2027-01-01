@@ -18,9 +18,10 @@ jij downloadt.
   en je winst, zoals een boekhouder hem kent. Open **Rapporten → Winst en
   verlies**, kies het jaar en klik op **Pdf downloaden** of **CSV
   downloaden**. Heb je een [investering](uitgaven.nl.md#investeringen), dan
-  staat wat in dat jaar valt onder **Afschrijvingen**. Inkoop van voorraad en
-  rente staan er niet apart in: de andere uitgaven staan onder
-  bedrijfskosten, in je eigen categorieën.
+  staat wat in dat jaar valt onder **Afschrijvingen**. Rente op een
+  [lening](#leningen) en een verandering van je [voorraad](#voorraad) staan er
+  apart in. De andere uitgaven staan onder bedrijfskosten, in je eigen
+  categorieën.
 - **De jaarrekening**: je balans en je winst-en-verliesrekening in één pdf.
   Zie [De balans en de jaarrekening](#de-balans-en-de-jaarrekening).
 - **De btw-aangifte**, als je btw rekent: de bedragen per rubriek. Open
@@ -53,8 +54,38 @@ balans mee. Daarom staat op de pdf wanneer je hem maakte.
 
 Staat er iets bij **Bankregels nog te verwerken**? Verwerk die regels dan op
 **Bank**. Betaalde je btw? Klik bij die regel op
-[**Btw**](bankafschrift.nl.md#wat-huismus-doet). Lees je geen afschriften in,
-of betaalde je vanaf een privérekening, dan blijft betaalde btw op de balans staan als nog te betalen.
+[**Btw**](bankafschrift.nl.md#wat-huismus-doet). Past een
+betaling bij je aangifte, dan stelt Huismus dat zelf voor. Lees je geen
+afschriften in, of betaalde je vanaf een privérekening? Vul de betaling dan in
+bij **Rapporten → Btw-aangifte**, onder **Betaling**.
+
+### Leningen
+
+Leende je geld voor je bedrijf? Klik onder je balans bij **Leningen** op
+**Toevoegen**. Had je de lening al toen je balans begon, vul dan in wat je toen
+nog moest aflossen.
+
+Het geld dat binnenkomt en wat je aflost, boek je op **Bank**. Klik bij de regel
+op **Verwerken** en dan op **Lening**. Bij een aflossing vul je in welk deel
+rente is. De rente komt in **Winst en verlies**, de rest gaat van je schuld af.
+
+### Voorraad
+
+Verkoop je spullen? Tel dan aan het eind van het jaar wat je nog hebt liggen en
+klik onder je balans bij **Voorraad** op **Invullen**. Reken met wat je ervoor
+betaalde, zonder btw als je btw aftrekt. Heb je meer liggen dan op 1 januari, dan gaat het verschil van je
+kosten af.
+
+### Een jaar afsluiten
+
+Is het jaar voorbij, klik dan onder je balans op **Afsluiten**. Huismus laat
+zien wat er nog open staat, zoals bankregels, concepten en uitgaven zonder
+bonnetje. Je kunt ook afsluiten als nog niet alles klaar is.
+
+Verander je daarna een uitgave, een factuur of je balans van dat jaar, dan zegt
+Huismus het voordat je opslaat. Opslaan mag gewoon. Op **Balans** zie je wat er
+anders is dan toen je afsloot. Met **Heropenen** maak je het afsluiten
+ongedaan.
 
 ## De auditfile
 
