@@ -7,6 +7,7 @@
 #   ./scripts/promo-film.sh              # bonnetjes en overzicht
 #   ./scripts/promo-film.sh bonnetjes    # bonnetjes naar je cloudmap, Huismus leest ze, jij zegt Klopt (29 s)
 #   ./scripts/promo-film.sh overzicht    # wat Huismus is en wat je ermee doet, met stem (63 s)
+#   ./scripts/promo-film.sh koppelen     # computer en iPhone gekoppeld, een bonnetje van onderweg; vierkant, zonder geluid (24,5 s)
 #   ./scripts/promo-film.sh overzicht ergens/anders
 #   ./scripts/promo-film.sh site         # allebei, en de bonnetjesfilm op de site (docs/site/film-bonnetjes.*) opnieuw, zonder geluid: commit die
 #   ./scripts/promo-film.sh site-met-geluid   # hetzelfde, met het geluid erbij (pas als de eigenaar het gehoord heeft)
@@ -19,6 +20,7 @@
 #   huismus-overzicht-ondertiteld.mp4   stem en muziek, Nederlandse ondertitels in beeld
 #   huismus-overzicht-zonder-stem.mp4   muziek en ondertitels in beeld
 #   huismus-overzicht.nl.vtt, .en.vtt   losse ondertitels
+#   huismus-koppelen.mp4                1080x1080, zonder geluid, voor LinkedIn en dergelijke
 #   stills/<film>/                      elke drie seconden een beeld, om na te kijken
 #
 # scripts/promo_film.py neemt de echte schermen op (nepdata, in een tijdelijke
@@ -49,8 +51,8 @@ if [ "$film" = factuur ]; then
 fi
 case "$film" in
     alle | site | site-met-geluid) films=(bonnetjes overzicht) ;;
-    bonnetjes | overzicht) films=("$film") ;;
-    *) echo "promo-film.sh [bonnetjes|overzicht|site|site-met-geluid|factuur] [map]" >&2; exit 2 ;;
+    bonnetjes | overzicht | koppelen) films=("$film") ;;
+    *) echo "promo-film.sh [bonnetjes|overzicht|koppelen|site|site-met-geluid|factuur] [map]" >&2; exit 2 ;;
 esac
 site="$film"
 out="${2:-$HOME/Downloads/huismus-films}"
@@ -63,9 +65,17 @@ mkdir -p "$remotion/public/huisstijl"
 cp huismus/core/static/core/fonts/*.woff2 docs/design/icons/logo.svg \
     docs/design/icons/tegel.svg "$remotion/public/huisstijl/"
 "${python[@]}" scripts/promo_film.py opname "$remotion/public/opname"
-# Both films are in one Remotion project, so the overview film's sound is
-# always made: its subtitles are part of the code Remotion bundles.
-"${python[@]}" scripts/promo_geluid.py "$remotion/public/opname" "$out"
+# The linking clip's screens: Huismus on a computer and the app on an iPhone.
+(cd scripts && "${python[@]}" promo_koppelen.py "../$remotion/public/opname/koppelen")
+# All films are in one Remotion project, so the overview film's sound is
+# made for any film but the linking clip: its subtitles are part of the code
+# Remotion bundles. The linking clip has no sound; an empty list of subtitles
+# is enough to bundle.
+if [ "${films[*]}" = koppelen ]; then
+    [ -f "$remotion/public/opname/ondertitels.json" ] || echo "[]" > "$remotion/public/opname/ondertitels.json"
+else
+    "${python[@]}" scripts/promo_geluid.py "$remotion/public/opname" "$out"
+fi
 [ -d "$remotion/node_modules" ] || (cd "$remotion" && npm ci --silent)
 # Remotion's own browser does not start everywhere; Playwright's does.
 chromium=$(find "$HOME/Library/Caches/ms-playwright" "$HOME/.cache/ms-playwright" \
@@ -93,8 +103,21 @@ stills() {
     "$ffmpeg" -hide_banner -y -loglevel error -i "$1" -vf "fps=1/3,scale=1280:-2" "$out/stills/$2/%03d.png"
 }
 
+# silent <composition> <file.mp4>: a clip without a sound track, for a feed
+# that plays muted anyway.
+silent() {
+    (cd "$remotion" && npx remotion render src/index.ts "$1" "$work/film.mp4" --muted \
+        --codec=h264 --crf=16 --pixel-format=yuv420p --color-space=bt709 \
+        --log=error ${chromium:+--browser-executable="$chromium"})
+    "$ffmpeg" -hide_banner -y -loglevel error -i "$work/film.mp4" -c:v copy -an -movflags +faststart "$2"
+    echo "$2"
+}
+
 for film in "${films[@]}"; do
-    if [ "$film" = bonnetjes ]; then
+    if [ "$film" = koppelen ]; then
+        silent koppelen "$out/huismus-koppelen.mp4"
+        stills "$out/huismus-koppelen.mp4" koppelen
+    elif [ "$film" = bonnetjes ]; then
         render bonnetjes "$out/huismus-bonnetjes.mp4"
         stills "$out/huismus-bonnetjes.mp4" bonnetjes
     else

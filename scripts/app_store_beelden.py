@@ -119,7 +119,9 @@ def _free_port() -> int:
 
 
 @contextmanager
-def server(pristine: Path, releases: Path):
+def server(pristine: Path, releases: Path, ios: bool = True):
+    """Huismus on a free port, on a copy of `pristine`: as the app on an
+    iPhone or iPad, or with ios=False as on a computer."""
     with tempfile.TemporaryDirectory() as copy:
         data = Path(copy) / "data"
         shutil.copytree(pristine, data)
@@ -127,7 +129,7 @@ def server(pristine: Path, releases: Path):
         process = subprocess.Popen(  # nosec B603: our own runserver
             [sys.executable, "manage.py", "runserver", f"127.0.0.1:{port}", "--noreload"],
             cwd=ROOT,
-            env=_env(data, releases),
+            env=_env(data, releases) | {"HUISMUS_IOS": str(ios).lower()},
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
