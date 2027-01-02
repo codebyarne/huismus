@@ -719,6 +719,8 @@ function enhanceCombobox(select) {
   list.id = `${select.id}-opties`;
   list.setAttribute("role", "listbox");
   list.hidden = true;
+  // Dragging the list's scrollbar must not take the focus: blur closes it.
+  list.addEventListener("mousedown", (event) => event.preventDefault());
   input.setAttribute("aria-controls", list.id);
   select.hidden = true;
   select.after(wrapper);
@@ -729,7 +731,7 @@ function enhanceCombobox(select) {
   let shown = [];
   const render = () => {
     const query = input.value.trim().toLowerCase();
-    shown = options.filter((option) => option.text.toLowerCase().includes(query)).slice(0, 8);
+    shown = options.filter((option) => option.text.toLowerCase().includes(query));
     // The text itself as a new one, unless it is an option's name.
     const typed = input.value.trim();
     if (fresh && typed && !options.some((option) => option.text.toLowerCase() === query)) {
@@ -752,6 +754,15 @@ function enhanceCombobox(select) {
     );
     list.hidden = shown.length === 0;
     input.setAttribute("aria-expanded", String(!list.hidden));
+    // Every option is in the list, which scrolls: keep the active one in
+    // view. Not scrollIntoView, that can move the page too.
+    const item = list.children[active];
+    if (!item) return;
+    const action = list.querySelector(".combo-action");
+    const covered = action && action !== item ? action.offsetHeight : 0;
+    const below = item.offsetTop + item.offsetHeight + covered - list.clientHeight;
+    if (active === 0) list.scrollTop = 0;
+    else list.scrollTop = Math.min(Math.max(list.scrollTop, below), item.offsetTop);
   };
   const choose = (option) => {
     select.value = option.add ? "" : option.value;
