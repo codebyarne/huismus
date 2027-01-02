@@ -1893,6 +1893,54 @@ def test_an_expense_gets_a_second_line_in_another_category(app):
     assert sorted(line.category.name for line in expense.lines.all()) == ["Reiskosten", "Software"]
 
 
+def test_every_category_can_be_chosen_from_the_list(app):
+    """The list stopped at eight options without saying so (reported by a
+    user, 2027-01-01). Now all are in it, and it scrolls."""
+    from huismus.expenses.models import ExpenseCategory
+
+    names = [f"Soort {n:02}" for n in range(1, 13)]
+    for order, name in enumerate(names):
+        ExpenseCategory.objects.create(name=name, sort_order=order)
+    app.goto(app.base + "/uitgaven/nieuw/")
+    field = app.get_by_role("combobox", name="Categorie")
+    field.click()
+    options = app.locator(".combo-list").get_by_role("option")
+    expect(options).to_have_text(names)
+    last = options.last
+    expect(last).not_to_be_in_viewport(ratio=0.9)
+
+    # The arrow keys bring the chosen one into view, both ways round.
+    field.press("ArrowUp")
+    expect(last).to_have_attribute("aria-selected", "true")
+    expect(last).to_be_in_viewport(ratio=0.9)
+    field.press("ArrowDown")
+    expect(options.first).to_be_in_viewport(ratio=0.9)
+
+    # A new one stays in view under a long list of matches.
+    field.fill("soort")
+    expect(app.get_by_role("option", name="Nieuwe categorie: soort")).to_be_in_viewport(ratio=0.9)
+
+    # With the mouse: scroll and click.
+    field.fill("")
+    options.first.hover()
+    app.mouse.wheel(0, 1000)
+    expect(last).to_be_in_viewport(ratio=0.9)
+    last.click()
+    expect(field).to_have_value("Soort 12")
+
+
+@pytest.mark.parametrize("picker", ["Klant", "Artikel toevoegen"])
+def test_every_customer_and_article_is_in_its_list(app, history, picker):
+    """The same list on an invoice: as many options as the <select> has."""
+    app.goto(app.base + "/facturen/nieuw/")
+    select = app.locator("select[data-combobox]").nth(0 if picker == "Klant" else 1)
+    count = select.evaluate("el => [...el.options].filter((o) => o.value).length")
+    assert count > 8
+    combo = select.locator("xpath=following-sibling::div[contains(@class, 'combo')]")
+    combo.get_by_role("combobox").click()
+    expect(combo.get_by_role("option")).to_have_count(count)
+
+
 def test_a_new_expense_gets_its_receipt_in_one_go(app, tmp_path):
     """The receipt is chosen in the form for a new expense, not only after
     saving it: the page shows the file's name, and Opslaan saves both."""
